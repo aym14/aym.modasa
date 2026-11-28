@@ -8,6 +8,7 @@
 - `GET /api/health` — સર્વર સ્થિતિ અને `X-Access-Key` ટોકન ચકાસણી.
 - `GET /api/data/:key` અને `PUT /api/data/:key` — લેજર ક્લાઉડ સિંક (`X-Access-Key` સુરક્ષા + `expectedUpdatedAt` conflict protection સાથે).
 - `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/session`, `POST /api/auth/logout` — સર્વર-સાઇડ એડમિન સેશન ઓથેન્ટિકેશન (`scrypt` પાસવર્ડ હેશિંગ સાથે).
+- `POST /api/party-registration` અને `POST /api/party-auth/login` — એડમિને પાર્ટીમાં લખેલા મોબાઇલ નંબરથી પાર્ટી વેરિફિકેશન, રજિસ્ટ્રેશન ફોર્મ, Email OTP ચકાસણી અને પાર્ટી પાસવર્ડ લૉગિન.
 - `POST /api/sms/send` — ફક્ત લૉગિન થયેલા એડમિન સેશન માટે Fast2SMS / MSG91 / Webhook મારફતે ઓટોમેટિક એન્ટ્રી SMS મોકલવાની સુવિધા.
 
 ## કેવી રીતે ચલાવવું

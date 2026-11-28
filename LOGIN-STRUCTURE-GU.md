@@ -1,110 +1,47 @@
-# Smart Ledger — Login Structure
+# AYM Smart Ledger — લૉગિન અને પાર્ટી રજિસ્ટ્રેશન માળખું
 
-આ દસ્તાવેજ હાલના Smart Ledger login code પ્રમાણે છે. તેમાં Admin login, Party email/password login, email OTPથી password set/reset, inviteથી નવું Party account અને login પછી session restoreનો flow દર્શાવ્યો છે.
+આ એપમાં **Admin** અને **Party** માટે સંપૂર્ણ અલગ, સુરક્ષિત અને સરળ લૉગિન વ્યવસ્થા છે.
 
-## 1. Loginના પ્રકાર
+## 1. Admin લૉગિન
 
-| Login પ્રકાર | ઓળખ ચકાસવાની રીત | સફળ થયા પછી |
-| --- | --- | --- |
-| Admin | Admin username અને password; server-enabled setup હોય તો Supabase-backed Admin session પણ બનાવે છે | Admin role સાથે app dashboard |
-| Party password | Partyનો નોંધાયેલ mobile અને Party password; Supabase Edge Function mobileથી account શોધીને credentials ચકાસે છે | Party માટેનો પોતાનો cloud ledger load થાય છે |
-| Party OTP | નોંધાયેલ mobile પર lookup; OTP તેના રેકોર્ડના email પર મોકલાય અને verify થાય | Password set/reset માટે verified session |
-| Invite registration | Admin invitation link અને email OTP | Party record બને, પછી Party password set થાય |
-| Email Cloud access | Verified emailથી Party cloud row ઓળખાય | Read-only Party view |
+- **સ્ક્રીન:** `એડમિન લૉગિન` ટેબ
+- **શું નાખવું:** Admin username અને Admin password
+- **Cloud સુરક્ષા:** Admin Supabase email/password session (`aym_org_members`, role `admin`)થી પૂર્ણ ledger વાંચી અને લખી શકે છે.
+- **ખાતું ભૂલી ગયા હો તો:** ફક્ત Admin ટેબમાં જ `એડમિન ખાતું પુનઃપ્રાપ્ત કરો` બટન દેખાય છે.
+- **નવું મંડળ / Admin:** જ્યારે ડિવાઇસમાં Admin ન હોય ત્યારે જ `નવો એડમિન બનાવો` દેખાય છે.
 
-Party password Admin passwordથી અલગ છે. OTP સામાન્ય password loginનો વિકલ્પ નથી; તે password બનાવવા/ફરી સેટ કરવા માટે છે. Partyનું રોજનું login એક જ screen પર નોંધાયેલ mobile અને Party passwordથી થાય છે.
+## 2. નવું Party રજિસ્ટ્રેશન (મોબાઇલ વેરિફિકેશન → ફોર્મ → Email OTP → પાસવર્ડ)
 
-## 2. મુખ્ય login flow
+એડમિને પાર્ટી રેકોર્ડમાં ફક્ત **પાર્ટીનું નામ અને 10 અંકનો મોબાઇલ નંબર** ઉમેરીને Cloud Sync કરવાનું રહે છે (એડમિને ઈમેલ લખવાની જરૂર નથી). ત્યારબાદ પાર્ટી પોતે નીચેના 3 સ્ટેપમાં રજિસ્ટ્રેશન કરી શકે છે:
 
-```mermaid
-flowchart TD
-    A[Login screen] --> B{Login પસંદગી}
-    B -->|Admin| C[Username + password]
-    C --> D[Local user/password ચકાસણી]
-    D --> E[Admin session persist]
-    E --> F[Admin dashboard]
-    B -->|Party| G[Party Password Login]
-    G --> H[Registered mobile + Party password]
-    H --> I[party-password-auth Edge Function: mobileથી Party record શોધો]
-    I --> J[મેચ થયેલા Party accountનો Supabase access અને refresh token]
-    J --> K[aym_my_party_data RPC]
-    K --> L{Verified email અને Party row મેળ ખાય?}
-    L -->|હા, એક ledger| M[Party cloud session save]
-    L -->|એકથી વધુ ledger| N[યોગ્ય Party ledger પસંદ કરો]
-    N --> M
-    M --> O[Reload અને session restore]
-    O --> P[Party dashboard]
-    L -->|ના| Q[યોગ્ય error: mapping / permission / sync]
-```
+1. **સ્ટેપ 1 — મોબાઇલ વેરિફિકેશન (`verify_mobile`):**
+   - `પાર્ટી લૉગિન` ટેબ ખોલીને **“નવું પાર્ટી રજિસ્ટ્રેશન (મોબાઇલથી)”** પર ક્લિક કરો.
+   - એડમિને પાર્ટીમાં લખેલો 10 અંકનો મોબાઇલ નંબર નાખી **“મોબાઇલ વેરિફાઇ કરો”** દબાવો.
+   - સિસ્ટમ ચકાસે છે કે આ મોબાઇલ નંબર મંડળના લેજરમાં નોંધાયેલો છે અને તેનું રજિસ્ટ્રેશન અગાઉ થયું નથી.
+2. **સ્ટેપ 2 — રજિસ્ટ્રેશન ફોર્મ ભરી સબમિટ કરો (`submit_form`):**
+   - મોબાઇલ વેરિફાઇ થતાં જ રજિસ્ટ્રેશન ફોર્મ ખૂલે છે (નામ, પિતા/વાલીનું નામ, સરનામું, વ્યવસાય અને **ઈમેલ આઇડી**).
+   - પાર્ટી પોતાનું સાચું **Email ID** નાખી **“ફોર્મ સબમિટ કરો”** દબાવે છે.
+   - સબમિટ થતાં જ પાર્ટીએ લખેલા ઈમેલ આઇડી પર તરત જ OTP કોડ મોકલાય છે.
+3. **સ્ટેપ 3 — Email OTP ચકાસી પાસવર્ડ બનાવો (`complete_registration`):**
+   - ફોર્મ સબમિટ થતાં જ **નવો Party પાસવર્ડ બનાવવાનો વિકલ્પ** ખૂલે છે.
+   - પાર્ટી પોતાનો પાસવર્ડ (8 થી 64 અક્ષર) અને ઈમેલ પર આવેલો **OTP (6 થી 10 અંક)** નાખી **“OTP ચકાસો અને પાસવર્ડ બનાવો”** દબાવે છે.
+   - OTP સાચો પડ્યા વગર પાસવર્ડ બની શકતો નથી. OTP ચકાસાતાં જ પાર્ટીની ફોર્મ વિગતો અને ઈમેલ આઇડી લેજરમાં સેવ થાય છે, અલગ Party પાસવર્ડ એકાઉન્ટ બને છે અને પાર્ટી સીધી પોતાના ખાતામાં લૉગિન થઈ જાય છે!
 
-## 3. OTPથી password set અથવા reset
+## 3. રોજિંદું Party લૉગિન
 
-```mermaid
-sequenceDiagram
-    actor Party
-    participant UI as Party login UI
-    participant OTP as party-mobile-email-otp
-    participant Email as નોંધાયેલ email
-    participant Auth as Supabase Auth
-    participant PW as party-password-auth
-    Party->>UI: નોંધાયેલ mobile દાખલ કરે
-    UI->>OTP: action=send, mobile
-    OTP->>Email: OTP મોકલે
-    Party->>UI: OTP દાખલ કરે
-    UI->>OTP: action=verify, mobile, token
-    OTP->>Auth: email identity ચકાસે
-    Auth-->>UI: verified access token
-    Party->>UI: નવો password અને પુષ્ટિ
-    UI->>PW: action=set_password + verified bearer token
-    PW-->>UI: password set સફળ
-    UI->>PW: action=login (email + password)
-    PW-->>UI: Party auth session
-    UI->>UI: cloud ledger load, session save, reload
-```
+- **સ્ક્રીન:** `પાર્ટી લૉગિન` ટેબ
+- **શું નાખવું:** 10 અંકનો નોંધાયેલ મોબાઇલ નંબર અને પોતાનો Party પાસવર્ડ
+- **બટન:** `પાર્ટી પાસવર્ડથી લોગિન`
+- રોજિંદા લૉગિન સમયે દર વખતે OTP નાખવાની જરૂર નથી.
 
-## 4. Inviteથી નવું Party account
+## 4. Party પાસવર્ડ ભૂલાઈ જાય ત્યારે રીસેટ
 
-```mermaid
-flowchart LR
-    A[Admin Party માટે invite બનાવે] --> B[Party invite link ખોલે]
-    B --> C[Profile અને email આપે]
-    C --> D[Email OTP મોકલો અને verify કરો]
-    D --> E[aym_register_party_by_invite RPC]
-    E --> F[Invite-authorized Party record save]
-    F --> G[Party password set]
-    G --> H[Password login]
-    H --> I[Party cloud dashboard]
-```
+1. `પાર્ટી લૉગિન` ટેબ ખોલી **“પાસવર્ડ ભૂલાયો / બદલો”** દબાવો.
+2. નોંધાયેલ 10 અંકનો મોબાઇલ નંબર નાખો → રજિસ્ટર થયેલા ઈમેલ પર OTP જશે.
+3. ઈમેલ OTP ચકાસીને તરત જ નવો Party પાસવર્ડ સેટ કરો.
 
-## 5. Session અને role
+## 5. સુરક્ષા અને ડેટા સીમા
 
-- સામાન્ય app role sessionમાં `userId`, `username`, `name`, `role`, `partyId` અને login સમય રહે છે; app તેને persist કરીને dashboard શરૂ કરે છે.
-- Party cloud auth token `aym_phone_auth_v1`માં રાખવામાં આવે છે. તેમાં access/refresh token, verified email, Supabase URL/key અને `portal` ઓળખ હોય છે.
-- App ફરી ખૂલે ત્યારે `site/party-mobile-email-login.js` saved Party session શોધે છે અને `restorePartyCloud()` ચલાવે છે.
-- Restore વખતે cloud dataમાંથી Party profile, entries, loan forms, modules વગેરે load થાય છે. Party record `partyId` સાથે મેળ ખાતો હોવો જોઈએ; Party sessionમાં Admin cache merge થતો નથી.
-- Role અને permission પ્રમાણે menu/actions દેખાય છે. Party અને Viewer માટે ઉપલબ્ધ કાર્યોમાં loan form અને Available Guarantors જેવા views આવે છે; કેટલાક read-only cloud entry paths પર કેટલીક ક્રિયાઓ છુપાય છે.
-- Sign out વખતે Party auth token સાફ થાય છે; શક્ય હોય તો Supabase Auth logout પણ મોકલાય છે.
-
-## 6. સંબંધિત code
-
-| કામ | File / symbol |
-| --- | --- |
-| Admin credential check અને સામાન્ય app session | [`site/index.html`](./site/index.html) — `LedgerFeatures.identity.doLogin` |
-| Party password login, OTP set/reset UI અને startup restore hook | [`site/party-mobile-email-login.js`](./site/party-mobile-email-login.js) |
-| OTP verify, Party cloud identity adoption અને invite RPC calls | [`site/index.html`](./site/index.html) — `verifyPhoneLoginOtp`, `finishPartyCloudLogin`, `adoptPartyCloud`, `AYMPO` |
-| Party cloud row fetch અને session restoration | [`site/party-cloud.js`](./site/party-cloud.js) |
-| Server-side password login અને set-password actions | Supabase Edge Function `party-password-auth` |
-| Mobile lookup અને email OTP issue/verify | Supabase Edge Function `party-mobile-email-otp` |
-| Invite authorization અને Party record creation | `supabase/migrations/202611140002_party_invite_self_registration.sql` |
-
-## 7. સરળ રીતે સમજવું
-
-```text
-Admin: username/password → Admin role → Admin dashboard
-
-નવું Party: invite → email OTP → Party record → password set → mobile + password login
-
-પહેલેથી નોંધાયેલ Party: mobile + password → Supabase auth → પોતાનો ledger → Party dashboard
-
-Password ભૂલાયો: registered mobile → email OTP → verify → નવો password → ફરી login
-```
+- Party અને Admin પાસવર્ડ ખાતાં સંપૂર્ણ અલગ છે (`aym_party_password_accounts` / `aym_party_login: true`).
+- `aym_my_party_data()` ફંક્શન ફક્ત લૉગિન થયેલી પાર્ટીનો પોતાનો જ હિસાબ અને એન્ટ્રી પરત કરે છે — બીજી કોઈ પાર્ટીનો ડેટા કે મોબાઇલ/ઈમેલ ક્યારેય બ્રાઉઝરમાં મોકલાતો નથી.
+- `aym_complete_party_mobile_registration` ફંક્શન ફક્ત `service_role` (Edge Function મારફતે OTP ચકાસ્યા પછી જ) ચાલી શકે છે અને `updatedAt` સ્ટેમ્પ મૂકે છે, જેથી Admin ફોન પર Cloud Sync થતાં પાર્ટીની રજિસ્ટર થયેલી વિગતો અને ઈમેલ આપોઆપ મર્જ થઈ જાય છે.

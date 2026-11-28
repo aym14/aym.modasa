@@ -216,6 +216,8 @@ export function createAppServer(options = {}) {
   }
 
   const adminsFile = path.join(dataDir, '_admins.json');
+  const partyAccountsFile = path.join(dataDir, '_party_accounts.json');
+  const pendingPartyOtps = new Map(); // mobile10 -> { email, codeHash, expiresAt, attempts }
 
   async function loadAdmins() {
     try {
@@ -226,6 +228,90 @@ export function createAppServer(options = {}) {
       if (err && err.code === 'ENOENT') return {};
       throw err;
     }
+  }
+
+  async function loadPartyAccounts() {
+    try {
+      const raw = await fs.readFile(partyAccountsFile, 'utf8');
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (err) {
+      if (err && err.code === 'ENOENT') return {};
+      throw err;
+    }
+  }
+
+  async function scanLocalLedgersForMobile(mobile10) {
+    await ensureDataDir();
+    const files = await fs.readdir(dataDir).catch(() => []);
+    const matches = [];
+    const emailOwners = new Map(); // email -> Set("syncKey:partyId")
+    for (const file of files) {
+      if (!file.endsWith('.json') || file.startsWith('_')) continue;
+      const syncKey = file.slice(0, -5);
+      if (!VALID_DATA_KEY.test(syncKey)) continue;
+      const filePath = path.join(dataDir, file);
+      const raw = await fs.readFile(filePath, 'utf8').catch(() => '');
+      if (!raw) continue;
+      let parsed = null;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (_) {
+        continue;
+      }
+      const parties = Array.isArray(parsed?.record?.parties) ? parsed.record.parties : [];
+      for (const p of parties) {
+        const ref = String(p?.id || '').trim();
+        if (!ref) continue;
+        const idKey = `${syncKey}:${ref}`;
+        const pMail = String(p?.email || '').trim().toLowerCase();
+        if (pMail) {
+          if (!emailOwners.has(pMail)) emailOwners.set(pMail, new Set());
+          emailOwners.get(pMail).add(idKey);
+        }
+        const m = normalizeMobile(p?.mobile);
+        if (m && m.mobile10 === mobile10) {
+          matches.push({
+            syncKey,
+            filePath,
+            party_ref: ref,
+            name: String(p?.name || '').trim(),
+            fatherName: String(p?.fatherName || p?.guardianName || '').trim(),
+            address: String(p?.address || '').trim(),
+            occupation: String(p?.occupation || '').trim(),
+            email: pMail,
+          });
+        }
+      }
+    }
+    return { matches, emailOwners };
+  }
+
+  async function dispatchEmailOtp(email, otpCode, partyName) {
+    if (typeof options.sendEmailOtp === 'function') {
+      await options.sendEmailOtp({ email, code: otpCode, name: partyName });
+      return { ok: true };
+    }
+    const webhookUrl = String(options.emailOtpWebhookUrl ?? process.env.EMAIL_OTP_WEBHOOK_URL ?? '').trim();
+    const webhookSecret = String(options.emailOtpWebhookSecret ?? process.env.EMAIL_OTP_WEBHOOK_SECRET ?? '').trim();
+    if (!/^https?:\/\//i.test(webhookUrl)) {
+      return { ok: false, status: 503, error: 'otp_unavailable' };
+    }
+    const headers = { 'Content-Type': 'application/json' };
+    if (webhookSecret) headers['X-Webhook-Secret'] = webhookSecret;
+    const resp = await fetchImpl(webhookUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        to: email,
+        code: otpCode,
+        name: partyName,
+        subject: 'AYM Smart Ledger — Party Email OTP',
+        message: `તમારો AYM Smart Ledger Party Registration OTP કોડ: ${otpCode}`,
+      }),
+    });
+    if (!resp.ok) return { ok: false, status: 502, error: 'otp_unavailable' };
+    return { ok: true };
   }
 
   function extractSessionTokens(req) {
@@ -558,6 +644,181 @@ export function createAppServer(options = {}) {
       const sent = await dispatchSms(recipient, message);
       if (!sent.ok) return sendJson(req, res, sent.status || 502, { error: sent.error || 'sms_gateway_failed' });
       return sendJson(req, res, 200, { ok: true, provider: sent.provider });
+    }
+
+    if (pathname === '/api/party-registration' && req.method === 'POST') {
+      const ip = clientIp(req);
+      const body = await readJsonBody(req, 64 * 1024);
+      const action = String(body?.action || '');
+      const mob = normalizeMobile(body?.mobile);
+      if (!mob || mob.mobile10.length !== 10 || !['verify_mobile', 'submit_form', 'complete_registration'].includes(action)) {
+        return sendJson(req, res, 400, { error: 'invalid_request' });
+      }
+      const mobile = mob.mobile10;
+
+      if (action === 'verify_mobile') {
+        if (tooMany(`preg-vm:${ip}`, 30, 15 * 60_000) || tooMany(`preg-vm-m:${mobile}`, 15, 15 * 60_000)) {
+          return sendJson(req, res, 429, { error: 'too_many_attempts' });
+        }
+        const { matches } = await scanLocalLedgersForMobile(mobile);
+        if (matches.length === 0) return sendJson(req, res, 404, { error: 'party_mobile_not_found' });
+        if (matches.length > 1) return sendJson(req, res, 409, { error: 'party_mobile_ambiguous' });
+        const target = matches[0];
+        const accounts = await loadPartyAccounts();
+        if (accounts[`${target.syncKey}:${target.party_ref}`]) {
+          return sendJson(req, res, 409, { error: 'party_already_registered' });
+        }
+        return sendJson(req, res, 200, {
+          ok: true,
+          status: 'eligible',
+          party: {
+            name: target.name,
+            fatherName: target.fatherName,
+            address: target.address,
+            occupation: target.occupation,
+            email: target.email,
+          },
+        });
+      }
+
+      const name = String(body?.name || '').trim();
+      const fatherName = String(body?.fatherName || '').trim();
+      const address = String(body?.address || '').trim();
+      const occupation = String(body?.occupation || '').trim();
+      const email = String(body?.email || '').trim().toLowerCase();
+      if (
+        name.length < 3 || name.length > 160 ||
+        fatherName.length < 2 || fatherName.length > 160 ||
+        address.length < 2 || address.length > 300 ||
+        occupation.length > 120 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      ) {
+        return sendJson(req, res, 400, { error: 'invalid_registration_fields' });
+      }
+
+      const { matches, emailOwners } = await scanLocalLedgersForMobile(mobile);
+      if (matches.length === 0) return sendJson(req, res, 404, { error: 'party_mobile_not_found' });
+      if (matches.length > 1) return sendJson(req, res, 409, { error: 'party_mobile_ambiguous' });
+      const target = matches[0];
+      const identityKey = `${target.syncKey}:${target.party_ref}`;
+      const accounts = await loadPartyAccounts();
+      if (accounts[identityKey]) {
+        return sendJson(req, res, 409, { error: 'party_already_registered' });
+      }
+      const owners = emailOwners.get(email);
+      if (owners) {
+        for (const owner of owners) {
+          if (owner !== identityKey) return sendJson(req, res, 409, { error: 'party_email_taken' });
+        }
+      }
+
+      if (action === 'submit_form') {
+        if (tooMany(`preg-sf-m:${mobile}`, 6, 15 * 60_000) || tooMany(`preg-sf-e:${email}`, 6, 15 * 60_000) || tooMany(`preg-sf-ip:${ip}`, 25, 15 * 60_000)) {
+          return sendJson(req, res, 429, { error: 'otp_rate_limited' });
+        }
+        const otpCode = String(crypto.randomInt(100000, 1000000));
+        pendingPartyOtps.set(mobile, {
+          email,
+          codeHash: hashSecret(otpCode),
+          expiresAt: Date.now() + 10 * 60_000,
+          attempts: 0,
+        });
+        const sent = await dispatchEmailOtp(email, otpCode, name);
+        if (!sent.ok) {
+          pendingPartyOtps.delete(mobile);
+          return sendJson(req, res, sent.status || 502, { error: sent.error || 'otp_unavailable' });
+        }
+        return sendJson(req, res, 200, { ok: true, email });
+      }
+
+      const token = String(body?.token || '').replace(/\D/g, '');
+      const password = String(body?.password || '');
+      if (token.length < 6 || token.length > 10 || password.length < 8 || password.length > 64) {
+        return sendJson(req, res, 400, { error: 'invalid_request' });
+      }
+      const pending = pendingPartyOtps.get(mobile);
+      if (!pending || pending.expiresAt <= Date.now() || pending.email !== email) {
+        pendingPartyOtps.delete(mobile);
+        return sendJson(req, res, 400, { error: 'invalid_code' });
+      }
+      pending.attempts += 1;
+      if (pending.attempts > 5 || !verifySecret(pending.codeHash, token)) {
+        if (pending.attempts >= 5) pendingPartyOtps.delete(mobile);
+        return sendJson(req, res, 400, { error: 'invalid_code' });
+      }
+      pendingPartyOtps.delete(mobile);
+
+      const rawLedger = JSON.parse(await fs.readFile(target.filePath, 'utf8'));
+      const nowIso = new Date().toISOString();
+      rawLedger.record.parties = (rawLedger.record.parties || []).map((p) => {
+        if (String(p?.id || '') !== target.party_ref) return p;
+        return {
+          ...p,
+          name,
+          mobile: '+91' + mobile,
+          email,
+          fatherName,
+          guardianName: fatherName,
+          address,
+          occupation,
+          registeredAt: nowIso,
+          updatedAt: nowIso,
+        };
+      });
+      rawLedger.updatedAt = nowIso;
+      await writeJsonAtomic(target.filePath, rawLedger);
+
+      accounts[identityKey] = {
+        syncKey: target.syncKey,
+        party_ref: target.party_ref,
+        mobile: '+91' + mobile,
+        email,
+        passwordHash: hashSecret(password),
+        updatedAt: nowIso,
+      };
+      await writeJsonAtomic(partyAccountsFile, accounts);
+
+      return sendJson(req, res, 200, {
+        ok: true,
+        party: {
+          syncKey: target.syncKey,
+          party_ref: target.party_ref,
+          email,
+          mobile: '+91' + mobile,
+        },
+      });
+    }
+
+    if (pathname === '/api/party-auth/login' && req.method === 'POST') {
+      const ip = clientIp(req);
+      const body = await readJsonBody(req, 64 * 1024);
+      const mob = normalizeMobile(body?.mobile);
+      const password = String(body?.password || '');
+      if (!mob || mob.mobile10.length !== 10 || !password) {
+        return sendJson(req, res, 400, { error: 'invalid_request' });
+      }
+      if (tooMany(`plogin:${ip}:${mob.mobile10}`, 10, 15 * 60_000) || tooMany(`plogin-ip:${ip}`, 30, 15 * 60_000)) {
+        return sendJson(req, res, 429, { error: 'too_many_attempts' });
+      }
+      const { matches } = await scanLocalLedgersForMobile(mob.mobile10);
+      if (matches.length !== 1) {
+        return sendJson(req, res, 401, { error: 'invalid_party_credentials' });
+      }
+      const target = matches[0];
+      const accounts = await loadPartyAccounts();
+      const acct = accounts[`${target.syncKey}:${target.party_ref}`];
+      if (!acct || !verifySecret(acct.passwordHash, password)) {
+        return sendJson(req, res, 401, { error: 'invalid_party_credentials' });
+      }
+      return sendJson(req, res, 200, {
+        ok: true,
+        party: {
+          syncKey: target.syncKey,
+          party_ref: target.party_ref,
+          email: acct.email,
+          mobile: '+91' + mob.mobile10,
+        },
+      });
     }
 
     return sendJson(req, res, 404, { error: 'not_found' });

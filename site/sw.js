@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.99 — Supabase + Server APIs & Entry SMS */
+/* AYM Smart Ledger v1.2.99 — Mobile-First Party Registration + Supabase/Server APIs */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.99-api-sms-sync-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.99-party-mobile-reg-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
-  if (url.pathname.endsWith('/sync-config.json') || url.pathname.endsWith('/licensing-config.json') || url.pathname.includes('/rest/v1/') || url.pathname.includes('/auth/v1/')) return;
+  if (url.pathname.endsWith('/sync-config.json') || url.pathname.endsWith('/licensing-config.json') || url.pathname.includes('/rest/v1/') || url.pathname.includes('/auth/v1/') || url.pathname.includes('/functions/v1/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

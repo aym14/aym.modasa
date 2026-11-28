@@ -1,4 +1,4 @@
-// Regression tests for all 4 Supabase Edge Functions (mocked network, no Deno needed).
+// Regression tests for all 5 Supabase Edge Functions (mocked network, no Deno needed).
 // Run: node tools/edge-functions.test.mjs   (Node 22.7+)
 import { stripTypeScriptTypes } from 'node:module';
 import fs from 'node:fs';
@@ -13,16 +13,39 @@ let sentOtp = 0;
 let accountExists = false;
 let isAdminMember = true;
 let fast2smsCalls = 0;
+let regRpcCalls = 0;
+let otpFirstAttempt422 = false;
+let adminUsersCreated = 0;
 
 globalThis.Deno = { env: { get: (k) => env[k] }, serve: (h) => { handler = h; } };
 const rows = [{ organization_id: 'o1', party_ref: 'p1', email: 'a@b.in', parties: [{ id: 'p1', mobile: '+919999999999', email: 'a@b.in' }] }];
+let snapshotRows = [];
 
-globalThis.fetch = async (u) => {
+globalThis.fetch = async (u, opts = {}) => {
   if (u.includes('fast2sms.com/dev/bulkV2')) {
     fast2smsCalls++;
     return new Response(JSON.stringify({ return: true }));
   }
-  if (u.includes('/auth/v1/otp')) { sentOtp++; return new Response('{}'); }
+  if (u.includes('/auth/v1/otp')) {
+    if (otpFirstAttempt422) {
+      otpFirstAttempt422 = false;
+      return new Response(JSON.stringify({ msg: 'Signups not allowed for otp' }), { status: 422 });
+    }
+    sentOtp++;
+    return new Response('{}');
+  }
+  if (u.includes('/auth/v1/verify')) {
+    const body = JSON.parse(opts.body || '{}');
+    if (body.token === '123456') {
+      return new Response(JSON.stringify({
+        access_token: 'temp-email-tok',
+        refresh_token: 'temp-ref',
+        user: { id: 'email-u1', email: body.email },
+      }));
+    }
+    return new Response(JSON.stringify({ error: 'Token has expired or is invalid' }), { status: 400 });
+  }
+  if (u.includes('/auth/v1/logout')) return new Response('', { status: 204 });
   if (u.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'u1', email: 'a@b.in', email_confirmed_at: 'x' }));
   if (u.includes('aym_org_members?select=')) {
     if (u.includes('role=eq.admin')) {
@@ -33,10 +56,25 @@ globalThis.fetch = async (u) => {
     }
     return new Response('[]');
   }
-  if (u.includes('aym_party_portal')) return new Response(JSON.stringify(rows));
-  if (u.includes('aym_cloud_ledger_snapshots')) return new Response('[]');
+  if (u.includes('/rest/v1/rpc/aym_complete_party_mobile_registration')) {
+    regRpcCalls++;
+    return new Response(JSON.stringify({ ok: true }));
+  }
+  if (u.includes('aym_party_portal')) {
+    if (u.includes('email=eq.taken%40b.in')) {
+      return new Response(JSON.stringify([{ organization_id: 'o99', party_ref: 'other' }]));
+    }
+    if (u.includes('email=eq.newmember%40gmail.com')) {
+      return new Response('[]');
+    }
+    return new Response(JSON.stringify(rows));
+  }
+  if (u.includes('aym_cloud_ledger_snapshots')) return new Response(JSON.stringify(snapshotRows));
   if (u.includes('aym_party_password_accounts?select')) return new Response(JSON.stringify(accountExists ? [{ auth_user_id: 'au1' }] : []));
-  if (u.includes('/auth/v1/admin/users')) return new Response(JSON.stringify({ id: 'au1' }));
+  if (u.includes('/auth/v1/admin/users')) {
+    if ((opts.method || 'GET') === 'POST') adminUsersCreated++;
+    return new Response(JSON.stringify({ id: 'au1' }));
+  }
   if (u.includes('/auth/v1/token')) return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', user: { id: 'au1', app_metadata: { aym_party_login: true } } }));
   return new Response('', { status: 201 });
 };
@@ -103,3 +141,100 @@ r = await post(h, { to: '+919999999999', message: 'Receipt #1' }, { authorizatio
 assert.equal(r.status, 200, 'entry-sms dispatches via configured Fast2SMS key');
 assert.equal(fast2smsCalls, 1);
 console.log('PASS: entry-sms (Admin auth, unconfigured notice, Fast2SMS dispatch)');
+
+// 5. Mobile-First Party Self-Registration (verify_mobile -> submit_form -> complete_registration)
+h = await load('party-mobile-registration');
+snapshotRows = [{
+  organization_id: '11111111-1111-4111-8111-111111111111',
+  sync_key: 'main',
+  parties: [
+    { id: 'p-new', name: 'Rameshbhai Patel', mobile: '9876543210' },
+    { id: 'p-other', name: 'Other Member', mobile: '9123456789', email: 'taken@b.in' },
+  ],
+}];
+accountExists = false;
+
+// Unknown mobile -> 404
+r = await post(h, { action: 'verify_mobile', mobile: '9000000001' });
+assert.equal(r.status, 404);
+assert.equal((await r.json()).error, 'party_mobile_not_found');
+
+// Already registered -> 409
+accountExists = true;
+r = await post(h, { action: 'verify_mobile', mobile: '9876543210' });
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_already_registered');
+
+// Unregistered Admin-synced mobile -> 200 eligible with prefill
+accountExists = false;
+r = await post(h, { action: 'verify_mobile', mobile: '9876543210' });
+assert.equal(r.status, 200);
+const vmBody = await r.json();
+assert.equal(vmBody.status, 'eligible');
+assert.equal(vmBody.party.name, 'Rameshbhai Patel');
+
+// Duplicate email rejected -> 409 party_email_taken
+r = await post(h, {
+  action: 'submit_form',
+  mobile: '9876543210',
+  name: 'Rameshbhai Patel',
+  fatherName: 'Kantibhai Patel',
+  address: 'Modasa',
+  occupation: 'Business',
+  email: 'taken@b.in',
+});
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_email_taken');
+
+// Brand-new email creates confirmed Auth OTP user on 422 and sends Magic Link OTP
+const otpBefore = sentOtp;
+const adminBefore = adminUsersCreated;
+otpFirstAttempt422 = true;
+r = await post(h, {
+  action: 'submit_form',
+  mobile: '9876543210',
+  name: 'Rameshbhai Patel',
+  fatherName: 'Kantibhai Patel',
+  address: 'Modasa',
+  occupation: 'Business',
+  email: 'newmember@gmail.com',
+});
+assert.equal(r.status, 200);
+assert.equal(adminUsersCreated, adminBefore + 1, 'creates OTP-ready confirmed email user when brand-new');
+assert.equal(sentOtp, otpBefore + 1, 'dispatches numeric OTP email');
+
+// Wrong OTP cannot create password or write ledger
+r = await post(h, {
+  action: 'complete_registration',
+  mobile: '9876543210',
+  name: 'Rameshbhai Patel',
+  fatherName: 'Kantibhai Patel',
+  address: 'Modasa',
+  occupation: 'Business',
+  email: 'newmember@gmail.com',
+  token: '000000',
+  password: 'MyPartyPassword123',
+});
+assert.equal(r.status, 400);
+assert.equal((await r.json()).error, 'invalid_code');
+assert.equal(regRpcCalls, 0, 'ledger RPC must NOT be called when OTP fails');
+
+// Correct OTP saves registration to ledger, creates Party password account, and returns session
+r = await post(h, {
+  action: 'complete_registration',
+  mobile: '9876543210',
+  name: 'Rameshbhai Patel',
+  fatherName: 'Kantibhai Patel',
+  address: 'Modasa',
+  occupation: 'Business',
+  email: 'newmember@gmail.com',
+  token: '123456',
+  password: 'MyPartyPassword123',
+});
+assert.equal(r.status, 200);
+const crBody = await r.json();
+assert.equal(crBody.ok, true);
+assert.equal(regRpcCalls, 1, 'calls atomic ledger registration RPC after OTP verification');
+assert.equal(crBody.party.email, 'newmember@gmail.com');
+assert.equal(crBody.session.access_token, 'a');
+console.log('PASS: party-mobile-registration (verify_mobile, submit_form OTP, OTP-gated password creation)');

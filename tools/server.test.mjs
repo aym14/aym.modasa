@@ -8,11 +8,15 @@ import { createAppServer } from '../server/index.mjs';
 
 const tmpDataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aym-srv-test-'));
 const smsSent = [];
+const emailOtpsSent = [];
 
 const server = createAppServer({
   dataDir: tmpDataDir,
   accessToken: 'super-secret-sync-token',
   fast2smsApiKey: 'mock-fast2sms-key',
+  sendEmailOtp: async (payload) => {
+    emailOtpsSent.push(payload);
+  },
   fetchImpl: async (url, opts) => {
     smsSent.push({ url, body: JSON.parse(opts.body) });
     return new Response(JSON.stringify({ return: true }), { status: 200 });
@@ -157,7 +161,112 @@ try {
   });
   assert.equal(sessAfterLogout.status, 401);
 
-  console.log('PASS: Self-hosted Node.js server (static PWA, health, /api/data CAS, /api/auth/*, /api/sms/send)');
+  // 5. Mobile-First Party Registration (/api/party-registration) + Party Login (/api/party-auth/login)
+  await fetch(`${baseUrl}/api/data/main`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({
+      record: {
+        parties: [{ id: 'party-101', name: 'Sureshbhai Shah', mobile: '9988776655' }],
+        entries: [{ id: 'e1', partyId: 'party-101', amount: 1500 }],
+      },
+    }),
+  });
+
+  const vmUnknown = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'verify_mobile', mobile: '9111111111' }),
+  });
+  assert.equal(vmUnknown.status, 404);
+
+  const vmOk = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'verify_mobile', mobile: '9988776655' }),
+  });
+  assert.equal(vmOk.status, 200);
+  const vmJson = await vmOk.json();
+  assert.equal(vmJson.party.name, 'Sureshbhai Shah');
+
+  const sfResp = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'submit_form',
+      mobile: '9988776655',
+      name: 'Sureshbhai Shah',
+      fatherName: 'Manibhai Shah',
+      address: 'Modasa Bazaar',
+      occupation: 'Trader',
+      email: 'suresh@example.com',
+    }),
+  });
+  assert.equal(sfResp.status, 200);
+  assert.equal(emailOtpsSent.length, 1);
+  assert.equal(emailOtpsSent[0].email, 'suresh@example.com');
+  const sentCode = emailOtpsSent[0].code;
+  assert.match(sentCode, /^\d{6}$/);
+
+  const badOtpResp = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'complete_registration',
+      mobile: '9988776655',
+      name: 'Sureshbhai Shah',
+      fatherName: 'Manibhai Shah',
+      address: 'Modasa Bazaar',
+      occupation: 'Trader',
+      email: 'suresh@example.com',
+      token: '000000',
+      password: 'PartySecretPassword1',
+    }),
+  });
+  assert.equal(badOtpResp.status, 400);
+
+  const goodOtpResp = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'complete_registration',
+      mobile: '9988776655',
+      name: 'Sureshbhai Shah',
+      fatherName: 'Manibhai Shah',
+      address: 'Modasa Bazaar',
+      occupation: 'Trader',
+      email: 'suresh@example.com',
+      token: sentCode,
+      password: 'PartySecretPassword1',
+    }),
+  });
+  assert.equal(goodOtpResp.status, 200);
+
+  // Re-registration blocked once password account is created
+  const vmAgain = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'verify_mobile', mobile: '9988776655' }),
+  });
+  assert.equal(vmAgain.status, 409);
+
+  // Updated Party profile + email persisted in ledger
+  const updatedLedgerResp = await fetch(`${baseUrl}/api/data/main`, {
+    headers: { 'X-Access-Key': 'super-secret-sync-token' },
+  });
+  const updatedLedger = await updatedLedgerResp.json();
+  assert.equal(updatedLedger.record.parties[0].email, 'suresh@example.com');
+  assert.equal(updatedLedger.record.parties[0].fatherName, 'Manibhai Shah');
+
+  // Party password login works
+  const partyLoginOk = await fetch(`${baseUrl}/api/party-auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mobile: '9988776655', password: 'PartySecretPassword1' }),
+  });
+  assert.equal(partyLoginOk.status, 200);
+
+  console.log('PASS: Self-hosted Node.js server (static PWA, health, /api/data CAS, /api/auth/*, /api/party-registration, /api/sms/send)');
 } finally {
   await new Promise((resolve) => server.close(resolve));
   await fs.rm(tmpDataDir, { recursive: true, force: true });
