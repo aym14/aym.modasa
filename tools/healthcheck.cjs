@@ -133,7 +133,11 @@ for (const syncedFile of ['index.html', 'sw.js', 'party-cloud.js', 'party-reques
 }
 assert.ok(html.includes('window.aymServerFetch='), 'cross-origin and same-origin server API helper must be present');
 assert.ok(html.includes("'/functions/v1/entry-sms'"), 'Supabase Entry SMS Edge Function integration must be present');
+assert.ok(html.includes('id="loginRegisterPartyLink"'), 'Party login must display Mobile-First Party Registration link');
+assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /\/functions\/v1\/party-mobile-registration/, 'Party registration script must call party-mobile-registration Edge Function');
+assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /register:registerEntry/, 'Party login module must expose register() wizard');
+assert.ok(fs.existsSync('supabase/migrations/202611280001_aym_party_mobile_self_registration.sql'), 'Party mobile self-registration SQL migration must exist');
 assert.ok(!html.includes("fetch('./api/auth/"), 'relative ./api/auth/ calls must not exist directly');
 assert.ok(!html.includes("fetch('./api/sms/send'"), 'relative ./api/sms/send calls must not exist directly');
-console.log('PASS: root/site parity, Supabase Entry SMS, and Server API URL resolution');
+console.log('PASS: root/site parity, Party Mobile-First Registration, Supabase Entry SMS, and Server API URL resolution');
 

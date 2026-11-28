@@ -9,5 +9,8 @@ verify_jwt = false
 [functions.party-password-auth]
 verify_jwt = false
 
+[functions.party-mobile-registration]
+verify_jwt = false
+
 [functions.entry-sms]
 verify_jwt = false

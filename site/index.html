@@ -9567,6 +9567,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <p class="ns-mobile-party-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="mobilePartyQrNote">The same public QR works for every Party. Never scan the Admin Cloud Join QR.</span></p>
 <div class="login-links">
 <a id="loginCreateAdminLink" onclick="showSignupForm()"><i class="fas fa-user-plus"></i> <span data-aym-login-copy="createAdmin">Create new Admin</span></a>
+<a id="loginRegisterPartyLink" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.')"><i class="fas fa-user-check"></i> <span data-aym-login-copy="registerPartyMobile">New Party Registration</span></a>
 <a id="loginCreatePartyLink" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.setup(document.getElementById('loginUsername').value):showToast('Party password setup is unavailable. Reload the page and try again.')"><i class="fas fa-key"></i> <span data-aym-login-copy="setupPartyPassword">Set / Reset Party Password</span></a>
 <a id="loginPartyHelpLink" style="display:none" onclick="showToast(window.aymLoginCopy?window.aymLoginCopy('partyHelp'):'Ask your Admin to confirm your registered mobile and email.')"><i class="fas fa-circle-question"></i> <span data-aym-login-copy="needHelp">મદદ જોઈએ?</span></a>
 <a id="loginVerifyPartyLink" style="display:none;" onclick="showVerifyMobileForm()"><i class="fas fa-phone"></i> મોબાઇલ ચકાસો</a>
@@ -13792,6 +13793,8 @@ LedgerFeatures.identity.setLoginFormMode = function (mode) {
   if (partyOtpButton) partyOtpButton.style.display = 'none';
   const createAdminLink = $('#loginCreateAdminLink');
   if (createAdminLink) createAdminLink.style.display = role === 'admin' && !users.some(user => user && user.role === 'admin') ? '' : 'none';
+  const registerPartyLink = $('#loginRegisterPartyLink');
+  if (registerPartyLink) registerPartyLink.style.display = isPartyLogin ? '' : 'none';
   const createPartyLink = $('#loginCreatePartyLink');
   if (createPartyLink) createPartyLink.style.display = isPartyLogin ? '' : 'none';
   const partyHelpLink = $('#loginPartyHelpLink');
@@ -22804,7 +22807,19 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
             if (lDec && cOpen) { out.push(ct0 > lt0 + 5000 ? C : L); return; }
             if (cDec && lOpen) { out.push(lt0 > ct0 + 5000 ? L : C); return; }
           }
-          var lt = nsRecTs(l), ct = nsRecTs(c); out.push(lt > ct ? l : c);
+          var lt = nsRecTs(l), ct = nsRecTs(c);
+          var winner = lt > ct ? l : c;
+          if (kind === 'parties' && winner === l && c && c.email && !l.email) {
+            winner = Object.assign({}, l, {
+              email: c.email,
+              fatherName: l.fatherName || c.fatherName || '',
+              guardianName: l.guardianName || c.guardianName || '',
+              address: l.address || c.address || '',
+              occupation: l.occupation || c.occupation || '',
+              registeredAt: l.registeredAt || c.registeredAt || ''
+            });
+          }
+          out.push(winner);
         }
       } else if (l && !c) {
         out.push(l); /* ફક્ત અહીં છે → રાખો (ક્લાઉડ પર હજી પહોંચ્યું નથી) */
@@ -45336,7 +45351,8 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.partyOtpHelp='Forgot your password? Use “Set / Reset Party Password” to verify your registered mobile by email OTP.'; COPY.gu.partyOtpHelp='પાસવર્ડ ભૂલાયો? “Set / Reset Party Password”થી નોંધાયેલ મોબાઇલ પર email OTP ચકાસો.'; COPY.hi.partyOtpHelp='पासवर्ड भूल गए? “Set / Reset Party Password” से पंजीकृत मोबाइल पर email OTP सत्यापित करें।';
   COPY.en.mobilePartyQrNote='The same public QR works for every Party. Never scan the Admin Cloud Join QR.'; COPY.gu.mobilePartyQrNote='આ જ જાહેર QR દરેક પાર્ટી માટે છે. Adminનું Cloud Join QR સ્કેન ન કરો.'; COPY.hi.mobilePartyQrNote='यह सार्वजनिक QR हर पार्टी के लिए है। Admin का Cloud Join QR स्कैन न करें।';
   COPY.en.createPartyAccount='Create Party account'; COPY.gu.createPartyAccount='પાર્ટી ખાતું બનાવો'; COPY.hi.createPartyAccount='पार्टी खाता बनाएँ';
-  COPY.en.setupPartyPassword='Set / Reset Party Password'; COPY.gu.setupPartyPassword='પાર્ટી પાસવર્ડ સેટ / બદલો'; COPY.hi.setupPartyPassword='पार्टी पासवर्ड सेट / बदलें';
+  COPY.en.registerPartyMobile='New Party Registration (Verify Mobile)'; COPY.gu.registerPartyMobile='નવું પાર્ટી રજિસ્ટ્રેશન (મોબાઇલથી)'; COPY.hi.registerPartyMobile='नया पार्टी रजिस्ट्रेशन (मोबाइल से)';
+  COPY.en.setupPartyPassword='Forgot / Reset Party Password'; COPY.gu.setupPartyPassword='પાસવર્ડ ભૂલાયો / બદલો'; COPY.hi.setupPartyPassword='पार्टी पासवर्ड भूल गए / बदलें';
   COPY.en.needHelp='Need help?'; COPY.gu.needHelp='મદદ જોઈએ?'; COPY.hi.needHelp='मदद चाहिए?';
   COPY.en.partyHelp='Ask your Admin to confirm your registered email and mobile.'; COPY.gu.partyHelp='તમારો ઈમેલ અને મોબાઇલ નોંધાયેલા છે કે નહીં તે Adminને પૂછો.'; COPY.hi.partyHelp='Admin से अपना दर्ज ईमेल और मोबाइल जाँचने को कहें।';
   COPY.en.createAdmin='Create new Admin'; COPY.gu.createAdmin='નવો એડમિન બનાવો'; COPY.hi.createAdmin='नया एडमिन बनाएँ';
