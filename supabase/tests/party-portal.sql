@@ -101,6 +101,40 @@ begin
  if has_function_privilege('authenticated','public.aym_rebuild_party_portal()','EXECUTE') then raise exception 'Party may call the projection rebuild'; end if;
 end $$;
 reset role;
+-- Request/profile guards: a name the Admin is allowed to store must never break
+-- the Party request, and a short member name must stay savable by that Party.
+update public.aym_cloud_ledger_snapshots
+   set data = jsonb_set(data,'{parties,0,name}',to_jsonb(repeat(chr(0x0a95),200))), updated_at = now()
+ where organization_id = current_setting('aym.test_org')::uuid;
+set local role authenticated;
+do $$
+declare rid uuid; stored text; ok jsonb;
+begin
+ if (select count(*) from public.aym_party_portal
+      where organization_id = current_setting('aym.test_org')::uuid
+        and party_ref = 'own-party'
+        and length(data->'parties'->0->>'name') = 200) <> 1 then raise exception 'Long name did not reach the projection'; end if;
+ rid := public.aym_submit_party_request(current_setting('aym.test_org')::uuid,'isolation-test','own-party',
+        'Long name request', 'Message for the request and profile guard');
+ select party_name into stored from public.aym_party_requests where id = rid;
+ if stored is null then raise exception 'Request with a long party name was rejected'; end if;
+ if length(stored) <> 160 then raise exception 'Long party name was not clamped to 160 characters'; end if;
+ ok := public.aym_update_my_party_profile(current_setting('aym.test_org')::uuid,'isolation-test','own-party',
+        'AB','Father','Address','Business');
+ if ok->>'ok' is distinct from 'true' then raise exception 'Two-character profile name rejected'; end if;
+ if (select data->'parties'->0->>'name' from public.aym_party_portal
+      where organization_id = current_setting('aym.test_org')::uuid and party_ref = 'own-party')
+    is distinct from 'AB' then raise exception 'Short rename did not propagate to the projection'; end if;
+ begin
+   perform public.aym_update_my_party_profile(current_setting('aym.test_org')::uuid,'isolation-test','own-party','   ','','','');
+   raise exception 'Blank party name was accepted';
+ exception when others then
+   -- the RPC raises with a custom SQLSTATE, so a raise_exception handler would
+   -- let the expected rejection escape and abort the whole test.
+   if sqlstate <> '22023' or sqlerrm <> 'Profile details are invalid.' then raise; end if;
+ end;
+end $$;
+reset role;
 -- Removing a Party email from an approved snapshot revokes the projection.
 update public.aym_cloud_ledger_snapshots set data=jsonb_set(data,'{parties,0,email}','"revoked@example.invalid"')
 where organization_id=current_setting('aym.test_org')::uuid;
@@ -110,4 +144,4 @@ do $$ begin
 end $$;
 reset role;
 rollback;
-select 'PASS: complete own projection, guarantor directory, whitespace-collapsed keys, cross-Party denial, secret filtering, no Admin snapshot, no writes, no anonymous access, revocation; fixtures rolled back' as result;
+select 'PASS: complete own projection, guarantor directory, whitespace-collapsed keys, request and profile guards, cross-Party denial, secret filtering, no Admin snapshot, no writes, no anonymous access, revocation; fixtures rolled back' as result;

@@ -11946,9 +11946,26 @@ LedgerFeatures.cloud.syncPushToCloud = async function () {
     setSyncStatus('syncing', 'મોકલાય છે…');
     appendSyncLog('Push → Supabase', 'info');
     try {
-      const payload = getCloudDataPayload();
-      payload._meta.pushedAt = new Date().toISOString();
-      await supabaseUpsert(payload);
+      /* supabaseUpsert compares on the updated_at it read a moment earlier, so a
+         second Admin device that lands its push in between makes this one fail.
+         Re-pull, merge the winner's rows and retry instead of losing the edit —
+         the same compare-and-swap loop the Party request path already uses. */
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const payload = getCloudDataPayload();
+          payload._meta.pushedAt = new Date().toISOString();
+          await supabaseUpsert(payload);
+          break;
+        } catch (casErr) {
+          if (!casErr || !casErr.syncConflict || attempt >= 3) throw casErr;
+          appendSyncLog('Push collided with another device — merging and retrying (' + attempt + '/3)', 'info');
+          const remote = await supabaseFetchRow();
+          if (remote && remote.data) {
+            applyCloudData(remote.data);
+            persistAll();
+          }
+        }
+      }
       cloudCfg.lastSync = new Date().toISOString();
       cloudCfg.lastSyncTs = Date.now();
       saveCloudConfig(cloudCfg);
@@ -14039,7 +14056,7 @@ LedgerFeatures.identity.saveProfile = async function () {
   const minPw = isCloudParty ? 8 : 4;
   if (newPw && newPw.length < minPw) return showToast(`⚠️ પાસવર્ડ ઓછામાં ઓછા ${minPw} અક્ષરનો હોવો જોઈએ`);
   if (isCloudParty) {
-    if (name.trim().length < 3) return showToast('⚠️ પૂરું નામ ઓછામાં ઓછું 3 અક્ષરનું હોવું જોઈએ');
+    if (name.trim().length > 160) return showToast('⚠️ પૂરું નામ 160 અક્ષર સુધીનું રાખો');
     if (mobile && knownMobile && mobile !== knownMobile) return showToast('📞 મોબાઇલ નંબર બદલવા એડમિનનો સંપર્ક કરો');
     try {
       if (newPw) {
@@ -15047,31 +15064,6 @@ LedgerFeatures.settings.saveQuickParty = function () {
   showToast('✅ સભ્ય ઉમેરાયો');
   $('#entryVoucherNo').focus();
   if (typeof refreshEntryModulePanel === 'function') setTimeout(refreshEntryModulePanel, 100);
-};
-LedgerFeatures.settings.saveEditParty = function (id) {
-  if (!isAdmin()) return;
-  const p = parties.find(x => x.id === id);
-  if (!p) return;
-  const n = document.getElementById('epn_' + id)?.value.trim();
-  const mRaw = document.getElementById('epm_' + id)?.value.trim() || '';
-  const m = mRaw ? normalizeMobile(mRaw) : '';
-  if (!n) return showToast('⚠️ નામ જરૂરી');
-  if (!isValidPartyName(n)) return showToast('⚠️ અયોગ્ય નામ');
-  if (m && mobileInUse(m, '', id)) return showToast('⚠️ આ મોબાઇલ પહેલેથી વપરાયેલો છે');
-  p.name = n;
-  p.mobile = m;
-  users.filter(u => u.role === 'party' && u.partyId === id).forEach(u => {
-    if (m) {
-      u.mobile = m;
-      u.username = m;
-    }
-  });
-  persistAll();
-  populatePartyList();
-  renderCategoryMultiDropdown();
-  if (isAdmin() || isViewer()) renderTable();else renderPartyCategoryReport();
-  renderSettingsParties();
-  showToast('✅ અપડેટ થયું');
 };
 LedgerFeatures.settings.updateCategorySummary = function () {
   const f = getFiltered(),
