@@ -15,7 +15,7 @@ begin
     {"id":"own-party","name":"Own sample","email":"__AYM_VERIFIED_TEST_EMAIL__","mobile":"+919876543210","password":"must-not-leak"},
     {"id":"other-party","name":"Other sample","email":"other@example.invalid","mobile":"+919876543211"},
     {"id":"third-party","name":"Third sample"},
-    {"id":"fourth-party","name":"Fourth sample"}
+    {"id":"fourth-party","name":"Fourth  sample"},{"id":"fifth-party","name":"Fifth sample"}
   ],
   "entries":[
     {"id":"own-entry","partyId":"own-party","categoryId":"cat-1","date":"2026-01-10","type":"income","amount":100,"remarks":"own note","voucherNo":"V-1","privateNote":"must-not-leak"},
@@ -24,9 +24,11 @@ begin
   "categories":[{"id":"cat-1","name":"Donation","type":"income","internalNote":"must-not-leak"}],
   "customModules":[{"id":"mod-1","name":"Loan","kind":"loan","isLoanModule":true,"internalNote":"must-not-leak"}],
   "moduleRecords":[
-    {"id":"own-rec","partyId":"own-party","moduleId":"mod-1","amount":100000,"totalInstallments":10,"installmentAmount":10000,"loanDate":"2025-01-05","payments":[{"id":"pay-1","amount":10000,"date":"2025-02-05"},{"id":"pay-2","amount":500,"date":"2025-03-05","paymentType":"penalty"}],"secretAdminField":"must-not-leak"}
+    {"id":"own-rec","partyId":"own-party","moduleId":"mod-1","amount":100000,"totalInstallments":10,"installmentAmount":10000,"loanDate":"2025-01-05","payments":[{"id":"pay-1","amount":10000,"date":"2025-02-05"},{"id":"pay-2","amount":500,"date":"2025-03-05","paymentType":"penalty"}],"secretAdminField":"must-not-leak"},
+    {"id":"other-rec","partyId":"other-party","moduleId":"mod-1","amount":50000,"totalInstallments":12,"installmentAmount":5000,"loanDate":"2025-02-05","payments":[{"id":"pay-9","amount":1000,"date":"2025-03-05"}]}
   ],
-  "loanForms":[{"id":"own-loan","partyId":"own-party","comNo":"AYM-L-1","date":"2025-01-05","amount":100000,"status":"approved","moduleRecordId":"own-rec","guarantors":[{"name":"Other sample"},{"name":"Third sample"}],"secretAdminField":"must-not-leak"}],
+  "loanForms":[{"id":"own-loan","partyId":"own-party","comNo":"AYM-L-1","date":"2025-01-05","amount":100000,"status":"approved","moduleRecordId":"own-rec","guarantors":[{"name":"Other sample"},{"name":"Third sample"}],"secretAdminField":"must-not-leak"},
+    {"id":"other-loan","partyId":"other-party","comNo":"AYM-L-2","date":"2025-02-05","amount":50000,"status":"approved","moduleRecordId":"other-rec","guarantors":[{"name":"Fourth  sample"}]}],
   "guarantorChangeForms":[
     {"id":"own-gc","loanRecordId":"own-rec","applicantName":"Own sample","reason":"swap","adminNote":"please attach the land paper","internalDraft":"must-not-leak"},
     {"id":"other-gc","loanRecordId":"other-rec","applicantName":"Other sample","reason":"swap"}
@@ -80,7 +82,12 @@ begin
  if (result->'guarantorDirectory'->'other sample'->>'guaranteeCount') is distinct from '1' then raise exception 'Directory must count existing guarantor roles'; end if;
  if (result->'guarantorChangeForms'->0->>'adminNote') is distinct from 'please attach the land paper' then raise exception 'Admin note for this Party must reach them'; end if;
  if (select count(*) from jsonb_array_elements(result->'guarantorChangeForms') g where g ? 'internalDraft') <> 0 then raise exception 'Internal Admin drafting field must not be published'; end if;
- if (result->'guarantorDirectory'->'fourth sample'->>'available') is distinct from 'true' then raise exception 'Directory must keep a clean member selectable'; end if;
+ if (result->'guarantorDirectory'->'fourth sample'->>'available') is distinct from 'false' then raise exception 'Directory must block a member guaranteeing another partys active loan'; end if;
+ if (result->'guarantorDirectory'->'fourth sample'->>'guaranteeCount') is distinct from '1' then raise exception 'Directory must match a guarantor name written with extra spaces'; end if;
+ if (result->'guarantorDirectory'->'fourth sample'->>'name') is distinct from 'Fourth sample' then raise exception 'Directory must publish the whitespace-collapsed display name'; end if;
+ if (result->'guarantorDirectory'->'fifth sample'->>'available') is distinct from 'true' then raise exception 'Directory must keep a clean member selectable'; end if;
+ if exists(select 1 from jsonb_object_keys(result->'guarantorDirectory') k where k <> btrim(regexp_replace(k,'\s+',' ','g'))) then raise exception 'Directory keys must be whitespace-collapsed'; end if;
+ if jsonb_typeof(result->'moduleRecords'->0->'payments') <> 'array' then raise exception 'Own loan payments must stay an array'; end if;
 
  -- Allowlists must keep Admin-only values out.
  if result::text like '%must-not-leak%' then raise exception 'Private data leaked'; end if;
@@ -94,6 +101,40 @@ begin
  if has_function_privilege('authenticated','public.aym_rebuild_party_portal()','EXECUTE') then raise exception 'Party may call the projection rebuild'; end if;
 end $$;
 reset role;
+-- Request/profile guards: a name the Admin is allowed to store must never break
+-- the Party request, and a short member name must stay savable by that Party.
+update public.aym_cloud_ledger_snapshots
+   set data = jsonb_set(data,'{parties,0,name}',to_jsonb(repeat(chr(0x0a95),200))), updated_at = now()
+ where organization_id = current_setting('aym.test_org')::uuid;
+set local role authenticated;
+do $$
+declare rid uuid; stored text; ok jsonb;
+begin
+ if (select count(*) from public.aym_party_portal
+      where organization_id = current_setting('aym.test_org')::uuid
+        and party_ref = 'own-party'
+        and length(data->'parties'->0->>'name') = 200) <> 1 then raise exception 'Long name did not reach the projection'; end if;
+ rid := public.aym_submit_party_request(current_setting('aym.test_org')::uuid,'isolation-test','own-party',
+        'Long name request', 'Message for the request and profile guard');
+ select party_name into stored from public.aym_party_requests where id = rid;
+ if stored is null then raise exception 'Request with a long party name was rejected'; end if;
+ if length(stored) <> 160 then raise exception 'Long party name was not clamped to 160 characters'; end if;
+ ok := public.aym_update_my_party_profile(current_setting('aym.test_org')::uuid,'isolation-test','own-party',
+        'AB','Father','Address','Business');
+ if ok->>'ok' is distinct from 'true' then raise exception 'Two-character profile name rejected'; end if;
+ if (select data->'parties'->0->>'name' from public.aym_party_portal
+      where organization_id = current_setting('aym.test_org')::uuid and party_ref = 'own-party')
+    is distinct from 'AB' then raise exception 'Short rename did not propagate to the projection'; end if;
+ begin
+   perform public.aym_update_my_party_profile(current_setting('aym.test_org')::uuid,'isolation-test','own-party','   ','','','');
+   raise exception 'Blank party name was accepted';
+ exception when others then
+   -- the RPC raises with a custom SQLSTATE, so a raise_exception handler would
+   -- let the expected rejection escape and abort the whole test.
+   if sqlstate <> '22023' or sqlerrm <> 'Profile details are invalid.' then raise; end if;
+ end;
+end $$;
+reset role;
 -- Removing a Party email from an approved snapshot revokes the projection.
 update public.aym_cloud_ledger_snapshots set data=jsonb_set(data,'{parties,0,email}','"revoked@example.invalid"')
 where organization_id=current_setting('aym.test_org')::uuid;
@@ -103,4 +144,4 @@ do $$ begin
 end $$;
 reset role;
 rollback;
-select 'PASS: complete own projection, guarantor directory, cross-Party denial, secret filtering, no Admin snapshot, no writes, no anonymous access, revocation; fixtures rolled back' as result;
+select 'PASS: complete own projection, guarantor directory, whitespace-collapsed keys, request and profile guards, cross-Party denial, secret filtering, no Admin snapshot, no writes, no anonymous access, revocation; fixtures rolled back' as result;
