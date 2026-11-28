@@ -90,14 +90,15 @@ returns jsonb language sql stable set search_path = '' as $$
     group by party_id
   ),
   roles as (
-    select distinct lower(btrim(g ->> 'name')) as gkey,
+    -- whitespace-collapsed key: 'Suresh  Shah' and 'Suresh Shah' are one person
+    select distinct lower(btrim(regexp_replace(g ->> 'name', '\s+', ' ', 'g'))) as gkey,
            l ->> 'id' as form_id,
            coalesce(r.outstanding > 0.005, false) as role_active,
            coalesce(r.amount > 0 and r.outstanding <= r.amount / 2, false) as role_half_paid
     from jsonb_array_elements(public.aym_arr(snapshot, 'loanForms')) l
     cross join lateral jsonb_array_elements(public.aym_arr(l, 'guarantors')) g
     left join recs r on r.id = l ->> 'moduleRecordId'
-    where nullif(btrim(coalesce(g ->> 'name', '')), '') is not null
+    where nullif(btrim(regexp_replace(coalesce(g ->> 'name', ''), '\s+', ' ', 'g')), '') is not null
   ),
   role_agg as (
     select gkey,
@@ -108,18 +109,18 @@ returns jsonb language sql stable set search_path = '' as $$
     group by gkey
   ),
   per_party as (
-    select lower(btrim(p ->> 'name')) as pkey,
+    select lower(btrim(regexp_replace(p ->> 'name', '\s+', ' ', 'g'))) as pkey,
            p ->> 'id' as pid,
-           btrim(p ->> 'name') as pname,
+           btrim(regexp_replace(p ->> 'name', '\s+', ' ', 'g')) as pname,
            coalesce(o.has_active_loan, false) as has_active_loan,
            coalesce(ra.guarantee_count, 0) as guarantee_count,
            coalesce(ra.blocks, false) as blocks,
            coalesce(ra.partials, false) as partials
     from jsonb_array_elements(public.aym_arr(snapshot, 'parties')) p
     left join own o on o.party_id = p ->> 'id'
-    left join role_agg ra on ra.gkey = lower(btrim(p ->> 'name'))
-    where nullif(btrim(coalesce(p ->> 'name', '')), '') is not null
-      and length(btrim(p ->> 'name')) >= 3
+    left join role_agg ra on ra.gkey = lower(btrim(regexp_replace(p ->> 'name', '\s+', ' ', 'g')))
+    where nullif(btrim(regexp_replace(coalesce(p ->> 'name', ''), '\s+', ' ', 'g')), '') is not null
+      and length(btrim(regexp_replace(p ->> 'name', '\s+', ' ', 'g'))) >= 3
   )
   select coalesce(jsonb_object_agg(x.pkey, x.info), '{}'::jsonb)
   from (
@@ -161,15 +162,20 @@ declare
   gc_rec_ids text[];
   has_any boolean;
 begin
-  -- A snapshot write without a parties array is not a ledger sync (a partial
-  -- or foreign payload). Keep the last good projection instead of wiping it.
-  if jsonb_typeof(NEW.data -> 'parties') is distinct from 'array' then
+  -- Only a payload that really looks like an Admin ledger sync may change the
+  -- projections. The app always writes both collections, so a partial, foreign
+  -- or hand-made write (a repair, a foreign importer, a legacy client) must
+  -- leave the last good projection alone instead of locking every Party out.
+  if jsonb_typeof(NEW.data -> 'parties') is distinct from 'array'
+     or jsonb_typeof(NEW.data -> 'entries') is distinct from 'array' then
     return NEW;
   end if;
 
   delete from public.aym_party_portal
    where organization_id = NEW.organization_id and sync_key = NEW.sync_key;
 
+  -- Wiping above is deliberate: removing a Party e-mail must revoke its row.
+  -- If no party carries a usable e-mail any more, the rebuild stops here.
   select count(*) > 0 into has_any
   from jsonb_array_elements(NEW.data -> 'parties') q
   where nullif(q ->> 'id', '') is not null

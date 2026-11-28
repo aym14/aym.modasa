@@ -14,6 +14,8 @@ Setup અને migration માટે package rootમાં `supabase/README-GU
 
 `supabase/tests/party-portal.sql` Dashboard → SQL Editorમાં project owner તરીકે ચલાવો. તે આઇસોલેશન ટેસ્ટ છે: આઇડેન્ટિટી મેપિંગ, પોતાના જ records, બીજા Partyનો deny, Adminની private fields છૂટી ન જાય, Party પાસે write privilege ન રહ્યું — બધું એક જ transactionમાં તપાસી છેલ્લે `rollback` કરે છે, એટલે કોઈ નમૂનો ડેટા સચવાતો નથી. નવા migration પછી તે ફરી ચલાવો.
 
+ફીક્સ રાઉન્ડ (2026-11-28): જામીન પૂલમાં નામની કી હવે અવકાશ-અસંવેદનશીલ છે (બે-શબ્દો અને ગુજરાતી નામો સુરક્ષિત, Admin નો સ્થાનિક ફેરફાર બચે છે, `'Suresh  Shah'` એક જ વ્યક્તિ), Loan અને Guarantor-Change ફોર્મની datalist એ જ કી વાપરે છે, સંદેશની subject 120 અને body 4000 અક્ષરની DB મર્યાદા સાથે બંધાય છે (મોટો સંદેશ તરત સ્પષ્ટ દોષ બતાવે છે), અને `aym_rebuild_party_portal()` અધૂરા કે વિદેશી snapshot payloadથી પોતાનો પ્રોજેક્શન સાફ કરતું નથી. `node tools/guarantor-pool.test.cjs` આ જ પરિસ્થિતિઓ ચકાસે છે અને કેશ નામ `v1.2.100-party-portal-complete-2` છે.
+
 ## GitHub Pages ફાઇલો
 
 `index.html`, `manifest.json`, `sw.js`, `icons/` અને `licensing-config.json`ને Pagesના rootમાં રાખો.

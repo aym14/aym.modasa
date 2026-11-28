@@ -19351,11 +19351,13 @@ LedgerFeatures.guarantors.guarantorDatalistRows = function (opts) {
   const o = opts || {};
   const pool = typeof LedgerFeatures.guarantors.getGuarantorPool === 'function' ? LedgerFeatures.guarantors.getGuarantorPool() : [];
   const borrowerId = o.borrowerId || null;
-  const borrowerName = String(o.borrowerName || '').trim().toLowerCase();
+  const keyName = typeof LedgerFeatures.guarantors.guarantorNameKey === 'function'
+    ? LedgerFeatures.guarantors.guarantorNameKey : v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
+  const borrowerName = keyName(o.borrowerName);
   const selectedIds = Array.isArray(o.selectedIds) ? o.selectedIds.map(String) : [];
-  const selectedNames = (o.selectedNames || []).map(v => String(v || '').trim().toLowerCase()).filter(Boolean);
+  const selectedNames = (o.selectedNames || []).map(keyName).filter(Boolean);
   return pool.filter(r => {
-    const lower = String(r.name).trim().toLowerCase();
+    const lower = keyName(r.name);
     if (borrowerId && String(r.id) === String(borrowerId)) return false;
     if (borrowerName && lower === borrowerName) return false;
     if (selectedIds.length && selectedIds.indexOf(String(r.id)) >= 0) return false;
@@ -19718,11 +19720,19 @@ LedgerFeatures.guarantors.collectGcGuarantorsFromUI = function () {
    Admin's privacy-safe `guarantorDirectory` projection. The two sources are
    merged by name, and the local evaluation always wins when both know a name.
    ------------------------------------------------------------------------ */
+/* Names link a party row to a guarantor entry, so both sides are compared after
+   collapsing repeated spaces — 'Suresh  Shah' and 'Suresh Shah' are one person. */
+LedgerFeatures.guarantors.guarantorNameKey = function (v) {
+  return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
+};
 LedgerFeatures.guarantors.getGuarantorPool = function () {
+  const nameKey = typeof LedgerFeatures.guarantors.guarantorNameKey === 'function'
+    ? LedgerFeatures.guarantors.guarantorNameKey
+    : v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase();
   const local = (typeof parties !== 'undefined' && Array.isArray(parties) ? parties : []).filter(p => isValidPartyForList(p));
   const rows = [];
   const byName = new Map();
-  local.forEach(p => byName.set(String(p.name).trim().toLowerCase(), p));
+  local.forEach(p => byName.set(nameKey(p.name), p));
   local.forEach(p => {
     const check = isPartyAvailableAsGuarantor(p.id, null, null, null);
     rows.push({
@@ -19743,16 +19753,23 @@ LedgerFeatures.guarantors.getGuarantorPool = function () {
       const d = dir[key] || {};
       const name = String(d.name || key || '').trim();
       if (!name) return;
-      const lower = name.toLowerCase();
+      const lower = nameKey(name);
       const own = byName.get(lower);
       if (own) {
         const row = rows.find(r => r.id === own.id);
         if (row) {
           row.directory = d;
-          if (!row.available && d && d.available && /already selected|borrower/i.test(String(row.reason || ''))) {
-            /* the Admin-only checks (open form, self) do not apply to the Party view */
+          const why = String(row.reason || '');
+          /* Only reasons that come from the Admin's own editing context may be
+             relaxed here: which form is open, who is already picked in it. A real
+             blocker (an active loan, an invalid name, the borrower themself) is
+             never overridden, or the Party list would offer an ineligible name. */
+          if (!row.available && d && d.available
+              && !/active loan|invalid name|borrower/i.test(why)
+              && /already (a )?selected|already a guarantor|open form|draft|pending/i.test(why)) {
             row.available = true;
             row.partial = !!d.partial;
+            row.reason = d.partial ? '⚠️ Guarantor on a 50%+ paid loan (valid as one guarantor)' : '✅ Can be a guarantor';
           }
         }
         return;
@@ -20550,14 +20567,21 @@ LedgerFeatures.messages.sendMessage = async function () {
     let partySubject = '📩 Party સંદેશ';
     try {
       const p = getParty(partyId);
-      partySubject = '📩 સંદેશ — ' + ((p && p.name) || fromName || 'Party');
+      /* AymPartyRequests route the reply through aym_submit_party_request(),
+         which keeps the subject between 2 and 120 characters while a party name
+         may reach 160 — so the name is shortened instead of losing the message. */
+      const who = String((p && p.name) || fromName || 'Party').replace(/\s+/g, ' ').trim();
+      partySubject = ('📩 સંદેશ — ' + who).slice(0, 120);
     } catch (e) {}
+    if (text.length > 4000) {
+      return showToast('⚠️ એક સંદેશમાં વધુમાં વધુ ૪૦૦૦ અક્ષર મોકલી શકાય (હાલ ' + text.length + ')');
+    }
     LedgerFeatures.messages._sending = true;
-    let sent = false;
-    try { sent = !!(await window.AYMPO.submitPartyRequest(partySubject, text)); } catch (e) { sent = false; }
+    let sent = false, sendErr = '';
+    try { sent = !!(await window.AYMPO.submitPartyRequest(partySubject, text)); } catch (e) { sendErr = String((e && e.message) || ''); }
     if (!sent) {
       LedgerFeatures.messages._sending = false;
-      return showToast('❌ સંદેશ મોકલાયો નથી — ઇન્ટરનેટ/સેશન તપાસી ફરી પ્રયાસ કરો');
+      return showToast('❌ સંદેશ મોકલાયો નથી — ' + (sendErr || 'ઇન્ટરનેટ/સેશન તપાસી ફરી પ્રયાસ કરો'));
     }
     const local = {
       id: uid(),
