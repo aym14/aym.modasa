@@ -18,6 +18,9 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/healthcheck.cjs
+      - run: node tools/i18n-language.test.cjs
+      - run: node tools/guarantor-pool.test.cjs
+      - run: node tools/login-cloud-pull.test.cjs
       - run: node tools/edge-functions.test.mjs
       - run: node tools/server.test.mjs
       - uses: actions/upload-pages-artifact@v5

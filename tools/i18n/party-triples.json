@@ -1,0 +1,622 @@
+[
+ [
+  "મારી મોકલેલી અરજીઓ અને સ્થિતિ",
+  "My requests and their status",
+  "मेरी भेजी गई अरज़ियाँ और उनकी स्थिति"
+ ],
+ [
+  "✉️ નવી વિનંતી મોકલો 🔄 તાજું કરો",
+  "✉️ Send a new request 🔄 Refresh",
+  "✉️ नया अनुरोध भेजें 🔄 ताज़ा करें"
+ ],
+ [
+  "તમે હજુ સુધી કોઈ ઓનલાઇન અરજી કે વિનંતી મોકલી નથી. નવી વિનંતી મોકલવા નીચે “✉️ નવી વિનંતી મોકલો” દબાવો.",
+  "You have not sent any online request yet. To send one, tap “✉️ Send a new request” below.",
+  "आपने अभी कोई ऑनलाइन अरज़ नहीं भेजी है। नई भेजने के लिए नीचे “✉️ नया अनुरोध भेजें” दबाएँ।"
+ ],
+ [
+  "અરજીઓની સ્થિતિ લાવી શકાઈ નથી.",
+  "The request status could not be loaded.",
+  "अरज़ियों की स्थिति नहीं लाई जा सकी।"
+ ],
+ [
+  "એડમિનને વિનંતી મોકલો",
+  "Send a request to the admin",
+  "एडमिन को अनुरोध भेजें"
+ ],
+ [
+  "જેમ કે: હિસાબ અંગે પૂછપરછ",
+  "For example: a question about my ledger",
+  "जैसे: हिसाब के बारे में पूछताछ"
+ ],
+ [
+  "તમારી વિનંતી લખો",
+  "Write your request",
+  "अपना अनुरोध लिखें"
+ ],
+ [
+  "📋 મારી અરજીઓની સ્થિતિ મોકલો",
+  "📋 Send my request status",
+  "📋 मेरी अरज़ियों की स्थिति भेजें"
+ ],
+ [
+  "વિષય અને વિગતો લખો.",
+  "Write the subject and the details.",
+  "विषय और विवरण लिखें।"
+ ],
+ [
+  "✅ તમારી વિનંતી એડમિનને મોકલાઈ.",
+  "✅ Your request was sent to the admin.",
+  "✅ आपका अनुरोध एडमिन को भेज दिया गया।"
+ ],
+ [
+  "વિનંતી મોકલી શકાઈ નથી.",
+  "The request could not be sent.",
+  "अनुरोध नहीं भेजा जा सका।"
+ ],
+ [
+  "લોનની માંગેલી રકમ (₹)",
+  "Loan amount requested (₹)",
+  "ऋण के लिए माँगी रकम (₹)"
+ ],
+ [
+  "ઉદાહરણ: 50000",
+  "Example: 50000",
+  "उदाहरण: 50000"
+ ],
+ [
+  "લોનનો હેતુ",
+  "Purpose of the loan",
+  "ऋण का उद्देश्य"
+ ],
+ [
+  "લોન શા માટે જોઈએ છે?",
+  "Why do you need the loan?",
+  "ऋण क्यों चाहिए?"
+ ],
+ [
+  "ઉદાહરણ: લોન નંબર",
+  "Example: loan number",
+  "उदाहरण: ऋण संख्या"
+ ],
+ [
+  "બદલવાનું કારણ",
+  "Reason for the change",
+  "बदलाव का कारण"
+ ],
+ [
+  "કારણ લખો",
+  "Write the reason",
+  "कारण लिखें"
+ ],
+ [
+  "આ અરજી સુરક્ષિત રીતે એડમિનને મોકલાશે. એડમિનની મંજૂરી પછી જ ફેરફાર અમલમાં આવશે.",
+  "This request is sent to the admin securely. The change takes effect only after the admin approves it.",
+  "यह अरज़ सुरक्षित रूप से एडमिन को भेजी जाएगी। बदलाव एडमिन की स्वीकृति के बाद ही लागू होगा।"
+ ],
+ [
+  "જરૂરી વધારાની માહિતી",
+  "Extra information needed",
+  "ज़रूरी अतिरिक्त जानकारी"
+ ],
+ [
+  "અરજી મોકલી શકાઈ નથી.",
+  "The application could not be sent.",
+  "अरज़ नहीं भेजी जा सकी।"
+ ],
+ [
+  "લોન લેનારનું નામ લખો.",
+  "Write the name of the borrower.",
+  "ऋण लेने वाले का नाम लिखें।"
+ ],
+ [
+  "લોનની શરતો વાંચીને સ્વીકારો.",
+  "Read and accept the loan terms.",
+  "ऋण की शर्तें पढ़कर स्वीकार करें।"
+ ],
+ [
+  "નવા જામીનદારની વિગતો ભરો.",
+  "Fill the new guarantor's details.",
+  "नए ज़ामिनदार का विवरण भरें।"
+ ],
+ [
+  "બદલવાનું કારણ લખો.",
+  "Write the reason for the change.",
+  "बदलाव का कारण लिखें।"
+ ],
+ [
+  "✅ અરજી એડમિનની સમીક્ષા માટે મોકલાઈ.",
+  "✅ The application was sent for the admin's review.",
+  "✅ अरज़ एडमिन की समीक्षा के लिए भेज दी गई।"
+ ],
+ [
+  "પાર્ટીની ઓનલાઇન વિનંતીઓ",
+  "Online requests from members",
+  "सदस्य के ऑनलाइन अनुरोध"
+ ],
+ [
+  "હજુ કોઈ વિનંતી આવી નથી.",
+  "No request has arrived yet.",
+  "अभी कोई अनुरोध नहीं आया।"
+ ],
+ [
+  "વિનંતીની સ્થિતિ",
+  "Status of the request",
+  "अनुरोध की स्थिति"
+ ],
+ [
+  "વિનંતીઓ લાવી શકાઈ નથી. Supabaseમાં migration લાગુ છે અને Admin જોડાયેલ છે તે તપાસો.",
+  "Requests could not be loaded. Check that the Supabase migration is applied and the admin is connected.",
+  "अनुरोध नहीं लाए जा सके। देखें कि Supabase migration लगी है और एडमिन जुड़ा है।"
+ ],
+ [
+  "પાર્ટીની લોન અને જામીનદાર અરજીઓ",
+  "Loan and guarantor applications",
+  "ऋण और ज़ामिन अरज़ियाँ"
+ ],
+ [
+  "હજુ કોઈ અરજી આવી નથી.",
+  "No application has arrived yet.",
+  "अभी कोई अरज़ नहीं आई।"
+ ],
+ [
+  "માંગેલી રકમ",
+  "Amount requested",
+  "माँगी गई रकम"
+ ],
+ [
+  "લોન પાસ તારીખ",
+  "Loan pass date",
+  "ऋण पास तिथि"
+ ],
+ [
+  "ભરેલી રકમ",
+  "Amount filled",
+  "भरी गई रकम"
+ ],
+ [
+  "અરજીઓ લાવી શકાઈ નથી. Supabase migration અને Admin જોડાણ તપાસો.",
+  "Applications could not be loaded. Check the Supabase migration and the admin connection.",
+  "अरज़ियाँ नहीं लाई जा सकीं। Supabase migration और एडमिन कनेक्शन जाँचें।"
+ ],
+ [
+  "નવી સુવિધા માટે app refresh કરો.",
+  "Refresh the app for the new feature.",
+  "नई सुविधा के लिए ऐप रीफ़्रेश करें।"
+ ],
+ [
+  "Invite link બનાવી શકાઈ નથી. Supabase migration અને Admin login તપાસો.",
+  "The invite link could not be created. Check the Supabase migration and the admin login.",
+  "आमंत्रण लिंक नहीं बन सका। Supabase migration और एडमिन लॉगिन जाँचें।"
+ ],
+ [
+  "🔁 જામીનદાર ફેરફાર ફોર્મમાં અરજી ભરાઈ — તપાસીને સેવ કરો",
+  "🔁 A guarantor change was captured in the form — check it and save",
+  "🔁 ज़ामिन बदलाव फ़ॉर्म में भर गया — जाँचकर सेव करें"
+ ],
+ [
+  "⚡ એડમિન તરફથી નવો હિસાબ અપડેટ થયો!",
+  "⚡ The admin updated the ledger!",
+  "⚡ एडमिन ने हिसाब अपडेट किया!"
+ ],
+ [
+  "🔔 એડમિને તમારી અરજી / વિનંતીની સ્થિતિ અપડેટ કરી!",
+  "🔔 The admin updated the status of your application / request!",
+  "🔔 एडमिन ने आपकी अरज़/अनुरोध की स्थिति बदली!"
+ ],
+ [
+  "પાસવર્ડ ઓછામાં ઓછા 8 અક્ષરનો હોવો જોઈએ.",
+  "The password must be at least 8 characters long.",
+  "पासवर्ड कम से कम 8 अक्षर का होना चाहिए।"
+ ],
+ [
+  "આ ઈમેલ માટે Party પાસવર્ડ ખાતું મળ્યું નથી. પહેલા રજિસ્ટ્રેશન અથવા પાસવર્ડ સેટ કરો.",
+  "No member password account was found for this email. Register or set a password first.",
+  "इस ईमेल के लिए सदस्य पासवर्ड खाता नहीं मिला। पहले पंजीकरण या पासवर्ड सेट करें।"
+ ],
+ [
+  "યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર નાખો.",
+  "Enter the registered 10-digit mobile number.",
+  "पंजीकृत 10 अंकों का मोबाइल नंबर डालें।"
+ ],
+ [
+  "ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.",
+  "Too many attempts. Try again after a little while.",
+  "बहुत प्रयास हो गए। थोड़ी देर बाद फिर प्रयास करें।"
+ ],
+ [
+  "મોબાઇલ નંબર અથવા Party પાસવર્ડ ખોટો છે. (નવા સભ્ય હો તો નીચે “નવું પાર્ટી રજિસ્ટ્રેશન” પર ક્લિક કરો.)",
+  "The mobile number or the member password is wrong. (If you are a new member, tap “New member registration” below.)",
+  "मोबाइल नंबर या सदस्य पासवर्ड ग़लत है। (नए सदस्य हों तो नीचे “नया सदस्य पंजीकरण” दबाएँ।)"
+ ],
+ [
+  "લોગિન થયું, પરંતુ Party ledger access મળ્યો નથી. Admin પાસે Sync અને permissions ચકાસાવો.",
+  "You logged in, but the member ledger is not accessible. Ask the admin to check Sync and permissions.",
+  "लॉगिन हो गया, पर सदस्य हिसाब नहीं मिला। एडमिन से Sync और अनुमति जाँचवाएँ।"
+ ],
+ [
+  "Party record synced નથી. Admin પાસે Partyની વિગતો Sync કરાવો.",
+  "The member record is not synced. Ask the admin to sync your details.",
+  "सदस्य रिकॉर्ड सिंक नहीं हुआ। एडमिन से अपना विवरण सिंक करवाएँ।"
+ ],
+ [
+  "લોગિન માટે સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.",
+  "The login could not reach the server. Check the internet and try again.",
+  "लॉगिन के लिए सर्वर से जुड़ा नहीं जा सका। इंटरनेट जाँचकर फिर प्रयास करें।"
+ ],
+ [
+  "યોગ્ય નોંધાયેલ ઈમેલ નાખો.",
+  "Enter the registered email address.",
+  "पंजीकृत ईमेल पता डालें।"
+ ],
+ [
+  "ઘણા પ્રયાસ થયા છે. 15 મિનિટ પછી ફરી પ્રયાસ કરો.",
+  "Too many attempts. Try again after 15 minutes.",
+  "बहुत प्रयास हो गए। 15 मिनट बाद फिर प्रयास करें।"
+ ],
+ [
+  "ઈમેલ અથવા પાસવર્ડ ખોટો છે, અથવા હજી રજિસ્ટ્રેશન બાકી છે. નીચે “નવું રજિસ્ટ્રેશન” અથવા “પાસવર્ડ ભૂલાયો?” વાપરો.",
+  "The email or password is wrong, or registration is still pending. Use “New registration” or “Forgot password?” below.",
+  "ईमेल या पासवर्ड ग़लत है, या पंजीकरण बाक़ी है। नीचे “नया पंजीकरण” या “पासवर्ड भूल गए?” इस्तेमाल करें।"
+ ],
+ [
+  "આ ઈમેલ એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate Party રેકોર્ડ સુધારવા પડશે.",
+  "This email appears in more than one member record. The admin must fix the duplicate records.",
+  "यह ईमेल एक से ज़्यादा सदस्य रिकॉर्ड में है। एडमिन को डुप्लिकेट सुधारने होंगे।"
+ ],
+ [
+  "પાસવર્ડ સ્વીકારાયો, પણ Party રેકોર્ડ મળ્યો નથી. Adminએ Partyની વિગતો Sync કરવી પડશે.",
+  "The password was accepted, but no member record was found. The admin must sync your details.",
+  "पासवर्ड स्वीकार हुआ, पर सदस्य रिकॉर्ड नहीं मिला। एडमिन को विवरण सिंक करना होगा।"
+ ],
+ [
+  "પાસવર્ડ સ્વીકારાયો, પણ Party data access મંજૂર નથી. Adminએ Supabase Party mapping અને permissions તપાસવા પડશે.",
+  "The password was accepted, but access to the member data is denied. The admin must check the Supabase member mapping and permissions.",
+  "पासवर्ड स्वीकार हुआ, पर सदस्य डेटा की अनुमति नहीं है। एडमिन को Supabase mapping और अनुमति जाँचनी होंगी।"
+ ],
+ [
+  "સ્ટેપ 1 / 3 — મોબાઇલ વેરિફિકેશન",
+  "Step 1 / 3 — Mobile verification",
+  "चरण 1 / 3 — मोबाइल सत्यापन"
+ ],
+ [
+  "એડમિને તમારી પાર્ટીમાં લખેલો 10 અંકનો મોબાઇલ નંબર નાખીને સૌ પ્રથમ વેરિફાઇ કરો.",
+  "First verify the 10-digit mobile number the admin wrote in your member record.",
+  "सबसे पहले एडमिन ने आपके सदस्य रिकॉर्ड में लिखा 10 अंकों का मोबाइल नंबर सत्यापित करें।"
+ ],
+ [
+  "મોબાઇલ વેરિફાઇ કરો",
+  "Verify the mobile number",
+  "मोबाइल सत्यापित करें"
+ ],
+ [
+  "આ મોબાઇલ નંબર મંડળના પાર્ટી રેકોર્ડમાં મળ્યો નથી. પહેલા એડમિન પાસે તમારી પાર્ટીમાં મોબાઇલ નંબર લખાવી Cloud Sync કરાવો.",
+  "This mobile number is not in the association's member records. Ask the admin to add it to your record and run Cloud Sync first.",
+  "यह मोबाइल नंबर संघ के सदस्य रिकॉर्ड में नहीं है। पहले एडमिन से रिकॉर्ड में नंबर लिखवाकर Cloud Sync करवाएँ।"
+ ],
+ [
+  "આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયેલું છે. મોબાઇલ અને પાસવર્ડથી લૉગિન કરો, અથવા નીચે “પાસવર્ડ ભૂલાયો?” દબાવો.",
+  "This mobile number is already registered. Log in with the mobile number and password, or tap “Forgot password?” below.",
+  "यह मोबाइल नंबर पहले से पंजीकृत है। मोबाइल और पासवर्ड से लॉगिन करें, या नीचे “पासवर्ड भूल गए?” दबाएँ।"
+ ],
+ [
+  "આ મોબાઇલ નંબર એકથી વધુ પાર્ટી રેકોર્ડમાં નોંધાયેલો છે. એડમિન પાસે duplicate નંબર સુધારાવો.",
+  "This mobile number is registered in more than one member record. Ask the admin to fix the duplicate number.",
+  "यह मोबाइल नंबर एक से ज़्यादा सदस्य रिकॉर्ड में है। एडमिन से डुप्लिकेट सुधारवाएँ।"
+ ],
+ [
+  "સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસી ફરી પ્રયાસ કરો.",
+  "The server could not be reached. Check the internet and try again.",
+  "सर्वर से संपर्क नहीं हुआ। इंटरनेट जाँचकर फिर प्रयास करें।"
+ ],
+ [
+  "સ્ટેપ 2 / 3 — રજિસ્ટ્રેશન ફોર્મ",
+  "Step 2 / 3 — Registration form",
+  "चरण 2 / 3 — पंजीकरण फ़ॉर्म"
+ ],
+ [
+  "✅ મોબાઇલ નંબર વેરિફાઇ થયો: +91",
+  "✅ Mobile number verified: +91",
+  "✅ मोबाइल नंबर सत्यापित: +91"
+ ],
+ [
+  "તમારી વિગતો અને ઈમેલ આઇડી ભરીને ફોર્મ સબમિટ કરો. સબમિટ કર્યા બાદ તમારા ઈમેલ પર OTP જશે અને તમે પોતાનો પાસવર્ડ બનાવી શકશો.",
+  "Fill your details and email ID, then submit. After that an OTP is sent to your email and you can set your own password.",
+  "अपना विवरण और ईमेल आइडी भरकर फ़ॉर्म सबमिट करें। उसके बाद आपके ईमेल पर OTP आएगा और आप अपना पासवर्ड बना सकते हैं।"
+ ],
+ [
+  "પિતા / વાલીનું નામ *",
+  "Father / guardian name *",
+  "पिता / संरक्षक का नाम *"
+ ],
+ [
+  "ઈમેલ આઇડી (Email ID) *",
+  "Email ID *",
+  "ईमेल आइडी (Email ID) *"
+ ],
+ [
+  "પિતા / વાલીનું નામ લખો.",
+  "Write the father / guardian name.",
+  "पिता / संरक्षक का नाम लिखें।"
+ ],
+ [
+  "સાચું ઈમેલ આઇડી (Email ID) લખો.",
+  "Write the correct email ID.",
+  "सही ईमेल आइडी (Email ID) लिखें।"
+ ],
+ [
+  "આ ઈમેલ આઇડી બીજી પાર્ટીમાં પહેલેથી વપરાયેલ છે. કૃપા કરીને તમારું અલગ ઈમેલ આઇડી નાખો.",
+  "This email ID is already used by another member. Please use your own email ID.",
+  "यह ईमेल आइडी किसी अन्य सदस्य के पास पहले से है। कृपया अपना अलग ईमेल आइडी डालें।"
+ ],
+ [
+  "આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયેલું છે.",
+  "This mobile number is already registered.",
+  "यह मोबाइल नंबर पहले से पंजीकृत है।"
+ ],
+ [
+  "કૃપા કરીને ફોર્મની તમામ વિગતો અને ઈમેલ સાચી રીતે ભરો.",
+  "Please fill every field of the form and the email correctly.",
+  "कृपया फ़ॉर्म का हर विवरण और ईमेल सही-सही भरें।"
+ ],
+ [
+  "ઘણા OTP પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.",
+  "Too many OTP attempts. Try again after a while.",
+  "OTP के बहुत प्रयास हो गए। थोड़ी देर बाद फिर प्रयास करें।"
+ ],
+ [
+  "ઈમેલ પર OTP મોકલી શકાયો નથી. ઈમેલ આઇડી અને Supabase SMTP સેટિંગ તપાસો.",
+  "The OTP could not be emailed. Check the email ID and the Supabase SMTP settings.",
+  "ईमेल पर OTP नहीं भेजा जा सका। ईमेल आइडी और Supabase SMTP सेटिंग जाँचें।"
+ ],
+ [
+  "સ્ટેપ 3 / 3 — પાસવર્ડ બનાવો અને ઈમેલ OTP ચકાસો",
+  "Step 3 / 3 — Set a password and verify the email OTP",
+  "चरण 3 / 3 — पासवर्ड बनाएँ और ईमेल OTP जाँचें"
+ ],
+ [
+  "તમારા ઈમેલ આઇડી પર આવેલો OTP (6 થી 10 અંક) નાખો અને તમારો મનપસંદ Party પાસવર્ડ બનાવો. (Spam/Junk ફોલ્ડર પણ ચકાસશો.)",
+  "Enter the OTP sent to your email ID (6 to 10 digits) and choose your own member password. (Check the Spam/Junk folder too.)",
+  "अपने ईमेल पर आए OTP (6 से 10 अंक) डालें और अपना सदस्य पासवर्ड बनाएँ। (Spam/Junk फ़ोल्डर भी देखें।)"
+ ],
+ [
+  "પાસવર્ડ ફરી લખો (કન્ફર્મ) *",
+  "Re-enter the password (confirm) *",
+  "पासवर्ड फिर लिखें (पुष्टि) *"
+ ],
+ [
+  "ઈમેલ પર આવેલ OTP કોડ *",
+  "The OTP code from your email *",
+  "ईमेल पर आया OTP कोड *"
+ ],
+ [
+  "ઈમેલમાં આવેલ 6 થી 10 અંકનો OTP",
+  "The 6 to 10 digit OTP from the email",
+  "ईमेल में आया 6 से 10 अंकों का OTP"
+ ],
+ [
+  "થોડી વાર રાહ જોઈને ફરી OTP મંગાવો.",
+  "Wait a moment and request the OTP again.",
+  "थोड़ी देर रुककर फिर OTP मँगवाएँ।"
+ ],
+ [
+  "ઈમેલ પર આવેલો 6 થી 10 અંકનો OTP કોડ નાખો.",
+  "Enter the 6 to 10 digit OTP code from your email.",
+  "अपने ईमेल पर आए 6 से 10 अंकों का OTP कोड डालें।"
+ ],
+ [
+  "✅ રજિસ્ટ્રેશન અને પાસવર્ડ તૈયાર! હવે તમારા મોબાઇલ અને પાસવર્ડથી લૉગિન કરો.",
+  "✅ Registration and password are ready! Now log in with your mobile number and password.",
+  "✅ पंजीकरण और पासवर्ड तैयार है! अब अपने मोबाइल और पासवर्ड से लॉगिन करें।"
+ ],
+ [
+  "ઈમેલ OTP ખોટો છે અથવા સમય પૂરો થયો છે. “OTP ફરી મોકલો” દબાવી નવો કોડ નાખો.",
+  "The email OTP is wrong or has expired. Tap “Send OTP again” and enter the new code.",
+  "ईमेल OTP ग़लत है या समय पूरा हो गया। “OTP फिर भेजें” दबाकर नया कोड डालें।"
+ ],
+ [
+  "આ ઈમેલ આઇડી બીજી પાર્ટીમાં વપરાયેલ છે.",
+  "This email ID is already used by another member.",
+  "यह ईमेल आइडी किसी अन्य सदस्य के पास है।"
+ ],
+ [
+  "ઘણા પ્રયાસ થયા છે. થોડી વાર પછી પ્રયાસ કરો.",
+  "Too many attempts. Try again after a while.",
+  "बहुत प्रयास हो गए। थोड़ी देर बाद फिर प्रयास करें।"
+ ],
+ [
+  "સર્વર સાથે જોડાણ ન થયું. ફરી પ્રયાસ કરો.",
+  "The server could not be reached. Try again.",
+  "सर्वर से संपर्क नहीं हुआ। फिर प्रयास करें।"
+ ],
+ [
+  "ઈમેલમાં આવેલ કોડ",
+  "The code from the email",
+  "ईमेल में आया कोड"
+ ],
+ [
+  "આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate Party રેકોર્ડ સુધારવા પડશે.",
+  "This mobile number appears in more than one member record. The admin must fix the duplicate records.",
+  "यह मोबाइल एक से ज़्यादा सदस्य रिकॉर्ड में है। एडमिन को डुप्लिकेट सुधारने होंगे।"
+ ],
+ [
+  "આ Partyમાં હજી ઈમેલ રજિસ્ટર થયો નથી. “નવું રજિસ્ટ્રેશન” પર ક્લિક કરો.",
+  "No email is registered for this member yet. Tap “New registration”.",
+  "इस सदस्य का ईमेल अभी पंजीकृत नहीं है। “नया पंजीकरण” दबाएँ।"
+ ],
+ [
+  "ઈમેલમાં આવેલ 6 થી 10 અંકનો OTP નાખો.",
+  "Enter the 6 to 10 digit OTP from the email.",
+  "ईमेल में आया 6 से 10 अंकों का OTP डालें।"
+ ],
+ [
+  "ઈમેલ ચકાસાઈ ગયો — પાસવર્ડ બનાવો",
+  "Email verified — set your password",
+  "ईमेल जाँच लिया — पासवर्ड बनाएँ"
+ ],
+ [
+  "OTP ખોટો છે અથવા તેની સમયમર્યાદા પૂરી થઈ છે. ફરીથી OTP મંગાવીને પ્રયાસ કરો.",
+  "The OTP is wrong or expired. Request a new OTP and try again.",
+  "OTP ग़लत है या उसकी समय-सीमा पूरी हो गई। नया OTP मँगवाकर प्रयास करें।"
+ ],
+ [
+  "OTP verify થઈ શક્યો નથી. ફરીથી OTP મંગાવો અને પ્રયાસ કરો.",
+  "The OTP could not be verified. Request a new OTP and try again.",
+  "OTP सत्यापित नहीं हो सका। नया OTP मँगवाकर प्रयास करें।"
+ ],
+ [
+  "પાસવર્ડ 8 થી 64 અક્ષરનો હોવો જોઈએ.",
+  "The password must be 8 to 64 characters long.",
+  "पासवर्ड 8 से 64 अक्षर का होना चाहिए।"
+ ],
+ [
+  "આ મોબાઇલ અને verified ઈમેલ એક જ synchronized Party રેકોર્ડમાં મળતા નથી. Adminએ Partyનું મોબાઇલ/ઈમેલ સાચું કરીને Sync કરવું પડશે.",
+  "This mobile number and the verified email are not in the same synced member record. The admin must correct the member's mobile / email and sync again.",
+  "यह मोबाइल और सत्यापित ईमेल एक ही सिंक किए गए सदस्य रिकॉर्ड में नहीं हैं। एडमिन को सदस्य का मोबाइल/ईमेल सही करके फिर सिंक करना होगा।"
+ ],
+ [
+  "આ મોબાઇલ નંબર એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate રેકોર્ડ સુધારવા પડશે.",
+  "This mobile number appears in more than one member record. The admin must fix the duplicate records.",
+  "यह मोबाइल नंबर एक से ज़्यादा सदस्य रिकॉर्ड में है। एडमिन को डुप्लिकेट सुधारने होंगे।"
+ ],
+ [
+  "ઈમેલ ચકાસણી પૂરી થઈ નથી. નોંધાયેલા ઈમેલનો OTP ફરીથી verify કરો.",
+  "The email check is not finished. Verify the OTP sent to the registered email again.",
+  "ईमेल जाँच पूरी नहीं हुई। पंजीकृत ईमेल का OTP फिर से सत्यापित करें।"
+ ],
+ [
+  "પાસવર્ડ સાચવાયો છે, પરંતુ તરત login થયું નથી.",
+  "The password was saved, but you were not logged in straight away.",
+  "पासवर्ड सहेज लिया गया, पर तुरंत लॉगिन नहीं हो सका।"
+ ],
+ [
+  "Party પાસવર્ડ સેટ થઈ શક્યો નથી.",
+  "The member password could not be set.",
+  "सदस्य पासवर्ड सेट नहीं हो सका।"
+ ],
+ [
+  "નવું રજિસ્ટ્રેશન",
+  "New registration",
+  "नया पंजीकरण"
+ ],
+ [
+  "Cloud settings આ deviceમાં સાચવી શકાયાં નહીં. Storage space તપાસો અને ફરી પ્રયાસ કરો.",
+  "The cloud settings could not be saved on this device. Check the storage space and try again.",
+  "क्लाउड सेटिंग इस डिवाइस पर सहेजी नहीं जा सकीं। जगह जाँचकर फिर प्रयास करें।"
+ ],
+ [
+  "Admin login મળતું નથી? Email OTPથી account restore કરો",
+  "Cannot find the admin login? Restore the account with an email OTP",
+  "एडमिन लॉगिन नहीं मिल रहा? ईमेल OTP से खाता बहाल करें"
+ ],
+ [
+  "Cloud configuration નથી. જૂના Admin deviceમાંથી વિશ્વાસપાત્ર Join QRથી આ device જોડો.",
+  "There is no cloud configuration. Pair this device with the trusted Join QR from the old admin device.",
+  "क्लाउड विन्यास नहीं है। पुराने एडमिन डिवाइस के भरोसेमंद Join QR से यह डिवाइस जोड़ें।"
+ ],
+ [
+  "નોંધાયેલ Admin email સાચું લખો.",
+  "Write the registered admin email correctly.",
+  "पंजीकृत एडमिन ईमेल सही लिखें।"
+ ],
+ [
+  "OTP મોકલ્યો. emailમાંથી code દાખલ કરો.",
+  "OTP sent. Enter the code from your email.",
+  "OTP भेज दिया। ईमेल से कोड डालें।"
+ ],
+ [
+  "Emailમાં આવેલો 6 થી 10 અંકનો OTP દાખલ કરો.",
+  "Enter the 6 to 10 digit OTP from the email.",
+  "ईमेल में आया 6 से 10 अंकों का OTP डालें।"
+ ],
+ [
+  "Admin cloud restore service ઉપલબ્ધ નથી. પેજ ફરી લોડ કરો.",
+  "The admin cloud restore service is not available. Reload the page.",
+  "एडमिन क्लाउड रिस्टोर सेवा उपलब्ध नहीं है। पेज फिर लोड करें।"
+ ],
+ [
+  "Ledger snapshot મળ્યો, પણ આ device પર account restore ન થઈ શક્યું. જૂના Admin deviceનું Cloud Sync તપાસો.",
+  "The ledger snapshot arrived, but the account could not be restored on this device. Check Cloud Sync on the old admin device.",
+  "हिसाब स्नैपशॉट मिला, पर इस डिवाइस पर खाता बहाल नहीं हो सका। पुराने एडमिन डिवाइस का Cloud Sync जाँचें।"
+ ],
+ [
+  "Cloud data restore થયું, પણ તેમાં Admin login account નથી. જૂના Admin device પર sync ચલાવો.",
+  "The cloud data was restored, but it has no admin login account. Run a sync on the old admin device.",
+  "क्लाउड डेटा बहाल हो गया, पर उसमें एडमिन लॉगिन खाता नहीं है। पुराने एडमिन डिवाइस पर sync चलाएँ।"
+ ],
+ [
+  "✅ Admin access અને login accounts restore થયા. હવે તમારું પહેલાંનું Admin username/password નાખીને Log in કરો.",
+  "✅ Admin access and login accounts were restored. Now log in with your previous admin username and password.",
+  "✅ एडमिन पहुँच और लॉगिन खाते बहाल हो गए। अब अपना पुराना एडमिन username/password डालकर लॉगिन करें।"
+ ],
+ [
+  "આ Partyના રેકોર્ડમાં ઈમેલ મળ્યો નથી. Adminએ Partyનો ઈમેલ સાચવીને Sync કરવો પડશે.",
+  "No email was found in this member's record. The admin must save the member's email and sync.",
+  "इस सदस्य के रिकॉर्ड में ईमेल नहीं मिला। एडमिन को सदस्य का ईमेल सहेजकर sync करना होगा।"
+ ],
+ [
+  "હેતુ",
+  "Purpose",
+  "उद्देश्य"
+ ],
+ [
+  "કારણ",
+  "Reason",
+  "कारण"
+ ],
+ [
+  "લોડ થાય છે…",
+  "Loading…",
+  "लोड हो रहा है…"
+ ],
+ [
+  "સુરક્ષિત લિંક બનાવાઈ રહી છે…",
+  "Creating a secure link…",
+  "सुरक्षित लिंक बनाया जा रहा है…"
+ ],
+ [
+  "✅ સફળ! Party ખાતું ખોલી રહ્યા છીએ…",
+  "✅ Done! Opening your member account…",
+  "✅ सफल! सदस्य खाता खोला जा रहा है…"
+ ],
+ [
+  "Party ખાતું ખોલી રહ્યા છીએ…",
+  "Opening your member account…",
+  "सदस्य खाता खोला जा रहा है…"
+ ],
+ [
+  "ચકાસાઈ રહ્યું છે…",
+  "Checking…",
+  "जाँचा जा रहा है…"
+ ],
+ [
+  "Party ડેશબોર્ડ ખોલી રહ્યા છીએ…",
+  "Opening the member dashboard…",
+  "सदस्य डैशबोर्ड खोला जा रहा है…"
+ ],
+ [
+  "ચકાસીને પાસવર્ડ બનાવાય છે…",
+  "Verifying and setting the password…",
+  "जाँचकर पासवर्ड बनाया जा रहा है…"
+ ],
+ [
+  "સાચવી રહ્યા છીએ…",
+  "Saving…",
+  "सहेजा जा रहा है…"
+ ],
+ [
+  "પિતા / વાલીનું પૂરું નામ",
+  "Father / guardian full name",
+  "पिता / संरक्षक का पूरा नाम"
+ ],
+ [
+  "ગામ / વિસ્તાર / શહેર",
+  "Village / area / city",
+  "गाँव / इलाक़ा / शहर"
+ ],
+ [
+  "ઉદાહરણ: yourname@gmail.com",
+  "Example: yourname@gmail.com",
+  "उदाहरण: yourname@gmail.com"
+ ]
+]
