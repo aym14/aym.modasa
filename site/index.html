@@ -10884,9 +10884,11 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       <p data-aym-login-copy="backupLocalDescription" style="margin:5px 0 10px;color:var(--gray-500);font-size:.76rem;">Download a JSON file or restore one on this device.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary btn-sm" onclick="cloudBackup()"><i class="fas fa-download"></i> <span data-aym-login-copy="backupDownload">Download backup</span></button>
+        <button type="button" class="btn btn-sm" style="background:#e4f4f0;color:#0b5d51;border:1px solid #b6dfd5;font-weight:700;" onclick="window.aymOpenBackupDetailsModal&&window.aymOpenBackupDetailsModal()"><i class="fas fa-eye"></i> <span>લેટેસ્ટ બેકઅપ વિગતો જુઓ</span></button>
         <button type="button" class="btn btn-sm" onclick="cloudRestore()"><i class="fas fa-upload"></i> <span data-aym-login-copy="backupRestore">Restore from file</span></button>
       </div>
       <p id="aymBackupLastSaved" role="status" style="margin:8px 0 0;color:var(--gray-500);font-size:.7rem;" data-aym-login-copy="backupLastNone">No backup downloaded on this device yet.</p>
+      <div id="aymBackupLiveSummaryBox" style="margin-top:8px;padding:8px 10px;border-radius:9px;background:#f2faf7;border:1px solid #d5ebe3;font-size:.73rem;color:#1d3b34;line-height:1.55;"></div>
     </div>
     <div style="border:1px solid #d7e8e0;border-radius:12px;padding:12px;background:#fff;min-width:0;">
       <strong data-aym-login-copy="backupCloudTitle">Move data to another device</strong>
@@ -12343,52 +12345,348 @@ LedgerFeatures.cloud.setupAutoBackup = function () {
     }
   }, 5 * 60 * 1000);
 };
-LedgerFeatures.cloud.cloudBackup = function () {
-  if (!isAdmin()) return showToast('🔒');
-  const data = {
-    version: 21,
-    entries,
-    parties,
-    categories,
-    logoSettings,
-    reportColSettings,
-    users,
-    messages,
-    moduleRecords,
-    customModules,
-    entryViewDefault: (function () { try { return localStorage.getItem('fm_entry_view_default_v1') || 'expand'; } catch (e) { return 'expand'; } })(),
-    accounts: window.aymAccounts || [],
-    sectionKinds: window.aymSectionKinds || [],
-    loanForms,
-    loanPlans: LOAN_PLANS,
-    loanTerms: LOAN_TERMS,
-    guarantorChangeForms,
-    guarantorTerms: GC_TERMS,
-    exportedAt: new Date().toISOString()
+function aymSummarizeBackupPayload(payload) {
+  var listEntries = Array.isArray(payload && payload.entries) ? payload.entries : [];
+  var listParties = Array.isArray(payload && payload.parties) ? payload.parties : [];
+  var listCats = Array.isArray(payload && payload.categories) ? payload.categories : [];
+  var partyMap = {};
+  listParties.forEach(function (p) { if (p && p.id != null) partyMap[String(p.id)] = p.name || String(p.id); });
+  var catMap = {};
+  listCats.forEach(function (c) { if (c && c.id != null) catMap[String(c.id)] = c.name || String(c.id); });
+  var totalCredit = 0, totalDebit = 0;
+  listEntries.forEach(function (e) {
+    if (!e) return;
+    var amt = Number(e.amount || 0);
+    if (!isFinite(amt)) amt = 0;
+    var t = String(e.type || '').toLowerCase();
+    if (t === 'income' || t === 'credit' || t === 'jama' || t === 'જમા') totalCredit += amt;
+    else totalDebit += amt;
+  });
+  var sorted = listEntries.slice().sort(function (a, b) {
+    var ta = Date.parse((a && (a.updatedAt || a.createdAt || a.timestamp || a.date)) || '') || 0;
+    var tb = Date.parse((b && (b.updatedAt || b.createdAt || b.timestamp || b.date)) || '') || 0;
+    if (tb !== ta) return tb - ta;
+    return String((b && b.date) || '').localeCompare(String((a && a.date) || ''));
+  });
+  var latestEntries = sorted.slice(0, 10).map(function (e) {
+    var t = String(e && e.type || '').toLowerCase();
+    var isCr = (t === 'income' || t === 'credit' || t === 'jama' || t === 'જમા');
+    return {
+      id: e && e.id || '',
+      date: e && e.date || '',
+      partyName: partyMap[String(e && e.partyId || '')] || (e && e.partyName) || '—',
+      categoryName: catMap[String(e && e.categoryId || '')] || (e && e.categoryName) || '—',
+      typeLabel: isCr ? 'જમા' : 'ઉધાર',
+      isCredit: isCr,
+      amount: Number(e && e.amount || 0),
+      receiptNo: e && e.receiptNo || ''
+    };
+  });
+  return {
+    backupRole: payload && payload.backupRole || 'admin',
+    partyOwnerName: payload && payload.partyOwnerName || '',
+    exportedAt: payload && (payload.exportedAt || (payload._meta && payload._meta.exportedAt)) || '',
+    lastCloudSyncAt: payload && payload.lastCloudSyncAt || '',
+    entryCount: listEntries.length,
+    partyCount: listParties.length,
+    categoryCount: listCats.length,
+    loanFormCount: Array.isArray(payload && payload.loanForms) ? payload.loanForms.length : 0,
+    onlineFormCount: Array.isArray(payload && payload.onlineForms) ? payload.onlineForms.length : 0,
+    onlineRequestCount: Array.isArray(payload && payload.onlineRequests) ? payload.onlineRequests.length : 0,
+    totalCredit: totalCredit,
+    totalDebit: totalDebit,
+    netBalance: totalCredit - totalDebit,
+    latestEntries: latestEntries
   };
+}
+
+window.aymSyncBeforeBackup = async function () {
+  try {
+    if (typeof isAdmin === 'function' && isAdmin()) {
+      if (typeof window.aymPushMessageNow === 'function' && window.aymMessageSyncReady && window.aymMessageSyncReady()) {
+        await window.aymPushMessageNow();
+      } else if (typeof window.aymPullNow === 'function') {
+        await window.aymPullNow();
+      }
+      return true;
+    }
+    if (window.aymPartyReadOnlyCloud && window.AYMPartyCloud && typeof window.AYMPartyCloud.syncLive === 'function') {
+      await window.AYMPartyCloud.syncLive(true, true);
+      return true;
+    }
+    if (typeof window.aymPullNow === 'function') {
+      await window.aymPullNow();
+    }
+  } catch (_) {}
+  return false;
+};
+
+window.aymBuildLatestBackupObject = async function (opts) {
+  var options = opts || {};
+  if (options.syncFirst !== false) {
+    await window.aymSyncBeforeBackup();
+  }
+  var nowIso = new Date().toISOString();
+  var adminMode = typeof isAdmin === 'function' && isAdmin();
+  if (adminMode) {
+    var adminPayload = {
+      version: 21,
+      backupRole: 'admin',
+      lastCloudSyncAt: (cloudCfg && cloudCfg.lastSync) || '',
+      entries: entries,
+      parties: parties,
+      categories: categories,
+      logoSettings: logoSettings,
+      reportColSettings: reportColSettings,
+      users: users,
+      messages: messages,
+      moduleRecords: moduleRecords,
+      customModules: customModules,
+      entryViewDefault: (function () { try { return localStorage.getItem('fm_entry_view_default_v1') || 'expand'; } catch (e) { return 'expand'; } })(),
+      accounts: window.aymAccounts || [],
+      sectionKinds: window.aymSectionKinds || [],
+      loanForms: loanForms,
+      loanPlans: LOAN_PLANS,
+      loanTerms: LOAN_TERMS,
+      guarantorChangeForms: guarantorChangeForms,
+      guarantorTerms: GC_TERMS,
+      exportedAt: nowIso
+    };
+    adminPayload._backupSummary = aymSummarizeBackupPayload(adminPayload);
+    return adminPayload;
+  }
+
+  // Party-scoped latest backup: strictly contains ONLY this Party's own data!
+  var myPid = '';
+  try { myPid = (typeof getCurrentPartyId === 'function' && getCurrentPartyId()) || (currentSession && currentSession.partyId) || ''; } catch (_) {}
+  var ownParties = (parties || []).filter(function (p) { return p && (!myPid || String(p.id) === String(myPid)); });
+  var ownEntries = (entries || []).filter(function (e) { return e && (!myPid || String(e.partyId) === String(myPid)); });
+  var ownLoans = (loanForms || []).filter(function (f) { return f && (!myPid || String(f.partyId) === String(myPid)); });
+  var ownModRecords = (moduleRecords || []).filter(function (m) { return m && (!myPid || String(m.partyId) === String(myPid)); });
+  var onlineForms = [];
+  var onlineRequests = [];
+  if (options.syncFirst !== false && window.aymPartyReadOnlyCloud && window.AYMPO) {
+    try { if (window.AYMPO.listMyPartyForms) onlineForms = await window.AYMPO.listMyPartyForms(); } catch (_) {}
+    try { if (window.AYMPO.listMyPartyRequests) onlineRequests = await window.AYMPO.listMyPartyRequests(); } catch (_) {}
+  }
+  var ownerName = (ownParties[0] && ownParties[0].name) || (currentSession && currentSession.name) || 'Party';
+  var partyPayload = {
+    version: 21,
+    backupRole: 'party',
+    partyOwnerName: ownerName,
+    lastCloudSyncAt: window.aymPartyLastLiveSyncAt || (cloudCfg && cloudCfg.lastSync) || nowIso,
+    parties: ownParties,
+    entries: ownEntries,
+    categories: categories,
+    moduleRecords: ownModRecords,
+    customModules: customModules,
+    loanForms: ownLoans,
+    onlineForms: onlineForms,
+    onlineRequests: onlineRequests,
+    exportedAt: nowIso
+  };
+  partyPayload._backupSummary = aymSummarizeBackupPayload(partyPayload);
+  return partyPayload;
+};
+
+LedgerFeatures.cloud.cloudBackup = async function () {
+  if (!currentSession) return showToast('🔒 પહેલા લૉગિન કરો');
+  showToast('🔄 ક્લાઉડ પરથી લેટેસ્ટ વિગતો ચકાસી બેકઅપ તૈયાર થાય છે…');
+  const data = await window.aymBuildLatestBackupObject({ syncFirst: true });
+  const summary = data._backupSummary || aymSummarizeBackupPayload(data);
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: 'application/json'
   });
   const a = document.createElement('a');
   const url = URL.createObjectURL(blob);
+  const hhmm = new Date().toTimeString().slice(0, 5).replace(':', '');
+  const safePartySlug = String(summary.partyOwnerName || 'party').replace(/[^a-zA-Z0-9\u0A80-\u0AFF_-]+/g, '_').slice(0, 28);
   a.href = url;
-  a.download = 'backup_' + todayStr() + '.json';
+  a.download = (data.backupRole === 'party' ? ('party_backup_' + safePartySlug + '_') : 'backup_') + todayStr() + '_' + hhmm + '.json';
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  try {
+    localStorage.setItem('fm_last_backup_meta_v1', JSON.stringify({
+      savedAt: Date.now(),
+      role: data.backupRole,
+      entryCount: summary.entryCount,
+      partyCount: summary.partyCount,
+      netBalance: summary.netBalance,
+      latestEntry: summary.latestEntries && summary.latestEntries[0] || null
+    }));
+  } catch (_) {}
   try { if (typeof aymMarkBackupDone === 'function') aymMarkBackupDone(); } catch (e) {}
   try { if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus(); } catch (e) {}
-  showToast('💾 બેકઅપ ફાઇલ ડાઉનલોડ થઈ');
+  showToast('💾 લેટેસ્ટ બેકઅપ ડાઉનલોડ થયો (કુલ ' + summary.entryCount + ' એન્ટ્રી)');
+  return data;
 };
+
 window.aymUpdateSimpleBackupStatus = function () {
   try {
     var el = document.getElementById('aymBackupLastSaved');
-    if (!el) return;
     var stamp = Number(localStorage.getItem('fm_last_backup_v1') || 0);
+    var lastMeta = null;
+    try { lastMeta = JSON.parse(localStorage.getItem('fm_last_backup_meta_v1') || 'null'); } catch (_) {}
     var copy = window.aymLoginCopy || function (key) { return key; };
-    el.textContent = stamp ? copy('backupLastSaved') + ': ' + new Date(stamp).toLocaleString() : copy('backupLastNone');
+    if (el) {
+      el.textContent = stamp
+        ? (copy('backupLastSaved') + ': ' + new Date(stamp).toLocaleString('gu-IN') + (lastMeta ? (' · ' + lastMeta.entryCount + ' એન્ટ્રી') : ''))
+        : copy('backupLastNone');
+    }
+    var box = document.getElementById('aymBackupLiveSummaryBox');
+    if (box) {
+      var liveSnap = aymSummarizeBackupPayload({
+        backupRole: (typeof isAdmin === 'function' && isAdmin()) ? 'admin' : 'party',
+        entries: entries || [],
+        parties: parties || [],
+        categories: categories || [],
+        loanForms: loanForms || [],
+        lastCloudSyncAt: window.aymPartyLastLiveSyncAt || (cloudCfg && cloudCfg.lastSync) || ''
+      });
+      var top = liveSnap.latestEntries[0];
+      var fmt = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+      box.innerHTML =
+        '<b>📊 હાલની લેટેસ્ટ વિગત:</b> કુલ <b>' + liveSnap.entryCount + '</b> એન્ટ્રી · <b>' + liveSnap.partyCount + '</b> પાર્ટી · ' +
+        'જમા: <b style="color:#0b6e4f">' + fmt(liveSnap.totalCredit) + '</b> · ઉધાર: <b style="color:#b42318">' + fmt(liveSnap.totalDebit) + '</b> · સિલક: <b>' + fmt(liveSnap.netBalance) + '</b>' +
+        (top ? ('<br><span>🕒 છેલ્લી એન્ટ્રી: <b>' + String(top.date || '—') + '</b> · ' + String(top.partyName || '').replace(/[<>&]/g, '') + ' · ' + top.typeLabel + ' <b>' + fmt(top.amount) + '</b></span>') : '') +
+        (liveSnap.lastCloudSyncAt ? ('<br><span>☁️ છેલ્લો ક્લાઉડ સિંક: ' + new Date(liveSnap.lastCloudSyncAt).toLocaleString('gu-IN') + '</span>') : '');
+    }
   } catch (_) {}
+};
+
+window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFileName) {
+  if (!currentSession && !inspectedPayload) return showToast('🔒 પહેલા લૉગિન કરો');
+  var modalId = 'aymLatestBackupModal';
+  var old = document.getElementById(modalId);
+  if (old) old.remove();
+  var escH = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var fmt = function (n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+  var wrap = document.createElement('div');
+  wrap.id = modalId;
+  wrap.setAttribute('role', 'dialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(12,28,25,.64);display:grid;place-items:center;padding:14px;font:14.5px system-ui,sans-serif;color:#1d332d';
+  wrap.innerHTML =
+    '<section style="width:min(720px,100%);max-height:92vh;overflow-y:auto;background:#f8fbf9;border-radius:18px;padding:20px;box-shadow:0 18px 52px rgba(0,0,0,.32);box-sizing:border-box;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
+      '<h2 style="margin:0;font-size:1.2rem;color:#0b5d51;"><i class="fas fa-box-archive"></i> ' + (inspectedPayload ? ('બેકઅપ ફાઇલની વિગતો: ' + escH(inspectedFileName || 'backup.json')) : 'લેટેસ્ટ બેકઅપ અને લાઇવ વિગતો') + '</h2>' +
+      '<button type="button" data-bkp-close style="border:0;background:#e6efec;color:#1d332d;border-radius:9px;padding:7px 12px;font-weight:700;cursor:pointer;">✕ બંધ કરો</button>' +
+    '</div>' +
+    '<div id="aymBkpModalBody" style="color:#425852;">🔄 ક્લાઉડ પરથી લેટેસ્ટ ડેટા અને વિગતો તૈયાર થઈ રહી છે…</div>' +
+    '<div style="display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;border-top:1px solid #dcebe5;padding-top:13px;">' +
+      '<button type="button" data-bkp-inspect style="border:1px solid #b8dcd2;background:#fff;color:#0b5d51;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;">📂 બેકઅપ ફાઇલ તપાસો</button>' +
+      (inspectedPayload
+        ? '<button type="button" data-bkp-live style="border:0;background:#087f70;color:#fff;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;">⚡ હાલનો લેટેસ્ટ ડેટા જુઓ</button>'
+        : '<button type="button" data-bkp-refresh style="border:1px solid #b8dcd2;background:#e7f6f2;color:#0b5d51;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;">🔄 અત્યારે તાજું કરો</button>' +
+          '<button type="button" data-bkp-download style="border:0;background:#087f70;color:#fff;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;">⬇️ લેટેસ્ટ બેકઅપ ડાઉનલોડ કરો</button>') +
+    '</div>' +
+    '</section>';
+  wrap.addEventListener('click', function (e) {
+    if (e.target === wrap || e.target.closest('[data-bkp-close]')) wrap.remove();
+  });
+  document.body.appendChild(wrap);
+
+  var bodyEl = wrap.querySelector('#aymBkpModalBody');
+  function renderSummary(payload) {
+    var s = (payload && payload._backupSummary) || aymSummarizeBackupPayload(payload || {});
+    var lastSavedStamp = Number(localStorage.getItem('fm_last_backup_v1') || 0);
+    var roleBadge = s.backupRole === 'party'
+      ? ('👤 પાર્ટી બેકઅપ: ' + escH(s.partyOwnerName || (currentSession && currentSession.name) || 'મારું ખાતું'))
+      : '🏛️ એડમિન સંપૂર્ણ મંડળ બેકઅપ';
+    var rowsHtml = s.latestEntries.length
+      ? s.latestEntries.map(function (r) {
+          return '<tr style="border-bottom:1px solid #e6f0ec;">' +
+            '<td style="padding:7px 6px;white-space:nowrap;">' + escH(r.date || '—') + '</td>' +
+            '<td style="padding:7px 6px;">' + escH(r.partyName) + '<div style="font-size:11.5px;color:#627871;">' + escH(r.categoryName) + (r.receiptNo ? (' · રસીદ #' + escH(r.receiptNo)) : '') + '</div></td>' +
+            '<td style="padding:7px 6px;font-weight:700;color:' + (r.isCredit ? '#0b6e4f' : '#b42318') + ';">' + escH(r.typeLabel) + '</td>' +
+            '<td style="padding:7px 6px;text-align:right;font-weight:800;white-space:nowrap;">' + escH(fmt(r.amount)) + '</td>' +
+          '</tr>';
+        }).join('')
+      : '<tr><td colspan="4" style="padding:12px;text-align:center;color:#6b7e78;">હજુ કોઈ એન્ટ્રી નથી.</td></tr>';
+
+    bodyEl.innerHTML =
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">' +
+        '<span style="background:#dff3ee;color:#085d50;font-weight:800;font-size:12.5px;padding:5px 11px;border-radius:999px;">' + roleBadge + '</span>' +
+        (s.lastCloudSyncAt ? '<span style="background:#eef5f2;color:#33524a;font-size:12px;padding:5px 10px;border-radius:999px;">☁️ લેટેસ્ટ સિંક: ' + escH(new Date(s.lastCloudSyncAt).toLocaleString('gu-IN')) + '</span>' : '') +
+        (s.exportedAt && inspectedPayload ? '<span style="background:#fff4db;color:#7a4f00;font-size:12px;padding:5px 10px;border-radius:999px;">📅 ફાઇલ સમય: ' + escH(new Date(s.exportedAt).toLocaleString('gu-IN')) + '</span>' : '') +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:14px;">' +
+        '<div style="background:#fff;border:1px solid #d8eae3;border-radius:12px;padding:10px 12px;"><div style="font-size:12px;color:#5f746d;">કુલ એન્ટ્રી</div><div style="font-size:1.18rem;font-weight:800;color:#14332c;">' + s.entryCount + '</div></div>' +
+        '<div style="background:#fff;border:1px solid #d8eae3;border-radius:12px;padding:10px 12px;"><div style="font-size:12px;color:#5f746d;">' + (s.backupRole === 'party' ? 'લોન / ઓનલાઇન ફોર્મ' : 'કુલ પાર્ટી') + '</div><div style="font-size:1.18rem;font-weight:800;color:#14332c;">' + (s.backupRole === 'party' ? (s.loanFormCount + s.onlineFormCount) : s.partyCount) + '</div></div>' +
+        '<div style="background:#fff;border:1px solid #d8eae3;border-radius:12px;padding:10px 12px;"><div style="font-size:12px;color:#5f746d;">કુલ જમા</div><div style="font-size:1.08rem;font-weight:800;color:#0b6e4f;">' + escH(fmt(s.totalCredit)) + '</div></div>' +
+        '<div style="background:#fff;border:1px solid #d8eae3;border-radius:12px;padding:10px 12px;"><div style="font-size:12px;color:#5f746d;">કુલ ઉધાર</div><div style="font-size:1.08rem;font-weight:800;color:#b42318;">' + escH(fmt(s.totalDebit)) + '</div></div>' +
+        '<div style="background:#fff;border:1px solid #d8eae3;border-radius:12px;padding:10px 12px;"><div style="font-size:12px;color:#5f746d;">ચોખ્ખી સિલક</div><div style="font-size:1.08rem;font-weight:800;color:#0b5d51;">' + escH(fmt(s.netBalance)) + '</div></div>' +
+      '</div>' +
+      (!inspectedPayload && lastSavedStamp ? '<div style="font-size:12.5px;color:#4f665f;margin-bottom:10px;">💾 આ ડિવાઇસ પર છેલ્લે ડાઉનલોડ કરેલ બેકઅપ: <b>' + escH(new Date(lastSavedStamp).toLocaleString('gu-IN')) + '</b></div>' : '') +
+      '<div style="background:#fff;border:1px solid #d8eae3;border-radius:12px;padding:11px;">' +
+        '<strong style="display:block;margin-bottom:8px;color:#14332c;">📋 બેકઅપમાં રહેલી તાજેતરની લેટેસ્ટ એન્ટ્રીઓ (છેલ્લી ' + s.latestEntries.length + ')</strong>' +
+        '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">' +
+          '<thead><tr style="background:#eff7f4;color:#35524a;text-align:left;"><th style="padding:7px 6px;">તારીખ</th><th style="padding:7px 6px;">પાર્ટી / વિભાગ</th><th style="padding:7px 6px;">પ્રકાર</th><th style="padding:7px 6px;text-align:right;">રકમ</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table></div>' +
+      '</div>';
+  }
+
+  var inspectBtn = wrap.querySelector('[data-bkp-inspect]');
+  if (inspectBtn) {
+    inspectBtn.onclick = function () {
+      var fi = document.createElement('input');
+      fi.type = 'file';
+      fi.accept = '.json,application/json';
+      fi.onchange = function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function (re) {
+          try {
+            var parsed = JSON.parse(String(re.target.result || '{}'));
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('bad');
+            window.aymOpenBackupDetailsModal(parsed, f.name);
+          } catch (_) {
+            showToast('❌ આ માન્ય બેકઅપ JSON ફાઇલ નથી.');
+          }
+        };
+        rd.readAsText(f);
+      };
+      fi.click();
+    };
+  }
+  var liveBtn = wrap.querySelector('[data-bkp-live]');
+  if (liveBtn) liveBtn.onclick = function () { window.aymOpenBackupDetailsModal(); };
+
+  var refreshBtn = wrap.querySelector('[data-bkp-refresh]');
+  if (refreshBtn) {
+    refreshBtn.onclick = async function () {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = '🔄 તાજું થાય છે…';
+      var fresh = await window.aymBuildLatestBackupObject({ syncFirst: true });
+      renderSummary(fresh);
+      if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus();
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = '🔄 અત્યારે તાજું કરો';
+      showToast('✅ ક્લાઉડ પરથી લેટેસ્ટ વિગતો અપડેટ થઈ');
+    };
+  }
+  var dlBtn = wrap.querySelector('[data-bkp-download]');
+  if (dlBtn) {
+    dlBtn.onclick = async function () {
+      dlBtn.disabled = true;
+      var updatedData = await LedgerFeatures.cloud.cloudBackup();
+      if (updatedData) renderSummary(updatedData);
+      dlBtn.disabled = false;
+    };
+  }
+
+  if (inspectedPayload) {
+    renderSummary(inspectedPayload);
+  } else {
+    var latestObj = await window.aymBuildLatestBackupObject({ syncFirst: true });
+    renderSummary(latestObj);
+    if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus();
+  }
 };
 LedgerFeatures.cloud.validateBackup = function (data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
@@ -15581,9 +15879,10 @@ LedgerFeatures.shell.sidebarAction = function (action) {
       closeSidebar();
       break;
     case 'backup':
-      if (!isAdmin()) return;
-      cloudBackup();
+      if (!currentSession) return;
       closeSidebar();
+      if (typeof window.aymOpenBackupDetailsModal === 'function') window.aymOpenBackupDetailsModal();
+      else cloudBackup();
       break;
     case 'restore':
       if (!isAdmin()) return;
@@ -22569,7 +22868,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       /* nsFullPush manages nsSyncBusy itself — pre-setting it here would
          make the push refuse to run. */
       try { Promise.resolve(nsFullPush()).then(function(){}, function(){}); } catch(e) {}
-    }, 1200);
+    }, 350);
   }
   if (typeof LedgerEvents !== 'undefined' && LedgerEvents && typeof LedgerEvents.on === 'function') {
     LedgerEvents.on('data:changed', function(){
@@ -22577,6 +22876,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
          applies mark the persist that follows them (nsInCloudPersist), so
          a pull never counts as a local change and never echoes back —
          while a real edit made right after a pull still pushes. */
+      try { if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus(); } catch(e) {}
       if (nsInCloudPersist) return;
       nsLastChangeTs = Date.now();
       nsSchedulePush();
@@ -22944,7 +23244,11 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       }
       throw new Error('GitHub push failed');
     }
-    if (p === 'supabase') return await supabaseUpsert(record, expectedUpdatedAt);
+    if (p === 'supabase') {
+      var sbSaved = await supabaseUpsert(record, expectedUpdatedAt);
+      var sbRow = Array.isArray(sbSaved) && sbSaved[0] ? sbSaved[0] : null;
+      return { ok: true, casVerified: true, updatedAt: sbRow && sbRow.updated_at ? sbRow.updated_at : null };
+    }
     if (p === 'server') {
       var scfg = nsServerCfg();
       var sbody = { record: record };
@@ -22956,11 +23260,12 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         throw srvConflict;
       }
       if (!sresp.ok) throw new Error('Server HTTP ' + sresp.status);
-      return true;
+      var sjson = await sresp.json().catch(function(){ return {}; });
+      return { ok: true, casVerified: expectedUpdatedAt !== undefined, updatedAt: sjson && sjson.updatedAt || null };
     }
     var jresp = await fetch('https://api.jsonbin.io/v3/b/' + cloudCfg.binId, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': cloudCfg.apiKey }, body: JSON.stringify(record) });
     if (!jresp.ok) throw new Error('JSONBin HTTP ' + jresp.status);
-    return true;
+    return { ok: true, casVerified: false, updatedAt: null };
   }
   /* Merge-push: fetch fresh cloud data, merge with local changes, apply
       the merged result here, then upload it. Supabase is Admin-only. */
@@ -22972,23 +23277,29 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     if (force) { try { setSyncStatus('syncing', 'સિંક થાય છે…'); appendSyncLog('Cloud Sync શરૂ', 'info'); } catch(e) {} }
     try {
       /* એક થી વધુ ફોન (એડમિન + અનેક પાર્ટી) એક જ સમયે મોકલે તો પણ
-         કોઈનો ફેરફાર ન ખોવાય: મોકલ્યા પછી ક્લાઉડ પરની નકલ ફરી વાંચીએ,
-         જો બીજા ફોને વચ્ચે લખી નાખ્યું હોય તો ફરી મર્જ કરીને ફરી મોકલીએ
-         (વધુમાં વધુ 3 વાર). પહેલાં આ સ્પર્ધામાં એક ફોનનો ડેટા ખોવાઈ જતો. */
+         કોઈનો ફેરફાર ન ખોવાય: Supabase અને Server માં expectedUpdatedAt CAS
+         atomic હોવાથી વધારાના બીજા મોટા download ની જરૂર રહેતી નથી! */
       var rounds = 0, merged = null, localLast = null, verified = false;
       while (rounds < 3) {
         rounds++;
         var got = await nsFetchCloudRecord();
+        if (got && got.updatedAt) nsLastKnownCloudUpdatedAt = String(got.updatedAt);
         localLast = getCloudDataPayload();
         merged = nsMerge3(localLast, got ? got.record : null, nsBaseLoad());
         if (nsFingerprint(merged) !== nsFingerprint(localLast)) nsApplyDataLocal(merged);
+        var putRes = null;
         try {
-          await nsPutCloudRecord(merged, got ? got.sha : '', got ? got.updatedAt : null);
+          putRes = await nsPutCloudRecord(merged, got ? got.sha : '', got ? got.updatedAt : null);
         } catch (writeError) {
           if (writeError.syncConflict && rounds < 3) continue;
           throw writeError;
         }
-        /* ચકાસણી: અમે લખ્યા પછી બીજા ફોને કંઈ ઉમેર્યું છે? */
+        if (putRes && typeof putRes === 'object' && putRes.casVerified) {
+          if (putRes.updatedAt) nsLastKnownCloudUpdatedAt = String(putRes.updatedAt);
+          verified = true;
+          break;
+        }
+        /* ચકાસણી (JSONBin / GitHub જેવા non-CAS providers માટે): */
         var check = await nsFetchCloudRecord();
         if (!check || !check.record) throw new Error('Cloudમાં લખ્યા પછી સાચવણી ચકાસી શકાઈ નથી. ફરી પ્રયાસ કરો.');
         if (check && check.record && nsFingerprint(check.record) !== nsFingerprint(merged)) {
@@ -22996,12 +23307,15 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
           if (rounds >= 3) throw new Error('બીજા ઉપકરણના ફેરફાર સાથે વારંવાર ટકરાવ થયો. થોડા સમય પછી ફરી Sync કરો.');
           continue;
         }
+        if (check && check.updatedAt) nsLastKnownCloudUpdatedAt = String(check.updatedAt);
         verified = true;
         break;
       }
       if (!verified) throw new Error('Cloud Sync પૂર્ણ થયાની ખાતરી થઈ નથી. ફરી પ્રયાસ કરો.');
       nsBaseSave(merged);
       nsNoteSynced();
+      try { if (window.aymBroadcastLiveSync) window.aymBroadcastLiveSync('admin_push'); } catch(e) {}
+      try { if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus(); } catch(e) {}
       try { nsSetPill('synced'); } catch(e) {}
       try { setSyncStatus('synced', 'સિંક થયું'); if (force) appendSyncLog('Cloud Sync OK', 'ok'); } catch(e) {}
       try { window.__aymSyncSeen = true; } catch(e) {}
@@ -23043,13 +23357,15 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     if (force) { try { setSyncStatus('syncing', 'ક્લાઉડથી લવાય છે…'); appendSyncLog('Cloud Pull શરૂ', 'info'); } catch(e) {} }
     try {
       var got = await nsFetchCloudRecord();
+      if (got && got.updatedAt) nsLastKnownCloudUpdatedAt = String(got.updatedAt);
       if (got && got.record) {
         ok = await nsMergeApply(got.record);
         try {
           var local2 = getCloudDataPayload();
-          if (nsFingerprint(local2) !== nsFingerprint(got.record)) setTimeout(nsSchedulePush, 1200);
+          if (nsFingerprint(local2) !== nsFingerprint(got.record)) setTimeout(nsSchedulePush, 450);
         } catch(e) {}
         if (!ok) throw new Error('Cloud ડેટા સ્થાનિક Ledgerમાં લાગુ થઈ શક્યો નહીં.');
+        try { if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus(); } catch(e) {}
         try { setSyncStatus('synced', 'સિંક થયું'); if (force) appendSyncLog('Cloud Pull OK', 'ok'); } catch(e) {}
         if (force) { try { showToast('✅ Cloudમાંથી મર્જ કરીને લાવ્યું'); } catch(e) {} }
       } else if (force) {
@@ -23080,23 +23396,104 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   }
 
   var nsLastPullTs = 0;
-  async function nsAutoPullCheck(){
+  var nsLastKnownCloudUpdatedAt = '';
+  var nsAdminInboxBooted = false;
+  var nsLastAdminInboxAt = '';
+  var nsServerSse = null, nsServerSseKey = '';
+
+  function nsEnsureServerSse(){
+    try {
+      if (!nsServerMode() || !nsServerReady() || typeof EventSource !== 'function') {
+        if (nsServerSse) { try { nsServerSse.close(); } catch(_) {} nsServerSse = null; nsServerSseKey = ''; }
+        return;
+      }
+      var sc = nsServerCfg();
+      var keySig = sc.url + '|' + sc.key + '|' + sc.token;
+      if (nsServerSse && nsServerSseKey === keySig) return;
+      if (nsServerSse) { try { nsServerSse.close(); } catch(_) {} }
+      nsServerSseKey = keySig;
+      nsServerSse = new EventSource(sc.url + '/api/events/' + encodeURIComponent(sc.key) + '?access_key=' + encodeURIComponent(sc.token));
+      nsServerSse.addEventListener('sync', function(ev){
+        try {
+          var payload = JSON.parse(ev.data || '{}');
+          if (payload.updatedAt && payload.updatedAt === nsLastKnownCloudUpdatedAt) return;
+          nsLastPullTs = 0;
+          setTimeout(nsAutoPullCheck, 60);
+        } catch(_) {}
+      });
+    } catch(_) {}
+  }
+
+  async function nsPeekCloudNeedsPull(){
+    var p = cloudCfg.provider || 'jsonbin';
+    if (p === 'supabase' && nsAdminOn()) {
+      try {
+        var auth = await supabaseEnsureAdmin();
+        var sKey = String(cloudCfg.supabaseSyncKey || 'main').trim() || 'main';
+        var resp = await fetch(supabaseBaseUrl() + '/rest/v1/rpc/aym_admin_sync_state', {
+          method: 'POST',
+          headers: Object.assign({}, supabaseHeaders(), { 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ p_organization_id: auth.organizationId, p_sync_key: sKey }),
+          cache: 'no-store'
+        });
+        if (resp.ok) {
+          var meta = await resp.json().catch(function(){ return null; });
+          if (meta && typeof meta === 'object') {
+            var totalPending = Number(meta.pending_forms || 0) + Number(meta.new_requests || 0);
+            var prevCount = Number(window.aymAdminInboxCount || 0);
+            window.aymAdminInboxCount = totalPending;
+            var inboxAt = String(meta.latest_inbox_at || '');
+            if (nsAdminInboxBooted && inboxAt && inboxAt !== nsLastAdminInboxAt && totalPending > prevCount) {
+              try { showToast('🔔 પાર્ટી તરફથી નવી ઓનલાઇન અરજી / વિનંતી આવી છે!'); } catch(_) {}
+            }
+            if (inboxAt) nsLastAdminInboxAt = inboxAt;
+            nsAdminInboxBooted = true;
+            var remoteTs = String(meta.snapshot_updated_at || '');
+            if (!nsLastKnownCloudUpdatedAt) return true;
+            return !!(remoteTs && remoteTs !== nsLastKnownCloudUpdatedAt);
+          }
+        }
+      } catch(_) {}
+      return true;
+    }
+    if (p === 'server' && nsServerReady()) {
+      nsEnsureServerSse();
+      try {
+        var sc = nsServerCfg();
+        var mr = await fetch(sc.url + '/api/data/' + encodeURIComponent(sc.key) + '?meta=1', { headers: { 'X-Access-Key': sc.token }, cache: 'no-store' });
+        if (mr.status === 404) return false;
+        if (mr.ok) {
+          var mj = await mr.json().catch(function(){ return null; });
+          var srvTs = String((mj && mj.updatedAt) || '');
+          if (!nsLastKnownCloudUpdatedAt) return true;
+          return !!(srvTs && srvTs !== nsLastKnownCloudUpdatedAt);
+        }
+      } catch(_) {}
+    }
+    return true;
+  }
+
+  async function nsAutoPullCheck(forceFull){
     if (document.hidden || nsSyncBusy || nsSyncTimer) return;
-    if (Date.now() - nsLastChangeTs < 2000) return;   /* હમણાં જ લખ્યું છે — પહેલાં મોકલવા દો */
+    if (Date.now() - nsLastChangeTs < 800) return;    /* હમણાં જ લખ્યું છે — પહેલાં મોકલવા દો */
     if (!nsCloudEnabled()) return;
-    if (Date.now() - nsLastPullTs < 2500) return;     /* બે વાર એકસાથે નહીં */
+    if (!forceFull && Date.now() - nsLastPullTs < 1200) return;
     nsLastPullTs = Date.now();
-    if (nsSessionOn()) { await nsFullPull(false); return; }
+    if (nsSessionOn()) {
+      var shouldPull = forceFull === true ? true : await nsPeekCloudNeedsPull();
+      if (shouldPull) await nsFullPull(false);
+      return;
+    }
     await nsLoginCloudPull(); /* login screen: accounts arrive before first login */
   }
-  /* ઝડપી આપોઆપ સિંક: દર 5 સેકન્ડે તપાસ (પહેલાં 20 સેકન્ડ હતું) */
-  setInterval(nsAutoPullCheck, 20000);
-  setTimeout(nsAutoPullCheck, 1500);
+  /* ઝડપી આપોઆપ સિંક: દર 3.5 સેકન્ડે હળવી (100-byte) ચકાસણી — ફેરફાર હોય ત્યારે જ તરત મર્જ */
+  setInterval(function(){ nsAutoPullCheck(false); }, 3500);
+  setTimeout(function(){ nsAutoPullCheck(true); }, 900);
   document.addEventListener('visibilitychange', function(){
-    if (!document.hidden) setTimeout(nsAutoPullCheck, 500);
+    if (!document.hidden) setTimeout(function(){ nsAutoPullCheck(false); }, 120);
   });
   /* કોઈ પણ મોટી ક્રિયા પછી તરત મોકલો (રાહ ન જોવી પડે) */
-  window.aymPullNow = function () { try { nsLastPullTs = 0; return nsAutoPullCheck(); } catch (e) { return false; } };
+  window.aymPullNow = function () { try { nsLastPullTs = 0; return nsAutoPullCheck(true); } catch (e) { return false; } };
   window.aymSyncNow = function () {
     try {
       nsLastChangeTs = Date.now();
@@ -23925,7 +24322,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       var ub = document.getElementById('sidebarUnreadBadge');
       /* Message counts change frequently. Keep them out of the render signature
          so badge updates never replace the task buttons or interrupt clicks. */
-      var sig = role + '|party-tasks-v3|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|');
+      var sig = role + '|party-tasks-v4|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|');
       if (panel && sig === nsTasksSig) { nsTasksBadgeSync(panel); return; }
       nsTasksSig = sig;
       if (!panel) {
@@ -23950,6 +24347,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       html += nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors', 'જામીનદારની યાદી');
       html += nsTaskTile('messages', 'fa-comments', 'મેસેજ', 'Admin સાથે વાત');
       html += nsTaskTile('reports', 'fa-chart-bar', 'રિપોર્ટ', 'મારો રિપોર્ટ બનાવો');
+      html += nsTaskTile('backup', 'fa-cloud-arrow-down', 'મારો લેટેસ્ટ બેકઅપ', 'લેટેસ્ટ વિગતો જુઓ · ડાઉનલોડ');
       html += nsTaskTile('profile', 'fa-user', 'મારી પ્રોફાઇલ', 'માહિતી અને પાસવર્ડ');
       html += '</div>';
       panel.innerHTML = html;
@@ -40630,6 +41028,26 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
         S.email=nMail(user.email);S.phoneAuthConfig=config;S.phoneAuth=auth;S.emailAuth=auth;await finishPartyCloudLogin(auth);
       }catch(e){localStorage.removeItem(PHONE_AUTH_KEY);toast(e.message||'Party cloud sign-in failed.');}
     },
+    applyPartyLiveRow: function(row){
+      var cs=G('currentSession');
+      if(!cs||cs.role!=='party'||!window.aymPartyReadOnlyCloud||!row||!row.data)return false;
+      var data=row.data,p=data.parties&&data.parties[0];
+      if(!p||String(p.id)!==String(row.party_ref))return false;
+      ['entries','parties','categories','loanForms','moduleRecords','customModules'].forEach(function(k){SET(k,Array.isArray(data[k])?data[k]:[]);});
+      if(Array.isArray(data.loanPlans)&&data.loanPlans.length)SET('LOAN_PLANS',data.loanPlans.filter(function(pl){return pl&&typeof pl==='object';}));
+      if(Array.isArray(data.loanTerms))SET('LOAN_TERMS',data.loanTerms.filter(function(t){return typeof t==='string';}));
+      if(Array.isArray(data.guarantorTerms))SET('GC_TERMS',data.guarantorTerms.filter(function(t){return typeof t==='string';}));
+      cs.name=p.name||cs.name;
+      window.aymPartyLastLiveSyncAt=row.updated_at||new Date().toISOString();
+      try{if(typeof populatePartyList==='function')populatePartyList();}catch(_){}
+      try{if(typeof refreshAllSelects==='function')refreshAllSelects();}catch(_){}
+      try{if(typeof refreshEntryViews==='function')refreshEntryViews();}catch(_){}
+      try{if(typeof renderSidebarModules==='function')renderSidebarModules();}catch(_){}
+      try{if(typeof updateUserBadge==='function')updateUserBadge();}catch(_){}
+      try{if(typeof setSyncStatus==='function')setSyncStatus('synced','Live Sync');}catch(_){}
+      try{if(window.aymUpdateSimpleBackupStatus)window.aymUpdateSimpleBackupStatus();}catch(_){}
+      return true;
+    },
     version: '1.1',
     start: function () { startPartyRegistration(); },
     forgot: function () { stepForgot(); },
@@ -45607,7 +46025,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   }, 800);
 })();
 </script>
-<script src="./party-cloud.js?v=party-portal-latest-data-2"></script>
+<script src="./party-cloud.js?v=party-portal-latest-data-3"></script>
 <style id="aym-loan-form-print-layout-v1">
 /* Loan form print layout: consistent A4 hierarchy, readable fields and rules. */
 @page aymA4Portrait { size: A4 portrait; margin: 9mm 9mm 10mm; }

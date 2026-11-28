@@ -17,16 +17,60 @@
     wrap.addEventListener('click', function (e) { if (e.target === wrap || e.target.closest('[data-close]')) closeModal(); });
     document.body.appendChild(wrap); return wrap;
   }
+  async function showPartyMyStatus() {
+    var wrap = shell('મારી મોકલેલી અરજીઓ અને સ્થિતિ'), content = wrap.querySelector('.aympr-content');
+    content.textContent = 'ક્લાઉડ પરથી લેટેસ્ટ સ્થિતિ લવાય છે…';
+    wrap.querySelector('.aympr-actions').insertAdjacentHTML('afterbegin', '<button type="button" class="aympr-secondary" id="aymprNewReqBtn">✉️ નવી વિનંતી મોકલો</button><button type="button" id="aymprRefreshLive">🔄 તાજું કરો</button>');
+    wrap.querySelector('#aymprNewReqBtn').onclick = showPartyForm;
+    wrap.querySelector('#aymprRefreshLive').onclick = async function () {
+      this.disabled = true;
+      try {
+        if (window.AYMPartyCloud && window.AYMPartyCloud.syncLive) await window.AYMPartyCloud.syncLive(true, false);
+      } catch (_) {}
+      showPartyMyStatus();
+    };
+    try {
+      var forms = window.AYMPO.listMyPartyForms ? await window.AYMPO.listMyPartyForms() : [];
+      var reqs = window.AYMPO.listMyPartyRequests ? await window.AYMPO.listMyPartyRequests() : [];
+      content.replaceChildren();
+      if (!forms.length && !reqs.length) {
+        content.innerHTML = '<p>તમે હજુ સુધી કોઈ ઓનલાઇન અરજી કે વિનંતી મોકલી નથી. નવી વિનંતી મોકલવા નીચે “✉️ નવી વિનંતી મોકલો” દબાવો.</p>';
+        return;
+      }
+      var fStatus = { pending: '⏳ નવી (બાકી)', reviewing: '🔍 તપાસમાં', approved: '✅ મંજૂર', rejected: '❌ નામંજૂર' };
+      var rStatus = { new: '⏳ નવી (બાકી)', reviewing: '🔍 તપાસમાં', resolved: '✅ પૂર્ણ' };
+      forms.forEach(function (f) {
+        var d = f.payload || {}, isLoan = f.form_type === 'loan_application';
+        var card = document.createElement('article'); card.className = 'aympr-card-item';
+        card.innerHTML = '<strong>' + esc(isLoan ? '💰 લોન અરજી' : '🔁 જામીનદાર ફેરફાર') + ' — ' + esc(fStatus[f.status] || f.status) + '</strong>' +
+          '<div class="aympr-meta">તારીખ: ' + esc(new Date(f.created_at).toLocaleString('gu-IN')) + ' · અપડેટ: ' + esc(new Date(f.updated_at || f.created_at).toLocaleString('gu-IN')) + '</div>' +
+          '<div class="aympr-message">' + esc(isLoan ? ('રકમ: ₹ ' + Number(d.amount || 0).toLocaleString('en-IN') + ' · હેતુ: ' + (d.purpose || '')) : ('લોન: ' + (d.loan_reference || '') + ' · નવા જામીનદાર: ' + (d.new_guarantor || ''))) + '</div>' +
+          (f.admin_note ? '<div class="aympr-message" style="background:#e8f6f3;padding:8px 10px;border-radius:8px;color:#0b5d51"><b>એડમિનની નોંધ:</b> ' + esc(f.admin_note) + '</div>' : '');
+        content.appendChild(card);
+      });
+      reqs.forEach(function (r) {
+        var card = document.createElement('article'); card.className = 'aympr-card-item';
+        card.innerHTML = '<strong>✉️ ' + esc(r.subject) + ' — ' + esc(rStatus[r.status] || r.status) + '</strong>' +
+          '<div class="aympr-meta">તારીખ: ' + esc(new Date(r.created_at).toLocaleString('gu-IN')) + ' · અપડેટ: ' + esc(new Date(r.updated_at || r.created_at).toLocaleString('gu-IN')) + '</div>' +
+          '<div class="aympr-message">' + esc(r.message) + '</div>';
+        content.appendChild(card);
+      });
+    } catch (e) {
+      content.textContent = e.message || 'અરજીઓની સ્થિતિ લાવી શકાઈ નથી.';
+    }
+  }
+
   async function showPartyForm() {
     var wrap = shell('એડમિનને વિનંતી મોકલો'), content = wrap.querySelector('.aympr-content');
-    content.innerHTML = '<p>આ ફોર્મ એડમિનને મોકલાશે. કૃપા કરીને જરૂરી માહિતી જ લખો.</p><label for="aymprSubject">વિષય</label><input id="aymprSubject" maxlength="120" required placeholder="જેમ કે: હિસાબ અંગે પૂછપરછ"><label for="aymprMessage">વિગતો</label><textarea id="aymprMessage" maxlength="4000" required placeholder="તમારી વિનંતી લખો"></textarea><div class="aympr-error" aria-live="polite"></div>';
-    wrap.querySelector('.aympr-actions').insertAdjacentHTML('afterbegin','<button type="button" id="aymprSend">મોકલો</button>');
+    content.innerHTML = '<p>આ ફોર્મ એડમિનને તરત મોકલાશે. તમારી અગાઉ મોકલેલી અરજીઓની સ્થિતિ જોવા નીચે “📋 મારી અરજીઓની સ્થિતિ” દબાવો.</p><label for="aymprSubject">વિષય</label><input id="aymprSubject" maxlength="120" required placeholder="જેમ કે: હિસાબ અંગે પૂછપરછ"><label for="aymprMessage">વિગતો</label><textarea id="aymprMessage" maxlength="4000" required placeholder="તમારી વિનંતી લખો"></textarea><div class="aympr-error" aria-live="polite"></div>';
+    wrap.querySelector('.aympr-actions').insertAdjacentHTML('afterbegin','<button type="button" class="aympr-secondary" id="aymprMyStatusBtn">📋 મારી અરજીઓની સ્થિતિ</button><button type="button" id="aymprSend">મોકલો</button>');
+    wrap.querySelector('#aymprMyStatusBtn').onclick = showPartyMyStatus;
     wrap.querySelector('#aymprSend').onclick = async function () {
       var subject = wrap.querySelector('#aymprSubject').value.trim(), message = wrap.querySelector('#aymprMessage').value.trim(), error = wrap.querySelector('.aympr-error'), send = this;
       error.textContent = '';
       if (subject.length < 2 || message.length < 2) { error.textContent = 'વિષય અને વિગતો લખો.'; return; }
       send.disabled = true; send.textContent = 'મોકલાઈ રહ્યું છે…';
-      try { await window.AYMPO.submitPartyRequest(subject,message); closeModal(); if (typeof window.showToast==='function') window.showToast('તમારી વિનંતી એડમિનને મોકલાઈ.'); }
+      try { await window.AYMPO.submitPartyRequest(subject,message); closeModal(); if (typeof window.showToast==='function') window.showToast('✅ તમારી વિનંતી એડમિનને મોકલાઈ.'); }
       catch (e) { error.textContent = e.message || 'વિનંતી મોકલી શકાઈ નથી.'; send.disabled = false; send.textContent = 'મોકલો'; }
     };
   }
@@ -261,14 +305,18 @@
     if (isParty) {
       var partyButton = document.getElementById(buttonId);
       if (!partyButton) { partyButton=document.createElement('button');partyButton.id=buttonId;partyButton.type='button';document.body.appendChild(partyButton); }
-      partyButton.textContent='✉️ એડમિનને વિનંતી';
+      var subCounts = window.aymPartySubmissionCounts || {};
+      var totalOwn = Number(subCounts.forms || 0) + Number(subCounts.requests || 0);
+      partyButton.textContent = totalOwn > 0 ? ('✉️ વિનંતી / સ્થિતિ (' + totalOwn + ')') : '✉️ એડમિનને વિનંતી';
       partyButton.onclick=showPartyForm;
       return;
     }
     var button = document.getElementById(buttonId);
     if (!isAdmin) { if (button) button.remove(); return; }
     if (!button) { button = document.createElement('button'); button.id = buttonId; button.type = 'button'; document.body.appendChild(button); }
-    button.textContent = '📥 પાર્ટી અરજીઓ';
+    var pendingCount = Number(window.aymAdminInboxCount || 0);
+    button.textContent = pendingCount > 0 ? ('📥 પાર્ટી અરજીઓ (' + pendingCount + ')') : '📥 પાર્ટી અરજીઓ';
+    button.style.background = pendingCount > 0 ? '#b93815' : '#087f70';
     button.onclick = async function(){var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે નોંધણી લિંક બનાવો.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-open-invite>નવી Party નોંધણી લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;};
   }
   document.addEventListener('click',function(event){

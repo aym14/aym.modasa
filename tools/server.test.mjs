@@ -266,7 +266,28 @@ try {
   });
   assert.equal(partyLoginOk.status, 200);
 
-  console.log('PASS: Self-hosted Node.js server (static PWA, health, /api/data CAS, /api/auth/*, /api/party-registration, /api/sms/send)');
+  // Fast metadata endpoint (?meta=1) & Server-Sent Events (/api/events/:key)
+  const metaResp = await fetch(`${baseUrl}/api/data/main?meta=1`, {
+    headers: { 'X-Access-Key': 'super-secret-sync-token' },
+  });
+  assert.equal(metaResp.status, 200);
+  const metaJson = await metaResp.json();
+  assert.equal(metaJson.entryCount, 1);
+  assert.equal(metaJson.partyCount, 1);
+  assert.ok(metaJson.updatedAt);
+
+  const sseAbort = new AbortController();
+  const sseResp = await fetch(`${baseUrl}/api/events/main?access_key=super-secret-sync-token`, {
+    signal: sseAbort.signal,
+  });
+  assert.equal(sseResp.status, 200);
+  assert.match(sseResp.headers.get('content-type') || '', /text\/event-stream/);
+  const reader = sseResp.body.getReader();
+  const firstChunk = new TextDecoder().decode((await reader.read()).value);
+  assert.match(firstChunk, /event: connected/);
+  sseAbort.abort();
+
+  console.log('PASS: Self-hosted Node.js server (static PWA, health, /api/data CAS + ?meta=1 + SSE, /api/auth/*, /api/party-registration, /api/sms/send)');
 } finally {
   await new Promise((resolve) => server.close(resolve));
   await fs.rm(tmpDataDir, { recursive: true, force: true });
