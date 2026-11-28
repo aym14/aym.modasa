@@ -180,3 +180,15 @@ assert.ok(!html.includes("fetch('./api/auth/"), 'relative ./api/auth/ calls must
 assert.ok(!html.includes("fetch('./api/sms/send'"), 'relative ./api/sms/send calls must not exist directly');
 console.log('PASS: root/site parity, Party Mobile-First Registration, Supabase Entry SMS, and Server API URL resolution');
 
+/* Join QR must appear where it was asked for: inside Settings → Cloud Sync.
+   It used to hand off to a body-level modal, which read as "the QR went off to
+   the main dashboard". The in-app "Scan Join QR" scanner is removed as well —
+   the other phone's own camera opens the link, so no camera permission is needed. */
+assert.ok(html.includes('id="nsJoinQrHost"'), 'the Join QR must render inside the Cloud Sync panel');
+assert.match(html, /id="nsJoinQrBtn"[^>]*aria-expanded="false" aria-controls="nsJoinQrHost"/, 'Create Join QR must control the inline host');
+assert.match(html, /getElementById\('nsJoinQrBtn'\);\s*\n\s*if \(qb\) qb\.addEventListener\('click', function\(\)\{ try \{ window\.aymJoinQrToggle\(\)/, 'the Create Join QR button must toggle the inline host instead of the dashboard modal');
+assert.match(html, /window\.aymJoinQrRender = function\(\)\{[\s\S]{0,900}getElementById\('nsJoinQrImage'\)/, 'the Join QR must be drawn into the panel host');
+for (const gone of ['nsJoinScanBtn', "openQrScanner('join')", 'qrJoinManualBlock', 'qrJoinManualInput', 'fmQrJoinManualPick', 'scanJoinLabel'])
+  assert.ok(!html.includes(gone), `the in-app Join-QR scanner must be gone (${gone})`);
+assert.ok(html.includes("if (!host) { try { if (typeof window.openJoinQr === 'function') window.openJoinQr(); }"), 'the modal may only stay as a fallback when Settings was never built');
+console.log('PASS: Join QR stays inside Cloud Sync; in-app Join-QR scanner removed');

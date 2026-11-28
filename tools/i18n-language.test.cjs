@@ -527,9 +527,10 @@ check('ratchet: the Party screens keep their translations (ceiling 20 strings)',
     MAX_PARTY + '): ' + residual.slice(0, 6).map((x) => JSON.stringify(x)).join(', '));
 });
 
-check('the offline shell is bumped so phones re-fetch the translated shell', () => {
+check('the offline shell is bumped so phones re-fetch the new shell', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'site', 'sw.js'), 'utf8');
-  assert(/v1\.2\.101-language-selector/.test(sw), 'site/sw.js CACHE_NAME must be bumped with the language fix');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert(sw.indexOf('v' + pkg.version) > 0, 'site/sw.js CACHE_NAME must carry the current version (v' + pkg.version + ') so clients drop the cached shell');
   assert(/aym-smart-ledger-pwa-/.test(sw), 'the service worker cache prefix must stay stable');
 });
 
