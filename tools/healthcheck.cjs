@@ -27,8 +27,8 @@ assert.match(fs.readFileSync('site/sw.js', 'utf8'), /'\.\/admin-account-recovery
 assert.match(html, /party_invite/, 'invite registration entry point is required');
 assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
 assert.match(html, /completeInviteRegistration/, 'verified Party password setup is required');
-assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-3/, 'request UI cache version must be explicit');
-assert.match(html, /party-cloud\.js\?v=party-portal-latest-data-3/, 'latest Party cloud loader must reach existing clients');
+assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-5/, 'request UI cache version must be explicit');
+assert.match(html, /party-cloud\.js\?v=party-portal-complete-fields-1/, 'latest Party cloud loader must reach existing clients');
 assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /function clearLocalLedgerSession\(\)\{try\{localStorage\.removeItem\('fm_session_v1'\)/, 'successful Party login must clear stale local ledger sessions');
@@ -45,7 +45,41 @@ assert.ok(html.includes("DICT.en['આથી'] = 'Hereby,';") && html.includes("D
 assert.ok(html.includes("nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors'") && html.includes("case 'availableGuarantors':"), 'Party dashboard must expose a working Available Guarantors task');
 assert.ok(html.includes("var sig = role + '|party-tasks-v4|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
 assert.ok(!fs.readFileSync('site/party-requests.js', 'utf8').includes("querySelectorAll('[data-ns-task=\"availableGuarantors\"]')"), 'Party request UI must not remove the Available Guarantors task');
-assert.ok(html.includes("['navMessages','navGuarantorChange','fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.style.display='none';});"), 'read-only Party portal must not hide the Available Guarantors navigation option');
+assert.ok(html.includes("['fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.style.display='none';});"), 'read-only Party portal must hide only the write path');
+assert.ok(!html.includes("'navMessages','navGuarantorChange','fabAddEntry'"), 'read-only Party portal must keep Messages, Guarantor Change and Available Guarantors reachable');
+assert.match(html, /LedgerFeatures\.guarantors\.getGuarantorPool = function/, 'guarantor pool must exist so the Party view has candidates');
+assert.ok(!/getFilteredParties\(\)\.filter\(p => !\//.test(html), 'no name-script filter may hide Gujarati parties from the guarantor list');
+assert.match(html, /window\.aymGuarantorDirectory/, 'Cloud Party guarantor directory must be read from the projection');
+assert.match(html, /function applyPartyProjection\(data\)\{/, 'Party projection must hydrate in one place');
+assert.match(html, /__aymPartySent/, 'unsent Party replies must survive a live pull');
+assert.match(html, /deliveredVia: 'party-request'/, 'Cloud Party message replies must use the secured request RPC');
+assert.match(html, /window\.aymStampUpdatedScan = function/, 'updatedAt must be stamped on every local write');
+assert.match(html, /if \(!nsInCloudPersist && typeof window\.aymStampUpdatedScan === 'function'\)/, 'cloud-applied data must not be re-stamped as a local edit');
+assert.match(html, /const source = \$\('#profileModal'\)\?\.style\.display === 'flex' \? 'profile'/, 'profile save must read only the visible editor');
+assert.match(html, /window\.AYMPO\.changePartyPassword\(newPw\)/, 'Party profile save must be able to change the cloud password');
+assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /loanRecordId: form\.loanRecordId \|\| ''/, 'guarantor request must carry the loan identity');
+assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /function openApplicationInLedger\(row\)/, 'Admin must be able to open a Party application in the ledger form');
+assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /async function refreshAdminInboxCount\(\)/, 'Admin inbox badge must refresh after a status save');
+assert.ok(fs.existsSync('supabase/migrations/202611280003_aym_party_portal_complete_fields.sql'), 'Party portal complete-field migration must exist');
+const portalSql = fs.readFileSync('supabase/migrations/202611280003_aym_party_portal_complete_fields.sql', 'utf8');
+for (const field of ['remarks', 'voucherNo', 'linkedRecordId', 'guarantors', 'installmentAmount', 'payments', 'messages', 'guarantorChangeForms', 'guarantorDirectory', 'loanPlans']) {
+  assert.ok(portalSql.includes(`'${field}'`), `Party projection must carry ${field}`);
+}
+assert.ok(!/\$\$;[\s\S]*aym_pick_fields\(p, array\[[^\]]*'password'/.test(portalSql), 'Party projection must never publish credentials');
+assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /var gcDelete = document\.getElementById\('btnGcDelete'\);\s*if \(gcDelete\) gcDelete\.style\.display = 'none';/, 'a Party device must not offer to delete a projection row');
+assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /ensurePartyMessageActions\(\);\s*\/\*[\s\S]*?\*\/\s*refreshPartyFormActions\(\);/, 'Party form action labels must be re-applied on every mount tick');
+for (const field of ['moduleRecords', 'guarantorDirectory', 'reportColSettings', 'loanTerms', 'guarantorTerms', 'logoSettings']) {
+  assert.ok(portalSql.includes(`'${field}'`), `Party projection must publish ${field}`);
+}
+const aggOrderings = (portalSql.match(/\]\s*\)\s*order by nullif\(/g) || []).length;
+assert.ok(aggOrderings >= 4, `each projected array must order inside jsonb_agg (${aggOrderings} found)`);
+assert.ok(!/array\[[^\]]*\]\s*\n\s*order by/.test(portalSql), 'a bare ORDER BY after aym_pick_fields aborts the snapshot trigger');
+const partyTest = fs.readFileSync('supabase/tests/party-portal.sql', 'utf8');
+assert.match(partyTest, /insert into public\.aym_org_members\(organization_id,auth_user_id,role,party_ref,is_active\)/, 'the Party SQL test must grant the membership its own policy requires');
+assert.match(partyTest, /Directory must keep a clean member selectable/, 'the Party SQL test must pin guarantor directory availability rules');
+for (const readmeFile of ['README-GU.md', 'site/README-GU.md']) {
+  assert.match(fs.readFileSync(readmeFile, 'utf8'), /supabase\/tests\/party-portal\.sql/, `${readmeFile} must document the Party projection SQL test`);
+}
 assert.match(html, /અમો બંને જામીનદારોએ અન્સાર યુવા મંડળની લોનની શરતો વાંચીને સમજીને લોન લેનારના જામીન થઈએ છીએ': 'we, the two guarantors/, 'two-guarantor English declaration must be translated as one complete sentence');
 assert.match(html, /const fallbackMobile = user\.username && String\(user\.username\)\.indexOf\('@'\) < 0 \? user\.username : '';/, 'Party email usernames must not appear in the mobile field');
 const migration = fs.readFileSync('supabase/migrations/202611140002_party_invite_self_registration.sql', 'utf8');

@@ -122,9 +122,19 @@
     if (loanSubmit) loanSubmit.innerHTML = '<i class="fas fa-paper-plane"></i> અરજી એડમિનને મોકલો';
     var gcSave = document.querySelector('#gcEditorView button[onclick*="saveGuarantorChangeForm"]');
     if (gcSave) gcSave.innerHTML = '<i class="fas fa-paper-plane"></i> અરજી એડમિનને મોકલો';
+    /* Deleting a projection row only confuses a read-only device: the next live
+       sync brings it back, so the control is removed rather than faked. */
+    var gcDelete = document.getElementById('btnGcDelete');
+    if (gcDelete) gcDelete.style.display = 'none';
   }
   window.AYMPartyRequests = window.AYMPartyRequests || {};
   window.AYMPartyRequests.openCloudTaskForm = openCloudTaskForm;
+  window.AYMPartyRequests.showMyStatus = showPartyMyStatus;
+  window.AYMPartyRequests.showRequestForm = showPartyForm;
+  window.AYMPartyRequests.showApplicationForm = showApplicationForm;
+  window.AYMPartyRequests.openInLedger = openApplicationInLedger;
+  window.AYMPartyRequests.refreshAdminInboxCount = refreshAdminInboxCount;
+  window.AYMPartyRequests.ensureMessageActions = ensurePartyMessageActions;
   document.addEventListener('click', function (event) {
     if (!window.aymPartyReadOnlyCloud) return;
     var target=event.target&&event.target.closest?event.target:null;
@@ -207,6 +217,8 @@
           old_guarantors: form.oldGuarantors || [], new_guarantors: replacements,
           form_data: {
             comNo: form.comNo || '', date: form.date || '', loanDate: form.loanDate || '',
+            loanRecordId: form.loanRecordId || '', loanFormId: form.loanFormId || '',
+            partyId: form.partyId || '',
             applicantName: form.applicantName || '', loanAmount: Number(form.loanAmount || 0),
             paidInstallments: Number(form.paidInstallments || 0), paidAmount: Number(form.paidAmount || 0),
             outstanding: Number(form.outstanding || 0), reason: form.reason || '',
@@ -256,7 +268,7 @@
         var card = document.createElement('article'); card.className = 'aympr-card-item';
         card.innerHTML = '<strong>'+esc(r.subject)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div><div class="aympr-message">'+esc(r.message)+'</div><label>સ્થિતિ</label><select aria-label="વિનંતીની સ્થિતિ"><option value="new">નવી</option><option value="reviewing">ચાલુ</option><option value="resolved">પૂર્ણ</option></select><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button">સ્થિતિ સાચવો</button></div>';
         var select = card.querySelector('select'), error = card.querySelector('.aympr-error'), save = card.querySelector('button'); select.value = r.status;
-        save.onclick = async function () { save.disabled = true; error.textContent = ''; try { await window.AYMPO.updateAdminPartyRequest(r.id,select.value); error.style.color='#087f70'; error.textContent='સાચવ્યું'; } catch (e) { error.style.color=''; error.textContent=e.message||'સાચવી શકાયું નથી.'; } finally { save.disabled=false; } };
+        save.onclick = async function () { save.disabled = true; error.textContent = ''; try { await window.AYMPO.updateAdminPartyRequest(r.id,select.value); error.style.color='#087f70'; error.textContent='સાચવ્યું · પાર્ટીને તરત દેખાશે'; refreshAdminInboxCount(); } catch (e) { error.style.color=''; error.textContent=e.message||'સાચવી શકાયું નથી.'; } finally { save.disabled=false; } };
         content.appendChild(card);
       });
     } catch (e) { content.textContent = e.message || 'વિનંતીઓ લાવી શકાઈ નથી. Supabaseમાં migration લાગુ છે અને Admin જોડાયેલ છે તે તપાસો.'; }
@@ -272,9 +284,9 @@
       Object.keys(extraLabels).forEach(function(key){var value=extra[key];if(value!==undefined&&value!==null&&value!=='')lines.push([extraLabels[key],value]);});
       (loan?(extra.guarantors||[]):(extra.newGuarantors||[])).forEach(function(g,i){if(g&&g.name)lines.push(['જામીનદાર '+(i+1),[g.name,g.mobile,g.address].filter(Boolean).join(' · ')]);});
       if(!loan)(extra.oldGuarantors||[]).filter(function(g){return g&&g.replace;}).forEach(function(g,i){lines.push(['બદલવાના જૂના જામીનદાર',g.name]);});
-      var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ"><option value="pending">નવી</option><option value="reviewing">તપાસમાં</option><option value="approved">મંજૂર</option><option value="rejected">નામંજૂર</option></select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button">સ્થિતિ સાચવો</button></div>';
-      var select=card.querySelector('select'),note=card.querySelector('textarea'),error=card.querySelector('.aympr-error'),save=card.querySelector('button');select.value=r.status;
-      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value);error.style.color='#087f70';error.textContent='સાચવ્યું';}catch(e){error.style.color='';error.textContent=e.message||'સાચવી શકાયું નથી.';}finally{save.disabled=false;}};content.appendChild(card);});
+      var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ"><option value="pending">નવી</option><option value="reviewing">તપાસમાં</option><option value="approved">મંજૂર</option><option value="rejected">નામંજૂર</option></select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સાચવો</button></div>';
+      var select=card.querySelector('select'),note=card.querySelector('textarea'),error=card.querySelector('.aympr-error'),openLedger=card.querySelector('[data-open-ledger]'),save=card.querySelector('[data-save-status]');select.value=r.status;if(openLedger)openLedger.onclick=function(){closeModal();openApplicationInLedger(r);};
+      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value);error.style.color='#087f70';error.textContent='સાચવ્યું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();}catch(e){error.style.color='';error.textContent=e.message||'સાચવી શકાયું નથી.';}finally{save.disabled=false;}};content.appendChild(card);});
     }catch(e){content.textContent=e.message||'અરજીઓ લાવી શકાઈ નથી. Supabase migration અને Admin જોડાણ તપાસો.';}
   }
   function makeInviteToken(){var bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
@@ -288,6 +300,127 @@
       content.innerHTML='<p>આ લિંક એક જ Partyને share કરો. Party પોતાનું નામ, મોબાઇલ અને વિગતો ભરીને ઈમેલ OTP verify કરશે. પછી તેની વિગતો Admin ledgerમાં સીધી save થશે અને Admin app online/Auto Sync ચાલુ હોય ત્યારે આપમેળે દેખાશે. આ લિંક એક નોંધણી માટે અને 1 વર્ષ સુધી માન્ય છે. નવી લિંક બનાવશો તો હાલની લિંક બંધ થશે.</p><label for="aymprInviteUrl">Party registration link</label><input id="aymprInviteUrl" readonly value="'+esc(link.href)+'"><div class="aympr-meta">સમાપ્તિ: '+esc(new Date(expires).toLocaleDateString('gu-IN'))+'</div><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-copy>લિંક copy કરો</button></div>';
       content.querySelector('[data-copy]').onclick=async function(){try{await navigator.clipboard.writeText(link.href);content.querySelector('.aympr-error').style.color='#087f70';content.querySelector('.aympr-error').textContent='લિંક copy થઈ ગઈ.';}catch(_){var input=content.querySelector('#aymprInviteUrl');input.focus();input.select();content.querySelector('.aympr-error').textContent='લિંક પસંદ કરી છે—Copy કરો.';}};
     }catch(e){content.innerHTML='<div class="aympr-error" aria-live="polite"></div>';content.querySelector('.aympr-error').textContent=e.message||'Invite link બનાવી શકાઈ નથી. Supabase migration અને Admin login તપાસો.';}
+  }
+
+  /* ---- Admin helpers: live inbox badge + one-click "open in ledger form" -- */
+  async function refreshAdminInboxCount() {
+    try {
+      if (!window.AYMPO || !window.AYMPO.listAdminPartyForms || !window.AYMPO.listAdminPartyRequests) return;
+      var forms = await window.AYMPO.listAdminPartyForms();
+      var reqs = await window.AYMPO.listAdminPartyRequests();
+      var pending = (forms || []).filter(function (r) { return r.status === 'pending' || r.status === 'reviewing'; }).length;
+      var open = (reqs || []).filter(function (r) { return r.status === 'new' || r.status === 'reviewing'; }).length;
+      window.aymAdminInboxCount = pending + open;
+      mount();
+    } catch (_) {}
+  }
+  function firstText() {
+    for (var i = 0; i < arguments.length; i++) {
+      var v = arguments[i];
+      if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+    }
+    return '';
+  }
+  function planIndexForAmount(amount) {
+    try {
+      var plans = (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS : [];
+      var want = Number(amount || 0);
+      if (!want || !plans.length) return -1;
+      var hit = plans.findIndex(function (pl) { return Number(pl.amount) === want; });
+      return hit;
+    } catch (_) { return -1; }
+  }
+  function fill(id, value) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    if (value === undefined || value === null) return false;
+    el.value = String(value);
+    return true;
+  }
+  function openApplicationInLedger(row) {
+    if (typeof window.sidebarAction !== 'function') return showToast('⚠️ પહેલા મુખ્ય menu ખોલો');
+    var d = row.payload || {}, fd = d.form_data || {};
+    if (row.form_type === 'loan_application') {
+      window.sidebarAction('loanForm');
+      if (typeof window.startNewLoanForm === 'function') window.startNewLoanForm();
+      setTimeout(function () {
+        var guarantors = Array.isArray(fd.guarantors) ? fd.guarantors : (Array.isArray(d.guarantor_details) ? d.guarantor_details : []);
+        var names = Array.isArray(d.guarantors) ? d.guarantors : [];
+        var form = {
+          comNo: firstText(fd.comNo, d.application_number),
+          date: firstText(fd.date, d.date),
+          fileFee: Number(fd.fileFee || 0),
+          chequeNo: firstText(fd.chequeNo),
+          guardianName: firstText(fd.guardianName, d.guardian_name),
+          guardianMobile: firstText(fd.guardianMobile),
+          address: firstText(d.address),
+          borrowerMobile: firstText(d.mobile),
+          occupation: firstText(fd.occupation, d.occupation),
+          reason: firstText(d.purpose),
+          photo: null,
+          planIdx: planIndexForAmount(fd.amount || d.amount),
+          guarantors: guarantors.length ? guarantors.map(function (g) { return { name: firstText(g && g.name), mobile: firstText(g && g.mobile), address: firstText(g && g.address) }; }) : names.filter(Boolean).map(function (n) { return { name: String(n), mobile: '', address: '' }; }),
+          land: firstText(fd.land)
+        };
+        if (typeof window.loadLoanFormIntoUI === 'function') window.loadLoanFormIntoUI(form);
+        if (typeof showToast === 'function') showToast('📄 અરજી લેજર ફોર્મમાં ખુલી — તપાસીને સેવ કરો');
+      }, 120);
+      return;
+    }
+    window.sidebarAction('guarantorChange');
+    if (typeof window.startNewGuarantorChangeForm === 'function') window.startNewGuarantorChangeForm();
+    setTimeout(function () {
+      var recId = firstText(fd.loanRecordId);
+      var sel = document.getElementById('gcLoanSelect');
+      if (sel && recId) {
+        sel.value = recId;
+        if (typeof window.onGcLoanSelect === 'function') window.onGcLoanSelect();
+      }
+      fill('gcReason', firstText(d.reason, fd.reason));
+      var fresh = (Array.isArray(fd.newGuarantors) ? fd.newGuarantors : []).filter(function (g) { return g && g.name; });
+      var fallback = fresh.length ? fresh : String(d.new_guarantor || '').split(',').map(function (n) { return { name: n.trim() }; }).filter(function (g) { return g.name; });
+      var mobiles = String(d.new_guarantor_mobile || '').split(/[,\n]/).map(function (v) { return v.trim(); });
+      var addresses = String(d.new_guarantor_address || '').split('|').map(function (v) { return v.trim(); });
+      fallback.forEach(function (g, i) {
+        fill('gcNewG' + (i + 1) + 'Name', g.name || '');
+        fill('gcNewG' + (i + 1) + 'Mobile', (g.mobile || mobiles[i] || '').trim());
+        fill('gcNewG' + (i + 1) + 'Address', (g.address || addresses[i] || '').trim());
+      });
+      if (fallback.length && typeof window.syncGcNewGuarantorsCount === 'function') window.syncGcNewGuarantorsCount();
+      if (typeof showToast === 'function') showToast('🔁 જામીનદાર ફેરફાર ફોર્મમાં અરજી ભરાઈ — તપાસીને સેવ કરો');
+    }, 160);
+  }
+  /* The Party's Messages screen doubles as their service desk: the two online
+     flows sit right above the thread so nothing is hidden behind a floating
+     button that the mobile layout can cover. */
+  function ensurePartyMessageActions() {
+    var view = document.getElementById('viewMessages');
+    if (!view || !window.aymPartyReadOnlyCloud) return;
+    var card = view.querySelector('.card');
+    if (!card) return;
+    var bar = document.getElementById('aymprMessageActions');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'aymprMessageActions';
+      bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--gray-200,#e2e2e2);background:#F4FAF8;';
+      var header = card.querySelector('.card-header');
+      if (header && header.parentNode === card) header.insertAdjacentElement('afterend', bar); else card.insertBefore(bar, card.firstChild);
+    }
+    var counts = window.aymPartySubmissionCounts || {};
+    var total = Number(counts.forms || 0) + Number(counts.requests || 0);
+    var html = '<button type="button" class="btn btn-sm" data-party-request-new style="background:#087f70;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-weight:750;cursor:pointer;">✉️ એડમિનને નવી વિનંતી</button>' +
+      '<button type="button" class="btn btn-sm" data-party-my-status style="background:#fff;color:#087f70;border:1.5px solid #087f70;border-radius:9px;padding:8px 12px;font-weight:750;cursor:pointer;">📋 મારી અરજીઓની સ્થિતિ' + (total ? ' (' + total + ')' : '') + '</button>';
+    if (bar.dataset.bound !== '1') {
+      bar.dataset.bound = '1';
+      bar.addEventListener('click', function (event) {
+        var btn = event.target && event.target.closest ? event.target.closest('[data-party-request-new],[data-party-my-status]') : null;
+        if (!btn) return;
+        if (btn.hasAttribute('data-party-request-new')) showPartyForm(); else showPartyMyStatus();
+      });
+    }
+    if (bar.dataset.sig === html) return;
+    bar.dataset.sig = html;
+    bar.innerHTML = html;
   }
   function mount() {
     if (!window.AYMPO) return;
@@ -309,6 +442,10 @@
       var totalOwn = Number(subCounts.forms || 0) + Number(subCounts.requests || 0);
       partyButton.textContent = totalOwn > 0 ? ('✉️ વિનંતી / સ્થિતિ (' + totalOwn + ')') : '✉️ એડમિનને વિનંતી';
       partyButton.onclick=showPartyForm;
+      ensurePartyMessageActions();
+      /* The ledger re-renders loan/guarantor editors on its own schedule, so the
+         Party-only action labels are re-applied on every mount tick. */
+      refreshPartyFormActions();
       return;
     }
     var button = document.getElementById(buttonId);
@@ -319,9 +456,13 @@
     button.style.background = pendingCount > 0 ? '#b93815' : '#087f70';
     button.onclick = async function(){var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે નોંધણી લિંક બનાવો.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-open-invite>નવી Party નોંધણી લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;};
   }
+  /* The Party's own Messages thread is real now (it is hydrated from the cloud
+     projection and replies go through the request RPC), so #navMessages must
+     stay untouched. The task tile that only existed to fake an inbox is what
+     still opens the request form. */
   document.addEventListener('click',function(event){
     if(!window.aymPartyReadOnlyCloud)return;
-    var target=event.target&&event.target.closest?event.target.closest('#navMessages,#nsPartyTasks [data-ns-task="messages"]'):null;
+    var target=event.target&&event.target.closest?event.target.closest('#nsPartyTasks [data-ns-task="messages"]'):null;
     if(!target)return;
     event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();showPartyForm();
   },true);

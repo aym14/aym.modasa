@@ -247,7 +247,7 @@
   }
   function loadRequestUi(){
     if(document.querySelector('script[data-aym-party-requests]'))return;
-    var script=document.createElement('script');script.src='./party-requests.js?v=party-request-live-3';script.async=true;script.dataset.aymPartyRequests='1';document.head.appendChild(script);
+    var script=document.createElement('script');script.src='./party-requests.js?v=party-request-live-5';script.async=true;script.dataset.aymPartyRequests='1';document.head.appendChild(script);
   }
   function loadMobileEmailLogin(){
     if(document.querySelector('script[data-aym-mobile-email-login]'))return;

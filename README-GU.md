@@ -10,6 +10,10 @@ Manual Pull cloud અને local records merge કરે છે. Network/permis
 
 Setup અને migration માટે package rootમાં `supabase/README-GU.md` જુઓ.
 
+## Party portal SQL તપાસ
+
+`supabase/tests/party-portal.sql` Dashboard → SQL Editorમાં project owner તરીકે ચલાવો. તે આઇસોલેશન ટેસ્ટ છે: આઇડેન્ટિટી મેપિંગ, પોતાના જ records, બીજા Partyનો deny, Adminની private fields છૂટી ન જાય, Party પાસે write privilege ન રહ્યું — બધું એક જ transactionમાં તપાસી છેલ્લે `rollback` કરે છે, એટલે કોઈ નમૂનો ડેટા સચવાતો નથી. નવા migration પછી તે ફરી ચલાવો.
+
 ## GitHub Pages ફાઇલો
 
 `index.html`, `manifest.json`, `sw.js`, `icons/` અને `licensing-config.json`ને Pagesના rootમાં રાખો.
