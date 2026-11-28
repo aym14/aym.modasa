@@ -339,7 +339,7 @@ check('the appearance + language cards leak no Gujarati in English mode', () => 
 });
 
 check('ratchet: untranslated UI strings only ever shrink', () => {
-  const MAX_RESIDUAL = 150;      /* measured 2026-11-28: 142 of 1 862 UI strings */
+  const MAX_RESIDUAL = 150;      /* measured 2026-11-28: 140 of 1 862 UI strings */
   const MAX_SHORT = 4;           /* short labels (<= 26 chars), measured: 2 (intentional) */
   setLang('en');
   const corpus = uiCorpus();
@@ -353,9 +353,89 @@ check('ratchet: untranslated UI strings only ever shrink', () => {
     MAX_SHORT + '): ' + short.slice(0, 8).map((x) => JSON.stringify(x)).join(', '));
 });
 
-check('the offline shell is bumped so phones re-fetch the translated shell', () => {
+function partyCorpus() {
+  /* the Party portal, its registration flow and admin recovery live in side-car
+   * scripts that render into the same document — the DOM walker covers them, so
+   * they need dictionary entries too. */
+  const files = ['party-requests.js', 'party-cloud.js', 'party-mobile-email-login.js', 'admin-account-recovery.js'];
+  const corpus = new Set();
+  for (const name of files) {
+    const file = path.join(ROOT, 'site', name);
+    if (!fs.existsSync(file)) continue;
+    const src = fs.readFileSync(file, 'utf8');
+    for (const m of src.matchAll(/'([^'\n]{4,180})'|"([^"\n]{4,180})"|`([^`\n]{4,180})`/g)) {
+      let value = (m[1] || m[2] || m[3] || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!value || value.length < 4 || !GU.test(value)) continue;
+      if (/[[\]{}()<>|\\=;]|\bfunction\b|=>|querySelector|getElementById|localStorage|\.join|\.split|\.replace|\.map\(/.test(value)) continue;
+      if (/[\u201c"]$|[(\u201c:]$/.test(value)) continue;   /* concatenation fragments are glossed word by word */
+      corpus.add(value);
+    }
+  }
+  return Array.from(corpus);
+}
+
+check('every Party-side label is Gujarati-free in English mode', () => {
+  setLang('en');
+  const SAMPLE = [
+    "મારી મોકલેલી અરજીઓ અને સ્થિતિ",
+    "એડમિનને વિનંતી મોકલો",
+    "તમારી વિનંતી લખો",
+    "✅ તમારી વિનંતી એડમિનને મોકલાઈ.",
+    "પાર્ટીની ઓનલાઇન વિનંતીઓ",
+    "હજુ કોઈ વિનંતી આવી નથી.",
+    "⚡ એડમિન તરફથી નવો હિસાબ અપડેટ થયો!",
+    "પાસવર્ડ ઓછામાં ઓછા 8 અક્ષરનો હોવો જોઈએ.",
+    "સ્ટેપ 1 / 3 — મોબાઇલ વેરિફિકેશન",
+    "મોબાઇલ વેરિફાઇ કરો",
+    "પિતા / વાલીનું નામ *",
+    "ઈમેલ ચકાસાઈ ગયો — પાસવર્ડ બનાવો",
+    "નવું રજિસ્ટ્રેશન",
+    "✅ Admin access અને login accounts restore થયા. હવે તમારું પહેલાંનું Admin username/password નાખીને Log in કરો.",
+    "લોડ થાય છે…",
+    "સાચવી રહ્યા છીએ…"
+  ];
+  const leaks = SAMPLE.filter((text) => GU.test(translate(text)));
+  assert(leaks.length === 0, leaks.length + ' leaks: ' + leaks.slice(0, 5).map((x) => JSON.stringify(x) + ' \u2192 ' + JSON.stringify(translate(x))).join(', '));
+});
+
+check('every Party-side label is Gujarati-free in Hindi mode', () => {
+  setLang('hi');
+  const SAMPLE = [
+    "મારી મોકલેલી અરજીઓ અને સ્થિતિ",
+    "એડમિનને વિનંતી મોકલો",
+    "તમારી વિનંતી લખો",
+    "✅ તમારી વિનંતી એડમિનને મોકલાઈ.",
+    "પાર્ટીની ઓનલાઇન વિનંતીઓ",
+    "હજુ કોઈ વિનંતી આવી નથી.",
+    "⚡ એડમિન તરફથી નવો હિસાબ અપડેટ થયો!",
+    "પાસવર્ડ ઓછામાં ઓછા 8 અક્ષરનો હોવો જોઈએ.",
+    "સ્ટેપ 1 / 3 — મોબાઇલ વેરિફિકેશન",
+    "મોબાઇલ વેરિફાઇ કરો",
+    "પિતા / વાલીનું નામ *",
+    "ઈમેલ ચકાસાઈ ગયો — પાસવર્ડ બનાવો",
+    "નવું રજિસ્ટ્રેશન",
+    "✅ Admin access અને login accounts restore થયા. હવે તમારું પહેલાંનું Admin username/password નાખીને Log in કરો.",
+    "લોડ થાય છે…",
+    "સાચવી રહ્યા છીએ…"
+  ];
+  const leaks = SAMPLE.filter((text) => GU.test(translate(text)));
+  assert(leaks.length === 0, leaks.length + ' leaks: ' + leaks.slice(0, 5).map((x) => JSON.stringify(x) + ' \u2192 ' + JSON.stringify(translate(x))).join(', '));
+});
+
+check('ratchet: the Party screens keep their translations (ceiling 20 strings)', () => {
+  const MAX_PARTY = 20;   /* measured 2026-11-28: 10, all runtime-concatenated fragments */
+  setLang('en');
+  const corpus = partyCorpus();
+  const residual = corpus.filter((text) => GU.test(translate(text)));
+  console.log('      \u00b7 Party screens ' + corpus.length + ' strings \u00b7 ' + residual.length + ' still partly Gujarati');
+  assert(residual.length <= MAX_PARTY, residual.length + ' Party strings still render Gujarati in English mode (ceiling ' +
+    MAX_PARTY + '): ' + residual.slice(0, 6).map((x) => JSON.stringify(x)).join(', '));
+});
+
+check('the offline shell is bumped so phones re-fetch the new shell', () => {
   const sw = fs.readFileSync(path.join(ROOT, 'site', 'sw.js'), 'utf8');
-  assert(/v1\.2\.101-language-selector/.test(sw), 'site/sw.js CACHE_NAME must be bumped with the language fix');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert(sw.indexOf('v' + pkg.version) > 0, 'site/sw.js CACHE_NAME must carry the current version (v' + pkg.version + ') so clients drop the cached shell');
   assert(/aym-smart-ledger-pwa-/.test(sw), 'the service worker cache prefix must stay stable');
 });
 

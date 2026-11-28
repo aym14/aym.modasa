@@ -11082,11 +11082,6 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       <select id="qrManualSelect"></select>
       <button class="btn btn-primary btn-sm" onclick="fmQrManualPick()"><i class="fas fa-check"></i> પસંદ કરો</button>
     </div>
-    <div class="qr-manual-block" id="qrJoinManualBlock" style="display:none;">
-      <div class="qr-hint" id="qrJoinManualHint" data-no-i18n style="margin-bottom:6px;">કૅમેરા ઉપલબ્ધ નથી — એડમિનનું Join QR link અહીં પેસ્ટ કરો:</div>
-      <input type="url" id="qrJoinManualInput" inputmode="url" autocomplete="off" placeholder="https://…/#join=…" aria-label="Admin Join QR link">
-      <button class="btn btn-primary btn-sm" type="button" onclick="fmQrJoinManualPick()"><i class="fas fa-link"></i> <span data-aym-login-copy="manualConnect">કનેક્ટ કરો</span></button>
-    </div>
     <div class="modal-actions qr-sticky-actions" style="justify-content:center;"><button class="btn btn-ghost btn-sm" onclick="closeQrScanner()" style="color:var(--gray-600);border-color:var(--gray-300);">રદ કરો</button></div>
   </div>
 </div>
@@ -18279,26 +18274,6 @@ LedgerFeatures.qr = {
   /* ---- Camera scanner ---- */
   handleQrText(text, mode) {
     const t = String(text || '').trim();
-    if (mode === 'join') {
-      if (this._joinScanBusy) return false;
-      if (typeof window.aymApplyJoinQrText !== 'function' || !/#join=[A-Za-z0-9_-]+/.test(t)) {
-        const st = document.getElementById('qrScannerStatus');
-        if (st) st.textContent = aymLoginCopy('invalidQr');
-        return false;
-      }
-      this._joinScanBusy = true;
-      if (!window.confirm(aymLoginCopy('joinConfirm'))) { this._joinScanBusy = false; return false; }
-      if (!window.aymApplyJoinQrText(t)) {
-        this._joinScanBusy = false;
-        const st = document.getElementById('qrScannerStatus');
-        if (st) st.textContent = aymLoginCopy('invalidQr');
-        showToast(aymLoginCopy('joinFailed'));
-        return false;
-      }
-      this.closeQrScanner();
-      showToast(aymLoginCopy('joined'));
-      return true;
-    }
     if (t.indexOf(FM_PARTY_QR_PREFIX) !== 0) { showToast('⚠️ અમાન્ય QR — સભ્ય કાર્ડ સ્કેન કરો'); return false; }
     const id = t.slice(FM_PARTY_QR_PREFIX.length);
     const p = parties.find(x => x.id === id);
@@ -18317,35 +18292,23 @@ LedgerFeatures.qr = {
     if (video) video.style.display = 'none';
     const st = document.getElementById('qrScannerStatus');
     if (st) st.textContent = msg || 'મેન્યુઅલ પસંદગી કરો';
-    if (this._scanMode === 'join') {
-      const joinBlock = document.getElementById('qrJoinManualBlock');
-      if (joinBlock) joinBlock.style.display = '';
-      const partyBlock = document.getElementById('qrManualBlock');
-      if (partyBlock) partyBlock.style.display = 'none';
-      return;
-    }
     const block = document.getElementById('qrManualBlock');
     const sel = document.getElementById('qrManualSelect');
     if (sel) sel.innerHTML = parties.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.mobile ? ' — ' + esc(p.mobile) : ''}</option>`).join('');
     if (block) block.style.display = '';
   },
   async openQrScanner(mode) {
-    this._scanMode = mode === 'entry' ? 'entry' : (mode === 'join' ? 'join' : 'passbook');
-    this._joinScanBusy = false;
-    if (this._scanMode !== 'join' && !parties.length) { showToast('⚠️ પહેલા સભ્ય ઉમેરો'); return; }
+    this._scanMode = mode === 'entry' ? 'entry' : 'passbook';
+    if (!parties.length) { showToast('⚠️ પહેલા સભ્ય ઉમેરો'); return; }
     document.getElementById('qrScannerModal').style.display = 'flex';
     const block = document.getElementById('qrManualBlock');
     if (block) block.style.display = 'none';
-    const joinBlock = document.getElementById('qrJoinManualBlock');
-    if (joinBlock) joinBlock.style.display = 'none';
-    const joinInput = document.getElementById('qrJoinManualInput');
-    if (joinInput) joinInput.value = '';
     const video = document.getElementById('qrScannerVideo');
     if (video) video.style.display = '';
     const st = document.getElementById('qrScannerStatus');
-    if (st) st.textContent = this._scanMode === 'join' ? aymLoginCopy('cameraStarting') : 'કૅમેરા શરૂ થાય છે…';
+    if (st) st.textContent = 'કૅમેરા શરૂ થાય છે…';
     if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
-      this._showManualFallback(this._scanMode === 'join' ? aymLoginCopy('cameraUnavailable') : '⚠️ આ બ્રાઉઝરમાં QR સ્કેનર સપોર્ટ નથી — યાદીમાંથી પસંદ કરો');
+      this._showManualFallback('⚠️ આ બ્રાઉઝરમાં QR સ્કેનર સપોર્ટ નથી — યાદીમાંથી પસંદ કરો');
       return;
     }
     try {
@@ -18357,7 +18320,7 @@ LedgerFeatures.qr = {
       video.srcObject = stream;
       await video.play();
       const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-      if (st) st.textContent = this._scanMode === 'join' ? aymLoginCopy('scanJoin') : '📷 હવે સભ્યનું QR કાર્ડ સ્કેન કરો…';
+      if (st) st.textContent = '📷 હવે સભ્યનું QR કાર્ડ સ્કેન કરો…';
       this._scanTimer = setInterval(async () => {
         try {
           const codes = await detector.detect(video);
@@ -18366,7 +18329,7 @@ LedgerFeatures.qr = {
       }, 450);
     } catch (err) {
       this._stopCamera();
-      this._showManualFallback(this._scanMode === 'join' ? aymLoginCopy('cameraDenied') : '⚠️ કૅમેરા ખૂલી શક્યો નથી (પરમિશન તપાસો) — યાદીમાંથી પસંદ કરો');
+      this._showManualFallback('⚠️ કૅમેરા ખૂલી શક્યો નથી (પરમિશન તપાસો) — યાદીમાંથી પસંદ કરો');
     }
   },
   _stopCamera() {
@@ -18381,10 +18344,6 @@ LedgerFeatures.qr = {
     if (m) m.style.display = 'none';
   },
   manualPick() {
-    if (this._scanMode === 'join') {
-      const input = document.getElementById('qrJoinManualInput');
-      return this.handleQrText(input ? input.value : '', 'join');
-    }
     const id = document.getElementById('qrManualSelect')?.value;
     if (id) this.handleQrText(this.partyQrText(id), this._scanMode);
   },
@@ -18434,7 +18393,6 @@ window.printMemberCard = id => LedgerFeatures.qr.printMemberCard(id);
 window.openQrScanner = mode => LedgerFeatures.qr.openQrScanner(mode);
 window.closeQrScanner = () => LedgerFeatures.qr.closeQrScanner();
 window.fmQrManualPick = () => LedgerFeatures.qr.manualPick();
-window.fmQrJoinManualPick = () => LedgerFeatures.qr.manualPick();
 
 LedgerFeatures.entries.closeViewEntry = function () {
   const m = document.getElementById('viewEntryModal');
@@ -24448,16 +24406,26 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       panel.innerHTML =
         '<div style="margin-top:14px;border-top:1px dashed #cbd5d1;padding-top:12px">' +
         '<div style="font-weight:800;margin-bottom:8px">📲 <span data-aym-login-copy="cloudJoinTitle">બીજું વિશ્વાસપાત્ર એડમિન ડિવાઇસ જોડો</span></div>' +
-        '<button type="button" class="btn btn-sm btn-primary" id="nsJoinQrBtn"><i class="fas fa-qrcode"></i> <span data-aym-login-copy="createJoinQr">Join QR બનાવો</span></button> ' +
-        '<button type="button" class="btn btn-sm" id="nsJoinScanBtn"><i class="fas fa-camera"></i> <span data-aym-login-copy="scanJoinLabel">Join QR સ્કેન કરો</span></button> ' +
+        '<button type="button" class="btn btn-sm btn-primary" id="nsJoinQrBtn" aria-expanded="false" aria-controls="nsJoinQrHost"><i class="fas fa-qrcode"></i> <span data-aym-login-copy="createJoinQr">Join QR બનાવો</span></button> ' +
         '<button type="button" class="btn btn-sm" id="nsJoinFileBtn"><i class="fas fa-download"></i> <span data-aym-login-copy="downloadSyncConfig">sync-config.json ડાઉનલોડ કરો</span></button>' +
         '<div class="fc-hint" style="margin-top:8px"><span data-aym-login-copy="cloudJoinHint">Join QR ફક્ત વિશ્વાસપાત્ર એડમિન ડિવાઇસ પર વાપરો. તેમાં Cloud Sync સેટિંગ હોય છે; પાર્ટી/સભ્ય એકાઉન્ટ સાથે શેર ન કરો.</span></div></div>';
+        '<div id="nsJoinQrHost" hidden style="margin-top:10px;padding:10px 12px;border:1px solid #cbd5d1;border-radius:14px;background:#fff">' +
+        '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px">' +
+        '<label style="display:flex;gap:6px;align-items:center;font-size:.72rem;font-weight:700"><input type="checkbox" id="nsJoinQrLiveToggle" onchange="aymJoinQrRender()"> ⚡ ફિક્સ લિંક (ઓટો-અપડેટ)</label>' +
+        '<button type="button" class="btn btn-sm" onclick="aymJoinQrHide()"><i class="fas fa-times"></i> છુપાવો</button>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:center"><img id="nsJoinQrImage" alt="Join QR" style="width:min(236px,70vw);height:auto;image-rendering:pixelated"></div>' +
+        '<div class="fc-hint" id="nsJoinQrLinkText" data-no-i18n style="margin:8px 0;padding:6px 8px;background:#f2f6f5;border-radius:8px;word-break:break-all;font-size:.64rem;line-height:1.35"></div>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">' +
+        '<button type="button" class="btn btn-sm btn-primary" onclick="aymJoinQrShare()"><i class="fas fa-share-nodes"></i> શેર કરો</button>' +
+        '<button type="button" class="btn btn-sm" onclick="aymJoinQrCopy()"><i class="fas fa-copy"></i> લિંક કૉપિ કરો</button>' +
+        '<button type="button" class="btn btn-sm" onclick="aymJoinQrDownload()"><i class="fas fa-image"></i> QR ડાઉનલોડ</button>' +
+        '</div>' +
+        '<div class="fc-hint" style="margin-top:8px">બીજા ફોનના કૅમેરાથી આ QR સ્કેન કરો — લિંક ખૂલતાં જ એ ડિવાઇસ જોડાઈ જશે. (અહીં જ "લિંક કૉપિ કરો" થી પેસ્ટ પણ કરી શકો.)</div>' +
       host.parentNode.insertBefore(panel, host.nextSibling);
       if (typeof window.aymRefreshLoginCopy === 'function') window.aymRefreshLoginCopy();
       var qb = document.getElementById('nsJoinQrBtn');
-      if (qb) qb.addEventListener('click', function(){ try { window.openJoinQr(); } catch(e) {} });
-      var sb = document.getElementById('nsJoinScanBtn');
-      if (sb) sb.addEventListener('click', function(){ try { if (typeof window.openQrScanner === 'function') window.openQrScanner('join'); } catch(e) {} });
+      if (qb) qb.addEventListener('click', function(){ try { window.aymJoinQrToggle(); } catch(e) {} });
       var fb = document.getElementById('nsJoinFileBtn');
       if (fb) fb.addEventListener('click', function(){
         try {
@@ -24478,6 +24446,124 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       });
     } catch(e) {}
   }
+  /* ---- Join QR: shown right inside Settings → Cloud Sync -----------------
+     The panel used to hand off to window.openJoinQr(), a body-level modal.
+     From inside the Cloud Sync section that read as "the QR ran off to the
+     main dashboard": the admin was left in Settings and had to go looking for
+     the code. Rendering the code in a host the panel owns keeps it exactly
+     where the button was pressed, scrolling with the section it belongs to. */
+  function nsJoinQrAvailable(){
+    try {
+      if (typeof nsConfigComplete === 'function' && !nsConfigComplete(cloudCfg)) {
+        if (typeof showToast === 'function') showToast('⚠️ પહેલા Cloud સેટ કરી Save કરો');
+        return false;
+      }
+      if (typeof window.qrcode !== 'function') {
+        if (typeof showToast === 'function') showToast('⚠️ QR લાઇબ્રેરી ઉપલબ્ધ નથી (ઇન્ટરનેટ તપાસો)');
+        return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function nsJoinQrLink(){
+    try {
+      var live = !!(document.getElementById('nsJoinQrLiveToggle') || {}).checked;
+      return typeof nsMakeJoinLink === 'function' ? nsMakeJoinLink(live) : '';
+    } catch (e) { return ''; }
+  }
+  window.aymJoinQrRender = function(){
+    try {
+      var host = document.getElementById('nsJoinQrHost');
+      if (!host) return false;
+      nsJoinQrFollowsCloudSave();
+      if (!nsJoinQrAvailable()) { host.hidden = true; return false; }
+      var link = nsJoinQrLink();
+      if (!link) { host.hidden = true; return false; }
+      var img = document.getElementById('nsJoinQrImage');
+      if (img) {
+        var url = (window.LedgerFeatures && LedgerFeatures.qr && LedgerFeatures.qr.makeQrDataUrl)
+          ? LedgerFeatures.qr.makeQrDataUrl(link, 5) : '';
+        if (url) { img.src = url; img.style.display = ''; }
+        else { img.removeAttribute('src'); img.style.display = 'none'; }
+      }
+      var txt = document.getElementById('nsJoinQrLinkText');
+      if (txt) txt.textContent = link;
+      host.hidden = false;
+      var btn = document.getElementById('nsJoinQrBtn');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      try { host.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e0) {}
+      return true;
+    } catch (e) { return false; }
+  };
+  window.aymJoinQrHide = function(){
+    try {
+      var host = document.getElementById('nsJoinQrHost');
+      if (host) host.hidden = true;
+      var btn = document.getElementById('nsJoinQrBtn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    } catch (e) {}
+  };
+  /* The button always (re)draws the code — saving new Cloud settings right after
+     opening it used to leave the old link on screen. છુપાવો hides it again. */
+  window.aymJoinQrToggle = function(){
+    var host = document.getElementById('nsJoinQrHost');
+    if (!host) { try { if (typeof window.openJoinQr === 'function') window.openJoinQr(); } catch (e) {} return; }
+    try { window.aymJoinQrRender(); } catch (e) {}
+  };
+  /* Re-draw the code after a Cloud save, so a saved key never leaves an old link
+     on screen. updateCloudUI runs long before this block on a real page, but the
+     hook is also installed on the first render in case the load order changes. */
+  function nsJoinQrFollowsCloudSave(){
+    try {
+      var prev = window.updateCloudUI;
+      if (typeof prev !== 'function' || prev.__aymJoinQr) return;
+      var wrapped = function(){
+        var result = prev.apply(this, arguments);
+        try {
+          var host = document.getElementById('nsJoinQrHost');
+          if (host && !host.hidden) window.aymJoinQrRender();
+        } catch (e0) {}
+        return result;
+      };
+      wrapped.__aymJoinQr = true;
+      window.updateCloudUI = wrapped;
+    } catch (e) {}
+  }
+  nsJoinQrFollowsCloudSave();
+  setTimeout(nsJoinQrFollowsCloudSave, 1200);
+  window.aymJoinQrCopy = async function(){
+    var link = nsJoinQrLink();
+    if (!link) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(link);
+      else {
+        var ta = document.createElement('textarea');
+        ta.value = link; ta.setAttribute('readonly',''); ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      if (typeof showToast === 'function') showToast('✅ Join link કૉપિ થયો');
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('⚠️ કૉપિ થયું નહીં — લિંક પસંદ કરીને કૉપિ કરો');
+    }
+  };
+  window.aymJoinQrShare = async function(){
+    var link = nsJoinQrLink();
+    if (!link) return;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'AYM Cloud Sync', url: link }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { window.aymJoinQrCopy(); } catch (e0) {}
+  };
+  window.aymJoinQrDownload = function(){
+    try {
+      var img = document.getElementById('nsJoinQrImage');
+      if (!img || !img.src) { if (typeof showToast === 'function') showToast('⚠️ QR તૈયાર નથી'); return; }
+      var a = document.createElement('a');
+      a.href = img.src; a.download = 'aym-join-qr.gif';
+      document.body.appendChild(a); a.click(); a.remove();
+      if (typeof showToast === 'function') showToast('💾 QR સેવ થયું — હવે WhatsApp પર મોકલો');
+    } catch (e) {}
+  };
   try { window.aymLoginCloudPull = nsLoginCloudPull; window.aymCloudConfigured = nsCloudConfigured; } catch(e) {}
   /* The login screen can fetch the newest ledger and the user accounts itself —
      no Settings access, no Auto Sync toggle, so a second device is usable the
@@ -29938,6 +30024,17 @@ var APP = { version: '1.2.96', code: 96 };
     "Party ડેશબોર્ડ ખોલી રહ્યા છીએ…": "सदस्य डैशबोर्ड खोला जा रहा है…", "ચકાસીને પાસવર્ડ બનાવાય છે…": "जाँचकर पासवर्ड बनाया जा रहा है…",
     "સાચવી રહ્યા છીએ…": "सहेजा जा रहा है…", "પિતા / વાલીનું પૂરું નામ": "पिता / संरक्षक का पूरा नाम",
     "ગામ / વિસ્તાર / શહેર": "गाँव / इलाक़ा / शहर", "ઉદાહરણ: yourname@gmail.com": "उदाहरण: yourname@gmail.com"
+  });
+  /* ભાષા આવરણ પાસ 14: Cloud Sync પેનલ અંદરનાં Join QR બટન. */
+  Object.assign(DICT.en, {
+    "છુપાવો": "Hide", "લિંક કૉપિ કરો": "Copy link", "QR ડાઉનલોડ": "Download QR", "ફિક્સ લિંક (ઓટો-અપડેટ)": "Fixed link (auto-update)",
+    "બીજા ફોનના કૅમેરાથી આ QR સ્કેન કરો — લિંક ખૂલતાં જ એ ડિવાઇસ જોડાઈ જશે. (અહીં જ \"લિંક કૉપિ કરો\" થી પેસ્ટ પણ કરી શકો.)": "Scan this QR with the other phone's camera — that device joins as soon as the link opens. (You can also tap “Copy link” here and paste it.)", "✅ Join link કૉપિ થયો": "✅ Join link copied", "⚠️ કૉપિ થયું નહીં — લિંક પસંદ કરીને કૉપિ કરો": "⚠️ Could not copy — select the link and copy it yourself", "⚠️ QR તૈયાર નથી": "⚠️ The QR is not ready yet",
+    "💾 QR સેવ થયું — હવે WhatsApp પર મોકલો": "💾 QR saved — now send it on WhatsApp"
+  });
+  Object.assign(DICT.hi, {
+    "છુપાવો": "छुपाएँ", "લિંક કૉપિ કરો": "लिंक कॉपी करें", "QR ડાઉનલોડ": "QR डाउनलोड करें", "ફિક્સ લિંક (ઓટો-અપડેટ)": "फ़िक्स्ड लिंक (ऑटो-अपडेट)",
+    "બીજા ફોનના કૅમેરાથી આ QR સ્કેન કરો — લિંક ખૂલતાં જ એ ડિવાઇસ જોડાઈ જશે. (અહીં જ \"લિંક કૉપિ કરો\" થી પેસ્ટ પણ કરી શકો.)": "इस QR को दूसरे फ़ोन के कैमरे से स्कैन करें — लिंक खुलते ही वह डिवाइस जुड़ जाएगा। (यहाँ “लिंक कॉपी करें” से कॉपी कर पेस्ट भी कर सकते हैं।)", "✅ Join link કૉપિ થયો": "✅ Join link कॉपी हो गया", "⚠️ કૉપિ થયું નહીં — લિંક પસંદ કરીને કૉપિ કરો": "⚠️ कॉपी नहीं हो सका — लिंक चुनकर खुद कॉपी करें", "⚠️ QR તૈયાર નથી": "⚠️ QR तैयार नहीं है",
+    "💾 QR સેવ થયું — હવે WhatsApp પર મોકલો": "💾 QR सहेजा गया — अब WhatsApp पर भेजें"
   });
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
@@ -46642,7 +46739,6 @@ body #settingsModal #settingsParties .party-default-submit{height:30px!important
 #loginCard .aym-login-qr-copy small{margin-top:2px}
 #loginCard .aym-login-qr-button{display:flex;min-height:42px;align-items:center;justify-content:center;gap:8px;border:1px solid var(--primary,#0e7569);border-radius:9px;background:var(--white,#fff);color:var(--primary,#0e7569);font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
 #loginCard .aym-login-qr-note{text-align:center;margin:0}
-#qrJoinManualInput{display:block;width:100%;min-height:40px;margin:6px 0 8px;padding:8px 10px;border:1px solid var(--gray-300);border-radius:8px;background:var(--white,#fff);color:var(--navy);font:inherit;font-size:.8rem}
 @media(max-width:480px){#loginCard .aym-login-language{margin:10px 0 13px;padding:8px 10px}#loginCard .aym-login-qr-connect{padding:10px}}
 #loginCard .aym-login-app-download{justify-items:stretch}
 #loginCard .aym-login-app-qr-wrap{display:flex;justify-content:center;padding:8px;border:1px solid var(--gray-200);border-radius:10px;background:#fff}
@@ -47024,9 +47120,6 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.appSettingsSeparate='This QR opens the app only. To connect a trusted admin device to shared data, use the separate Join QR under Settings → Cloud Sync.';
   COPY.gu.appSettingsSeparate='આ QR માત્ર એપ ખોલે છે. વિશ્વાસપાત્ર એડમિન ડિવાઇસને શેર કરેલા ડેટા સાથે જોડવા Settings → Cloud Syncમાં અલગ Join QR વાપરો.';
   COPY.hi.appSettingsSeparate='यह QR केवल ऐप खोलता है। भरोसेमंद एडमिन डिवाइस को साझा डेटा से जोड़ने के लिए Settings → Cloud Sync में अलग Join QR इस्तेमाल करें।';
-  COPY.en.scanJoinLabel='Scan Join QR';
-  COPY.gu.scanJoinLabel='Join QR સ્કેન કરો';
-  COPY.hi.scanJoinLabel='Join QR स्कैन करें';
   COPY.en.createJoinQr='Create Join QR';
   COPY.gu.createJoinQr='Join QR બનાવો';
   COPY.hi.createJoinQr='Join QR बनाएँ';
@@ -47090,7 +47183,6 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   function paintLoginCopy(language){
     var copy=COPY[language]||COPY.en;
     document.querySelectorAll('[data-aym-login-copy]').forEach(function(el){var value=copy[el.getAttribute('data-aym-login-copy')];if(value)el.textContent=value;});
-    var hint=document.getElementById('qrJoinManualHint');if(hint)hint.textContent=copy.manualHint;
     var select=document.getElementById('aymLoginLanguageSelect');if(select){select.value=language;select.setAttribute('aria-label',copy.language);}
     var mobile=document.getElementById('loginUsername'),form=document.getElementById('loginFormBlock');if(mobile){var isParty=form&&form.dataset.role==='party';mobile.placeholder=copy[isParty?'partyMobilePlaceholder':'adminUsernamePlaceholder']||mobile.placeholder;}
   }
