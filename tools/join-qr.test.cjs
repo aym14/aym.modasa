@@ -3,7 +3,7 @@
  * tools/join-qr.test.cjs — "Join QR એ જ જગ્યાએ દેખાય જે જગ્યાએ માંગ્યો છે"
  *
  * Settings → Cloud Sync has a "Join QR બનાવો" button for pairing a second trusted
- * admin device. It used to hand off to window.openQr… openJoinQr(), a body-level
+ * admin device. It used to hand off to window.openJoinQr(), a body-level
  * modal — from inside the Cloud Sync panel that read as "the QR went off to the main
  * dashboard", because the code was painted outside the section the admin was working
  * in. It now renders inline, in a host the panel owns (nsJoinQrHost), and the in-app
