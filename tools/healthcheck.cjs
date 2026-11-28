@@ -123,3 +123,17 @@ async function emailRegression(){
  console.log('PASS: email-only requests and verified-email identity matching');
 }
 emailRegression().catch(error=>{console.error(error);process.exitCode=1;});
+
+for (const syncedFile of ['index.html', 'sw.js', 'party-cloud.js', 'party-requests.js', 'party-mobile-email-login.js', 'admin-account-recovery.js', 'licensing-config.json', 'manifest.json']) {
+  assert.equal(
+    fs.readFileSync(syncedFile, 'utf8'),
+    fs.readFileSync('site/' + syncedFile, 'utf8'),
+    `root ${syncedFile} must stay in sync with site/${syncedFile}`
+  );
+}
+assert.ok(html.includes('window.aymServerFetch='), 'cross-origin and same-origin server API helper must be present');
+assert.ok(html.includes("'/functions/v1/entry-sms'"), 'Supabase Entry SMS Edge Function integration must be present');
+assert.ok(!html.includes("fetch('./api/auth/"), 'relative ./api/auth/ calls must not exist directly');
+assert.ok(!html.includes("fetch('./api/sms/send'"), 'relative ./api/sms/send calls must not exist directly');
+console.log('PASS: root/site parity, Supabase Entry SMS, and Server API URL resolution');
+

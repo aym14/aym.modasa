@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" style="font-size: 16px;">
 <head>
 <script>
@@ -558,10 +558,12 @@ window.aymClearLog = function () {
   try { window.AYM_DIAG.errors = []; } catch (e) {}
   if (typeof window.showToast === 'function') window.showToast('🧹 એરર લોગ ખાલી કર્યો');
 };
-window.nsServerApiOn=function(){try{if(/^(file|content):$/.test(location.protocol))return false;
-var c=null;try{c=JSON.parse(localStorage.getItem("fm_cloud_config_v1")||"null");}catch(e){}
-if(!c||c.provider!=="server"||!String(c.serverUrl||"").trim())return false;
-return /^https?:/i.test(String(c.serverUrl).trim());}catch(e){return false;}};</script>
+window.aymServerBaseUrl=function(){try{if(/^(file|content):$/.test(location.protocol))return"";var c=(typeof cloudCfg!=="undefined"&&cloudCfg)||JSON.parse(localStorage.getItem("fm_cloud_config_v1")||"null");if(!c||c.provider!=="server")return"";var u=String(c.serverUrl||"").trim().replace(/\/+$/,"");return /^https?:\/\//i.test(u)?u:"";}catch(e){return"";}};
+window.nsServerApiOn=function(){return!!window.aymServerBaseUrl();};
+window.aymServerTokenKey="aym_srv_session_token_v1";
+window.aymGetServerSessionToken=function(){try{return sessionStorage.getItem(window.aymServerTokenKey)||"";}catch(e){return"";}};
+window.aymSetServerSessionToken=function(tok){try{if(tok)sessionStorage.setItem(window.aymServerTokenKey,String(tok));else sessionStorage.removeItem(window.aymServerTokenKey);}catch(e){}};
+window.aymServerFetch=function(path,opts){var base=window.aymServerBaseUrl();if(!base)return Promise.reject(new Error("Server URL is not configured"));var clean="/"+String(path||"").replace(/^(?:\.\/|\/)+/,"");var url=base+clean;var o=Object.assign({},opts||{});var h=Object.assign({},o.headers||{});var tok=window.aymGetServerSessionToken();if(tok&&!h.Authorization)h.Authorization="Bearer "+tok;o.headers=h;if(!o.credentials){try{o.credentials=new URL(url,location.href).origin===location.origin?"same-origin":"include";}catch(e){o.credentials="same-origin";}}return fetch(url,o);};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#173A3A">
@@ -13852,16 +13854,15 @@ LedgerFeatures.identity.showPartyLoginForm = function () {
 };
 let smsServerSessionPromise = Promise.resolve(false);
 LedgerFeatures.identity.ensureServerAdminSession = async function (user, password) {
-  if (isLocalFileMode()) return false;
+  if (isLocalFileMode() || (typeof nsServerApiOn === 'function' && !nsServerApiOn())) return false;
   const post = async (path, payload, useSetupToken = false) => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
     const headers = { 'Content-Type': 'application/json' };
     if (useSetupToken && cloudCfg.serverToken) headers['X-Access-Key'] = cloudCfg.serverToken;
     try {
-      return await fetch(path, {
+      return await window.aymServerFetch(path, {
         method: 'POST',
-        credentials: 'same-origin',
         headers,
         body: JSON.stringify(payload),
         signal: controller.signal
@@ -13870,10 +13871,17 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
       clearTimeout(timeoutId);
     }
   };
-  await post('./api/auth/logout', {});
+  window.aymSetServerSessionToken('');
+  await post('/api/auth/logout', {}).catch(() => null);
   const loginPayload = { username: user.username, password, role: 'admin' };
-  let response = await post('./api/auth/login', loginPayload);
-  if (response.ok) return true;
+  const captureSession = async (resp) => {
+    if (!resp || !resp.ok) return false;
+    const data = await resp.json().catch(() => ({}));
+    if (data && data.sessionToken) window.aymSetServerSessionToken(data.sessionToken);
+    return true;
+  };
+  let response = await post('/api/auth/login', loginPayload);
+  if (await captureSession(response)) return true;
   if (response.status !== 401) return false;
   let securityAnswer = '';
   if (aymIsHashedPw(user.securityA)) {
@@ -13882,7 +13890,7 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
     try { securityAnswer = atob(user.securityA || ''); } catch (_) { securityAnswer = user.securityA || ''; }
   }
   if (!user.securityQ || !securityAnswer || password.length < 8) return false;
-  response = await post('./api/auth/signup', {
+  response = await post('/api/auth/signup', {
     username: user.username,
     password,
     name: user.name || user.username,
@@ -13890,8 +13898,8 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
     securityAnswer
   }, true);
   if (response.ok || response.status === 409) {
-    response = await post('./api/auth/login', loginPayload);
-    return response.ok;
+    response = await post('/api/auth/login', loginPayload);
+    return await captureSession(response);
   }
   return false;
 };
@@ -13943,15 +13951,19 @@ LedgerFeatures.identity.doLogin = async function () {
   recordLogin(u);
   persistSession();
   if (u.role === 'admin') {
-    smsServerSessionPromise = (typeof nsServerApiOn === 'function' && !nsServerApiOn())
+    const serverEnabled = typeof nsServerApiOn === 'function' && nsServerApiOn();
+    smsServerSessionPromise = !serverEnabled
       ? Promise.resolve(false)
       : LedgerFeatures.identity.ensureServerAdminSession(u, pw).catch(() => false);
     const smsServerReady = await smsServerSessionPromise;
-    if (loadAutoSMS() && !smsServerReady && !isLocalFileMode()) showToast('⚠️ SMS સર્વરમાં લોગિન થયું નહીં');
+    if (serverEnabled && loadAutoSMS() && !smsServerReady && !isLocalFileMode()) {
+      showToast('⚠️ SMS સર્વરમાં લોગિન થયું નહીં');
+    }
   } else {
+    window.aymSetServerSessionToken('');
     smsServerSessionPromise = (isLocalFileMode() || (typeof nsServerApiOn === 'function' && !nsServerApiOn()))
       ? Promise.resolve(false)
-      : fetch('./api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(r => r.ok).catch(() => false);
+      : window.aymServerFetch('/api/auth/logout', { method: 'POST' }).then(() => false).catch(() => false);
     await smsServerSessionPromise;
   }
   $('#loginOverlay').style.display = 'none';
@@ -13982,7 +13994,10 @@ LedgerFeatures.identity.doLogout = function () {
   if(window.aymPartyReadOnlyCloud){try{window.AYMPO.signOutPhone();}catch(e){}location.reload();return;}
   if (confirm('લોગ આઉટ કરવું?')) {
     try { if (window.AYMPO && typeof window.AYMPO.signOutPhone === 'function') window.AYMPO.signOutPhone(); } catch (e) {}
-    if (!isLocalFileMode() && (typeof nsServerApiOn !== 'function' || nsServerApiOn())) fetch('./api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    if (!isLocalFileMode() && typeof nsServerApiOn === 'function' && nsServerApiOn()) {
+      window.aymServerFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    }
+    if (typeof window.aymSetServerSessionToken === 'function') window.aymSetServerSessionToken('');
     closeEntryPenaltyPicker();
     document.querySelectorAll('.modal-overlay,.entry-modal-overlay').forEach(modal => modal.style.display = 'none');
     closeSidebar();
@@ -18097,17 +18112,39 @@ LedgerFeatures.entries.autoSendEntrySMS = async function (partyId, rowsData, com
     /* In file:// mode / સાદા ઑફલાઇન ઉપયોગમાં SMS ગેટવે હોતો જ નથી —
        એટલે દરેક એન્ટ્રી પછી ડરામણી એરર ન દેખાય, ચૂપચાપ બંધ રહે. */
     if (isLocalFileMode()) return;
-    if (typeof nsServerApiOn === 'function' && !nsServerApiOn()) return;
-    if (!await smsServerSessionPromise) throw new Error('સર્વર સેશન જોડાયેલું નથી');
-    const response = await fetch('./api/sms/send', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to: recipient, message: buildEntrySMSMessage(party, rowsData, common, smsType, oldData) })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || 'SMS provider request failed');
-    showToast('📩 SMS sent to ' + party.name);
+    const msgBody = buildEntrySMSMessage(party, rowsData, common, smsType, oldData);
+    const serverEnabled = typeof nsServerApiOn === 'function' && nsServerApiOn();
+    if (serverEnabled) {
+      if (!await smsServerSessionPromise) throw new Error('સર્વર સેશન જોડાયેલું નથી');
+      const response = await window.aymServerFetch('/api/sms/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: recipient, message: msgBody })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (result && result.error === 'sms_provider_not_configured') {
+        return showToast('⚠️ સર્વરમાં SMS કી (FAST2SMS_API_KEY / MSG91_AUTH_KEY) હજી સેટ નથી');
+      }
+      if (!response.ok) throw new Error(result.error || 'SMS provider request failed');
+      showToast('📩 SMS sent to ' + party.name);
+      return;
+    }
+    if ((cloudCfg.provider || 'supabase') === 'supabase' && typeof supabaseLoadSession === 'function' && supabaseLoadSession()) {
+      const auth = await supabaseEnsureAdmin();
+      const response = await fetch(supabaseBaseUrl() + '/functions/v1/entry-sms', {
+        method: 'POST',
+        headers: supabaseHeaders(),
+        body: JSON.stringify({ to: recipient, message: msgBody, organization_id: auth.organizationId })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (result && result.error === 'sms_provider_not_configured') {
+        return showToast('⚠️ Supabase માં SMS કી (FAST2SMS_API_KEY / MSG91_AUTH_KEY) હજી સેટ નથી');
+      }
+      if (!response.ok) throw new Error(result.error || 'Supabase SMS function failed');
+      showToast('📩 SMS sent to ' + party.name);
+      return;
+    }
+    return;
   } catch (error) {
     showToast('📩 SMS મોકલાયું નહીં — ' + (error.message || 'સર્વર/પ્રોવાઇડર સેટિંગ તપાસો'));
   }
@@ -21484,19 +21521,25 @@ let forgotTargetUser = null;
 window.checkForgotUser = LedgerFeatures.identity.checkForgotUser;
 window.doResetPassword = LedgerFeatures.identity.doResetPassword;
 if (currentSession && currentSession.userId && users.find(u => u.id === currentSession.userId)) {
-  if (typeof nsServerApiOn === 'function' && !nsServerApiOn()) {
+  if (isLocalFileMode() || (typeof nsServerApiOn === 'function' && !nsServerApiOn())) {
     smsServerSessionPromise = Promise.resolve(false);
   } else if (currentSession.role === 'admin') {
     const adminUser = users.find(u => u.id === currentSession.userId);
-    try {
-      let _bootPw = null;
-      try { if (!aymIsHashedPw(adminUser.password)) _bootPw = atob(adminUser.password); } catch (_) {}
-      smsServerSessionPromise = _bootPw ? LedgerFeatures.identity.ensureServerAdminSession(adminUser, _bootPw).catch(() => false) : Promise.resolve(false);
-    } catch (_) {
-      smsServerSessionPromise = Promise.resolve(false);
-    }
+    smsServerSessionPromise = (async () => {
+      try {
+        const check = await window.aymServerFetch('/api/auth/session', { method: 'GET' });
+        if (check && check.ok) return true;
+      } catch (_) {}
+      try {
+        let _bootPw = null;
+        if (!aymIsHashedPw(adminUser.password)) _bootPw = atob(adminUser.password);
+        if (_bootPw) return await LedgerFeatures.identity.ensureServerAdminSession(adminUser, _bootPw);
+      } catch (_) {}
+      return false;
+    })();
   } else {
-    smsServerSessionPromise = isLocalFileMode() ? Promise.resolve(false) : fetch('./api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(r => r.ok).catch(() => false);
+    window.aymSetServerSessionToken('');
+    smsServerSessionPromise = window.aymServerFetch('/api/auth/logout', { method: 'POST' }).then(() => false).catch(() => false);
   }
 }
 if (currentSession && currentSession.userId && users.find(u => u.id === currentSession.userId)) {
@@ -22845,7 +22888,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       if (!sr.ok) throw new Error('Server HTTP ' + sr.status);
       var sj = await sr.json();
       if (!sj || !sj.record) return null;
-      return { record: sj.record, ts: Date.parse(sj.updatedAt || '') || 0 };
+      return { record: sj.record, updatedAt: sj.updatedAt || null, ts: Date.parse(sj.updatedAt || '') || 0 };
     }
     if (p === 'supabase') {
       var srow = await supabaseFetchRow();
@@ -22889,7 +22932,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     if (p === 'supabase') return await supabaseUpsert(record, expectedUpdatedAt);
     if (p === 'server') {
       var scfg = nsServerCfg();
-      var sresp = await fetch(scfg.url + '/api/data/' + encodeURIComponent(scfg.key), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Access-Key': scfg.token }, body: JSON.stringify({ record: record }) });
+      var sbody = { record: record };
+      if (expectedUpdatedAt !== undefined) sbody.expectedUpdatedAt = expectedUpdatedAt;
+      var sresp = await fetch(scfg.url + '/api/data/' + encodeURIComponent(scfg.key), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Access-Key': scfg.token }, body: JSON.stringify(sbody) });
+      if (sresp.status === 409) {
+        var srvConflict = new Error('Server Ledger changed; fetch and merge again.');
+        srvConflict.syncConflict = true;
+        throw srvConflict;
+      }
       if (!sresp.ok) throw new Error('Server HTTP ' + sresp.status);
       return true;
     }
@@ -23330,10 +23380,32 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
           '<div class="form-group"><label>Server URL</label><input type="text" id="serverUrl" placeholder="https://tamaro-server.onrender.com"></div>' +
           '<div class="form-group"><label>Sync Key (ડેટાનું નામ)</label><input type="text" id="serverSyncKey" placeholder="ansar-yuva-mandal"></div>' +
           '<div class="form-group"><label>Access Token</label><input type="password" id="serverToken" placeholder="Server પર સેટ કરેલો Token" autocomplete="off"></div>' +
-          '<div class="fc-hint">તમારા સર્વર પર .env માં ACCESS_TOKEN સેટ કરો. ખાનગી ડેટા માટે આ provider વાપરો. Token આ browserમાં સાચવાશે; તેને public join linkમાં શેર ન કરો.</div>';
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><button type="button" class="btn btn-secondary btn-sm" id="serverTestConnBtn"><i class="fas fa-plug"></i> કનેક્શન તપાસો</button></div>' +
+          '<div class="fc-hint">તમારા સર્વર પર <code>server/.env</code> માં <code>ACCESS_TOKEN</code> સેટ કરી <code>npm start</code> ચલાવો. ખાનગી ડેટા અને સર્વર SMS માટે આ provider વાપરો. Token આ browserમાં સાચવાશે; તેને public join linkમાં શેર ન કરો.</div>';
         var sb = document.getElementById('supabaseConfigBlock');
         var anchor = sb || jb;
         anchor.parentNode.insertBefore(blk, anchor.nextSibling);
+        var stb = document.getElementById('serverTestConnBtn');
+        if (stb) stb.addEventListener('click', async function(){
+          try {
+            var uEl = document.getElementById('serverUrl'), tEl = document.getElementById('serverToken');
+            var rawUrl = String((uEl && uEl.value) || (cloudCfg && cloudCfg.serverUrl) || '').trim().replace(/\/+$/, '');
+            var rawTok = String((tEl && tEl.value) || (cloudCfg && cloudCfg.serverToken) || '').trim();
+            if (!/^https?:\/\//i.test(rawUrl)) { showToast('⚠️ સાચું Server URL (http:// અથવા https://) નાખો'); return; }
+            if (!rawTok) { showToast('⚠️ Server Access Token નાખો'); return; }
+            setSyncStatus('syncing', 'તપાસાય છે…');
+            var resp = await fetch(rawUrl + '/api/health', { headers: { 'X-Access-Key': rawTok }, cache: 'no-store' });
+            var info = await resp.json().catch(function(){ return {}; });
+            if (resp.status === 401) throw new Error('Access Token ખોટો છે (401)');
+            if (resp.status === 503) throw new Error('સર્વર પર ACCESS_TOKEN સેટ નથી (503)');
+            if (!resp.ok || !info.ok) throw new Error('Server HTTP ' + resp.status);
+            setSyncStatus('idle', 'Ready');
+            showToast('✅ સર્વર જોડાણ સફળ!' + (info.smsConfigured ? ' (SMS સક્રિય)' : ' (SMS કી સેટ નથી)'));
+          } catch (err) {
+            setSyncStatus('error', 'ભૂલ');
+            showToast('❌ સર્વર જોડાણ નિષ્ફળ: ' + (err.message || err));
+          }
+        });
       }
       nsFillServerFields();
       nsServerUiShow();

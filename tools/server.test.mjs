@@ -1,0 +1,164 @@
+// End-to-end integration tests for the optional Self-Hosted Node.js Backend Server.
+// Run: node tools/server.test.mjs
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createAppServer } from '../server/index.mjs';
+
+const tmpDataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aym-srv-test-'));
+const smsSent = [];
+
+const server = createAppServer({
+  dataDir: tmpDataDir,
+  accessToken: 'super-secret-sync-token',
+  fast2smsApiKey: 'mock-fast2sms-key',
+  fetchImpl: async (url, opts) => {
+    smsSent.push({ url, body: JSON.parse(opts.body) });
+    return new Response(JSON.stringify({ return: true }), { status: 200 });
+  },
+});
+
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const { port } = server.address();
+const baseUrl = `http://127.0.0.1:${port}`;
+
+try {
+  // 1. Static PWA hosting
+  const homeResp = await fetch(`${baseUrl}/`);
+  assert.equal(homeResp.status, 200);
+  const homeHtml = await homeResp.text();
+  assert.ok(homeHtml.includes('Smart Ledger'), 'root serves site/index.html');
+
+  // 2. Health check + token verification
+  const badHealth = await fetch(`${baseUrl}/api/health`, { headers: { 'X-Access-Key': 'wrong' } });
+  assert.equal(badHealth.status, 401);
+  const okHealth = await fetch(`${baseUrl}/api/health`, { headers: { 'X-Access-Key': 'super-secret-sync-token' } });
+  assert.equal(okHealth.status, 200);
+  const healthJson = await okHealth.json();
+  assert.equal(healthJson.ok, true);
+  assert.equal(healthJson.tokenValid, true);
+  assert.equal(healthJson.smsConfigured, true);
+
+  // 3. Cloud Data Sync (/api/data/:key) + optimistic concurrency
+  const unauthGet = await fetch(`${baseUrl}/api/data/main`);
+  assert.equal(unauthGet.status, 401);
+
+  const missingGet = await fetch(`${baseUrl}/api/data/main`, {
+    headers: { 'X-Access-Key': 'super-secret-sync-token' },
+  });
+  assert.equal(missingGet.status, 404);
+
+  const put1 = await fetch(`${baseUrl}/api/data/main`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({ record: { entries: [{ id: 'e1', amount: 500 }] }, expectedUpdatedAt: null }),
+  });
+  assert.equal(put1.status, 200);
+  const { updatedAt: ts1 } = await put1.json();
+  assert.ok(ts1);
+
+  // Stale expectedUpdatedAt must return 409 Conflict
+  const stalePut = await fetch(`${baseUrl}/api/data/main`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({ record: { entries: [] }, expectedUpdatedAt: '1999-01-01T00:00:00.000Z' }),
+  });
+  assert.equal(stalePut.status, 409);
+
+  // Matching expectedUpdatedAt succeeds
+  const put2 = await fetch(`${baseUrl}/api/data/main`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({ record: { entries: [{ id: 'e1', amount: 500 }, { id: 'e2', amount: 1000 }] }, expectedUpdatedAt: ts1 }),
+  });
+  assert.equal(put2.status, 200);
+
+  const get2 = await fetch(`${baseUrl}/api/data/main`, {
+    headers: { 'X-Access-Key': 'super-secret-sync-token' },
+  });
+  assert.equal(get2.status, 200);
+  const data2 = await get2.json();
+  assert.equal(data2.record.entries.length, 2);
+
+  // 4. Admin Auth (/api/auth/signup, /api/auth/login, /api/auth/session, /api/auth/logout) & SMS (/api/sms/send)
+  const loginBeforeSignup = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'admin1', password: 'StrongPassword123', role: 'admin' }),
+  });
+  assert.equal(loginBeforeSignup.status, 401);
+
+  const unauthSignup = await fetch(`${baseUrl}/api/auth/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'admin1',
+      password: 'StrongPassword123',
+      name: 'Main Admin',
+      securityQuestion: 'City?',
+      securityAnswer: 'Modasa',
+    }),
+  });
+  assert.equal(unauthSignup.status, 401);
+
+  const okSignup = await fetch(`${baseUrl}/api/auth/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({
+      username: 'admin1',
+      password: 'StrongPassword123',
+      name: 'Main Admin',
+      securityQuestion: 'City?',
+      securityAnswer: 'Modasa',
+    }),
+  });
+  assert.equal(okSignup.status, 201);
+
+  const okLogin = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'admin1', password: 'StrongPassword123', role: 'admin' }),
+  });
+  assert.equal(okLogin.status, 200);
+  const loginData = await okLogin.json();
+  assert.ok(loginData.sessionToken);
+
+  const sessResp = await fetch(`${baseUrl}/api/auth/session`, {
+    headers: { Authorization: `Bearer ${loginData.sessionToken}` },
+  });
+  assert.equal(sessResp.status, 200);
+
+  // Unauthenticated SMS is rejected
+  const unauthSms = await fetch(`${baseUrl}/api/sms/send`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ to: '+919876543210', message: 'Test Entry Receipt' }),
+  });
+  assert.equal(unauthSms.status, 401);
+
+  // Authenticated Admin SMS succeeds
+  const okSms = await fetch(`${baseUrl}/api/sms/send`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${loginData.sessionToken}` },
+    body: JSON.stringify({ to: '+919876543210', message: 'Test Entry Receipt' }),
+  });
+  assert.equal(okSms.status, 200);
+  assert.equal(smsSent.length, 1);
+  assert.equal(smsSent[0].body.numbers, '9876543210');
+
+  // Logout revokes token
+  await fetch(`${baseUrl}/api/auth/logout`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${loginData.sessionToken}` },
+  });
+  const sessAfterLogout = await fetch(`${baseUrl}/api/auth/session`, {
+    headers: { Authorization: `Bearer ${loginData.sessionToken}` },
+  });
+  assert.equal(sessAfterLogout.status, 401);
+
+  console.log('PASS: Self-hosted Node.js server (static PWA, health, /api/data CAS, /api/auth/*, /api/sms/send)');
+} finally {
+  await new Promise((resolve) => server.close(resolve));
+  await fs.rm(tmpDataDir, { recursive: true, force: true });
+}

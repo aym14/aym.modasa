@@ -44,6 +44,7 @@
   function showError(root,message){root.querySelector('.error').style.color='';root.querySelector('.error').textContent=message;}
   function authLogout(c,access){if(access)fetch(c.url+'/auth/v1/logout',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+access}}).catch(function(){});}
   function authHeaders(c){return {apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json'};}
+  function clearLocalLedgerSession(){try{localStorage.removeItem('fm_session_v1');}catch(_){} }
   async function signIn(root,password){
     var c=state.config||await cfg();state.config=c;
     var result=await postJson(c.url+'/functions/v1/party-password-auth',{'apikey':c.key,'Content-Type':'application/json'},{action:'login',email:state.email,password:password});
@@ -59,9 +60,37 @@
     var identities=Array.from(new Set(matches.map(function(row){return String(row.organization_id)+':'+String(row.party_ref);} )));
     if(identities.length!==1){authLogout(c,auth.access_token);var mappingError=new Error('Party record mapping failed.');mappingError.code=identities.length?'party_mobile_ambiguous':'party_record_not_synced';throw mappingError;}
     var partyMobile='';matches.forEach(function(row){(row.data&&row.data.parties||[]).forEach(function(p){if(String(p.id||'')===String(row.party_ref||''))partyMobile=norm(p.mobile);});});
+    clearLocalLedgerSession();
     localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:partyMobile?'+91'+partyMobile:'',email:state.email,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
     root.querySelector('.error').style.color='#087f70';root.querySelector('.error').textContent='Party ખાતું ખોલી રહ્યા છીએ…';
     setTimeout(function(){location.reload();},250);
+  }
+  async function loginFromMain(mobileValue,passwordValue,button){
+    var mobile=norm(mobileValue),password=String(passwordValue||''),error=document.getElementById('loginError');
+    if(error)error.textContent='';
+    if(mobile.length!==10){if(error)error.textContent='યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર નાખો.';return;}
+    if(!password){if(error)error.textContent='તમારો Party પાસવર્ડ નાખો.';return;}
+    var oldHtml=button&&button.innerHTML;if(button){button.disabled=true;button.innerHTML='ચકાસાઈ રહ્યું છે…';}
+    try{
+      var c=state.config||await cfg();state.config=c;
+      var result=await postJson(c.url+'/functions/v1/party-password-auth',{'apikey':c.key,'Content-Type':'application/json'},{action:'login',mobile:mobile,password:password});
+      var auth=result.session||{},user=result.user||{},party=result.party||{};
+      if(!auth.access_token||!auth.refresh_token||!user.id||!user.app_metadata||user.app_metadata.aym_party_login!==true||!party.organization_id||!party.party_ref||!party.email){authLogout(c,auth.access_token);throw new Error('invalid_party_credentials');}
+      var response=await fetch(c.url+'/rest/v1/rpc/aym_my_party_data',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+auth.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+      var rows=await response.json().catch(function(){return null;});
+      if(!response.ok||!Array.isArray(rows))throw new Error('party_data_forbidden');
+      var matches=rows.filter(function(row){return String(row.organization_id)===String(party.organization_id)&&String(row.party_ref)===String(party.party_ref);});
+      var partyData=matches.length===1&&matches[0].data;
+      var partyRow=partyData&&Array.isArray(partyData.parties)&&partyData.parties.find(function(p){return p&&String(p.id)===String(party.party_ref)&&String(p.email||'').trim().toLowerCase()===String(party.email).trim().toLowerCase();});
+      if(!partyRow)throw new Error('party_record_not_synced');
+      clearLocalLedgerSession();
+      localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:'+91'+mobile,email:String(party.email).trim().toLowerCase(),portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
+      if(error)error.textContent='Party ડેશબોર્ડ ખોલી રહ્યા છીએ…';
+      setTimeout(function(){location.reload();},250);
+    }catch(e){
+      var messages={too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',invalid_party_credentials:'મોબાઇલ નંબર અથવા Party પાસવર્ડ ખોટો છે.',party_data_forbidden:'લોગિન થયું, પરંતુ Party ledger access મળ્યો નથી. Admin પાસે Sync અને permissions ચકાસાવો.',party_record_not_synced:'Party record synced નથી. Admin પાસે Partyની વિગતો Sync કરાવો.'};
+      if(error)error.textContent=messages[e&&e.code]||messages[e&&e.message]||(e&&e.status?'લોગિન સેવા તરફથી ભૂલ ('+e.status+') આવી.':'લોગિન માટે સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.');
+    }finally{if(button){button.disabled=false;button.innerHTML=oldHtml||'પાર્ટી પાસવર્ડથી લોગિન';}}
   }
   async function login(root,button){
     var email=String(root.querySelector('#aymPartyEmail').value||'').trim().toLowerCase(),password=String(root.querySelector('#aymPartyPassword').value||'');
@@ -71,7 +100,7 @@
     state.email=email;button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';
     try{await signIn(root,password);}catch(e){
       var messages={
-        invalid_party_credentials:'ઈમેલ અથવા પાસવર્ડ ખોટો છે, અથવા આ Partyનો પાસવર્ડ હજી સેટ થયો નથી. “પાસવર્ડ સેટ / ભૂલાયો?”થી OTP ચકાસીને પાસવર્ડ બનાવો.',
+        too_many_attempts:'ઘણા પ્રયાસ થયા છે. 15 મિનિટ પછી ફરી પ્રયાસ કરો.',invalid_party_credentials:'ઈમેલ અથવા પાસવર્ડ ખોટો છે, અથવા આ Partyનો પાસવર્ડ હજી સેટ થયો નથી. “પાસવર્ડ સેટ / ભૂલાયો?”થી OTP ચકાસીને પાસવર્ડ બનાવો.',
         party_email_ambiguous:'આ ઈમેલ એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate Party રેકોર્ડ સુધારવા પડશે.',
         party_record_not_synced:'પાસવર્ડ સ્વીકારાયો, પણ Party રેકોર્ડ મળ્યો નથી. Adminએ Partyની વિગતો Sync કરવી પડશે.',
         party_data_forbidden:'પાસવર્ડ સ્વીકારાયો, પણ Party data access મંજૂર નથી. Adminએ Supabase Party mapping અને permissions તપાસવા પડશે.'
@@ -88,7 +117,7 @@
       state.config=state.config||await cfg();
       await otp({action:'send',mobile:mobile});
       root.querySelector('h2').textContent='ઈમેલ ચકાસો';
-      root.querySelector('.fields').innerHTML='<p>નોંધાયેલા ઈમેલ પર આવેલ 8 અંકનો OTP નાખો. OTP ચકાસ્યા પછી તરત Party પાસવર્ડ બનાવવાનો વિકલ્પ આવશે.</p><label for="aymEmailOtp">ઈમેલ OTP</label><input id="aymEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="8 અંકનો કોડ">';
+      root.querySelector('.fields').innerHTML='<p>જો આ મોબાઇલ નંબર નોંધાયેલો હશે તો તેના ઈમેલ પર OTP મોકલાયો છે. આવેલ OTP (6 થી 10 અંક) નાખો. OTP ચકાસ્યા પછી તરત Party પાસવર્ડ બનાવવાનો વિકલ્પ આવશે.</p><label for="aymEmailOtp">ઈમેલ OTP</label><input id="aymEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="ઈમેલમાં આવેલ કોડ">';
       var main=root.querySelector('[data-main]');main.textContent='ઈમેલ ચકાસો';main.onclick=function(){verifyOtp(root,this);};
       var set=root.querySelector('[data-set]');set.hidden=true;button.disabled=false;root.querySelector('#aymEmailOtp').focus();
     }catch(e){
@@ -98,7 +127,7 @@
   }
   async function verifyOtp(root,button){
     var token=String(root.querySelector('#aymEmailOtp').value||'').replace(/\D/g,'');showError(root,'');
-    if(token.length!==8){showError(root,'8 અંકનો OTP નાખો.');return;}
+    if(token.length<6||token.length>10){showError(root,'ઈમેલમાં આવેલ 6 થી 10 અંકનો OTP નાખો.');return;}
     button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';
     try{
       var result=await otp({action:'verify',mobile:state.mobile,token:token}),session=result.session||{},user=result.user||{};
@@ -108,7 +137,7 @@
       if(!session.access_token||!session.refresh_token||!user.id||!user.email)throw new Error('invalid_code');
       state.emailSession=session;state.email=String(user.email||'').trim().toLowerCase();
       root.querySelector('h2').textContent='ઈમેલ ચકાસાઈ ગયો — પાસવર્ડ બનાવો';
-      root.querySelector('.fields').innerHTML='<p>હવે તમારો Party પાસવર્ડ બનાવો. આગળથી Party Loginમાં આ જ ઈમેલ અને પાસવર્ડ વાપરો. આ પાસવર્ડ Admin loginથી અલગ છે.</p><label for="aymNewPartyPassword">નવો Party પાસવર્ડ</label><input id="aymNewPartyPassword" type="password" autocomplete="new-password" minlength="6" maxlength="6" placeholder="ચોક્કસ 6 અક્ષર"><label for="aymConfirmPartyPassword">પાસવર્ડ ફરી લખો</label><input id="aymConfirmPartyPassword" type="password" autocomplete="new-password" minlength="6" maxlength="6" placeholder="પાસવર્ડની પુષ્ટિ">';
+      root.querySelector('.fields').innerHTML='<p>હવે તમારો Party પાસવર્ડ બનાવો. આગળથી Party Loginમાં આ જ ઈમેલ અને પાસવર્ડ વાપરો. આ પાસવર્ડ Admin loginથી અલગ છે.</p><label for="aymNewPartyPassword">નવો Party પાસવર્ડ</label><input id="aymNewPartyPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="ઓછામાં ઓછા 8 અક્ષર"><label for="aymConfirmPartyPassword">પાસવર્ડ ફરી લખો</label><input id="aymConfirmPartyPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="પાસવર્ડની પુષ્ટિ">';
       button.disabled=false;button.textContent='Party પાસવર્ડ સેટ કરો';button.onclick=function(){setPassword(root,this);};root.querySelector('#aymNewPartyPassword').focus();
     }catch(e){
       var verifyMessages={party_mobile_ambiguous:'આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate Party રેકોર્ડ સુધારવા પડશે.',invalid_code:'OTP ખોટો છે અથવા તેની સમયમર્યાદા પૂરી થઈ છે. ફરીથી OTP મંગાવીને પ્રયાસ કરો.'};
@@ -117,7 +146,7 @@
   }
   async function setPassword(root,button){
     var password=String(root.querySelector('#aymNewPartyPassword').value||''),confirm=String(root.querySelector('#aymConfirmPartyPassword').value||'');showError(root,'');
-    if(password.length!==6){showError(root,'પાસવર્ડ ચોક્કસ 6 અક્ષરનો હોવો જોઈએ.');return;}
+    if(password.length<8||password.length>64){showError(root,'પાસવર્ડ 8 થી 64 અક્ષરનો હોવો જોઈએ.');return;}
     if(password!==confirm){showError(root,'બંને પાસવર્ડ સરખા નથી.');return;}
     button.disabled=true;button.textContent='સાચવી રહ્યા છીએ…';
     var passwordSaved=false;
@@ -147,7 +176,7 @@
   }
   function loginEntry(value){shell(value&&String(value).indexOf('@')>=0?value:'');}
   function setupEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startOtpFlow(root,mobile);if(mobile.length===10)sendOtp(root,root.querySelector('[data-main]'));}
-  window.AYMPartyPasswordLogin={open:loginEntry,setup:setupEntry};
+  window.AYMPartyPasswordLogin={open:loginEntry,setup:setupEntry,login:loginFromMain};
   function install(){
     var api=window.AYMPO;if(!api)return;
     if(!api.loginWithPhone||!api.loginWithPhone.__aymSeparatePassword){

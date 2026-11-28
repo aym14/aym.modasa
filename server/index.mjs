@@ -1,0 +1,644 @@
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+function loadDotEnvFile(envPath) {
+  try {
+    if (!fsSync.existsSync(envPath)) return;
+    const content = fsSync.readFileSync(envPath, 'utf8');
+    for (const rawLine of content.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      const eq = line.indexOf('=');
+      if (eq <= 0) continue;
+      const key = line.slice(0, eq).trim();
+      let val = line.slice(eq + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (!(key in process.env)) process.env[key] = val;
+    }
+  } catch (_) {}
+}
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+};
+
+function sha256Buffer(value) {
+  return crypto.createHash('sha256').update(String(value || ''), 'utf8').digest();
+}
+
+function safeTokenEquals(expected, candidate) {
+  if (!expected || !candidate) return false;
+  return crypto.timingSafeEqual(sha256Buffer(expected), sha256Buffer(candidate));
+}
+
+function hashSecret(secret, saltHex = crypto.randomBytes(16).toString('hex')) {
+  const derived = crypto.scryptSync(String(secret), Buffer.from(saltHex, 'hex'), 64).toString('hex');
+  return `${saltHex}:${derived}`;
+}
+
+function verifySecret(stored, candidate) {
+  if (typeof stored !== 'string' || !stored.includes(':') || typeof candidate !== 'string') return false;
+  const [saltHex, expectedHex] = stored.split(':');
+  if (!saltHex || !expectedHex) return false;
+  const actual = crypto.scryptSync(candidate, Buffer.from(saltHex, 'hex'), 64);
+  const expected = Buffer.from(expectedHex, 'hex');
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+function parseCookies(cookieHeader) {
+  const out = Object.create(null);
+  if (!cookieHeader) return out;
+  for (const part of String(cookieHeader).split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    try {
+      out[k] = decodeURIComponent(v);
+    } catch (_) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function normalizeMobile(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length < 10 || digits.length > 13) return null;
+  return { digits, mobile10: digits.slice(-10) };
+}
+
+const VALID_DATA_KEY = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/;
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const MAX_JSON_BYTES = 25 * 1024 * 1024;
+
+export function createAppServer(options = {}) {
+  const dataDir = path.resolve(options.dataDir || process.env.DATA_DIR || path.join(__dirname, 'data'));
+  const staticDir = path.resolve(options.staticDir || process.env.STATIC_DIR || path.join(REPO_ROOT, 'site'));
+  const getAccessToken = () => String(options.accessToken ?? process.env.ACCESS_TOKEN ?? '').trim();
+  const getAllowedOrigins = () =>
+    String(options.allowedOrigins ?? process.env.ALLOWED_ORIGINS ?? '')
+      .split(',')
+      .map((s) => s.trim().replace(/\/+$/, ''))
+      .filter(Boolean);
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+
+  const sessions = new Map(); // tokenHashHex -> { username, name, expiresAt }
+  const rateLimits = new Map(); // key -> { count, resetAt }
+
+  function tooMany(key, limit, windowMs) {
+    const now = Date.now();
+    if (rateLimits.size > 5000) {
+      for (const [k, v] of rateLimits) if (v.resetAt <= now) rateLimits.delete(k);
+    }
+    const cur = rateLimits.get(key);
+    if (!cur || cur.resetAt <= now) {
+      rateLimits.set(key, { count: 1, resetAt: now + windowMs });
+      return false;
+    }
+    cur.count += 1;
+    return cur.count > limit;
+  }
+
+  function clientIp(req) {
+    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    return fwd || req.socket?.remoteAddress || 'unknown';
+  }
+
+  function corsHeaders(req) {
+    const origin = String(req.headers.origin || '').trim().replace(/\/+$/, '');
+    const allowed = getAllowedOrigins();
+    const base = {
+      'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, X-Access-Key, Authorization',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    };
+    if (!origin) return base;
+    if (allowed.length > 0) {
+      if (allowed.includes(origin)) {
+        return {
+          ...base,
+          'Access-Control-Allow-Origin': origin,
+          'Access-Control-Allow-Credentials': 'true',
+          Vary: 'Origin',
+        };
+      }
+      return { ...base, Vary: 'Origin' };
+    }
+    return {
+      ...base,
+      'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Credentials': 'true',
+      Vary: 'Origin',
+    };
+  }
+
+  function sendJson(req, res, status, body, extraHeaders = {}) {
+    const payload = JSON.stringify(body);
+    res.writeHead(status, {
+      ...corsHeaders(req),
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...extraHeaders,
+    });
+    res.end(payload);
+  }
+
+  async function readJsonBody(req, maxBytes = MAX_JSON_BYTES) {
+    return new Promise((resolve, reject) => {
+      const chunks = [];
+      let total = 0;
+      let done = false;
+      req.on('data', (chunk) => {
+        if (done) return;
+        total += chunk.length;
+        if (total > maxBytes) {
+          done = true;
+          const err = new Error('payload_too_large');
+          err.statusCode = 413;
+          reject(err);
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk);
+      });
+      req.on('end', () => {
+        if (done) return;
+        done = true;
+        const raw = Buffer.concat(chunks).toString('utf8').trim();
+        if (!raw) return resolve({});
+        try {
+          resolve(JSON.parse(raw));
+        } catch (_) {
+          const err = new Error('invalid_json');
+          err.statusCode = 400;
+          reject(err);
+        }
+      });
+      req.on('error', (err) => {
+        if (!done) {
+          done = true;
+          reject(err);
+        }
+      });
+    });
+  }
+
+  async function ensureDataDir() {
+    await fs.mkdir(dataDir, { recursive: true });
+  }
+
+  async function writeJsonAtomic(filePath, data, mode = 0o600) {
+    await ensureDataDir();
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), { mode });
+    await fs.rename(tmpPath, filePath);
+  }
+
+  const adminsFile = path.join(dataDir, '_admins.json');
+
+  async function loadAdmins() {
+    try {
+      const raw = await fs.readFile(adminsFile, 'utf8');
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (err) {
+      if (err && err.code === 'ENOENT') return {};
+      throw err;
+    }
+  }
+
+  function extractSessionTokens(req) {
+    const tokens = [];
+    const auth = String(req.headers.authorization || '').trim();
+    if (/^Bearer\s+/i.test(auth)) {
+      const bearer = auth.replace(/^Bearer\s+/i, '').trim();
+      if (bearer) tokens.push(bearer);
+    }
+    const cookies = parseCookies(req.headers.cookie);
+    if (cookies.aym_admin_sid) tokens.push(cookies.aym_admin_sid);
+    return tokens;
+  }
+
+  function getActiveSession(req) {
+    const now = Date.now();
+    for (const token of extractSessionTokens(req)) {
+      const hashHex = sha256Buffer(token).toString('hex');
+      const entry = sessions.get(hashHex);
+      if (!entry) continue;
+      if (entry.expiresAt <= now) {
+        sessions.delete(hashHex);
+        continue;
+      }
+      return { token, hashHex, ...entry };
+    }
+    return null;
+  }
+
+  function buildSessionCookie(req, value, maxAgeSeconds) {
+    const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
+    const isHttps = proto === 'https' || Boolean(req.socket?.encrypted);
+    const origin = String(req.headers.origin || '').trim();
+    const host = String(req.headers.host || '').trim();
+    const isCrossSiteHttps = isHttps && origin && host && !origin.endsWith('://' + host);
+    const sameSite = isCrossSiteHttps ? 'None' : 'Lax';
+    const parts = [
+      `aym_admin_sid=${encodeURIComponent(value)}`,
+      'HttpOnly',
+      'Path=/',
+      `Max-Age=${maxAgeSeconds}`,
+      `SameSite=${sameSite}`,
+    ];
+    if (isHttps) parts.push('Secure');
+    return parts.join('; ');
+  }
+
+  function getSmsConfig() {
+    const preferred = String(options.smsProvider ?? process.env.SMS_PROVIDER ?? '').trim().toLowerCase();
+    const webhookUrl = String(options.smsWebhookUrl ?? process.env.SMS_WEBHOOK_URL ?? '').trim();
+    const webhookSecret = String(options.smsWebhookSecret ?? process.env.SMS_WEBHOOK_SECRET ?? '').trim();
+    const msg91Key = String(options.msg91AuthKey ?? process.env.MSG91_AUTH_KEY ?? '').trim();
+    const msg91Template = String(options.msg91TemplateId ?? process.env.MSG91_TEMPLATE_ID ?? '').trim();
+    const msg91Sender = String(options.msg91SenderId ?? process.env.MSG91_SENDER_ID ?? '').trim();
+    const fast2smsKey = String(options.fast2smsApiKey ?? process.env.FAST2SMS_API_KEY ?? '').trim();
+    const fast2smsRoute = String(options.fast2smsRoute ?? process.env.FAST2SMS_ROUTE ?? 'q').trim() || 'q';
+    const provider = preferred || (webhookUrl ? 'webhook' : msg91Key ? 'msg91' : fast2smsKey ? 'fast2sms' : '');
+    return { provider, webhookUrl, webhookSecret, msg91Key, msg91Template, msg91Sender, fast2smsKey, fast2smsRoute };
+  }
+
+  async function dispatchSms(to, message) {
+    const cfg = getSmsConfig();
+    if (!cfg.provider) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
+
+    if (cfg.provider === 'webhook') {
+      if (!/^https?:\/\//i.test(cfg.webhookUrl)) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
+      const headers = { 'Content-Type': 'application/json' };
+      if (cfg.webhookSecret) headers['X-Webhook-Secret'] = cfg.webhookSecret;
+      const resp = await fetchImpl(cfg.webhookUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          to: '+' + (to.digits.length === 10 ? '91' + to.mobile10 : to.digits),
+          mobile: to.mobile10,
+          message,
+          sender: cfg.msg91Sender,
+        }),
+      });
+      if (!resp.ok) return { ok: false, status: 502, error: 'sms_gateway_failed' };
+      return { ok: true, provider: 'webhook' };
+    }
+
+    if (cfg.provider === 'msg91') {
+      if (!cfg.msg91Key) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
+      const resp = await fetchImpl('https://control.msg91.com/api/v5/flow/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', authkey: cfg.msg91Key },
+        body: JSON.stringify({
+          template_id: cfg.msg91Template,
+          sender: cfg.msg91Sender,
+          recipients: [{ mobiles: to.digits.length === 10 ? '91' + to.mobile10 : to.digits, MESSAGE: message }],
+        }),
+      });
+      if (!resp.ok) return { ok: false, status: 502, error: 'sms_gateway_failed' };
+      return { ok: true, provider: 'msg91' };
+    }
+
+    if (cfg.provider === 'fast2sms') {
+      if (!cfg.fast2smsKey) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
+      const resp = await fetchImpl('https://www.fast2sms.com/dev/bulkV2', {
+        method: 'POST',
+        headers: { authorization: cfg.fast2smsKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          route: cfg.fast2smsRoute,
+          message,
+          language: 'unicode',
+          flash: 0,
+          numbers: to.mobile10,
+        }),
+      });
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok || (data && data.return === false)) {
+        return { ok: false, status: 502, error: 'sms_gateway_failed' };
+      }
+      return { ok: true, provider: 'fast2sms' };
+    }
+
+    return { ok: false, status: 400, error: 'unsupported_sms_provider' };
+  }
+
+  async function handleApi(req, res, pathname) {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, corsHeaders(req));
+      res.end();
+      return;
+    }
+
+    if (pathname === '/api/health' && (req.method === 'GET' || req.method === 'HEAD')) {
+      const configuredToken = getAccessToken();
+      const suppliedToken = String(req.headers['x-access-key'] || '').trim();
+      const smsCfg = getSmsConfig();
+      const body = {
+        ok: true,
+        service: 'aym-smart-ledger-server',
+        authProtected: Boolean(configuredToken),
+        smsConfigured: Boolean(smsCfg.provider),
+        timestamp: new Date().toISOString(),
+      };
+      if (suppliedToken) {
+        if (!configuredToken) return sendJson(req, res, 503, { error: 'server_access_token_not_configured' });
+        if (!safeTokenEquals(configuredToken, suppliedToken)) return sendJson(req, res, 401, { error: 'invalid_access_token' });
+        body.tokenValid = true;
+      }
+      return sendJson(req, res, 200, body);
+    }
+
+    if (pathname.startsWith('/api/data/')) {
+      const configuredToken = getAccessToken();
+      if (!configuredToken) return sendJson(req, res, 503, { error: 'server_access_token_not_configured' });
+      const suppliedToken = String(req.headers['x-access-key'] || '').trim();
+      if (!safeTokenEquals(configuredToken, suppliedToken)) {
+        return sendJson(req, res, 401, { error: 'invalid_access_token' });
+      }
+
+      let syncKey = '';
+      try {
+        syncKey = decodeURIComponent(pathname.slice('/api/data/'.length));
+      } catch (_) {
+        return sendJson(req, res, 400, { error: 'invalid_sync_key' });
+      }
+      if (!VALID_DATA_KEY.test(syncKey)) {
+        return sendJson(req, res, 400, { error: 'invalid_sync_key' });
+      }
+
+      const filePath = path.join(dataDir, `${syncKey}.json`);
+      if (req.method === 'GET') {
+        try {
+          const raw = await fs.readFile(filePath, 'utf8');
+          const stored = JSON.parse(raw);
+          if (!stored || typeof stored.record !== 'object') {
+            return sendJson(req, res, 404, { error: 'not_found' });
+          }
+          return sendJson(req, res, 200, {
+            record: stored.record,
+            updatedAt: stored.updatedAt || null,
+          });
+        } catch (err) {
+          if (err && err.code === 'ENOENT') return sendJson(req, res, 404, { error: 'not_found' });
+          return sendJson(req, res, 500, { error: 'storage_read_failed' });
+        }
+      }
+
+      if (req.method === 'PUT') {
+        const body = await readJsonBody(req);
+        if (!body || typeof body.record !== 'object' || body.record === null || Array.isArray(body.record)) {
+          return sendJson(req, res, 400, { error: 'invalid_record' });
+        }
+
+        if ('expectedUpdatedAt' in body) {
+          let currentUpdatedAt = null;
+          try {
+            const raw = await fs.readFile(filePath, 'utf8');
+            const existing = JSON.parse(raw);
+            currentUpdatedAt = existing?.updatedAt || null;
+          } catch (err) {
+            if (!err || err.code !== 'ENOENT') return sendJson(req, res, 500, { error: 'storage_read_failed' });
+          }
+          const expected = body.expectedUpdatedAt || null;
+          if (currentUpdatedAt !== expected) {
+            return sendJson(req, res, 409, { error: 'conflict', updatedAt: currentUpdatedAt });
+          }
+        }
+
+        const updatedAt = new Date().toISOString();
+        await writeJsonAtomic(filePath, { record: body.record, updatedAt });
+        return sendJson(req, res, 200, { ok: true, updatedAt });
+      }
+
+      return sendJson(req, res, 405, { error: 'method_not_allowed' });
+    }
+
+    if (pathname === '/api/auth/logout' && req.method === 'POST') {
+      for (const token of extractSessionTokens(req)) {
+        sessions.delete(sha256Buffer(token).toString('hex'));
+      }
+      return sendJson(req, res, 200, { ok: true }, { 'Set-Cookie': buildSessionCookie(req, '', 0) });
+    }
+
+    if (pathname === '/api/auth/session' && req.method === 'GET') {
+      const session = getActiveSession(req);
+      if (!session) return sendJson(req, res, 401, { authenticated: false });
+      return sendJson(req, res, 200, {
+        authenticated: true,
+        username: session.username,
+        name: session.name,
+        role: 'admin',
+        expiresAt: new Date(session.expiresAt).toISOString(),
+      });
+    }
+
+    if (pathname === '/api/auth/signup' && req.method === 'POST') {
+      const ip = clientIp(req);
+      if (tooMany(`signup:${ip}`, 15, 15 * 60_000)) {
+        return sendJson(req, res, 429, { error: 'too_many_attempts' });
+      }
+      const configuredToken = getAccessToken();
+      if (!configuredToken) return sendJson(req, res, 503, { error: 'server_access_token_not_configured' });
+      const suppliedToken = String(req.headers['x-access-key'] || '').trim();
+      if (!safeTokenEquals(configuredToken, suppliedToken)) {
+        return sendJson(req, res, 401, { error: 'invalid_access_token' });
+      }
+
+      const body = await readJsonBody(req, 64 * 1024);
+      const username = String(body?.username || '').trim();
+      const password = String(body?.password || '');
+      const name = String(body?.name || username).trim().slice(0, 120);
+      const securityQuestion = String(body?.securityQuestion || '').trim().slice(0, 240);
+      const securityAnswer = String(body?.securityAnswer || '').trim();
+      if (username.length < 2 || username.length > 80 || password.length < 8 || password.length > 128 || !securityQuestion || !securityAnswer) {
+        return sendJson(req, res, 400, { error: 'invalid_signup_fields' });
+      }
+
+      const admins = await loadAdmins();
+      const key = username.toLowerCase();
+      const existed = Boolean(admins[key]);
+      admins[key] = {
+        username,
+        name,
+        role: 'admin',
+        passwordHash: hashSecret(password),
+        securityQuestion,
+        securityAnswerHash: hashSecret(securityAnswer),
+        updatedAt: new Date().toISOString(),
+      };
+      await writeJsonAtomic(adminsFile, admins);
+      return sendJson(req, res, existed ? 200 : 201, { ok: true, created: !existed, updated: existed });
+    }
+
+    if (pathname === '/api/auth/login' && req.method === 'POST') {
+      const ip = clientIp(req);
+      const body = await readJsonBody(req, 64 * 1024);
+      const username = String(body?.username || '').trim();
+      const password = String(body?.password || '');
+      const key = username.toLowerCase();
+      if (!username || !password) return sendJson(req, res, 400, { error: 'invalid_request' });
+
+      if (tooMany(`login:${ip}:${key}`, 10, 15 * 60_000) || tooMany(`login-ip:${ip}`, 30, 15 * 60_000)) {
+        return sendJson(req, res, 429, { error: 'too_many_attempts' });
+      }
+
+      const admins = await loadAdmins();
+      const account = admins[key];
+      if (!account || !verifySecret(account.passwordHash, password)) {
+        return sendJson(req, res, 401, { error: 'invalid_credentials' });
+      }
+
+      if (sessions.size > 2000) {
+        const now = Date.now();
+        for (const [k, v] of sessions) if (v.expiresAt <= now) sessions.delete(k);
+      }
+
+      const sessionToken = crypto.randomBytes(32).toString('hex');
+      const expiresAt = Date.now() + SESSION_TTL_MS;
+      sessions.set(sha256Buffer(sessionToken).toString('hex'), {
+        username: account.username,
+        name: account.name || account.username,
+        expiresAt,
+      });
+
+      return sendJson(
+        req,
+        res,
+        200,
+        {
+          ok: true,
+          sessionToken,
+          expiresAt: new Date(expiresAt).toISOString(),
+          user: { username: account.username, name: account.name || account.username, role: 'admin' },
+        },
+        { 'Set-Cookie': buildSessionCookie(req, sessionToken, Math.floor(SESSION_TTL_MS / 1000)) }
+      );
+    }
+
+    if (pathname === '/api/sms/send' && req.method === 'POST') {
+      const session = getActiveSession(req);
+      if (!session) return sendJson(req, res, 401, { error: 'authentication_required' });
+
+      const ip = clientIp(req);
+      if (tooMany(`sms:${session.username}`, 30, 5 * 60_000) || tooMany(`sms-ip:${ip}`, 60, 15 * 60_000)) {
+        return sendJson(req, res, 429, { error: 'sms_rate_limited' });
+      }
+
+      const body = await readJsonBody(req, 64 * 1024);
+      const recipient = normalizeMobile(body?.to);
+      const message = String(body?.message || '').trim();
+      if (!recipient || !message || message.length > 1600) {
+        return sendJson(req, res, 400, { error: 'invalid_sms_request' });
+      }
+
+      const sent = await dispatchSms(recipient, message);
+      if (!sent.ok) return sendJson(req, res, sent.status || 502, { error: sent.error || 'sms_gateway_failed' });
+      return sendJson(req, res, 200, { ok: true, provider: sent.provider });
+    }
+
+    return sendJson(req, res, 404, { error: 'not_found' });
+  }
+
+  async function handleStatic(req, res, pathname) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Method Not Allowed');
+      return;
+    }
+
+    let decoded = '/';
+    try {
+      decoded = decodeURIComponent(pathname || '/');
+    } catch (_) {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Bad Request');
+      return;
+    }
+
+    const relPath = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
+    const resolved = path.resolve(staticDir, relPath);
+    if (resolved !== staticDir && !resolved.startsWith(staticDir + path.sep)) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Forbidden');
+      return;
+    }
+
+    try {
+      const stat = await fs.stat(resolved);
+      const finalFile = stat.isDirectory() ? path.join(resolved, 'index.html') : resolved;
+      const ext = path.extname(finalFile).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+      const cacheControl = /\.(?:png|jpg|jpeg|svg|ico)$/i.test(ext) ? 'public, max-age=3600' : 'no-cache';
+      const data = await fs.readFile(finalFile);
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Length': data.length,
+        'Cache-Control': cacheControl,
+        'X-Content-Type-Options': 'nosniff',
+      });
+      if (req.method === 'HEAD') res.end();
+      else res.end(data);
+    } catch (_) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not Found');
+    }
+  }
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      const parsed = new URL(req.url || '/', 'http://localhost');
+      const pathname = parsed.pathname;
+      if (pathname === '/api' || pathname.startsWith('/api/')) {
+        await handleApi(req, res, pathname);
+      } else {
+        await handleStatic(req, res, pathname);
+      }
+    } catch (err) {
+      const status = Number(err?.statusCode) || 500;
+      const code = status === 400 ? 'invalid_json' : status === 413 ? 'payload_too_large' : 'internal_error';
+      if (!res.headersSent) sendJson(req, res, status, { error: code });
+      else res.end();
+    }
+  });
+
+  return server;
+}
+
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  loadDotEnvFile(path.join(__dirname, '.env'));
+  const host = String(process.env.HOST || '0.0.0.0').trim() || '0.0.0.0';
+  const port = Number(process.env.PORT || 8787);
+  const server = createAppServer();
+  server.listen(port, host, () => {
+    const tokenConfigured = Boolean(String(process.env.ACCESS_TOKEN || '').trim());
+    console.log(`[AYM Smart Ledger Server] Listening on http://${host}:${port}`);
+    if (!tokenConfigured) {
+      console.warn('[AYM Smart Ledger Server] WARNING: ACCESS_TOKEN is not set. Set ACCESS_TOKEN in server/.env to enable /api/data and /api/auth/signup.');
+    }
+  });
+}

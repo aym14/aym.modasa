@@ -558,10 +558,12 @@ window.aymClearLog = function () {
   try { window.AYM_DIAG.errors = []; } catch (e) {}
   if (typeof window.showToast === 'function') window.showToast('🧹 એરર લોગ ખાલી કર્યો');
 };
-window.nsServerApiOn=function(){try{if(/^(file|content):$/.test(location.protocol))return false;
-var c=null;try{c=JSON.parse(localStorage.getItem("fm_cloud_config_v1")||"null");}catch(e){}
-if(!c||c.provider!=="server"||!String(c.serverUrl||"").trim())return false;
-return /^https?:/i.test(String(c.serverUrl).trim());}catch(e){return false;}};</script>
+window.aymServerBaseUrl=function(){try{if(/^(file|content):$/.test(location.protocol))return"";var c=(typeof cloudCfg!=="undefined"&&cloudCfg)||JSON.parse(localStorage.getItem("fm_cloud_config_v1")||"null");if(!c||c.provider!=="server")return"";var u=String(c.serverUrl||"").trim().replace(/\/+$/,"");return /^https?:\/\//i.test(u)?u:"";}catch(e){return"";}};
+window.nsServerApiOn=function(){return!!window.aymServerBaseUrl();};
+window.aymServerTokenKey="aym_srv_session_token_v1";
+window.aymGetServerSessionToken=function(){try{return sessionStorage.getItem(window.aymServerTokenKey)||"";}catch(e){return"";}};
+window.aymSetServerSessionToken=function(tok){try{if(tok)sessionStorage.setItem(window.aymServerTokenKey,String(tok));else sessionStorage.removeItem(window.aymServerTokenKey);}catch(e){}};
+window.aymServerFetch=function(path,opts){var base=window.aymServerBaseUrl();if(!base)return Promise.reject(new Error("Server URL is not configured"));var clean="/"+String(path||"").replace(/^(?:\.\/|\/)+/,"");var url=base+clean;var o=Object.assign({},opts||{});var h=Object.assign({},o.headers||{});var tok=window.aymGetServerSessionToken();if(tok&&!h.Authorization)h.Authorization="Bearer "+tok;o.headers=h;if(!o.credentials){try{o.credentials=new URL(url,location.href).origin===location.origin?"same-origin":"include";}catch(e){o.credentials="same-origin";}}return fetch(url,o);};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#173A3A">
@@ -9944,7 +9946,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
                   <label style="font-size:.6rem;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em;display:block;text-align:center;">પાસપોર્ટ સાઇઝ ફોટો</label>
                   <div class="loan-photo-box" id="lfPhotoBox" onclick="document.getElementById('lfPhotoInput').click()" style="width:150px;min-height:170px;">
                     <i class="fas fa-camera" style="font-size:1.6rem;"></i>
-                    <span>કોટો અહીં ચોટાડવો<br>(Click to upload)</span>
+                    <span>ફોટો અહીં અપલોડ કરો<br>(Click to upload)</span>
                   </div>
                   <input type="file" id="lfPhotoInput" accept="image/*" style="display:none;">
                   <div class="loan-sign-below-photo" style="width:150px;">લોન લેનારની સહી</div>
@@ -12288,12 +12290,13 @@ LedgerFeatures.cloud.updateCloudUI = function () {
   if (recCountEl) recCountEl.textContent = entries.length;
   const statusBadge = document.getElementById('cloudSyncStatusBadge');
   const isReady = provider === 'supabase' ? !!(cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.supabaseOrganizationId && supabaseLoadSession()) : provider === 'github' ? !!(cfg.ghToken && cfg.ghOwner && cfg.ghRepo) : provider === 'server' ? !!String(cfg.serverUrl || '').trim() : !!(cfg.apiKey && cfg.binId);
+  const lastSyncAt = Number(cfg.lastSyncTs) || Date.parse(cfg.lastSync || '') || 0;
+  const recentlySynced = !!(cfg.autoSync && lastSyncAt && Date.now() >= lastSyncAt && Date.now() - lastSyncAt < 10 * 60 * 1000);
   if (statusBadge) {
-    const isSynced = cfg.lastSync && Date.now() - cfg.lastSyncTs < 60000;
-    statusBadge.className = 'status-badge ' + (isSynced ? 'synced' : 'idle');
-    statusBadge.textContent = isSynced ? 'Synced' : isReady ? 'Ready' : 'Idle';
+    statusBadge.className = 'status-badge ' + (recentlySynced ? 'synced' : 'idle');
+    statusBadge.textContent = recentlySynced ? 'Synced' : isReady ? 'Ready' : 'Idle';
   }
-  if (cfg.lastSync && Date.now() - cfg.lastSyncTs < 60000) setSyncStatus('synced', 'સિંક થયું');else setSyncStatus('idle', isReady ? 'Ready' : 'Offline');
+  if (recentlySynced) setSyncStatus('synced', 'સિંક થયું');else setSyncStatus('idle', isReady ? 'Ready' : 'Offline');
   if (cloudAutoSyncTimer) {
     clearInterval(cloudAutoSyncTimer);
     cloudAutoSyncTimer = null;
@@ -12797,7 +12800,7 @@ LedgerFeatures.loanForms.loadLoanFormIntoUI = function (f) {
   set('lfReason', f.reason);
   const box = document.getElementById('lfPhotoBox');
   if (box) {
-    if (isSafeLogoData(f.photo)) box.innerHTML = `<img src="${f.photo}" alt="Photo">`;else box.innerHTML = '<i class="fas fa-camera" style="font-size:1.6rem;"></i><span>કોટો અહીં ચોટાડવો<br>(Click to upload)</span>';
+    if (isSafeLogoData(f.photo)) box.innerHTML = `<img src="${f.photo}" alt="Photo">`;else box.innerHTML = '<i class="fas fa-camera" style="font-size:1.6rem;"></i><span>ફોટો અહીં અપલોડ કરો<br>(Click to upload)</span>';
   }
   selectedLoanPlanIdx = sanitizePlanIdx(f.planIdx);
   document.querySelectorAll('#loanPlansTbody tr').forEach((tr, idx) => tr.classList.toggle('selected', idx === selectedLoanPlanIdx));
@@ -13682,10 +13685,11 @@ LedgerFeatures.identity.openProfile = function () {
   if (!currentSession) return;
   const user = users.find(u => u.id === currentSession.userId);
   if (!user) return;
-  $('#profileNameInput').value = user.name || '';
-  $('#profileMobile').value = user.mobile || user.username || '';
-  $('#profileNewPassword').value = '';
   const party = user.partyId ? getParty(user.partyId) : null;
+  $('#profileNameInput').value = user.name || '';
+  const fallbackMobile = user.username && String(user.username).indexOf('@') < 0 ? user.username : '';
+  $('#profileMobile').value = user.mobile || (party && party.mobile) || fallbackMobile;
+  $('#profileNewPassword').value = '';
   $('#profileFatherName').value = party ? (party.fatherName || party.guardianName || '') : '';
   $('#profileAddress').value = party ? (party.address || '') : '';
   $('#profileOccupation').value = party ? (party.occupation || '') : '';
@@ -13694,12 +13698,14 @@ LedgerFeatures.identity.openProfile = function () {
 LedgerFeatures.identity.closeProfile = function () {
   $('#profileModal').style.display = 'none';
 };
-LedgerFeatures.identity.saveProfile = function () {
+LedgerFeatures.identity.saveProfile = async function () {
   if (!currentSession) return;
   const user = users.find(u => u.id === currentSession.userId);
   if (!user) return;
   const nameEl = $('#profileNameInput')?.value.trim() || $('#settingsProfileName')?.value.trim() || user.name;
-  const mobileEl = $('#profileMobile')?.value || $('#settingsProfileMobile')?.value || '';
+  const party = user.partyId ? getParty(user.partyId) : null;
+  const fallbackMobile = user.username && String(user.username).indexOf('@') < 0 ? user.username : '';
+  const mobileEl = $('#profileMobile')?.value || $('#settingsProfileMobile')?.value || user.mobile || (party && party.mobile) || fallbackMobile;
   const newPw = $('#profileNewPassword')?.value || $('#settingsProfileNewPassword')?.value || '';
   const fatherName = $('#profileFatherName')?.value.trim() || $('#settingsProfileFatherName')?.value.trim() || '';
   const address = $('#profileAddress')?.value.trim() || $('#settingsProfileAddress')?.value.trim() || '';
@@ -13709,6 +13715,21 @@ LedgerFeatures.identity.saveProfile = function () {
   if (!mobile) return showToast('⚠️ યોગ્ય મોબાઇલ નંબર નાખો (10 અંક, 6-9 થી શરૂ)');
   if (mobileInUse(mobile, user.id, user.partyId || '')) return showToast('⚠️ આ મોબાઇલ પહેલેથી વપરાયેલો છે');
   if (newPw && newPw.length < 4) return showToast('⚠️ ઓછામાં ઓછા 4 અક્ષર');
+  if (window.aymPartyReadOnlyCloud && user.role === 'party') {
+    if (newPw) return showToast('🔐 પાસવર્ડ બદલવા માટે પ્રોફાઇલના “પાસવર્ડ બદલો” વિકલ્પનો ઉપયોગ કરો');
+    if (mobile !== normalizeMobile(user.mobile || user.username)) return showToast('📞 મોબાઇલ નંબર બદલવા એડમિનનો સંપર્ક કરો');
+    try {
+      await window.AYMPO.updatePartyProfile({name:nameEl, fatherName:fatherName, address:address, occupation:occupation});
+      user.name = nameEl;
+      const currentParty = getParty(user.partyId);
+      if (currentParty) { currentParty.name=nameEl; if (fatherName) { currentParty.fatherName=fatherName; currentParty.guardianName=fatherName; } currentParty.address=address; currentParty.occupation=occupation; }
+      currentSession.name = nameEl;
+      closeProfile();
+      if ($('#settingsModal').style.display === 'flex') switchSettingsTab('profile');
+      showToast('✅ પ્રોફાઇલ ક્લાઉડમાં સચવાઈ');
+    } catch (e) { showToast('❌ પ્રોફાઇલ સચવાઈ નથી: ' + (e.message || 'ફરી પ્રયાસ કરો')); }
+    return;
+  }
   user.name = nameEl || user.name;
   user.mobile = mobile;
   if (user.role === 'party' || user.role === 'viewer') user.username = mobile;
@@ -13767,8 +13788,8 @@ LedgerFeatures.identity.setLoginFormMode = function (mode) {
   const passwordGroup = $('#loginPasswordGroup');
   const partyOtpButton = $('#partyOtpLoginBtn');
   if (usernameGroup) usernameGroup.style.display = '';
-  if (passwordGroup) passwordGroup.style.display = isPartyLogin ? 'none' : '';
-  if (partyOtpButton) partyOtpButton.style.display = isPartyLogin ? '' : 'none';
+  if (passwordGroup) passwordGroup.style.display = '';
+  if (partyOtpButton) partyOtpButton.style.display = 'none';
   const createAdminLink = $('#loginCreateAdminLink');
   if (createAdminLink) createAdminLink.style.display = role === 'admin' && !users.some(user => user && user.role === 'admin') ? '' : 'none';
   const createPartyLink = $('#loginCreatePartyLink');
@@ -13780,28 +13801,47 @@ LedgerFeatures.identity.setLoginFormMode = function (mode) {
   const verifyPartyLink = $('#loginVerifyPartyLink');
   if (verifyPartyLink) verifyPartyLink.style.display = 'none';
   const submitBtn = $('#loginSubmitBtn');
-  if (submitBtn) submitBtn.style.display = isPartyLogin ? 'none' : '';
+  if (submitBtn) submitBtn.style.display = '';
   const submitLabel = submitBtn && submitBtn.querySelector('[data-aym-login-copy]');
   if (submitLabel) {
-    submitLabel.setAttribute('data-aym-login-copy', 'adminLoginButton');
-    submitLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy('adminLoginButton') : 'લોગિન કરો';
+    const buttonCopy = isPartyLogin ? 'partyLoginButton' : 'adminLoginButton';
+    submitLabel.setAttribute('data-aym-login-copy', buttonCopy);
+    submitLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy(buttonCopy) : (isPartyLogin ? 'પાર્ટી પાસવર્ડથી લોગિન' : 'લોગિન કરો');
   }
   const usernameField = $('#loginUsername');
   if (usernameField) {
-    usernameField.type = isPartyLogin ? 'email' : 'text';
-    usernameField.inputMode = isPartyLogin ? 'email' : 'text';
-    usernameField.autocomplete = 'username';
+    usernameField.type = isPartyLogin ? 'tel' : 'text';
+    usernameField.inputMode = isPartyLogin ? 'numeric' : 'text';
+    usernameField.autocomplete = isPartyLogin ? 'tel' : 'username';
     usernameField.placeholder = isPartyLogin
-      ? (window.aymLoginCopy ? window.aymLoginCopy('partyEmailPlaceholder') : 'તમારો નોંધાયેલ ઈમેલ દાખલ કરો')
+      ? (window.aymLoginCopy ? window.aymLoginCopy('partyMobilePlaceholder') : 'તમારો નોંધાયેલ મોબાઇલ દાખલ કરો')
       : (window.aymLoginCopy ? window.aymLoginCopy('adminUsernamePlaceholder') : 'એડમિન યુઝરનેમ નાખો');
   }
   const usernameLabel = $('#loginUsernameLabelText');
   if (usernameLabel) {
-    const copyKey = isPartyLogin ? 'registeredEmail' : 'usernameMobile';
+    const copyKey = isPartyLogin ? 'registeredMobile' : 'usernameMobile';
     usernameLabel.setAttribute('data-aym-login-copy', copyKey);
-    usernameLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy(copyKey) : (isPartyLogin ? 'નોંધાયેલ ઈમેલ' : 'યુઝરનેમ / મોબાઇલ');
+    usernameLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy(copyKey) : (isPartyLogin ? 'નોંધાયેલ મોબાઇલ' : 'યુઝરનેમ / મોબાઇલ');
   }
+  const passwordLabel = $('#loginPasswordGroup [data-aym-login-copy]');
+  if (passwordLabel) {
+    const passwordCopy = isPartyLogin ? 'partyPasswordLabel' : 'passwordLabel';
+    passwordLabel.setAttribute('data-aym-login-copy', passwordCopy);
+    passwordLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy(passwordCopy) : (isPartyLogin ? 'પાર્ટી પાસવર્ડ' : 'પાસવર્ડ');
+  }
+  const passwordInput = $('#loginPassword');
+  if (passwordInput) passwordInput.placeholder = isPartyLogin
+    ? (window.aymLoginCopy ? window.aymLoginCopy('partyPasswordPlaceholder') : 'તમારો Party પાસવર્ડ નાખો')
+    : 'Enter Password';
   if (window.aymRefreshLoginCopy) window.aymRefreshLoginCopy();
+  const otpNote = document.querySelector('.ns-party-otp-note');
+  if (otpNote) {
+    otpNote.style.display = isPartyLogin ? '' : 'none';
+    otpNote.setAttribute('data-aym-login-copy', isPartyLogin ? 'partyOtpHelp' : 'otpDeliveryNote');
+    otpNote.textContent = isPartyLogin
+      ? (window.aymLoginCopy ? window.aymLoginCopy('partyOtpHelp') : 'પાસવર્ડ ભૂલાયો હોય તો “Set / Reset Party Password” પસંદ કરો; રોજના login માટે મોબાઇલ અને પાસવર્ડ વાપરો.')
+      : '';
+  }
   $('#loginError').textContent = '';
 };
 LedgerFeatures.identity.showAdminLoginForm = function () {
@@ -13814,16 +13854,15 @@ LedgerFeatures.identity.showPartyLoginForm = function () {
 };
 let smsServerSessionPromise = Promise.resolve(false);
 LedgerFeatures.identity.ensureServerAdminSession = async function (user, password) {
-  if (isLocalFileMode()) return false;
+  if (isLocalFileMode() || (typeof nsServerApiOn === 'function' && !nsServerApiOn())) return false;
   const post = async (path, payload, useSetupToken = false) => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
     const headers = { 'Content-Type': 'application/json' };
     if (useSetupToken && cloudCfg.serverToken) headers['X-Access-Key'] = cloudCfg.serverToken;
     try {
-      return await fetch(path, {
+      return await window.aymServerFetch(path, {
         method: 'POST',
-        credentials: 'same-origin',
         headers,
         body: JSON.stringify(payload),
         signal: controller.signal
@@ -13832,10 +13871,17 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
       clearTimeout(timeoutId);
     }
   };
-  await post('./api/auth/logout', {});
+  window.aymSetServerSessionToken('');
+  await post('/api/auth/logout', {}).catch(() => null);
   const loginPayload = { username: user.username, password, role: 'admin' };
-  let response = await post('./api/auth/login', loginPayload);
-  if (response.ok) return true;
+  const captureSession = async (resp) => {
+    if (!resp || !resp.ok) return false;
+    const data = await resp.json().catch(() => ({}));
+    if (data && data.sessionToken) window.aymSetServerSessionToken(data.sessionToken);
+    return true;
+  };
+  let response = await post('/api/auth/login', loginPayload);
+  if (await captureSession(response)) return true;
   if (response.status !== 401) return false;
   let securityAnswer = '';
   if (aymIsHashedPw(user.securityA)) {
@@ -13844,7 +13890,7 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
     try { securityAnswer = atob(user.securityA || ''); } catch (_) { securityAnswer = user.securityA || ''; }
   }
   if (!user.securityQ || !securityAnswer || password.length < 8) return false;
-  response = await post('./api/auth/signup', {
+  response = await post('/api/auth/signup', {
     username: user.username,
     password,
     name: user.name || user.username,
@@ -13852,8 +13898,8 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
     securityAnswer
   }, true);
   if (response.ok || response.status === 409) {
-    response = await post('./api/auth/login', loginPayload);
-    return response.ok;
+    response = await post('/api/auth/login', loginPayload);
+    return await captureSession(response);
   }
   return false;
 };
@@ -13862,8 +13908,12 @@ LedgerFeatures.identity.doLogin = async function () {
   const pw = $('#loginPassword').value;
   const role = getLoginRole();
   if (role !== 'admin') {
-    $('#loginError').textContent = 'પાર્ટી લોગિન માટે મોબાઇલ અને ઇમેલ પર આવેલ બંને OTP ચકાસો.';
-    return;
+    if (!usernameInput || !pw) { $('#loginError').textContent = 'મોબાઇલ નંબર અને Party પાસવર્ડ નાખો.'; return; }
+    if (!window.AYMPartyPasswordLogin || typeof window.AYMPartyPasswordLogin.login !== 'function') {
+      $('#loginError').textContent = 'Party login સેવા ઉપલબ્ધ નથી. પેજ ફરી લોડ કરીને પ્રયાસ કરો.';
+      return;
+    }
+    return window.AYMPartyPasswordLogin.login(usernameInput, pw, $('#loginSubmitBtn'));
   }
   if (!usernameInput || !pw) {
     $('#loginError').textContent = 'બધાં ખાનાં ભરો.';
@@ -13901,15 +13951,19 @@ LedgerFeatures.identity.doLogin = async function () {
   recordLogin(u);
   persistSession();
   if (u.role === 'admin') {
-    smsServerSessionPromise = (typeof nsServerApiOn === 'function' && !nsServerApiOn())
+    const serverEnabled = typeof nsServerApiOn === 'function' && nsServerApiOn();
+    smsServerSessionPromise = !serverEnabled
       ? Promise.resolve(false)
       : LedgerFeatures.identity.ensureServerAdminSession(u, pw).catch(() => false);
     const smsServerReady = await smsServerSessionPromise;
-    if (loadAutoSMS() && !smsServerReady && !isLocalFileMode()) showToast('⚠️ SMS સર્વરમાં લોગિન થયું નહીં');
+    if (serverEnabled && loadAutoSMS() && !smsServerReady && !isLocalFileMode()) {
+      showToast('⚠️ SMS સર્વરમાં લોગિન થયું નહીં');
+    }
   } else {
+    window.aymSetServerSessionToken('');
     smsServerSessionPromise = (isLocalFileMode() || (typeof nsServerApiOn === 'function' && !nsServerApiOn()))
       ? Promise.resolve(false)
-      : fetch('./api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(r => r.ok).catch(() => false);
+      : window.aymServerFetch('/api/auth/logout', { method: 'POST' }).then(() => false).catch(() => false);
     await smsServerSessionPromise;
   }
   $('#loginOverlay').style.display = 'none';
@@ -13940,7 +13994,10 @@ LedgerFeatures.identity.doLogout = function () {
   if(window.aymPartyReadOnlyCloud){try{window.AYMPO.signOutPhone();}catch(e){}location.reload();return;}
   if (confirm('લોગ આઉટ કરવું?')) {
     try { if (window.AYMPO && typeof window.AYMPO.signOutPhone === 'function') window.AYMPO.signOutPhone(); } catch (e) {}
-    if (!isLocalFileMode() && (typeof nsServerApiOn !== 'function' || nsServerApiOn())) fetch('./api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    if (!isLocalFileMode() && typeof nsServerApiOn === 'function' && nsServerApiOn()) {
+      window.aymServerFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    }
+    if (typeof window.aymSetServerSessionToken === 'function') window.aymSetServerSessionToken('');
     closeEntryPenaltyPicker();
     document.querySelectorAll('.modal-overlay,.entry-modal-overlay').forEach(modal => modal.style.display = 'none');
     closeSidebar();
@@ -14032,7 +14089,7 @@ LedgerFeatures.identity.showLoginForm = function () {
   $('#forgotFormBlock').style.display = 'none';
   $('#verifyMobileBlock').style.display = 'none';
   const role = getLoginRole();
-  if (role === 'party') $('#loginUsername').placeholder = 'Enter party mobile';else $('#loginUsername').placeholder = 'Enter admin username';
+  if (role === 'party') $('#loginUsername').placeholder = window.aymLoginCopy ? window.aymLoginCopy('partyMobilePlaceholder') : 'તમારો નોંધાયેલ મોબાઇલ દાખલ કરો';else $('#loginUsername').placeholder = 'Enter admin username';
   document.querySelectorAll('#verifyMobileBlock .verify-success').forEach(el => el.remove());
   document.getElementById('verifyStep1').style.display = 'block';
   document.getElementById('verifyStep2').style.display = 'none';
@@ -15404,10 +15461,8 @@ LedgerFeatures.shell.switchView = function (viewName) {
     document.getElementById('navGuarantorChange')?.classList.add('active');
     renderGcTermsList();
     applyLogo();
-    setTimeout(() => {
-      try {
-        startNewGuarantorChangeForm();
-      } catch (_) {}
+    if (!(window.aymPartyReadOnlyCloud && isParty())) setTimeout(() => {
+      try { startNewGuarantorChangeForm(); } catch (_) {}
     }, 40);
   } else if (viewName === 'availableGuarantors') {
     document.getElementById('viewAvailableGuarantors')?.classList.add('active');
@@ -16189,11 +16244,8 @@ LedgerFeatures.shell.clearAllEntries = function () {
   showToast('🗑️ બધો ડેટા ખાલી કર્યો');
 };
 LedgerFeatures.shell.initApp = function () {
-  if (isAdmin() || isViewer()) {
-    try {
-      ensureLoanModule();
-    } catch (_) {}
-  }
+  /* Do not recreate a removed loan module during every app startup.
+     Loan accounting is initialized on demand when a loan is actually accepted. */
   $('#entryDate').value = todayStr();
   $('#entryType').value = 'income';
   populatePartyList();
@@ -18060,17 +18112,39 @@ LedgerFeatures.entries.autoSendEntrySMS = async function (partyId, rowsData, com
     /* In file:// mode / સાદા ઑફલાઇન ઉપયોગમાં SMS ગેટવે હોતો જ નથી —
        એટલે દરેક એન્ટ્રી પછી ડરામણી એરર ન દેખાય, ચૂપચાપ બંધ રહે. */
     if (isLocalFileMode()) return;
-    if (typeof nsServerApiOn === 'function' && !nsServerApiOn()) return;
-    if (!await smsServerSessionPromise) throw new Error('સર્વર સેશન જોડાયેલું નથી');
-    const response = await fetch('./api/sms/send', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to: recipient, message: buildEntrySMSMessage(party, rowsData, common, smsType, oldData) })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error || 'SMS provider request failed');
-    showToast('📩 SMS sent to ' + party.name);
+    const msgBody = buildEntrySMSMessage(party, rowsData, common, smsType, oldData);
+    const serverEnabled = typeof nsServerApiOn === 'function' && nsServerApiOn();
+    if (serverEnabled) {
+      if (!await smsServerSessionPromise) throw new Error('સર્વર સેશન જોડાયેલું નથી');
+      const response = await window.aymServerFetch('/api/sms/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: recipient, message: msgBody })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (result && result.error === 'sms_provider_not_configured') {
+        return showToast('⚠️ સર્વરમાં SMS કી (FAST2SMS_API_KEY / MSG91_AUTH_KEY) હજી સેટ નથી');
+      }
+      if (!response.ok) throw new Error(result.error || 'SMS provider request failed');
+      showToast('📩 SMS sent to ' + party.name);
+      return;
+    }
+    if ((cloudCfg.provider || 'supabase') === 'supabase' && typeof supabaseLoadSession === 'function' && supabaseLoadSession()) {
+      const auth = await supabaseEnsureAdmin();
+      const response = await fetch(supabaseBaseUrl() + '/functions/v1/entry-sms', {
+        method: 'POST',
+        headers: supabaseHeaders(),
+        body: JSON.stringify({ to: recipient, message: msgBody, organization_id: auth.organizationId })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (result && result.error === 'sms_provider_not_configured') {
+        return showToast('⚠️ Supabase માં SMS કી (FAST2SMS_API_KEY / MSG91_AUTH_KEY) હજી સેટ નથી');
+      }
+      if (!response.ok) throw new Error(result.error || 'Supabase SMS function failed');
+      showToast('📩 SMS sent to ' + party.name);
+      return;
+    }
+    return;
   } catch (error) {
     showToast('📩 SMS મોકલાયું નહીં — ' + (error.message || 'સર્વર/પ્રોવાઇડર સેટિંગ તપાસો'));
   }
@@ -20335,7 +20409,10 @@ let entries = load(S.entries, []),
   })(load(S.logo, D.logo)),
   reportColSettings = load(S.reportCols, D.reportCols),
   users = load(S.users, D.users),
-  currentSession = load(S.session, null),
+  // A shared Party QR must never resume this browser's cached Admin session.
+  // The normal boot path below clears the saved session and keeps the login
+  // screen visible until the Party signs in and receives their cloud snapshot.
+  currentSession = new URLSearchParams(location.search).get('login') === 'party' ? null : load(S.session, null),
   messages = load(S.messages, []),
   loginHistory = load(S.loginHistory, []),
   moduleRecords = load(S.moduleRecords, []),
@@ -21444,19 +21521,25 @@ let forgotTargetUser = null;
 window.checkForgotUser = LedgerFeatures.identity.checkForgotUser;
 window.doResetPassword = LedgerFeatures.identity.doResetPassword;
 if (currentSession && currentSession.userId && users.find(u => u.id === currentSession.userId)) {
-  if (typeof nsServerApiOn === 'function' && !nsServerApiOn()) {
+  if (isLocalFileMode() || (typeof nsServerApiOn === 'function' && !nsServerApiOn())) {
     smsServerSessionPromise = Promise.resolve(false);
   } else if (currentSession.role === 'admin') {
     const adminUser = users.find(u => u.id === currentSession.userId);
-    try {
-      let _bootPw = null;
-      try { if (!aymIsHashedPw(adminUser.password)) _bootPw = atob(adminUser.password); } catch (_) {}
-      smsServerSessionPromise = _bootPw ? LedgerFeatures.identity.ensureServerAdminSession(adminUser, _bootPw).catch(() => false) : Promise.resolve(false);
-    } catch (_) {
-      smsServerSessionPromise = Promise.resolve(false);
-    }
+    smsServerSessionPromise = (async () => {
+      try {
+        const check = await window.aymServerFetch('/api/auth/session', { method: 'GET' });
+        if (check && check.ok) return true;
+      } catch (_) {}
+      try {
+        let _bootPw = null;
+        if (!aymIsHashedPw(adminUser.password)) _bootPw = atob(adminUser.password);
+        if (_bootPw) return await LedgerFeatures.identity.ensureServerAdminSession(adminUser, _bootPw);
+      } catch (_) {}
+      return false;
+    })();
   } else {
-    smsServerSessionPromise = isLocalFileMode() ? Promise.resolve(false) : fetch('./api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(r => r.ok).catch(() => false);
+    window.aymSetServerSessionToken('');
+    smsServerSessionPromise = window.aymServerFetch('/api/auth/logout', { method: 'POST' }).then(() => false).catch(() => false);
   }
 }
 if (currentSession && currentSession.userId && users.find(u => u.id === currentSession.userId)) {
@@ -22382,6 +22465,15 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
      the cloud shortly later; devices also check for a newer cloud copy.
       Supabase snapshots are limited to active Admin membership by database RLS. */
   var nsSyncTimer = null, nsSyncBusy = false, nsSuppressUntil = 0, nsLastChangeTs = 0, nsInCloudPersist = false, nsCloudPersistPending = false;
+  var nsLastBackgroundSyncError = '', nsLastBackgroundSyncErrorAt = 0;
+  function nsRecordBackgroundSyncError(action, error){
+    var message = String(error && error.message || 'અજાણી ભૂલ');
+    var key = action + ': ' + message;
+    if (key === nsLastBackgroundSyncError && Date.now() - nsLastBackgroundSyncErrorAt <= 60000) return;
+    nsLastBackgroundSyncError = key;
+    nsLastBackgroundSyncErrorAt = Date.now();
+    try { appendSyncLog('Background ' + key, 'err'); } catch(e) {}
+  }
   function nsServerMode(){ try { return typeof cloudCfg !== 'undefined' && !!cloudCfg && (cloudCfg.provider || 'jsonbin') === 'server'; } catch(e) { return false; } }
   function nsServerReady(){ try { return nsServerMode() && !!String(cloudCfg.serverUrl || '').trim(); } catch(e) { return false; } }
   function nsServerCfg(){
@@ -22796,7 +22888,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       if (!sr.ok) throw new Error('Server HTTP ' + sr.status);
       var sj = await sr.json();
       if (!sj || !sj.record) return null;
-      return { record: sj.record, ts: Date.parse(sj.updatedAt || '') || 0 };
+      return { record: sj.record, updatedAt: sj.updatedAt || null, ts: Date.parse(sj.updatedAt || '') || 0 };
     }
     if (p === 'supabase') {
       var srow = await supabaseFetchRow();
@@ -22840,7 +22932,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     if (p === 'supabase') return await supabaseUpsert(record, expectedUpdatedAt);
     if (p === 'server') {
       var scfg = nsServerCfg();
-      var sresp = await fetch(scfg.url + '/api/data/' + encodeURIComponent(scfg.key), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Access-Key': scfg.token }, body: JSON.stringify({ record: record }) });
+      var sbody = { record: record };
+      if (expectedUpdatedAt !== undefined) sbody.expectedUpdatedAt = expectedUpdatedAt;
+      var sresp = await fetch(scfg.url + '/api/data/' + encodeURIComponent(scfg.key), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Access-Key': scfg.token }, body: JSON.stringify(sbody) });
+      if (sresp.status === 409) {
+        var srvConflict = new Error('Server Ledger changed; fetch and merge again.');
+        srvConflict.syncConflict = true;
+        throw srvConflict;
+      }
       if (!sresp.ok) throw new Error('Server HTTP ' + sresp.status);
       return true;
     }
@@ -22908,7 +23007,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       ok = true;
     } catch(e) {
       try { nsSetPill('error'); } catch(e2) {}
-      try { setSyncStatus('error', 'નિષ્ફળ'); if (force) { appendSyncLog('Cloud Sync ભૂલ: ' + (e.message || 'અજાણી ભૂલ'), 'err'); showToast('❌ ' + (e.message || 'Cloud Sync નિષ્ફળ')); } } catch(e2) {}
+      try {
+        var syncErrorText = String(e && e.message || 'અજાણી ભૂલ');
+        setSyncStatus('error', 'નિષ્ફળ');
+        if (force) {
+          appendSyncLog('Cloud Sync ભૂલ: ' + syncErrorText, 'err');
+          showToast('❌ ' + syncErrorText);
+        } else nsRecordBackgroundSyncError('Cloud Sync', e);
+      } catch(e2) {}
     }
     nsSyncBusy = false;
     return ok;
@@ -22935,7 +23041,12 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         try { setSyncStatus('idle', 'ડેટા નથી'); appendSyncLog('Cloudમાં હજી Ledger data નથી', 'info'); showToast('ℹ️ Cloudમાં હજી ડેટા નથી'); } catch(e) {}
       }
     } catch(e) {
-      try { nsSetPill('error'); setSyncStatus('error', 'નિષ્ફળ'); if (force) { appendSyncLog('Cloud Pull ભૂલ: ' + (e.message || 'અજાણી ભૂલ'), 'err'); showToast('❌ ' + (e.message || 'Cloud Pull નિષ્ફળ')); } } catch(e2) {}
+      try {
+        nsSetPill('error');
+        setSyncStatus('error', 'નિષ્ફળ');
+        if (force) { appendSyncLog('Cloud Pull ભૂલ: ' + (e.message || 'અજાણી ભૂલ'), 'err'); showToast('❌ ' + (e.message || 'Cloud Pull નિષ્ફળ')); }
+        else nsRecordBackgroundSyncError('Cloud Pull', e);
+      } catch(e2) {}
     }
     nsSyncBusy = false;
     return ok;
@@ -22966,6 +23077,9 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   /* ઝડપી આપોઆપ સિંક: દર 5 સેકન્ડે તપાસ (પહેલાં 20 સેકન્ડ હતું) */
   setInterval(nsAutoPullCheck, 20000);
   setTimeout(nsAutoPullCheck, 1500);
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) setTimeout(nsAutoPullCheck, 500);
+  });
   /* કોઈ પણ મોટી ક્રિયા પછી તરત મોકલો (રાહ ન જોવી પડે) */
   window.aymPullNow = function () { try { nsLastPullTs = 0; return nsAutoPullCheck(); } catch (e) { return false; } };
   window.aymSyncNow = function () {
@@ -23266,10 +23380,32 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
           '<div class="form-group"><label>Server URL</label><input type="text" id="serverUrl" placeholder="https://tamaro-server.onrender.com"></div>' +
           '<div class="form-group"><label>Sync Key (ડેટાનું નામ)</label><input type="text" id="serverSyncKey" placeholder="ansar-yuva-mandal"></div>' +
           '<div class="form-group"><label>Access Token</label><input type="password" id="serverToken" placeholder="Server પર સેટ કરેલો Token" autocomplete="off"></div>' +
-          '<div class="fc-hint">તમારા સર્વર પર .env માં ACCESS_TOKEN સેટ કરો. ખાનગી ડેટા માટે આ provider વાપરો. Token આ browserમાં સાચવાશે; તેને public join linkમાં શેર ન કરો.</div>';
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;"><button type="button" class="btn btn-secondary btn-sm" id="serverTestConnBtn"><i class="fas fa-plug"></i> કનેક્શન તપાસો</button></div>' +
+          '<div class="fc-hint">તમારા સર્વર પર <code>server/.env</code> માં <code>ACCESS_TOKEN</code> સેટ કરી <code>npm start</code> ચલાવો. ખાનગી ડેટા અને સર્વર SMS માટે આ provider વાપરો. Token આ browserમાં સાચવાશે; તેને public join linkમાં શેર ન કરો.</div>';
         var sb = document.getElementById('supabaseConfigBlock');
         var anchor = sb || jb;
         anchor.parentNode.insertBefore(blk, anchor.nextSibling);
+        var stb = document.getElementById('serverTestConnBtn');
+        if (stb) stb.addEventListener('click', async function(){
+          try {
+            var uEl = document.getElementById('serverUrl'), tEl = document.getElementById('serverToken');
+            var rawUrl = String((uEl && uEl.value) || (cloudCfg && cloudCfg.serverUrl) || '').trim().replace(/\/+$/, '');
+            var rawTok = String((tEl && tEl.value) || (cloudCfg && cloudCfg.serverToken) || '').trim();
+            if (!/^https?:\/\//i.test(rawUrl)) { showToast('⚠️ સાચું Server URL (http:// અથવા https://) નાખો'); return; }
+            if (!rawTok) { showToast('⚠️ Server Access Token નાખો'); return; }
+            setSyncStatus('syncing', 'તપાસાય છે…');
+            var resp = await fetch(rawUrl + '/api/health', { headers: { 'X-Access-Key': rawTok }, cache: 'no-store' });
+            var info = await resp.json().catch(function(){ return {}; });
+            if (resp.status === 401) throw new Error('Access Token ખોટો છે (401)');
+            if (resp.status === 503) throw new Error('સર્વર પર ACCESS_TOKEN સેટ નથી (503)');
+            if (!resp.ok || !info.ok) throw new Error('Server HTTP ' + resp.status);
+            setSyncStatus('idle', 'Ready');
+            showToast('✅ સર્વર જોડાણ સફળ!' + (info.smsConfigured ? ' (SMS સક્રિય)' : ' (SMS કી સેટ નથી)'));
+          } catch (err) {
+            setSyncStatus('error', 'ભૂલ');
+            showToast('❌ સર્વર જોડાણ નિષ્ફળ: ' + (err.message || err));
+          }
+        });
       }
       nsFillServerFields();
       nsServerUiShow();
@@ -23772,7 +23908,9 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       if (!show) { if (panel) panel.remove(); nsTasksSig = ''; return; }
       var items = nsPartyModuleItems();
       var ub = document.getElementById('sidebarUnreadBadge');
-      var sig = role + '|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|') + '|u:' + (ub ? (ub.textContent || '') + ':' + ub.style.display : '');
+      /* Message counts change frequently. Keep them out of the render signature
+         so badge updates never replace the task buttons or interrupt clicks. */
+      var sig = role + '|party-tasks-v3|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|');
       if (panel && sig === nsTasksSig) { nsTasksBadgeSync(panel); return; }
       nsTasksSig = sig;
       if (!panel) {
@@ -23794,7 +23932,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       });
       html += nsTaskTile('loanForm', 'fa-file-alt', 'લોન અરજી ફોર્મ', 'નવી લોન અરજી કરો');
       html += nsTaskTile('guarantorChange', 'fa-user-shield', 'જામીનદાર બદલી ફોર્મ', 'જામીનદાર બદલવાની અરજી');
-      html += nsTaskTile('availableGuarantors', 'fa-users', 'ઉપલબ્ધ જામીનદાર', 'જામીનદારની યાદી');
+      html += nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors', 'જામીનદારની યાદી');
       html += nsTaskTile('messages', 'fa-comments', 'મેસેજ', 'Admin સાથે વાત');
       html += nsTaskTile('reports', 'fa-chart-bar', 'રિપોર્ટ', 'મારો રિપોર્ટ બનાવો');
       html += nsTaskTile('profile', 'fa-user', 'મારી પ્રોફાઇલ', 'માહિતી અને પાસવર્ડ');
@@ -23814,7 +23952,6 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       nsTasksBadgeSync(panel);
     } catch(e) {}
   }
-
   /* ---------- Mobile home menu grid (admin) ----------
      App-style home screen: big icon tiles for every main function.
      Tiles route through sidebarAction like everything else, so each
@@ -28260,6 +28397,12 @@ var APP = { version: '1.2.96', code: 96 };
     return out;
   }
 
+  // The guarantor undertaking is translated as a sentence assembled from separate spans.
+  // Correct its base prefix and default two-guarantor wording before the first language pass.
+  DICT.en['આથી'] = 'Hereby,';
+  DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';
+  DICT.en['અમો જણાવેલ તમામ જામીનદારો'] = 'the named guarantors';
+
   function translate(str, allowPhraseFallback) {
     if (!str) return str;
     var d = DICT[lang];
@@ -28800,7 +28943,7 @@ var APP = { version: '1.2.96', code: 96 };
     return !!(DEFAULTS[r] && DEFAULTS[r][k]);
   }
   window.aymPerm=function(key){
-    if(window.aymPartyReadOnlyCloud) return key==='print';
+    if(window.aymPartyReadOnlyCloud) return key==='print'||key==='loan.apply';
     var r=role(); if(!r) return false;
     if(r==='admin') return true;
     var o=roleObj(r);
@@ -30189,12 +30332,33 @@ var APP = { version: '1.2.96', code: 96 };
         var borrowerDec = document.querySelector('#loanFormPaper .loan-declaration');
         if (borrowerDec) borrowerDec.innerHTML = borrowerDec.innerHTML.replace(/એક સભ્યને|(?:બે|\d+)\s*સભ્યોને/g, phrase);
 
+        Object.assign(DICT.en, {
+          'અમો જણાવેલ બંને જામીનદાર': 'we, the two named guarantors',
+          'અમો જણાવેલ તમામ જામીનદારો': 'we, the named guarantors',
+          'અમો બંને જામીનદારની': 'the two guarantors’',
+          'અમો બંને જામીનદારો કોઈ વાંધો કે તકરાર લઈશું નહીં': 'we, the two guarantors, will have no objection or dispute',
+          'અમો બંને જામીનદારોએ અન્સાર યુવા મંડળની લોનની શરતો વાંચીને સમજીને લોન લેનારના જામીન થઈએ છીએ': 'we, the two guarantors, have read and understood Ansar Yuva Mandal’s loan terms and stand as guarantors for the borrower',
+          'અમો બંને જામીનદાર ઉપર': 'against the two guarantors',
+          'અમો બંને જામીનદારને': 'acceptable to the two guarantors'
+        });
+        Object.assign(DICT.hi, {
+          'અમો જણાવેલ બંને જામીનદાર': 'हम, दोनों नामित जमानतदार',
+          'અમો બંને જામીનદારની': 'हम दोनों जमानतदारों की',
+          'અમો બંને જામીનદારો કોઈ વાંધો કે તકરાર લઈશું નહીં': 'हम दोनों जमानतदारों को कोई आपत्ति या विवाद नहीं होगा',
+          'અમો બંને જામીનદારોએ અન્સાર યુવા મંડળની લોનની શરતો વાંચીને સમજીને લોન લેનારના જામીન થઈએ છીએ': 'हम दोनों जमानतदारों ने अंसार युवा मंडल की ऋण शर्तें पढ़कर समझ ली हैं और ऋण लेने वाले के जमानतदार बनते हैं',
+          'અમો બંને જામીનદાર ઉપર': 'हम दोनों जमानतदारों के विरुद्ध',
+          'અમો બંને જામીનદારને': 'हम दोनों जमानतदारों को'
+        });
         function setText(id, value) {
           var node = document.getElementById(id);
-          if (node) node.textContent = value;
+          if (node) node.textContent = typeof window.aymTranslate === 'function' ? window.aymTranslate(value) : value;
         }
         var isSingle = n === 1;
         var isPair = n === 2;
+        var guarantorDeclaration = document.querySelector('#loanFormPaper #lfGuarantorDeclarationSection .loan-declaration');
+        if (guarantorDeclaration && window.aymGetLang && window.aymGetLang() === 'en' && guarantorDeclaration.firstChild && guarantorDeclaration.firstChild.nodeType === 3) {
+          guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace(/^We hereby\s*/, 'Hereby, ');
+        }
         setText('lfGDecCollective', isSingle ? 'હું જણાવેલ જામીનદાર' : (isPair ? 'અમો જણાવેલ બંને જામીનદાર' : 'અમો જણાવેલ તમામ જામીનદારો'));
         setText('lfGDecPromise', isSingle ? 'બાહેધરી આપું છું' : 'બાહેધરી આપીએ છીએ');
         setText('lfGDecFee', isSingle ? 'મારી' : (isPair ? 'અમો બંને જામીનદારની' : 'અમો તમામ જામીનદારોની'));
@@ -33817,8 +33981,19 @@ var APP = { version: '1.2.96', code: 96 };
   function commit() {
     if (!admin()) { msg('🔒 ફક્ત એડમિન ફેરફાર કરી શકે', false); return false; }
     uiDirty = true;
-    try { persistAll(); } catch (e) { toLegacy(); saveAccounts(); }
-    uiDirty = false;
+    /* Update the legacy arrays BEFORE persistAll saves them. The persistAll
+       wrapper reconciles accounts after saving, so reversing this order would
+       write the previous categories/modules and resurrect deleted rows on reload. */
+    try {
+      toLegacy();
+      uiDirty = false;
+      var persisted = persistAll();
+      if (persisted === false) saveAccounts();
+    } catch (e) {
+      toLegacy();
+      uiDirty = false;
+      saveAccounts();
+    }
     reconcile(true);
     refreshApp();
     render();
@@ -34224,6 +34399,17 @@ var APP = { version: '1.2.96', code: 96 };
     } else {
       if (!confirm('વિભાગ "' + a.name + '" ડિલીટ કરવો?\n\n' + n + ' રેકર્ડ છે. એની બે કેટેગરી અલગ પ્રકાર તરીકે રહેશે — એન્ટ્રી કે રેકર્ડ ડિલીટ નહીં થાય.')) return;
     }
+    /* Record an explicit delete before syncing. Without this tombstone an older
+       cloud snapshot can merge the same category/module back into the ledger. */
+    try {
+      var tombKind = a.mode === 'section' ? 'customModules' : 'categories';
+      var tombRecord = {}; tombRecord[tombKind + ':' + id] = Date.now();
+      if (typeof window.aymTombMerge === 'function') window.aymTombMerge(tombRecord);
+      else if (window.AYM_TOMB) { window.AYM_TOMB[tombKind + ':' + id] = Date.now(); if (window.aymTombSave) window.aymTombSave(); }
+      /* Deleting an initial/default category is an intentional choice; never
+         seed the standard list over that choice on a later login. */
+      if (a.mode !== 'section') localStorage.setItem('fm_seed_cats_v1', '1');
+    } catch (_) {}
     window.aymAccounts = (window.aymAccounts || []).filter(function (x) { return x.id !== id; });
     commit();
     msg('🗑️ ડિલીટ થયું', true);
@@ -39289,7 +39475,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
      ===================================================================== */
   function pwStrength(v) {
     var s = 0;
-    if (v.length >= 6) s++;
+    if (v.length >= 8) s++;
     if (v.length >= 10) s++;
     if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
     if (/\d/.test(v)) s++;
@@ -39302,7 +39488,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     setSteps(['મોબાઇલ', 'વિગત + ઇમેલ', 'OTP', 'ખાતું'], 3);
     var b = open('પાર્ટી ખાતું પૂરું કરો', 'ઇમેલ ચકાસાઈ ગયો — હવે ખાતું બનાવો');
     if(S.registrationInvite){
-      b.innerHTML='<div class="aympo-tick"><i class="fas fa-circle-check"></i> ઈમેલ વેરિફાય થઈ ગયો: <b>'+esc(S.email)+'</b></div><p class="aympo-lead">તમારો Party પાસવર્ડ બનાવો. વિગતો સીધી Admin ledgerમાં save અને sync થશે.</p>'+field('નવો Party પાસવર્ડ <em>*</em>','aympoInvitePw','type="password" autocomplete="new-password" minlength="6" maxlength="6" placeholder="ચોક્કસ 6 અક્ષર"')+field('પાસવર્ડ ફરી લખો <em>*</em>','aympoInvitePw2','type="password" autocomplete="new-password" minlength="6" maxlength="6" placeholder="એ જ પાસવર્ડ ફરી લખો"')+'<div class="aympo-err" id="aympoErr"></div><button type="button" class="aympo-btn" id="aympoCreate">નોંધણી અને પાસવર્ડ સાચવો</button>';
+      b.innerHTML='<div class="aympo-tick"><i class="fas fa-circle-check"></i> ઈમેલ વેરિફાય થઈ ગયો: <b>'+esc(S.email)+'</b></div><p class="aympo-lead">તમારો Party પાસવર્ડ બનાવો. વિગતો સીધી Admin ledgerમાં save અને sync થશે.</p>'+field('નવો Party પાસવર્ડ <em>*</em>','aympoInvitePw','type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="ઓછામાં ઓછા 8 અક્ષર"')+field('પાસવર્ડ ફરી લખો <em>*</em>','aympoInvitePw2','type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="એ જ પાસવર્ડ ફરી લખો"')+'<div class="aympo-err" id="aympoErr"></div><button type="button" class="aympo-btn" id="aympoCreate">નોંધણી અને પાસવર્ડ સાચવો</button>';
       q('#aympoCreate').onclick=function(){completeInviteRegistration(this);};return;
     }
     b.innerHTML =
@@ -39315,7 +39501,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
 
   async function completeInviteRegistration(btn){
     var password=String(q('#aympoInvitePw').value||''),confirm=String(q('#aympoInvitePw2').value||'');err('');
-    if(password.length!==6)return err('પાસવર્ડ ચોક્કસ 6 અક્ષરનો હોવો જોઈએ.');
+    if(password.length<8||password.length>64)return err('પાસવર્ડ 8 થી 64 અક્ષરનો હોવો જોઈએ.');
     if(password!==confirm)return err('બંને પાસવર્ડ સરખા નથી.');
     if(!S.emailAuth||!S.emailAuth.access_token)return err('ઈમેલ verification session મળ્યું નથી. ઈમેલ OTP ફરી verify કરો.');
     btnBusy(btn,true,'સાચવી રહ્યું છે…');
@@ -39344,7 +39530,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     var pw2 = skipPw ? '' : (q('#aympoPw2').value || '');
     err('');
     if (!skipPw) {
-      if (pw.length < 6) return err('પાસવર્ડ ઓછામાં ઓછા 6 અક્ષરનો રાખો.');
+      if (pw.length < 8 || pw.length > 64) return err('પાસવર્ડ 8 થી 64 અક્ષરનો રાખો.');
       if (pw !== pw2) return err('બંને પાસવર્ડ મળતા નથી.');
     }
     var party = partyById(S.partyId);
@@ -39753,13 +39939,23 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       if (bar) { bar.style.width = (s / 4 * 100) + '%'; bar.dataset.s = s; }
       if (lbl) lbl.textContent = pw.value ? strengthLabel[s] : 'પાસવર્ડ લખો';
     });
-    q('#aympoSave').addEventListener('click', function () {
+    q('#aympoSave').addEventListener('click', async function () {
       var p1 = q('#aympoPw').value || '', p2 = q('#aympoPw2').value || '';
       err('');
       if (p1.length < 6) return err('ઓછામાં ઓછા 6 અક્ષરનો પાસવર્ડ રાખો.');
       if (p1 !== p2) return err('બંને પાસવર્ડ મળતા નથી.');
       var u = U().filter(function (x) { return x.id === S.userId; })[0];
       if (!u) return err('એકાઉન્ટ મળ્યું નથી.');
+      if (window.aymPartyReadOnlyCloud && u.role === 'party') {
+        if (p1.length < 8) return err('ઓછામાં ઓછા 8 અક્ષરનો પાસવર્ડ રાખો.');
+        var saveButton=q('#aympoSave'); if(saveButton){saveButton.disabled=true;saveButton.textContent='સચવાઈ રહ્યું છે…';}
+        try {
+          await window.AYMPO.changePartyPassword(p1);
+          u.passwordChangedAt=new Date().toISOString();u.passwordChangedVia=S.viaPw||(S.otp?'ઇમેલ OTP':'પાસવર્ડ');
+          close();toast('✅ Supabase ખાતાનો પાસવર્ડ અપડેટ થયો. હવે નવા પાસવર્ડથી લોગિન કરો.');
+        } catch(e) { err(e.message||'પાસવર્ડ સચવાયો નથી.');if(saveButton){saveButton.disabled=false;saveButton.innerHTML='પાસવર્ડ બદલો <i class="fas fa-key"></i>';} }
+        return;
+      }
       u.password = hashPw(p1);
       u.passwordChangedAt = new Date().toISOString();
       persist();
@@ -40323,7 +40519,13 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     S.email=rowEmail;
     // Replace every data collection; never merge an Admin cache into a Party view.
     ['entries','parties','categories','loanForms','moduleRecords','customModules'].forEach(function(k){SET(k,Array.isArray(data[k])?data[k]:[]);});
-    ['messages','guarantorChangeForms','LOAN_PLANS','LOAN_TERMS','GC_TERMS'].forEach(function(k){SET(k,[]);});
+    ['messages','guarantorChangeForms'].forEach(function(k){SET(k,[]);});
+    // The shared Admin form editors need the public loan slabs and terms.
+    // Load them from the authenticated Party projection when available;
+    // otherwise leave the app's built-in defaults intact.
+    if(Array.isArray(data.loanPlans)&&data.loanPlans.length)SET('LOAN_PLANS',data.loanPlans.filter(function(p){return p&&typeof p==='object';}));
+    if(Array.isArray(data.loanTerms))SET('LOAN_TERMS',data.loanTerms.filter(function(t){return typeof t==='string';}));
+    if(Array.isArray(data.guarantorTerms))SET('GC_TERMS',data.guarantorTerms.filter(function(t){return typeof t==='string';}));
     window.aymAccounts=[];window.aymSectionKinds=[];
     var user={id:'cloud:'+row.organization_id+':'+row.sync_key+':'+row.party_ref,role:'party',partyId:p.id,name:p.name||'Party',username:S.email||p.mobile,email:S.email,authProvider:'supabase-party-cloud',emailVerified:true};
     SET('users',[user]);S.phoneAuth=auth;S.emailAuth=auth;S.mobile=p.mobile||'';
@@ -40331,7 +40533,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     var storageKeys=G('S',{});if(storageKeys.session)localStorage.removeItem(storageKeys.session);
     savePhoneAuthSession();
     close();loginAs(user,'Email Cloud');
-    ['navMessages','navGuarantorChange','navAvailableGuarantors','btnNewLoanForm','fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.style.display='none';});
+    ['navMessages','navGuarantorChange','fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.style.display='none';});
     toast('તમારો પોતાનો cloud હિસાબ મળ્યો. આ view ફક્ત વાંચવા માટે છે.');
   }
   window.AYMPO = {
@@ -40396,7 +40598,11 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       return true;
     },
     restorePartyCloud: async function(){
-      if(G('currentSession'))return;
+      var existingSession=G('currentSession');
+      /* Keep Admin sessions untouched, but refresh an already-open Party portal
+         from the authenticated RPC on every app launch. This prevents a QR-opened
+         app from continuing to show yesterday's local Party snapshot. */
+      if(existingSession&&existingSession.role!=='party')return;
       var saved;try{saved=JSON.parse(localStorage.getItem(PHONE_AUTH_KEY)||'null');}catch(e){}
       if(!saved||!saved.portal)return;
       try{
@@ -44324,6 +44530,10 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
         if (owner) {
           var ownerIsEditor = owner.id === 'loanFormEditorView' || owner.id === 'gcEditorView';
           if (ownerIsEditor !== editor || !isVisible(owner)) continue;
+          /* Keep editor actions inside the full-screen editor. Moving them to
+             the underlying page bar makes Back/Print unreachable beneath the
+             editor's fixed overlay. */
+          if (editor && ownerIsEditor) continue;
         }
         if (node.classList.contains('header-actions-right') && !node.children.length) continue;
         var parent = node.parentNode;
@@ -45099,9 +45309,9 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.cloudJoinHint='Use the Join QR only on a trusted admin device. It contains Cloud Sync settings; do not share it with party/member accounts.';
   COPY.gu.cloudJoinHint='Join QR ફક્ત વિશ્વાસપાત્ર એડમિન ડિવાઇસ પર વાપરો. તેમાં Cloud Sync સેટિંગ હોય છે; પાર્ટી/સભ્ય એકાઉન્ટ સાથે શેર ન કરો.';
   COPY.hi.cloudJoinHint='Join QR केवल भरोसेमंद एडमिन डिवाइस पर इस्तेमाल करें। इसमें Cloud Sync सेटिंग होती है; पार्टी/सदस्य खातों के साथ साझा न करें।';
-  COPY.en.partyOtpLogin='Email + Party password sign-in';
-   COPY.gu.partyOtpLogin='ઈમેલ + Party પાસવર્ડથી લોગિન';
-   COPY.hi.partyOtpLogin='ईमेल + Party पासवर्ड से लॉगिन';
+  COPY.en.partyOtpLogin='Mobile + Party password sign-in';
+   COPY.gu.partyOtpLogin='મોબાઇલ + Party પાસવર્ડથી લોગિન';
+   COPY.hi.partyOtpLogin='मोबाइल + Party पासवर्ड से लॉगिन';
   COPY.en.brandTagline='Income, expenses, loans and instalments — all in one place.';
   COPY.gu.brandTagline='આવક, જાવક, લોન અને હપ્તાનો હિસાબ — એક જ જગ્યાએ, સરળ અને સુરક્ષિત.';
   COPY.hi.brandTagline='आय, खर्च, लोन और किस्तों का हिसाब — सब एक ही जगह।';
@@ -45116,10 +45326,14 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.passwordLabel='PASSWORD'; COPY.gu.passwordLabel='પાસવર્ડ'; COPY.hi.passwordLabel='पासवर्ड';
   COPY.en.adminUsernamePlaceholder='Enter admin username'; COPY.gu.adminUsernamePlaceholder='એડમિન યુઝરનેમ નાખો'; COPY.hi.adminUsernamePlaceholder='एडमिन यूज़रनेम दर्ज करें';
   COPY.en.partyMobilePlaceholder='Enter your registered mobile'; COPY.gu.partyMobilePlaceholder='તમારો નોંધાયેલ મોબાઇલ દાખલ કરો'; COPY.hi.partyMobilePlaceholder='अपना पंजीकृत मोबाइल दर्ज करें';
+  COPY.en.partyPasswordLabel='PARTY PASSWORD'; COPY.gu.partyPasswordLabel='પાર્ટી પાસવર્ડ'; COPY.hi.partyPasswordLabel='पार्टी पासवर्ड';
+  COPY.en.partyPasswordPlaceholder='Enter your Party password'; COPY.gu.partyPasswordPlaceholder='તમારો Party પાસવર્ડ નાખો'; COPY.hi.partyPasswordPlaceholder='अपना Party पासवर्ड दर्ज करें';
   COPY.en.partyEmailPlaceholder='Enter your registered email'; COPY.gu.partyEmailPlaceholder='તમારો નોંધાયેલ ઈમેલ દાખલ કરો'; COPY.hi.partyEmailPlaceholder='अपना पंजीकृत ईमेल दर्ज करें';
   COPY.en.adminLoginButton='Log in'; COPY.gu.adminLoginButton='લોગિન કરો'; COPY.hi.adminLoginButton='लॉग इन';
+  COPY.en.partyLoginButton='Party Password Login'; COPY.gu.partyLoginButton='પાર્ટી પાસવર્ડથી લોગિન'; COPY.hi.partyLoginButton='पार्टी पासवर्ड से लॉगिन';
   COPY.en.continueOtp='Party Password Login'; COPY.gu.continueOtp='પાર્ટી પાસવર્ડથી લોગિન'; COPY.hi.continueOtp='पार्टी पासवर्ड से लॉगिन';
-  COPY.en.otpDeliveryNote='Use your registered email and Party password. Email OTP is for password setup or reset.'; COPY.gu.otpDeliveryNote='નોંધાયેલા ઈમેલ અને Party પાસવર્ડથી લોગિન કરો. OTP પાસવર્ડ સેટ / રીસેટ માટે છે.'; COPY.hi.otpDeliveryNote='दर्ज ईमेल और Party पासवर्ड से लॉगिन करें। OTP पासवर्ड सेट / रीसेट के लिए है।';
+  COPY.en.otpDeliveryNote='Use your registered mobile and Party password to sign in.'; COPY.gu.otpDeliveryNote='લોગિન માટે નોંધાયેલ મોબાઇલ નંબર અને Party પાસવર્ડ વાપરો.'; COPY.hi.otpDeliveryNote='लॉगिन के लिए पंजीकृत मोबाइल और Party पासवर्ड डालें।';
+  COPY.en.partyOtpHelp='Forgot your password? Use “Set / Reset Party Password” to verify your registered mobile by email OTP.'; COPY.gu.partyOtpHelp='પાસવર્ડ ભૂલાયો? “Set / Reset Party Password”થી નોંધાયેલ મોબાઇલ પર email OTP ચકાસો.'; COPY.hi.partyOtpHelp='पासवर्ड भूल गए? “Set / Reset Party Password” से पंजीकृत मोबाइल पर email OTP सत्यापित करें।';
   COPY.en.mobilePartyQrNote='The same public QR works for every Party. Never scan the Admin Cloud Join QR.'; COPY.gu.mobilePartyQrNote='આ જ જાહેર QR દરેક પાર્ટી માટે છે. Adminનું Cloud Join QR સ્કેન ન કરો.'; COPY.hi.mobilePartyQrNote='यह सार्वजनिक QR हर पार्टी के लिए है। Admin का Cloud Join QR स्कैन न करें।';
   COPY.en.createPartyAccount='Create Party account'; COPY.gu.createPartyAccount='પાર્ટી ખાતું બનાવો'; COPY.hi.createPartyAccount='पार्टी खाता बनाएँ';
   COPY.en.setupPartyPassword='Set / Reset Party Password'; COPY.gu.setupPartyPassword='પાર્ટી પાસવર્ડ સેટ / બદલો'; COPY.hi.setupPartyPassword='पार्टी पासवर्ड सेट / बदलें';
@@ -45377,7 +45591,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   }, 800);
 })();
 </script>
-<script src="./party-cloud.js"></script>
+<script src="./party-cloud.js?v=party-portal-latest-data-2"></script>
 <style id="aym-loan-form-print-layout-v1">
 /* Loan form print layout: consistent A4 hierarchy, readable fields and rules. */
 @page aymA4Portrait { size: A4 portrait; margin: 9mm 9mm 10mm; }
@@ -45512,6 +45726,181 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   }
 }
 </style>
-<script src="./party-mobile-email-login.js?v=party-email-password-six-1"></script>
+<style id="settings-heading-inline-title-v1-2-103">
+@media screen {
+  body #settingsModal .settings-section-heading {
+    grid-template-columns:max-content max-content minmax(0,1fr) max-content max-content !important;
+    grid-template-rows:auto auto !important;
+    align-items:center !important;
+    column-gap:10px !important;
+    row-gap:6px !important;
+  }
+  body #settingsModal .settings-section-heading > span {
+    grid-column:1 !important;
+    grid-row:1 !important;
+    min-width:max-content !important;
+    white-space:nowrap !important;
+  }
+  body #settingsModal .settings-section-heading > h2 {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    min-width:max-content !important;
+    margin:0 !important;
+    padding-left:11px !important;
+    border-left:1px solid var(--la-line) !important;
+    overflow-wrap:anywhere !important;
+  }
+  body #settingsModal .settings-section-heading > .aym-settings-close {
+    grid-column:5 !important;
+    grid-row:1 !important;
+  }
+  body #settingsModal .settings-section-heading > .ws-settings-back {
+    grid-column:4 !important;
+    grid-row:1 !important;
+    justify-self:end !important;
+  }
+  body #settingsModal .settings-section-heading > .la-header-search,
+  body #settingsModal .settings-section-heading > .la-header-party-controls {
+    grid-column:3 !important;
+    grid-row:1 !important;
+    min-width:0 !important;
+    width:100% !important;
+    max-width:none !important;
+    justify-self:stretch !important;
+  }
+  body #settingsModal .settings-section-heading > .la-subtitle {
+    grid-column:1 / -1 !important;
+    grid-row:2 !important;
+  }
+  body #settingsModal .settings-section-heading > .la-header-party-controls {
+    flex-wrap:nowrap !important;
+    justify-content:flex-end !important;
+    gap:5px !important;
+  }
+  body #settingsModal .settings-section-heading > .la-header-party-controls > .la-header-search {
+    flex:1 1 180px !important;
+    min-width:120px !important;
+    max-width:380px !important;
+  }
+}
+@media (max-width:1050px) {
+  body #settingsModal .settings-section-heading {
+    grid-template-columns:max-content minmax(0,1fr) max-content max-content !important;
+    grid-template-rows:auto auto auto !important;
+  }
+  body #settingsModal .settings-section-heading > h2 { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; }
+  body #settingsModal .settings-section-heading > .ws-settings-back { grid-column:3 !important; grid-row:1 !important; }
+  body #settingsModal .settings-section-heading > .aym-settings-close { grid-column:4 !important; grid-row:1 !important; }
+  body #settingsModal .settings-section-heading > .la-header-search,
+  body #settingsModal .settings-section-heading > .la-header-party-controls { grid-column:1 / -1 !important; grid-row:2 !important; }
+  body #settingsModal .settings-section-heading > .la-header-party-controls { flex-wrap:wrap !important; justify-content:flex-start !important; }
+  body #settingsModal .settings-section-heading > .la-header-party-controls > .la-header-search { flex:1 1 100% !important; min-width:0 !important; max-width:none !important; }
+  body #settingsModal .settings-section-heading > .la-subtitle { grid-column:1 / -1 !important; grid-row:3 !important; }
+}
+@media (max-width:640px) {
+  body #settingsModal .settings-section-heading { column-gap:7px !important; }
+  body #settingsModal .settings-section-heading > span { font-size:16px !important; }
+  body #settingsModal .settings-section-heading > h2 { font-size:17px !important; line-height:1.25 !important; padding-left:8px !important; }
+  body #settingsModal .settings-section-heading > .aym-settings-close { width:38px !important; height:38px !important; min-width:38px !important; }
+  body #settingsModal .settings-section-heading > .ws-settings-back { padding:8px 10px !important; font-size:12px !important; white-space:nowrap !important; }
+  body #settingsModal .settings-section-heading > .la-header-party-controls { gap:5px !important; }
+}
+</style>
+ <script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-13"></script>
+ <script defer src="./admin-account-recovery.js?v=admin-recovery-2"></script>
+<style id="settings-options-compact-preview-v1">
+@media screen {
+  body #settingsModal .ws-settings-home-search {
+    min-height:40px !important;
+    margin-bottom:8px !important;
+    padding:0 10px !important;
+    border-radius:10px !important;
+  }
+  body #settingsModal .ws-settings-home-search input {
+    height:36px !important;
+    font-size:13px !important;
+  }
+  body #settingsModal .ws-settings-group {
+    margin:7px 0 14px !important;
+  }
+  body #settingsModal .ws-settings-group h3 {
+    margin:0 0 5px !important;
+    font-size:10.5px !important;
+    line-height:1.25 !important;
+  }
+  body #settingsModal .ws-setting-grid {
+    grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr)) !important;
+    gap:7px !important;
+  }
+  body #settingsModal .ws-setting-card {
+    min-height:42px !important;
+    padding:6px 8px !important;
+    gap:8px !important;
+    border-radius:10px !important;
+    box-shadow:0 1px 3px rgba(16,44,39,.06) !important;
+  }
+  body #settingsModal .ws-setting-card > i {
+    width:28px !important;
+    height:28px !important;
+    flex:0 0 28px !important;
+    font-size:12px !important;
+    border-radius:8px !important;
+  }
+  body #settingsModal .ws-setting-card > span {
+    display:block !important;
+    min-width:0 !important;
+  }
+  body #settingsModal .ws-setting-card strong {
+    display:block !important;
+    min-width:0 !important;
+    font-size:11.5px !important;
+    line-height:1.25 !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+  }
+  body #settingsModal .ws-setting-card small {
+    display:block !important;
+    min-width:0 !important;
+    margin:0 !important;
+    font-size:10px !important;
+    line-height:1.25 !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere !important;
+  }
+}
+@media (max-width:640px) {
+  body #settingsModal .ws-setting-grid {
+    grid-template-columns:1fr !important;
+    gap:6px !important;
+  }
+  body #settingsModal .ws-setting-card { min-height:46px !important; }
+}
+</style>
+<script id="aym-online-supabase-defaults-v1">
+(function () {
+  'use strict';
+  function applyPublicSupabaseConfig(config) {
+    if (!config || typeof config !== 'object') return;
+    var url = String(config.supabaseUrl || '').trim();
+    var key = String(config.publishableKey || config.supabaseAnonKey || '').trim();
+    if (!/^https:\/\/[a-z0-9.-]+\.supabase\.co$/i.test(url) || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return;
+    var changed = false;
+    if (!cloudCfg.supabaseUrl) { cloudCfg.supabaseUrl = url; changed = true; }
+    if (!cloudCfg.supabaseAnonKey) { cloudCfg.supabaseAnonKey = key; changed = true; }
+    if (changed) saveCloudConfig(cloudCfg);
+    var urlInput = document.getElementById('supabaseUrl');
+    var keyInput = document.getElementById('supabaseAnonKey');
+    if (urlInput && !urlInput.value) urlInput.value = cloudCfg.supabaseUrl;
+    if (keyInput && !keyInput.value) keyInput.value = cloudCfg.supabaseAnonKey;
+  }
+  try {
+    var responsePromise = fetch('./licensing-config.json', { cache: 'no-store', credentials: 'omit' });
+    responsePromise.then(function (response) {
+      if (!response.ok) throw new Error('Supabase public config unavailable');
+      return response.json();
+    }).then(applyPublicSupabaseConfig).catch(function () {});
+  } catch (_) {}
+})();
+</script>
 </body>
 </html>
