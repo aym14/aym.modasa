@@ -9567,6 +9567,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <p class="ns-mobile-party-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="mobilePartyQrNote">The same public QR works for every Party. Never scan the Admin Cloud Join QR.</span></p>
 <div class="login-links">
 <a id="loginCreateAdminLink" onclick="showSignupForm()"><i class="fas fa-user-plus"></i> <span data-aym-login-copy="createAdmin">Create new Admin</span></a>
+<a id="loginCloudPullLink" onclick="window.aymLoginScreenPull?window.aymLoginScreenPull():showToast('ક્લાઉડ સિંક સેટ કરો — Admin device નો Join link ખોલો.')"><i class="fas fa-cloud-arrow-down" aria-hidden="true"></i> ☁️ ક્લાઉડમાંથી લેટસ્ટ ડેટા લાવો</a>
 <a id="loginRegisterPartyLink" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.')"><i class="fas fa-user-check"></i> <span data-aym-login-copy="registerPartyMobile">New Party Registration</span></a>
 <a id="loginCreatePartyLink" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.setup(document.getElementById('loginUsername').value):showToast('Party password setup is unavailable. Reload the page and try again.')"><i class="fas fa-key"></i> <span data-aym-login-copy="setupPartyPassword">Set / Reset Party Password</span></a>
 <a id="loginPartyHelpLink" style="display:none" onclick="showToast(window.aymLoginCopy?window.aymLoginCopy('partyHelp'):'Ask your Admin to confirm your registered mobile and email.')"><i class="fas fa-circle-question"></i> <span data-aym-login-copy="needHelp">મદદ જોઈએ?</span></a>
@@ -11813,6 +11814,9 @@ LedgerFeatures.cloud.supabaseConnectAdmin = async function () {
     if (status) status.textContent = '✅ OTP ચકાસાયો અને Supabase Admin જોડાયું.';
     updateCloudUI();
     showToast('✅ Supabase Admin જોડાયું');
+    /* The session is what Supabase's row-level security needed: fetch the ledger
+       and the accounts now, so this device can log in without pressing Sync Pull. */
+    try { if (typeof window.aymLoginScreenPull === 'function') await window.aymLoginScreenPull(); } catch (pullError) {}
     return true;
   } catch (error) {
     if (sessionSaved) supabaseClearSession();
@@ -23279,6 +23283,13 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     } catch(e) { return false; }
   }
   function nsAdminOn(){ try { return typeof isAdmin === 'function' && isAdmin(); } catch(e) { return false; } }
+  /* A pull is read-only, so it must not wait for the Auto Sync switch: a brand-new
+     phone or a reinstalled laptop has the cloud coordinates (Join link, or the same
+     GitHub repo + token) but no settings yet, and it is exactly there that the
+     accounts and the latest ledger have to arrive before the first login. */
+  function nsCloudPullReady(){
+    try { return nsCloudConfigured(); } catch(e) { return false; }
+  }
   /* Sync user accounts + messages too (Cashbook-style: an admin creates a
      party login once and it works on the party's own phone). The built-in
      payload builder is wrapped, not edited. */
@@ -23319,7 +23330,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
      the accounts from the cloud on the spot (any provider), then the login
      wrapper retries once — a created admin can sign in on any device. */
   async function nsLoginCloudPull(){
-    if (nsSyncBusy || !nsCloudEnabled()) return false;
+    if (nsSyncBusy || !nsCloudPullReady()) return false;
     nsSyncBusy = true;
     var okDone = false;
     try {
@@ -23627,6 +23638,13 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         localLast = getCloudDataPayload();
         merged = nsMerge3(localLast, got ? got.record : null, nsBaseLoad());
         if (nsFingerprint(merged) !== nsFingerprint(localLast)) nsApplyDataLocal(merged);
+        /* Nothing of ours to publish — e.g. this device only just bootstrapped the
+           cloud ledger on its first login. Skip the write instead of committing an
+           identical revision (GitHub keeps every commit and rate-limits hard). */
+        if (got && got.record && nsFingerprint(merged) === nsFingerprint(got.record)) {
+          verified = true;
+          break;
+        }
         var putRes = null;
         try {
           putRes = await nsPutCloudRecord(merged, got ? got.sha : '', got ? got.updatedAt : null);
@@ -23816,10 +23834,13 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   async function nsAutoPullCheck(forceFull){
     if (document.hidden || nsSyncBusy || nsSyncTimer) return;
     if (Date.now() - nsLastChangeTs < 800) return;    /* હમણાં જ લખ્યું છે — પહેલાં મોકલવા દો */
-    if (!nsCloudEnabled()) return;
+    if (!nsCloudEnabled() && !nsCloudPullReady()) return;
     if (!forceFull && Date.now() - nsLastPullTs < 1200) return;
     nsLastPullTs = Date.now();
     if (nsSessionOn()) {
+      /* Two-way sync (and the auto-push after a merge) still needs Auto Sync on;
+         a forced pull after a login does not. */
+      if (!nsCloudEnabled() && forceFull !== true) return;
       var shouldPull = forceFull === true ? true : await nsPeekCloudNeedsPull();
       if (shouldPull) await nsFullPull(false);
       return;
@@ -24458,6 +24479,40 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     } catch(e) {}
   }
   try { window.aymLoginCloudPull = nsLoginCloudPull; window.aymCloudConfigured = nsCloudConfigured; } catch(e) {}
+  /* The login screen can fetch the newest ledger and the user accounts itself —
+     no Settings access, no Auto Sync toggle, so a second device is usable the
+     moment it has the Join link (GitHub/JSONBin/Server) or a verified Admin
+     session (Supabase). */
+  window.aymLoginScreenPull = async function(){
+    try {
+      if (typeof currentSession !== 'undefined' && currentSession) return await nsAutoPullCheck(true);
+      if (!nsCloudConfigured()) {
+        var provider = 'jsonbin';
+        try { provider = (cloudCfg && cloudCfg.provider) || 'jsonbin'; } catch(e0) {}
+        try {
+          showToast(provider === 'supabase'
+            ? '☁️ Supabaseમાં Email OTP ચકાસ્યા પછી ડેટા આપોઆપ લવાશે (Settings → Cloud Sync).'
+            : '☁️ ક્લાઉડ સેટિંગ મળ્યું નથી — Admin device નો Join link ખોલો અથવા Repo + Token ભરો.');
+        } catch(e1) {}
+        return false;
+      }
+      try { showToast('🌐 ક્લાઉડમાંથી લેટસ્ટ ડેટા લવાય છે…'); } catch(e2) {}
+      var ok = await nsLoginCloudPull();
+      var entryCount = 0, accountCount = 0;
+      try { entryCount = Array.isArray(entries) ? entries.length : 0; } catch(e3) {}
+      try { accountCount = Array.isArray(users) ? users.length : 0; } catch(e4) {}
+      try {
+        showToast(ok
+          ? '✅ ક્લાઉડથી ' + entryCount + ' એન્ટ્રી અને ' + accountCount + ' એકાઉન્ટ લવાયાં — હવે લોગીન કરો.'
+          : '⚠️ ક્લાઉડમાં હજી Ledger નથી, અથવા વાંચી શકાયું નહીં (ટોકન/Repo/Branch તપાસો).');
+      } catch(e5) {}
+      try { if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus(); } catch(e6) {}
+      return ok;
+    } catch(error) {
+      try { showToast('❌ ક્લાઉડમાંથી લવી શકાયું નહીં: ' + (error && error.message ? error.message : 'ફરી પ્રયાસ કરો')); } catch(e7) {}
+      return false;
+    }
+  };
   /* Login anywhere: wrap doLogin so a first "not found" on a fresh device
      quietly pulls the accounts from the cloud and retries once. */
   try {
@@ -24468,13 +24523,19 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         try {
           var logged = false;
           try { logged = (typeof currentSession !== 'undefined' && !!currentSession); } catch(e) {}
-          if (!logged && nsCloudEnabled()) {
+          if (!logged && nsCloudPullReady()) {
             try { showToast('🌐 ક્લાઉડથી એકાઉન્ટ મેળવીએ છીએ…'); } catch(e) {}
             var got = await nsLoginCloudPull();
-            if (got) {
-              try { logged = (typeof currentSession !== 'undefined' && !!currentSession); } catch(e) {}
-              if (!logged) r = await nsOrigDoLogin.apply(this, arguments);
-            }
+            try { logged = (typeof currentSession !== 'undefined' && !!currentSession); } catch(e) {}
+            if (!logged && got) r = await nsOrigDoLogin.apply(this, arguments);
+            try {
+              if (!logged) $('#loginError').textContent = 'એકાઉન્ટ મળ્યું નથી — ક્લાઉડમાંથી પણ લવી શકાયું નહીં (Repo/ટોકન તપાસો).';
+            } catch(e2) {}
+          } else if (logged) {
+            /* Newest data on this device the moment the session opens, instead of
+               waiting for the next 3.5s tick / 4s session watcher. */
+            try { nsEnableAutoSyncOnLogin(); } catch(e3) {}
+            try { nsLastPullTs = 0; setTimeout(function(){ try { nsAutoPullCheck(true); } catch(e4) {} }, 60); } catch(e5) {}
           }
         } catch(e) {}
         return r;
