@@ -134,6 +134,8 @@
   window.AYMPartyRequests.showApplicationForm = showApplicationForm;
   window.AYMPartyRequests.openInLedger = openApplicationInLedger;
   window.AYMPartyRequests.refreshAdminInboxCount = refreshAdminInboxCount;
+  window.AYMPartyRequests.showAdminInbox = openAdminRequestInbox;
+  window.AYMPartyRequests.paintInboxBadge = nsPaintAdminInboxBadge;
   window.AYMPartyRequests.ensureMessageActions = ensurePartyMessageActions;
   document.addEventListener('click', function (event) {
     if (!window.aymPartyReadOnlyCloud) return;
@@ -312,6 +314,7 @@
       var open = (reqs || []).filter(function (r) { return r.status === 'new' || r.status === 'reviewing'; }).length;
       window.aymAdminInboxCount = pending + open;
       mount();
+      nsPaintAdminInboxBadge();
     } catch (_) {}
   }
   function firstText() {
@@ -422,6 +425,21 @@
     bar.dataset.sig = html;
     bar.innerHTML = html;
   }
+  function nsPaintAdminInboxBadge(){
+    try {
+      var count = Number(window.aymAdminInboxCount || 0);
+      var tiles = document.querySelectorAll('[data-ns-task="partyRequests"]');
+      for (var i = 0; i < tiles.length; i++) {
+        var badge = tiles[i].querySelector('[data-ns-task-badge]');
+        if (badge) { badge.textContent = count > 0 ? String(count) : ''; badge.style.display = count > 0 ? '' : 'none'; }
+        if (tiles[i].classList && tiles[i].classList.toggle) tiles[i].classList.toggle('ns-task-alert', count > 0);
+      }
+    } catch (_) {}
+  }
+  function openAdminRequestInbox(){
+    var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે નોંધણી લિંક બનાવો.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-open-invite>નવી Party નોંધણી લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;
+  }
+
   function mount() {
     if (!window.AYMPO) return;
     // Remove the duplicate fixed launcher; the dashboard already has the form tasks.
@@ -450,11 +468,11 @@
     }
     var button = document.getElementById(buttonId);
     if (!isAdmin) { if (button) button.remove(); return; }
-    if (!button) { button = document.createElement('button'); button.id = buttonId; button.type = 'button'; document.body.appendChild(button); }
-    var pendingCount = Number(window.aymAdminInboxCount || 0);
-    button.textContent = pendingCount > 0 ? ('📥 પાર્ટી અરજીઓ (' + pendingCount + ')') : '📥 પાર્ટી અરજીઓ';
-    button.style.background = pendingCount > 0 ? '#b93815' : '#087f70';
-    button.onclick = async function(){var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે નોંધણી લિંક બનાવો.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-open-invite>નવી Party નોંધણી લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;};
+    /* Admin no longer gets a fixed pill in the bottom-right corner: it covered the
+       ledger cards and the dock on phones. The inbox lives in the Home task menu
+       (પાર્ટી અરજીઓ); only its unread count is painted on that tile. */
+    if (button) button.remove();
+    nsPaintAdminInboxBadge();
   }
   /* The Party's own Messages thread is real now (it is hydrated from the cloud
      projection and replies go through the request RPC), so #navMessages must

@@ -8222,6 +8222,9 @@ body.ns-party .ns-fee-hint, body.ns-viewer .ns-fee-hint{display:none!important}
 .ns-task-tile b{font-size:.84rem;line-height:1.25}
 .ns-task-tile small{font-size:.66rem;color:#64746A;font-weight:600;line-height:1.3}
 .ns-task-tile .ns-dock-badge{top:-5px;right:-5px;margin:0}
+/* The Party-request inbox pill was replaced by a Home task tile; the tile keeps the
+   pill's attention cue when something is waiting for the admin. */
+.ns-task-tile.ns-task-alert{border-color:#F0C5C5;box-shadow:0 0 0 3px rgba(177,62,62,.09)}
 @media (max-width:640px){
   .ns-party-tasks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ns-task-tile{min-height:84px}
@@ -23758,6 +23761,9 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
             var totalPending = Number(meta.pending_forms || 0) + Number(meta.new_requests || 0);
             var prevCount = Number(window.aymAdminInboxCount || 0);
             window.aymAdminInboxCount = totalPending;
+            /* The floating pill is gone, so the count has to land on the Home task
+               tile itself as soon as the peek knows it. */
+            try { if (window.AYMPartyRequests && window.AYMPartyRequests.paintInboxBadge) window.AYMPartyRequests.paintInboxBadge(); } catch (eBadge) {}
             var inboxAt = String(meta.latest_inbox_at || '');
             if (nsAdminInboxBooted && inboxAt && inboxAt !== nsLastAdminInboxAt && totalPending > prevCount) {
               try { showToast('🔔 પાર્ટી તરફથી નવી ઓનલાઇન અરજી / વિનંતી આવી છે!'); } catch(_) {}
@@ -24784,12 +24790,15 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   }
   function nsTaskTile(act, icon, label, sub, modId){
     return '<button type="button" class="ns-task-tile" data-ns-task="' + nsEsc(act) + '"' + (modId ? ' data-ns-task-module="' + nsEsc(modId) + '"' : '') + '>' +
-      '<span class="ns-task-ico"><i class="fas ' + nsEsc(icon) + '"></i>' + (act === 'messages' ? '<span class="ns-dock-badge" data-ns-task-badge style="display:none"></span>' : '') + '</span>' +
+      '<span class="ns-task-ico"><i class="fas ' + nsEsc(icon) + '"></i>' + (act === 'messages' || act === 'partyRequests' ? '<span class="ns-dock-badge" data-ns-task-badge style="display:none"></span>' : '') + '</span>' +
       '<b>' + nsEsc(label) + '</b>' + (sub ? '<small>' + nsEsc(sub) + '</small>' : '') + '</button>';
   }
   function nsTasksBadgeSync(panel){
     try {
-      var badge = panel ? panel.querySelector('[data-ns-task-badge]') : null;
+      /* Scoped to the messages tile: the Home grid now has a second badge (the Party-request
+         inbox count), and a plain [data-ns-task-badge] lookup would write unread-message
+         counts onto that tile instead. */
+      var badge = panel ? (panel.querySelector('[data-ns-task="messages"] [data-ns-task-badge]') || panel.querySelector('[data-ns-task-badge]')) : null;
       var srcB = document.getElementById('sidebarUnreadBadge');
       if (!badge || !srcB) return;
       var t = (srcB.textContent || '').trim();
@@ -24865,7 +24874,8 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       if (role !== 'admin') { if (panel) panel.remove(); nsHomeGridSig = ''; return; }
       var items = nsPartyModuleItems();
       var ub = document.getElementById('sidebarUnreadBadge');
-      var sig = 'admin|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|') + '|u:' + (ub ? (ub.textContent || '') + ':' + ub.style.display : '');
+      var nsInboxCount = 0; try { nsInboxCount = Number(window.aymAdminInboxCount || 0); } catch (eI) {}
+      var sig = 'admin|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|') + '|u:' + (ub ? (ub.textContent || '') + ':' + ub.style.display : '') + '|i:' + nsInboxCount;
       if (panel && sig === nsHomeGridSig) { nsTasksBadgeSync(panel); return; }
       nsHomeGridSig = sig;
       if (!panel) {
@@ -24886,6 +24896,10 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         html += nsTaskTile('module', icons[it.label] || 'fa-layer-group', it.label, 'વિભાગનો હિસાબ', it.id);
       });
       html += nsTaskTile('loanForm', 'fa-file-alt', 'લોન અરજી ફોર્મ', 'લોન અરજીઓ જુઓ');
+      /* એડમિનનું પાર્ટી-અરજી ઇન્બૉક્સ પહેલાં જમણા નીચેના ખૂણામાં floating pill હતું — એ
+         લેજરના કાર્ડ અને dock ઉપર આવી જતું. હવે એ આ મેનુની ટાઇલ છે; રાહ જોતી અરજીઓનો
+         આંકડો એ ટાઇલના badge તરીકે દેખાય છે. */
+      html += nsTaskTile('partyRequests', 'fa-inbox', 'પાર્ટી અરજીઓ', 'અરજીઓ અને Party નોંધણી લિંક');
       html += nsTaskTile('guarantorChange', 'fa-user-shield', 'જામીનદાર બદલી', 'બદલીના ફોર્મ');
       html += nsTaskTile('availableGuarantors', 'fa-users', 'ઉપલબ્ધ જામીનદાર', 'જામીનદાર યાદી');
       html += nsTaskTile('messages', 'fa-comments', 'મેસેજ', 'પાર્ટીના મેસેજ');
@@ -24902,6 +24916,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
             if (act === 'module') sidebarAction('module:' + b.getAttribute('data-ns-task-module'));
             else if (act === 'accounts') { if (typeof openPartyAccounts === 'function') openPartyAccounts(); }
             else if (act === 'add') { var da = document.getElementById('wsDockAdd'); if (da) da.click(); }
+            else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }
             else if (act === 'reports') { if (typeof openReportsGenerator === 'function') openReportsGenerator(); else sidebarAction('reports'); }
             else sidebarAction(act);
           } catch(e) {}
@@ -30035,6 +30050,15 @@ var APP = { version: '1.2.96', code: 96 };
     "છુપાવો": "छुपाएँ", "લિંક કૉપિ કરો": "लिंक कॉपी करें", "QR ડાઉનલોડ": "QR डाउनलोड करें", "ફિક્સ લિંક (ઓટો-અપડેટ)": "फ़िक्स्ड लिंक (ऑटो-अपडेट)",
     "બીજા ફોનના કૅમેરાથી આ QR સ્કેન કરો — લિંક ખૂલતાં જ એ ડિવાઇસ જોડાઈ જશે. (અહીં જ \"લિંક કૉપિ કરો\" થી પેસ્ટ પણ કરી શકો.)": "इस QR को दूसरे फ़ोन के कैमरे से स्कैन करें — लिंक खुलते ही वह डिवाइस जुड़ जाएगा। (यहाँ “लिंक कॉपी करें” से कॉपी कर पेस्ट भी कर सकते हैं।)", "✅ Join link કૉપિ થયો": "✅ Join link कॉपी हो गया", "⚠️ કૉપિ થયું નહીં — લિંક પસંદ કરીને કૉપિ કરો": "⚠️ कॉपी नहीं हो सका — लिंक चुनकर खुद कॉपी करें", "⚠️ QR તૈયાર નથી": "⚠️ QR तैयार नहीं है",
     "💾 QR સેવ થયું — હવે WhatsApp પર મોકલો": "💾 QR सहेजा गया — अब WhatsApp पर भेजें"
+  });
+
+  /* ભાષા આવરણ પાસ 15: Admin's Home task-menu tile that now carries the Party-request
+     inbox (the floating pill in the bottom-right corner was covering the ledger). */
+  Object.assign(DICT.en, {
+    "પાર્ટી અરજીઓ": "Party requests", "અરજીઓ અને Party નોંધણી લિંક": "Requests and the Party signup link"
+  });
+  Object.assign(DICT.hi, {
+    "પાર્ટી અરજીઓ": "पार्टी अरज़ियाँ", "અરજીઓ અને Party નોંધણી લિંક": "अरज़ियाँ और Party साइनअप लिंक"
   });
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
