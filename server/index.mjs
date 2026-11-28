@@ -218,6 +218,28 @@ export function createAppServer(options = {}) {
   const adminsFile = path.join(dataDir, '_admins.json');
   const partyAccountsFile = path.join(dataDir, '_party_accounts.json');
   const pendingPartyOtps = new Map(); // mobile10 -> { email, codeHash, expiresAt, attempts }
+  const metaCache = new Map(); // syncKey -> { updatedAt, entryCount, partyCount }
+  const sseSubscribers = new Map(); // syncKey -> Set(res)
+
+  function updateMetaAndNotify(syncKey, record, updatedAt) {
+    const meta = {
+      updatedAt: updatedAt || null,
+      entryCount: Array.isArray(record?.entries) ? record.entries.length : 0,
+      partyCount: Array.isArray(record?.parties) ? record.parties.length : 0,
+    };
+    metaCache.set(syncKey, meta);
+    const subs = sseSubscribers.get(syncKey);
+    if (subs && subs.size > 0) {
+      const payload = `event: sync\ndata: ${JSON.stringify({ syncKey, ...meta })}\n\n`;
+      for (const clientRes of subs) {
+        try {
+          clientRes.write(payload);
+        } catch (_) {
+          subs.delete(clientRes);
+        }
+      }
+    }
+  }
 
   async function loadAdmins() {
     try {
@@ -432,7 +454,7 @@ export function createAppServer(options = {}) {
     return { ok: false, status: 400, error: 'unsupported_sms_provider' };
   }
 
-  async function handleApi(req, res, pathname) {
+  async function handleApi(req, res, pathname, searchParams) {
     if (req.method === 'OPTIONS') {
       res.writeHead(204, corsHeaders(req));
       res.end();
@@ -478,12 +500,23 @@ export function createAppServer(options = {}) {
 
       const filePath = path.join(dataDir, `${syncKey}.json`);
       if (req.method === 'GET') {
+        const metaOnly = searchParams && searchParams.get('meta') === '1';
+        if (metaOnly && metaCache.has(syncKey)) {
+          return sendJson(req, res, 200, metaCache.get(syncKey));
+        }
         try {
           const raw = await fs.readFile(filePath, 'utf8');
           const stored = JSON.parse(raw);
           if (!stored || typeof stored.record !== 'object') {
             return sendJson(req, res, 404, { error: 'not_found' });
           }
+          const meta = {
+            updatedAt: stored.updatedAt || null,
+            entryCount: Array.isArray(stored.record?.entries) ? stored.record.entries.length : 0,
+            partyCount: Array.isArray(stored.record?.parties) ? stored.record.parties.length : 0,
+          };
+          metaCache.set(syncKey, meta);
+          if (metaOnly) return sendJson(req, res, 200, meta);
           return sendJson(req, res, 200, {
             record: stored.record,
             updatedAt: stored.updatedAt || null,
@@ -517,10 +550,49 @@ export function createAppServer(options = {}) {
 
         const updatedAt = new Date().toISOString();
         await writeJsonAtomic(filePath, { record: body.record, updatedAt });
+        updateMetaAndNotify(syncKey, body.record, updatedAt);
         return sendJson(req, res, 200, { ok: true, updatedAt });
       }
 
       return sendJson(req, res, 405, { error: 'method_not_allowed' });
+    }
+
+    if (pathname.startsWith('/api/events/') && req.method === 'GET') {
+      const configuredToken = getAccessToken();
+      if (!configuredToken) return sendJson(req, res, 503, { error: 'server_access_token_not_configured' });
+      const suppliedToken = String(req.headers['x-access-key'] || (searchParams && searchParams.get('access_key')) || '').trim();
+      if (!safeTokenEquals(configuredToken, suppliedToken)) {
+        return sendJson(req, res, 401, { error: 'invalid_access_token' });
+      }
+      let syncKey = '';
+      try {
+        syncKey = decodeURIComponent(pathname.slice('/api/events/'.length));
+      } catch (_) {
+        return sendJson(req, res, 400, { error: 'invalid_sync_key' });
+      }
+      if (!VALID_DATA_KEY.test(syncKey)) {
+        return sendJson(req, res, 400, { error: 'invalid_sync_key' });
+      }
+      res.writeHead(200, {
+        ...corsHeaders(req),
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+      });
+      res.write(`event: connected\ndata: ${JSON.stringify({ syncKey, ok: true })}\n\n`);
+      if (!sseSubscribers.has(syncKey)) sseSubscribers.set(syncKey, new Set());
+      const subs = sseSubscribers.get(syncKey);
+      subs.add(res);
+      const keepAlive = setInterval(() => {
+        try {
+          res.write(': ping\n\n');
+        } catch (_) {}
+      }, 25_000);
+      req.on('close', () => {
+        clearInterval(keepAlive);
+        subs.delete(res);
+      });
+      return;
     }
 
     if (pathname === '/api/auth/logout' && req.method === 'POST') {
@@ -767,6 +839,7 @@ export function createAppServer(options = {}) {
       });
       rawLedger.updatedAt = nowIso;
       await writeJsonAtomic(target.filePath, rawLedger);
+      updateMetaAndNotify(target.syncKey, rawLedger.record, nowIso);
 
       accounts[identityKey] = {
         syncKey: target.syncKey,
@@ -874,7 +947,7 @@ export function createAppServer(options = {}) {
       const parsed = new URL(req.url || '/', 'http://localhost');
       const pathname = parsed.pathname;
       if (pathname === '/api' || pathname.startsWith('/api/')) {
-        await handleApi(req, res, pathname);
+        await handleApi(req, res, pathname, parsed.searchParams);
       } else {
         await handleStatic(req, res, pathname);
       }

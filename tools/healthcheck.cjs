@@ -27,8 +27,8 @@ assert.match(fs.readFileSync('site/sw.js', 'utf8'), /'\.\/admin-account-recovery
 assert.match(html, /party_invite/, 'invite registration entry point is required');
 assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
 assert.match(html, /completeInviteRegistration/, 'verified Party password setup is required');
-assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-button-2/, 'request UI cache version must be explicit');
-assert.match(html, /party-cloud\.js\?v=party-portal-latest-data-2/, 'latest Party cloud loader must reach existing clients');
+assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-3/, 'request UI cache version must be explicit');
+assert.match(html, /party-cloud\.js\?v=party-portal-latest-data-3/, 'latest Party cloud loader must reach existing clients');
 assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /function clearLocalLedgerSession\(\)\{try\{localStorage\.removeItem\('fm_session_v1'\)/, 'successful Party login must clear stale local ledger sessions');
@@ -43,7 +43,7 @@ assert.match(html, /if \(node\) node\.textContent = typeof window\.aymTranslate 
 assert.ok(html.includes('guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace('), 'English guarantor declaration must avoid a duplicated subject');
 assert.ok(html.includes("DICT.en['આથી'] = 'Hereby,';") && html.includes("DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';"), 'initial English translation must render the assembled guarantor declaration coherently');
 assert.ok(html.includes("nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors'") && html.includes("case 'availableGuarantors':"), 'Party dashboard must expose a working Available Guarantors task');
-assert.ok(html.includes("var sig = role + '|party-tasks-v3|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
+assert.ok(html.includes("var sig = role + '|party-tasks-v4|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
 assert.ok(!fs.readFileSync('site/party-requests.js', 'utf8').includes("querySelectorAll('[data-ns-task=\"availableGuarantors\"]')"), 'Party request UI must not remove the Available Guarantors task');
 assert.ok(html.includes("['navMessages','navGuarantorChange','fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.style.display='none';});"), 'read-only Party portal must not hide the Available Guarantors navigation option');
 assert.match(html, /અમો બંને જામીનદારોએ અન્સાર યુવા મંડળની લોનની શરતો વાંચીને સમજીને લોન લેનારના જામીન થઈએ છીએ': 'we, the two guarantors/, 'two-guarantor English declaration must be translated as one complete sentence');
@@ -137,6 +137,11 @@ assert.ok(html.includes('id="loginRegisterPartyLink"'), 'Party login must displa
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /\/functions\/v1\/party-mobile-registration/, 'Party registration script must call party-mobile-registration Edge Function');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /register:registerEntry/, 'Party login module must expose register() wizard');
 assert.ok(fs.existsSync('supabase/migrations/202611280001_aym_party_mobile_self_registration.sql'), 'Party mobile self-registration SQL migration must exist');
+assert.ok(fs.existsSync('supabase/migrations/202611280002_aym_fast_sync_and_party_status.sql'), 'Fast sync state & Party own-submission RLS migration must exist');
+assert.ok(html.includes('window.aymOpenBackupDetailsModal = async function'), 'Latest Backup Details viewer must be present for Admin and Party');
+assert.ok(html.includes('window.aymBuildLatestBackupObject = async function'), 'Live Cloud-first Backup builder must be present');
+assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /aym_my_party_sync_state/, 'Party portal must poll lightweight sync state RPC');
+assert.ok(html.includes('/rest/v1/rpc/aym_admin_sync_state'), 'Admin must poll lightweight sync state RPC');
 assert.ok(!html.includes("fetch('./api/auth/"), 'relative ./api/auth/ calls must not exist directly');
 assert.ok(!html.includes("fetch('./api/sms/send'"), 'relative ./api/sms/send calls must not exist directly');
 console.log('PASS: root/site parity, Party Mobile-First Registration, Supabase Entry SMS, and Server API URL resolution');
