@@ -17,7 +17,14 @@ Supabaseમાં organization-scoped ledger snapshot રાખવામાં �
 4. પહેલા **મોકલો** દબાવી હાલના Ledgerનો પ્રથમ snapshot બનાવો. ત્યાર પછી જ Auto Sync ચાલુ કરો.
 5. અન્ય વિશ્વાસપાત્ર Admin device પર પણ તેની પોતાની Supabase Auth sessionથી Sign in કરો. Join QR config આપી શકે છે, પરંતુ તેમાં Supabase password/session નથી.
 
-દરેક sync પહેલાં local અને cloud records merge થાય છે. Supabase policy full Ledger snapshotને Admin role સુધી મર્યાદિત રાખે છે; Party accountને આ table access મળતો નથી. Party નોંધાયેલા ઈમેલ અને Party passwordથી sign-in કરે છે. પહેલી વાર password બનાવવા અથવા ભૂલેલો password બદલવા નોંધાયેલ mobileથી Party record ઓળખીને તેના email પર આવેલ OTP verify કરવો પડે છે. આ Party Auth user માટે અલગ internal identity બને છે; Adminનું email/password અસ્પર્શિત રહે છે. `party-mobile-email-otp` અને `party-password-auth` Edge Functions deploy કરેલા હોવા જરૂરી છે: `supabase functions deploy party-mobile-email-otp party-password-auth`. Function OTP setup માટે mobile પરથી Party record શોધે છે; login પછી browserને ફક્ત scoped Party data મળે છે. Party portalમાં “ઓનલાઇન ફોર્મ”થી લોન અરજી અને જામીનદાર ફેરફાર મોકલી શકાય છે. Admin loginના “પાર્ટી અરજીઓ” inboxમાં ફોર્મ જોઈને નવી/તપાસમાં/મંજૂર/નામંજૂર સ્થિતિ તથા નોંધ સાચવી શકાય છે. સામાન્ય વિનંતીઓ માટેનું inbox પણ ઉપલબ્ધ છે.
+દરેક sync પહેલાં local અને cloud records merge થાય છે. Supabase policy full Ledger snapshotને Admin role સુધી મર્યાદિત રાખે છે; Party accountને આ table access મળતો નથી. Party નોંધાયેલા ઈમેલ અને Party passwordથી sign-in કરે છે. પહેલી વાર password બનાવવા અથવા ભૂલેલો password બદલવા નોંધાયેલ mobileથી Party record ઓળખીને તેના email પર આવેલ OTP verify કરવો પડે છે. આ Party Auth user માટે અલગ internal identity બને છે; Adminનું email/password અસ્પર્શિત રહે છે. ચારેય Edge Functions deploy કરેલા હોવા જરૂરી છે: `supabase functions deploy party-bootstrap party-mobile-email-otp party-password-auth entry-sms`. Function OTP setup માટે mobile પરથી Party record શોધે છે; login પછી browserને ફક્ત scoped Party data મળે છે. Party portalમાં “ઓનલાઇન ફોર્મ”થી લોન અરજી અને જામીનદાર ફેરફાર મોકલી શકાય છે. Admin loginના “પાર્ટી અરજીઓ” inboxમાં ફોર્મ જોઈને નવી/તપાસમાં/મંજૂર/નામંજૂર સ્થિતિ તથા નોંધ સાચવી શકાય છે. સામાન્ય વિનંતીઓ માટેનું inbox પણ ઉપલબ્ધ છે.
+
+## ઓટોમેટિક Entry SMS (`entry-sms` Edge Function)
+
+જ્યારે સેટિંગ્સમાં **Auto SMS** ચાલુ હોય અને Admin Supabase સાથે જોડાયેલા હોય, ત્યારે નવી/સુધારેલી/ડિલીટ કરેલી એન્ટ્રીનો SMS સુરક્ષિત રીતે `entry-sms` Edge Function મારફતે મોકલાય છે (બ્રાઉઝરમાં SMS કી મૂકવાની જરૂર નથી). તેને ચાલુ કરવા Supabase Dashboard → Edge Functions → Secrets માં નીચે પૈકી કોઈ એક સેટ કરો:
+- **Fast2SMS:** `FAST2SMS_API_KEY` (વૈકલ્પિક `FAST2SMS_ROUTE=q`)
+- **MSG91:** `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `MSG91_SENDER_ID`
+- **કસ્ટમ Webhook:** `AYM_SMS_WEBHOOK_URL` (વૈકલ્પિક `AYM_SMS_WEBHOOK_SECRET`)
 
 ## વૈકલ્પિક GitHub backup
 

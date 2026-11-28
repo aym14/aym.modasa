@@ -1,0 +1,6 @@
+node_modules/
+server/data/
+server/.env
+supabase/.env
+.tmp-*.mjs
+.DS_Store

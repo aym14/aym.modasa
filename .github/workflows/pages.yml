@@ -19,6 +19,7 @@ jobs:
           node-version: '22'
       - run: node tools/healthcheck.cjs
       - run: node tools/edge-functions.test.mjs
+      - run: node tools/server.test.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
