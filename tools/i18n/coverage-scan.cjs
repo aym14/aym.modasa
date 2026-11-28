@@ -42,7 +42,9 @@ if(mode==='check'){
   }
   console.log('dropped invented keys:',dropped);
   const out=block('en',pairsEn)+block('hi',pairsHi);
-  fs.writeFileSync('__dirname + '/i18n_emit.js'',out);
+  fs.writeFileSync('/tmp/block.js',out);
+  fs.writeFileSync('/tmp/pending.js',JSON.stringify(pairsEn.map(([k,v])=>[k,v]).filter(([k,v])=>!v)));
+  console.log("wrote /tmp/block.js and /tmp/pending.js");
   console.log('emitted en',pairsEn.length,'hi',pairsHi.length,'chars',out.length);
 } else if(mode==='corpus'){
   const raw=fs.readFileSync(file,'utf8');

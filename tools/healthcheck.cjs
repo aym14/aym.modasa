@@ -27,7 +27,7 @@ assert.match(fs.readFileSync('site/sw.js', 'utf8'), /'\.\/admin-account-recovery
 assert.match(html, /party_invite/, 'invite registration entry point is required');
 assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
 assert.match(html, /completeInviteRegistration/, 'verified Party password setup is required');
-assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-5/, 'request UI cache version must be explicit');
+assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-6/, 'request UI cache version must be explicit for the Admin inbox-tile build');
 assert.match(html, /party-cloud\.js\?v=party-portal-complete-fields-1/, 'latest Party cloud loader must reach existing clients');
 assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
@@ -192,3 +192,36 @@ for (const gone of ['nsJoinScanBtn', "openQrScanner('join')", 'qrJoinManualBlock
   assert.ok(!html.includes(gone), `the in-app Join-QR scanner must be gone (${gone})`);
 assert.ok(html.includes("if (!host) { try { if (typeof window.openJoinQr === 'function') window.openJoinQr(); }"), 'the modal may only stay as a fallback when Settings was never built');
 console.log('PASS: Join QR stays inside Cloud Sync; in-app Join-QR scanner removed');
+
+/* Admin's Party-request inbox is a tile in the Home task menu now. It used to be a
+   fixed pill in the bottom-right corner (#aymPartyRequestButton), which covered the
+   ledger cards and the dock on phones. The Party role still uses that pill, so the
+   shared CSS must stay — only the Admin mount and its label may not come back. */
+const partyUi = fs.readFileSync('site/party-requests.js', 'utf8');
+assert.ok(!partyUi.includes('\ud83d\udce5'), 'the Admin pill label must not come back in the request UI');
+assert.ok(!/document\.body\.appendChild\(button\)/.test(partyUi), 'Admin must never append the pill to the body again');
+assert.match(partyUi, /var button = document\.getElementById\(buttonId\);\s*\n\s*if \(!isAdmin\) \{ if \(button\) button\.remove\(\); return; \}/,
+  'a non-Admin role must not keep a cached pill');
+assert.match(partyUi, /if \(button\) button\.remove\(\);\s*\n\s*nsPaintAdminInboxBadge\(\);/,
+  'the Admin mount must drop a previously cached pill and paint the Home tile instead');
+assert.ok(partyUi.includes("window.AYMPartyRequests.showAdminInbox = openAdminRequestInbox;"),
+  'the inbox must be callable from outside the module (the Home tile)');
+assert.ok(partyUi.includes('window.AYMPartyRequests.paintInboxBadge = nsPaintAdminInboxBadge;'),
+  'the tile badge must be repaintable from the Cloud Sync peek');
+assert.match(partyUi, /window\.aymAdminInboxCount = pending \+ open;\s*\n\s*mount\(\);\s*\n\s*nsPaintAdminInboxBadge\(\);/,
+  'a refreshed inbox count must repaint the tile badge');
+assert.ok(partyUi.includes("var buttonId = 'aymPartyRequestButton'"), 'the Party pill keeps its id so an old cached build can remove it cleanly');
+assert.ok(partyUi.includes("'{position:fixed;z-index:9990;right:20px;bottom:92px"), 'the Party pill still needs the fixed-pill CSS');
+assert.ok(html.includes("nsTaskTile('partyRequests', 'fa-inbox'"),
+  'the Admin Home task menu must carry the Party-request inbox tile');
+assert.ok(html.includes("else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),
+  'the Party-request tile must open the inbox');
+assert.ok(html.includes("(act === 'messages' || act === 'partyRequests' ? '<span class=\"ns-dock-badge\" data-ns-task-badge"),
+  'the inbox tile needs a badge slot for the waiting count');
+assert.ok(html.includes('panel.querySelector(\'[data-ns-task="messages"] [data-ns-task-badge]\')'),
+  'the unread-message badge must stay scoped to the messages tile');
+assert.ok(html.includes('.ns-task-tile.ns-task-alert{'), 'the inbox tile keeps the pill attention cue');
+assert.match(html, /window\.aymAdminInboxCount = totalPending;\s*\n(?:\s*[^\n]*\n){0,3}\s*try \{ if \(window\.AYMPartyRequests && window\.AYMPartyRequests\.paintInboxBadge\)/,
+  'the Cloud Sync peek must paint the tile count as soon as it knows it');
+assert.ok(html.includes("'|i:' + nsInboxCount"), 'the Home grid must re-render when the waiting count changes');
+console.log('PASS: Admin Party-request pill replaced by a Home task tile with the waiting count');
