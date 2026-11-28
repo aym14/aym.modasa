@@ -1,0 +1,334 @@
+[
+ [
+  "લોગિન કરો",
+  "login screen"
+ ],
+ [
+  "પાસવર્ડ ભૂલી ગયા?",
+  "login screen"
+ ],
+ [
+  "નવો એડમિન બનાવો",
+  "admin create"
+ ],
+ [
+  "તમારો નોંધાયેલ મોબાઇલ દાખલ કરો",
+  "party login"
+ ],
+ [
+  "પાર્ટી લોગિન",
+  "party tab"
+ ],
+ [
+  "ભાષા પસંદ કરો",
+  "language picker"
+ ],
+ [
+  "તારીખ",
+  "ledger column"
+ ],
+ [
+  "સભ્ય",
+  "ledger column"
+ ],
+ [
+  "રકમ",
+  "ledger column"
+ ],
+ [
+  "સ્થિતિ",
+  "ledger column"
+ ],
+ [
+  "બાકી",
+  "ledger column"
+ ],
+ [
+  "ચૂકવેલ",
+  "ledger column"
+ ],
+ [
+  "આવક",
+  "ledger column"
+ ],
+ [
+  "ખર્ચ",
+  "ledger column"
+ ],
+ [
+  "જાવક",
+  "ledger column"
+ ],
+ [
+  "જમા",
+  "ledger column"
+ ],
+ [
+  "કુલ",
+  "ledger column"
+ ],
+ [
+  "નોંધ",
+  "ledger column"
+ ],
+ [
+  "મોબાઇલ",
+  "ledger column"
+ ],
+ [
+  "પાસવર્ડ",
+  "login form"
+ ],
+ [
+  "સેવ કરો",
+  "button"
+ ],
+ [
+  "ડિલીટ કરો",
+  "button"
+ ],
+ [
+  "સંપાદિત કરો",
+  "button"
+ ],
+ [
+  "લોન ફોર્મ",
+  "loan module"
+ ],
+ [
+  "લોનનો હિસાબ",
+  "loan ledger"
+ ],
+ [
+  "વિતરણનો હિસાબ",
+  "distribution ledger"
+ ],
+ [
+  "સભ્ય ફી",
+  "member fee"
+ ],
+ [
+  "વસૂલાત",
+  "collection"
+ ],
+ [
+  "હપ્તો",
+  "instalment"
+ ],
+ [
+  "દંડ",
+  "penalty"
+ ],
+ [
+  "રસીદ",
+  "receipt"
+ ],
+ [
+  "ચેક",
+  "payment mode"
+ ],
+ [
+  "રોકડ",
+  "payment mode"
+ ],
+ [
+  "બેંક",
+  "payment mode"
+ ],
+ [
+  "વિકલ્પ શોધો",
+  "settings search"
+ ],
+ [
+  "પ્રિન્ટ અને રિપોર્ટ",
+  "settings card"
+ ],
+ [
+  "ડેટા, બેકઅપ અને સિસ્ટમ",
+  "settings card"
+ ],
+ [
+  "લોગિન અને અધિકાર",
+  "settings card"
+ ],
+ [
+  "સુરક્ષા પ્રશ્ન",
+  "security question"
+ ],
+ [
+  "સામાન્ય વિભાગ",
+  "section name"
+ ],
+ [
+  "સિંક થયું",
+  "cloud panel"
+ ],
+ [
+  "ક્લાઉડ પર મોકલો",
+  "cloud panel"
+ ],
+ [
+  "ક્લાઉડમાંથી મેળવો",
+  "cloud panel"
+ ],
+ [
+  "ઓફલાઇન",
+  "cloud panel"
+ ],
+ [
+  "બેકઅપ ડાઉનલોડ",
+  "cloud panel"
+ ],
+ [
+  "સુપાબેઝ પ્રોજેક્ટ URL",
+  "supabase fields"
+ ],
+ [
+  "પ્રકાશિત કી",
+  "supabase fields"
+ ],
+ [
+  "સંસ્થા UUID",
+  "supabase fields"
+ ],
+ [
+  "પ્રકાશિત કી",
+  "supabase fields"
+ ],
+ [
+  "મારું ખાતું",
+  "party portal"
+ ],
+ [
+  "પાર્ટી પસંદ કરો",
+  "party portal"
+ ],
+ [
+  "વાતચીતો",
+  "party portal"
+ ],
+ [
+  "તમારો સંદેશ લખો…",
+  "party portal"
+ ],
+ [
+  "પાર્ટી સાથેની વાતચીત",
+  "party portal"
+ ],
+ [
+  "હજી કોઈ સંદેશ નથી",
+  "party portal"
+ ],
+ [
+  "હું જણાવેલ જામીનદાર",
+  "guarantor form"
+ ],
+ [
+  "આથી",
+  "guarantor form"
+ ],
+ [
+  "બાહેધરી આપીએ છીએ",
+  "guarantor form"
+ ],
+ [
+  "પાસપોર્ટ સાઇઝ ફોટો",
+  "guarantor form"
+ ],
+ [
+  "જામીનદાર નં.",
+  "guarantor form"
+ ],
+ [
+  "જામીનદાર ઉમેરો",
+  "guarantor form"
+ ],
+ [
+  "⚠️ કંઈક ભૂલ થઈ — ફરી પ્રયત્ન કરો",
+  "toast"
+ ],
+ [
+  "⚠️ નિર્ણયની સૂચના ક્લાઉડ સુધી મોકલાઈ નથી — Cloud Sync તપાસો",
+  "toast"
+ ],
+ [
+  "❌ સંદેશ સચવાયો નથી — સ્ટોરેજ તપાસો",
+  "toast"
+ ],
+ [
+  "✅ પ્રોફાઇલ ક્લાઉડમાં સચવાઈ",
+  "toast"
+ ],
+ [
+  "પાર્ટી ડિલીટ કરો",
+  "settings parties"
+ ],
+ [
+  "સભ્ય શોધો",
+  "member search"
+ ],
+ [
+  "સેટિંગ બંધ કરો",
+  "settings"
+ ],
+ [
+  "એડમિન લોગિન",
+  "login"
+ ],
+ [
+  "નવો પાસવર્ડ",
+  "password form"
+ ],
+ [
+  "પાસવર્ડ ફરી લખો",
+  "password form"
+ ],
+ [
+  "તમારો પ્રિય રંગ કયો છે?",
+  "security answer"
+ ],
+ [
+  "તમે કયા શહેરમાં જન્મ્યા છો?",
+  "security answer"
+ ],
+ [
+  "ડિફૉલ્ટ ગોઠવણી / Reset options",
+  "settings reset"
+ ],
+ [
+  "પેજના વિકલ્પો",
+  "page options"
+ ],
+ [
+  "⚠️ વિભાગ મળ્યો નથી",
+  "module toast"
+ ],
+ [
+  "લોન અરજી મોકલો",
+  "party form"
+ ],
+ [
+  "સત્તાવાર લોન અરજી",
+  "party form"
+ ],
+ [
+  "📲 એપ ઇન્સ્ટોલ કરો",
+  "app install"
+ ],
+ [
+  "બધા પાર્ટી માટે એપ QR",
+  "party QR"
+ ],
+ [
+  "બધી તારીખો",
+  "filter"
+ ],
+ [
+  "પાર્ટી પાસવર્ડથી લોગિન",
+  "login mode"
+ ],
+ [
+  "શરૂઆતની બાકી",
+  "opening balance"
+ ]
+]
