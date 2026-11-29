@@ -7848,7 +7848,6 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 
 </style>
 
-
 <style id="ns2026-home-v2">
 /* ============================================================
    HOME V2 — New arrangement + Windows / Mobile perfection
@@ -8024,7 +8023,6 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 }
 
 </style>
-
 
 <style id="ns2026-topnav">
 /* ============================================================
@@ -9048,7 +9046,6 @@ input[type="checkbox"]:disabled:not([role="switch"]){ opacity: .5 !important; cu
 input[id^="gcOldG"][id$="Replace"]:not(:checked){ border-color: #E65100 !important; }
 input[id^="gcOldG"][id$="Replace"]:checked{ background-color: #E65100 !important; border-color: #E65100 !important; }
 
-
   /* પ્રોફાઇલ મોડલ — ઊંચું હોય તો સ્ક્રોલ થાય, સેવ બટન હાથમાં રહે */
   #profileModal .modal{ overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
   #profileModal .modal-actions{
@@ -9356,8 +9353,6 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 .aym-perm-h{margin:12px 0 4px;font-size:13px;font-weight:800;color:#22343a}
 </style>
 
-
-
 <style id="aymAccountsStyles">
 /* one unified accounts list — single column, table-like */
 #settingsAccounts .settings-panel-scroll { padding: 10px 12px 22px; }
@@ -9532,7 +9527,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 
 <!-- બૂટ સ્પ્લેશ: એપ ખૂલતાં જ બ્રાન્ડ + લોગો દેખાય, સફેદ ઝબકારો નહીં -->
 <div id="aymBootSplash" aria-hidden="true">
-  <div class="aym-bs-mark"><img id="aymBootLogo" alt=""></div>
+  <div class="aym-bs-mark"><img id="aymBootLogo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt=""></div>
   <div class="aym-bs-name">Ansar Yuva Mandal - Modasa</div>
   <div class="aym-bs-sub">Smart Ledger</div>
   <div class="aym-bs-spin"><span></span><span></span><span></span></div>
@@ -9551,7 +9546,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
     <li><i class="fas fa-circle-check" aria-hidden="true"></i><span data-aym-login-copy="featureReports">Reports and account history</span></li>
   </ul>
     <div class="ns-party-common-qr">
-    <div class="ns-party-qr-code"><img id="aymLoginPartyCommonQr" alt="Common AYM Smart Ledger app QR for all parties" loading="eager" hidden></div>
+    <div class="ns-party-qr-code"><img id="aymLoginPartyCommonQr" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Common AYM Smart Ledger app QR for all parties" loading="eager" hidden></div>
     <div class="ns-party-qr-copy"><strong data-aym-login-copy="partyQrHeading">One QR for every Party</strong><p data-aym-login-copy="partyQrText">Scan the shared code to open the app. Sign in with your own registered mobile.</p><small class="ns-party-qr-public-label" data-aym-login-copy="partyQrPublicLabel">APP LINK ONLY · NO ACCOUNT DATA</small><a id="aymLoginPartyQrDownload" href="#" download="AYM-Smart-Ledger-Party-App-QR.png" hidden><i class="fas fa-download" aria-hidden="true"></i> <span data-aym-login-copy="downloadPartyQr">Download QR image</span></a></div>
   </div>
   <p class="ns-login-foot"><i class="fas fa-shield-alt" aria-hidden="true"></i> <span data-aym-login-copy="partyQrPrivacy">આ બધી પાર્ટી માટેની જાહેર એપ લિંક છે. તેમાં એકાઉન્ટનો પાસવર્ડ કે Cloud Sync key નથી.</span></p>
@@ -9577,7 +9572,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="form-group" id="loginUsernameGroup"><label><i class="fas fa-user"></i> <span id="loginUsernameLabelText" data-aym-login-copy="usernameMobile">USERNAME / MOBILE</span></label><input type="text" id="loginUsername" placeholder="Enter admin username" autocomplete="username"></div>
 <div class="form-group" id="loginPasswordGroup"><label><i class="fas fa-lock"></i> <span data-aym-login-copy="passwordLabel">PASSWORD</span></label><input type="password" id="loginPassword" placeholder="Enter Password" autocomplete="current-password"></div>
 <div class="login-error" id="loginError"></div>
-<button class="btn-login" id="loginSubmitBtn" onclick="doLogin()"><i class="fas fa-right-to-bracket" aria-hidden="true"></i> <span data-aym-login-copy="adminLoginButton">Log in</span></button>
+<button type="button" class="btn-login" id="loginSubmitBtn" onclick="doLogin()"><i class="fas fa-right-to-bracket" aria-hidden="true"></i> <span data-aym-login-copy="adminLoginButton">Log in</span></button>
 <button class="btn-login" id="partyOtpLoginBtn" type="button" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.open(document.getElementById('loginUsername').value):showToast('Party password login is unavailable. Reload the page and try again.')"><i class="fas fa-right-to-bracket"></i> <span data-aym-login-copy="continueOtp">Party Password Login</span></button>
 <p class="ns-party-otp-note" data-aym-login-copy="otpDeliveryNote">A verification email is sent to your registered email.</p>
 <p class="ns-mobile-party-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="mobilePartyQrNote">The same public QR works for every Party. Never scan the Admin Cloud Join QR.</span></p>
@@ -9596,12 +9591,12 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="form-group"><label><i class="fas fa-location-dot"></i> સરનામું (વૈકલ્પિક)</label><input type="text" id="signupAddress" placeholder="ગામ / શહેર"></div>
 <div class="form-group"><label><i class="fas fa-briefcase"></i> વ્યવસાય (વૈકલ્પિક)</label><input type="text" id="signupOccupation" placeholder="ધંધો / નોકરી"></div>
 <div class="form-group"><label><i class="fas fa-mobile-alt"></i> મોબાઇલ / યુઝરનેમ</label><input type="text" id="signupUsername" placeholder="મોબાઇલ નંબર" class="auto-prefix-mobile"></div>
-<div class="form-group"><label><i class="fas fa-lock"></i> પાસવર્ડ</label><input type="password" id="signupPassword" placeholder="ઓછામાં ઓછા 8 અક્ષર"></div>
-<div class="form-group"><label><i class="fas fa-lock"></i> પાસવર્ડ ફરી નાખો</label><input type="password" id="signupConfirmPassword" placeholder="પાસવર્ડ ફરી લખો"></div>
+<div class="form-group"><label><i class="fas fa-lock"></i> પાસવર્ડ</label><input type="password" autocomplete="new-password" id="signupPassword" placeholder="ઓછામાં ઓછા 8 અક્ષર"></div>
+<div class="form-group"><label><i class="fas fa-lock"></i> પાસવર્ડ ફરી નાખો</label><input type="password" autocomplete="new-password" id="signupConfirmPassword" placeholder="પાસવર્ડ ફરી લખો"></div>
 <div class="form-group"><label><i class="fas fa-shield-alt"></i> સુરક્ષા પ્રશ્ન</label><select id="signupSecurityQ"><option value="">-- પસંદ કરો --</option><option>તમારી માતાનું પિયરનું નામ શું છે?</option><option>તમે કયા શહેરમાં જન્મ્યા છો?</option><option>તમારો પ્રિય રંગ કયો છે?</option><option>તમારા પહેલા પાળેલા પ્રાણીનું નામ શું હતું?</option></select></div>
 <div class="form-group"><label><i class="fas fa-key"></i> સુરક્ષા જવાબ</label><input type="text" id="signupSecurityA" placeholder="તમારો જવાબ"></div>
 <div class="login-error" id="signupError"></div>
-<button class="btn-login" onclick="doSignup()"><i class="fas fa-check-circle"></i> ખાતું બનાવો</button>
+<button type="button" class="btn-login" onclick="doSignup()"><i class="fas fa-check-circle"></i> ખાતું બનાવો</button>
 <div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
 </div>
 <div id="verifyMobileBlock" style="display:none;">
@@ -9609,7 +9604,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <p style="font-size:.7rem;color:var(--gray-600);margin-bottom:8px;font-family:var(--font);">એડમિને ઉમેરેલો મોબાઇલ નંબર નાખો.</p>
 <div class="form-group"><label><i class="fas fa-mobile-alt"></i> મોબાઇલ નંબર</label><input type="tel" inputmode="numeric" autocomplete="tel" id="verifyMobileInput" placeholder="તમારો મોબાઇલ નંબર નાખો" class="auto-prefix-mobile"></div>
 <div class="login-error" id="verifyError"></div>
-<button class="btn-login" onclick="checkVerifyMobile()"><i class="fas fa-check-circle"></i> મોબાઇલ ચકાસો</button>
+<button type="button" class="btn-login" onclick="checkVerifyMobile()"><i class="fas fa-check-circle"></i> મોબાઇલ ચકાસો</button>
 <div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
 </div>
 <div id="verifyStep2" style="display:none;">
@@ -9618,12 +9613,12 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="form-group"><label><i class="fas fa-user-friends"></i> પિતાનું નામ *</label><input type="text" id="verifyFatherName" maxlength="120" required></div>
 <div class="form-group"><label><i class="fas fa-map-marker-alt"></i> સરનામું *</label><textarea id="verifyPartyAddress" rows="2" maxlength="500" required style="width:100%;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;background:var(--gray-50);font-family:var(--font);"></textarea></div>
 <div class="form-group"><label><i class="fas fa-briefcase"></i> વ્યવસાય</label><input type="text" id="verifyPartyOccupation" maxlength="120"></div>
-<div class="form-group"><label><i class="fas fa-lock"></i> પાસવર્ડ</label><input type="password" id="verifyPassword" placeholder="ઓછામાં ઓછા 4 અક્ષર"></div>
-<div class="form-group"><label><i class="fas fa-lock"></i> પાસવર્ડ ફરી નાખો</label><input type="password" id="verifyConfirmPassword" placeholder="પાસવર્ડ ફરી લખો"></div>
+<div class="form-group"><label><i class="fas fa-lock"></i> પાસવર્ડ</label><input type="password" autocomplete="new-password" id="verifyPassword" placeholder="ઓછામાં ઓછા 4 અક્ષર"></div>
+<div class="form-group"><label><i class="fas fa-lock"></i> પાસવર્ડ ફરી નાખો</label><input type="password" autocomplete="new-password" id="verifyConfirmPassword" placeholder="પાસવર્ડ ફરી લખો"></div>
 <div class="form-group"><label><i class="fas fa-shield-alt"></i> સુરક્ષા પ્રશ્ન</label><select id="verifySecurityQ"><option value="">-- પસંદ કરો --</option><option>તમારી માતાનું પિયરનું નામ શું છે?</option><option>તમે કયા શહેરમાં જન્મ્યા છો?</option><option>તમારો પ્રિય રંગ કયો છે?</option><option>તમારા પહેલા પાળેલા પ્રાણીનું નામ શું હતું?</option></select></div>
 <div class="form-group"><label><i class="fas fa-key"></i> સુરક્ષા જવાબ</label><input type="text" id="verifySecurityA" placeholder="તમારો જવાબ"></div>
 <div class="login-error" id="verifyStep2Error"></div>
-<button class="btn-login" onclick="completeVerifyMobile()"><i class="fas fa-check-circle"></i> ખાતું બનાવો</button>
+<button type="button" class="btn-login" onclick="completeVerifyMobile()"><i class="fas fa-check-circle"></i> ખાતું બનાવો</button>
 <div class="login-links"><a onclick="showVerifyMobileForm()"><i class="fas fa-arrow-left"></i> Back</a></div>
 </div>
 </div>
@@ -9631,23 +9626,22 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <p style="font-size:.7rem;color:var(--gray-600);margin-bottom:8px;font-family:var(--font);">પાસવર્ડ પાછો મેળવવા તમારું યુઝરનેમ / મોબાઇલ નાખો.</p>
 <div class="form-group"><label><i class="fas fa-user"></i> યુઝરનેમ / મોબાઇલ</label><input type="text" id="forgotUsername" placeholder="યુઝરનેમ કે મોબાઇલ નાખો"></div>
 <div class="login-error" id="forgotError"></div>
-<div id="forgotStep1"><button class="btn-login" onclick="checkForgotUser()"><i class="fas fa-search"></i> ખાતું શોધો</button></div>
+<div id="forgotStep1"><button type="button" class="btn-login" onclick="checkForgotUser()"><i class="fas fa-search"></i> ખાતું શોધો</button></div>
 <div id="forgotStep2" style="display:none;">
 <div class="form-group"><label><i class="fas fa-shield-alt"></i> સુરક્ષા પ્રશ્ન</label><p id="forgotSecurityQ" style="font-weight:700;color:var(--navy);font-size:.75rem;font-family:var(--font);"></p></div>
 <div class="form-group"><label><i class="fas fa-key"></i> તમારો જવાબ</label><input type="text" id="forgotSecurityA" placeholder="જવાબ લખો"></div>
-<div class="form-group"><label><i class="fas fa-lock"></i> નવો પાસવર્ડ</label><input type="password" id="forgotNewPassword" placeholder="ઓછામાં ઓછા 4 અક્ષર"></div>
-<button class="btn-login" onclick="doResetPassword()"><i class="fas fa-sync-alt"></i> પાસવર્ડ રીસેટ કરો</button>
+<div class="form-group"><label><i class="fas fa-lock"></i> નવો પાસવર્ડ</label><input type="password" autocomplete="new-password" id="forgotNewPassword" placeholder="ઓછામાં ઓછા 4 અક્ષર"></div>
+<button type="button" class="btn-login" onclick="doResetPassword()"><i class="fas fa-sync-alt"></i> પાસવર્ડ રીસેટ કરો</button>
 </div>
 <div id="forgotStep3" style="display:none;">
 <p style="color:var(--income);font-weight:700;font-size:.7rem;font-family:var(--font);"><i class="fas fa-check-circle"></i> પાસવર્ડ રીસેટ થઈ ગયો! હવે લોગિન કરો.</p>
-<button class="btn-login" onclick="showLoginForm()"><i class="fas fa-right-to-bracket"></i> લોગિન કરો</button>
+<button type="button" class="btn-login" onclick="showLoginForm()"><i class="fas fa-right-to-bracket"></i> લોગિન કરો</button>
 </div>
 <div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
 </div>
 </div>
 <div class="login-footer" role="contentinfo"><i class="fas fa-shield-alt"></i> સુરક્ષિત સ્થાનિક હિસાબ · Ansar Yuva Mandal - Modasa</div>
 </div>
-
 
 <!-- MAIN APP -->
 <div id="app" style="display:none;">
@@ -9661,15 +9655,15 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
-<button id="headerLogoutBtn" onclick="doLogout()" title="લોગ આઉટ" aria-label="લોગ આઉટ"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> લોગ આઉટ</button>
+<button type="button" id="headerLogoutBtn" onclick="doLogout()" title="લોગ આઉટ" aria-label="લોગ આઉટ"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> લોગ આઉટ</button>
 <span class="sync-status" id="syncStatusBadge" role="status" aria-live="polite" title="ઓફલાઇન"><i class="fas fa-plug-circle-xmark sync-ico" id="syncStatusIcon" aria-hidden="true"></i><span class="dot"></span> <span id="syncStatusText" data-short-text="ઓફલાઇન">ઓફલાઇન</span></span>
 </div>
 </header>
 
 <nav class="ns-topnav" id="nsTopNav" aria-label="મુખ્ય મેનુ">
   <div class="ns-nav-inner">
-    <button id="navHome" class="ns-nav-btn active" onclick="sidebarAction('home')"><i class="fas fa-house"></i><span>મુખ્ય પાનું</span></button>
-    <button id="navEntries" class="ns-nav-btn" onclick="sidebarAction('entries')"><i class="fas fa-list-ul"></i><span>એન્ટ્રી</span></button>
+    <button type="button" id="navHome" class="ns-nav-btn active" onclick="sidebarAction('home')"><i class="fas fa-house"></i><span>મુખ્ય પાનું</span></button>
+    <button type="button" id="navEntries" class="ns-nav-btn" onclick="sidebarAction('entries')"><i class="fas fa-list-ul"></i><span>એન્ટ્રી</span></button>
     <div class="ns-drop" data-drop>
       <button type="button" class="ns-nav-btn" data-drop-btn aria-expanded="false" aria-haspopup="true"><i class="fas fa-layer-group"></i><span>હિસાબના વિભાગ</span><i class="fas fa-chevron-down ns-chev"></i></button>
       <div class="ns-drop-panel" data-drop-panel>
@@ -9680,24 +9674,24 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
     <div class="ns-drop" data-drop>
       <button type="button" class="ns-nav-btn" data-drop-btn aria-expanded="false" aria-haspopup="true"><i class="fas fa-file-alt"></i><span>ફોર્મ</span><i class="fas fa-chevron-down ns-chev"></i></button>
       <div class="ns-drop-panel" data-drop-panel>
-        <button id="navAvailableGuarantors" onclick="sidebarAction('availableGuarantors')"><i class="fas fa-user-check"></i> Available Guarantors</button>
-        <button id="navLoanForm" onclick="sidebarAction('loanForm')"><i class="fas fa-file-invoice-dollar"></i> Loan Applications</button>
-        <button id="navGuarantorChange" onclick="sidebarAction('guarantorChange')"><i class="fas fa-user-shield"></i> Guarantor Change Form</button>
+        <button type="button" id="navAvailableGuarantors" onclick="sidebarAction('availableGuarantors')"><i class="fas fa-user-check"></i> Available Guarantors</button>
+        <button type="button" id="navLoanForm" onclick="sidebarAction('loanForm')"><i class="fas fa-file-invoice-dollar"></i> Loan Applications</button>
+        <button type="button" id="navGuarantorChange" onclick="sidebarAction('guarantorChange')"><i class="fas fa-user-shield"></i> Guarantor Change Form</button>
       </div>
     </div>
-    <button id="navMessages" class="ns-nav-btn" onclick="sidebarAction('messages')"><i class="fas fa-comments"></i><span>મેસેજ</span> <span id="sidebarUnreadBadge" class="msg-badge" style="display:none;">0</span></button>
-    <button class="ns-nav-btn" onclick="openReportsGenerator()"><i class="fas fa-chart-bar"></i><span>રિપોર્ટ</span></button>
+    <button type="button" id="navMessages" class="ns-nav-btn" onclick="sidebarAction('messages')"><i class="fas fa-comments"></i><span>મેસેજ</span> <span id="sidebarUnreadBadge" class="msg-badge" style="display:none;">0</span></button>
+    <button type="button" class="ns-nav-btn" onclick="openReportsGenerator()"><i class="fas fa-chart-bar"></i><span>રિપોર્ટ</span></button>
     <div class="ns-drop ns-drop-end" data-drop>
       <button type="button" class="ns-nav-btn" data-drop-btn aria-expanded="false" aria-haspopup="true"><i class="fas fa-ellipsis"></i><span>વધુ</span><i class="fas fa-chevron-down ns-chev"></i></button>
       <div class="ns-drop-panel" data-drop-panel>
-        <button id="navSettings" onclick="sidebarAction('settings')"><i class="fas fa-gear"></i> Settings</button>
-        <button id="navBackup" onclick="sidebarAction('backup')"><i class="fas fa-download"></i> Backup Data</button>
-        <button id="navRestore" onclick="sidebarAction('restore')"><i class="fas fa-upload"></i> Restore Data</button>
-        <button onclick="sidebarAction('push')"><i class="fas fa-cloud-arrow-up"></i> Push to Cloud</button>
-        <button onclick="sidebarAction('pull')"><i class="fas fa-cloud-arrow-down"></i> Pull from Cloud</button>
-        <button onclick="sidebarAction('profile')"><i class="fas fa-user-pen"></i> Profile</button>
-        <button onclick="sidebarAction('loginHistory')"><i class="fas fa-history"></i> Login History</button>
-        <button class="danger" onclick="sidebarAction('logout')"><i class="fas fa-right-from-bracket"></i> Logout</button>
+        <button type="button" id="navSettings" onclick="sidebarAction('settings')"><i class="fas fa-gear"></i> Settings</button>
+        <button type="button" id="navBackup" onclick="sidebarAction('backup')"><i class="fas fa-download"></i> Backup Data</button>
+        <button type="button" id="navRestore" onclick="sidebarAction('restore')"><i class="fas fa-upload"></i> Restore Data</button>
+        <button type="button" onclick="sidebarAction('push')"><i class="fas fa-cloud-arrow-up"></i> Push to Cloud</button>
+        <button type="button" onclick="sidebarAction('pull')"><i class="fas fa-cloud-arrow-down"></i> Pull from Cloud</button>
+        <button type="button" onclick="sidebarAction('profile')"><i class="fas fa-user-pen"></i> Profile</button>
+        <button type="button" onclick="sidebarAction('loginHistory')"><i class="fas fa-history"></i> Login History</button>
+        <button type="button" class="danger" onclick="sidebarAction('logout')"><i class="fas fa-right-from-bracket"></i> Logout</button>
       </div>
     </div>
   </div>
@@ -9705,16 +9699,15 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 
 <div class="app-shell">
 
-
-<nav class="ws-mobile-nav" id="wsDock" aria-label="ઝડપી મેનુ"><button id="wsDockHome" data-ws-view="home"><i class="fas fa-house" aria-hidden="true"></i>મુખ્ય પાનું</button><button id="wsDockEntries" data-ws-view="entries"><i class="fas fa-list-ul" aria-hidden="true"></i>એન્ટ્રી</button><button id="wsDockAdd"><i class="fas fa-plus-circle" aria-hidden="true"></i>નવી એન્ટ્રી</button><button id="wsDockSearch"><i class="fas fa-search" aria-hidden="true"></i>શોધો</button><button id="wsDockProfile"><i class="fas fa-user" aria-hidden="true"></i>પ્રોફાઇલ</button></nav>
+<nav class="ws-mobile-nav" id="wsDock" aria-label="ઝડપી મેનુ"><button type="button" id="wsDockHome" data-ws-view="home"><i class="fas fa-house" aria-hidden="true"></i>મુખ્ય પાનું</button><button type="button" id="wsDockEntries" data-ws-view="entries"><i class="fas fa-list-ul" aria-hidden="true"></i>એન્ટ્રી</button><button type="button" id="wsDockAdd"><i class="fas fa-plus-circle" aria-hidden="true"></i>નવી એન્ટ્રી</button><button type="button" id="wsDockSearch"><i class="fas fa-search" aria-hidden="true"></i>શોધો</button><button type="button" id="wsDockProfile"><i class="fas fa-user" aria-hidden="true"></i>પ્રોફાઇલ</button></nav>
 <main class="main-area">
 <div class="container">
 
 <div class="ws-pagebar"><div><div class="ws-breadcrumb"><span>Smart Ledger</span><span aria-hidden="true">/</span><span id="wsSectionName">હિસાબ</span></div><h1 id="wsPageTitle">મુખ્ય પાનું</h1></div>
 <div class="account-tabs" id="accountTabsHome">
-<button class="account-tab active" data-acc="all" onclick="setAccountFilter('all',this)"><i class="fas fa-list"></i> બધું</button>
-<button class="account-tab" data-acc="cash" onclick="setAccountFilter('cash',this)"><i class="fas fa-money-bill-wave"></i> રોકડ</button>
-<button class="account-tab" data-acc="bank" onclick="setAccountFilter('bank',this)"><i class="fas fa-university"></i> બેંક</button>
+<button type="button" class="account-tab active" data-acc="all" onclick="setAccountFilter('all',this)"><i class="fas fa-list"></i> બધું</button>
+<button type="button" class="account-tab" data-acc="cash" onclick="setAccountFilter('cash',this)"><i class="fas fa-money-bill-wave"></i> રોકડ</button>
+<button type="button" class="account-tab" data-acc="bank" onclick="setAccountFilter('bank',this)"><i class="fas fa-university"></i> બેંક</button>
 </div>
 <div class="studio-page-actions"><time class="ws-date" id="wsToday"></time></div></div>
 
@@ -9730,7 +9723,6 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 
 </div>
 
-
 <!-- PARTY / VIEWER DASHBOARD -->
 <div class="view-section" id="viewPartyDashboard">
 <div class="party-dash-grid">
@@ -9745,18 +9737,16 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 
 </div>
 
-
 <!-- ENTRIES -->
 <div class="view-section" id="viewEntries">
 <div class="card report-section ns-entries-card" id="reportSection">
 <div class="card-header">
-<span class="evm-title-row"><span class="dot"></span> <i class="fas fa-table"></i> <span id="reportHeading">Entries</span><div class="evm-seg-wrap" id="evmViewToggleWrap"><div class="evm-seg" id="evmViewToggle" role="group" aria-label="એન્ટ્રી જોવાની રીત"><button type="button" class="evm-seg-btn active" id="evmBtnGrouped" aria-pressed="true" onclick="evmSetView('grouped')" title="સભ્ય મુજબ જૂથ જુઓ"><i class="fas fa-layer-group"></i><span class="evm-lbl">સભ્ય મુજબ</span></button><button type="button" class="evm-seg-btn" id="evmBtnFlat" aria-pressed="false" onclick="evmSetView('flat')" title="બધી એન્ટ્રી એક યાદીમાં જુઓ"><i class="fas fa-table-list"></i><span class="evm-lbl">બધી એન્ટ્રી</span></button></div></div></span>
+<div class="evm-title-row"><span class="dot"></span> <i class="fas fa-table"></i> <span id="reportHeading">Entries</span><div class="evm-seg-wrap" id="evmViewToggleWrap"><div class="evm-seg" id="evmViewToggle" role="group" aria-label="એન્ટ્રી જોવાની રીત"><button type="button" class="evm-seg-btn active" id="evmBtnGrouped" aria-pressed="true" onclick="evmSetView('grouped')" title="સભ્ય મુજબ જૂથ જુઓ"><i class="fas fa-layer-group"></i><span class="evm-lbl">સભ્ય મુજબ</span></button><button type="button" class="evm-seg-btn" id="evmBtnFlat" aria-pressed="false" onclick="evmSetView('flat')" title="બધી એન્ટ્રી એક યાદીમાં જુઓ"><i class="fas fa-table-list"></i><span class="evm-lbl">બધી એન્ટ્રી</span></button></div></div></div>
 <div class="header-actions-right">
 
-
-<button class="btn" onclick="downloadReportExcel()"><span class="icon"><i class="fas fa-file-excel"></i></span><span class="label">Excel</span></button><button type="button" class="btn" onclick="printLedger('entries')" title="ફિલ્ટર કરેલી એન્ટ્રીઓ પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button>
+<button type="button" class="btn" onclick="downloadReportExcel()"><span class="icon"><i class="fas fa-file-excel"></i></span><span class="label">Excel</span></button><button type="button" class="btn" onclick="printLedger('entries')" title="ફિલ્ટર કરેલી એન્ટ્રીઓ પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button>
 <span id="partyDetailOptions" style="display:none;">
-<button class="btn" id="partyDetailedBtn" onclick="toggleDetailedView()"><span class="icon"><i class="fas fa-list-check"></i></span><span class="label">Detailed</span></button>
+<button type="button" class="btn" id="partyDetailedBtn" onclick="toggleDetailedView()"><span class="icon"><i class="fas fa-list-check"></i></span><span class="label">Detailed</span></button>
 </span>
 </div>
 </div>
@@ -9764,7 +9754,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="date-filter-row">
 <span class="filter-section-label"><i class="fas fa-calendar-alt"></i> Date:</span>
 <select id="datePresetSelect" class="date-preset-select" aria-label="તારીખ પ્રમાણે ગાળો પસંદ કરો" onchange="onPresetSelectChange()"><option value="all">All Dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="last7">Last 7 Days</option><option value="last30">Last 30 Days</option><option value="thisWeek">This Week</option><option value="thisMonth">This Month</option><option value="thisQuarter">This Quarter</option><option value="thisYear">This Year</option><option value="lastMonth">Last Month</option><option value="lastQuarter">Last Quarter</option><option value="lastYear">Last Year</option><option value="thisFinancialYear">This Financial Year</option><option value="lastFinancialYear">Last Financial Year</option><option value="custom">Custom</option></select>
-<div id="customDateInputs" class="date-range-inputs" style="display:none;"><input type="date" id="startDate" onchange="onCustomDateChange()"><span>to</span><input type="date" id="endDate" onchange="onCustomDateChange()"><button class="btn-select-all-dates" onclick="selectAllDates()"><i class="fas fa-calendar-check"></i> All</button><button class="btn-clear-date" onclick="clearDateFilter()"><i class="fas fa-times"></i></button></div>
+<div id="customDateInputs" class="date-range-inputs" style="display:none;"><input type="date" id="startDate" onchange="onCustomDateChange()"><span>to</span><input type="date" id="endDate" onchange="onCustomDateChange()"><button type="button" class="btn-select-all-dates" onclick="selectAllDates()"><i class="fas fa-calendar-check"></i> All</button><button type="button" class="btn-clear-date" onclick="clearDateFilter()"><i class="fas fa-times"></i></button></div>
 <span class="filter-section-label"><i class="fas fa-tags"></i> Cat:</span>
 <div class="multi-select" id="categoryMultiSelect">
 <div class="multi-select-btn" id="categoryMultiBtn" onclick="toggleCategoryDropdown()"><span id="catSelectedText">બધી કેટેગરી</span> <span style="font-size:.6rem;"><i class="fas fa-chevron-down"></i></span></div>
@@ -9772,7 +9762,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 </div>
 <span class="filter-section-label"><i class="fas fa-user"></i> Party:</span>
 <input type="text" id="partySearchInput" list="partySearchList" placeholder="સભ્ય શોધો…" oninput="onPartySearchInput()"><datalist id="partySearchList"></datalist>
-<button class="btn btn-ghost btn-sm" onclick="clearAllReportFilters()" style="color:var(--gray-600);border-color:var(--gray-200);flex-shrink:0;"><i class="fas fa-sync-alt"></i> Clear</button>
+<button type="button" class="btn btn-ghost btn-sm" onclick="clearAllReportFilters()" style="color:var(--gray-600);border-color:var(--gray-200);flex-shrink:0;"><i class="fas fa-sync-alt"></i> Clear</button>
 </div>
 <div class="party-filter-info" id="partyFilterInfo"></div>
 <div class="summary-line" id="categorySummaryLine"><span class="summary-placeholder">Loading summary…</span></div>
@@ -9781,7 +9771,6 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="desktop-hint" id="desktopHint"><i class="fas fa-lightbulb"></i> Tip: Party પર click કરો → Category-wise entries expand થશે · Esc દબાવો → બધા બંધ</div>
 </div>
 </div>
-
 
 <!-- REPORTS -->
 <div class="view-section" id="viewReports">
@@ -9825,10 +9814,10 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <input type="text" id="reportPartySearch" class="ns-tool-input" placeholder="Type to filter…" list="reportPartyList">
 <datalist id="reportPartyList"></datalist>
 <div class="ns-tool-actions">
-<button class="btn btn-outline ns-tool-btn" id="sidebarDetailsBtn" onclick="toggleReportDetails()">
+<button type="button" class="btn btn-outline ns-tool-btn" id="sidebarDetailsBtn" onclick="toggleReportDetails()">
 <i class="fas fa-list"></i> Details: Off
 </button>
-<button class="btn btn-primary ns-tool-btn" onclick="generateReport()">
+<button type="button" class="btn btn-primary ns-tool-btn" onclick="generateReport()">
 <i class="fas fa-search"></i> Generate
 </button>
 </div>
@@ -9840,9 +9829,9 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="report-inline-wrapper">
 <div class="report-inline-actions" id="reportInlineActions" style="display:none;">
 
-<button class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="downloadProtectedPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
-<button class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="downloadGeneratedReportExcel()"><i class="fas fa-file-excel"></i> Excel</button>
-<button class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="shareGeneratedReportPDF()"><i class="fas fa-share-alt"></i> Share</button><button type="button" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="printLedger('report')"><i class="fas fa-print"></i> પ્રિન્ટ</button>
+<button type="button" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="downloadProtectedPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+<button type="button" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="downloadGeneratedReportExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+<button type="button" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="shareGeneratedReportPDF()"><i class="fas fa-share-alt"></i> Share</button><button type="button" class="btn btn-outline btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="printLedger('report')"><i class="fas fa-print"></i> પ્રિન્ટ</button>
 </div>
 <div id="reportOutput" class="report-output">
 <p class="no-data-msg" style="text-align:center;padding:60px 20px;color:var(--gray-500);font-family:var(--font);">
@@ -9854,27 +9843,26 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 </div>
 </div>
 
-
 <!-- CUSTOM MODULE VIEW -->
 <div class="view-section" id="viewCustomModule">
 <div class="card">
 <div class="card-header">
 <span><span class="dot"></span> <i class="fas fa-layer-group" id="customModuleIcon"></i> <span id="customModuleTitle">Module</span></span>
 <div class="header-actions-right">
-<button class="btn" id="addCustomModuleRecordBtn" onclick="openModuleRecordForm()"><span class="icon"><i class="fas fa-plus"></i></span><span class="label">Add</span></button><button type="button" class="btn" onclick="printLedger('module')" title="આ વિભાગ પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button>
+<button type="button" class="btn" id="addCustomModuleRecordBtn" onclick="openModuleRecordForm()"><span class="icon"><i class="fas fa-plus"></i></span><span class="label">Add</span></button><button type="button" class="btn" onclick="printLedger('module')" title="આ વિભાગ પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button>
 </div>
 </div>
 <div class="summary-line" id="customModuleSummaryLine"></div>
 <div class="table-wrapper">
 <table id="customModuleTable">
 <thead><tr>
-<th><i class="fas fa-user"></i> Party</th>
-<th><i class="fas fa-calendar-alt"></i> Date</th>
-<th><i class="fas fa-rupee-sign"></i> Amount</th>
-<th><i class="fas fa-check-circle"></i> Paid</th>
-<th><i class="fas fa-exclamation-circle"></i> Outstanding</th>
-<th><i class="fas fa-gavel"></i> Penalty</th>
-<th><i class="fas fa-info-circle"></i> Status</th>
+<th scope="col"><i class="fas fa-user"></i> Party</th>
+<th scope="col"><i class="fas fa-calendar-alt"></i> Date</th>
+<th scope="col"><i class="fas fa-rupee-sign"></i> Amount</th>
+<th scope="col"><i class="fas fa-check-circle"></i> Paid</th>
+<th scope="col"><i class="fas fa-exclamation-circle"></i> Outstanding</th>
+<th scope="col"><i class="fas fa-gavel"></i> Penalty</th>
+<th scope="col"><i class="fas fa-info-circle"></i> Status</th>
 </tr></thead>
 <tbody id="customModuleTableBody"><tr class="no-data"><td colspan="7">No records yet.</td></tr></tbody>
 </table>
@@ -9883,7 +9871,6 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 </div>
 </div>
 
-
 <!-- LOAN FORM -->
 <div class="view-section" id="viewLoanForm">
   <div id="loanFormListView">
@@ -9891,19 +9878,19 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       <div class="card-header">
         <span><span class="dot"></span> <i class="fas fa-file-invoice-dollar"></i> લોન અરજીઓ</span>
         <div class="header-actions-right">
-          <button type="button" class="btn" onclick="printLedger('loan-list')" title="લોન અરજીઓની યાદી પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button><button class="btn" id="btnNewLoanForm" onclick="startNewLoanForm()"><span class="icon"><i class="fas fa-plus"></i></span><span class="label">New</span></button>
+          <button type="button" class="btn" onclick="printLedger('loan-list')" title="લોન અરજીઓની યાદી પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button><button type="button" class="btn" id="btnNewLoanForm" onclick="startNewLoanForm()"><span class="icon"><i class="fas fa-plus"></i></span><span class="label">New</span></button>
         </div>
       </div>
       <div class="summary-line" id="loanFormsSummaryLine"></div>
       <div class="table-wrapper">
         <table id="loanFormsTable">
           <thead><tr>
-            <th><i class="fas fa-hashtag"></i> ફોર્મ નંબર</th>
-            <th><i class="fas fa-calendar-alt"></i> તારીખ</th>
-            <th><i class="fas fa-user"></i> નામ</th>
-            <th><i class="fas fa-rupee-sign"></i> રકમ</th>
-            <th><i class="fas fa-info-circle"></i> સ્થિતિ</th>
-            <th>ક્રિયા</th>
+            <th scope="col"><i class="fas fa-hashtag"></i> ફોર્મ નંબર</th>
+            <th scope="col"><i class="fas fa-calendar-alt"></i> તારીખ</th>
+            <th scope="col"><i class="fas fa-user"></i> નામ</th>
+            <th scope="col"><i class="fas fa-rupee-sign"></i> રકમ</th>
+            <th scope="col"><i class="fas fa-info-circle"></i> સ્થિતિ</th>
+            <th scope="col">ક્રિયા</th>
           </tr></thead>
           <tbody id="loanFormsTbody"><tr class="no-data"><td colspan="6">કોઈ લોન અરજી નથી.</td></tr></tbody>
         </table>
@@ -9987,7 +9974,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
               </div>
               <table class="loan-plans-table" id="loanPlansTable">
                 <thead><tr>
-                  <th>રકમ</th><th>ફાઇલ ચાર્જ</th><th>કુલ હપ્તા</th><th>હપ્તાની રકમ</th><th>છેલ્લો હપ્તો</th><th>જમીન</th>
+                  <th scope="col">રકમ</th><th scope="col">ફાઇલ ચાર્જ</th><th scope="col">કુલ હપ્તા</th><th scope="col">હપ્તાની રકમ</th><th scope="col">છેલ્લો હપ્તો</th><th scope="col">જમીન</th>
                 </tr></thead>
                 <tbody id="loanPlansTbody"></tbody>
               </table>
@@ -10060,18 +10047,17 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       </div>
 
       <div class="loan-editor-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--gray-200);justify-content:flex-end;">
-        <button class="btn btn-ghost" style="color:var(--gray-600);border-color:var(--gray-300);" onclick="backToLoanFormList()"><i class="fas fa-times"></i> Cancel</button>
-        <button class="btn btn-danger" id="btnLoanDelete" style="display:none;" onclick="deleteCurrentLoanForm()"><i class="fas fa-trash"></i> Delete</button>
+        <button type="button" class="btn btn-ghost" style="color:var(--gray-600);border-color:var(--gray-300);" onclick="backToLoanFormList()"><i class="fas fa-times"></i> Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnLoanDelete" style="display:none;" onclick="deleteCurrentLoanForm()"><i class="fas fa-trash"></i> Delete</button>
         
-        <button class="btn btn-primary" id="btnLoanSaveDraft" onclick="saveLoanFormDraft()"><i class="fas fa-save"></i> Save Draft</button>
-        <button class="btn btn-success" id="btnLoanSubmit" onclick="submitLoanForm()"><i class="fas fa-paper-plane"></i> Submit</button>
-        <button class="btn btn-accent" id="btnLoanAccept" style="display:none;" onclick="acceptLoanForm()"><i class="fas fa-check-double"></i> Accept</button>
-        <button class="btn btn-danger" id="btnLoanReject" style="display:none;" onclick="banLoanForm()"><i class="fas fa-ban"></i> Reject</button>
+        <button type="button" class="btn btn-primary" id="btnLoanSaveDraft" onclick="saveLoanFormDraft()"><i class="fas fa-save"></i> Save Draft</button>
+        <button type="button" class="btn btn-success" id="btnLoanSubmit" onclick="submitLoanForm()"><i class="fas fa-paper-plane"></i> Submit</button>
+        <button type="button" class="btn btn-accent" id="btnLoanAccept" style="display:none;" onclick="acceptLoanForm()"><i class="fas fa-check-double"></i> Accept</button>
+        <button type="button" class="btn btn-danger" id="btnLoanReject" style="display:none;" onclick="banLoanForm()"><i class="fas fa-ban"></i> Reject</button>
       </div>
     </div>
   </div>
 </div>
-
 
 <!-- GUARANTOR CHANGE FORM -->
 <div class="view-section" id="viewGuarantorChange">
@@ -10080,19 +10066,19 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       <div class="card-header">
         <span><span class="dot"></span> <i class="fas fa-user-shield"></i> જામીન બદલવાનું ફોર્મ</span>
         <div class="header-actions-right">
-          <button type="button" class="btn" onclick="printLedger('gc-list')" title="ફોર્મની યાદી પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button><button class="btn" onclick="startNewGuarantorChangeForm()"><span class="icon"><i class="fas fa-plus"></i></span><span class="label">New</span></button>
+          <button type="button" class="btn" onclick="printLedger('gc-list')" title="ફોર્મની યાદી પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button><button type="button" class="btn" onclick="startNewGuarantorChangeForm()"><span class="icon"><i class="fas fa-plus"></i></span><span class="label">New</span></button>
         </div>
       </div>
       <div class="summary-line" id="gcSummaryLine"></div>
       <div class="table-wrapper">
         <table id="gcTable">
           <thead><tr>
-            <th><i class="fas fa-hashtag"></i> ફોર્મ નં</th>
-            <th><i class="fas fa-calendar-alt"></i> તારીખ</th>
-            <th><i class="fas fa-user"></i> અરજદાર</th>
-            <th><i class="fas fa-rupee-sign"></i> લોન રકમ</th>
-            <th><i class="fas fa-list-ol"></i> ભરેલ હપ્તા</th>
-            <th>ક્રિયા</th>
+            <th scope="col"><i class="fas fa-hashtag"></i> ફોર્મ નં</th>
+            <th scope="col"><i class="fas fa-calendar-alt"></i> તારીખ</th>
+            <th scope="col"><i class="fas fa-user"></i> અરજદાર</th>
+            <th scope="col"><i class="fas fa-rupee-sign"></i> લોન રકમ</th>
+            <th scope="col"><i class="fas fa-list-ol"></i> ભરેલ હપ્તા</th>
+            <th scope="col">ક્રિયા</th>
           </tr></thead>
           <tbody id="gcTbody"><tr class="no-data"><td colspan="6">કોઈ ફોર્મ નથી.</td></tr></tbody>
         </table>
@@ -10105,7 +10091,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       <div class="card-header">
         <span><span class="dot"></span> <i class="fas fa-user-shield"></i> <span id="gcEditorTitle">જામીન બદલવાનું ફોર્મ</span></span>
         <div class="header-actions-right">
-          <button type="button" class="btn" onclick="printLedger('gc-form')" title="જામીન બદલવાનું ફોર્મ પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button><button class="btn" onclick="backToGcList()"><span class="icon"><i class="fas fa-arrow-left"></i></span><span class="label">Back</span></button>
+          <button type="button" class="btn" onclick="printLedger('gc-form')" title="જામીન બદલવાનું ફોર્મ પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button><button type="button" class="btn" onclick="backToGcList()"><span class="icon"><i class="fas fa-arrow-left"></i></span><span class="label">Back</span></button>
           
         </div>
       </div>
@@ -10213,15 +10199,14 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--gray-200);justify-content:flex-end;">
-        <button class="btn btn-ghost" style="color:var(--gray-600);border-color:var(--gray-300);" onclick="backToGcList()"><i class="fas fa-times"></i> Cancel</button>
-        <button class="btn btn-danger" id="btnGcDelete" style="display:none;" onclick="deleteGuarantorChangeForm()"><i class="fas fa-trash"></i> Delete</button>
+        <button type="button" class="btn btn-ghost" style="color:var(--gray-600);border-color:var(--gray-300);" onclick="backToGcList()"><i class="fas fa-times"></i> Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnGcDelete" style="display:none;" onclick="deleteGuarantorChangeForm()"><i class="fas fa-trash"></i> Delete</button>
         
-        <button class="btn btn-success" onclick="saveGuarantorChangeForm()"><i class="fas fa-save"></i> સેવ</button>
+        <button type="button" class="btn btn-success" onclick="saveGuarantorChangeForm()"><i class="fas fa-save"></i> સેવ</button>
       </div>
     </div>
   </div>
 </div>
-
 
 <!-- AVAILABLE GUARANTORS VIEW -->
 <div class="view-section" id="viewAvailableGuarantors">
@@ -10232,7 +10217,6 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div id="availGcResults"></div>
 </div>
 </div>
-
 
 <!-- MESSAGES -->
 <div class="view-section" id="viewMessages">
@@ -10257,7 +10241,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
     <div class="msg-list" id="msgList"><p class="no-data" style="text-align:center;padding:30px;">હજી કોઈ સંદેશ નથી.</p></div>
     <div class="msg-compose">
       <textarea id="msgInput" placeholder="તમારો સંદેશ લખો…"></textarea>
-      <button class="btn btn-primary" onclick="sendMessage()"><i class="fas fa-paper-plane"></i> મોકલો</button>
+      <button type="button" class="btn btn-primary" onclick="sendMessage()"><i class="fas fa-paper-plane"></i> મોકલો</button>
     </div>
   </section>
 </div>
@@ -10268,38 +10252,34 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 </div>
 </main>
 </div>
-<button class="fab" id="fabAddEntry" onclick="openEntryForm()" style="display:none;"><span class="fab-icon"><i class="fas fa-plus"></i></span></button>
+<button type="button" class="fab" id="fabAddEntry" onclick="openEntryForm()" style="display:none;"><span class="fab-icon"><i class="fas fa-plus"></i></span></button>
 </div>
-
 
 <!-- VIEW ENTRY MODAL -->
 <div class="modal-overlay" id="viewEntryModal" style="display:none;">
 <div class="modal view-entry-modal">
 <button type="button" class="btn btn-sm" onclick="printLedger('receipt')" title="રસીદ પ્રિન્ટ કરો" style="position:absolute;top:12px;right:48px;z-index:2;color:var(--navy);border:1px solid var(--gray-300);background:#fff;"><i class="fas fa-print"></i> પ્રિન્ટ</button>
-<button class="modal-close" onclick="closeViewEntry()"><i class="fas fa-times"></i></button>
+<button type="button" class="modal-close" onclick="closeViewEntry()"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-eye"></i> એન્ટ્રીની વિગત</h3>
 <div id="viewEntryContent"></div>
 </div>
 </div>
 
-
 <!-- PROFILE MODAL -->
-<div class="modal-overlay" id="profileModal" style="display:none;"><div class="modal" style="max-width:460px;"><button class="modal-close" onclick="closeProfile()" aria-label="બંધ કરો"><i class="fas fa-times"></i></button><h3><i class="fas fa-user-edit"></i> પ્રોફાઇલ સુધારો</h3>
+<div class="modal-overlay" id="profileModal" style="display:none;"><div class="modal" style="max-width:460px;"><button type="button" class="modal-close" onclick="closeProfile()" aria-label="બંધ કરો"><i class="fas fa-times"></i></button><h3><i class="fas fa-user-edit"></i> પ્રોફાઇલ સુધારો</h3>
 <div class="form-group"><label for="profileNameInput">પૂરું નામ *</label><input type="text" id="profileNameInput" maxlength="120" placeholder="દા.ત. અબ્બાસ અંસારી"></div>
 <div class="form-group"><label for="profileFatherName">પિતાનું નામ</label><input type="text" id="profileFatherName" maxlength="120"></div>
 <div class="form-group"><label for="profileAddress">સરનામું</label><textarea id="profileAddress" rows="2" maxlength="500" style="width:100%;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;background:var(--gray-50);font-family:var(--font);"></textarea></div>
 <div class="form-group"><label for="profileOccupation">વ્યવસાય</label><input type="text" id="profileOccupation" maxlength="120"></div>
 <div class="form-group"><label for="profileMobile">મોબાઇલ નંબર *</label><input type="tel" id="profileMobile" class="auto-prefix-mobile" inputmode="numeric" placeholder="+91 98765 43210" maxlength="16"></div>
-<div class="form-group"><label for="profileNewPassword">નવો પાસવર્ડ (ખાલી રાખો તો જૂનો જ રહેશે)</label><input type="password" id="profileNewPassword" placeholder="ઓછામાં ઓછા 4 અક્ષર" minlength="4"></div>
-<div class="modal-actions"><button class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> ફેરફાર સેવ કરો</button><button class="btn" type="button" onclick="closeProfile()">રદ કરો</button></div>
+<div class="form-group"><label for="profileNewPassword">નવો પાસવર્ડ (ખાલી રાખો તો જૂનો જ રહેશે)</label><input type="password" autocomplete="new-password" id="profileNewPassword" placeholder="ઓછામાં ઓછા 4 અક્ષર" minlength="4"></div>
+<div class="modal-actions"><button type="button" class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> ફેરફાર સેવ કરો</button><button class="btn" type="button" onclick="closeProfile()">રદ કરો</button></div>
 </div></div>
-
 
 <!-- LOGIN HISTORY MODAL -->
-<div class="modal-overlay" id="loginHistoryModal" style="display:none;"><div class="modal" style="max-width:480px;"><button class="modal-close" onclick="closeLoginHistory()"><i class="fas fa-times"></i></button><h3><i class="fas fa-history"></i> Login History</h3>
+<div class="modal-overlay" id="loginHistoryModal" style="display:none;"><div class="modal" style="max-width:480px;"><button type="button" class="modal-close" onclick="closeLoginHistory()"><i class="fas fa-times"></i></button><h3><i class="fas fa-history"></i> Login History</h3>
 <ul class="login-history-list" id="loginHistoryList"><li style="text-align:center;color:var(--gray-500);">No history yet</li></ul>
 </div></div>
-
 
 <style id="party-type-category-fields">
 .party-default-row{display:flex;gap:6px;align-items:center;width:100%;flex-wrap:wrap}
@@ -10312,7 +10292,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 </style>
 <!-- ENTRY MODAL -->
 <div class="entry-modal-overlay" id="entryFormModal" role="dialog" aria-modal="true" aria-label="એન્ટ્રી ફોર્મ" style="display:none;"><div class="entry-modal" id="entryModalInner">
-<div class="entry-modal-header"><div class="em-title"><span class="dot"></span> <i class="fas fa-plus-circle"></i> <span id="entryModalTitle">નવી એન્ટ્રી</span></div><button class="em-close" onclick="closeEntryForm()" aria-label="બંધ કરો" title="બંધ કરો"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+<div class="entry-modal-header"><div class="em-title"><span class="dot"></span> <i class="fas fa-plus-circle"></i> <span id="entryModalTitle">નવી એન્ટ્રી</span></div><button type="button" class="em-close" onclick="closeEntryForm()" aria-label="બંધ કરો" title="બંધ કરો"><i class="fas fa-times" aria-hidden="true"></i></button></div>
 <div class="entry-modal-body">
 <div class="live-clock"><i class="fas fa-clock"></i> <span id="liveClock"></span></div>
 <form id="entryForm" autocomplete="off">
@@ -10339,7 +10319,6 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="entry-modal-footer"><span><i class="fas fa-lightbulb"></i> Tip: Press <kbd>ESC</kbd> to close</span><span style="margin-left:auto;"><i class="fas fa-pen"></i> Fill all fields &amp; submit</span></div>
 </div></div>
 
-
 <!-- LOAN PENALTY TARGET PICKER -->
 <div class="modal-overlay" id="entryPenaltyPicker" style="display:none;" onclick="if(event.target===this)closeEntryPenaltyPicker()">
 <div class="modal penalty-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="entryPenaltyPickerTitle">
@@ -10348,21 +10327,20 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="penalty-picker-foot"><button type="button" class="btn btn-primary btn-sm" onclick="closeEntryPenaltyPicker()">પૂર્ણ</button></div>
 </div></div>
 
-
 <!-- SETTINGS -->
 <div class="modal-overlay" id="settingsModal" style="display:none;">
 <div class="settings-panel">
-<aside class="settings-sidebar">
-<div class="settings-sidebar-head"><span class="dot"></span><span>સેટિંગ</span><button class="settings-close" onclick="closeSettings()" aria-label="Close settings"><i class="fas fa-times"></i></button></div>
-<label class="settings-search-label" for="settingsSearch">વિકલ્પ શોધો</label><input id="settingsSearch" type="search" placeholder="શોધો — સભ્ય, લોન, પ્રિન્ટ…" oninput="filterSettingsNavigation(this.value)"><button type="button" class="ws-settings-menu" id="wsSettingsMenu" aria-expanded="false" aria-controls="settingsNav">વિભાગો બતાવો <i class="fas fa-chevron-down" aria-hidden="true"></i></button><nav class="settings-nav" id="settingsNav" role="navigation" aria-label="સેટિંગ વિભાગો"><details class="settings-group" data-group="ledger" open><summary>સભ્યો, હિસાબ અને લોન</summary><button data-search="પાર્ટી નામ ખાતા Parties" id="tabParties" class="active" onclick="switchSettingsTab('parties')"><i class="fas fa-users"></i> સભ્યો</button><button data-search="ખાતાં પ્રકાર કેટેગરી વિભાગ મોડ્યુલ Accounts Categories Modules" id="tabAccounts" onclick="switchSettingsTab('accounts')"><i class="fas fa-layer-group"></i> હિસાબનાં ખાતાં</button><button data-search="શરતો સ્લેબ લોન હપ્તા Terms installments plans loan" id="tabLoan" onclick="switchSettingsTab('loan')"><i class="fas fa-file-contract"></i> લોન શરતો અને હપ્તા</button></details><details class="settings-group" data-group="accounts"><summary>સુરક્ષા અને ખાતું</summary><button data-search="પ્રોફાઇલ પાસવર્ડ Profile" id="tabProfile" onclick="switchSettingsTab('profile')"><i class="fas fa-user-pen"></i> મારું ખાતું</button><button data-search="યુઝર લોગિન Users" id="tabUsers" onclick="switchSettingsTab('users')"><i class="fas fa-user-gear"></i> લોગિન અને અધિકાર</button></details><details class="settings-group" data-group="display"><summary>દેખાવ, પ્રિન્ટ અને રિપોર્ટ</summary><button data-search="દેખાવ અક્ષર જગ્યા ગતિ Appearance" id="tabAppearance" onclick="switchSettingsTab('appearance')"><i class="fas fa-sliders"></i> દેખાવ અને ભાષા</button><button data-search="લોગો નામ Logo" id="tabLogo" onclick="switchSettingsTab('logo')"><i class="fas fa-image"></i> મંડળનું નામ અને લોગો</button><button data-search="રિપોર્ટ કોલમ એન્ટ્રી યાદી ડિફોલ્ટ દૃશ્ય ટોગલ સભ્ય મુજબ બધી એન્ટ્રી Entries default view toggle" id="tabReports" onclick="switchSettingsTab('reports')"><i class="fas fa-columns"></i> રિપોર્ટની કોલમ</button></details><details class="settings-group" data-group="print"><summary>પ્રિન્ટ</summary><button data-search="પ્રિન્ટ લેટરહેડ કાગળ A4 A5 સહી શબ્દોમાં લોગો Print letterhead paper signature" id="tabPrint" onclick="switchSettingsTab('print')"><i class="fas fa-print"></i> પ્રિન્ટ અને લેટરહેડ</button></details><details class="settings-group" data-group="storage"><summary>ડેટા, બેકઅપ અને સિસ્ટમ</summary><button data-search="ડેટા બેકઅપ રિસ્ટોર Data backup restore export" id="tabData" onclick="switchSettingsTab('data')"><i class="fas fa-database"></i> બેકઅપ અને પુનઃસ્થાપન</button><button data-search="ક્લાઉડ સિંક Cloud" id="tabCloud" onclick="switchSettingsTab('cloud')"><i class="fas fa-cloud"></i> ક્લાઉડ સિંક</button><button data-search="અપડેટ નવું વર્ઝન update version" id="tabUpdate" onclick="switchSettingsTab('update')"><i class="fas fa-rotate"></i> એપ અપડેટ</button><button data-search="app install download QR એપ ઇન્સ્ટોલ ડાઉનલોડ" id="tabAppInstall" onclick="switchSettingsTab('appInstall')"><i class="fas fa-qrcode"></i> <span data-aym-login-copy="partyQrTitle">બધા પાર્ટી માટે એપ QR</span></button></details><p id="settingsNoResults" hidden>કોઈ વિકલ્પ મળ્યો નથી.</p><div class="aym-ver-nav" onclick="aymOpenUpdate()" role="button" tabindex="0">એપ વર્ઝન <b id="aymVerNav">v1.0.7</b><span class="aym-ver-dot" id="aymVerNavDot"></span></div></nav>
+<aside class="settings-sidebar" aria-label="સેટિંગ વિભાગો">
+<div class="settings-sidebar-head"><span class="dot"></span><span>સેટિંગ</span><button type="button" class="settings-close" onclick="closeSettings()" aria-label="Close settings"><i class="fas fa-times"></i></button></div>
+<label class="settings-search-label" for="settingsSearch">વિકલ્પ શોધો</label><input id="settingsSearch" type="search" placeholder="શોધો — સભ્ય, લોન, પ્રિન્ટ…" oninput="filterSettingsNavigation(this.value)"><button type="button" class="ws-settings-menu" id="wsSettingsMenu" aria-expanded="false" aria-controls="settingsNav">વિભાગો બતાવો <i class="fas fa-chevron-down" aria-hidden="true"></i></button><nav class="settings-nav" id="settingsNav" aria-label="સેટિંગ વિભાગો"><details class="settings-group" data-group="ledger" open><summary>સભ્યો, હિસાબ અને લોન</summary><button type="button" data-search="પાર્ટી નામ ખાતા Parties" id="tabParties" class="active" onclick="switchSettingsTab('parties')"><i class="fas fa-users"></i> સભ્યો</button><button type="button" data-search="ખાતાં પ્રકાર કેટેગરી વિભાગ મોડ્યુલ Accounts Categories Modules" id="tabAccounts" onclick="switchSettingsTab('accounts')"><i class="fas fa-layer-group"></i> હિસાબનાં ખાતાં</button><button type="button" data-search="શરતો સ્લેબ લોન હપ્તા Terms installments plans loan" id="tabLoan" onclick="switchSettingsTab('loan')"><i class="fas fa-file-contract"></i> લોન શરતો અને હપ્તા</button></details><details class="settings-group" data-group="accounts"><summary>સુરક્ષા અને ખાતું</summary><button type="button" data-search="પ્રોફાઇલ પાસવર્ડ Profile" id="tabProfile" onclick="switchSettingsTab('profile')"><i class="fas fa-user-pen"></i> મારું ખાતું</button><button type="button" data-search="યુઝર લોગિન Users" id="tabUsers" onclick="switchSettingsTab('users')"><i class="fas fa-user-gear"></i> લોગિન અને અધિકાર</button></details><details class="settings-group" data-group="display"><summary>દેખાવ, પ્રિન્ટ અને રિપોર્ટ</summary><button type="button" data-search="દેખાવ અક્ષર જગ્યા ગતિ Appearance" id="tabAppearance" onclick="switchSettingsTab('appearance')"><i class="fas fa-sliders"></i> દેખાવ અને ભાષા</button><button type="button" data-search="લોગો નામ Logo" id="tabLogo" onclick="switchSettingsTab('logo')"><i class="fas fa-image"></i> મંડળનું નામ અને લોગો</button><button type="button" data-search="રિપોર્ટ કોલમ એન્ટ્રી યાદી ડિફોલ્ટ દૃશ્ય ટોગલ સભ્ય મુજબ બધી એન્ટ્રી Entries default view toggle" id="tabReports" onclick="switchSettingsTab('reports')"><i class="fas fa-columns"></i> રિપોર્ટની કોલમ</button></details><details class="settings-group" data-group="print"><summary>પ્રિન્ટ</summary><button type="button" data-search="પ્રિન્ટ લેટરહેડ કાગળ A4 A5 સહી શબ્દોમાં લોગો Print letterhead paper signature" id="tabPrint" onclick="switchSettingsTab('print')"><i class="fas fa-print"></i> પ્રિન્ટ અને લેટરહેડ</button></details><details class="settings-group" data-group="storage"><summary>ડેટા, બેકઅપ અને સિસ્ટમ</summary><button type="button" data-search="ડેટા બેકઅપ રિસ્ટોર Data backup restore export" id="tabData" onclick="switchSettingsTab('data')"><i class="fas fa-database"></i> બેકઅપ અને પુનઃસ્થાપન</button><button type="button" data-search="ક્લાઉડ સિંક Cloud" id="tabCloud" onclick="switchSettingsTab('cloud')"><i class="fas fa-cloud"></i> ક્લાઉડ સિંક</button><button type="button" data-search="અપડેટ નવું વર્ઝન update version" id="tabUpdate" onclick="switchSettingsTab('update')"><i class="fas fa-rotate"></i> એપ અપડેટ</button><button type="button" data-search="app install download QR એપ ઇન્સ્ટોલ ડાઉનલોડ" id="tabAppInstall" onclick="switchSettingsTab('appInstall')"><i class="fas fa-qrcode"></i> <span data-aym-login-copy="partyQrTitle">બધા પાર્ટી માટે એપ QR</span></button></details><p id="settingsNoResults" hidden>કોઈ વિકલ્પ મળ્યો નથી.</p><div class="aym-ver-nav" onclick="aymOpenUpdate()" role="button" tabindex="0">એપ વર્ઝન <b id="aymVerNav">v1.0.7</b><span class="aym-ver-dot" id="aymVerNavDot"></span></div></nav>
 </aside>
-<section class="settings-content" role="region" aria-label="સેટિંગનું કામકાજ">
+<section class="settings-content" aria-label="સેટિંગનું કામકાજ">
 <div class="settings-section-heading"><span>સેટિંગ</span><button type="button" class="ws-settings-back" id="wsSettingsBack" hidden><i class="fas fa-arrow-left" aria-hidden="true"></i> બધા વિકલ્પો</button><h2 id="settingsSectionTitle">પાર્ટીઓ</h2><button type="button" class="aym-settings-close" onclick="closeSettings()" aria-label="સેટિંગ બંધ કરો" title="સેટિંગ બંધ કરો"><i class="fas fa-times" aria-hidden="true"></i></button></div>
 <div id="wsSettingsHome" class="ws-settings-home" hidden></div>
 <div id="settingsAppInstall" class="settings-panel-section" style="display:none;"><div class="settings-panel-scroll">
 <div class="preference-card aym-app-install-card">
-  <div class="aym-app-install-heading"><span class="aym-app-install-icon"><i class="fas fa-mobile-alt" aria-hidden="true"></i></span><span><h3 data-aym-login-copy="partyQrHeading">One app QR for every party</h3><p data-aym-login-copy="partyQrText">Share this same QR with all parties. It opens the app; each party uses their registered mobile to sign in.</p></span></div>
-  <div class="aym-app-install-body"><div class="aym-app-install-qr"><img id="aymSettingsAppDownloadQr" alt="QR code to open AYM Smart Ledger" loading="eager"></div><div class="aym-app-install-actions"><a id="aymSettingsAppDownloadLink" class="btn btn-primary" href="https://aym14.github.io/aym.modasa/" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> <span data-aym-login-copy="openApp">Open app</span></a><a id="aymSettingsAppDownloadSave" class="btn" href="#" download="AYM-Smart-Ledger-Party-App-QR.png" hidden><i class="fas fa-download" aria-hidden="true"></i> <span data-aym-login-copy="downloadPartyQr">Download QR image</span></a><small data-aym-login-copy="appInstallNote">Android: browser menu &gt; Install app. iPhone: Share &gt; Add to Home Screen.</small></div></div><div class="aym-party-app-qr-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="partyQrPrivacy">This is one public app link for all parties. It contains no account password or Cloud Sync key.</span></div>
+  <div class="aym-app-install-heading"><span class="aym-app-install-icon"><i class="fas fa-mobile-alt" aria-hidden="true"></i></span><div><h3 data-aym-login-copy="partyQrHeading">One app QR for every party</h3><p data-aym-login-copy="partyQrText">Share this same QR with all parties. It opens the app; each party uses their registered mobile to sign in.</p></div></div>
+  <div class="aym-app-install-body"><div class="aym-app-install-qr"><img id="aymSettingsAppDownloadQr" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="QR code to open AYM Smart Ledger" loading="eager"></div><div class="aym-app-install-actions"><a id="aymSettingsAppDownloadLink" class="btn btn-primary" href="https://aym14.github.io/aym.modasa/" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> <span data-aym-login-copy="openApp">Open app</span></a><a id="aymSettingsAppDownloadSave" class="btn" href="#" download="AYM-Smart-Ledger-Party-App-QR.png" hidden><i class="fas fa-download" aria-hidden="true"></i> <span data-aym-login-copy="downloadPartyQr">Download QR image</span></a><small data-aym-login-copy="appInstallNote">Android: browser menu &gt; Install app. iPhone: Share &gt; Add to Home Screen.</small></div></div><div class="aym-party-app-qr-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="partyQrPrivacy">This is one public app link for all parties. It contains no account password or Cloud Sync key.</span></div>
   <div class="aym-app-install-separate"><i class="fas fa-circle-info" aria-hidden="true"></i> <span data-aym-login-copy="appSettingsSeparate">This QR opens the app only. To connect a trusted admin device to shared data, use the separate Join QR under Settings → Cloud Sync.</span></div>
 </div>
 </div></div><div id="settingsUpdate" class="settings-panel-section" style="display:none;"><div class="settings-panel-scroll">
@@ -10455,8 +10433,8 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="form-group"><label>સરનામું</label><textarea id="settingsProfileAddress" rows="2" maxlength="500" style="width:100%;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;background:var(--gray-50);font-family:var(--font);"></textarea></div>
 <div class="form-group"><label>વ્યવસાય</label><input type="text" id="settingsProfileOccupation" maxlength="120"></div>
 <div class="form-group"><label for="settingsProfileMobile">મોબાઇલ નંબર</label><input type="tel" id="settingsProfileMobile" class="auto-prefix-mobile" inputmode="numeric" placeholder="+91 9876543210" maxlength="14"></div>
-<div class="form-group"><label>નવો પાસવર્ડ (જરૂરી નથી)</label><input type="password" id="settingsProfileNewPassword" placeholder="Min 4 characters"></div><div class="form-group"><label for="settingsProfilePasswordConfirm">પાસવર્ડ ફરી લખો</label><input type="password" id="settingsProfilePasswordConfirm" placeholder="એ જ પાસવર્ડ ફરી લખો" maxlength="80"></div>
-<div class="modal-actions"><button class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> ફેરફાર સેવ કરો</button></div>
+<div class="form-group"><label>નવો પાસવર્ડ (જરૂરી નથી)</label><input type="password" autocomplete="new-password" id="settingsProfileNewPassword" placeholder="Min 4 characters"></div><div class="form-group"><label for="settingsProfilePasswordConfirm">પાસવર્ડ ફરી લખો</label><input type="password" autocomplete="new-password" id="settingsProfilePasswordConfirm" placeholder="એ જ પાસવર્ડ ફરી લખો" maxlength="80"></div>
+<div class="modal-actions"><button type="button" class="btn btn-primary" onclick="saveProfile()"><i class="fas fa-save"></i> ફેરફાર સેવ કરો</button></div>
 </div>
 </div>
 
@@ -10488,7 +10466,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="inline-add-label"><i class="fas fa-plus-circle"></i> નવી કેટેગરી ઉમેરો</div>
 <input type="text" id="newCategoryName" placeholder="Category Name">
 <select id="newCategoryType"><option value="income">Income</option><option value="expense">Expense</option></select>
-<button class="btn btn-primary btn-sm" onclick="addCategoryFromSettings()"><i class="fas fa-plus"></i> Add</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="addCategoryFromSettings()"><i class="fas fa-plus"></i> Add</button>
 </div>
 </div>
 
@@ -10510,10 +10488,9 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <select id="newModuleGivenCat" style="flex:1 1 130px;"><option value="">-- આપવાની કેટેગરી (જાવક) --</option></select>
 <select id="newModuleRecoveryCat" style="flex:1 1 130px;" aria-label="વસૂલાતની કેટેગરી (આવક)"><option value="">-- વસૂલાતની કેટેગરી (આવક) --</option></select>
 </div>
-<button class="btn btn-primary btn-sm" onclick="addCustomModule()" style="margin-top:6px;"><i class="fas fa-plus"></i> વિભાગ બનાવો</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="addCustomModule()" style="margin-top:6px;"><i class="fas fa-plus"></i> વિભાગ બનાવો</button>
 </div>
 </div>
-
 
 <!-- ===== UNIFIED ACCOUNTS PANEL (one data model: types + sections) ===== -->
 <div id="settingsAccounts" class="settings-panel-section" style="display:none;">
@@ -10622,15 +10599,15 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
             <label>વસૂલાતની કેટેગરી (આવક)<input type="text" id="acctRecName" placeholder="આપોઆપ: નામ વસૂલાત" autocomplete="off"></label>
           </div>
           <div class="wiz-hint" style="margin:-4px 0 10px">ખાલી છોડશો તો પગલું 1 ના નામ પરથી આપોઆપ ભરાઈ જશે.</div>
-          <label class="wiz-fld">વિભાગનો પ્રકાર
-            <div class="acct-kindrow">
+          <span class="wiz-fld"><label for="acctKind">વિભાગનો પ્રકાર</label>
+            <span class="acct-kindrow">
               <select id="acctKind" onchange="aymKindHint()"></select>
               <button type="button" class="acct-mini" title="નવો પ્રકાર ઉમેરો" onclick="aymKindAdd('new')">➕</button>
               <button type="button" class="acct-mini del" title="પસંદ કરેલો પ્રકાર ડિલીટ કરો" onclick="aymKindDelete('new')">🗑</button>
               <button type="button" class="acct-mini" title="સામાન્ય વિભાગ પર રીસેટ" onclick="aymKindReset('new')">↺</button>
-            </div>
+            </span>
             <small class="acct-kindhint" id="acctKindHint">પસંદ: સામાન્ય વિભાગ · નામ પરથી કંઈ ફિક્સ થતું નથી</small>
-          </label>
+          </span>
           <div class="acct-kindadd" id="acctKindAddBox" style="display:none">
             <span class="hint">નવા વિભાગના પ્રકારનું નામ લખો — ઉમેરતાં જ ડ્રોપડાઉનમાં દેખાશે અને પસંદ થઈ જશે.</span>
             <input type="text" id="acctNewKindName" placeholder="દા.ત. બચત વિભાગ / અનુદાન વિભાગ" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();aymKindConfirm()}">
@@ -10697,7 +10674,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
   <div class="table-wrapper" style="max-height:280px;">
     <table id="loanSlabsSettingsTable" style="min-width:auto;font-size:.66rem;">
       <thead><tr>
-        <th>રકમ</th><th>ફાઇલ ચાર્જ</th><th style="text-align:center;">હપ્તા</th><th>હપ્તા રકમ</th><th>છેલ્લો</th><th style="text-align:center;">જમીન</th><th style="text-align:right;">ક્રિયા</th>
+        <th scope="col">રકમ</th><th scope="col">ફાઇલ ચાર્જ</th><th scope="col" style="text-align:center;">હપ્તા</th><th scope="col">હપ્તા રકમ</th><th scope="col">છેલ્લો</th><th scope="col" style="text-align:center;">જમીન</th><th scope="col" style="text-align:right;">ક્રિયા</th>
       </tr></thead>
       <tbody id="loanSlabsSettingsBody"></tbody>
     </table>
@@ -10713,7 +10690,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       <input type="number" id="nsLastAmt" placeholder="છેલ્લો" step="0.01" min="0" style="min-height:32px;font-size:.72rem;">
       <input type="text" id="nsLand" placeholder="જમીન" style="min-height:32px;font-size:.72rem;">
     </div>
-    <button class="btn btn-primary btn-sm" onclick="addLoanSlab()" style="align-self:flex-end;margin-top:6px;"><i class="fas fa-plus"></i> ઉમેરો</button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="addLoanSlab()" style="align-self:flex-end;margin-top:6px;"><i class="fas fa-plus"></i> ઉમેરો</button>
   </div>
 
   </div></details><details class="entry-options" id="loanTotalsOptions" open><summary>હિસાબના સરવાળા</summary><div class="entry-options-body">
@@ -10733,7 +10710,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
   <div class="inline-add" style="flex-direction:column;align-items:stretch;margin-top:12px;">
     <div class="inline-add-label"><i class="fas fa-plus-circle"></i> નવી શરત ઉમેરો</div>
     <textarea id="ntText" placeholder="શરત લખો..." rows="3" style="font-size:.72rem;min-height:60px;padding:6px 8px;resize:vertical;border:1.5px solid var(--gray-200);border-radius:6px;background:var(--gray-50);width:100%;font-family:var(--font);"></textarea>
-    <button class="btn btn-primary btn-sm" onclick="addLoanTerm()" style="align-self:flex-end;margin-top:6px;"><i class="fas fa-plus"></i> ઉમેરો</button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="addLoanTerm()" style="align-self:flex-end;margin-top:6px;"><i class="fas fa-plus"></i> ઉમેરો</button>
   </div>
 
   </div></details><details class="entry-options" id="gcTermsOptions"><summary>જામીન બદલવાની શરતો / Guarantor Change Terms</summary><div class="entry-options-body">
@@ -10744,14 +10721,14 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
   <div class="inline-add" style="flex-direction:column;align-items:stretch;margin-top:12px;">
     <div class="inline-add-label"><i class="fas fa-plus-circle"></i> નવી શરત ઉમેરો</div>
     <textarea id="ngtText" placeholder="શરત લખો..." rows="3" style="font-size:.72rem;min-height:60px;padding:6px 8px;resize:vertical;border:1.5px solid var(--gray-200);border-radius:6px;background:var(--gray-50);width:100%;font-family:var(--font);"></textarea>
-    <button class="btn btn-primary btn-sm" onclick="addGcTerm()" style="align-self:flex-end;margin-top:6px;"><i class="fas fa-plus"></i> ઉમેરો</button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="addGcTerm()" style="align-self:flex-end;margin-top:6px;"><i class="fas fa-plus"></i> ઉમેરો</button>
   </div>
 
   </div></details><details class="entry-options"><summary>ડિફૉલ્ટ ગોઠવણી / Reset options</summary><div class="entry-options-body">
   <div style="display:flex;gap:6px;margin-top:22px;padding-top:12px;border-top:1px solid var(--gray-200);flex-wrap:wrap;">
-    <button class="btn btn-ghost btn-sm" onclick="resetLoanPlansToDefault()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-undo-alt"></i> સ્લેબ રીસેટ</button>
-    <button class="btn btn-ghost btn-sm" onclick="resetLoanTermsToDefault()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-undo-alt"></i> શરતો રીસેટ</button>
-    <button class="btn btn-ghost btn-sm" onclick="resetGcTermsToDefault()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-undo-alt"></i> જામીન શરતો રીસેટ</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="resetLoanPlansToDefault()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-undo-alt"></i> સ્લેબ રીસેટ</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="resetLoanTermsToDefault()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-undo-alt"></i> શરતો રીસેટ</button>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="resetGcTermsToDefault()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-undo-alt"></i> જામીન શરતો રીસેટ</button>
   </div>
 
 </div></details>
@@ -10776,7 +10753,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <option value="party">સભ્ય</option>
 <option value="viewer">ઓડિટર (જુએ)</option><option value="cashier">ખજાનચી</option><option value="president">પ્રમુખ</option>
 </select>
-<button class="btn btn-primary btn-sm" onclick="addUserFromSettings()"><i class="fas fa-plus"></i> ઉમેરો</button>
+<button type="button" class="btn btn-primary btn-sm" onclick="addUserFromSettings()"><i class="fas fa-plus"></i> ઉમેરો</button>
 </div>
 </div>
 
@@ -10814,7 +10791,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
     <div data-cloud-owner="supabase" class="fc-hint">આ કનેક્શન માત્ર સક્રિય Admin membership ધરાવતા વિશ્વાસપાત્ર Admin ડિવાઇસ માટે છે. OTP અથવા password સાચવાતો નથી; session આ browserમાં રહે છે.</div>
   </div>
   <div id="jsonbinConfigBlock">
-    <div class="field-row"><label>API Key</label><input type="password" id="cloudApiKey" placeholder="Your JSONBin.io API Key"><span class="hint"><a href="https://jsonbin.io/" target="_blank" rel="noopener noreferrer">મફત API કી લો</a> → Sign up, create bin, copy API key.</span></div>
+    <div class="field-row"><label>API Key</label><input type="password" autocomplete="off" id="cloudApiKey" placeholder="Your JSONBin.io API Key"><span class="hint"><a href="https://jsonbin.io/" target="_blank" rel="noopener noreferrer">મફત API કી લો</a> → Sign up, create bin, copy API key.</span></div>
     <div class="field-row"><label>Bin ID</label><input type="text" id="cloudBinId" placeholder="Your JSONBin.io Bin ID"><span class="hint">JSONBin.io માં નવું bin બનાવીને તેનું ID અહીં નાખો.</span></div>
   </div>
 
@@ -10823,10 +10800,10 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
   <div class="field-row"><label>ઓટો SMS</label><div class="auto-sync-toggle"><input type="checkbox" id="autoSMSOnEntry" aria-label="એન્ટ્રી પર SMS" onchange="toggleAutoSMS(this)"> <span>એન્ટ્રી બદલાય ત્યારે સર્વર ગેટવે થી SMS મોકલે</span></div></div>
 
   <div class="action-row">
-    <button class="btn btn-primary btn-sm" onclick="saveCloudSettings()"><i class="fas fa-save"></i> સેવ</button>
-    <button class="btn btn-success btn-sm" onclick="syncPushToCloud()"><i class="fas fa-arrow-up"></i> મોકલો</button>
-    <button class="btn btn-accent btn-sm" onclick="syncPullFromCloud()"><i class="fas fa-arrow-down"></i> લાવો</button>
-    <button class="btn btn-danger btn-sm" onclick="clearCloudSettings()"><i class="fas fa-trash-alt"></i> Clear</button>
+    <button type="button" class="btn btn-primary btn-sm" onclick="saveCloudSettings()"><i class="fas fa-save"></i> સેવ</button>
+    <button type="button" class="btn btn-success btn-sm" onclick="syncPushToCloud()"><i class="fas fa-arrow-up"></i> મોકલો</button>
+    <button type="button" class="btn btn-accent btn-sm" onclick="syncPullFromCloud()"><i class="fas fa-arrow-down"></i> લાવો</button>
+    <button type="button" class="btn btn-danger btn-sm" onclick="clearCloudSettings()"><i class="fas fa-trash-alt"></i> Clear</button>
   </div>
 
   <div class="sync-info" id="cloudSyncInfo">
@@ -10839,7 +10816,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
   <div class="sync-log-wrap">
     <div class="sync-log-header">
       <span><i class="fas fa-history"></i> સિંક લોગ</span>
-      <button class="btn btn-ghost btn-xs" onclick="clearSyncLog()" style="color:var(--gray-600);border-color:var(--gray-300);min-height:24px;padding:2px 8px;font-size:.55rem;"><i class="fas fa-eraser"></i> Clear</button>
+      <button type="button" class="btn btn-ghost btn-xs" onclick="clearSyncLog()" style="color:var(--gray-600);border-color:var(--gray-300);min-height:24px;padding:2px 8px;font-size:.55rem;"><i class="fas fa-eraser"></i> Clear</button>
     </div>
     <div class="sync-log" id="syncLogList"><p style="color:var(--gray-500);font-size:.65rem;">હજી કોઈ સિંક થયું નથી.</p></div>
   </div>
@@ -10851,8 +10828,8 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="settings-panel-scroll">
 <div class="logo-preview-container"><div class="logo-preview" id="settingsLogoPreview"><i class="fas fa-book"></i></div><div class="logo-upload"><label>લોગો અપલોડ કરો</label><input type="file" id="logoFileInput" accept="image/*"></div></div>
 <div class="form-group"><label>મંડળનું નામ (હેડર)</label><input type="text" id="logoTitleInput"></div>
-<button class="btn btn-primary" onclick="saveLogoSettings()"><i class="fas fa-save"></i> સેવ</button>
-<button class="btn btn-ghost" onclick="resetLogoToDefault()" style="color:var(--gray-600);border-color:var(--gray-200);"><i class="fas fa-undo-alt"></i> મૂળ સ્થિતિ</button>
+<button type="button" class="btn btn-primary" onclick="saveLogoSettings()"><i class="fas fa-save"></i> સેવ</button>
+<button type="button" class="btn btn-ghost" onclick="resetLogoToDefault()" style="color:var(--gray-600);border-color:var(--gray-200);"><i class="fas fa-undo-alt"></i> મૂળ સ્થિતિ</button>
 </div>
 </div>
 
@@ -10951,15 +10928,15 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <input type="date" id="clearStartDate" aria-label="શરૂઆતની તારીખ" title="Start Date">
 <span class="range-arrow">→</span>
 <input type="date" id="clearEndDate" aria-label="અંતિમ તારીખ" title="End Date">
-<button class="btn btn-danger btn-sm" onclick="previewClearByDate()" style="min-width:80px;"><i class="fas fa-search"></i> Preview</button>
-<button class="btn btn-danger btn-sm" onclick="clearByDateRange()" style="min-width:80px;"><i class="fas fa-trash-alt"></i> Clear</button>
+<button type="button" class="btn btn-danger btn-sm" onclick="previewClearByDate()" style="min-width:80px;"><i class="fas fa-search"></i> Preview</button>
+<button type="button" class="btn btn-danger btn-sm" onclick="clearByDateRange()" style="min-width:80px;"><i class="fas fa-trash-alt"></i> Clear</button>
 </div>
 <div class="range-preview" id="clearPreviewMsg">તારીખની રેન્જ નાખો અને <strong>પહેલા જુઓ</strong> દબાવો — કેટલી એન્ટ્રી કઢાશે તે દેખાશે.</div>
 </div>
 <div class="danger-zone">
 <div class="danger-title"><i class="fas fa-exclamation-triangle"></i> જોખમી વિભાગ</div>
 <div class="danger-desc">This action <strong>બધો ડેટા કાયમ માટે કાઢી નાખે છે</strong> — Entries, Module Records, Loan Forms, Messages, Parties, Categories, Custom વિભાગો and Party/Viewer logins. Admin login &amp; settings remain intact.</div>
-<button class="btn btn-danger" onclick="clearAllEntries()"><i class="fas fa-trash-alt"></i> બધો ડેટા કાઢો</button>
+<button type="button" class="btn btn-danger" onclick="clearAllEntries()"><i class="fas fa-trash-alt"></i> બધો ડેટા કાઢો</button>
 <span style="font-size:.5rem;color:var(--gray-500);margin-left:8px;font-family:var(--font);">કુલ એન્ટ્રી: <strong id="totalEntriesCount">0</strong></span>
 </div>
 </div>
@@ -10969,26 +10946,23 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 </div>
 </div>
 
-
 <!-- QUICK MODALS -->
-<div class="modal-overlay" id="quickPartyModal" role="dialog" aria-modal="true" aria-label="નવી પાર્ટી" style="display:none;"><div class="modal" style="max-width:440px;"><button class="modal-close" onclick="closeQuickParty()"><i class="fas fa-times"></i></button><h3><i class="fas fa-plus-circle"></i> Add Party</h3><div class="form-group"><label><i class="fas fa-user"></i> Name *</label><input type="text" id="quickPartyName"></div><div class="form-group"><label><i class="fas fa-mobile-alt"></i> Mobile <span style="font-weight:400;color:var(--gray-500);font-size:.55rem;text-transform:none;letter-spacing:0;">(optional)</span></label><input type="text" id="quickPartyMobile" class="auto-prefix-mobile"></div><div class="form-group"><label><i class="fas fa-arrow-right-arrow-left"></i> પ્રકાર *</label><select id="quickPartyType" onchange="updatePartyCategoryOptions('quickParty')"><option value="income">આવક</option><option value="expense">જાવક</option></select></div><div class="form-group"><label><i class="fas fa-tags"></i> કેટેગરી *</label><div class="party-category-picker"><select id="quickPartyCategory" required></select><button type="button" class="btn btn-sm" onclick="quickAddPartyCategory('quickParty')"><i class="fas fa-plus"></i> કેટેગરી ઉમેરો</button></div></div><button class="btn btn-primary" onclick="saveQuickParty()"><i class="fas fa-save"></i> સેવ</button></div></div>
-<div class="modal-overlay" id="quickCategoryModal" role="dialog" aria-modal="true" aria-label="નવી કેટેગરી" style="display:none;"><div class="modal" style="max-width:380px;"><button class="modal-close" onclick="closeQuickCategory()"><i class="fas fa-times"></i></button><h3><i class="fas fa-plus-circle"></i> Add Category</h3><div class="form-group"><label><i class="fas fa-tag"></i> Name *</label><input type="text" id="quickCategoryName"></div><div class="form-group"><label><i class="fas fa-tags"></i> Type</label><div class="type-toggle"><button type="button" id="quickCatBtnIncome" class="active-income" onclick="quickCatSetType('income')"><i class="fas fa-arrow-trend-up"></i> Income</button><button type="button" id="quickCatBtnExpense" onclick="quickCatSetType('expense')"><i class="fas fa-arrow-trend-down"></i> Expense</button></div><input type="hidden" id="quickCategoryType" value="income"></div><button class="btn btn-primary" onclick="saveQuickCategory()"><i class="fas fa-save"></i> સેવ</button></div></div>
-
+<div class="modal-overlay" id="quickPartyModal" role="dialog" aria-modal="true" aria-label="નવી પાર્ટી" style="display:none;"><div class="modal" style="max-width:440px;"><button type="button" class="modal-close" onclick="closeQuickParty()"><i class="fas fa-times"></i></button><h3><i class="fas fa-plus-circle"></i> Add Party</h3><div class="form-group"><label><i class="fas fa-user"></i> Name *</label><input type="text" id="quickPartyName"></div><div class="form-group"><label><i class="fas fa-mobile-alt"></i> Mobile <span style="font-weight:400;color:var(--gray-500);font-size:.55rem;text-transform:none;letter-spacing:0;">(optional)</span></label><input type="text" id="quickPartyMobile" class="auto-prefix-mobile"></div><div class="form-group"><label><i class="fas fa-arrow-right-arrow-left"></i> પ્રકાર *</label><select id="quickPartyType" onchange="updatePartyCategoryOptions('quickParty')"><option value="income">આવક</option><option value="expense">જાવક</option></select></div><div class="form-group"><label><i class="fas fa-tags"></i> કેટેગરી *</label><div class="party-category-picker"><select id="quickPartyCategory" required></select><button type="button" class="btn btn-sm" onclick="quickAddPartyCategory('quickParty')"><i class="fas fa-plus"></i> કેટેગરી ઉમેરો</button></div></div><button type="button" class="btn btn-primary" onclick="saveQuickParty()"><i class="fas fa-save"></i> સેવ</button></div></div>
+<div class="modal-overlay" id="quickCategoryModal" role="dialog" aria-modal="true" aria-label="નવી કેટેગરી" style="display:none;"><div class="modal" style="max-width:380px;"><button type="button" class="modal-close" onclick="closeQuickCategory()"><i class="fas fa-times"></i></button><h3><i class="fas fa-plus-circle"></i> Add Category</h3><div class="form-group"><label><i class="fas fa-tag"></i> Name *</label><input type="text" id="quickCategoryName"></div><div class="form-group"><label><i class="fas fa-tags"></i> Type</label><div class="type-toggle"><button type="button" id="quickCatBtnIncome" class="active-income" onclick="quickCatSetType('income')"><i class="fas fa-arrow-trend-up"></i> Income</button><button type="button" id="quickCatBtnExpense" onclick="quickCatSetType('expense')"><i class="fas fa-arrow-trend-down"></i> Expense</button></div><input type="hidden" id="quickCategoryType" value="income"></div><button type="button" class="btn btn-primary" onclick="saveQuickCategory()"><i class="fas fa-save"></i> સેવ</button></div></div>
 
 <!-- MODULE DETAIL MODAL -->
 <div class="modal-overlay" id="moduleDetailModal" role="dialog" aria-modal="true" aria-label="વિભાગની વિગત" style="display:none;">
 <div class="modal" style="max-width:1120px;">
-<button class="modal-close" onclick="closeModuleDetail()"><i class="fas fa-times"></i></button>
+<button type="button" class="modal-close" onclick="closeModuleDetail()"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-layer-group"></i> <span id="moduleDetailTitle">Module Details</span></h3>
 <div id="moduleDetailContent"></div>
 </div>
 </div>
 
-
 <!-- MODULE RECORD FORM MODAL -->
 <div class="modal-overlay" id="moduleFormModal" style="display:none;">
 <div class="modal" style="max-width:560px;">
-<button class="modal-close" onclick="closeModuleForm()"><i class="fas fa-times"></i></button>
+<button type="button" class="modal-close" onclick="closeModuleForm()"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-layer-group"></i> <span id="moduleFormTitle">New Record</span></h3>
 <input type="hidden" id="moduleEditId">
 <input type="hidden" id="moduleFormModuleId" value="">
@@ -11008,15 +10982,14 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="form-group"><label><i class="fas fa-gavel"></i> Penalty % / installment</label><input type="number" id="modulePenalty" step="0.01" min="0" value="20"></div>
 <div class="form-group"><label><i class="fas fa-comment"></i> Remarks</label><textarea id="moduleRemarks" placeholder="Optional"></textarea></div>
 <div id="moduleFormCatNote" style="font-size:.62rem;color:var(--gray-500);margin-bottom:8px;font-family:var(--font);line-height:1.6;"></div>
-<div class="modal-actions"><button class="btn btn-primary" onclick="saveModuleRecord()"><i class="fas fa-save"></i> સેવ</button></div>
+<div class="modal-actions"><button type="button" class="btn btn-primary" onclick="saveModuleRecord()"><i class="fas fa-save"></i> સેવ</button></div>
 </div>
 </div>
-
 
 <!-- MODULE PAYMENT MODAL -->
 <div class="modal-overlay" id="modulePayModal" style="display:none;">
 <div class="modal" style="max-width:440px;">
-<button class="modal-close" onclick="closeModulePaymentForm()"><i class="fas fa-times"></i></button>
+<button type="button" class="modal-close" onclick="closeModulePaymentForm()"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-plus-circle"></i> Add Installment / હપ્તો</h3>
 <input type="hidden" id="modulePayRecordId">
 <div class="form-group"><label for="modulePayTarget">ચુકવણી માટે પસંદ કરો</label><select id="modulePayTarget" onchange="refreshModulePaymentTarget()"><option value="auto">સામાન્ય ચુકવણી — પહેલાં મૂળ રકમ, પછી દંડ</option></select></div>
@@ -11027,15 +11000,14 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 <div class="form-group"><label><i class="fas fa-credit-card"></i> Payment Mode</label><select id="modulePayMode"><option>Cash</option><option>Bank Transfer</option><option>UPI</option><option>Cheque</option><option>Other</option></select></div>
 <div class="form-group"><label><i class="fas fa-comment"></i> Remarks</label><input type="text" id="modulePayRemarks" placeholder="Optional"></div>
 <div id="modulePayCatNote" style="font-size:.62rem;color:var(--gray-500);margin-bottom:8px;font-family:var(--font);line-height:1.6;"></div>
-<div class="modal-actions"><button class="btn btn-success" onclick="saveModulePayment()"><i class="fas fa-check"></i> Save Installment</button></div>
+<div class="modal-actions"><button type="button" class="btn btn-success" onclick="saveModulePayment()"><i class="fas fa-check"></i> Save Installment</button></div>
 </div>
 </div>
-
 
 <!-- LOAN ACCEPT MODAL -->
 <div class="modal-overlay" id="loanAcceptModal" style="display:none;">
 <div class="modal" style="max-width:460px;">
-<button class="modal-close" onclick="closeLoanAcceptModal()"><i class="fas fa-times"></i></button>
+<button type="button" class="modal-close" onclick="closeLoanAcceptModal()"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-check-double"></i> લોન Accept કરો</h3>
 
 <div id="loanAcceptInfo" style="background:linear-gradient(135deg,#FFF9E8,#FFFCF4);padding:10px 12px;border-radius:8px;margin-bottom:14px;font-size:.75rem;border:1.5px solid var(--gold);line-height:1.55;"></div>
@@ -11062,27 +11034,27 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 </div>
 
 <div class="modal-actions" style="display:flex;gap:6px;justify-content:flex-end;">
-  <button class="btn btn-ghost" onclick="closeLoanAcceptModal()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-times"></i> Cancel</button>
-  <button class="btn btn-success" onclick="confirmLoanAccept()"><i class="fas fa-check-double"></i> Accept કરો</button>
+  <button type="button" class="btn btn-ghost" onclick="closeLoanAcceptModal()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-times"></i> Cancel</button>
+  <button type="button" class="btn btn-success" onclick="confirmLoanAccept()"><i class="fas fa-check-double"></i> Accept કરો</button>
 </div>
 </div>
 </div>
 
 <div class="modal-overlay" id="joinQrModal" style="display:none;" onclick="if(event.target===this)closeJoinQr()">
   <div class="modal qr-modal-box">
-    <button class="modal-close" onclick="closeJoinQr()"><i class="fas fa-times"></i></button>
+    <button type="button" class="modal-close" onclick="closeJoinQr()"><i class="fas fa-times"></i></button>
     <h3><i class="fas fa-qrcode"></i> Join Link QR</h3>
-    <img class="qr-image" id="joinQrImage" alt="Join QR" style="display:none;" onerror="this.style.display='none'">
+    <img class="qr-image" id="joinQrImage" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Join QR" style="display:none;" onerror="this.style.display='none'">
     <label class="qr-toggle-row"><input type="checkbox" id="joinQrLiveToggle" onchange="renderJoinQr()"> ⚡ ફિક્સ લિંક (ઓટો-અપડેટ)</label>
     <div class="qr-hint">બીજા ફોનના <b>કૅમેરાથી આ QR સ્કેન</b> કરો — લિંક ખૂલતાં જ તે ડિવાઇસ પર ડેટા સાથે ઍપ આપમેળે જોડાઈ જશે. કોપી-પેસ્ટની જરૂર નથી.</div>
     <div class="qr-link-text" id="joinQrLinkText"></div>
-    <div class="modal-actions qr-sticky-actions" style="justify-content:center;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="shareJoinQr()"><i class="fas fa-share-alt"></i> QR શેર કરો</button><button class="btn btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="closeJoinQr()"><i class="fas fa-times"></i> બંધ કરો</button></div>
+    <div class="modal-actions qr-sticky-actions" style="justify-content:center;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" onclick="shareJoinQr()"><i class="fas fa-share-alt"></i> QR શેર કરો</button><button type="button" class="btn btn-sm" style="color:var(--navy);border-color:var(--gray-300);" onclick="closeJoinQr()"><i class="fas fa-times"></i> બંધ કરો</button></div>
   </div>
 </div>
 
 <div class="modal-overlay" id="memberPassbookModal" style="display:none;" onclick="if(event.target===this)closeMemberPassbook()">
   <div class="modal" style="max-width:520px;">
-    <button class="modal-close" onclick="closeMemberPassbook()"><i class="fas fa-times"></i></button>
+    <button type="button" class="modal-close" onclick="closeMemberPassbook()"><i class="fas fa-times"></i></button>
     <h3><i class="fas fa-id-card"></i> સભ્ય પાસબુક</h3>
     <div id="memberPassbookContent"></div>
   </div>
@@ -11090,21 +11062,20 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 
 <div class="modal-overlay" id="qrScannerModal" style="display:none;" onclick="if(event.target===this)closeQrScanner()">
   <div class="modal qr-modal-box">
-    <button class="modal-close" onclick="closeQrScanner()"><i class="fas fa-times"></i></button>
+    <button type="button" class="modal-close" onclick="closeQrScanner()"><i class="fas fa-times"></i></button>
     <h3><i class="fas fa-camera"></i> QR સ્કેન કરો</h3>
     <video id="qrScannerVideo" playsinline muted></video>
     <div class="qr-scan-status" id="qrScannerStatus">કૅમેરા શરૂ થાય છે…</div>
     <div class="qr-manual-block" id="qrManualBlock" style="display:none;">
       <div class="qr-hint" id="qrManualHint" style="margin-bottom:6px;">કૅમેરા ઉપલબ્ધ નથી — યાદીમાંથી સભ્ય પસંદ કરો:</div>
       <select id="qrManualSelect"></select>
-      <button class="btn btn-primary btn-sm" onclick="fmQrManualPick()"><i class="fas fa-check"></i> પસંદ કરો</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="fmQrManualPick()"><i class="fas fa-check"></i> પસંદ કરો</button>
     </div>
-    <div class="modal-actions qr-sticky-actions" style="justify-content:center;"><button class="btn btn-ghost btn-sm" onclick="closeQrScanner()" style="color:var(--gray-600);border-color:var(--gray-300);">રદ કરો</button></div>
+    <div class="modal-actions qr-sticky-actions" style="justify-content:center;"><button type="button" class="btn btn-ghost btn-sm" onclick="closeQrScanner()" style="color:var(--gray-600);border-color:var(--gray-300);">રદ કરો</button></div>
   </div>
 </div>
 
 <div id="toastContainer" role="status" aria-live="polite" aria-atomic="false"></div>
-
 
 <script>/* vendor/js/jspdf.umd.min.js (inline) */
 /** @license
@@ -12676,7 +12647,7 @@ window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFi
       '<div style="background:#fff;border:1px solid #d8eae3;border-radius:12px;padding:11px;">' +
         '<strong style="display:block;margin-bottom:8px;color:#14332c;">📋 બેકઅપમાં રહેલી તાજેતરની લેટેસ્ટ એન્ટ્રીઓ (છેલ્લી ' + s.latestEntries.length + ')</strong>' +
         '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">' +
-          '<thead><tr style="background:#eff7f4;color:#35524a;text-align:left;"><th style="padding:7px 6px;">તારીખ</th><th style="padding:7px 6px;">પાર્ટી / વિભાગ</th><th style="padding:7px 6px;">પ્રકાર</th><th style="padding:7px 6px;text-align:right;">રકમ</th></tr></thead>' +
+          '<thead><tr style="background:#eff7f4;color:#35524a;text-align:left;"><th scope="col" style="padding:7px 6px;">તારીખ</th><th scope="col" style="padding:7px 6px;">પાર્ટી / વિભાગ</th><th scope="col" style="padding:7px 6px;">પ્રકાર</th><th scope="col" style="padding:7px 6px;text-align:right;">રકમ</th></tr></thead>' +
           '<tbody>' + rowsHtml + '</tbody>' +
         '</table></div>' +
       '</div>';
@@ -15017,7 +14988,7 @@ LedgerFeatures.settings.toggleCategoryDetail = function (catId, row) {
   if (!catEntries.length) return;
   const detailTr = document.createElement('tr');
   detailTr.className = 'detail-row';
-  detailTr.innerHTML = `<td colspan="4" style="padding:0;"><div style="max-height:180px;overflow-y:auto;margin:3px 0;"><table class="detail-table"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Mode</th><th>Doc</th><th>Remarks</th></tr></thead><tbody>${catEntries.map(e => `<tr onclick="event.stopPropagation();viewEntryDetail('${e.id}')" style="cursor:pointer;"><td>${fmtDate(e.date)}</td><td><span class="badge ${e.type ==='income' ? 'badge-income' : 'badge-expense'}">${e.type === 'income' ? 'Inc' : 'Exp'}</span></td><td class="${e.type ==='income' ? 'amount-income' : 'amount-expense'}">₹${fmtAmt(e.amount)}</td><td>${esc(e.paymentMode || '—')}</td><td>${esc(e.voucherNo || '—')}</td><td>${esc(e.remarks || '—')}${aymPendingBadge(e)}</td></tr>`).join('')}</tbody></table></div></td>`;
+  detailTr.innerHTML = `<td colspan="4" style="padding:0;"><div style="max-height:180px;overflow-y:auto;margin:3px 0;"><table class="detail-table"><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Amount</th><th scope="col">Mode</th><th scope="col">Doc</th><th scope="col">Remarks</th></tr></thead><tbody>${catEntries.map(e => `<tr onclick="event.stopPropagation();viewEntryDetail('${e.id}')" style="cursor:pointer;"><td>${fmtDate(e.date)}</td><td><span class="badge ${e.type ==='income' ? 'badge-income' : 'badge-expense'}">${e.type === 'income' ? 'Inc' : 'Exp'}</span></td><td class="${e.type ==='income' ? 'amount-income' : 'amount-expense'}">₹${fmtAmt(e.amount)}</td><td>${esc(e.paymentMode || '—')}</td><td>${esc(e.voucherNo || '—')}</td><td>${esc(e.remarks || '—')}${aymPendingBadge(e)}</td></tr>`).join('')}</tbody></table></div></td>`;
   row.insertAdjacentElement('afterend', detailTr);
 };
 LedgerFeatures.settings.addPartyFromSettings = function () {
@@ -15828,7 +15799,7 @@ LedgerFeatures.settings.startEditUser = function (id) {
   const roleOptions = (window.aymRoleOptions ? window.aymRoleOptions(u.role) : `<option value="party" ${u.role === 'party' ? 'selected' : ''}>સભ્ય</option><option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>ઓડિટર (જુએ)</option><option value="cashier" ${u.role === 'cashier' ? 'selected' : ''}>ખજાનચી</option><option value="president" ${u.role === 'president' ? 'selected' : ''}>પ્રમુખ</option>`);
   const partyOptions = getFilteredParties().map(p => `<option value="${p.id}" ${u.partyId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   li.style.background = '#FEFCF5';
-  li.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;width:100%;padding:4px 0;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Name</label><input type="text" id="eu_name_${id}" value="${esc(u.name || '')}" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Mobile</label><input type="text" id="eu_mobile_${id}" value="${esc(u.mobile || u.username || '')}" class="auto-prefix-mobile" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Role</label><select id="eu_role_${id}" onchange="toggleEditUserPartyField('${id}')" style="font-size:.72rem;min-height:32px;padding:4px 8px;">${roleOptions}</select></div><div id="eu_party_wrap_${id}" style="display:${u.role === 'party' || u.role === 'viewer' ? 'block' : 'none'};"><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Party (optional for Viewer)</label><select id="eu_party_${id}" style="font-size:.72rem;min-height:32px;padding:4px 8px;"><option value="">-- None --</option>${partyOptions}</select></div></div><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">New Password (blank=keep)</label><input type="password" id="eu_pw_${id}" placeholder="Min 4" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div><div style="display:flex;gap:5px;justify-content:flex-end;margin-top:2px;"><button class="btn btn-success btn-xs" onclick="saveEditUser('${id}')" style="min-height:30px;padding:4px 12px;"><i class="fas fa-save"></i> સેવ</button><button class="btn btn-ghost btn-xs" onclick="renderSettingsUsers()" style="color:var(--gray-600);border-color:var(--gray-300);min-height:30px;padding:4px 12px;"><i class="fas fa-times"></i></button></div></div>`;
+  li.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;width:100%;padding:4px 0;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Name</label><input type="text" id="eu_name_${id}" value="${esc(u.name || '')}" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Mobile</label><input type="text" id="eu_mobile_${id}" value="${esc(u.mobile || u.username || '')}" class="auto-prefix-mobile" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Role</label><select id="eu_role_${id}" onchange="toggleEditUserPartyField('${id}')" style="font-size:.72rem;min-height:32px;padding:4px 8px;">${roleOptions}</select></div><div id="eu_party_wrap_${id}" style="display:${u.role === 'party' || u.role === 'viewer' ? 'block' : 'none'};"><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Party (optional for Viewer)</label><select id="eu_party_${id}" style="font-size:.72rem;min-height:32px;padding:4px 8px;"><option value="">-- None --</option>${partyOptions}</select></div></div><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">New Password (blank=keep)</label><input type="password" autocomplete="new-password" id="eu_pw_${id}" placeholder="Min 4" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div><div style="display:flex;gap:5px;justify-content:flex-end;margin-top:2px;"><button class="btn btn-success btn-xs" onclick="saveEditUser('${id}')" style="min-height:30px;padding:4px 12px;"><i class="fas fa-save"></i> સેવ</button><button class="btn btn-ghost btn-xs" onclick="renderSettingsUsers()" style="color:var(--gray-600);border-color:var(--gray-300);min-height:30px;padding:4px 12px;"><i class="fas fa-times"></i></button></div></div>`;
   document.getElementById('eu_name_' + id)?.focus();
 };
 LedgerFeatures.settings.toggleEditUserPartyField = function (id) {
@@ -17509,7 +17480,7 @@ LedgerFeatures.accounts.renderInstallmentPenaltySchedule = function (rec, pen) {
     <p style="font-size:.7rem;margin-bottom:8px;">મૂળ ડયુની "હપ્તો બાકી" કૉલમમાં આગળના હપ્તામાં થયેલી ચુકવણી અને હાલની બાકી રકમ દેખાય છે. ખસેડેલી રકમ અને ચુકવણીની નોંધ કુલમાં ફરી ગણાતી નથી. વધારાના હપ્તાના દંડનો આધાર મૂળ આખો હપ્તો છે.</p>
     <div class="last-installment-penalty-summary" style="padding:8px 10px;margin-bottom:8px;background:#FFF3E0;border-left:3px solid var(--gold);font-size:.75rem;font-weight:700;">છેલ્લો હપ્તો ${last.num} · ${fmtDate(last.dueStr)} · કુલ બાકી દંડ: ₹${fmtAmt(pen.total)}</div>
     <div style="max-height:420px;overflow:auto;"><table class="installment-penalty-table" style="min-width:750px;font-size:.72rem;">
-    <thead><tr><th>હપ્તો</th><th>તારીખ</th><th>રકમ</th><th>Paid on</th><th>હપ્તો ચૂકવેલ</th><th>હપ્તો બાકી</th><th>દંડ બાકી</th><th>દંડની નોંધ</th></tr></thead>
+    <thead><tr><th scope="col">હપ્તો</th><th scope="col">તારીખ</th><th scope="col">રકમ</th><th scope="col">Paid on</th><th scope="col">હપ્તો ચૂકવેલ</th><th scope="col">હપ્તો બાકી</th><th scope="col">દંડ બાકી</th><th scope="col">દંડની નોંધ</th></tr></thead>
     <tbody>${pen.schedule.map(s => `<tr data-installment="${s.num}" data-penalty-key="${s.penaltyKey}" ${s.isExtension ? `data-extension="${s.sourceNum}"` : ''} class="${s.num === last.num ?'last-installment-row' : ''}" style="${s.wasMissed || s.penalty > 0 ? 'background:#FFF3E0;' : ''}">
     <td data-label="હપ્તો">${s.num}${s.num === last.num ? ' (છેલ્લો)' : ''}${s.isExtension ? `<br><small>મૂળ હપ્તો ${s.sourceNum}માંથી</small>` : ''}</td><td data-label="તારીખ">${fmtDate(s.dueStr)}</td><td data-label="રકમ">₹${fmtAmt(s.amount)}</td><td data-label="Paid on">${s.paidOn.length ? s.paidOn.map(p => `${fmtDate(p.date)} · ₹${fmtAmt(p.amount)}`).join('<br>') : '—'}</td>
     <td data-label="હપ્તો ચૂકવેલ">${s.wasMissed ? `<strong style="color:var(--expense);">ડયુ</strong>${s.paid > 0 ? `<br><span>ચૂકવેલ ₹${fmtAmt(s.paid)}</span>` : ''}` : `₹${fmtAmt(s.paid)}`}</td>
@@ -17538,7 +17509,7 @@ LedgerFeatures.accounts.openModuleDetail = function (id) {
   const payments = (r.payments || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   let payHtml = '';
   if (payments.length) {
-    payHtml = `<div style="max-height:200px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:8px;"><table style="min-width:auto;width:100%;font-size:.72rem;"><thead><tr><th>Date</th><th style="text-align:right;">Amount</th><th>Mode</th><th>Remarks</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>${payments.map(pay => `<tr><td>${fmtDate(pay.date)}</td><td class="amount-income" style="text-align:right;">₹${fmtAmt(pay.amount)}</td><td>${esc(pay.paymentMode || '—')}</td><td>${esc(paymentAllocationLabel(pay))}${pay.remarks ? ' · ' + esc(pay.remarks) : ''}</td>${isAdmin() ? `<td style="text-align:right;"><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteModulePayment('${r.id}','${pay.id}')"><i class="fas fa-times"></i></button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+    payHtml = `<div style="max-height:200px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:8px;"><table style="min-width:auto;width:100%;font-size:.72rem;"><thead><tr><th scope="col">Date</th><th scope="col" style="text-align:right;">Amount</th><th scope="col">Mode</th><th scope="col">Remarks</th>${isAdmin() ? '<th scope="col"></th>' : ''}</tr></thead><tbody>${payments.map(pay => `<tr><td>${fmtDate(pay.date)}</td><td class="amount-income" style="text-align:right;">₹${fmtAmt(pay.amount)}</td><td>${esc(pay.paymentMode || '—')}</td><td>${esc(paymentAllocationLabel(pay))}${pay.remarks ? ' · ' + esc(pay.remarks) : ''}</td>${isAdmin() ? `<td style="text-align:right;"><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteModulePayment('${r.id}','${pay.id}')"><i class="fas fa-times"></i></button></td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   } else {
     payHtml = '<p class="no-data" style="text-align:center;padding:14px;font-size:.75rem;">No installments paid yet.</p>';
   }
@@ -18261,7 +18232,7 @@ LedgerFeatures.qr = {
         <span>ચોખ્ખું: ₹${esc(fmtAmt(inc - exp))}</span>
       </div>
       <div class="qr-passbook-table-wrap">
-        <table><thead><tr><th>તારીખ</th><th>કેટેગરી</th><th>પ્રકાર</th><th style="text-align:right;">રકમ</th><th>મોડ</th></tr></thead><tbody>${tableRows}</tbody></table>
+        <table><thead><tr><th scope="col">તારીખ</th><th scope="col">કેટેગરી</th><th scope="col">પ્રકાર</th><th scope="col" style="text-align:right;">રકમ</th><th scope="col">મોડ</th></tr></thead><tbody>${tableRows}</tbody></table>
       </div>
       <div class="modal-actions qr-sticky-actions" style="justify-content:center;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-primary btn-sm" onclick="printMemberCard('${esc(p.id)}')" ${qrUrl ? '' : 'disabled'}><i class="fas fa-print"></i> QR કાર્ડ પ્રિન્ટ</button>
@@ -18954,7 +18925,7 @@ LedgerFeatures.reports.generateReport = function () {
     if (gb === 'none' && sd) {
       const incomeTotal = filtered.filter(e => reportType(e) === 'income' && !aymExcludedFromTotals(e)).reduce((s, e) => s + reportAmount(e), 0);
       const expenseTotal = filtered.filter(e => reportType(e) === 'expense' && !aymExcludedFromTotals(e)).reduce((s, e) => s + reportAmount(e), 0);
-      html = '<div class="table-wrapper report-all-details"><table><thead><tr>' + vc.map(c => `<th>${c.l}</th>`).join('') + '</tr></thead><tbody>';
+      html = '<div class="table-wrapper report-all-details"><table><thead><tr>' + vc.map(c => `<th scope="col">${c.l}</th>`).join('') + '</tr></thead><tbody>';
       filtered.forEach(e => {
         html += '<tr>' + vc.map(c => {
           switch (c.k) {
@@ -18974,7 +18945,7 @@ LedgerFeatures.reports.generateReport = function () {
     } else if (gb === 'none') {
       const incomeTotal = filtered.filter(e => reportType(e) === 'income' && !aymExcludedFromTotals(e)).reduce((sum, e) => sum + reportAmount(e), 0);
       const expenseTotal = filtered.filter(e => reportType(e) === 'expense' && !aymExcludedFromTotals(e)).reduce((sum, e) => sum + reportAmount(e), 0);
-      html = '<div class="table-wrapper report-summary-table"><table><thead><tr><th>Report</th><th>Entries</th><th>Income</th><th>Expense</th><th>Net</th></tr></thead><tbody>';
+      html = '<div class="table-wrapper report-summary-table"><table><thead><tr><th scope="col">Report</th><th scope="col">Entries</th><th scope="col">Income</th><th scope="col">Expense</th><th scope="col">Net</th></tr></thead><tbody>';
       html += `<tr class="report-summary-row"><td>All entries</td><td>${filtered.length}</td><td class="amount-income">₹${fmtAmt(incomeTotal)}</td><td class="amount-expense">₹${fmtAmt(expenseTotal)}</td><td>₹${fmtAmt(incomeTotal - expenseTotal)}</td></tr>`;
       html += '</tbody></table></div>';
     } else {
@@ -19040,7 +19011,7 @@ LedgerFeatures.reports.generateReport = function () {
           return (order[a] || 3) - (order[b] || 3);
         });
       } else sg = Object.keys(groups).sort((a, b) => a.localeCompare(b));
-      html = '<table><thead><tr><th>' + gb.replace('_', ' ').toUpperCase() + '</th><th>Income</th><th>Expense</th><th>Net</th></tr></thead><tbody>';
+      html = '<table><thead><tr><th scope="col">' + gb.replace('_', ' ').toUpperCase() + '</th><th scope="col">Income</th><th scope="col">Expense</th><th scope="col">Net</th></tr></thead><tbody>';
       let ti = 0,
         te = 0;
       sg.forEach(label => {
@@ -22826,7 +22797,6 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
 })();
 </script>
 
-
 <script id="ns2026-topnav-js">
 /* V3 top navigation — dropdowns only. Ledger handlers unchanged. */
 (function(){
@@ -23078,7 +23048,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       '<div class="ns-fee-count">કુલ નોંધો: ' + list.length + '</div></div>' +
       '<div class="ns-fee-total"><small>કુલ સભ્ય ફી</small><b>' + nsFmtAmt(total) + '</b></div></div>' +
       (list.length
-        ? '<div style="overflow-x:auto"><table class="ns-fee-table"><thead><tr><th>તારીખ</th><th>સભ્ય</th><th>વિગત</th><th class="amt">રકમ</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        ? '<div style="overflow-x:auto"><table class="ns-fee-table"><thead><tr><th scope="col">તારીખ</th><th scope="col">સભ્ય</th><th scope="col">વિગત</th><th scope="col" class="amt">રકમ</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         : '<div class="ns-fee-empty">હજુ સભ્ય ફીની કોઈ નોંધ નથી.</div>') +
       '<div class="ns-fee-hint">નવી સભ્ય ફી ઉમેરવા: <b>+ નવી એન્ટ્રી</b> → આવક (Income) → કેટેગરી <b>“સભ્ય ફી”</b> પસંદ કરો — તે અહીં આપોઆપ દેખાશે.</div>';
   }
@@ -25842,7 +25812,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         return '<tr'+(_pend?' style="color:#9A6A00;"':'')+'><td>'+((typeof fmtDate==='function')?fmtDate(e.date):e.date)+'</td><td>'+((p&&p.name)||'—')+'</td><td>'+((c&&c.name)||'—')+'</td><td>'+(e.type==='income'?'આવક':'ખર્ચ')+'</td><td>₹'+((typeof fmtAmt==='function')?fmtAmt(e.amount):e.amount)+'</td><td>'+(e.paymentMode||'—')+'</td><td>'+(e.voucherNo||'—')+'</td><td>'+(((e.remarks||'').slice(0,45)||'—')+_pend)+'</td></tr>';
       }).join('');
       var wrapD=document.createElement('div');
-      wrapD.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:.6rem"><thead><tr><th>તારીખ</th><th>સભ્ય</th><th>કેટેગરી</th><th>પ્રકાર</th><th>રકમ</th><th>ચુકવણી</th><th>દસ્તાવેજ</th><th>નોંધ</th></tr></thead><tbody>'+(rowsD||'<tr><td colspan="8">કોઈ એન્ટ્રી નથી</td></tr>')+'</tbody></table>';
+      wrapD.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:.6rem"><thead><tr><th scope="col">તારીખ</th><th scope="col">સભ્ય</th><th scope="col">કેટેગરી</th><th scope="col">પ્રકાર</th><th scope="col">રકમ</th><th scope="col">ચુકવણી</th><th scope="col">દસ્તાવેજ</th><th scope="col">નોંધ</th></tr></thead><tbody>'+(rowsD||'<tr><td colspan="8">કોઈ એન્ટ્રી નથી</td></tr>')+'</tbody></table>';
       var sumD=document.createElement('div'); sumD.className='summary-line';
       sumD.innerHTML='<span class="summary-item">કુલ એન્ટ્રી: '+arrD.length+'</span><span class="summary-item inc">ચોખ્ખું: ₹'+((typeof fmtAmt==='function')?fmtAmt(totD):totD)+'</span>';
       sources=[sumD,wrapD];
@@ -26221,8 +26191,6 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   };
 })();
 </script>
-
-
 
 <script id="print-js">
 /* પ્રિન્ટ સેટિંગ + સીધી પ્રિન્ટ */
@@ -28560,7 +28528,6 @@ var APP = { version: '1.2.96', code: 96 };
 })();
 </script>
 
-
 <script id="aym-v112-js">
 (function () {
   'use strict';
@@ -28594,7 +28561,6 @@ var APP = { version: '1.2.96', code: 96 };
     var pretty = window.aymPrettyMobile(t.value);
     if (pretty) t.value = pretty;
   }, true);
-
 
   /* 4) સેટિંગ્સ અથવા sticky actions ખુલ્લાં હોય ત્યારે toast/dock યોગ્ય સ્તરે રહે */
   function syncModalFlag() {
@@ -29144,7 +29110,7 @@ var APP = { version: '1.2.96', code: 96 };
           '<td style="text-align:right"><button class="btn btn-primary btn-xs" onclick="partyAccountsSelect(\'' + p.id + '\')"><i class="fas fa-eye"></i> જુઓ</button></td></tr>');
       });
       if (!rows.length) return '<div class="pa-empty" style="padding:18px;">હજુ કોઈ સભ્યનો હિસાબ નથી.</div>';
-      return '<div class="table-wrapper"><table class="pa-table"><thead><tr><th>સભ્ય</th><th style="text-align:right">સભ્ય ફી</th><th style="text-align:right">વિતરણ</th><th style="text-align:right">લોન</th><th></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
+      return '<div class="table-wrapper"><table class="pa-table"><thead><tr><th scope="col">સભ્ય</th><th scope="col" style="text-align:right">સભ્ય ફી</th><th scope="col" style="text-align:right">વિતરણ</th><th scope="col" style="text-align:right">લોન</th><th scope="col"></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
         '<div class="pa-hint"><i class="fas fa-circle-info"></i> કોઈ સભ્યની વિગત જોવા "જુઓ" દબાવો.</div>';
     }
 
@@ -30224,7 +30190,6 @@ var APP = { version: '1.2.96', code: 96 };
     "પાર્ટી અરજીઓ": "पार्टी अरज़ियाँ", "અરજીઓ અને Party નોંધણી લિંક": "अरज़ियाँ और Party साइनअप लिंक"
   });
 
-
   /* ભાષા આવરણ પાસ 16: "page open = fresh data" — the boot pull and the notice that explains why a ledger stayed old */
   Object.assign(DICT.en, {
     "☁️ આ ઉપકરણ પર Supabase Admin સાઇન-ઇન નથી (OTP નો સમય પૂરો થયો?) — એટલે ઍપ ક્લાઉડ સાથે વાત કરી શકતું નથી. Settings → Cloud Sync માં ફરી જોડો.": "☁️ This device is not signed in to Supabase Admin (the OTP may have expired) — so the app cannot talk to the cloud. Reconnect in Settings → Cloud Sync.", "☁️ ક્લાઉડ પર આ Sync name માટે કોઈ Ledger મળ્યું નથી — જે બે ઉપકરણો પર વાપરો છો ત્યાં એ જ Sync name હોવો જોઈએ.": "☁️ No Ledger was found on the cloud for this Sync name — the devices you use must have the same Sync name.", "🔴 છેલ્લો Cloud સિંક નિષ્ફળ": "🔴 Last Cloud sync failed", " — ઇન્ટરનેટ અને Admin સાઇન-ઇન તપાસીને ફરી પ્રયાસ કરો.": " — check the internet and the Admin sign-in, then try again.",
@@ -30607,7 +30572,7 @@ var APP = { version: '1.2.96', code: 96 };
 <!-- હિસાબ વિભાગ (સભ્ય ફી · વિતરણ · લોન — એક જ જગ્યાએ) -->
 <div class="modal-overlay" id="partyAccountsModal" style="display:none;">
 <div class="modal" style="max-width:760px;">
-<button class="modal-close" onclick="closePartyAccounts()" aria-label="બંધ કરો"><i class="fas fa-times"></i></button>
+<button type="button" class="modal-close" onclick="closePartyAccounts()" aria-label="બંધ કરો"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-wallet"></i> હિસાબ વિભાગ</h3>
 <div id="paTopBar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
   <div id="paPartyPickWrap" style="display:none;flex:1 1 220px;">
@@ -30618,7 +30583,7 @@ var APP = { version: '1.2.96', code: 96 };
 </div>
 <div id="partyAccountsBody"></div>
 <div class="modal-actions" style="display:flex;gap:6px;justify-content:flex-end;">
-  <button class="btn btn-ghost" onclick="closePartyAccounts()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-times"></i> બંધ કરો</button>
+  <button type="button" class="btn btn-ghost" onclick="closePartyAccounts()" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-times"></i> બંધ કરો</button>
 </div>
 </div>
 </div>
@@ -31380,7 +31345,6 @@ var APP = { version: '1.2.96', code: 96 };
   setInterval(function(){ try{ applyViewScope(); applyGuards(); hookPrintPagination(); addCardsButton(); addPageNoToggle(); syncRoleSelect(); }catch(e){} }, 4000);
 })();
 </script>
-
 
 <style id="aym128-style">
 .aym-msg-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
@@ -32892,7 +32856,7 @@ var APP = { version: '1.2.96', code: 96 };
     });
     if (!done.length) { box.innerHTML = '<p style="font-size:.72rem;color:var(--gray-500);padding:10px">કોઈ પૂર્ણ થયેલી લોન નથી.</p>'; return; }
     box.innerHTML = '<div style="font-weight:700;font-size:.75rem;margin-bottom:6px">📦 પૂર્ણ થયેલી લોન (' + done.length + ')</div>' +
-      '<div class="table-wrapper"><table style="font-size:.68rem"><thead><tr><th>ફોર્મ</th><th>તારીખ</th><th>નામ</th><th>રકમ</th><th>સ્થિતિ</th></tr></thead><tbody>' +
+      '<div class="table-wrapper"><table style="font-size:.68rem"><thead><tr><th scope="col">ફોર્મ</th><th scope="col">તારીખ</th><th scope="col">નામ</th><th scope="col">રકમ</th><th scope="col">સ્થિતિ</th></tr></thead><tbody>' +
       done.map(function (f) {
         return '<tr><td>' + esc2(f.comNo || '—') + '</td><td>' + esc2(dstr(f.date)) + '</td><td>' + esc2(f.borrowerName || '—') + '</td><td>' + esc2(money(f.amount)) + '</td><td>✅ પૂર્ણ</td></tr>';
       }).join('') + '</tbody></table></div>';
@@ -32951,7 +32915,7 @@ var APP = { version: '1.2.96', code: 96 };
       '</div>' +
       (st.upcoming.length ? '<div style="font-size:.72rem;background:#FFF9E8;padding:8px 10px;border-radius:8px;margin-bottom:10px">📅 આગામી હપ્તા: ' +
         st.upcoming.slice(0, 5).map(function (u) { return esc2(u.name) + ' · ' + esc2(dstr(u.date)) + ' · ' + esc2(money(u.amount)); }).join(' &nbsp;|&nbsp; ') + '</div>' : '') +
-      '<div style="overflow:auto;max-height:46vh"><table style="font-size:.68rem;width:100%"><thead><tr><th>સભ્ય</th><th>લોન તારીખ</th><th>રકમ</th><th>ભરેલ</th><th>બાકી મૂળ</th><th>દંડ</th><th>કુલ બાકી</th><th>આગામી હપ્તો</th><th>સ્થિતિ</th></tr></thead><tbody>' +
+      '<div style="overflow:auto;max-height:46vh"><table style="font-size:.68rem;width:100%"><thead><tr><th scope="col">સભ્ય</th><th scope="col">લોન તારીખ</th><th scope="col">રકમ</th><th scope="col">ભરેલ</th><th scope="col">બાકી મૂળ</th><th scope="col">દંડ</th><th scope="col">કુલ બાકી</th><th scope="col">આગામી હપ્તો</th><th scope="col">સ્થિતિ</th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="9" style="text-align:center;padding:16px">કોઈ લોન રેકોર્ડ નથી.</td></tr>') + '</tbody></table></div>' +
       '<div class="modal-actions" style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button class="btn btn-sm" id="aymLoanReportExport"><i class="fas fa-file-excel"></i> Excel / CSV</button><button class="btn btn-sm" id="aymLoanReportPrint"><i class="fas fa-print"></i> પ્રિન્ટ</button></div>';
     m.style.display = 'flex';
@@ -33641,7 +33605,7 @@ var APP = { version: '1.2.96', code: 96 };
     var wrap = document.createElement('div');
     wrap.setAttribute('data-no-i18n', '');
     wrap.innerHTML = '<div class="table-wrapper" style="overflow:auto"><table class="pa-table" style="width:100%;min-width:520px"><thead><tr>' +
-      '<th>' + T('સભ્ય') + '</th><th>' + T('રેકોર્ડ') + '</th><th style="text-align:right">' + T('કુલ આપેલ') + '</th><th style="text-align:right">' + T('કુલ વસૂલ') + '</th><th style="text-align:right">' + T('કુલ બાકી') + '</th></tr></thead><tbody>' +
+      '<th scope="col">' + T('સભ્ય') + '</th><th scope="col">' + T('રેકોર્ડ') + '</th><th scope="col" style="text-align:right">' + T('કુલ આપેલ') + '</th><th scope="col" style="text-align:right">' + T('કુલ વસૂલ') + '</th><th scope="col" style="text-align:right">' + T('કુલ બાકી') + '</th></tr></thead><tbody>' +
       (body || '<tr><td colspan="5" style="text-align:center;padding:16px">કોઈ રેકોર્ડ નથી.</td></tr>') + '</tbody></table></div>';
 
     var modal = document.getElementById('aymDistReportModal');
@@ -33798,7 +33762,7 @@ var APP = { version: '1.2.96', code: 96 };
     }).join('');
     box.innerHTML = '<div style="border:1px solid #E8D9A8;border-radius:9px;overflow:hidden;background:#FFFDF5;">' +
       '<div style="padding:5px 8px;background:#FFF9E8;font-size:.7rem;font-weight:700;color:#6B5A1F;">હપ્તા પત્રક <span style="font-weight:400;">(' + dates.length + ' હપ્તા)</span></div>' +
-      '<div style="max-height:132px;overflow:auto;"><table style="width:100%;font-size:.68rem;border-collapse:collapse;"><thead><tr style="background:#FFFCF2;color:#6B5A1F;"><th style="padding:3px 6px;text-align:left;">#</th><th style="padding:3px 6px;text-align:left;">તારીખ</th><th style="padding:3px 6px;text-align:right;">રકમ</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+      '<div style="max-height:132px;overflow:auto;"><table style="width:100%;font-size:.68rem;border-collapse:collapse;"><thead><tr style="background:#FFFCF2;color:#6B5A1F;"><th scope="col" style="padding:3px 6px;text-align:left;">#</th><th scope="col" style="padding:3px 6px;text-align:left;">તારીખ</th><th scope="col" style="padding:3px 6px;text-align:right;">રકમ</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
   function distApplyFormLang(m, inst) {
     var titleEl = document.getElementById('moduleFormTitle');
@@ -34271,7 +34235,7 @@ var APP = { version: '1.2.96', code: 96 };
         '<td style="padding:4px 7px;border-top:1px solid var(--gray-200);color:' + col + ';font-weight:700;">' + st + '</td></tr>';
     }).join('');
     return '<section style="margin-top:14px;"><div style="font-weight:700;color:var(--navy);font-size:.82rem;margin-bottom:6px;"><i class="fas fa-calendar-check"></i> હપ્તા પત્રક</div>' +
-      '<div style="border:1px solid var(--gray-200);border-radius:8px;overflow:hidden;"><table style="width:100%;font-size:.72rem;border-collapse:collapse;min-width:auto;"><thead><tr style="background:var(--gray-50);"><th style="padding:5px 7px;text-align:left;">હપ્તો</th><th style="padding:5px 7px;text-align:left;">તારીખ</th><th style="padding:5px 7px;text-align:right;">રકમ</th><th style="padding:5px 7px;text-align:left;">સ્થિતિ</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+      '<div style="border:1px solid var(--gray-200);border-radius:8px;overflow:hidden;"><table style="width:100%;font-size:.72rem;border-collapse:collapse;min-width:auto;"><thead><tr style="background:var(--gray-50);"><th scope="col" style="padding:5px 7px;text-align:left;">હપ્તો</th><th scope="col" style="padding:5px 7px;text-align:left;">તારીખ</th><th scope="col" style="padding:5px 7px;text-align:right;">રકમ</th><th scope="col" style="padding:5px 7px;text-align:left;">સ્થિતિ</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
   }
 
   function openDistDetail(r) {
@@ -34290,7 +34254,7 @@ var APP = { version: '1.2.96', code: 96 };
         (canManage() ? '<td style="text-align:right"><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteModulePayment(\'' + esc2(r.id) + '\',\'' + esc2(pay.id) + '\')"><i class="fas fa-times"></i></button></td>' : '') + '</tr>';
     }).join('');
     var payHtml = payments.length
-      ? '<div style="max-height:220px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:8px;"><table style="min-width:auto;width:100%;font-size:.72rem;"><thead><tr><th>' + T('તારીખ') + '</th><th style="text-align:right">' + T('રકમ') + '</th><th>' + T('ચુકવણીની રીત') + '</th><th>' + T('નોંધ') + '</th>' + (canManage() ? '<th></th>' : '') + '</tr></thead><tbody>' + payRows + '</tbody></table></div>'
+      ? '<div style="max-height:220px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:8px;"><table style="min-width:auto;width:100%;font-size:.72rem;"><thead><tr><th scope="col">' + T('તારીખ') + '</th><th scope="col" style="text-align:right">' + T('રકમ') + '</th><th scope="col">' + T('ચુકવણીની રીત') + '</th><th scope="col">' + T('નોંધ') + '</th>' + (canManage() ? '<th scope="col"></th>' : '') + '</tr></thead><tbody>' + payRows + '</tbody></table></div>'
       : '<p class="no-data" style="text-align:center;padding:14px;font-size:.75rem;">હજુ કોઈ ચુકવણી નથી.</p>';
     var hist = (r.history || []).slice(-8).reverse().map(function (h) {
       var d = '';
@@ -34767,7 +34731,7 @@ var APP = { version: '1.2.96', code: 96 };
 
   function paTable(heads, rows, totalRow) {
     return '<div class="table-wrapper" style="overflow:auto"><table class="pa-table" style="width:100%;min-width:560px"><thead><tr>' +
-      heads.map(function (h) { return '<th' + (h.align ? ' style="text-align:right"' : '') + '>' + h.t + '</th>'; }).join('') +
+      heads.map(function (h) { return '<th scope="col"' + (h.align ? ' style="text-align:right"' : '') + '>' + h.t + '</th>'; }).join('') +
       '</tr></thead><tbody>' + rows.join('') + '</tbody>'
       + (totalRow ? '<tfoot><tr style="font-weight:800;background:#F4F7F4">' + totalRow + '</tr></tfoot>' : '') +
       '</table></div>';
@@ -34876,7 +34840,6 @@ var APP = { version: '1.2.96', code: 96 };
       '<td colspan="' + (heads.length - 5) + '">' + T('કુલ') + '</td>' + paMoneyCell(ta) + paMoneyCell(tp) + paMoneyCell(to) + '<td></td><td></td>') +
       paPager(list, shown.length);
   }
-
 
   function paTabLabel(tab) {
     return tab === 'summary' ? T('સારાંશ') : tab === 'fee' ? T('સભ્ય ફી') : tab === 'dist' ? T('વિતરણ') : T('લોન');
@@ -40679,7 +40642,6 @@ body #settingsModal #settingsNoResults[hidden]{
 .aympa-badge.none{background:#F2F2EF;color:#8B8577;border-color:#E3E0D7}
 .aympa-badge.none::before{content:'–'}
 
-
 /* ============================================================
    પાર્ટી યાદીની પંક્તિ — નિશ્ચિત, લવચીક ગ્રિડ
    કોલમ સામગ્રી પ્રમાણે ખૂલે (auto) → કોઈ પહોળાઈ પર લખાણ કપાય નહીં
@@ -40723,28 +40685,6 @@ body #settingsModal #settingsParties .la-thead{ display:none !important; }
   body #settingsModal #partySettingsList .aym-party-li .la-status{ justify-self:start !important; }
 }
 
-/* ============ પ્રોફાઇલ મોડલ — લોગિન અને ઇમેલ બ્લોક ============ */
-.aympa-box{margin:14px 0 4px;border:1.4px solid #E4DFD0;border-radius:14px;background:linear-gradient(180deg,#FFFDF7,#FBF8EF);padding:12px 12px 11px}
-.aympa-box-h{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:900;color:#0B1A2E;margin-bottom:9px}
-.aympa-box-h i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:.66rem;
-  background:linear-gradient(150deg,#E8D5A0,#C9A84C);color:#0B1A2E}
-.aympa-row{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #EEE9DC;border-radius:9px;
-  padding:7px 9px;margin-bottom:6px;font-size:.7rem}
-.aympa-row > span{display:flex;align-items:center;gap:5px;color:#8B8577;font-weight:700;flex:0 0 auto}
-.aympa-row > span i{font-size:.62rem;color:#B7952F;width:11px;text-align:center}
-.aympa-row > b{margin-left:auto;color:#0B1A2E;font-weight:800;font-size:.7rem;word-break:break-all;text-align:right}
-.aympa-acts{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
-.aympa-btn{flex:1;min-width:130px;font-family:inherit;font-size:.71rem;font-weight:800;color:#0B1A2E;cursor:pointer;
-  background:#fff;border:1.4px solid #DCD5C2;border-radius:10px;padding:8px 10px;display:inline-flex;
-  align-items:center;justify-content:center;gap:6px;transition:.15s}
-.aympa-btn:hover{border-color:#C9A84C;background:#FFFDF4;transform:translateY(-1px);box-shadow:0 6px 14px rgba(201,168,76,.18)}
-.aympa-btn i{color:#B7952F;font-size:.66rem}
-.aympa-note{display:block;font-size:.6rem;color:#9A9384;font-weight:700;line-height:1.55;margin-top:7px}
-@media (max-width:520px){
-  .aympa-row > b{font-size:.66rem}
-  .aympa-btn{min-width:100%}
-}
-
 /* ============ એડમિન પાર્ટી યાદી — ઇમેલ નામની નીચેની નાની લાઇનમાં ============ */
 .aympa-line{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px;cursor:pointer;
   font-size:10.6px;font-weight:700;line-height:1.5;color:#6E6553;letter-spacing:0}
@@ -40754,7 +40694,6 @@ body #settingsModal #settingsParties .la-thead{ display:none !important; }
 .aympa-line:hover .aympa-mail{text-decoration:underline;color:#0B1A2E}
 .aympa-line .aympa-badge{font-size:8.5px;padding:0 4px;margin-left:1px}
 #partySettingsList .aym-pc-name .aympa-line{margin-top:1px}
-
 
 /* ============ પાર્ટી પંક્તિ — વચ્ચેની પહોળાઈ (900–1080px) પર એપની કોલમ ચૂંચી થાય છે ============
    એટલે અહીં એપની જ મોબાઇલ ગોઠવણી વાપરીએ છીએ: નામ+ઇમેલ ઉપર, પછી મોબાઇલ, સરનામું, સ્થિતિ — કંઈ કપાય નહીં. */
@@ -40951,7 +40890,6 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     return { url: String(url).trim().replace(/\/+$/, ''), key: String(key).trim() };
   }
   function live() { var c = cfg(); return !!(c.url && c.key); }
-
 
   /* Native Supabase Phone Auth: OTPs are generated and verified by Supabase,
      never generated in this browser. A phone must match a local Party record. */
@@ -43711,7 +43649,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   #app *, #app *::before, #app *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
 
-
 /* Inlined: print-layout-v1.2.18.css */
 /* AYM Smart Ledger v1.2.18 — consistent paper sizing and natural pagination */
 @page {
@@ -44520,7 +44457,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 }
 
-
 /* Inlined: loan-print-continuous-v1.2.21.css */
 /* AYM Smart Ledger v1.2.21 — natural continuous A4 loan form pagination */
 @media print {
@@ -44809,7 +44745,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 }
 
-
 /* Inlined: loan-print-balance-v1.2.22.css */
 /* AYM Smart Ledger v1.2.22 — tighter, balanced continuous A4 print */
 @page aymA4Portrait { size: A4 portrait; margin: 7mm 7mm 8mm; }
@@ -44972,7 +44907,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     font-size: 7pt !important;
   }
 }
-
 
 /* Inlined: fullscreen-navigation-v1.2.23.css */
 /* AYM Smart Ledger v1.2.23 — full-screen workspace pages and menus */
@@ -45306,7 +45240,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   .ns-fullscreen-menu, body.ns-fullscreen-view #app .view-section.active { animation: none !important; }
 }
 
-
 /* Inlined: fullscreen-navigation-v1.2.24.css */
 /* AYM Smart Ledger v1.2.24 — viewport-filling pages and review actions */
 @media screen {
@@ -45378,7 +45311,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 @media (prefers-reduced-motion: reduce) {
   html body.aym-fs-scroll-lock #aymLoanRejectModal { scroll-behavior: auto !important; }
 }
-
 
 /* Inlined: fullscreen-navigation-v1.2.25.css */
 /* AYM Smart Ledger v1.2.25 — one page title and sidebar-free Settings */
@@ -45506,7 +45438,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     }
   }
 }
-
 
 /* Inlined: fullscreen-navigation-v1.2.26.css */
 /* AYM Smart Ledger v1.2.26 — refined page bars and relocated page actions */
@@ -45660,7 +45591,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 }
 
-
 /* Inlined: fullscreen-navigation-v1.2.28.css */
 /* AYM Smart Ledger v1.2.28 — stable titles and inline report controls */
 @media screen {
@@ -45715,7 +45645,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 }
 
-
 /* Inlined: report-details-v1.2.29.css */
 /* AYM Smart Ledger v1.2.29 — readable expanded report details */
 @media screen {
@@ -45750,7 +45679,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 }
 
-
 /* Inlined: entries-filter-name-v1.2.30.css */
 /* AYM Smart Ledger v1.2.30 — keep the selected-party name clear of sticky filters */
 @media screen {
@@ -45784,7 +45712,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 }
 
-
 /* Inlined: entries-filter-flow-v1.2.31.css */
 /* AYM Smart Ledger v1.2.31 — no sticky filter overlap in full-screen Entries */
 @media screen {
@@ -45795,7 +45722,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     margin-bottom: 8px !important;
   }
 }
-
 
 /* Inlined: messages-fullscreen-v1.2.32.css */
 /* AYM Smart Ledger v1.2.32 — full-viewport Messages workspace */
@@ -46229,7 +46155,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 }
 
-
 /* Inlined: messages-controls-v1.2.33.css */
 /* AYM Smart Ledger v1.2.33 — Messages toolbar, loan notice and empty state */
 @media screen {
@@ -46434,7 +46359,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     overflow-y: visible !important;
   }
 }
-
 
 </style>
 <script id="responsive-v1-2-17-inline">
