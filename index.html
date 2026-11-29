@@ -9833,7 +9833,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.117</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.118</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9928,7 +9928,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.117</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.118</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -11074,6 +11074,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 
   <div class="field-row"><label>ઓટો સિંક</label><div class="auto-sync-toggle"><input type="checkbox" id="cloudAutoSync" aria-label="ઓટો સિંક"> <span>દર 5 મિનિટે જાતે સિંક થાય</span></div></div>
   <div class="field-row"><label>દરરોજ બેકઅપ</label><div class="auto-sync-toggle"><input type="checkbox" id="autoBackupEnabled" aria-label="દરરોજ બેકઅપ"> <span>રોજ મધ્યરાત્રિએ ક્લાઉડમાં બેકઅપ થાય</span></div></div>
+  <div class="field-row"><label>તરત સિંક</label><div class="auto-sync-toggle"><input type="checkbox" id="cloudRealtime" aria-label="તરત સિંક" onchange="toggleRealtimeSync(this)"> <span id="cloudRealtimeState">Supabase Realtime</span></div></div>
   <div class="field-row"><label>ઓટો SMS</label><div class="auto-sync-toggle"><input type="checkbox" id="autoSMSOnEntry" aria-label="એન્ટ્રી પર SMS" onchange="toggleAutoSMS(this)"> <span>એન્ટ્રી બદલાય ત્યારે સર્વર ગેટવે થી SMS મોકલે</span></div></div>
 
   <div class="action-row">
@@ -11819,7 +11820,7 @@ LedgerFeatures.cloud.loadCloudConfig = function () {
     supabaseSyncKey: 'main',
     autoSync: false,
     autoBackup: false,
-    realtime: false,
+    realtime: true,
     lastSync: null,
     lastSyncTs: 0,
     lastBackupTs: 0,
@@ -11852,6 +11853,16 @@ LedgerFeatures.cloud.loadCloudConfig = function () {
       localStorage.setItem('aym_supabase_primary_v1281', '1');
     } catch (_) {}
     if (migratedSyncProvider) { try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg)); } catch (_) {} }
+    /* This switch used to be inert: setupRealtimeSync() force-cleared it, so every
+       device had realtime:false stored. One-time upgrade, then the checkbox is the
+       user's own choice and nothing here rewrites it. */
+    try {
+      if (!localStorage.getItem('aym_cloud_push_v1118')) {
+        cfg.realtime = cfg.provider === 'supabase';
+        localStorage.setItem('aym_cloud_push_v1118', '1');
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
+      }
+    } catch (_) {}
     return cfg;
   } catch (_) {
     return defaults;
@@ -12073,6 +12084,7 @@ LedgerFeatures.cloud.supabaseConnectAdmin = async function () {
     await supabaseEnsureAdmin();
     if (status) status.textContent = '✅ OTP ચકાસાયો અને Supabase Admin જોડાયું.';
     updateCloudUI();
+    try { setupRealtimeSync(); } catch (rt) {}
     showToast('✅ Supabase Admin જોડાયું');
     /* The session is what Supabase's row-level security needed: fetch the ledger
        and the accounts now, so this device can log in without pressing Sync Pull. */
@@ -12092,6 +12104,7 @@ LedgerFeatures.cloud.supabaseDisconnectAdmin = async function () {
   const session = supabaseLoadSession();
   try { if (session && session.access_token) await fetch(supabaseBaseUrl() + '/auth/v1/logout', { method: 'POST', headers: { apikey: cloudCfg.supabaseAnonKey, Authorization: 'Bearer ' + session.access_token } }); } catch (_) {}
   supabaseClearSession();
+  try { setupRealtimeSync(); } catch (rt) {}
   const status = document.getElementById('supabaseAuthStatus');
   if (status) status.textContent = 'Supabaseમાંથી Sign out થયું.';
   updateCloudUI();
@@ -12409,23 +12422,33 @@ LedgerFeatures.cloud.selectCloudProvider = function (provider) {
   if (sb) sb.style.display = provider === 'supabase' ? '' : 'none';
   const lbl = document.getElementById('cloudProviderLabel');
   if (lbl) lbl.textContent = provider === 'supabase' ? 'Supabase' : provider === 'server' ? 'My Server' : provider === 'github' ? 'GitHub' : 'JSONBin';
+  try { setupRealtimeSync(); } catch (_) {}
 };
 LedgerFeatures.cloud.toggleRealtimeSync = function (el) {
   if (!isAdmin()) {
     el.checked = false;
     return showToast('🔒');
   }
-  cloudCfg.realtime = el.checked;
+  cloudCfg.realtime = !!el.checked;
   saveCloudConfig(cloudCfg);
   setupRealtimeSync();
+  try { if (typeof window.aymCloudPushPaint === 'function') window.aymCloudPushPaint(); } catch (_) {}
   showToast(el.checked ? '🔄 ON' : '⏸️ OFF');
 };
+/* The signal is a wake-up call, never a writer: this device still pulls through the
+   same merge-pull path, and the 3.5s peek plus the 60s idle check stay in place, so a
+   blocked, refused or dropped channel costs nothing but the speed-up. */
 LedgerFeatures.cloud.setupRealtimeSync = function () {
   if (realtimeTimer) {
     clearInterval(realtimeTimer);
     realtimeTimer = null;
   }
-  cloudCfg.realtime = false;
+  if (cloudCfg.provider !== 'supabase' && cloudCfg.realtime) cloudCfg.realtime = false;
+  var pushLive = cloudCfg.provider === 'supabase' && cloudCfg.realtime === true && isAdmin();
+  try {
+    if (typeof window.aymSetCloudPush === 'function') window.aymSetCloudPush(pushLive);
+  } catch (_) {}
+  return pushLive;
 };
 LedgerFeatures.cloud.saveCloudSettings = function () {
   if (!isAdmin()) {
@@ -12460,10 +12483,11 @@ LedgerFeatures.cloud.saveCloudSettings = function () {
   }
   cloudCfg.autoSync = hadRemovedProvider ? false : (document.getElementById('cloudAutoSync')?.checked || false);
   cloudCfg.autoBackup = hadRemovedProvider ? false : (document.getElementById('autoBackupEnabled')?.checked || false);
-  cloudCfg.realtime = false;
+  cloudCfg.realtime = provider === 'supabase' && !hadRemovedProvider ? (document.getElementById('cloudRealtime')?.checked || false) : false;
   const ready = provider === 'supabase' ? !!(cloudCfg.supabaseUrl && cloudCfg.supabaseAnonKey && cloudCfg.supabaseOrganizationId && supabaseLoadSession()) : provider === 'github' ? !!(cloudCfg.ghToken && cloudCfg.ghOwner && cloudCfg.ghRepo) : provider === 'server' ? !!String(cloudCfg.serverUrl || '').trim() : !!(cloudCfg.apiKey && cloudCfg.binId);
   saveCloudConfig(cloudCfg);
   updateCloudUI();
+  try { setupRealtimeSync(); } catch (_) {}
   setSyncStatus('idle', ready ? 'તૈયાર' : 'ઓફલાઇન');
   appendSyncLog('Settings saved (' + provider + ')', 'info');
   showToast(ready ? '☁️ Saved' : '⚠️ Incomplete');
@@ -12497,6 +12521,7 @@ LedgerFeatures.cloud.clearCloudSettings = function () {
   cloudCfg.lastSyncTs = 0;
   saveCloudConfig(cloudCfg);
   try { localStorage.removeItem('fm_live_link_v1'); } catch (e) {}
+  try { setupRealtimeSync(); } catch (e) {}
   updateCloudUI();
   setSyncStatus('idle', 'ઓફલાઇન');
   appendSyncLog('Config cleared', 'info');
@@ -12569,7 +12594,15 @@ LedgerFeatures.cloud.updateCloudUI = function () {
   const autoBackupInput = document.getElementById('autoBackupEnabled');
   if (autoBackupInput) autoBackupInput.checked = cfg.autoBackup || false;
   const realtimeInput = document.getElementById('cloudRealtime');
-  if (realtimeInput) realtimeInput.checked = false;
+  if (realtimeInput) {
+    realtimeInput.checked = provider === 'supabase' && cfg.realtime === true && isAdmin();
+    realtimeInput.disabled = provider !== 'supabase';
+  }
+  try {
+    const realtimeState = document.getElementById('cloudRealtimeState');
+    if (realtimeState) realtimeState.textContent = 'Supabase Realtime \u00b7 ' + (provider !== 'supabase' ? 'off'
+      : (typeof window.aymCloudPushStatus === 'function' ? window.aymCloudPushStatus() : 'off'));
+  } catch (_) {}
   const lastSyncEl = document.getElementById('cloudLastSync');
   if (lastSyncEl) lastSyncEl.textContent = cfg.lastSync ? new Date(cfg.lastSync).toLocaleString() : 'Never';
   const recCountEl = document.getElementById('cloudRecordCount');
@@ -24219,11 +24252,244 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     } catch(_) {}
   }
 
+  /* ---- Cloud wake-up signal (Supabase Realtime) -------------------------------
+     The channel carries one fact only: "a row of this organization changed, ask".
+     Nothing is written from it - the data still arrives through the same merge-pull
+     path with the same compare-and-swap. If the channel never opens (closed tab,
+     blocked websocket, expired token), the 3.5s peek and the 60s idle check are
+     still running, so this is a speed-up and never a dependency.
+     --------------------------------------------------------------------------- */
+  var nsBeatSocket = null, nsBeatActive = null, nsBeatTickTimer = null, nsBeatRef = 0,
+    nsBeatJoinRef = 0, nsBeatJoined = false, nsBeatFails = 0, nsBeatNextTryAt = 0,
+    nsBeatBadUntil = 0, nsBeatPending = false, nsBeatSeen = '', nsBeatOpens = 0, nsBeatHits = 0;
+  var NS_BEAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+  function nsBeatPaint() {
+    try {
+      var el = document.getElementById('cloudRealtimeState');
+      if (!el) return false;
+      var p = cloudCfg.provider || 'jsonbin';
+      el.textContent = 'Supabase Realtime \u00b7 ' + (p !== 'supabase' ? 'off' : window.aymCloudPushStatus());
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function nsBeatCfg() {
+    try {
+      if ((cloudCfg.provider || 'jsonbin') !== 'supabase') return null;
+      if (cloudCfg.realtime !== true) return null;
+      if (typeof WebSocket !== 'function') return null;
+      if (typeof nsAdminOn === 'function' && !nsAdminOn()) return null;   /* a Party session holds no channel */
+      if (typeof supabaseBaseUrl !== 'function' || typeof supabaseLoadSession !== 'function') return null;
+      if (Date.now() < nsBeatBadUntil) return null;
+      var org = String(cloudCfg.supabaseOrganizationId || '').trim().toLowerCase();
+      if (!NS_BEAT_UUID.test(org)) return null;
+      var key = String(cloudCfg.supabaseAnonKey || '').trim();
+      if (!key) return null;
+      var sess = supabaseLoadSession();
+      if (!sess || !sess.access_token) return null;
+      var base = String(supabaseBaseUrl() || '').replace(/\/+$/, '');
+      if (!/^https:\/\//i.test(base)) return null;
+      var syncKey = String(cloudCfg.supabaseSyncKey || 'main').trim() || 'main';
+      return {
+        org: org, syncKey: syncKey, topic: 'realtime:aym_beat_' + org.slice(0, 8),
+        ws: base.replace(/^https:/i, 'wss:') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(key) + '&vsn=1.0.0&log_level=warn',
+        sig: org + '|' + syncKey + '|' + base
+      };
+    } catch (e) { return null; }
+  }
+
+  function nsBeatSend(topic, event, payload) {
+    try {
+      if (!nsBeatSocket || nsBeatSocket.readyState !== 1) return false;
+      var ref = ++nsBeatRef;
+      nsBeatSocket.send(JSON.stringify({ topic: topic, event: event, ref: ref, payload: payload || {} }));
+      return ref;
+    } catch (e) { return false; }
+  }
+
+  function nsBeatClose() {
+    try { if (nsBeatTickTimer) { clearInterval(nsBeatTickTimer); nsBeatTickTimer = null; } } catch (e) {}
+    var sock = nsBeatSocket;
+    nsBeatSocket = null; nsBeatActive = null; nsBeatJoinRef = 0; nsBeatJoined = false;
+    try {
+      if (sock) { sock.onopen = null; sock.onmessage = null; sock.onerror = null; sock.onclose = null; sock.close(); }
+    } catch (e) {}
+    try { nsBeatPaint(); } catch (e) {}
+  }
+
+  function nsBeatConnect() {
+    var c = nsBeatCfg();
+    if (!c) { nsBeatClose(); return false; }
+    /* one channel per page: the signature makes a repeated call free of charge */
+    if (nsBeatSocket && nsBeatActive && nsBeatActive.sig === c.sig) return true;
+    if (nsBeatSocket) nsBeatClose();
+    if (Date.now() < nsBeatNextTryAt) return false;
+    try {
+      var sock = new WebSocket(c.ws);
+      nsBeatSocket = sock; nsBeatActive = c; nsBeatJoinRef = 0; nsBeatJoined = false;
+      sock.onopen = function () {
+        nsBeatFails = 0;
+        var token = '';
+        try { var s = supabaseLoadSession(); token = (s && s.access_token) || ''; } catch (e) {}
+        nsBeatJoinRef = nsBeatSend(c.topic, 'phx_join', {
+          config: {
+            broadcast: { ack: false, self: false },
+            presence: { key: '' },
+            private: false,
+            postgres_changes: [{ event: '*', schema: 'public', table: 'aym_sync_beat', filter: 'organization_id=eq.' + c.org }]
+          },
+          access_token: token
+        });
+      };
+      sock.onmessage = nsBeatMessage;
+      sock.onerror = function () { nsBeatFails++; };
+      sock.onclose = function () {
+        if (nsBeatSocket !== sock) return;
+        nsBeatSocket = null; nsBeatActive = null; nsBeatJoined = false;
+        /* backoff: 2s, 4s, 8s ... capped at five minutes; the poll covers the gap */
+        nsBeatNextTryAt = Date.now() + Math.min(300000, 2000 * Math.pow(2, Math.min(7, nsBeatFails++)));
+        try { nsBeatPaint(); } catch (e) {}
+      };
+      if (!nsBeatTickTimer) nsBeatTickTimer = setInterval(nsBeatHeart, 25000);
+      nsBeatOpens++;
+      try { nsBeatPaint(); } catch (e) {}
+      return true;
+    } catch (e) {
+      nsBeatSocket = null; nsBeatActive = null;
+      return false;
+    }
+  }
+
+  function nsBeatHeart() {
+    var c = nsBeatCfg();
+    if (!c) { nsBeatClose(); return false; }
+    if (!nsBeatSocket) return nsBeatConnect();
+    if (nsBeatSocket.readyState !== 1) return false;
+    nsBeatSend('phoenix', 'heartbeat', {});
+    try { nsBeatPaint(); } catch (e) {}
+    try {
+      var s = supabaseLoadSession();
+      if (s && s.expires_at && s.expires_at < Date.now() + 600000 && typeof supabaseRefreshSession === 'function') {
+        supabaseRefreshSession().then(function (fresh) {
+          try {
+            if (fresh && fresh.access_token && nsBeatActive) nsBeatSend(nsBeatActive.topic, 'access_token', { access_token: fresh.access_token });
+          } catch (e) {}
+        }, function () {
+          /* a dead refresh means the session ended: stop knocking, the poll still works */
+          try { nsBeatClose(); nsBeatBadUntil = Date.now() + 600000; } catch (e) {}
+        });
+      }
+    } catch (e) {}
+    return true;
+  }
+
+  function nsBeatMessage(ev) {
+    try {
+      var msg = JSON.parse((ev && ev.data) || 'null');
+      if (!msg || typeof msg !== 'object') return;
+      var kind = String(msg.event || '');
+      var p = msg.payload || {};
+      if (kind === 'phx_reply') {
+        if (Number(msg.ref) !== nsBeatJoinRef) return;
+        if (p.status === 'ok') {
+          nsBeatJoined = true;
+          try { appendSyncLog('Cloud push: listening', 'ok'); } catch (e) {}
+          try { nsBeatPaint(); } catch (e) {}
+        } else {
+          /* refused join: leave it alone for a while instead of hammering the door */
+          try { nsBeatClose(); nsBeatBadUntil = Date.now() + 600000; } catch (e) {}
+        }
+        return;
+      }
+      if (kind === 'postgres_changes' || (kind === 'channel' && p.type === 'postgres_changes')) { nsBeatHandle(p); return; }
+      if (kind === 'phx_error' || (kind === 'system' && p.status === 'error')) {
+        try { nsBeatClose(); nsBeatBadUntil = Date.now() + 600000; } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  function nsBeatHandle(p) {
+    try {
+      var c = nsBeatActive;
+      if (!c) return false;
+      var data = (p && p.data) ? p.data : p;
+      var rec = (data && data.record) ? data.record : null;
+      var scope = String((rec && rec.scope) || (data && data.scope) || '');
+      if (rec && rec.organization_id && String(rec.organization_id).toLowerCase() !== c.org) return false;
+      /* a beat for another Sync Key is not news for this ledger */
+      if (scope === 'ledger' && rec && rec.sync_key && String(rec.sync_key) !== c.syncKey) return false;
+      var mark = scope + '|' + ((rec && rec.sync_key) || '') + '|' + ((rec && rec.party_ref) || '') + '|' + ((rec && rec.revision) || '');
+      if (rec && mark === nsBeatSeen) return false;   /* the same beat twice means nothing new */
+      nsBeatSeen = mark;
+      nsBeatHits++;
+      if (nsBeatPending) return true;
+      nsBeatPending = true;
+      /* several rows changed at once -> still exactly one pull */
+      setTimeout(function () { nsBeatDrain(scope); }, 220);
+      return true;
+    } catch (e) {
+      nsBeatPending = false;
+      return false;
+    }
+  }
+
+  async function nsBeatDrain(scope) {
+    nsBeatPending = false;
+    try {
+      if (!nsBeatCfg()) return false;
+      if (nsSyncBusy || nsSyncTimer) return false;   /* something else is running: the peek will catch it */
+      nsLastPullTs = Date.now();
+      if (scope === 'party') {
+        /* a Party submission does not move the ledger row - only the inbox count does */
+        try { await nsPeekCloudNeedsPull(); } catch (e1) {}
+        return true;
+      }
+      var nsBeatBefore = '', nsBeatAfter = '';
+      try { nsBeatBefore = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null); } catch (e2) {}
+      var nsBeatPulled = false;
+      try { nsBeatPulled = await nsFullPull(true, true); } catch (e3) {}
+      /* the pull is quiet: a short confirmation only when data really changed */
+      try {
+        nsBeatAfter = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null);
+        if (nsBeatPulled && nsBeatBefore && nsBeatAfter && nsBeatBefore !== nsBeatAfter) {
+          showToast('\u2601\ufe0f ' + 'ક્લાઉડથી તાજું ડેટા આવી ગયું');
+        }
+      } catch (e4) {}
+      return !!nsBeatPulled;
+    } catch (e) { return false; }
+  }
+
+  window.aymSetCloudPush = function (on) {
+    try {
+      if (!on) { nsBeatClose(); return false; }
+      nsBeatFails = 0; nsBeatNextTryAt = 0; nsBeatBadUntil = 0;
+      return nsBeatConnect();
+    } catch (e) { return false; }
+  };
+  window.aymCloudPushStatus = function () {
+    try {
+      if (!nsBeatCfg()) return 'off';
+      if (!nsBeatSocket) return 'waiting';
+      if (nsBeatSocket.readyState === 0) return 'opening';
+      if (nsBeatSocket.readyState === 1 && nsBeatJoined) return 'live';
+      return 'retry';
+    } catch (e) { return 'off'; }
+  };
+  window.aymCloudPushPaint = nsBeatPaint;
+  /* what the channel has done so far, for the Console when a device looks quiet */
+  window.aymCloudPushInfo = function () {
+    try {
+      return { state: window.aymCloudPushStatus(), opens: nsBeatOpens, beats: nsBeatHits, fails: nsBeatFails, table: 'aym_sync_beat' };
+    } catch (e) { return { state: 'off', opens: 0, beats: 0, fails: 0, table: 'aym_sync_beat' }; }
+  };
+
   async function nsPeekCloudNeedsPull(){
     var p = cloudCfg.provider || 'jsonbin';
     if (p === 'supabase' && nsAdminOn()) {
       try {
         var auth = await supabaseEnsureAdmin();
+        try { nsBeatConnect(); } catch (be) {}
         var sKey = String(cloudCfg.supabaseSyncKey || 'main').trim() || 'main';
         var resp = await fetch(supabaseBaseUrl() + '/rest/v1/rpc/aym_admin_sync_state', {
           method: 'POST',
@@ -26815,7 +27081,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.117', code: 117 };
+var APP = { version: '1.2.118', code: 118 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32105,11 +32371,11 @@ var APP = { version: '1.2.117', code: 117 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.117",
-  "code": 117,
-  "date": "2026-11-28",
-  "notes": "Cloud refresh: a page that stays open is kept fresh on its own (a 60-second read-only check covers a signed-in device with Auto Sync off), and a boot pull that found syncing in progress retries once after a minute instead of waiting for the next refresh",
-  "versionCode": 117
+  "version": "1.2.118",
+  "code": 118,
+  "date": "2026-11-29",
+  "notes": "Cloud sync speed: a signed-in Supabase Admin device now also holds a Realtime channel open on a thin 'beat' row, so a change made on another device arrives as a wake-up signal and is pulled immediately instead of waiting for the next 3.5-second check. The new 'Instant Sync' row in Cloud settings turns it off; the 3.5s peek and the 60-second read-only check stay on as the fallback, and the beat row carries ids only - never ledger data.",
+  "versionCode": 118
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",

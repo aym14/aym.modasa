@@ -436,3 +436,41 @@ const paintFn = (html.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}
 assert.ok(/if\(window\.aymFitLoginLinks\)window\.aymFitLoginLinks\(\);/.test(paintFn),
   'relabelling changes the row width, so paintLoginCopy itself has to re-measure (boot and resize do too)');
 console.log('PASS: login help links (Party order, measure-then-fit one-liner, 10px floor)');
+/* ---------------- Supabase wake-up signal: a push may only shorten the wait ----------------
+   v1.2.118 subscribes Admin devices to thin "beat" rows. The contract that matters is that
+   nothing here can write, and that the polling paths stay: a closed tab, a blocked websocket
+   or an expired token must leave the device exactly as safe as it was before. */
+const beatSqlFile = 'supabase/migrations/202611290001_aym_sync_beat_realtime_push.sql';
+assert.ok(fs.existsSync(beatSqlFile), 'the aym_sync_beat migration has to ship beside the client that subscribes to it');
+const beatSql = fs.readFileSync(beatSqlFile, 'utf8');
+assert.match(beatSql, /create table if not exists public\.aym_sync_beat/, 'the beat table is what Realtime publishes');
+assert.match(beatSql, /alter publication supabase_realtime add table public\.aym_sync_beat'/, 'a beat table outside the publication wakes nobody up');
+assert.match(beatSql, /revoke all on public\.aym_sync_beat from anon, authenticated;/, 'a leaked publishable key must not even read the ids');
+assert.ok(!/grant (insert|update|all|truncate)[^;]*to (anon|authenticated)/.test(beatSql),
+  'only the triggers may write a beat - a client-writable beat row is an invention channel');
+assert.match(beatSql, /security definer/, 'the trigger writes as the owner, so the table needs no client write policy');
+assert.match(beatSql, /set search_path = ''/, 'a security-definer trigger has to pin its search_path');
+assert.match(beatSql, /enable row level security/, 'the beat table is read through row level security, like every other aym_ table');
+assert.match(beatSql, /references public\.aym_organizations\(id\) on delete cascade/, 'a beat belongs to exactly one organization');
+assert.ok(!/data jsonb/.test(beatSql), 'a beat carries ids, never a payload copy');
+const beatJs = (html.match(/var nsBeatSocket = null,[\s\S]*?async function nsPeekCloudNeedsPull/) || [''])[0];
+assert.ok(beatJs.length > 3000, 'the beat client has to stay extractable from site/index.html by this guard');
+assert.match(beatJs, /\/realtime\/v1\/websocket\?apikey=/, 'the channel is the Supabase Realtime websocket endpoint');
+assert.match(beatJs, /table: 'aym_sync_beat'/, 'the subscription has to name the beat table, not a ledger table');
+assert.match(beatJs, /filter: 'organization_id=eq\.' \+ c\.org/, 'one subscription, scoped to one organization');
+assert.ok(!/fetch\(|supabaseUpsert|nsSchedulePush|syncPushToCloud/.test(beatJs),
+  'the wake-up signal may never write, push or fetch by itself - it only arms the existing pull');
+assert.match(beatJs, /readyState !== 1/, 'a socket that is not open must not be sent on');
+assert.match(beatJs, /nsBeatSeen/, 'the same beat twice must not pull the ledger twice');
+assert.match(html, /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\);/,
+  'the 3.5s peek is the fallback: a push channel may not replace it');
+assert.match(html, /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/,
+  'the read-only 60s check stays in place even with the channel on');
+assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /\}, 3500\);/,
+  'the Party portal keeps its own poll - the beat subscription is Admin-side for now');
+const setupFn = (html.match(/setupRealtimeSync = function \(\) \{[\s\S]*?\n\};/) || [''])[0];
+assert.ok(setupFn.length > 200 && !/^\s*cloudCfg\.realtime = false;$/m.test(setupFn),
+  'the switch used to be a lie: setupRealtimeSync() overwrote it with false on every call');
+assert.match(html, /if \(realtimeInput\) \{[\s\S]{0,240}realtimeInput\.disabled = provider !== 'supabase'/,
+  'the switch is only offered on the provider where it can do something');
+console.log('PASS: cloud wake-up signal (read-only beat table, org-scoped subscription, polling fallbacks intact)');

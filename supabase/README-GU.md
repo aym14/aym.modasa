@@ -19,6 +19,18 @@ Supabaseમાં organization-scoped ledger snapshot રાખવામાં �
 
 દરેક sync પહેલાં local અને cloud records merge થાય છે. Supabase policy full Ledger snapshotને Admin role સુધી મર્યાદિત રાખે છે; Party accountને આ table access મળતો નથી. Party નોંધાયેલા ઈમેલ અને Party passwordથી sign-in કરે છે. પહેલી વાર password બનાવવા અથવા ભૂલેલો password બદલવા નોંધાયેલ mobileથી Party record ઓળખીને તેના email પર આવેલ OTP verify કરવો પડે છે. આ Party Auth user માટે અલગ internal identity બને છે; Adminનું email/password અસ્પર્શિત રહે છે. ચારેય Edge Functions deploy કરેલા હોવા જરૂરી છે: `supabase functions deploy party-bootstrap party-mobile-email-otp party-password-auth entry-sms`. Function OTP setup માટે mobile પરથી Party record શોધે છે; login પછી browserને ફક્ત scoped Party data મળે છે. Party portalમાં “ઓનલાઇન ફોર્મ”થી લોન અરજી અને જામીનદાર ફેરફાર મોકલી શકાય છે. Admin loginના “પાર્ટી અરજીઓ” inboxમાં ફોર્મ જોઈને નવી/તપાસમાં/મંજૂર/નામંજૂર સ્થિતિ તથા નોંધ સાચવી શકાય છે. સામાન્ય વિનંતીઓ માટેનું inbox પણ ઉપલબ્ધ છે.
 
+## તરત સિંક — Realtime `beat` channel
+
+Auto Sync અને 3.5 સેકન્ડનો peek એટલું નક્કી કરે છે કે ડેટા ક્યારે લાવવો. `aym_sync_beat` ટેબલ એ ચકાસણી હળવી કરે છે: કોઈ Admin device Ledger save કરે અથવા Party ફોર્મ/અરજી મોકલે, તો trigger એક જ પાતળી row (`organization_id`, `scope`, `sync_key`, `party_ref`, `revision`, `updated_at`) bump કરે છે. Supabase Realtime એ row બદલાઈ એ વાત જોડાયેલા device ને તરત પહોંચાડે છે — અંદર કોઈ ledger data નથી, ફક્ત id અને clock.
+
+એ સિગ્નલ મળ્યા પછી device એ જૂના રસ્તે જ pull કરે છે (merge-pull + `updated_at` થી compare-and-swap), એટલે channel કંઈ લખતું નથી. ફાયદો એક જ છે: બીજા device નો ફેરફાર અહીં 3.5 સેકન્ડ (Auto Sync ચાલુ) કે 60 સેકન્ડ (બંધ) રાહ જોવાને બદલે તરત દેખાય, અને Party inboxની ગણતરી Home tile પર પણ એ જ સિગ્નલથી તાજી થાય.
+
+- Settings → Cloud Sync માં **તરત સિંક** row એ channel ચાલુ/બંધ કરે છે (ફક્ત Admin session અને ફક્ત Supabase provider; બીજી જગ્યાએ row બંધ પડેલો દેખાય). એ બંધ કરો તો બધું અગાઉની જેમ poll થી ચાલે.
+- Channel ખુલ્લી browser tab માટે જ છે: એપ/ટૅબ બંધ હોય ત્યારે push મળતું નથી, એટલે boot pull, visibility/focus hook અને 3.5s/60s pollની ચકાસણી ચાલુ રહે છે. WebSocket અટકે, proxy એ બંધ કરે કે token સમાપ્ત થાય તો પણ કોઈ ડેટા ખોવાતું નથી.
+- `aym_sync_beat` પર SELECT ફક્ત row-level security થી મળે છે: Admin ને પોતાની organization ની rows, Party account ને ફક્ત પોતાના `party_ref` ની `scope='party'` row. `anon` કી પાસે આ ટેબલ વાંચી શકાતું નથી, અને client પાસે INSERT/UPDATE નથી — ફક્ત trigger લખે છે.
+- આ ટેબલ `supabase_realtime` publication માં જોડાય છે એ જ migration માં. Publication માં ટેબલ ન હોય તો push મળશે નહીં પણ એપ poll થી ચાલતું રહે, એટલે કોઈ ભૂલ દેખાશે નહીં.
+- Party portal (`site/party-cloud.js`) હજી પોતાનો 3.5 સેકન્ડનો poll જ વાપરે છે. એટલે Party તરફની નવી અરજી Admin ને તરત દેખાય છે, જ્યારે Admin નો જવાબ Party ને એના poll પર દેખાય.
+
 ## ઓટોમેટિક Entry SMS (`entry-sms` Edge Function)
 
 જ્યારે સેટિંગ્સમાં **Auto SMS** ચાલુ હોય અને Admin Supabase સાથે જોડાયેલા હોય, ત્યારે નવી/સુધારેલી/ડિલીટ કરેલી એન્ટ્રીનો SMS સુરક્ષિત રીતે `entry-sms` Edge Function મારફતે મોકલાય છે (બ્રાઉઝરમાં SMS કી મૂકવાની જરૂર નથી). તેને ચાલુ કરવા Supabase Dashboard → Edge Functions → Secrets માં નીચે પૈકી કોઈ એક સેટ કરો:
