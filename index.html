@@ -11876,7 +11876,9 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
 LedgerFeatures.cloud.supabaseFetchRow = async function () {
   const auth = await supabaseEnsureAdmin();
   const table = /^[a-z][a-z0-9_]*$/i.test(cloudCfg.supabaseTable || '') ? cloudCfg.supabaseTable : 'aym_cloud_ledger_snapshots';
-  const query = '?select=data,updated_at&organization_id=eq.' + encodeURIComponent(auth.organizationId) + '&sync_key=eq.' + encodeURIComponent(cloudCfg.supabaseSyncKey || 'main') + '&limit=1';
+  /* order first: without it PostgREST is free to hand back any row, and a
+     duplicated (organization_id, sync_key) pair would read as "old data". */
+  const query = '?select=data,updated_at&organization_id=eq.' + encodeURIComponent(auth.organizationId) + '&sync_key=eq.' + encodeURIComponent(cloudCfg.supabaseSyncKey || 'main') + '&order=updated_at.desc&limit=1';
   const response = await fetch(supabaseBaseUrl() + '/rest/v1/' + encodeURIComponent(table) + query, { headers: supabaseHeaders(), cache: 'no-store' });
   if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.message || body.details || 'Supabase data લાવી શકાઈ નહીં (' + response.status + ').'); }
   const rows = await response.json();
@@ -23273,6 +23275,8 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       cloudCfg.lastSync = new Date().toISOString();
       cloudCfg.lastSyncTs = Date.now();
       if (typeof saveCloudConfig === 'function') saveCloudConfig(cloudCfg);
+      /* any cloud that answers — push or pull — retires the warning strip */
+      nsClearCloudAttention();
     } catch(e) {}
   }
   function nsRefreshAfterPull(){
@@ -23667,13 +23671,117 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     nsSyncBusy = false;
     return ok;
   }
+  /* ---------- "ક્લાઉડ સાથે વાત થઈ નથી" સ્પષ્ટ કહો ----------
+     આવા સંજોગોમાં પહેલાં ઍપ ફક્ત pill નો રંગ બદલતું, એટલે "પેજ ખોલ્યો / રીફ્રેશ કર્યું
+     પણ તાજું ડેટા ન આવ્યું" નું કારણ કોઈ દેખાતું નહીં. હવે એક પટ્ટી કારણ + રસ્તો
+     બંને બતાવે છે. Party ના read-only ઉપકરણ પર એ દેખાતી નથી (ત્યાં કોઈ Admin
+     સાઇન-ઇન હોતું નથી, એ ડિઝાઇન પ્રમાણે યોગ્ય છે). */
+  var nsSyncAttention = null;
+  function nsSyncAttentionText(state, detail){
+    if (state === 'no-session') return '☁️ આ ઉપકરણ પર Supabase Admin સાઇન-ઇન નથી (OTP નો સમય પૂરો થયો?) — એટલે ઍપ ક્લાઉડ સાથે વાત કરી શકતું નથી. Settings → Cloud Sync માં ફરી જોડો.';
+    if (state === 'empty-slot') return '☁️ ક્લાઉડ પર આ Sync name માટે કોઈ Ledger મળ્યું નથી — જે બે ઉપકરણો પર વાપરો છો ત્યાં એ જ Sync name હોવો જોઈએ.';
+    if (state === 'error') return '🔴 છેલ્લો Cloud સિંક નિષ્ફળ' + (detail ? (': ' + detail) : '') + ' — ઇન્ટરનેટ અને Admin સાઇન-ઇન તપાસીને ફરી પ્રયાસ કરો.';
+    return '';
+  }
+  function nsSetCloudAttention(state, detail){
+    try {
+      if (!nsAdminOn() || window.aymPartyReadOnlyCloud) { nsClearCloudAttention(); return; }
+      var message = nsSyncAttentionText(state, detail);
+      if (!message) return;
+      if (nsSyncAttention && nsSyncAttention.state === state && nsSyncAttention.detail === String(detail || '')) return;
+      nsSyncAttention = { state: state, detail: String(detail || '') };
+      var oldStrip = document.getElementById('aymSyncAttention');
+      if (oldStrip) oldStrip.remove();
+      var strip = document.createElement('div');
+      strip.id = 'aymSyncAttention';
+      strip.setAttribute('role', 'alert');
+      strip.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99998;background:#8A5314;color:#fff;padding:9px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.26)';
+      var label = document.createElement('span');
+      label.style.flex = '1';
+      label.textContent = message;
+      var openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.textContent = '⚙️ Cloud Sync ખોલો';
+      openBtn.style.cssText = 'background:#fff;color:#8A5314;border:0;border-radius:8px;padding:7px 10px;font:800 12px var(--font,system-ui);cursor:pointer';
+      openBtn.addEventListener('click', function(){ try { if (typeof sidebarAction === 'function') sidebarAction('settings'); } catch(e) {} });
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.textContent = '🔄 ફરી પ્રયાસ';
+      retryBtn.style.cssText = openBtn.style.cssText;
+      retryBtn.addEventListener('click', function(){
+        try { nsSyncAttention = null; nsBootTries = 0; nsBootPullDone = false; strip.remove(); nsBootPull(); } catch(e) {}
+      });
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', 'બંધ કરો');
+      closeBtn.textContent = '✕';
+      closeBtn.style.cssText = 'background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer;padding:0 2px';
+      closeBtn.addEventListener('click', function(){ try { strip.remove(); } catch(e) {} });
+      strip.appendChild(label); strip.appendChild(openBtn); strip.appendChild(retryBtn); strip.appendChild(closeBtn);
+      document.body.appendChild(strip);
+      try { appendSyncLog('ચેતવણી: ' + message, 'err'); } catch(e2) {}
+    } catch(e) {}
+  }
+  function nsClearCloudAttention(){
+    try {
+      if (nsSyncAttention) nsSyncAttention = null;
+      var strip = document.getElementById('aymSyncAttention');
+      if (strip) strip.remove();
+    } catch(e) {}
+  }
+  window.aymCloudAttention = function(){ return nsSyncAttention; };
+  window.aymCloudAttentionClear = nsClearCloudAttention;
+
+  /* ---------- પેજ ખોલો કે રીફ્રેશ કરો → તરત તાજું ડેટા ----------
+     પહેલાં લોડના 900 મિલિસેકન્ડ પછી એક જ વાર pull માટેની કોશિશ થતી, અને એ
+     (ક) તે વખતે કોઈ push/pull ચાલતું હોય તો ચૂપચાપ છોડી દેતી (ખ) Auto Sync બંધ
+     હોય તો તો થતી જ નહીં. હવે કોશિશ થોડી વાર ચાલુ રહે છે અને read-only pull
+     Auto Sync માંગતો નથી — પટ્ટીવાળી કારણવાળી સ્થિતિ સિવાય કંઈ છુપાતું નથી. */
+  var nsBootPullDone = false, nsBootTries = 0;
+  function nsBootArm(){
+    nsBootPullDone = false;
+    nsBootTries = 0;
+  }
+  async function nsBootPull(){
+    if (nsBootPullDone) return false;
+    if (document.hidden) return false;          /* ટૅબ પાછી આવે ત્યારે થશે */
+    if (!nsAdminOn()) { nsBootPullDone = true; return false; }  /* Party પોતાના projection પોલ પર ચાલે */
+    if (nsSyncBusy || nsSyncTimer) {            /* કંઈક ચાલે છે — રદ ન કરીએ, રાહ જોઈએ */
+      if (nsBootTries++ < 8) setTimeout(nsBootPull, 900); else nsBootPullDone = true;
+      return false;
+    }
+    if (!nsSessionOn()) {
+      /* લૉગિનની સ્ક્રીન ઉપરથી જ ખાતરી કરી શકાય તો લઈ લો (accounts + ledger). */
+      if (nsCloudPullReady()) { try { await nsLoginCloudPull(); nsBootPullDone = true; } catch(e) {} return false; }
+      nsBootPullDone = true; return false;
+    }
+    if (!nsCloudPullReady()) {
+      /* Supabase જોડેલું છે પણ Admin સાઇન-ઇન નથી → એ જ કારણ છે કે ડેટા જૂનો રહે છે. */
+      try {
+        if ((cloudCfg.provider || 'jsonbin') === 'supabase' && cloudCfg.supabaseUrl && cloudCfg.supabaseAnonKey && !supabaseLoadSession())
+          nsSetCloudAttention('no-session');
+      } catch(e) {}
+      nsBootPullDone = true;
+      return false;
+    }
+    nsBootPullDone = true;
+    try { nsEnableAutoSyncOnLogin(); } catch(e) {}
+    nsLastPullTs = 0;
+    var pulled = false;
+    try { pulled = await nsFullPull(true, true); } catch(e) {}
+    /* આ ઉપકરણ પાસે હજી ન મોકલેલી એન્ટ્રી હોય તો એ પણ મોકલી દો. */
+    try { if (nsCloudReady()) nsSchedulePush(); } catch(e) {}
+    return !!pulled;
+  }
+  window.aymRefreshLatestNow = function(){ try { nsBootArm(); return nsBootPull(); } catch(e) { return false; } };
+
   /* Merge-pull: fetch cloud data and merge it in (never a blind replace,
      so unsynced local work survives); local extras are pushed up next. */
-  async function nsFullPull(force){
+  async function nsFullPull(force, quiet){
     if (nsSyncBusy || (!force && !nsCloudEnabled())) return false;
     nsSyncBusy = true;
     var ok = false;
-    if (force) { try { setSyncStatus('syncing', 'ક્લાઉડથી લવાય છે…'); appendSyncLog('Cloud Pull શરૂ', 'info'); } catch(e) {} }
+    if (force && !quiet) { try { setSyncStatus('syncing', 'ક્લાઉડથી લવાય છે…'); appendSyncLog('Cloud Pull શરૂ', 'info'); } catch(e) {} }
     try {
       var got = await nsFetchCloudRecord();
       if (got && got.updatedAt) nsLastKnownCloudUpdatedAt = String(got.updatedAt);
@@ -23686,16 +23794,22 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         if (!ok) throw new Error('Cloud ડેટા સ્થાનિક Ledgerમાં લાગુ થઈ શક્યો નહીં.');
         try { if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus(); } catch(e) {}
         try { setSyncStatus('synced', 'સિંક થયું'); if (force) appendSyncLog('Cloud Pull OK', 'ok'); } catch(e) {}
-        if (force) { try { showToast('✅ Cloudમાંથી મર્જ કરીને લાવ્યું'); } catch(e) {} }
-      } else if (force) {
-        try { setSyncStatus('idle', 'ડેટા નથી'); appendSyncLog('Cloudમાં હજી Ledger data નથી', 'info'); showToast('ℹ️ Cloudમાં હજી ડેટા નથી'); } catch(e) {}
+        nsClearCloudAttention();
+        if (force) { try { if (!quiet) showToast('✅ Cloudમાંથી મર્જ કરીને લાવ્યું'); } catch(e) {} }
+      } else {
+        /* ક્લાઉડ પર આ જગ્યાએ કોઈ Ledger નથી — એ "તમે તાજા છો" નથી એટલે, એ
+           ગોઠવણનું મિસમેચ છે. એ પટ્ટી ઉપર આવે છે અને log માં પણ નોંધાય છે. */
+        try { appendSyncLog('Cloudમાં આ Sync Key પર Ledger નથી — ગોઠવણ તપાસો', 'err'); } catch(e) {}
+        nsSetCloudAttention('empty-slot');
+        if (force && !quiet) { try { setSyncStatus('idle', 'ડેટા નથી'); showToast('ℹ️ Cloudમાં હજી ડેટા નથી'); } catch(e) {} }
       }
     } catch(e) {
       try {
         nsSetPill('error');
         setSyncStatus('error', 'નિષ્ફળ');
-        if (force) { appendSyncLog('Cloud Pull ભૂલ: ' + (e.message || 'અજાણી ભૂલ'), 'err'); showToast('❌ ' + (e.message || 'Cloud Pull નિષ્ફળ')); }
+        if (force) { appendSyncLog('Cloud Pull ભૂલ: ' + (e.message || 'અજાણી ભૂલ'), 'err'); if (!quiet) showToast('❌ ' + (e.message || 'Cloud Pull નિષ્ફળ')); }
         else nsRecordBackgroundSyncError('Cloud Pull', e);
+        nsSetCloudAttention('error', String(e && e.message || ''));
       } catch(e2) {}
     }
     nsSyncBusy = false;
@@ -23771,8 +23885,15 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
             if (inboxAt) nsLastAdminInboxAt = inboxAt;
             nsAdminInboxBooted = true;
             var remoteTs = String(meta.snapshot_updated_at || '');
+            if (!remoteTs) {
+              /* snapshot row જ નથી → "ફેરફાર નથી" એવું cache કરી દઈએ તો ડિવાઇસ
+                 પછી ક્યારેય ફરી કોશિશ કરતું નથી. એટલે કારણ બતાવો, ડાઉનલોડ ન કરો. */
+              nsSetCloudAttention('empty-slot');
+              return false;
+            }
+            nsClearCloudAttention();
             if (!nsLastKnownCloudUpdatedAt) return true;
-            return !!(remoteTs && remoteTs !== nsLastKnownCloudUpdatedAt);
+            return remoteTs !== nsLastKnownCloudUpdatedAt;
           }
         }
       } catch(_) {}
@@ -23783,12 +23904,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       try {
         var sc = nsServerCfg();
         var mr = await fetch(sc.url + '/api/data/' + encodeURIComponent(sc.key) + '?meta=1', { headers: { 'X-Access-Key': sc.token }, cache: 'no-store' });
-        if (mr.status === 404) return false;
+        if (mr.status === 404) { nsSetCloudAttention('empty-slot'); return false; }
         if (mr.ok) {
           var mj = await mr.json().catch(function(){ return null; });
           var srvTs = String((mj && mj.updatedAt) || '');
+          if (!srvTs) { nsSetCloudAttention('empty-slot'); return false; }
+          nsClearCloudAttention();
           if (!nsLastKnownCloudUpdatedAt) return true;
-          return !!(srvTs && srvTs !== nsLastKnownCloudUpdatedAt);
+          return srvTs !== nsLastKnownCloudUpdatedAt;
         }
       } catch(_) {}
     }
@@ -23813,9 +23936,17 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   }
   /* ઝડપી આપોઆપ સિંક: દર 3.5 સેકન્ડે હળવી (100-byte) ચકાસણી — ફેરફાર હોય ત્યારે જ તરત મર્જ */
   setInterval(function(){ nsAutoPullCheck(false); }, 3500);
-  setTimeout(function(){ nsAutoPullCheck(true); }, 900);
+  /* પેજ ખોલ્યું = તાજું ડેટા (re-tries with nsBootPull, so a busy moment can't
+     swallow the only attempt). */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(nsBootPull, 250); });
+  else setTimeout(nsBootPull, 250);
   document.addEventListener('visibilitychange', function(){
-    if (!document.hidden) setTimeout(function(){ nsAutoPullCheck(false); }, 120);
+    if (!document.hidden) setTimeout(function(){ if (nsBootPullDone) nsAutoPullCheck(false); else nsBootPull(); }, 120);
+  });
+  /* ફોન બહાર જઈને પાછું 'back' કરીએ તો (bfcache) પેજ લોડ થતું નથી — એટલે
+     pageshow ઉપર boot pull ફરી દોડાવો. */
+  window.addEventListener('pageshow', function(ev){
+    try { if (ev && ev.persisted) { nsBootArm(); setTimeout(nsBootPull, 120); } } catch(e) {}
   });
   /* કોઈ પણ મોટી ક્રિયા પછી તરત મોકલો (રાહ ન જોવી પડે) */
   window.aymPullNow = function () { try { nsLastPullTs = 0; return nsAutoPullCheck(true); } catch (e) { return false; } };
@@ -23849,7 +23980,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     if (!on) { try { nsNavStack.length = 0; } catch(e) {} }
     if (on) nsEnableAutoSyncOnLogin(); /* joined via link → Auto Sync switches itself on (idempotent) */
     if (on && !nsWasSession) {
-      setTimeout(nsAutoPullCheck, 1500);
+      setTimeout(nsBootPull, 250);       /* login/refresh: forced pull, then publish */
       setTimeout(nsSchedulePush, 6000); /* send anything this device already holds */
     }
     nsWasSession = on;
@@ -30059,6 +30190,19 @@ var APP = { version: '1.2.96', code: 96 };
   });
   Object.assign(DICT.hi, {
     "પાર્ટી અરજીઓ": "पार्टी अरज़ियाँ", "અરજીઓ અને Party નોંધણી લિંક": "अरज़ियाँ और Party साइनअप लिंक"
+  });
+
+
+  /* ભાષા આવરણ પાસ 16: "page open = fresh data" — the boot pull and the notice that explains why a ledger stayed old */
+  Object.assign(DICT.en, {
+    "☁️ આ ઉપકરણ પર Supabase Admin સાઇન-ઇન નથી (OTP નો સમય પૂરો થયો?) — એટલે ઍપ ક્લાઉડ સાથે વાત કરી શકતું નથી. Settings → Cloud Sync માં ફરી જોડો.": "☁️ This device is not signed in to Supabase Admin (the OTP may have expired) — so the app cannot talk to the cloud. Reconnect in Settings → Cloud Sync.", "☁️ ક્લાઉડ પર આ Sync name માટે કોઈ Ledger મળ્યું નથી — જે બે ઉપકરણો પર વાપરો છો ત્યાં એ જ Sync name હોવો જોઈએ.": "☁️ No Ledger was found on the cloud for this Sync name — the devices you use must have the same Sync name.", "🔴 છેલ્લો Cloud સિંક નિષ્ફળ": "🔴 Last Cloud sync failed", " — ઇન્ટરનેટ અને Admin સાઇન-ઇન તપાસીને ફરી પ્રયાસ કરો.": " — check the internet and the Admin sign-in, then try again.",
+    "⚙️ Cloud Sync ખોલો": "⚙️ Open Cloud Sync", "🔄 ફરી પ્રયાસ": "🔄 Try again", "ચેતવણી: ": "Warning: ", "Cloudમાં આ Sync Key પર Ledger નથી — ગોઠવણ તપાસો": "No Ledger on the cloud for this Sync Key — check the settings",
+    "પેજ ખોલ્યું = તાજું ડેટા": "Opened the page = fresh data"
+  });
+  Object.assign(DICT.hi, {
+    "☁️ આ ઉપકરણ પર Supabase Admin સાઇન-ઇન નથી (OTP નો સમય પૂરો થયો?) — એટલે ઍપ ક્લાઉડ સાથે વાત કરી શકતું નથી. Settings → Cloud Sync માં ફરી જોડો.": "☁️ इस उपकरण पर Supabase Admin साइन-इन नहीं है (शायद OTP का समय पूरा हो गया) — इसलिए ऐप क्लाउड से बात नहीं कर सकता. Settings → Cloud Sync में दोबारा कनेक्ट करें.", "☁️ ક્લાઉડ પર આ Sync name માટે કોઈ Ledger મળ્યું નથી — જે બે ઉપકરણો પર વાપરો છો ત્યાં એ જ Sync name હોવો જોઈએ.": "☁️ क्लाउड पर इस Sync name के लिए कोई Ledger नहीं मिला — जिन दोनों उपकरणों पर आप इस्तेमाल करते हैं, वहां वही Sync name होना चाहिए.", "🔴 છેલ્લો Cloud સિંક નિષ્ફળ": "🔴 आखिरी Cloud सिंक विफल रहा", " — ઇન્ટરનેટ અને Admin સાઇન-ઇન તપાસીને ફરી પ્રયાસ કરો.": " — इंटरनेट और Admin साइन-इन जाँचकर दोबारा प्रयास करें.",
+    "⚙️ Cloud Sync ખોલો": "⚙️ Cloud Sync खोलें", "🔄 ફરી પ્રયાસ": "🔄 फिर प्रयास करें", "ચેતવણી: ": "चेतावनी: ", "Cloudમાં આ Sync Key પર Ledger નથી — ગોઠવણ તપાસો": "क्लाउड पर इस Sync Key के लिए Ledger नहीं है — सेटिंग जाँचें",
+    "પેજ ખોલ્યું = તાજું ડેટા": "पेज खोलें = ताज़ा डेटा"
   });
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {

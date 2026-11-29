@@ -225,3 +225,26 @@ assert.match(html, /window\.aymAdminInboxCount = totalPending;\s*\n(?:\s*[^\n]*\
   'the Cloud Sync peek must paint the tile count as soon as it knows it');
 assert.ok(html.includes("'|i:' + nsInboxCount"), 'the Home grid must re-render when the waiting count changes');
 console.log('PASS: Admin Party-request pill replaced by a Home task tile with the waiting count');
+
+/* "પેજ ખોલીએ / રીફ્રેશ કરીએ તો લેટેસ્ટ ડેટા આવી જાય" — the refresh path has to
+   actually attempt a pull (again and again until it lands), must not need the Auto Sync
+   switch for a read-only pull, and must name the reason out loud when it cannot. */
+assert.ok(html.includes('async function nsBootPull()'), 'the page-open pull must be its own retrying step');
+assert.ok(html.includes('if (nsBootTries++ < 8) setTimeout(nsBootPull, 900);'), 'a busy moment must re-arm the attempt, not drop it');
+assert.ok(html.includes('pulled = await nsFullPull(true, true)'), 'the boot pull must force the read-only pull past Auto Sync, quietly');
+assert.ok(html.includes('async function nsFullPull(force, quiet)'), 'nsFullPull needs the quiet flag so a refresh does not toast');
+assert.match(html, /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/,
+  'a page open must schedule the pull at once');
+assert.ok(html.includes('else setTimeout(nsBootPull, 250);'), 'a late script must still pull when the DOM is ready');
+assert.ok(html.includes('if (ev && ev.persisted) { nsBootArm(); setTimeout(nsBootPull, 120); }'),
+  'a bfcache restore (back into the app) must re-arm the pull');
+assert.ok(!html.includes("setTimeout(function(){ nsAutoPullCheck(true); }, 900);"),
+  'the old single-shot boot attempt must be gone');
+assert.ok(html.includes("if (!nsAdminOn() || window.aymPartyReadOnlyCloud) { nsClearCloudAttention(); return; }"),
+  'the notice is Admin-side; a Party device must not be nagged');
+assert.ok(html.includes("id = 'aymSyncAttention'") && html.includes("setAttribute('role', 'alert')"),
+  'the reason shows up as an alert strip with a stable id');
+assert.ok(html.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
+assert.ok(html.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
+assert.ok(html.includes("&order=updated_at.desc&limit=1'"), 'the ledger read must take the newest row for the slot');
+console.log('PASS: page open / refresh pulls the latest data and names why it could not');
