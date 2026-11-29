@@ -28,7 +28,7 @@ assert.match(html, /party_invite/, 'invite registration entry point is required'
 assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
 assert.match(html, /completeInviteRegistration/, 'verified Party password setup is required');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-6/, 'request UI cache version must be explicit for the Admin inbox-tile build');
-assert.match(html, /party-cloud\.js\?v=party-portal-complete-fields-1/, 'latest Party cloud loader must reach existing clients');
+assert.match(html, /party-cloud\.js\?v=party-beat-push-1/, 'the Party side-car holds a Realtime subscription now, so a browser must not reuse a stale copy of it');
 assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /function clearLocalLedgerSession\(\)\{try\{localStorage\.removeItem\('fm_session_v1'\)/, 'successful Party login must clear stale local ledger sessions');
@@ -467,10 +467,71 @@ assert.match(html, /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 35
 assert.match(html, /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/,
   'the read-only 60s check stays in place even with the channel on');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /\}, 3500\);/,
-  'the Party portal keeps its own poll - the beat subscription is Admin-side for now');
+  'the Party poll stays as the fallback beside its own beat subscription - a push channel may not replace it');
 const setupFn = (html.match(/setupRealtimeSync = function \(\) \{[\s\S]*?\n\};/) || [''])[0];
 assert.ok(setupFn.length > 200 && !/^\s*cloudCfg\.realtime = false;$/m.test(setupFn),
   'the switch used to be a lie: setupRealtimeSync() overwrote it with false on every call');
 assert.match(html, /if \(realtimeInput\) \{[\s\S]{0,240}realtimeInput\.disabled = provider !== 'supabase'/,
   'the switch is only offered on the provider where it can do something');
+
+/* v1.2.119 - the same wake-up signal on the Party side. An Admin reply should not wait for
+   the next 3.5s poll, but the Party portal must not gain a single byte of write authority
+   from it, and the poll has to keep working when the channel is blocked, closed or
+   unauthenticated. tools/login-cloud-pull.test.cjs runs this block for real; the pins here
+   only guard the parts a runtime harness cannot see. */
+const partyBeatJs = fs.readFileSync('site/party-cloud.js', 'utf8');
+assert.match(partyBeatJs, /table: 'aym_sync_beat'/, 'the Party portal has to watch the beat table, never a data table');
+assert.match(partyBeatJs, /\/realtime\/v1\/websocket\?apikey=/, 'the Party channel uses the same Realtime websocket endpoint');
+assert.match(partyBeatJs, /filter: 'party_ref=eq\.' \+ c\.partyRef/, 'a party subscription is scoped to its own party_ref');
+assert.match(partyBeatJs, /filter: 'organization_id=eq\.' \+ c\.org \+ '&scope=eq\.ledger'/,
+  'an Admin save bumps the ledger-scope beat, so the Party half needs that second filter - a Postgres filter cannot say "or"');
+assert.match(partyBeatJs, /private: false/, 'the party topic is not per-subscriber, so the free tier can deliver it');
+const beatSendFn = (partyBeatJs.match(/function beatSend[\s\S]*?\n {2}\}/) || [''])[0];
+assert.ok(beatSendFn.length > 120, 'beatSend() has to stay a whole function for this guard to mean anything');
+assert.match(beatSendFn, /beat\.sock\.readyState !== 1/,
+  'a closed socket must never be written to - send() throws on a CLOSED websocket, and a throw in the join path would kill the channel for good');
+const beatHeartFn = (partyBeatJs.match(/function beatHeart[\s\S]*?\n {2}\}/) || [''])[0];
+assert.ok(beatHeartFn.length > 200, 'beatHeart() has to stay extractable for this guard');
+assert.match(beatHeartFn, /readyState !== 1/, 'the heartbeat checks the socket is open before writing to it, and asks for a new one when it is not');
+assert.match(partyBeatJs, /var mark = scope \+ '\|' \+ String\(rec\.party_ref \|\| ''\) \+ '\|' \+ String\(rec\.revision \|\| ''\);/,
+  'the dedup stamp is scope + party_ref + revision: two members or two scopes on one phone must not silence each other');
+assert.match(partyBeatJs, /if \(mark === beat\.seen\) return false;/,
+  'the same beat twice must not pull the Party ledger twice');
+assert.match(partyBeatJs, /log_level=warn/, 'no debug-level socket logs on a member phone');
+assert.match(partyBeatJs, /access_token: c\.token/, 'the party token authorizes the join, and only inside the payload');
+const wsUrlLine = (partyBeatJs.match(/ws: base\.replace[^\n]*/) || [''])[0];
+assert.ok(wsUrlLine.length > 40 && !/token|party_ref|jwt/i.test(wsUrlLine),
+  'the socket URL carries the anon key, vsn and log level only - a party token or member id in a URL can end up in a proxy log');
+assert.match(partyBeatJs, /&vsn=1\.0\.0&log_level=warn',/, 'the endpoint is the documented Supabase realtime path, and nothing is appended after the log level');
+assert.match(partyBeatJs, /if \(!force && !wake && Date\.now\(\) - partySyncState\.lastCheckTs < 1200\)/,
+  'the wake-up may jump the 1.2s throttle, and nothing else may');
+assert.match(partyBeatJs, /syncLive\(false, false, true\)/,
+  'a beat arms the existing read-only pull - it never pulls by itself, and never forces');
+assert.ok(!/rest\/v1\/aym_sync_beat/.test(partyBeatJs),
+  'the beat table is watched, never fetched or written - content still arrives through aym_my_party_data');
+assert.match(partyBeatJs, /role !== 'party' \|\| !window\.aymPartyReadOnlyCloud/,
+  'beatCreds() has to refuse anything but a live Party portal session, or an admin tab would open a second channel through the side-car');
+assert.match(partyBeatJs, /pushCfg\.provider === 'supabase' && pushCfg\.realtime === false/,
+  'the per-device switch has to gate the Party half too - an operator who turned the channel off must not get it back through the side-car');
+assert.match(partyBeatJs, /1800000/,
+  'a phone in a pocket gives the socket slot back after 30 minutes - the free tier caps concurrent websockets');
+assert.match(partyBeatJs, /document\.hidden\) \{ syncLive\(false, false\); try \{ beatConnect\(\); \} catch \(e\) \{\} \}/,
+  'the one Party interval has to feed both the pull and the socket, or a dropped channel stays dropped until the phone is unlocked');
+assert.match(partyBeatJs, /window\.AYMPartyCloud = \{ rows: rows, syncLive: syncLive, broadcastChange: broadcastChange,\n\s*pushStatus: beatStatus/,
+  'the state of the channel has to be readable from the Party screen (window.aymPartyPushStatus)');
+const partyBeatSqlFile = 'supabase/migrations/202611290002_aym_sync_beat_party_ledger_beat.sql';
+assert.ok(fs.existsSync(partyBeatSqlFile), 'the widened Party beat policy has to ship beside the client that depends on it');
+const partyBeatSql = fs.readFileSync(partyBeatSqlFile, 'utf8');
+assert.match(partyBeatSql, /drop policy if exists aym_sync_beat_party_read on public\.aym_sync_beat;/,
+  'the party policy is replaced, not stacked - two overlapping select policies would widen past the row owner');
+assert.match(partyBeatSql, /scope = 'ledger'/, 'the Party half of an Admin save is the organization ledger beat');
+assert.match(partyBeatSql, /scope = 'party'/, 'and an Admin answer is the member own party beat');
+assert.equal((partyBeatSql.match(/exists \(/g) || []).length, 2, 'each scope keeps its own membership test - one shared test would let the ledger branch forget the party_ref match');
+assert.match(partyBeatSql, /m\.role = 'party'/, 'the widened read is still only for an active party membership, not for any authenticated role');
+assert.equal((partyBeatSql.match(/m\.auth_user_id = \(select auth\.uid\(\)\)/g) || []).length, 2, 'both branches are keyed to the caller themselves');
+assert.match(partyBeatSql, /m\.party_ref = aym_sync_beat\.party_ref/, 'the party branch still matches the member ref exactly as round 14 wrote it');
+assert.ok(!/on public\.aym_sync_beat for (insert|update|delete)/.test(partyBeatSql), 'a beat row stays select-only for this role');
+assert.ok(!/(^|[^-\w])(insert|update|delete|truncate)\b/i.test(partyBeatSql.replace(/^--.*$/gm, '')),
+  'a migration that only widens a read must not contain a write');
+
 console.log('PASS: cloud wake-up signal (read-only beat table, org-scoped subscription, polling fallbacks intact)');

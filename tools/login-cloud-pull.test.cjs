@@ -473,6 +473,271 @@ const beatChecks = async () => {
     dropped.__sockets.length === before && beatRun(dropped, 'nsBeatNextTryAt') > Date.now());
 };
 
+/* ---- 8. the same wake-up signal on the Party side (party-cloud.js, run verbatim) -----
+   v1.2.119: an Admin's reply should reach the Party phone the moment it is saved, not on
+   the next 3.5s poll. The channel may only ARM the read-only pull that already exists - it
+   may never write, never force, and never decide that a member's ledger is up to date. */
+const PCL_SRC = fs.readFileSync(path.join(__dirname, '..', 'site', 'party-cloud.js'), 'utf8');
+const PARTY_REF = '1012587415';
+const partyBeatBlock = (() => {
+  const start = PCL_SRC.indexOf('  /* ---- Party wake-up signal');
+  const end = PCL_SRC.indexOf('  window.AYMPartyCloud =');
+  if (start < 0 || end <= start) throw new Error('the Party wake-up signal block cannot be sliced out of party-cloud.js');
+  return PCL_SRC.slice(start, end) +
+    '\nthis.b = { beatCreds, beatConnect, beatHeart, beatMessage, beatHandle, beatStatus, beatClose, beatSend, beat: beat };';
+})();
+
+function partySandbox(flags) {
+  const f = flags || {};
+  const sb = {
+    console, Date, JSON, Math, Promise, String, Number, encodeURIComponent,
+    setTimeout: (fn, ms) => { sb.__timers.push({ fn, ms }); return sb.__timers.length; },
+    setInterval: (fn, ms) => { sb.__intervals.push(ms); return 9; },
+    clearInterval: () => {},
+    document: { hidden: false },
+    localStorage: {
+      getItem: (k) => k === 'fm_cloud_config_v1' ? (f.cfgRaw !== undefined ? f.cfgRaw : (f.cfg ? JSON.stringify(f.cfg) : null))
+        : (k === 'aym_phone_auth_v1' && !f.noStore) ? JSON.stringify(Object.assign({
+        supabaseUrl: 'https://acme.supabase.co', publishableKey: 'pk-anon', portal: ORG,
+        access_token: 'tok-party', expires_at: f.expired ? Date.now() - 1 : Date.now() + 3600000
+      }, f.saved || {})) : null,
+      setItem: () => {},
+    },
+    WebSocket: function (url) {
+      const s = this;
+      s.url = url; s.readyState = 1; s.frames = [];
+      s.send = (t) => { s.frames.push(JSON.parse(t)); };
+      s.close = () => { s.readyState = 3; sb.__closed.push(url); };
+      sb.__sockets.push(s);
+    },
+    window: null,
+    session: () => (f.role === undefined || f.role === 'party'
+      ? { role: 'party', id: PARTY_REF, userId: f.userId === undefined ? ('cloud:' + ORG + ':default:' + PARTY_REF) : f.userId }
+      : (f.role === null ? null : { role: f.role, id: PARTY_REF, userId: 'cloud:' + ORG + ':default:' + PARTY_REF })),
+    config: () => ({ url: 'https://acme.supabase.co', key: 'pk-anon' }),
+    partyToken: async () => { sb.__tokens.push(1); return f.tokenFail ? (() => { throw new Error('gone'); })() : { auth: { access_token: 'tok-rotated' } }; },
+    broadcastChange: (tag) => { sb.__bc.push(String(tag)); },
+    syncLive: (force, silent, wake) => { sb.__live.push({ force, silent, wake }); return Promise.resolve(false); },
+    __sockets: [], __closed: [], __live: [], __bc: [], __tokens: [], __timers: [], __intervals: [],
+  };
+  if (!f.noBridge) sb.aymPartyReadOnlyCloud = () => true;
+  sb.window = sb;
+  vm.createContext(sb);
+  vm.runInContext(partyBeatBlock, sb);
+  return sb;
+}
+const partyConnect = (sb) => { beatRun(sb, 'b.beatConnect()'); const s = sb.__sockets[0]; if (s && s.onopen) s.onopen(); return s; };
+const partyFlush = (sb) => sb.__timers.splice(0).forEach((t) => t.fn());
+const partyFrame = (sb, msg) => beatRun(sb, 'b.beatMessage({ data: ' + JSON.stringify(JSON.stringify(msg)) + ' })');
+const partyRec = (over) => Object.assign({ scope: 'party', organization_id: ORG, party_ref: PARTY_REF, revision: 1 }, over || {});
+const partyBeat = (sb, over) => partyFrame(sb, { event: 'postgres_changes', payload: { data: { record: partyRec(over) } } });
+
+check('a Party session gets its own wss endpoint, keyed by its party_ref',
+  (() => {
+    const c = beatRun(partySandbox(), 'b.beatCreds()');
+    return !!c && c.org === ORG && c.partyRef === PARTY_REF &&
+      c.ws === 'wss://acme.supabase.co/realtime/v1/websocket?apikey=pk-anon&vsn=1.0.0&log_level=warn' &&
+      c.topic === 'realtime:aym_party_beat_' + PARTY_REF;
+  })());
+check('the Party half watches both beats that can mean news for it, and nothing else',
+  (() => {
+    const sock = partyConnect(partySandbox());
+    const pc = sock.frames[0].payload.config.postgres_changes;
+    return sock.frames[0].event === 'phx_join' && Array.isArray(pc) && pc.length === 2 &&
+      pc.every((x) => x.table === 'aym_sync_beat' && x.schema === 'public' && x.event === '*') &&
+      pc[0].filter === 'party_ref=eq.' + PARTY_REF &&
+      pc[1].filter === 'organization_id=eq.' + ORG + '&scope=eq.ledger' &&
+      sock.frames[0].payload.config.private === false &&
+      sock.frames[0].payload.config.broadcast.ack === false;
+  })());
+check('the party token authorizes the join and never appears in the URL',
+  (() => {
+    const sock = partyConnect(partySandbox());
+    return sock.frames[0].payload.access_token === 'tok-party' && !/tok-party/.test(sock.url);
+  })());
+check('the per-device switch turns the Party channel off as well',
+  (() => {
+    const off = partySandbox({ cfg: { provider: 'supabase', realtime: false } });
+    const on = partySandbox({ cfg: { provider: 'supabase', realtime: true } });
+    const other = partySandbox({ cfg: { provider: 'jsonbin', realtime: false } });
+    const junk = partySandbox({ cfgRaw: 'not json' });
+    return !beatRun(off, 'b.beatCreds()') && !!beatRun(on, 'b.beatCreds()') &&
+      !!beatRun(other, 'b.beatCreds()') && !!beatRun(junk, 'b.beatCreds()') &&
+      /localStorage\.setItem\(CLOUD_CFG_KEY|const CLOUD_CFG_KEY = 'fm_cloud_config_v1'/.test(html);
+  })());
+check('a socket, a session or a bridge that is not there means no channel - and no throw',
+  (() => {
+    const noSess = beatRun(partySandbox({ role: null }), 'b.beatCreds()');
+    const admin = beatRun(partySandbox({ role: 'admin' }), 'b.beatCreds()');
+    const noBridge = beatRun(partySandbox({ noBridge: true }), 'b.beatCreds()');
+    const noStore = beatRun(partySandbox({ noStore: true }), 'b.beatCreds()');
+    const expired = beatRun(partySandbox({ expired: true }), 'b.beatCreds()');
+    const localId = beatRun(partySandbox({ userId: 'phone-9825000000' }), 'b.beatCreds()');
+    const junkOrg = beatRun(partySandbox({ userId: 'cloud:ixpigzyecddpzxkedlso:default:' + PARTY_REF }), 'b.beatCreds()');
+    const httpUrl = (() => {
+      const sb = partySandbox({ saved: { supabaseUrl: 'http://acme.supabase.co' } });
+      sb.config = () => ({ url: 'http://acme.supabase.co', key: 'pk-anon' });
+      return beatRun(sb, 'b.beatCreds()');
+    })();
+    const noWs = (() => { const sb = partySandbox(); sb.WebSocket = undefined; return beatRun(sb, 'b.beatConnect()'); })();
+    return !noSess && !admin && !noBridge && !noStore && !expired && !localId && !junkOrg && !httpUrl && noWs === false;
+  })());
+check('the state the Party screen can read goes off - retry - live without anyone touching it',
+  (() => {
+    const sb = partySandbox();
+    const off = beatRun(sb, 'b.beatStatus()');   /* creds but no socket yet: waiting, not off */
+    const sock = partyConnect(sb);
+    const beforeJoin = beatRun(sb, 'b.beatStatus()');
+    partyFrame(sb, { event: 'phx_reply', ref: sock.frames[0].ref, payload: { status: 'ok', response: {} } });
+    const live = beatRun(sb, 'b.beatStatus()');
+    sb.b.beat.joined = false; sock.readyState = 3;
+    return off === 'waiting' && beatRun(partySandbox({ role: null }), 'b.beatStatus()') === 'off' &&
+      beforeJoin === 'retry' && live === 'live' &&
+      beatRun(sb, 'b.beatStatus()') === 'retry' && sb.__intervals[0] === 25000;
+  })());
+check('an Admin answer pulls once - debounced, unforced, and told to the other tabs',
+  (() => {
+    const sb = partySandbox(); partyConnect(sb);
+    partyBeat(sb, { revision: 4 });
+    const during = sb.__live.length;
+    partyFlush(sb);
+    return during === 0 && sb.__live.length === 1 && sb.__live[0].force === false &&
+      sb.__live[0].silent === false && sb.__live[0].wake === true && sb.__bc[0] === 'party_beat';
+  })());
+check('the same revision twice is not news, and two beats in one frame are one pull',
+  (() => {
+    const sb = partySandbox(); partyConnect(sb);
+    partyBeat(sb, { revision: 4 });
+    partyBeat(sb, { revision: 4 });
+    partyFlush(sb);
+    partyBeat(sb, { revision: 5 });
+    partyBeat(sb, { revision: 6 });
+    partyFlush(sb);
+    return sb.__live.length === 2;
+  })());
+check('a ledger-scope beat is the member own snapshot moving, so it pulls too',
+  (() => {
+    const sb = partySandbox(); partyConnect(sb);
+    partyBeat(sb, { scope: 'ledger', party_ref: '', revision: 9 });
+    partyFlush(sb);
+    return sb.__live.length === 1 && sb.b.beat.seen.indexOf('ledger|') === 0;
+  })());
+check('another member, another organization, or an unknown scope cannot make this phone work',
+  (() => {
+    const sb = partySandbox(); partyConnect(sb);
+    partyBeat(sb, { party_ref: '999999' });
+    partyBeat(sb, { organization_id: '00000000-0000-4000-8000-000000000000' });
+    partyBeat(sb, { scope: 'ledger', party_ref: '', organization_id: '00000000-0000-4000-8000-000000000000' });
+    partyBeat(sb, { scope: 'other' });
+    partyFrame(sb, { event: 'postgres_changes', payload: { data: { record: { scope: 'party', organization_id: ORG, party_ref: '999999', revision: 3 } } } });
+    partyFrame(sb, { event: 'phx_reply', ref: 99, payload: { status: 'ok' } });
+    partyFlush(sb);
+    return sb.__live.length === 0;
+  })());
+check('a beat for this member with no revision stamp is still taken as a reason to look',
+  (() => {
+    const sb = partySandbox(); partyConnect(sb);
+    beatRun(sb, 'b.beatMessage({ data: ' + JSON.stringify(JSON.stringify({ event: 'postgres_changes', payload: { data: { record: { scope: 'party', organization_id: ORG, party_ref: PARTY_REF } } } })) + ' })');
+    partyFlush(sb);
+    return sb.__live.length === 1 && sb.__live[0].force === false;
+  })());
+check('nothing is written to a socket that is not open, and a beat still lands',
+  (() => {
+    const sb = partySandbox(); const sock = partyConnect(sb); const before = sock.frames.length;
+    sock.readyState = 3;
+    partyBeat(sb, { revision: 20 });
+    partyFlush(sb);
+    beatRun(sb, 'b.beatHeart()');
+    return sock.frames.length === before && sb.__live.length === 1;
+  })());
+check('a socket that is not open is never written to, and nothing throws',
+  (() => {
+    const sb = partySandbox(); const sock = partyConnect(sb); const before = sock.frames.length;
+    sock.readyState = 3;
+    const r = beatRun(sb, 'b.beatSend("phoenix", "heartbeat", {})');
+    return r === false && sock.frames.length === before;
+  })());
+check('the frame is never trusted for content - only the revision stamp is read from it',
+  (() => {
+    const sb = partySandbox(); partyConnect(sb);
+    partyBeat(sb, { revision: 7, data: { amount: 999999 }, sync_key: 'default' });
+    partyFlush(sb);
+    const handled = beatRun(sb, 'b.beatHandle({ data: { record: { scope: "party", organization_id: "' + ORG +
+      '", party_ref: "' + PARTY_REF + '", revision: 8, data: { x: 1 } } } })');
+    partyFlush(sb);
+    return handled === true && sb.__live.length === 2 && !/999999/.test(JSON.stringify(sb.__live));
+  })());
+check('a refused join quarantines for ten minutes instead of knocking',
+  (() => {
+    const sb = partySandbox(); const sock = partyConnect(sb);
+    partyFrame(sb, { event: 'phx_reply', ref: sock.frames[0].ref, payload: { status: 'error', response: { error: 'unauthorized' } } });
+    const before = sb.__sockets.length;
+    beatRun(sb, 'b.beatConnect()');
+    return sb.__closed.length === 1 && sb.__sockets.length === before && sb.b.beat.badUntil > Date.now() + 590000;
+  })());
+check('a dropped channel backs off (2s first) and the socket is not left half open',
+  (() => {
+    const sb = partySandbox(); const sock = partyConnect(sb);
+    sock.readyState = 3; if (sock.onclose) sock.onclose();
+    const before = sb.__sockets.length;
+    beatRun(sb, 'b.beatConnect()');
+    return sb.__sockets.length === before && sb.b.beat.nextTryAt > Date.now() && sb.b.beat.nextTryAt <= Date.now() + 3000;
+  })());
+
+const partyBeatChecks = async () => {
+  const sb = partySandbox({ saved: { expires_at: Date.now() + 60000 } }); const sock = partyConnect(sb);
+  beatRun(sb, 'b.beatHeart()');
+  await new Promise((r) => setRawTimeout(r, 5));
+  check('a party session about to expire is re-authorized on the live socket, and the token is not re-verified twice',
+    sock.frames.some((x) => x.event === 'access_token' && x.payload.access_token === 'tok-rotated') &&
+      sock.frames.filter((x) => x.event === 'heartbeat').length === 1 && sb.__tokens.length === 1);
+
+  const dead = partySandbox({ tokenFail: true, saved: { expires_at: Date.now() + 60000 } });
+  partyConnect(dead);
+  beatRun(dead, 'b.beatHeart()');
+  await new Promise((r) => setRawTimeout(r, 5));
+  check('a session that cannot be renewed closes the channel and stops for ten minutes',
+    dead.__closed.length === 1 && dead.b.beat.badUntil > Date.now() + 590000 && beatRun(dead, 'b.beatConnect()') === false);
+
+  const hidden = partySandbox(); const sock3 = partyConnect(hidden);
+  hidden.document.hidden = true; hidden.b.beat.hiddenSince = Date.now() - 60000;
+  beatRun(hidden, 'b.beatHeart()');
+  const kept = sock3.readyState;
+  hidden.b.beat.hiddenSince = Date.now() - 1800001;
+  beatRun(hidden, 'b.beatHeart()');
+  check('a phone in a pocket gives the socket slot back after half an hour',
+    kept === 1 && sock3.readyState === 3 && hidden.__closed.length === 1);
+  check('the heartbeat interval is a single one, and a second caller does not open a second channel',
+    (() => {
+      const sb2 = partySandbox(); const s2 = partyConnect(sb2);
+      const before = sb2.__sockets.length;
+      beatRun(sb2, 'b.beatConnect()');
+      return sb2.__intervals[0] === 25000 &&
+        sb2.__sockets.length === before && s2.frames.length === 1;
+    })());
+
+  const burst = partySandbox(); const sock4 = partyConnect(burst);
+  for (let i = 1; i <= 6; i++) partyBeat(burst, { revision: 100 + i });
+  partyFlush(burst);
+  check('six beats in one breath are still exactly one read-only pull', burst.__live.length === 1 && sock4.frames.length === 1);
+};
+
+check('the Party poll feeds the socket too, so a channel lost in a call comes back by itself',
+  /document\.hidden\) \{ syncLive\(false, false\); try \{ beatConnect\(\); \} catch \(e\) \{\} \}/.test(PCL_SRC));
+check('focus, unlock and reconnect all re-arm the channel and clear its quarantine',
+  /beat\.hiddenSince = document\.hidden \? Date\.now\(\) : 0;[\s\S]{0,220}beat\.badUntil = 0; beat\.fails = 0;[\s\S]{0,120}beatConnect\(\)/.test(PCL_SRC) &&
+  /window\.addEventListener\('online', function \(\) \{[\s\S]{0,160}beat\.badUntil = 0; beat\.nextTryAt = 0;/.test(PCL_SRC));
+check('the Party portal keeps its own 3.5s poll beside the channel',
+  /\}, 3500\);/.test(PCL_SRC) && /setInterval\(function \(\) \{[\s\S]{0,40}document\.hidden[\s\S]{0,80}\}, 3500\);/.test(PCL_SRC));
+check('the Party side never gains a write path from the signal',
+  (() => {
+    const region = PCL_SRC.slice(PCL_SRC.indexOf('Party wake-up signal'), PCL_SRC.indexOf('window.AYMPartyCloud ='));
+    return !/fetch\(|method:|Prefer|insert|upsert|PATCH|POST|PUT/.test(region) &&
+      !/rest\/v1\/aym_sync_beat/.test(PCL_SRC);
+  })());
+check('the side-car carries a fresh cache tag, and the service worker still precaches it unversioned',
+  /party-cloud\.js\?v=party-beat-push-1/.test(html) && /'\.\/party-cloud\.js'/.test(fs.readFileSync(path.join(__dirname, '..', 'site', 'sw.js'), 'utf8')));
+
 /* ---- static pins: the poll paths and the DB contract ---- */
 check('the polling wake-ups stay in place beside the channel - 3.5s peek and 60s idle check',
   /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\);/.test(html) &&
@@ -513,4 +778,6 @@ function report() {
   }
   console.log('PASS: a configured device pulls the cloud ledger and accounts before and right after login, without Auto Sync - a page left open keeps refreshing itself, and a Supabase beat makes that happen the moment a row changes')
 }
-beatChecks().then(report, (e) => { failures.push('beat harness: ' + (e && e.message)); report(); });
+beatChecks()
+  .then(partyBeatChecks, (e) => { failures.push('beat harness: ' + (e && e.message)); })
+  .then(report, (e) => { failures.push('party beat harness: ' + (e && e.message)); report(); });
