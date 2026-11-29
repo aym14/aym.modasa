@@ -2,7 +2,7 @@
 /*
  * tools/party-backup-lock.test.cjs — "પાર્ટીમાંથી બેકઅપ અને રીસ્ટોર કાઢી નાખો"
  *
- * Party ઉપકરણ પોતાના હિસાબની સંપૂર્ણ નકલ (બેકઅપ JSON) ડાઉનલોડ કરે, અને એ જ ફાઇલ
+ * Party ડિવાઇસ પોતાના હિસાબની સંપૂર્ણ નકલ (બેકઅપ JSON) ડાઉનલોડ કરે, અને એ જ ફાઇલ
  * ઉપરથી રીસ્ટોર ચાલે — તો સૌની હિસાબ-નકલ બદલાઈ જવાનો ભય છે. એટલે બેકઅપ + રીસ્ટોર
  * હવે Party માટે બંધ છે: ટાઇલ/મેનુ-ઓળખ/સેટિંગ્સની કતાર છુપાઈ છે, અને દરેક કામની
  * જગ્યા (cloudBackup, cloudRestore, બેકઅપ-વિગત મોડલ, 7-દિવસની યાદ, મેમરી-ભરી ગઈ
@@ -31,8 +31,8 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
 
-const LOCK = '\uD83D\uDD12 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ઉપકરણમાં એ બંધ છે.';
-const PARTY_NOTE = 'પાર્ટી ઉપકરણ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.';
+const LOCK = '\uD83D\uDD12 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ડિવાઇસમાં એ બંધ છે.';
+const PARTY_NOTE = 'પાર્ટી ડિવાઇસ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.';
 
 let passed = 0;
 const failures = [];
@@ -214,7 +214,7 @@ check('the backup-details modal is closed to Party, file inspection included', a
   await e.sb.aymOpenBackupDetailsModal();
   assert(e.toasts.length === 1 && e.toasts[0] === LOCK, 'Party opening the modal gets the refusal: ' + JSON.stringify(e.toasts));
   assert(e.built.length === 0, 'no modal DOM for Party: ' + e.built.join(', '));
-  /* "આ ફાઇલ તપાસો" — પાર્ટી ઉપકરણે પોતાની જ નકલ ઉઘાડી હોય તોય એ જ gate લાગે */
+  /* "આ ફાઇલ તપાસો" — પાર્ટી ડિવાઇસે પોતાની જ નકલ ઉઘાડી હોય તોય એ જ gate લાગે */
   const picked = makeEnv({ session: party });
   await picked.sb.aymOpenBackupDetailsModal({ backupRole: 'party', entries: [{ id: 1 }] }, 'party_backup_રામ_20261128_1010.json');
   assert(picked.toasts.length === 1 && picked.toasts[0] === LOCK, 'the inspection route is closed too: ' + JSON.stringify(picked.toasts));
