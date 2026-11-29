@@ -13,6 +13,9 @@
  *   5. inline <span>/<label> ની અંદર <div>/<h3>/<p> નહીં — ત્રણ જગ્યાએ wrapper <div> કર્યો
  *   6. બે વાર પેસ્ટ થયેલી .aympa-* પ્રોફાઇલ-મોડલ CSS ની એક કોપી કાઢી નાખી
  *   7. બે byte-identical પરંતુ ક્યાંય લોડ ન થતી party-mobile-email-login-v8/v9 फाइલ હટાવી
+ *   8. UI પોલિશ લેયર (<style id="aym-ui-polish">) તરી છે, <head> નું છેલ્લું <style> છે અને એમાં
+ *      લખાણ નથી (content: નહીં) — એ ફક્ત CSS સુધારો છે, markup નહીં
+ *   9. એ લેયર token બદલીને સુધારે છે; !important યુદ્ધ કરતું નથી (પહેલી @media પહેલાં કોઈ !important નહીં)
  *
  * Run: node tools/markup-hygiene.test.cjs
  */
@@ -134,6 +137,60 @@ check('the two dead party-login copies stay deleted', () => {
   }
   const refs = (html.match(/party-mobile-email-login-v[89]/g) || []).length;
   assert(refs === 0, 'nothing in the page may reference the deleted copies');
+});
+
+/* 8 ------------------------------------------------------------------ */
+check('the UI polish layer is present, last in <head>, and carries no copy', () => {
+  const OPEN = '<style id="aym-ui-polish">';
+  for (const f of [path.join(ROOT, 'site', 'index.html'), path.join(ROOT, 'index.html')]) {
+    const doc = fs.readFileSync(f, 'utf8');
+    const at = doc.indexOf(OPEN);
+    assert(at > 0, 'the UI polish layer must stay in site/index.html and the root copy');
+    const headEnd = doc.indexOf('</head>');
+    const close = doc.indexOf('</style>', at);
+    assert(close < headEnd, 'the polish layer must live inside <head>');
+    assert(doc.lastIndexOf('</style>', headEnd) === close, 'the polish layer must be the last <style> in <head>, or a theme block would win');
+    const block = doc.slice(at, close).replace(/\/\*[\s\S]*?\*\//g, '');
+    assert(!/content\s*:/.test(block), 'the polish layer must not inject text through content:');
+    assert(!/<\/(?!style)/i.test(block) && !/<(?!\/?style)[a-z]/i.test(block), 'the polish layer must not open or close any other element');
+  }
+});
+
+/* 9 ------------------------------------------------------------------ */
+check('the polish layer retunes tokens instead of fighting the app with !important', () => {
+  const at = html.indexOf('<style id="aym-ui-polish">');
+  const block = html.slice(at, html.indexOf('</style>', at)).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const token of ['--income:', '--expense:', '--gray-400:', '--line-input:', '--elev-1:', '--pad-card:', '--fs-label:']) {
+    assert(block.includes(token), 'the polish layer should still retune ' + token);
+  }
+  /* what runs on screen must stay the app's own cool theme: no warm re-brand, no
+     serif revival. (Darker muted ink is allowed, but only inside @media print.) */
+  const screen = block.slice(0, block.indexOf('@media print') === -1 ? block.length : block.indexOf('@media print'));
+  for (const own of ['--gray-500:', '--cream:', '--font-serif:', '--gray-100:', '--gold:']) {
+    assert(!screen.includes(own), 'the screen palette belongs to the app: the polish layer must not redefine ' + own);
+  }
+  /* Only top-level !important matters: inside @media print / prefers-reduced-motion a
+     !important is a deliberate escape hatch, at the top level it means the layer has
+     started a specificity war with the app's own rules instead of retuning a token. */
+  const stripMedia = (text) => {
+    let out = '', i = 0;
+    while (i < text.length) {
+      if (text.startsWith('@media', i)) {
+        const open = text.indexOf('{', i);
+        let depth = 0, j = open;
+        for (; j < text.length; j++) {
+          if (text[j] === '{') depth++;
+          else if (text[j] === '}' && --depth === 0) { j++; break; }
+        }
+        i = j;
+        continue;
+      }
+      out += text[i++];
+    }
+    return out;
+  };
+  const stray = stripMedia(block).match(/!important/g) || [];
+  assert(stray.length === 0, stray.length + ' !important sit outside a media query — retune a token or rely on source order instead');
 });
 
 for (const c of checks) {
