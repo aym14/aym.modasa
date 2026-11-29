@@ -410,6 +410,19 @@ for (const cls of ['is-one-line', 'is-one-line-compact']) {
 assert.ok(/login-links\.is-one-line\{flex-wrap:nowrap!important/.test(html), 'the one-line row must switch wrap off');
 assert.ok(!/login-links\.is-one-line[^{]*\{[^}]*font-size:\.?[0-5][0-9]?rem/.test(html),
   'one-line mode may not push the labels under the 10px floor');
+/* one line keeps the labels' case, because the card is wide enough for it now.  The
+   880px card plus the 43vw brand pane is at most 95vw, so it still fits a 900px window,
+   and aymFitLoginLinks() gives the row back its wrap when even that is not enough. */
+assert.ok(/body\.ns2026 \.login-card\{flex:0 1 auto!important;width:min\(880px,52vw\)!important;max-width:880px!important/.test(html),
+  'the Party card has to stay wide enough to carry one uppercase help line');
+assert.ok(!/login-links\.is-one-line a\{[^}]*text-transform:none/.test(html),
+  'the one-line rule may not push the row out of the labels\u2019 uppercase any more');
+assert.ok(!/\.login-card\{width:min\(760px,47vw\)/.test(html),
+  'the 1500px-only widening is retired \u2014 880px applies from 900px up');
+const upIdx = html.indexOf('.login-links.is-one-line a{text-transform:uppercase;letter-spacing:.06em}');
+assert.ok(upIdx > 0 && /@media\(min-width:900px\)\{[^{}]*$/.test(html.slice(Math.max(0, upIdx - 700), upIdx)),
+  'the uppercase has to sit inside the \u2265900px block, so the 430px mobile card is untouched');
+
 const paintFn = (html.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(/if\(window\.aymFitLoginLinks\)window\.aymFitLoginLinks\(\);/.test(paintFn),
   'relabelling changes the row width, so paintLoginCopy itself has to re-measure (boot and resize do too)');

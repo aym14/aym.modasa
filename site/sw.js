@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.115 — લોગિન કાર્ડનો manual cloud link કાઢી નાખ્યો — પેજ/એપ ખોલ્યું એટલે તાજું ડેટા આપોઆપ લવાય (Admin ટૅબ પર, session પહેલાં પણ; Party પોતાના projection પર) */
+/* AYM Smart Ledger v1.2.116 — લોગિન કાર્ડ પહોળું (880px) — એક લીટીમાં મદદ લિંક લેબલ પ્રમાણે UPPERCASE રહે; પાર્ટી માટે ભાષાંતર યાદી Party / पार्टी પર બંધ થઈ */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.115-admin-ui-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.116-admin-ui-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {

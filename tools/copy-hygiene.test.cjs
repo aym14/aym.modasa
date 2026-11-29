@@ -18,7 +18,9 @@
  *      language changes — a Hindi hint under an English label is a bug, not a flavour
  *   8. every COPY key exists in en, gu and hi (no empty overlay)
  *   9. help copy quotes a button label that is actually rendered, in each language
- *  10. root index.html / sw.js stay byte-identical mirrors of site/
+ *  10. one word per entity: a party key never says member, and the two maps
+ *      keyed on English labels name the same thing in Gujarati and in Hindi
+ *  11. root index.html / sw.js stay byte-identical mirrors of site/
  *
  * Run: node tools/copy-hygiene.test.cjs
  */
@@ -206,6 +208,54 @@ check('the save verb is never Latin inside Gujarati copy', () => {
   }
   if (hits.length) throw new Error(hits.length + ' string(s) mix the Latin verb into Gujarati copy\n  ' + hits.slice(0, 3).join('\n  '));
   return 'save verb always in Gujarati';
+});
+check('one word per entity: a party key never says member', () => {
+  // Two ideas live in the Gujarati screen: the ledger entity it writes as \u0aaa\u0abe\u0ab0\u0acd\u0a9f\u0ac0 and
+  // the association membership it writes as \u0ab8\u0aad\u0acd\u0aaf.  English has one label for the first
+  // (Party) and one for the second (Member), and so does the app.  When the portal was
+  // renamed, 24 rows of DICT stayed behind saying "member" / \u0938\u0926\u0938\u094d\u092f under a key that
+  // reads \u0aaa\u0abe\u0ab0\u0acd\u0a9f\u0ac0 — so the English and Hindi tabs named an entity the app no longer has,
+  // and two login hints quoted a button that did not exist.  Both halves are pinned now.
+  const ENTRY = /"([^"]*)"\s*:\s*"([^"]*)"/g;
+  const PARTY_GU = '\u0aaa\u0abe\u0ab0\u0acd\u0a9f\u0ac0', SABHYA = '\u0ab8\u0aad\u0acd\u0aaf';
+  const MEMBER_HI = '\u0938\u0926\u0938\u094d\u092f', PARTY_HI = '\u092a\u093e\u0930\u094d\u091f\u0940';
+  const HI = /[\u0900-\u097F]/, GU = /[\u0A80-\u0AFF]/;
+  const rows = [];
+  for (const m of SRC.matchAll(ENTRY)) rows.push([m[1], m[2]]);
+
+  // (a) a Gujarati key naming the party entity may not be rendered with the member word.
+  // A key that names both ideas (the wrong-password hint does) is left to the proofreader.
+  let partyRows = 0;
+  const drift = [];
+  for (const [k, v] of rows) {
+    if (!k.includes(PARTY_GU) || k.includes(SABHYA)) continue;
+    partyRows++;
+    const saysMember = HI.test(v) ? v.includes(MEMBER_HI) : (GU.test(v) ? false : /[Mm]embers?\b/.test(v));
+    if (saysMember) drift.push(k.slice(0, 30) + ' \u2192 ' + v.slice(0, 30));
+  }
+  if (drift.length) throw new Error(drift.length + ' row(s) rename the party: ' + drift.slice(0, 3).join(' \u00b7 '));
+
+  // (b) the two maps keyed on the app's own English labels translate one source string
+  // twice over, so the Gujarati and Hindi values have to name the same entity.
+  const gu = new Map(), hi = new Map();
+  const push = (map, k, v) => { if (!map.has(k)) map.set(k, []); map.get(k).push(v); };
+  for (const [k, v] of rows) {
+    if (!/^[\x20-\x7E]+$/.test(k)) continue;                 // not an English source label
+    if (GU.test(v)) push(gu, k, v);
+    else if (HI.test(v)) push(hi, k, v);
+  }
+  let shared = 0;
+  for (const [k, vs] of gu) {
+    const member = vs.some((v) => v.includes(SABHYA)), party = vs.some((v) => v.includes(PARTY_GU));
+    if (member === party) continue;                          // not an entity label at all
+    for (const v of hi.get(k) || []) {
+      shared++;
+      if (v.includes(MEMBER_HI) !== member || v.includes(PARTY_HI) !== party) {
+        throw new Error('"' + k + '" is ' + (member ? SABHYA : PARTY_GU) + ' in Gujarati but "' + v + '" in Hindi');
+      }
+    }
+  }
+  return partyRows + ' party rows read as party in en/hi, ' + shared + ' English-labelled rows agree across gu/hi';
 });
 check('root mirrors site/ byte for byte', () => {
   // every file the site folder ships twice must match, not just the two obvious ones
