@@ -9833,7 +9833,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.116</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.117</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9928,7 +9928,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.116</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.117</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -24022,7 +24022,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
      (ક) તે વખતે કોઈ push/pull ચાલતું હોય તો ચૂપચાપ છોડી દેતી (ખ) Auto Sync બંધ
  હોય તો તો થતી જ નહીં. હવે કોશિશ થોડી વાર ચાલુ રહે છે અને read-only pull
      Auto Sync માંગતો નથી — પટ્ટીવાળી કારણવાળી સ્થિતિ સિવાય કંઈ છુપાતું નથી. */
-  var nsBootPullDone = false, nsBootTries = 0;
+  var nsBootPullDone = false, nsBootTries = 0, nsBootLateQueued = false;
   function nsBootArm(){
     nsBootPullDone = false;
     nsBootTries = 0;
@@ -24064,7 +24064,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     }
     if (!nsAdminOn()) { nsBootPullDone = true; return false; }  /* Party પોતાના projection પોલ પર ચાલે */
     if (nsSyncBusy || nsSyncTimer) {            /* કંઈક ચાલે છે — રદ ન કરીએ, રાહ જોઈએ */
-      if (nsBootTries++ < 8) setTimeout(nsBootPull, 900); else nsBootPullDone = true;
+      if (nsBootTries++ < 8) { setTimeout(nsBootPull, 900); return false; }
+      nsBootPullDone = true;
+      /* 8 કોશિશ પછી પણ (≈7 સેકન્ડ) રસ્તો ખાલી મળ્યો હોય તો એક વાર 60 સેકન્ડ
+         પછી ફરી કોશિશ થાય — પેજ ખોલ્યું એટલે તાજું એ વાત ટકે. */
+      if (!nsBootLateQueued) {
+        nsBootLateQueued = true;
+        setTimeout(function(){ try { nsBootArm(); nsBootPull(); } catch(e0){} }, 60000);
+      }
       return false;
     }
     if (!nsCloudPullReady()) {
@@ -24100,6 +24107,35 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
      કોશિશમાં જ "એકાઉન્ટ મળ્યું નથી" ન સહી કરવી પડે નહીં. બીજું કંઈ છૂપાતું નથી:
      pull read-only જ છે, એટલે session હોય તો પણ નુકસાન નહીં. */
   window.aymArmLoginScreenPull = function(){ try { nsBootArm(); nsBootPull(); } catch(e) {} };
+
+  /* Auto Sync બંધ હોય તોય દર 60 સેકન્ડે એક હળવી ચકાસણી ચાલે — ક્લાઉડમાંથી ડેટા
+     લેવાય એ વાંચવું જ છે, અહીંથી કંઈ મોકલાતું નથી (push માટે Auto Sync જ જોઈએ).
+     Auto Sync ચાલુ હોય તો એ રસ્તો જ ચાલુ રહે — બે વાર કોશિશ નહીં.               */
+  function nsIdlePullAllowed(){
+    try {
+      if (document.hidden || nsSyncBusy || nsSyncTimer) return false;
+      if (!nsSessionOn() || nsCloudEnabled()) return false;   /* the 3.5s peek owns that device */
+      return nsCloudPullReady();
+    } catch (e) { return false; }
+  }
+  async function nsIdlePullTick(){
+    if (!nsIdlePullAllowed()) return false;
+    nsLastPullTs = Date.now();
+    if (!await nsPeekCloudNeedsPull()) return false;
+    var nsIdleBefore = '', nsIdleAfter = '';
+    try { nsIdleBefore = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null); } catch(e1) {}
+    var nsIdlePulled = false;
+    try { nsIdlePulled = await nsFullPull(true, true); } catch(e2) {}
+    /* pull quiet — ડેટા ખરેખર બદલાયો હોય તો જ એક ટૂંકી ખાતરી. */
+    try {
+      nsIdleAfter = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null);
+      if (nsIdlePulled && nsIdleBefore && nsIdleAfter && nsIdleBefore !== nsIdleAfter) {
+        showToast('\u2601\ufe0f ' + 'ક્લાઉડથી તાજું ડેટા આવી ગયું');
+      }
+    } catch(e3) {}
+    return !!nsIdlePulled;
+  }
+  setInterval(function(){ nsIdlePullTick(); }, 60000);
 
   /* Merge-pull: fetch cloud data and merge it in (never a blind replace,
      so unsynced local work survives); local extras are pushed up next. */
@@ -26779,7 +26815,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.116', code: 116 };
+var APP = { version: '1.2.117', code: 117 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32069,11 +32105,11 @@ var APP = { version: '1.2.116', code: 116 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.116",
-  "code": 116,
+  "version": "1.2.117",
+  "code": 117,
   "date": "2026-11-28",
-  "notes": "Login card: it is 880px wide from 900px up, so the Party help links keep the labels’ uppercase style on one line, and the phrase maps no longer render a party record as a member in English or Hindi",
-  "versionCode": 116
+  "notes": "Cloud refresh: a page that stays open is kept fresh on its own (a 60-second read-only check covers a signed-in device with Auto Sync off), and a boot pull that found syncing in progress retries once after a minute instead of waiting for the next refresh",
+  "versionCode": 117
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",

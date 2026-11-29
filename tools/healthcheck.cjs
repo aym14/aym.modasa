@@ -230,7 +230,8 @@ console.log('PASS: Admin Party-request pill replaced by a Home task tile with th
    actually attempt a pull (again and again until it lands), must not need the Auto Sync
    switch for a read-only pull, and must name the reason out loud when it cannot. */
 assert.ok(html.includes('async function nsBootPull()'), 'the page-open pull must be its own retrying step');
-assert.ok(html.includes('if (nsBootTries++ < 8) setTimeout(nsBootPull, 900);'), 'a busy moment must re-arm the attempt, not drop it');
+assert.ok(html.includes('if (nsBootTries++ < 8) { setTimeout(nsBootPull, 900); return false; }'),
+  'a busy moment must re-arm the attempt, not drop it');
 assert.ok(html.includes('pulled = await nsFullPull(true, true)'), 'the boot pull must force the read-only pull past Auto Sync, quietly');
 assert.ok(html.includes('async function nsFullPull(force, quiet)'), 'nsFullPull needs the quiet flag so a refresh does not toast');
 assert.match(html, /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/,
@@ -247,7 +248,15 @@ assert.ok(html.includes("id = 'aymSyncAttention'") && html.includes("setAttribut
 assert.ok(html.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
 assert.ok(html.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
 assert.ok(html.includes("&order=updated_at.desc&limit=1'"), 'the ledger read must take the newest row for the slot');
-console.log('PASS: page open / refresh pulls the latest data and names why it could not');
+/* …and a page that stays open is not left behind: the slow read-only check covers the
+   Auto Sync-off device, and a boot pull that found the line busy retries once after a minute. */
+assert.ok(/setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(html),
+  'the 60-second read-only check has to be wired');
+assert.ok(/if \(!nsSessionOn\(\) \|\| nsCloudEnabled\(\)\) return false;/.test(html),
+  'the slow check must stay out of the way while the 3.5s peek is already running');
+assert.ok(/if \(!nsBootLateQueued\) \{[\s\S]{0,180}\}, 60000\);/.test(html),
+  'a boot pull that found syncing in progress retries once after 60 seconds');
+console.log('PASS: page open / refresh pulls the latest data, keeps pulling while the page is open, and names why it could not');
 
 /* "પાર્ટીમાંથી બેકઅપ અને રીસ્ટોર કાઢી નાખો" — a Party device must not be able to lift a copy
    of the whole ledger, and must not be able to write a backup file back over anyone's books.
