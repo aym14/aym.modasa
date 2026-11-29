@@ -295,3 +295,18 @@ assert.ok((html.match(/^\.aympa-box\{/gm) || []).length === 1, 'the profile-moda
 assert.ok(!fs.existsSync('site/party-mobile-email-login-v8.js') && !fs.existsSync('site/party-mobile-email-login-v9.js'),
   'the two byte-identical, never-loaded party-login copies stayed deleted');
 console.log('PASS: markup and CSS hygiene (button types, autocomplete, scoped headers, no block-in-inline, no pasted-twice CSS)');
+
+/* "ભાષા અને વ્યાકરણની સફાઈ" — the copy pass.  UI text is the product's voice in three
+   languages, and the three copies are kept in step by hand, so the rules that were fixed
+   are pinned here as well as in tools/copy-hygiene.test.cjs. */
+assert.ok(!/[\u0A80-\u0AFF][\u0A80-\u0AFF\u0900-\u097F]*[\u0900-\u0965]/.test(html),
+  'no Devanagari letter may sit inside a Gujarati word (ડિલીટ / પ્રિંટના both did)');
+assert.ok(!/[\u0A80-\u0AFF] +[?!:;,]/.test(html) && !/[\u0A80-\u0AFF] +\.(?![A-Za-z/.])/.test(html),
+  'Gujarati punctuation sits against its word — but a file name or path keeps its space');
+assert.ok(!/પાસવર્ડ ફરી નાખો|પાસવર્ડ નાખો/.test(html), 'a password is written (લખો), not put (નાખો)');
+assert.ok(/પાસવર્ડ ફરી લખો/.test(html) && !/[\u0A80-\u0AFF]\.\.\./.test(html),
+  'the re-enter label reads ફરી લખો and no three-dot ellipsis is left in Gujarati copy');
+const copyLangs = ['en', 'gu', 'hi'].map((l) => (html.match(new RegExp('COPY\\.' + l + '\\.([A-Za-z0-9]+)\\s*=', 'g')) || []).length);
+assert.ok(copyLangs[0] === copyLangs[1] && copyLangs[1] === copyLangs[2],
+  'the COPY table must stay complete in all three languages, saw ' + copyLangs.join('/'));
+console.log('PASS: copy hygiene (script-clean Gujarati, punctuation, one word per idea, complete COPY table)');

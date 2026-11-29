@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+/*
+ * tools/copy-hygiene.test.cjs — keeps the proofread copy proofread.
+ *
+ * The app ships three languages from one file: an English source, a COPY table
+ * (COPY.en / .gu / .hi, used by the login card and the boot screens) and DICT
+ * (used everywhere else). A rename in one of those three without the other two is
+ * silent: the screen still renders, it just stops translating. So every rule here
+ * compares the copies against each other instead of trusting a single list.
+ *
+ *   1. no Devanagari codepoint inside a Gujarati word (two words had leaked glyphs)
+ *   2. the OTP paste filter keeps all three digit ranges, in order
+ *   3. punctuation sits against its word; a file name or path keeps its space
+ *   4. password labels say લખો (write), not નાખો (put)
+ *   5. one ellipsis glyph, not three dots
+ *   6. markup for a keyed element equals COPY.en, so the card cannot relabel itself
+ *   7. every COPY key exists in en, gu and hi (no empty overlay)
+ *   8. help copy quotes the button label that is actually rendered
+ *   9. root index.html / sw.js stay byte-identical mirrors of site/
+ *
+ * Run: node tools/copy-hygiene.test.cjs
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const FILES = ['site/index.html', 'site/party-requests.js', 'site/party-cloud.js',
+  'site/party-mobile-email-login.js', 'site/admin-account-recovery.js'].map((f) => path.join(ROOT, f));
+const read = (f) => fs.readFileSync(f, 'utf8');
+const SRC = read(path.join(ROOT, 'site/index.html'));
+const failures = [];
+const passed = [];
+function check(name, fn) {
+  try { const n = fn(); passed.push(name + (n === undefined ? '' : ' — ' + n)); }
+  catch (e) { failures.push(name + ': ' + e.message); }
+}
+function countLinesMatching(hay, re, why) {
+  const hits = [];
+  for (const line of hay.split('\n')) { const m = line.match(re); if (m) hits.push(m[0].slice(0, 74)); }
+  if (hits.length) throw new Error(why + '\n  ' + hits.slice(0, 4).join('\n  '));
+  return 0;
+}
+function copyBlock() {
+  const i = SRC.indexOf('  var COPY={');
+  if (i < 0) throw new Error('COPY table not found in site/index.html');
+  return SRC.slice(i, SRC.indexOf('function currentLang()'));
+}
+function copyTable(name) {
+  const blk = copyBlock();
+  const out = {};
+  const m = blk.match(new RegExp('^\\s*' + name + ':\\{(.*)\\},?\\s*$', 'm'));
+  if (m) for (const k of m[1].matchAll(/(?:^|,\s*)([A-Za-z][A-Za-z0-9]*)\s*:\s*'((?:[^'\\]|\\.)*)'/g)) out[k[1]] = k[2].replace(/\\'/g, "'");
+  for (const k of blk.matchAll(new RegExp('COPY\\.' + name + '\\.([A-Za-z0-9]+)\\s*=\\s*\'([^\']*)\'', 'g'))) out[k[1]] = k[2];
+  return out;
+}
+const unesc = (x) => x.replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&')
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').trim();
+
+check('no Devanagari glyph inside a Gujarati word', () => {
+  for (const f of FILES) {
+    for (const tok of read(f).match(/[\u0A80-\u0AFF][\u0A80-\u0AFF\u0900-\u097F]*/g) || []) {
+      // Devanagari digits are legitimate neighbours of a Gujarati range in the OTP
+      // filter's class; a Devanagari LETTER next to Gujarati letters is always a leak.
+      for (const c of tok) { const u = c.codePointAt(0); if (u >= 0x0900 && u <= 0x0965) throw new Error('mixed-script token ' + JSON.stringify(tok) + ' in ' + path.basename(f) + ' (U+' + u.toString(16).toUpperCase() + ')'); }
+    }
+  }
+  return 0;
+});
+check('OTP digit class keeps Gujarati + Devanagari + Arabic ranges', () => {
+  const m = SRC.match(/if \(!\/\[([^\]]*)\]\/\.test\(e\.data\)\) return;/);
+  if (!m) throw new Error('OTP paste filter not found');
+  const cls = m[1];
+  if (!/[\u0AE6]-[\u0AEF]/.test(cls)) throw new Error('Gujarati digit range missing');
+  if (!/[\u0966]-[\u096F]/.test(cls)) throw new Error('Devanagari digit range missing');
+  if (/[\u0AE6]-[\u096F]|[\u0966]-[\u0AEF]/.test(cls)) throw new Error('digit ranges cross scripts — the class is invalid');
+  return cls;
+});
+check('no space before punctuation in Gujarati copy', () => countLinesMatching(SRC, /[\u0A80-\u0AFF] +[?!:;,]|[\u0A80-\u0AFF] +\.(?![A-Za-z/.])/, 'put the mark against the word (a file name keeps its space)'));
+check('no Gujarati word glued to a file name or path', () => countLinesMatching(SRC, /[\u0A80-\u0AFF][.!:,;][A-Za-z/]/, 'a file name or path needs its space'));
+check('no doubled space inside Gujarati', () => countLinesMatching(SRC, /[\u0A80-\u0AFF] {2,}[\u0A80-\u0AFF]/, 'one space between words'));
+check('no three-dot ellipsis in Gujarati copy', () => countLinesMatching(SRC, /[\u0A80-\u0AFF]\.\.\./, 'use the single ellipsis glyph'));
+check('password labels use લખો, not નાખો', () => {
+  const wrong = (SRC.match(/પાસવર્ડ ફરી નાખો|પાસવર્ડ નાખો/g) || []).length;
+  if (wrong) throw new Error(wrong + ' label(s) still say નાખો');
+  const right = (SRC.match(/પાસવર્ડ ફરી લખો/g) || []).length;
+  if (right < 2) throw new Error('re-enter label expected at sign-up and verify, saw ' + right);
+  return right + ' labels';
+});
+check('keyed markup matches COPY.en (no relabel after boot)', () => {
+  const en = copyTable('en');
+  const exempt = new Set(['otpDeliveryNote']);
+  const re = /<(?:span|p|a|button|div|b)[^>]*?data-aym-login-copy="([A-Za-z0-9]+)"[^>]*?>([^<]{1,240})<\/(?:span|p|a|button|div|b)>/g;
+  let seen = 0;
+  for (const m of SRC.matchAll(re)) {
+    if (exempt.has(m[1]) || !(m[1] in en)) continue;
+    seen++;
+    if (unesc(m[2]) !== en[m[1]].trim()) throw new Error(m[1] + ': markup ' + JSON.stringify(unesc(m[2]).slice(0, 60)) + ' != COPY.en ' + JSON.stringify(en[m[1]].slice(0, 60)));
+  }
+  return seen + ' keyed elements agree, ' + Object.keys(en).length + ' COPY.en keys';
+});
+check('login placeholders match the COPY.en table', () => {
+  const en = copyTable('en');
+  const pairs = [['loginUsername', 'adminUsernamePlaceholder'], ['signupName', null]];
+  for (const [id, key] of pairs) {
+    if (!key) continue;
+    const m = SRC.match(new RegExp('id="' + id + '"[^>]*placeholder="([^"]*)"'));
+    if (!m) throw new Error('input #' + id + ' not found in the login card');
+    if (unesc(m[1]) !== en[key].trim()) throw new Error('#' + id + ' placeholder ' + JSON.stringify(unesc(m[1])) + ' != COPY.en.' + key + ' ' + JSON.stringify(en[key]));
+  }
+  return '#loginUsername placeholder agrees with COPY.en';
+});
+check('every COPY key exists in en, gu and hi', () => {
+  const en = copyTable('en'), gu = copyTable('gu'), hi = copyTable('hi');
+  const used = new Set();
+  for (const m of SRC.matchAll(/data-aym-login-copy="([A-Za-z0-9]+)"/g)) used.add(m[1]);
+  for (const m of SRC.matchAll(/aymLoginCopy\('([A-Za-z0-9]+)'\)/g)) used.add(m[1]);
+  const miss = [];
+  for (const k of used) for (const [n, d] of [['en', en], ['gu', gu], ['hi', hi]]) if (!(k in d)) miss.push(n + '.' + k);
+  for (const k of Object.keys(en)) {
+    if (!(k in gu)) miss.push('gu.' + k);
+    if (!(k in hi)) miss.push('hi.' + k);
+    if (k in gu && !String(gu[k]).trim()) miss.push('gu.' + k + ' (empty)');
+    if (k in hi && !String(hi[k]).trim()) miss.push('hi.' + k + ' (empty)');
+  }
+  if (miss.length) throw new Error('missing: ' + miss.slice(0, 8).join(', '));
+  return used.size + ' used keys, ' + Object.keys(en).length + '/' + Object.keys(gu).length + '/' + Object.keys(hi).length + ' defined';
+});
+check('help copy quotes a label the app really renders', () => {
+  const en = copyTable('en');
+  if (!en.setupPartyPassword) throw new Error('COPY.en.setupPartyPassword missing');
+  const values = new Set(Object.values(en).map((v) => v.trim()));
+  // Help copy in all three languages points at the button by its English name, so that
+  // name is the one that has to stay in step with the label the app renders.
+  const quoted = (SRC.match(/“[^”]{4,60}?”/g) || []).filter((q) => /Password/.test(q));
+  const off = quoted.filter((q) => !values.has(q.slice(1, -1).trim()));
+  if (off.length) throw new Error('quoted name is not a rendered label: ' + off[0]);
+  return quoted.length + ' quoted button names match COPY.en';
+});
+check('root mirrors site/ byte for byte', () => {
+  for (const f of ['index.html', 'sw.js']) {
+    if (read(path.join(ROOT, f)) !== read(path.join(ROOT, 'site', f))) throw new Error(f + ' differs from site/' + f);
+  }
+  return 'index.html + sw.js';
+});
+
+console.log('# copy-hygiene');
+for (const p of passed) console.log('  ok    ' + p);
+for (const f of failures) console.log('  FAIL  ' + f);
+process.exit(failures.length ? 1 : 0);

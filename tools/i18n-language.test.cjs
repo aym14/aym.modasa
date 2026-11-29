@@ -109,7 +109,7 @@ const CRITICAL = [
   ["લોગિન કરો", "login screen"],
   ["પાસવર્ડ ભૂલી ગયા?", "login screen"],
   ["નવો એડમિન બનાવો", "admin create"],
-  ["તમારો નોંધાયેલ મોબાઇલ દાખલ કરો", "party login"],
+  ["તમારો નોંધાયેલ મોબાઇલ લખો", "party login"],
   ["પાર્ટી લોગિન", "party tab"],
   ["ભાષા પસંદ કરો", "language picker"],
   ["તારીખ", "ledger column"],
