@@ -17,11 +17,80 @@
     wrap.addEventListener('click', function (e) { if (e.target === wrap || e.target.closest('[data-close]')) closeModal(); });
     document.body.appendChild(wrap); return wrap;
   }
+  /* The Party half of the phone notice lives on this card, because this is the screen the notice
+     is about. Two boxes, and both only move a preference: the permission belongs to the browser,
+     the subscription to the service worker, and whom a submission wakes is decided by the
+     database (aym_push_recipients) - never here. Same words as the Admin settings row, because
+     it is the same switch seen from the other side. */
+  function pushKit() {
+    return (window.aymPushNotify && typeof window.aymPushNotify.status === 'function') ? window.aymPushNotify : null;
+  }
+  function partyPushState(wrap, text) {
+    var el = wrap.querySelector('#aymprPushState');
+    if (el) el.textContent = text;
+  }
+  async function paintPartyNotifySwitch(wrap) {
+    var box = wrap.querySelector('#aymprPushOn'), ledger = wrap.querySelector('#aymprPushLedger'), kit = pushKit();
+    if (!box) return;
+    if (!kit || !kit.supports()) {
+      box.disabled = true; if (ledger) ledger.disabled = true;
+      partyPushState(wrap, !kit ? 'તૈયાર નથી' : 'આ બ્રાઉઝરમાં આધાર નથી');
+      return;
+    }
+    var st = null;
+    try { st = await kit.status(); } catch (e) {}
+    if (!st) { partyPushState(wrap, 'તપાસી શકાયું નથી'); return; }
+    box.disabled = !st.supported;
+    box.checked = !!(st.on && st.subscribed);
+    if (ledger) { ledger.disabled = !(st.on && st.subscribed); ledger.checked = !!st.ledger; }
+    if (!st.supported) partyPushState(wrap, 'આ બ્રાઉઝરમાં આધાર નથી');
+    else if (st.permission === 'denied') partyPushState(wrap, 'બ્રાઉઝરે પરવાનગી અટકાવી છે');
+    else if (st.on && st.subscribed) partyPushState(wrap, 'ચાલુ · ' + (Number(st.devices) || 1) + ' ડિવાઇસ');
+    else partyPushState(wrap, 'બંધ');
+  }
+  function mountPartyNotifySwitch(wrap) {
+    var actions = wrap.querySelector('.aympr-actions');
+    if (!actions || actions.querySelector('#aymprPushOn')) return;
+    actions.insertAdjacentHTML('afterend',
+      '<div class="aympr-meta" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px">' +
+      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="aymprPushOn"> ફોન સૂચના <span id="aymprPushState">…</span></label>' +
+      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="aymprPushLedger"> બીજા ડિવાઇસ પરથી હિસાબ બદલાય ત્યારે</label></div>');
+    var box = wrap.querySelector('#aymprPushOn'), ledger = wrap.querySelector('#aymprPushLedger');
+    box.onchange = async function () {
+      var kit = pushKit();
+      if (!kit) return;
+      if (box.checked) {
+        box.disabled = true; partyPushState(wrap, 'પરવાનગી માંગવામાં આવે છે…');
+        var res = null;
+        try { res = await kit.enable(); } catch (e) { res = { error: 'unreachable' }; }
+        box.disabled = false;
+        if (res && res.error) {
+          box.checked = false;
+          partyPushState(wrap, res.error === 'denied' ? 'પરવાનગી આપવી પડશે' : res.error === 'realtime-off' ? 'પહેલાં તરત સિંક ચાલુ કરો' : 'ચાલુ થઈ શક્યું નથી');
+          return;
+        }
+        if (typeof window.showToast === 'function') window.showToast('🔔 ફોન સૂચના ચાલુ');
+      } else {
+        try { await kit.disable(); } catch (e) {}
+        if (typeof window.showToast === 'function') window.showToast('🔕 ફોન સૂચના બંધ');
+      }
+      paintPartyNotifySwitch(wrap);
+    };
+    if (ledger) ledger.onchange = async function () {
+      var kit = pushKit();
+      if (!kit) return;
+      try { await kit.setFlags({ ledger: !!ledger.checked }); } catch (e) {}
+      paintPartyNotifySwitch(wrap);
+    };
+    paintPartyNotifySwitch(wrap);
+  }
+
   async function showPartyMyStatus() {
     var wrap = shell('મારી મોકલેલી અરજીઓ અને સ્થિતિ'), content = wrap.querySelector('.aympr-content');
     content.textContent = 'ક્લાઉડ પરથી લેટેસ્ટ સ્થિતિ લવાય છે…';
     wrap.querySelector('.aympr-actions').insertAdjacentHTML('afterbegin', '<button type="button" class="aympr-secondary" id="aymprNewReqBtn">✉️ નવી વિનંતી મોકલો</button><button type="button" id="aymprRefreshLive">🔄 તાજું કરો</button>');
     wrap.querySelector('#aymprNewReqBtn').onclick = showPartyForm;
+    mountPartyNotifySwitch(wrap);
     wrap.querySelector('#aymprRefreshLive').onclick = async function () {
       this.disabled = true;
       try {
@@ -136,6 +205,7 @@
   window.AYMPartyRequests.refreshAdminInboxCount = refreshAdminInboxCount;
   window.AYMPartyRequests.showAdminInbox = openAdminRequestInbox;
   window.AYMPartyRequests.paintInboxBadge = nsPaintAdminInboxBadge;
+  window.AYMPartyRequests.mountNotifySwitch = mountPartyNotifySwitch;
   window.AYMPartyRequests.ensureMessageActions = ensurePartyMessageActions;
   document.addEventListener('click', function (event) {
     if (!window.aymPartyReadOnlyCloud) return;
@@ -263,6 +333,8 @@
   }
   async function showAdminInbox() {
     var wrap = shell('પાર્ટીની ઓનલાઇન વિનંતીઓ'), content = wrap.querySelector('.aympr-content'); content.textContent = 'લોડ થાય છે…';
+    /* looking at them is the acknowledgement: the badge was a count of waiting rows, not a debt */
+    try { if (window.aymPushNotify) window.aymPushNotify.badge(0); } catch (_) {}
     try {
       var rows = await window.AYMPO.listAdminPartyRequests(); content.replaceChildren();
       if (!rows.length) { content.textContent = 'હજુ કોઈ વિનંતી આવી નથી.'; return; }
@@ -315,6 +387,9 @@
       window.aymAdminInboxCount = pending + open;
       mount();
       nsPaintAdminInboxBadge();
+      /* the same number, on the icon: an installed PWA has no other way to say "still waiting"
+         once the tab is closed, and opening the inbox clears it again below */
+      try { if (window.aymPushNotify) window.aymPushNotify.badge(pending + open); } catch (_) {}
     } catch (_) {}
   }
   function firstText() {

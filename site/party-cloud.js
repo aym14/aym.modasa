@@ -126,6 +126,7 @@
           }
           if (partySyncState.booted && prevPortalTs && prevPortalTs !== partySyncState.portalUpdatedAt && !silent) {
             if (typeof window.showToast === 'function') window.showToast('⚡ એડમિન તરફથી નવો હિસાબ અપડેટ થયો!');
+            partyPushKnock('ledger');
           }
         }
       }
@@ -141,8 +142,9 @@
           forms: Number(meta.forms_count || 0),
           requests: Number(meta.requests_count || 0)
         };
-        if (statusChanged && !silent && typeof window.showToast === 'function') {
-          window.showToast('🔔 એડમિને તમારી અરજી / વિનંતીની સ્થિતિ અપડેટ કરી!');
+        if (statusChanged && !silent) {
+          if (typeof window.showToast === 'function') window.showToast('🔔 એડમિને તમારી અરજી / વિનંતીની સ્થિતિ અપડેટ કરી!');
+          partyPushKnock('reply');
         }
       }
       partySyncState.booted = true;
@@ -342,8 +344,43 @@
     } catch (e) { beat.pending = false; return false; }
   }
 
+  /* ---- Phone notices for a Party device (v1.2.120) -------------------------------------
+     The same module the Admin side uses (site/push-notify.js, loaded just before this file). A
+     Party device contributes its own session and nothing else: it can report "I submitted", it
+     cannot name who should hear about it, and it never learns about other members - the database
+     answers that from aym_org_members and the row's own owner. */
+  window.aymPushPartyCreds = function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem('aym_phone_auth_v1') || '{}') || {};
+      if (!saved.portal || !saved.access_token) return null;
+      if (saved.expires_at && Number(saved.expires_at) < Date.now()) return null;
+      var cfg = config();
+      if (!cfg.key) return null;
+      return { base: cfg.url, key: cfg.key, token: String(saved.access_token), role: 'party' };
+    } catch (e) { return null; }
+  };
+  /* looked up at call time: this file and the module load in either order depending on the page */
+  function partyPushKit() {
+    try {
+      return (window.aymPushNotify && typeof window.aymPushNotify.send === 'function') ? window.aymPushNotify : null;
+    } catch (e) { return null; }
+  }
+  function partyPushSend(kind, id) {
+    try {
+      var kit = partyPushKit();
+      if (kit) kit.send(kind, id);
+    } catch (e) {}
+  }
+  function partyPushKnock(kind, count) {
+    try {
+      var kit = partyPushKit();
+      if (kit) kit.alert(kind, count);
+    } catch (e) {}
+  }
+
   window.AYMPartyCloud = { rows: rows, syncLive: syncLive, broadcastChange: broadcastChange,
-    pushStatus: beatStatus, pushConnect: beatConnect, pushClose: beatClose };
+    pushStatus: beatStatus, pushConnect: beatConnect, pushClose: beatClose,
+    notifyCreds: window.aymPushPartyCreds, notifyKit: partyPushKit };
   /* what the channel has done so far, for the Console when a phone looks quiet */
   window.aymPartyPushInfo = function () {
     try { return { state: beatStatus(), opens: beat.opens, beats: beat.beats, fails: beat.fails, table: 'aym_sync_beat' }; }
@@ -376,6 +413,7 @@
       var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_submit_party_request',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_subject:String(subject||''),p_message:String(message||'')})});
       var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(result&&result.message||'Request submit failed ('+response.status+').');
       broadcastChange('party_request');
+      partyPushSend('new_request');   /* the Admin's phone, not only an open tab */
       setTimeout(function(){syncLive(false,true);},200);
       return result;
     };
@@ -387,6 +425,7 @@
       var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_submit_party_form',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_form_type:formType,p_payload:payload})});
       var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(result&&result.message||'Form submit failed ('+response.status+').');
       broadcastChange('party_form');
+      partyPushSend('new_request');
       setTimeout(function(){syncLive(false,true);},200);
       return result;
     };
@@ -421,6 +460,7 @@
       var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(auth.organizationId),{method:'PATCH',headers:Object.assign({},window.supabaseHeaders(),{Prefer:'return=minimal'}),body:JSON.stringify({status:status,admin_note:String(note||'').slice(0,2000)})});
       if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(result&&result.message||'Could not update form ('+response.status+').');}
       broadcastChange('admin_form_status');
+      partyPushSend('reply', id);
       return true;
     };
     api.listAdminPartyRequests=async function(){
@@ -436,12 +476,13 @@
       var response=await fetch(cfg.url+'/rest/v1/aym_party_requests?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(auth.organizationId),{method:'PATCH',headers:Object.assign({},window.supabaseHeaders(),{Prefer:'return=minimal'}),body:JSON.stringify({status:status})});
       if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(result&&result.message||'Could not update request ('+response.status+').');}
       broadcastChange('admin_request_status');
+      partyPushSend('reply', id);
       return true;
     };
   }
   function loadRequestUi(){
     if(document.querySelector('script[data-aym-party-requests]'))return;
-    var script=document.createElement('script');script.src='./party-requests.js?v=party-request-live-6';script.async=true;script.dataset.aymPartyRequests='1';document.head.appendChild(script);
+    var script=document.createElement('script');script.src='./party-requests.js?v=party-request-live-7';script.async=true;script.dataset.aymPartyRequests='1';document.head.appendChild(script);
   }
   function loadMobileEmailLogin(){
     if(document.querySelector('script[data-aym-mobile-email-login]'))return;
