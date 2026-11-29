@@ -16,6 +16,8 @@
  *   8. UI પોલિશ લેયર (<style id="aym-ui-polish">) તરી છે, <head> નું છેલ્લું <style> છે અને એમાં
  *      લખાણ નથી (content: નહીં) — એ ફક્ત CSS સુધારો છે, markup નહીં
  *   9. એ લેયર token બદલીને સુધારે છે; !important યુદ્ધ કરતું નથી (પહેલી @media પહેલાં કોઈ !important નહીં)
+ *  10. પાર્ટી મૉડ્યુલ (PartyLink / PartyOnboard / Party login overlay) એપના જ token પર ચાલે છે —
+ *      ગરમ palette ના bare hex બાકી ન રહે, નાના ફોન્ટ 10px થી નીચે ન જાય, અને focus-visible છે
  *
  * Run: node tools/markup-hygiene.test.cjs
  */
@@ -191,6 +193,39 @@ check('the polish layer retunes tokens instead of fighting the app with !importa
   };
   const stray = stripMedia(block).match(/!important/g) || [];
   assert(stray.length === 0, stray.length + ' !important sit outside a media query — retune a token or rely on source order instead');
+});
+
+/* 10 ----------------------------------------------------------------- */
+const PARTY_BLOCKS = ['aymplCss', 'aympoCss'];
+/* The warm palette the party modules used to hard-code. Each of these may only
+   survive as the fallback inside var(--token,…); a bare one means the module has
+   drifted back to a second palette that no longer matches the app on screen. */
+const WARM = /#(0B1A2E|C9A84C|E8D5A0|F9F7F0|E2DFD6|F0EFEA|C8C4B8|888277|6B665C|4D4940|2F2C26|A8A396|0F7B3A|B13E3E|E6F4EC|F8ECEC|1A4A7A)\b/gi;
+const stripFallbacks = (text) => text.replace(/var\(--[a-z0-9-]+\s*(?:,[^()]*)?\)/gi, 'VAR');
+check('the Party modules ride on the app tokens instead of a second warm palette', () => {
+  for (const id of PARTY_BLOCKS) {
+    const at = html.indexOf('<style id="' + id + '">');
+    assert(at > 0, 'the ' + id + ' block must stay');
+    const block = html.slice(at, html.indexOf('</style>', at));
+    const bare = stripFallbacks(block.replace(/\/\*[\s\S]*?\*\//g, '')).match(WARM) || [];
+    assert(bare.length === 0, id + ' still hard-codes ' + bare.length + ' app-palette hex(es): ' + [...new Set(bare.map((x) => x.toUpperCase()))].slice(0, 6).join(', '));
+    /* no rem size under .63rem (≈10px) in these blocks: 720 is a hair of a nudge,
+       anything smaller is the "unreadable on a phone" class of bug we just fixed */
+    const tinies = [...block.matchAll(/font-size:\s*\.(\d+)rem/g)].map((m) => Number(m[1].padEnd(2, '0'))).filter((n) => n > 0 && n < 63);
+    assert(tinies.length === 0, id + ' still sets ' + tinies.length + ' size(s) under 10px (.' + tinies.join('rem, .') + 'rem) — use var(--fs-micro) / var(--fs-2xs)');
+    assert(block.includes(':focus-visible'), id + ' needs a keyboard focus ring');
+    assert(block.includes('--elev-'), id + ' should use the shared elevation scale');
+    assert(block.includes('prefers-reduced-motion'), id + ' must honour reduced motion');
+  }
+});
+check('the Party login overlay keeps its own contrast, focus ring and touch targets', () => {
+  const js = fs.readFileSync(path.join(ROOT, 'site', 'party-mobile-email-login.js'), 'utf8');
+  const root = fs.readFileSync(path.join(ROOT, 'party-mobile-email-login.js'), 'utf8');
+  assert(js === root, 'root and site copies of the Party login file must match byte for byte');
+  assert(/font-family:var\(--font,system-ui,sans-serif\)/.test(js), 'the overlay should ride the app font stack with a system fallback');
+  assert(/:focus-visible\{outline:2px solid/.test(js), 'the overlay must keep a visible focus ring');
+  assert(/min-height:44px/.test(js), 'the overlay inputs and buttons must stay thumb-sized');
+  assert(!/border:1px solid #cbd8d1/.test(js), 'that field border was ~1.4:1 on the card — it must stay on var(--line-input,…)');
 });
 
 for (const c of checks) {
