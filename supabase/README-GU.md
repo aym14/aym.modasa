@@ -25,11 +25,13 @@ Auto Sync અને 3.5 સેકન્ડનો peek એટલું નક્�
 
 એ સિગ્નલ મળ્યા પછી device એ જૂના રસ્તે જ pull કરે છે (merge-pull + `updated_at` થી compare-and-swap), એટલે channel કંઈ લખતું નથી. ફાયદો એક જ છે: બીજા device નો ફેરફાર અહીં 3.5 સેકન્ડ (Auto Sync ચાલુ) કે 60 સેકન્ડ (બંધ) રાહ જોવાને બદલે તરત દેખાય, અને Party inboxની ગણતરી Home tile પર પણ એ જ સિગ્નલથી તાજી થાય.
 
-- Settings → Cloud Sync માં **તરત સિંક** row એ channel ચાલુ/બંધ કરે છે (ફક્ત Admin session અને ફક્ત Supabase provider; બીજી જગ્યાએ row બંધ પડેલો દેખાય). એ બંધ કરો તો બધું અગાઉની જેમ poll થી ચાલે.
+- Settings → Cloud Sync માં **તરત સિંક** row એ channel ચાલુ/બંધ કરે છે (ફક્ત Admin session અને ફક્ત Supabase provider; બીજી જગ્યાએ row બંધ પડેલો દેખાય). એ બંધ કરો તો બધું અગાઉની જેમ poll થી ચાલે. એ switch એ જ device પરના Party portalના channel ને પણ બંધ રાખે છે (Settings એ browser storage વાંચીને બંને અડધા ભાગ નક્કી કરે છે; Party device પર Settings ન હોય તો channel ચાલુ રહે).
 - Channel ખુલ્લી browser tab માટે જ છે: એપ/ટૅબ બંધ હોય ત્યારે push મળતું નથી, એટલે boot pull, visibility/focus hook અને 3.5s/60s pollની ચકાસણી ચાલુ રહે છે. WebSocket અટકે, proxy એ બંધ કરે કે token સમાપ્ત થાય તો પણ કોઈ ડેટા ખોવાતું નથી.
-- `aym_sync_beat` પર SELECT ફક્ત row-level security થી મળે છે: Admin ને પોતાની organization ની rows, Party account ને ફક્ત પોતાના `party_ref` ની `scope='party'` row. `anon` કી પાસે આ ટેબલ વાંચી શકાતું નથી, અને client પાસે INSERT/UPDATE નથી — ફક્ત trigger લખે છે.
+- `aym_sync_beat` પર SELECT ફક્ત row-level security થી મળે છે: Admin ને પોતાની organization ની rows, Party account ને પોતાના `party_ref` ની `scope='party'` row અને પોતાની organization ની `scope='ledger'` row (`202611290002` થી; એ row માં ફક્ત id અને revision છે, data નહીં). બીજા Party ની party row કે બીજી organization ની ledger row એને દેખાતી નથી. `anon` કી પાસે આ ટેબલ વાંચી શકાતું નથી, અને client પાસે INSERT/UPDATE નથી — ફક્ત trigger લખે છે.
 - આ ટેબલ `supabase_realtime` publication માં જોડાય છે એ જ migration માં. Publication માં ટેબલ ન હોય તો push મળશે નહીં પણ એપ poll થી ચાલતું રહે, એટલે કોઈ ભૂલ દેખાશે નહીં.
-- Party portal (`site/party-cloud.js`) હજી પોતાનો 3.5 સેકન્ડનો poll જ વાપરે છે. એટલે Party તરફની નવી અરજી Admin ને તરત દેખાય છે, જ્યારે Admin નો જવાબ Party ને એના poll પર દેખાય.
+- Party portal પણ એ જ channel વાપરે છે (`site/party-cloud.js`, v1.2.119 થી). એક Party device પોતાના `party_ref` ની row અને પોતાની organization ની `scope='ledger'` row સાંભળે છે: Admin અરજી/ફોર્મનો જવાબ આપે કે Ledger save કરે, તો સિગ્નલ મળતાં જ portal પોતાનો જૂનો read-only pull (`aym_my_party_data`) ચલાવે છે — channel કંઈ લખતું નથી, એ ફક્ત pull ક્યારે થાય એ બદલે છે. 3.5 સેકન્ડનો poll fallback તરીકે ચાલુ જ છે, એટલે WebSocket અટકે કે token સમાપ્ત થાય તો પણ જવાબ પોતાના poll પર પહોંચે જ છે.
+- ફોન પોકેટમાં હોય (ટૅબ છુપાયેલી હોય) અને એવું 30 મિનિટ રહે તો Party channel પોતે જ બંધ થાય છે — free tier માં એક સાથેના WebSocket connection ની મર્યાદા હોય છે; ટૅબ પાછી દેખાય એટલે poll સાથે channel ફરી ખૂલી જાય છે.
+- શું channel જોડાયેલું છે એ Party બ્રાઉઝરના Console માં `window.aymPartyPushInfo()` થી દેખાય (`state: off / waiting / opening / live / retry`, `opens`, `beats`).
 
 ## ઓટોમેટિક Entry SMS (`entry-sms` Edge Function)
 

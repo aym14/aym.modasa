@@ -90,11 +90,11 @@
     return await response.json().catch(function () { return null; });
   }
 
-  async function syncLive(force, silent) {
+  async function syncLive(force, silent, wake) {
     var current = session();
     if (!current || current.role !== 'party' || !window.aymPartyReadOnlyCloud) return false;
     if (partySyncState.busy) return false;
-    if (!force && Date.now() - partySyncState.lastCheckTs < 1200) return false;
+    if (!force && !wake && Date.now() - partySyncState.lastCheckTs < 1200) return false;   /* only a wake-up signal may jump the throttle */
     partySyncState.busy = true;
     partySyncState.lastCheckTs = Date.now();
     var updated = false;
@@ -154,7 +154,201 @@
     }
   }
 
-  window.AYMPartyCloud = { rows: rows, syncLive: syncLive, broadcastChange: broadcastChange };
+  /* ---- Party wake-up signal (Supabase Realtime "beat") ---------------------
+     The channel carries one thin fact: a row of public.aym_sync_beat changed that
+     belongs to this device - either its own party_ref row (an Admin moved the
+     status of a request or a form) or the ledger row of its organization (an Admin
+     saved, which is what rewrites every member's snapshot). Nothing is applied from the frame
+     itself and nothing is ever written from it: the data still arrives through the
+     read-only peek + pull below, and that 3.5s poll stays in place, so a blocked
+     websocket, a closed tab or an expired token costs nothing but the speed-up.
+     Row access is still decided by row level security on the database.
+     The Admin settings switch (તરત સિંક, stored per device) turns this half off too.
+     ------------------------------------------------------------------------- */
+  var beat = { sock: null, cfg: null, ref: 0, joinRef: 0, joined: false, fails: 0,
+    nextTryAt: 0, badUntil: 0, timer: null, pending: false, seen: '', opens: 0,
+    beats: 0, hiddenSince: 0 };
+  var BEAT_ORG = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  var BEAT_REF = /^[A-Za-z0-9_-]{1,120}$/;
+
+  function beatCreds() {
+    try {
+      if (typeof WebSocket !== 'function') return null;
+      var current = session();
+      if (!current || current.role !== 'party' || !window.aymPartyReadOnlyCloud) return null;
+      if (Date.now() < beat.badUntil) return null;
+      /* the same per-device switch the Admin settings row (તરત સિંક) writes: an operator who
+         turned the push channel off on this device must not get it back through the Party half.
+         The key is index.html's CLOUD_CFG_KEY - if that name changes, this read goes stale. */
+      var pushCfg = null;
+      try { pushCfg = JSON.parse(localStorage.getItem('fm_cloud_config_v1') || 'null'); } catch (ce) { pushCfg = null; }
+      if (pushCfg && pushCfg.provider === 'supabase' && pushCfg.realtime === false) return null;
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem('aym_phone_auth_v1') || '{}') || {}; } catch (e) { return null; }
+      if (!saved.portal || !saved.access_token || !saved.publishableKey) return null;
+      if (saved.expires_at && Number(saved.expires_at) < Date.now()) return null;
+      var cfg = config();
+      if (!cfg.key || String(cfg.url) !== String(saved.supabaseUrl || '').replace(/\/+$/, '')) return null;
+      var parts = String(current.userId || current.id || '').split(':');
+      if (parts.length < 4 || parts[0] !== 'cloud') return null;
+      var org = String(parts[1]).toLowerCase(), pRef = String(parts[parts.length - 1]);
+      if (!BEAT_ORG.test(org) || !BEAT_REF.test(pRef)) return null;
+      var base = String(cfg.url).replace(/\/+$/, '');
+      if (!/^https:\/\//i.test(base)) return null;
+      return {
+        org: org, partyRef: pRef, token: String(saved.access_token), expiresAt: Number(saved.expires_at) || 0,
+        ws: base.replace(/^https:/i, 'wss:') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(String(cfg.key)) + '&vsn=1.0.0&log_level=warn',
+        topic: 'realtime:aym_party_beat_' + pRef.slice(0, 24),
+        sig: org + '|' + pRef + '|' + base
+      };
+    } catch (e) { return null; }
+  }
+
+  function beatSend(topic, event, payload) {
+    try {
+      if (!beat.sock || beat.sock.readyState !== 1) return false;
+      var ref = ++beat.ref;
+      beat.sock.send(JSON.stringify({ topic: topic, event: event, ref: ref, payload: payload || {} }));
+      return ref;
+    } catch (e) { return false; }
+  }
+
+  function beatStatus() {
+    try {
+      if (!beatCreds()) return 'off';
+      if (!beat.sock) return 'waiting';
+      if (beat.sock.readyState === 0) return 'opening';
+      if (beat.sock.readyState === 1 && beat.joined) return 'live';
+      return 'retry';
+    } catch (e) { return 'off'; }
+  }
+
+  function beatClose() {
+    try { if (beat.timer) { clearInterval(beat.timer); beat.timer = null; } } catch (e) {}
+    var sock = beat.sock;
+    beat.sock = null; beat.cfg = null; beat.joinRef = 0; beat.joined = false;
+    try {
+      if (sock) { sock.onopen = null; sock.onmessage = null; sock.onerror = null; sock.onclose = null; sock.close(); }
+    } catch (e) {}
+  }
+
+  function beatConnect() {
+    var c = beatCreds();
+    if (!c) { if (beat.sock) beatClose(); return false; }
+    if (beat.sock && beat.cfg && beat.cfg.sig === c.sig) return true;
+    if (beat.sock) beatClose();
+    if (Date.now() < beat.nextTryAt) return false;
+    try {
+      var sock = new WebSocket(c.ws);
+      beat.sock = sock; beat.cfg = c; beat.joinRef = 0; beat.joined = false;
+      sock.onopen = function () {
+        beat.fails = 0;
+        beat.joinRef = beatSend(c.topic, 'phx_join', {
+          config: {
+            broadcast: { ack: false, self: false },
+            presence: { key: '' },
+            private: false,
+            /* two filters, one channel: my own party row (an Admin answer) and my org's
+             ledger row (an Admin save) - a Postgres filter string cannot say "or" */
+          postgres_changes: [
+            { event: '*', schema: 'public', table: 'aym_sync_beat', filter: 'party_ref=eq.' + c.partyRef },
+            { event: '*', schema: 'public', table: 'aym_sync_beat', filter: 'organization_id=eq.' + c.org + '&scope=eq.ledger' }
+          ]
+          },
+          access_token: c.token
+        });
+      };
+      sock.onmessage = beatMessage;
+      sock.onerror = function () { beat.fails++; };
+      sock.onclose = function () {
+        if (beat.sock !== sock) return;
+        beat.sock = null; beat.cfg = null; beat.joined = false;
+        /* backoff: 2s, 4s, 8s ... capped at five minutes; the poll covers the gap */
+        beat.nextTryAt = Date.now() + Math.min(300000, 2000 * Math.pow(2, Math.min(7, beat.fails++)));
+      };
+      if (!beat.timer) beat.timer = setInterval(beatHeart, 25000);
+      beat.opens++;
+      return true;
+    } catch (e) {
+      beat.sock = null; beat.cfg = null;
+      return false;
+    }
+  }
+
+  function beatHeart() {
+    var c = beatCreds();
+    if (!c) { beatClose(); return false; }
+    /* a party phone that has been in the pocket for half an hour gives the slot back */
+    if (document.hidden && beat.hiddenSince && Date.now() - beat.hiddenSince > 1800000) { beatClose(); return false; }
+    if (!beat.sock) return beatConnect();
+    if (beat.sock.readyState !== 1) return false;
+    beatSend('phoenix', 'heartbeat', {});
+    try {
+      if (c.expiresAt && c.expiresAt < Date.now() + 600000) {
+        partyToken(false).then(function (state) {
+          try {
+            if (state && state.auth && state.auth.access_token && beat.cfg) beatSend(beat.cfg.topic, 'access_token', { access_token: state.auth.access_token });
+          } catch (e) {}
+        }, function () {
+          /* the session is gone: stop knocking, the poll says it out loud where it belongs */
+          beatClose(); beat.badUntil = Date.now() + 600000;
+        });
+      }
+    } catch (e) {}
+    return true;
+  }
+
+  function beatMessage(ev) {
+    try {
+      var msg = JSON.parse((ev && ev.data) || 'null');
+      if (!msg || typeof msg !== 'object') return;
+      var kind = String(msg.event || '');
+      var p = msg.payload || {};
+      if (kind === 'phx_reply') {
+        if (Number(msg.ref) !== beat.joinRef) return;
+        if (p.status === 'ok') { beat.joined = true; } else { beatClose(); beat.badUntil = Date.now() + 600000; }
+        return;
+      }
+      if (kind === 'postgres_changes' || (kind === 'channel' && p.type === 'postgres_changes')) { beatHandle(p); return; }
+      if (kind === 'phx_error' || (kind === 'system' && p.status === 'error')) { beatClose(); beat.badUntil = Date.now() + 600000; }
+    } catch (e) {}
+  }
+
+  function beatHandle(p) {
+    try {
+      var c = beat.cfg;
+      if (!c) return false;
+      var data = (p && p.data) ? p.data : p;
+      var rec = (data && data.record) ? data.record : null;
+      if (rec) {
+        var scope = String(rec.scope || 'party');
+        if (scope !== 'party' && scope !== 'ledger') return false;
+        if (rec.organization_id && String(rec.organization_id).toLowerCase() !== c.org) return false;
+        if (scope === 'party' && rec.party_ref && String(rec.party_ref) !== c.partyRef) return false;
+        var mark = scope + '|' + String(rec.party_ref || '') + '|' + String(rec.revision || '');
+        if (mark === beat.seen) return false;                          /* the same beat twice means nothing new */
+        beat.seen = mark;
+      }
+      beat.beats++;
+      if (beat.pending) return true;
+      beat.pending = true;
+      /* a few rows land together (status + note) -> still exactly one refresh */
+      setTimeout(function () {
+        beat.pending = false;
+        try { broadcastChange('party_beat'); } catch (e) {}
+        try { syncLive(false, false, true); } catch (e) {}
+      }, 220);
+      return true;
+    } catch (e) { beat.pending = false; return false; }
+  }
+
+  window.AYMPartyCloud = { rows: rows, syncLive: syncLive, broadcastChange: broadcastChange,
+    pushStatus: beatStatus, pushConnect: beatConnect, pushClose: beatClose };
+  /* what the channel has done so far, for the Console when a phone looks quiet */
+  window.aymPartyPushInfo = function () {
+    try { return { state: beatStatus(), opens: beat.opens, beats: beat.beats, fails: beat.fails, table: 'aym_sync_beat' }; }
+    catch (e) { return { state: 'off', opens: 0, beats: 0, fails: 0, table: 'aym_sync_beat' }; }
+  };
 
   var api=window.AYMPO;
   if(api){
@@ -259,6 +453,7 @@
     if(!location.hash.includes('access_token=')&&!window.__aymPartyPasswordRestoreStarted&&window.AYMPO&&window.AYMPO.restorePartyCloud){
       window.__aymPartyPasswordRestoreStarted=true;
       window.AYMPO.restorePartyCloud().then(function(){
+        beat.badUntil = 0; try { beatConnect(); } catch (be) {}
         setTimeout(function(){ syncLive(false, true); }, 800);
       }).catch(function(){});
     }
@@ -266,15 +461,23 @@
 
   // Fast 3.5-second lightweight sync check + instant wake/focus/BroadcastChannel triggers for Party Portal.
   setInterval(function () {
-    if (!document.hidden) syncLive(false, false);
+    if (!document.hidden) { syncLive(false, false); try { beatConnect(); } catch (e) {} }
   }, 3500);
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) setTimeout(function () { syncLive(false, false); }, 120);
+    beat.hiddenSince = document.hidden ? Date.now() : 0;
+    if (!document.hidden) {
+      beat.badUntil = 0; beat.fails = 0;
+      try { beatConnect(); } catch (e) {}
+      setTimeout(function () { syncLive(false, false); }, 120);
+    }
   });
   window.addEventListener('focus', function () {
+    try { beatConnect(); } catch (e) {}
     setTimeout(function () { syncLive(false, false); }, 120);
   });
   window.addEventListener('online', function () {
+    beat.badUntil = 0; beat.nextTryAt = 0; beat.fails = 0;
+    try { beatConnect(); } catch (e) {}
     setTimeout(function () { syncLive(true, false); }, 200);
   });
   if (liveChannel) {

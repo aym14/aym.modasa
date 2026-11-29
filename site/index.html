@@ -9833,7 +9833,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.118</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.119</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9928,7 +9928,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.118</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.119</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -27081,7 +27081,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.118', code: 118 };
+var APP = { version: '1.2.119', code: 119 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32371,11 +32371,11 @@ var APP = { version: '1.2.118', code: 118 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.118",
-  "code": 118,
+  "version": "1.2.119",
+  "code": 119,
   "date": "2026-11-29",
-  "notes": "Cloud sync speed: a signed-in Supabase Admin device now also holds a Realtime channel open on a thin 'beat' row, so a change made on another device arrives as a wake-up signal and is pulled immediately instead of waiting for the next 3.5-second check. The new 'Instant Sync' row in Cloud settings turns it off; the 3.5s peek and the 60-second read-only check stay on as the fallback, and the beat row carries ids only - never ledger data.",
-  "versionCode": 118
+  "notes": "Party portal speed: an Admin reply now reaches the Party phone the moment it is saved. The Party session holds the same read-only Realtime channel open on the thin 'beat' row for its own party_ref, and the frame only arms the existing read-only peek + pull (its 1.2s throttle is skipped for a wake-up). The 3.5s poll stays as the fallback, a pocket-hidden phone gives the socket slot back after 30 minutes, and the beat table stays unreadable/unwritable for client roles apart from the party-scoped select.",
+  "versionCode": 119
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -48300,7 +48300,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   }, 800);
 })();
 </script>
-<script src="./party-cloud.js?v=party-portal-complete-fields-1"></script>
+<script src="./party-cloud.js?v=party-beat-push-1"></script>
 <style id="aym-loan-form-print-layout-v1">
 /* Loan form print layout: consistent A4 hierarchy, readable fields and rules. */
 @page aymA4Portrait { size: A4 portrait; margin: 9mm 9mm 10mm; }
