@@ -487,7 +487,7 @@ check('every Party-side label is Gujarati-free in English mode', () => {
     "નવું રજિસ્ટ્રેશન",
     "✅ Admin access અને login accounts restore થયા. હવે તમારું પહેલાંનું Admin username/password નાખીને Log in કરો.",
     "લોડ થાય છે…",
-    "સાચવી રહ્યા છીએ…"
+    "સેવ કરી રહ્યા છીએ…"
   ];
   const leaks = SAMPLE.filter((text) => GU.test(translate(text)));
   assert(leaks.length === 0, leaks.length + ' leaks: ' + leaks.slice(0, 5).map((x) => JSON.stringify(x) + ' \u2192 ' + JSON.stringify(translate(x))).join(', '));
@@ -511,7 +511,7 @@ check('every Party-side label is Gujarati-free in Hindi mode', () => {
     "નવું રજિસ્ટ્રેશન",
     "✅ Admin access અને login accounts restore થયા. હવે તમારું પહેલાંનું Admin username/password નાખીને Log in કરો.",
     "લોડ થાય છે…",
-    "સાચવી રહ્યા છીએ…"
+    "સેવ કરી રહ્યા છીએ…"
   ];
   const leaks = SAMPLE.filter((text) => GU.test(translate(text)));
   assert(leaks.length === 0, leaks.length + ' leaks: ' + leaks.slice(0, 5).map((x) => JSON.stringify(x) + ' \u2192 ' + JSON.stringify(translate(x))).join(', '));

@@ -136,11 +136,36 @@ check('help copy quotes a label the app really renders', () => {
   if (off.length) throw new Error('quoted name is not a rendered label: ' + off[0]);
   return quoted.length + ' quoted button names match COPY.en';
 });
+check('one word per idea: device and save use a single term', () => {
+  // The two forms the app settled on are ડિવાઇસ and સેવ કરો.  The bare-word translation
+  // maps keep the old keys on purpose — copy saved before the rename still has to
+  // translate — so those lines are pinned rather than cleaned.
+  const DEV_WORD = '\u0a89\u0aaa\u0a95\u0ab0\u0aa3';       // the term the app dropped
+  const SAVE_WORD = '\u0ab8\u0abe\u0a9a\u0ab5\u0acb';       // સાચવો
+  const SAVE_FIX = '\u0ab8\u0abe\u0a9a\u0ab5\u0ac0\u0aa8\u0ac7'; // સાચવીને = "correct it", not "save it"
+  const LEGACY = ['"' + DEV_WORD + '": "device"', '"' + DEV_WORD + '": "' + '\u0909\u092a\u0915\u0930\u0923' + '"',
+    '"' + SAVE_WORD + '": "save"', '"' + SAVE_WORD + '": "' + '\u0938\u0939\u0947\u091c\u0947\u0902' + '"'];
+  const shipped = SRC.replace(/<script[\s\S]*?<\/script>/g, '\n');
+  if (shipped.includes(DEV_WORD)) throw new Error('static markup still says ' + DEV_WORD + ' instead of the picked term');
+  let stray = 0;
+  for (const line of SRC.split('\n')) {
+    if (!line.includes('\u0ab8\u0abe\u0a9a\u0ab5')) continue;               // સાચવ stem
+    if (line.includes(SAVE_FIX)) continue;
+    if (LEGACY.some((k) => line.includes(k))) continue;
+    stray += (line.split('\u0ab8\u0abe\u0a9a\u0ab5').length - 1);
+  }
+  if (stray) throw new Error(stray + ' visible string(s) still use the older save word');
+  for (const k of LEGACY) if (!SRC.includes(k)) throw new Error('legacy word map ' + k + ' must stay: copy saved before the rename relies on it');
+  return 'device and save unified in copy; ' + LEGACY.length + ' legacy word maps kept';
+});
 check('root mirrors site/ byte for byte', () => {
-  for (const f of ['index.html', 'sw.js']) {
+  // every file the site folder ships twice must match, not just the two obvious ones
+  const mirrored = fs.readdirSync(path.join(ROOT, 'site'))
+    .filter((f) => /\.(js|html)$/.test(f) && fs.existsSync(path.join(ROOT, f)));
+  for (const f of mirrored) {
     if (read(path.join(ROOT, f)) !== read(path.join(ROOT, 'site', f))) throw new Error(f + ' differs from site/' + f);
   }
-  return 'index.html + sw.js';
+  return mirrored.length + ' mirrored files identical';
 });
 
 console.log('# copy-hygiene');

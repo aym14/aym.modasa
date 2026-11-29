@@ -18,7 +18,7 @@
       Object.assign(cloudCfg, value);
       value = cloudCfg;
     }
-    if (saveCloudConfig(value) === false) throw new Error('Cloud settings આ deviceમાં સાચવી શકાયાં નહીં. Storage space તપાસો અને ફરી પ્રયાસ કરો.');
+    if (saveCloudConfig(value) === false) throw new Error('Cloud settings આ deviceમાં સેવ થઈ શકાયાં નહીં. Storage space તપાસો અને ફરી પ્રયાસ કરો.');
   }
 
   function explain(error) {

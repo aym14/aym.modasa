@@ -309,4 +309,10 @@ assert.ok(/પાસવર્ડ ફરી લખો/.test(html) && !/[\u0A80-\u
 const copyLangs = ['en', 'gu', 'hi'].map((l) => (html.match(new RegExp('COPY\\.' + l + '\\.([A-Za-z0-9]+)\\s*=', 'g')) || []).length);
 assert.ok(copyLangs[0] === copyLangs[1] && copyLangs[1] === copyLangs[2],
   'the COPY table must stay complete in all three languages, saw ' + copyLangs.join('/'));
+assert.ok(!html.slice(0, html.indexOf('<script')).includes('\u0a89\u0aaa\u0a95\u0ab0\u0aa3'), 'device is one word in the static markup');
+for (const line of html.split('\n')) {
+  if (!/\u0ab8\u0abe\u0a9a\u0ab5/.test(line) || line.includes('\u0ab8\u0abe\u0a9a\u0ab5\u0ac0\u0aa8\u0ac7')) continue;
+  assert.ok(/: *"/.test(line) || /"\u0ab8\u0abe\u0a9a\u0ab5\u0acb": /.test(line),
+    'a visible string still uses the older save word: ' + line.trim().slice(0, 70));
+}
 console.log('PASS: copy hygiene (script-clean Gujarati, punctuation, one word per idea, complete COPY table)');

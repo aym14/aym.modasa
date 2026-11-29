@@ -394,7 +394,7 @@
     var password=String(root.querySelector('#aymNewPartyPassword').value||''),confirm=String(root.querySelector('#aymConfirmPartyPassword').value||'');showError(root,'');
     if(password.length<8||password.length>64){showError(root,'પાસવર્ડ 8 થી 64 અક્ષરનો હોવો જોઈએ.');return;}
     if(password!==confirm){showError(root,'બંને પાસવર્ડ સરખા નથી.');return;}
-    button.disabled=true;button.textContent='સાચવી રહ્યા છીએ…';
+    button.disabled=true;button.textContent='સેવ કરી રહ્યા છીએ…';
     var passwordSaved=false;
     try{
       var c=state.config, result=await postJson(c.url+'/functions/v1/party-password-auth',{
@@ -410,7 +410,7 @@
         email_verification_required:'ઈમેલ ચકાસણી પૂરી થઈ નથી. નોંધાયેલા ઈમેલનો OTP ફરીથી verify કરો.'
       };
       var detail=setupMessages[e&&e.code]||(e&&e.status?'પાસવર્ડ setup સેવા તરફથી ભૂલ ('+e.status+') આવી.':'પાસવર્ડ setup સેવા પૂર્ણ થઈ નથી. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.');
-      showError(root,passwordSaved?'પાસવર્ડ સાચવાયો છે, પરંતુ તરત login થયું નથી. '+detail:'Party પાસવર્ડ સેટ થઈ શક્યો નથી. '+detail);button.disabled=false;button.textContent=passwordSaved?'ફરી લોગિન કરો':'Party પાસવર્ડ સેટ કરો';if(passwordSaved)button.onclick=function(){signIn(root,password).catch(function(){showError(root,'મોબાઇલ અને Party પાસવર્ડ તપાસીને ફરી લોગિન કરો.');});};
+      showError(root,passwordSaved?'પાસવર્ડ સેવ થયો છે, પરંતુ તરત login થયું નથી. '+detail:'Party પાસવર્ડ સેટ થઈ શક્યો નથી. '+detail);button.disabled=false;button.textContent=passwordSaved?'ફરી લોગિન કરો':'Party પાસવર્ડ સેટ કરો';if(passwordSaved)button.onclick=function(){signIn(root,password).catch(function(){showError(root,'મોબાઇલ અને Party પાસવર્ડ તપાસીને ફરી લોગિન કરો.');});};
     }
   }
   function currentMobile(){var input=document.getElementById('loginUsername');return input&&input.value||'';}
