@@ -9833,7 +9833,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.113</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.114</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9856,9 +9856,9 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <p class="ns-mobile-party-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="mobilePartyQrNote">The same public QR works for every Party. Never scan the Admin Cloud Join QR.</span></p>
 <div class="login-links">
 <a id="loginCreateAdminLink" onclick="showSignupForm()"><i class="fas fa-user-plus"></i> <span data-aym-login-copy="createAdmin">Create new Admin</span></a>
-<a id="loginCloudPullLink" onclick="window.aymLoginScreenPull?window.aymLoginScreenPull():showToast(window.aymLoginCopy?window.aymLoginCopy('cloudSetupHint'):'Set up Cloud Sync first, then open the Join link on your Admin device.')"><i class="fas fa-cloud-arrow-down" aria-hidden="true"></i> <span data-aym-login-copy="cloudPull">Fetch the latest data from the cloud</span></a>
 <a id="loginRegisterPartyLink" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.')"><i class="fas fa-user-check"></i> <span data-aym-login-copy="registerPartyMobile">New Party Registration (Verify Mobile)</span></a>
 <a id="loginCreatePartyLink" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.setup(document.getElementById('loginUsername').value):showToast('Party password setup is unavailable. Reload the page and try again.')"><i class="fas fa-key"></i> <span data-aym-login-copy="setupPartyPassword">Set / Reset Party Password</span></a>
+<a id="loginCloudPullLink" onclick="window.aymLoginScreenPull?window.aymLoginScreenPull():showToast(window.aymLoginCopy?window.aymLoginCopy('cloudSetupHint'):'Set up Cloud Sync first, then open the Join link on your Admin device.')"><i class="fas fa-cloud-arrow-down" aria-hidden="true"></i> <span data-aym-login-copy="cloudPull">Fetch the latest data from the cloud</span></a>
 <a id="loginPartyHelpLink" style="display:none" onclick="showToast(window.aymLoginCopy?window.aymLoginCopy('partyHelp'):'Ask your Admin to confirm your registered mobile and email.')"><i class="fas fa-circle-question"></i> <span data-aym-login-copy="needHelp">Need help?</span></a>
 <a id="loginVerifyPartyLink" style="display:none;" onclick="showVerifyMobileForm()"><i class="fas fa-phone" aria-hidden="true"></i> <span data-aym-login-copy="verifyPartyMobile">Verify mobile</span></a>
 <a id="loginForgotLink" onclick="showForgotForm()"><i class="fas fa-question-circle"></i> <span data-aym-login-copy="forgotPassword">Forgot password?</span></a>
@@ -9929,7 +9929,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.113</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.114</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -26732,7 +26732,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.113', code: 113 };
+var APP = { version: '1.2.114', code: 114 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32020,11 +32020,11 @@ var APP = { version: '1.2.113', code: 113 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.113",
-  "code": 113,
+  "version": "1.2.114",
+  "code": 114,
   "date": "2026-11-29",
-  "notes": "Party login card: language-safe labels, one registration entry, admin contrast and type pass",
-  "versionCode": 113
+  "notes": "Party login card: language-safe labels, one registration entry, all help links on one line where they fit",
+  "versionCode": 114
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -47319,6 +47319,21 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   body.ns2026 .login-card .login-links{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:7px 12px!important;margin-top:11px!important;font-size:.68rem!important}
   body.ns2026 .login-footer{display:none!important}
 }
+  /* ---- "બધી મદદ લિંક એક જ લીટીમાં" ----------------------------------------
+     Party કાર્ડની ચાર લિંક — નવું રજિસ્ટ્રેશન · પાસવર્ડ સેટ · ક્લાઉડ · મદદ — એક જ લીટીમાં
+     સમાય તો એ જ રાખો, નહીંતર બે લીટી; પણ ક્યારેય કાપ કે overflow નહીં.
+     .is-one-line નક્કી કરે છે, .is-one-line-compact શબ્દો સાંકડા કરે છે; બંનેને જગ્યા
+     ન મળે તો aymFitLoginLinks() વર્ગો કાઢી નાખે છે અને wrap પાછું આવે છે.          */
+  body.ns2026 .login-card .login-links.is-one-line{flex-wrap:nowrap!important;justify-content:center!important;gap:8px 16px!important;margin-inline:-14px!important}
+  body.ns2026 .login-card .login-links.is-one-line a{white-space:nowrap!important;flex:0 0 auto;text-transform:none;letter-spacing:0;font-size:clamp(var(--fs-micro,.625rem),.66vw,.72rem)!important;display:inline-flex;align-items:center;gap:5px}
+  body.ns2026 .login-card .login-links.is-one-line a i{font-size:.9em;opacity:.85}
+  body.ns2026 .login-card .login-links.is-one-line-compact{gap:6px 10px!important;margin-inline:-20px!important}
+  body.ns2026 .login-card .login-links.is-one-line-compact a{font-size:var(--fs-micro,.625rem)!important;gap:4px}
+  body.ns2026 .login-card .login-links.is-one-line-compact a i{display:none}
+  @media(min-width:1500px){
+    /* એક લીટીને જગ્યા મળે એટલે કાર્ડ થોડું પહોળું — ડાબી બાજુએ પૂરતી જગ્યા છે જ */
+    body.ns2026 .login-card{width:min(760px,47vw)!important;max-width:760px!important}
+  }
 #settingsAppInstall .aym-app-install-actions small{color:#61736e;line-height:1.65;font-size:13px}
 #settingsAppInstall .aym-app-install-separate{display:flex;gap:9px;align-items:flex-start;margin-top:17px;padding:13px 15px;border:1px solid #f0dfb8;border-radius:13px;background:#fff9e9;color:#765a22;font-size:13px;line-height:1.6}
 #settingsAppInstall .aym-app-install-separate i{margin-top:2px;color:#ad8129}
@@ -47676,6 +47691,20 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
    COPY.en.cloudSyncDesc='Optional automatic sync: configure JSONBin, My Server, or GitHub. For file transfer, use Backup and restore above.'; COPY.gu.cloudSyncDesc='વૈકલ્પિક automatic sync માટે JSONBin, My Server અથવા GitHub ગોઠવો. ફાઇલથી device બદલવા ઉપરનું Backup અને Restore વાપરો.'; COPY.hi.cloudSyncDesc='वैकल्पिक automatic sync के लिए JSONBin, My Server या GitHub सेट करें। फ़ाइल से डिवाइस बदलने के लिए ऊपर Backup और restore उपयोग करें।';COPY.en.forgotPassword='Forgot password?'; COPY.gu.forgotPassword='પાસવર્ડ ભૂલી ગયા?'; COPY.hi.forgotPassword='पासवर्ड भूल गए?';
    function currentLang(){try{var value=localStorage.getItem('aym_lang_v1')||'en';return COPY[value]?value:'en';}catch(e){return 'en';}}
   window.aymLoginCopy=function(key){var language=currentLang();return (COPY[language]&&COPY[language][key])||COPY.en[key]||key;};
+  /* .login-links ની લીટી ગણવાનું માપ — ફોન્ટ, ભાષા અને પહોળાઈ બધું બ્રાઉઝર પોતે
+     જાણે, એટલે અહીં અંધારામાં અંક નથી ગણતા: અમલ પહેલાં એક લીટી અજમાવી જુઓ. */
+  window.aymFitLoginLinks=function(){
+    try{
+      var row=document.querySelector('#loginFormBlock .login-links');
+      if(!row||row.offsetParent===null) return;
+      row.classList.remove('is-one-line','is-one-line-compact');
+      row.classList.add('is-one-line');
+      if(row.scrollWidth>row.clientWidth+1){
+        row.classList.add('is-one-line-compact');
+        if(row.scrollWidth>row.clientWidth+1) row.classList.remove('is-one-line','is-one-line-compact');
+      }
+    }catch(e){}
+  };
   function paintLoginCopy(language){
     var copy=COPY[language]||COPY.en;
     document.querySelectorAll('[data-aym-login-copy]').forEach(function(el){var value=copy[el.getAttribute('data-aym-login-copy')];if(value)el.textContent=value;});
@@ -47684,6 +47713,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
     var mobile=document.getElementById('loginUsername'),pass=document.getElementById('loginPassword');
     if(mobile)mobile.placeholder=copy[isParty?'partyMobilePlaceholder':'adminUsernamePlaceholder']||mobile.placeholder;
     if(pass)pass.placeholder=copy[isParty?'partyPasswordPlaceholder':'adminPasswordPlaceholder']||pass.placeholder;
+    if(window.aymFitLoginLinks)window.aymFitLoginLinks();
   }
   window.aymRefreshLoginCopy=function(){paintLoginCopy(currentLang());};
   window.aymApplyLoginLanguage=function(language){
@@ -47719,6 +47749,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   }
   function init(){
     paintLoginCopy(currentLang());
+    if(window.aymFitLoginLinks)window.aymFitLoginLinks();
     renderAppDownloadQr();
     try{
       var requestedRole=new URL(window.location.href).searchParams.get('login');
@@ -47726,6 +47757,9 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
       else if(window.showPartyLoginForm)window.showPartyLoginForm();
     }catch(e){if(window.showPartyLoginForm)window.showPartyLoginForm();}
   }
+  var aymLoginLinksResize;
+  window.addEventListener('resize',function(){clearTimeout(aymLoginLinksResize);aymLoginLinksResize=setTimeout(function(){if(window.aymFitLoginLinks)window.aymFitLoginLinks();},140);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(window.aymFitLoginLinks)window.aymFitLoginLinks();});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
