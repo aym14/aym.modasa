@@ -156,7 +156,27 @@ check('one word per idea: device and save use a single term', () => {
   }
   if (stray) throw new Error(stray + ' visible string(s) still use the older save word');
   for (const k of LEGACY) if (!SRC.includes(k)) throw new Error('legacy word map ' + k + ' must stay: copy saved before the rename relies on it');
-  return 'device and save unified in copy; ' + LEGACY.length + ' legacy word maps kept';
+  for (const gone of ['\u0aa8\u0acb\u0a82\u0aa7\u0aa3\u0ac0', '\u0aae\u0ac7\u0ab8\u0ac7\u0a9c']) {   // નોંધણી, મેસેજ
+    for (const f of FILES) if (read(f).includes(gone)) throw new Error(gone + ' is back: the picked term is ' + (gone === '\u0aa8\u0acb\u0a82\u0aa7\u0aa3\u0ac0' ? 'રજિસ્ટ્રેશન' : 'સંદેશ') + ' in every copy');
+  }
+  return 'device / save / registration / message unified; ' + LEGACY.length + ' legacy word maps kept';
+});
+check('the save verb is never Latin inside Gujarati copy', () => {
+  // Excel's own button (“Save As → .xlsx”) and the browser print dialog (“Save as PDF”)
+  // stay Latin on purpose — they quote another program's UI, not ours — so only a save
+  // verb the app itself speaks counts as a defect.
+  const verb = /[Ss]ave\s+(?:\u0a96\u0abe\u0aa8\u0ac7|\u0a95\u0ab0\u0acb|\u0a95\u0ab0\u0aa4\u0abe\u0a82|\u0aa8\u0abf\u0ab7\u0acd\u0aab\u0ab3)/g;
+  const hits = [];
+  for (const f of FILES) {
+    const t = read(f);
+    for (const m of t.matchAll(verb)) {
+      const around = t.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' ');
+      if (/Excel|PDF/.test(around)) continue;
+      hits.push(path.basename(f) + ' L' + (t.slice(0, m.index).split('\n').length) + ': ' + around.trim().slice(-70));
+    }
+  }
+  if (hits.length) throw new Error(hits.length + ' string(s) mix the Latin verb into Gujarati copy\n  ' + hits.slice(0, 3).join('\n  '));
+  return 'save verb always in Gujarati';
 });
 check('root mirrors site/ byte for byte', () => {
   // every file the site folder ships twice must match, not just the two obvious ones
