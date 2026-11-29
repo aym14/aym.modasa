@@ -248,3 +248,37 @@ assert.ok(html.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot wit
 assert.ok(html.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
 assert.ok(html.includes("&order=updated_at.desc&limit=1'"), 'the ledger read must take the newest row for the slot');
 console.log('PASS: page open / refresh pulls the latest data and names why it could not');
+
+/* "પાર્ટીમાંથી બેકઅપ અને રીસ્ટોર કાઢી નાખો" — a Party device must not be able to lift a copy
+   of the whole ledger, and must not be able to write a backup file back over anyone's books.
+   The affordances are hidden AND the worker functions themselves refuse, so a new entry point
+   (command palette, dashboard tile, reminder bar, storage banner, deep link) cannot walk past it.
+   Admin keeps both, unchanged. */
+assert.ok(html.includes('window.aymPartyBackupBlocked = function ()'),
+  'the Party backup gate needs one place that answers "is this a Party device"');
+assert.ok(html.includes('window.aymPartyBackupLockMessage = function ()'),
+  'the refusal has to be one sentence the tests can pin');
+assert.ok(html.includes("if (window.aymPartyBackupBlocked()) return showToast(window.aymPartyBackupLockMessage());"),
+  'cloudBackup must refuse a Party device before it builds any payload');
+assert.ok(html.includes("if (!isAdmin()) return showToast(window.aymPartyBackupLockMessage ? window.aymPartyBackupLockMessage() : '🔒');"),
+  'cloudRestore must say why it refuses, not answer with a bare lock');
+assert.ok(html.includes("if (window.aymPartyBackupBlocked()) return showToast(window.aymPartyBackupLockMessage());\n  var modalId = 'aymLatestBackupModal';"),
+  'the backup-details modal (and its file-inspection route) is closed to Party too');
+assert.ok(!html.includes("nsTaskTile('backup', 'fa-cloud-arrow-down'"),
+  "the Party home grid must have lost its બેકઅપ tile");
+assert.ok(html.includes("nsTaskTile('backup', 'fa-cloud-upload-alt'"), 'the Admin home grid keeps its backup tile');
+assert.ok(/<button id="navBackup" onclick="sidebarAction\('backup'\)">/.test(html) && /<button id="navRestore" onclick="sidebarAction\('restore'\)">/.test(html),
+  'the desktop વધુ rows must be addressable so a role can hide them');
+assert.ok(html.includes('body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}'),
+  'Party hides the Backup Data / Restore Data rows');
+assert.ok(html.includes('<div id="aymBackupActionRow"') && html.includes('body.ns-party #aymBackupActionRow{display:none!important}'),
+  'the Settings → Data backup/restore buttons are hidden for Party');
+assert.ok(html.includes('id="aymBackupAdminOnlyNote"') && html.includes('body.ns-party #aymBackupAdminOnlyNote{display:block!important}'),
+  'and that card tells the Party user why instead of looking broken');
+assert.ok(html.includes('    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) return;\n    if (last && Date.now() - last < 7 * DAY) return;'),
+  'the 7-day backup nag must stop on a Party device');
+assert.ok(html.includes("btns[0].onclick = null;"), 'the storage-full banner must not offer a backup button to Party');
+const partyGrid = html.slice(html.indexOf('  function nsPartyTasksSync(role){'), html.indexOf('  var nsHomeGridSig ='));
+for (const leak of ['cloudBackup', 'cloudRestore', 'aymOpenBackupDetailsModal', "sidebarAction('backup')"])
+  assert.ok(!partyGrid.includes(leak), 'the Party home grid must not reference ' + leak);
+console.log('PASS: Party devices cannot take a backup or restore from one; Admin keeps both');

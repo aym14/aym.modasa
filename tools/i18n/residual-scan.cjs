@@ -25,6 +25,8 @@ const out=[...corpus].filter(x=>GU.test(t(x)));
 const maxLen=+(process.argv[3]||26);
 const short=out.filter(x=>x.length<=maxLen);
 console.log(JSON.stringify({corpus:corpus.size,residual:out.length,short:short.length},null,0));
-fs.writeFileSync("__dirname + '/resid_short.json'",JSON.stringify(short,null,1));
-fs.writeFileSync("__dirname + '/resid_all.json'",JSON.stringify(out,null,1));
+/* scratch lists land in the temp dir, never in the repo */
+const tmp=require('path').join(require('os').tmpdir(),'resid_');
+fs.writeFileSync(tmp+"short.json",JSON.stringify(short,null,1));
+fs.writeFileSync(tmp+"all.json",JSON.stringify(out,null,1));
 short.forEach(x=>console.log(JSON.stringify(x)));

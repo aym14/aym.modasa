@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.104 — page open / refresh pulls the latest cloud ledger, and says why when it cannot */
+/* AYM Smart Ledger v1.2.105 — પાર્ટીમાંથી બેકઅપ અને રીસ્ટોર કાઢી નાખ્યા (પાર્ટી ઉપકરણે બંધ, એડમિન પાસે બંને ચાલુ) */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.104-boot-pull-latest-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.105-party-backup-lock-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
