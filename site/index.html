@@ -174,6 +174,12 @@ window.aymStorageWarn = function (key) {
     el.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)';
     el.innerHTML = '<i class="fas fa-triangle-exclamation" style="margin-top:2px"></i><span style="flex:1">ફોનની મેમરી ભરાઈ ગઈ છે — <b>નવો ડેટા સચવાઈ રહ્યો નથી</b>. પહેલા બેકઅપ લો, પછી જૂની એન્ટ્રી કાઢો.</span><button type="button" style="background:#fff;color:#B3261E;border:0;border-radius:8px;padding:7px 11px;font:800 12px var(--font,system-ui);cursor:pointer">બેકઅપ લો</button><button type="button" aria-label="બંધ કરો" style="background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer;padding:0 2px">✕</button>';
     var btns = el.querySelectorAll('button');
+    /* પાર્ટી ઉપકરણ પોતાનો બેકઅપ લઈ શકે નહીં, એટલે એ બટન એને બતાવવાનું કારણ નથી. */
+    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) {
+      btns[0].hidden = true;
+      btns[0].style.display = 'none';
+      btns[0].onclick = null;
+    } else
     btns[0].onclick = function () { try { if (typeof cloudBackup === 'function') cloudBackup(); else if (typeof backupData === 'function') backupData(); } catch (e) {} };
     btns[1].onclick = function () { el.remove(); };
     document.body.appendChild(el);
@@ -276,6 +282,7 @@ window.aymBackupRemind = function () {
     var hasData = false;
     try { hasData = (JSON.parse(localStorage.getItem('fm_entries_v20') || '[]') || []).length > 0; } catch (e) {}
     if (!hasData) return;
+    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) return;
     if (last && Date.now() - last < 7 * DAY) return;
     if (document.getElementById('aymBackupBar')) return;
     var openModal = null;
@@ -8183,6 +8190,12 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 }
 /* ---- Party/Viewer mobile polish ---- */
 body.ns-party #addCustomModuleRecordBtn, body.ns-viewer #addCustomModuleRecordBtn{display:none!important}
+/* પાર્ટી મેનુમાંથી બેકઅપ અને રીસ્ટોર નીકળી ગયાં (ઓડિટર માટે એમના પરવાનગી-માપ દેખાય
+   તેમ જ રહે છે). કામની રક્ષા cloudBackup / cloudRestore ઉપર જ છે, એટલે અહીં ફક્ત
+   દેખાંબતું છુપાવેલું છે — બટન કઈ રીતે પણ દબાય તોય gate તો લાગશે જ. */
+body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}
+body.ns-party #aymBackupActionRow{display:none!important}
+body.ns-party #aymBackupAdminOnlyNote{display:block!important}
 @media (max-width:1023.98px){
   /* Lift the whole toast stack above the bottom dock/FAB and span it as a
      centered band; toasts themselves flow inside the fixed container. */
@@ -9678,8 +9691,8 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
       <button type="button" class="ns-nav-btn" data-drop-btn aria-expanded="false" aria-haspopup="true"><i class="fas fa-ellipsis"></i><span>વધુ</span><i class="fas fa-chevron-down ns-chev"></i></button>
       <div class="ns-drop-panel" data-drop-panel>
         <button id="navSettings" onclick="sidebarAction('settings')"><i class="fas fa-gear"></i> Settings</button>
-        <button onclick="sidebarAction('backup')"><i class="fas fa-download"></i> Backup Data</button>
-        <button onclick="sidebarAction('restore')"><i class="fas fa-upload"></i> Restore Data</button>
+        <button id="navBackup" onclick="sidebarAction('backup')"><i class="fas fa-download"></i> Backup Data</button>
+        <button id="navRestore" onclick="sidebarAction('restore')"><i class="fas fa-upload"></i> Restore Data</button>
         <button onclick="sidebarAction('push')"><i class="fas fa-cloud-arrow-up"></i> Push to Cloud</button>
         <button onclick="sidebarAction('pull')"><i class="fas fa-cloud-arrow-down"></i> Pull from Cloud</button>
         <button onclick="sidebarAction('profile')"><i class="fas fa-user-pen"></i> Profile</button>
@@ -10886,11 +10899,12 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
     <div style="border:1px solid #d7e8e0;border-radius:12px;padding:12px;background:#fff;min-width:0;">
       <strong data-aym-login-copy="backupLocalTitle">Create or restore a backup</strong>
       <p data-aym-login-copy="backupLocalDescription" style="margin:5px 0 10px;color:var(--gray-500);font-size:.76rem;">Download a JSON file or restore one on this device.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div id="aymBackupActionRow" style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-primary btn-sm" onclick="cloudBackup()"><i class="fas fa-download"></i> <span data-aym-login-copy="backupDownload">Download backup</span></button>
         <button type="button" class="btn btn-sm" style="background:#e4f4f0;color:#0b5d51;border:1px solid #b6dfd5;font-weight:700;" onclick="window.aymOpenBackupDetailsModal&&window.aymOpenBackupDetailsModal()"><i class="fas fa-eye"></i> <span>લેટેસ્ટ બેકઅપ વિગતો જુઓ</span></button>
         <button type="button" class="btn btn-sm" onclick="cloudRestore()"><i class="fas fa-upload"></i> <span data-aym-login-copy="backupRestore">Restore from file</span></button>
       </div>
+      <p id="aymBackupAdminOnlyNote" style="display:none;margin:8px 0 0;color:var(--gray-600);font-size:.75rem;"><i class="fas fa-lock"></i> પાર્ટી ઉપકરણ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.</p>
       <p id="aymBackupLastSaved" role="status" style="margin:8px 0 0;color:var(--gray-500);font-size:.7rem;" data-aym-login-copy="backupLastNone">No backup downloaded on this device yet.</p>
       <div id="aymBackupLiveSummaryBox" style="margin-top:8px;padding:8px 10px;border-radius:9px;background:#f2faf7;border:1px solid #d5ebe3;font-size:.73rem;color:#1d3b34;line-height:1.55;"></div>
     </div>
@@ -12510,8 +12524,23 @@ window.aymBuildLatestBackupObject = async function (opts) {
   return partyPayload;
 };
 
+/* પાર્ટી ઉપકરણ હિસાબની નકલ (બેકઅપ) બનાવી શકે નહીં, અને ફાઇલમાંથી ડેટા પાછો
+   (રીસ્ટોર) લાવી શકે નહીં — એ ફક્ત એડમિનનું કામ છે. ટાઇલ/મેનુ/બટન કઈ રીતે પણ
+   દબાવાય તો પણ ટળી ન જાય, એટલે gate અહીં કામની જગ્યાએ છે, UI માં નહીં. */
+window.aymPartyBackupBlocked = function () {
+  try {
+    if (window.aymPartyReadOnlyCloud) return true;
+    var role = '';
+    try { role = String((typeof currentSession !== 'undefined' && currentSession && currentSession.role) || ''); } catch (eRole) {}
+    return role === 'party';
+  } catch (e) { return false; }
+};
+window.aymPartyBackupLockMessage = function () {
+  return '🔒 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ઉપકરણમાં એ બંધ છે.';
+};
 LedgerFeatures.cloud.cloudBackup = async function () {
   if (!currentSession) return showToast('🔒 પહેલા લૉગિન કરો');
+  if (window.aymPartyBackupBlocked()) return showToast(window.aymPartyBackupLockMessage());
   showToast('🔄 ક્લાઉડ પરથી લેટેસ્ટ વિગતો ચકાસી બેકઅપ તૈયાર થાય છે…');
   const data = await window.aymBuildLatestBackupObject({ syncFirst: true });
   const summary = data._backupSummary || aymSummarizeBackupPayload(data);
@@ -12579,6 +12608,8 @@ window.aymUpdateSimpleBackupStatus = function () {
 
 window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFileName) {
   if (!currentSession && !inspectedPayload) return showToast('🔒 પહેલા લૉગિન કરો');
+  /* પાર્ટી પાસે બેકઅપની વિગત/ડાઉનલોડ પણ નહીં — એ વાંચવું એ નકલ બનાવવાનું જ કામ છે. */
+  if (window.aymPartyBackupBlocked()) return showToast(window.aymPartyBackupLockMessage());
   var modalId = 'aymLatestBackupModal';
   var old = document.getElementById(modalId);
   if (old) old.remove();
@@ -12720,7 +12751,7 @@ LedgerFeatures.cloud.validateBackup = function (data) {
   return true;
 };
 LedgerFeatures.cloud.cloudRestore = function () {
-  if (!isAdmin()) return showToast('🔒');
+  if (!isAdmin()) return showToast(window.aymPartyBackupLockMessage ? window.aymPartyBackupLockMessage() : '🔒');
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = '.json';
@@ -24974,7 +25005,8 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       html += nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors', 'જામીનદારની યાદી');
       html += nsTaskTile('messages', 'fa-comments', 'મેસેજ', 'Admin સાથે વાત');
       html += nsTaskTile('reports', 'fa-chart-bar', 'રિપોર્ટ', 'મારો રિપોર્ટ બનાવો');
-      html += nsTaskTile('backup', 'fa-cloud-arrow-down', 'મારો લેટેસ્ટ બેકઅપ', 'લેટેસ્ટ વિગતો જુઓ · ડાઉનલોડ');
+      /* પાર્ટી પાસેથી બેકઅપ કાઢી નાખ્યો: નકલમાં પૂરો હિસાબ ઊઠે, અને રીસ્ટોર
+         પાર્ટી ઉપકરણ ઉપરથી ચાલે તો સૌની હિસાબ-નકલ બદલાઈ જવાનો ભય. */
       html += nsTaskTile('profile', 'fa-user', 'મારી પ્રોફાઇલ', 'માહિતી અને પાસવર્ડ');
       html += '</div>';
       panel.innerHTML = html;
@@ -30204,6 +30236,13 @@ var APP = { version: '1.2.96', code: 96 };
     "⚙️ Cloud Sync ખોલો": "⚙️ Cloud Sync खोलें", "🔄 ફરી પ્રયાસ": "🔄 फिर प्रयास करें", "ચેતવણી: ": "चेतावनी: ", "Cloudમાં આ Sync Key પર Ledger નથી — ગોઠવણ તપાસો": "क्लाउड पर इस Sync Key के लिए Ledger नहीं है — सेटिंग जाँचें",
     "પેજ ખોલ્યું = તાજું ડેટા": "पेज खोलें = ताज़ा डेटा"
   });
+  Object.assign(DICT.en, {
+    "🔒 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ઉપકરણમાં એ બંધ છે.": "🔒 Backup and restore-from-backup are admin-only — they are switched off on Party devices.", "પાર્ટી ઉપકરણ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.": "Taking a backup and restoring from a backup are disabled on Party devices — only an admin can do that."
+  });
+  Object.assign(DICT.hi, {
+    "🔒 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ઉપકરણમાં એ બંધ છે.": "🔒 बैकअप और बैकअप से रिस्टोर केवल एडमिन कर सकते हैं — पार्टी डिवाइस पर वे बंद हैं।", "પાર્ટી ઉપકરણ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.": "पार्टी डिवाइस पर बैकअप लेना और बैकअप से रिस्टोर करना बंद है — केवल एडमिन यह कर सकता है।"
+  });
+
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
     var english = DICT.en[sourceKey];
