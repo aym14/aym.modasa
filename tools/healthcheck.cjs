@@ -350,9 +350,33 @@ assert.ok(/id="loginCreatePartyLink"[^>]*window\.AYMPartyPasswordLogin\.setup\(/
   'set / reset Party password must stay reachable from the login card');
 assert.ok(/<input type="password" id="loginPassword"[^>]*autocomplete="current-password"/.test(html),
   'the Party password field keeps its autofill contract');
-const cloudLink = (html.match(/<a id="loginCloudPullLink"[\s\S]*?<\/a>/) || [''])[0];
-assert.ok(cloudLink && !/\u2601\ufe0f/.test(cloudLink), 'the cloud link has an <i> icon already; an emoji is the same cloud twice');
-assert.ok(/data-aym-login-copy="cloudPull"/.test(cloudLink), 'the cloud label must follow the login language selector');
+/* Fresh data must not depend on a tapped link: the boot pull reaches the login
+   screen on its own, ahead of the Admin-only gate, and says what it brought. */
+assert.ok(!/id="loginCloudPullLink"/.test(html),
+  'the login card must not carry a manual cloud link — opening the page does it');
+const bootFn = (html.match(/  async function nsBootPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+assert.ok(bootFn.includes('nsLoginScreenPullAllowed()') && bootFn.indexOf('nsLoginScreenPullAllowed()') < bootFn.indexOf('if (!nsAdminOn())'),
+  'the pre-login pull has to run ahead of the Admin gate, or a fresh device waits for a login');
+const allowFn = (html.match(/function nsLoginScreenPullAllowed\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+assert.ok(/get\('login'\) === 'party'\) return false;/.test(allowFn) && /dataset\.role === 'party'\) return false;/.test(allowFn) && /aymPartyReadOnlyCloud/.test(allowFn),
+  'the gate stands down on the public QR, the Party tab and a Party cloud device — the Admin ledger is not their business');
+/* the pull is only worth having if the Admin tab actually triggers it: a fresh device
+   opens on the Party tab, so tapping "Admin" has to re-arm the boot pull right there. */
+assert.ok(/window\.aymArmLoginScreenPull = function\(\)\{ try \{ nsBootArm\(\); nsBootPull\(\); \}/.test(html) &&
+  /if \(role === 'admin' && !\(typeof currentSession !== 'undefined' && currentSession\)\) window\.aymArmLoginScreenPull\(\);/.test(html),
+  'tapping the Admin tab must re-arm the pre-login pull, not wait for a failed login');
+assert.ok(/if \(pulled && nsFreshBefore && nsFreshAfter && nsFreshBefore !== nsFreshAfter\)/.test(bootFn),
+  'a quiet boot pull confirms itself only when the cloud actually changed something');
+/* both reports are Gujarati-first, so the English and Hindi lines have to exist too —
+   read out of the call sites, never re-typed here */
+const bootToasts = [...bootFn.matchAll(/showToast\('([^']+)'\)/g)].map(m => m[1]);
+assert.ok(bootToasts.length === 2, 'the boot pull reports twice: the merged ledger, then the accounts on a fresh device');
+for (const msg of bootToasts) {
+  const parts = html.split('"' + msg + '": "');
+  assert.ok(parts.length === 3, 'each boot-pull report needs exactly a DICT.en and a DICT.hi line: ' + msg);
+  assert.ok(parts[1].split('"')[0] !== msg && parts[2].split('"')[0] !== msg,
+    'and they must be translations, not the Gujarati copied through: ' + msg);
+}
 /* the Gujarati help fallback has to name the label the Gujarati card shows — quoting
    the English button name was the bug, and retyping the label by hand invites a typo */
 const guSetupLabel = (html.match(/COPY\.gu\.setupPartyPassword='([^']*)'/) || [])[1];
@@ -372,8 +396,8 @@ console.log('PASS: login card (one registration door, keyed labels, honest accen
    agree with each other, so both halves are pinned together. */
 const linkRow = html.slice(html.indexOf('<div class="login-links">'), html.indexOf('</div>', html.indexOf('<div class="login-links">')));
 const rowOrder = (linkRow.match(/id="(login\w+)"/g) || []).map((s) => s.slice(4, -1));
-assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginRegisterPartyLink', 'loginCreatePartyLink', 'loginCloudPullLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
-  'Party links must read registration → password → cloud → help, got ' + rowOrder.join(' · '));
+assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginRegisterPartyLink', 'loginCreatePartyLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
+  'Party links must read registration → password → help, got ' + rowOrder.join(' · '));
 assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
 assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');

@@ -1,6 +1,6 @@
 {
   "name": "aym-smart-ledger",
-  "version": "1.2.114",
+  "version": "1.2.115",
   "private": true,
   "description": "Ansar Yuva Mandal Modasa — Smart Ledger PWA, Supabase Functions & Optional Self-Hosted Server",
   "engines": {

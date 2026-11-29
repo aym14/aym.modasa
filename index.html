@@ -9833,7 +9833,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.114</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.115</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9858,7 +9858,6 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <a id="loginCreateAdminLink" onclick="showSignupForm()"><i class="fas fa-user-plus"></i> <span data-aym-login-copy="createAdmin">Create new Admin</span></a>
 <a id="loginRegisterPartyLink" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.')"><i class="fas fa-user-check"></i> <span data-aym-login-copy="registerPartyMobile">New Party Registration (Verify Mobile)</span></a>
 <a id="loginCreatePartyLink" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.setup(document.getElementById('loginUsername').value):showToast('Party password setup is unavailable. Reload the page and try again.')"><i class="fas fa-key"></i> <span data-aym-login-copy="setupPartyPassword">Set / Reset Party Password</span></a>
-<a id="loginCloudPullLink" onclick="window.aymLoginScreenPull?window.aymLoginScreenPull():showToast(window.aymLoginCopy?window.aymLoginCopy('cloudSetupHint'):'Set up Cloud Sync first, then open the Join link on your Admin device.')"><i class="fas fa-cloud-arrow-down" aria-hidden="true"></i> <span data-aym-login-copy="cloudPull">Fetch the latest data from the cloud</span></a>
 <a id="loginPartyHelpLink" style="display:none" onclick="showToast(window.aymLoginCopy?window.aymLoginCopy('partyHelp'):'Ask your Admin to confirm your registered mobile and email.')"><i class="fas fa-circle-question"></i> <span data-aym-login-copy="needHelp">Need help?</span></a>
 <a id="loginVerifyPartyLink" style="display:none;" onclick="showVerifyMobileForm()"><i class="fas fa-phone" aria-hidden="true"></i> <span data-aym-login-copy="verifyPartyMobile">Verify mobile</span></a>
 <a id="loginForgotLink" onclick="showForgotForm()"><i class="fas fa-question-circle"></i> <span data-aym-login-copy="forgotPassword">Forgot password?</span></a>
@@ -9929,7 +9928,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.114</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.115</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -14491,6 +14490,13 @@ LedgerFeatures.identity.setLoginFormMode = function (mode) {
     otpNote.textContent = isPartyLogin
       ? (window.aymLoginCopy ? window.aymLoginCopy('partyOtpHelp') : 'પાસવર્ડ ભૂલાયો હોય તો “પાસવર્ડ સેટ કરો / બદલો” પસંદ કરો; રોજના login માટે મોબાઇલ અને પાસવર્ડ વાપરો.')
       : '';
+  }
+  /* Admin ટૅબ પસંદ કર્યું અને હજી કોઈ session નથી → તાજું ડેટા + એકાઉન્ટ્સ લેવા
+     boot pull ફરી બોલાવો (Party ટૅબ પર એ શાખા પોતે જ ના પાડે છે). */
+  if (typeof window.aymArmLoginScreenPull === 'function') {
+    try {
+      if (role === 'admin' && !(typeof currentSession !== 'undefined' && currentSession)) window.aymArmLoginScreenPull();
+    } catch (e2) {}
   }
   $('#loginError').textContent = '';
 };
@@ -24021,18 +24027,45 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     nsBootPullDone = false;
     nsBootTries = 0;
   }
+  /* લોગિન-સ્ક્રીનનું આપોઆપ પુલ ક્યારે ચાલે: કોઈ session નહીં, provider સેટ હોય,
+     અને ડિવાઇસ Admin ટૅબ પર હોય (જાહેર QR ?login=party એ Party ટૅબ જ). Party પોતાના
+     RLS projection પર ચાલે — એટલે Admin ledger ખેંચતું નથી. દર 3.5 સેકન્ડે થતી
+     લોગિન-સ્ક્રીન ચકાસણી એ બધા ટૅબ પર ચાલે છે, જેથી Party એકાઉન્ટ ક્યાંય ખોવાય નહીં. */
+  function nsLoginScreenPullAllowed(){
+    try {
+      if (!nsCloudPullReady()) return false;
+      if (new URLSearchParams(location.search).get('login') === 'party') return false;
+      var form = document.getElementById('loginFormBlock');
+      if (form && form.dataset && form.dataset.role === 'party') return false;
+      if (window.aymPartyReadOnlyCloud) return false;
+      return true;
+    } catch(e) { return false; }
+  }
   async function nsBootPull(){
     if (nsBootPullDone) return false;
     if (document.hidden) return false;          /* ટૅબ પાછી આવે ત્યારે થશે */
+    if (!nsSessionOn()) {
+      /* પહેલી વારે — session નથી — તો પણ Admin ટૅબ પર accounts + ledger આવી જાય,
+         જેથી "એકાઉન્ટ મળ્યું નથી" ને બદલે નવું ડિવાઇસ તરત લોગીન થઈ શકે. (અગાઉ આ શાખા
+         Admin-gate પાછળ હોવાથી ક્યારેય દોડતી નહીં — એટલે જ નવા ડિવાઇસે લૉગિન કાર્ડના
+         manual link ઉપર ભરોસો રાખવો પડતો હતો. એ link હવે જોઈએ નથી.) */
+      var nsAcctsBefore = 0;
+      try { nsAcctsBefore = Array.isArray(users) ? users.length : 0; } catch(e0) {}
+      var nsGotLogin = false;
+      if (nsLoginScreenPullAllowed()) { try { nsGotLogin = await nsLoginCloudPull(); } catch(e1) {} }
+      nsBootPullDone = true;
+      if (nsGotLogin) {
+        try {
+          var nsAcctsNow = Array.isArray(users) ? users.length : 0;
+          if (nsAcctsNow > nsAcctsBefore) showToast('☁️ ક્લાઉડથી નવા એકાઉન્ટ લવાયાં — હવે લોગીન કરો');
+        } catch(e2) {}
+      }
+      return false;
+    }
     if (!nsAdminOn()) { nsBootPullDone = true; return false; }  /* Party પોતાના projection પોલ પર ચાલે */
     if (nsSyncBusy || nsSyncTimer) {            /* કંઈક ચાલે છે — રદ ન કરીએ, રાહ જોઈએ */
       if (nsBootTries++ < 8) setTimeout(nsBootPull, 900); else nsBootPullDone = true;
       return false;
-    }
-    if (!nsSessionOn()) {
-      /* લૉગિનની સ્ક્રીન ઉપરથી જ ખાતરી કરી શકાય તો લઈ લો (accounts + ledger). */
-      if (nsCloudPullReady()) { try { await nsLoginCloudPull(); nsBootPullDone = true; } catch(e) {} return false; }
-      nsBootPullDone = true; return false;
     }
     if (!nsCloudPullReady()) {
       /* Supabase જોડેલું છે પણ Admin સાઇન-ઇન નથી → એ જ કારણ છે કે ડેટા જૂનો રહે છે. */
@@ -24046,13 +24079,27 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     nsBootPullDone = true;
     try { nsEnableAutoSyncOnLogin(); } catch(e) {}
     nsLastPullTs = 0;
+    var nsFreshBefore = '';
+    try { nsFreshBefore = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null); } catch(e) {}
     var pulled = false;
     try { pulled = await nsFullPull(true, true); } catch(e) {}
+    /* આ pull quiet છે — એટલે ડેટા ખરેખર બદલાયો હોય તો જ એક ટૂંકી ખાતરી આપીએ,
+       જેથી "પેજ/એપ ખોલ્યું એટલે તાજું" પર ભરોસો રહે (ખાલી ડિવાઇસ પર ઘોંઘાટ નહીં). */
+    try {
+      var nsFreshAfter = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null);
+      if (pulled && nsFreshBefore && nsFreshAfter && nsFreshBefore !== nsFreshAfter) {
+        showToast('☁️ પેજ ખોલતાં ક્લાઉડનો તાજો ડેટા આવી ગયો');
+      }
+    } catch(e) {}
     /* આ ડિવાઇસ પાસે હજી ન મોકલેલી એન્ટ્રી હોય તો એ પણ મોકલી દો. */
     try { if (nsCloudReady()) nsSchedulePush(); } catch(e) {}
     return !!pulled;
   }
   window.aymRefreshLatestNow = function(){ try { nsBootArm(); return nsBootPull(); } catch(e) { return false; } };
+  /* Admin ટૅબ પર આવ્યું એટલે લોગિન-પહેલાંની ચકાસણી ફરી શરૂ — નવા ડિવાઇસે પહેલી
+     કોશિશમાં જ "એકાઉન્ટ મળ્યું નથી" ન સહી કરવી પડે નહીં. બીજું કંઈ છૂપાતું નથી:
+     pull read-only જ છે, એટલે session હોય તો પણ નુકસાન નહીં. */
+  window.aymArmLoginScreenPull = function(){ try { nsBootArm(); nsBootPull(); } catch(e) {} };
 
   /* Merge-pull: fetch cloud data and merge it in (never a blind replace,
      so unsynced local work survives); local extras are pushed up next. */
@@ -26732,7 +26779,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.114', code: 114 };
+var APP = { version: '1.2.115', code: 115 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -30277,12 +30324,14 @@ var APP = { version: '1.2.114', code: 114 };
     "ચાલુ હોય તો: Pending/Rejected લોન એન્ટ્રી યાદીમાં \"⏳ Pending\" બેજ સાથે દેખાશે, પણ ડેશબોર્ડ, કેટેગરી સારાંશ, રિપોર્ટ અને પ્રિન્ટના કુલ સરવાળામાંથી બાકાત રહેશે. Accept થતાં જ આપોઆપ ગણાવા લાગશે.": "If left active: that loan appears in the entry list with an \"⏳ Pending\" badge but stays out of the dashboard, category summary, reports and print totals; it is counted on its own as soon as it is accepted.",
     "Reject કારણ (Optional):": "Rejection reason (optional):",
     "રકમ શબ્દોમાં (હંમેશા ચાલુ)": "Amount in words (always on)",
-    "☁️ ક્લાઉડમાંથી લેટસ્ટ ડેટા લાવો": "Fetch the latest data from the cloud"
+    "☁️ પેજ ખોલતાં ક્લાઉડનો તાજો ડેટા આવી ગયો": "☁️ Fresh data from the cloud arrived when the page opened",
+    "☁️ ક્લાઉડથી નવા એકાઉન્ટ લવાયાં — હવે લોગીન કરો": "☁️ New accounts were pulled from the cloud — you can log in now"
   });
   Object.assign(DICT.hi, {
     "Reject કારણ (Optional):": "अस्वीकृति का कारण (वैकल्पिक):",
     "રકમ શબ્દોમાં (હંમેશા ચાલુ)": "राशि शब्दों में (हमेशा चालू)",
-    "☁️ ક્લાઉડમાંથી લેટસ્ટ ડેટા લાવો": "क्लाउड से ताज़ा डेटा लाएँ"
+    "☁️ પેજ ખોલતાં ક્લાઉડનો તાજો ડેટા આવી ગયો": "☁️ पेज खोलते ही क्लाउड का ताज़ा डेटा आ गया",
+    "☁️ ક્લાઉડથી નવા એકાઉન્ટ લવાયાં — હવે લોગીન કરો": "☁️ क्लाउड से नए खाते आ गए — अब लॉगिन करें"
   });
   /* ભાષા આવરણ પાસ 11: ભૂમિકા-અધિકાર, લોન સેટિંગ્સ અને ટોસ્ટની ટૂંકી લેબલ. */
   Object.assign(DICT.en, {
@@ -32020,11 +32069,11 @@ var APP = { version: '1.2.114', code: 114 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.114",
-  "code": 114,
+  "version": "1.2.115",
+  "code": 115,
   "date": "2026-11-29",
-  "notes": "Party login card: language-safe labels, one registration entry, all help links on one line where they fit",
-  "versionCode": 114
+  "notes": "Login card: the manual cloud link is gone - opening the page or app pulls the latest data by itself (Admin tab, even before a first login), and says so when it brings something",
+  "versionCode": 115
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -47668,9 +47717,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.mobilePartyQrNote='The same public QR works for every Party. Never scan the Admin Cloud Join QR.'; COPY.gu.mobilePartyQrNote='આ જ જાહેર QR દરેક પાર્ટી માટે છે. Adminનું Cloud Join QR સ્કેન ન કરો.'; COPY.hi.mobilePartyQrNote='यह सार्वजनिक QR हर पार्टी के लिए है। Admin का Cloud Join QR स्कैन न करें।';
   COPY.en.createPartyAccount='Create Party account'; COPY.gu.createPartyAccount='પાર્ટી ખાતું બનાવો'; COPY.hi.createPartyAccount='पार्टी खाता बनाएँ';
   COPY.en.registerPartyMobile='New Party Registration (Verify Mobile)'; COPY.gu.registerPartyMobile='નવું પાર્ટી રજિસ્ટ્રેશન (મોબાઇલથી)'; COPY.hi.registerPartyMobile='नया पार्टी रजिस्ट्रेशन (मोबाइल से)';
-  COPY.en.cloudPull='Fetch the latest data from the cloud'; COPY.gu.cloudPull='ક્લાઉડમાંથી તાજો ડેટા લાવો'; COPY.hi.cloudPull='क्लाउड से ताज़ा डेटा लाएँ';
   COPY.en.setupPartyPassword='Set / Reset Party Password'; COPY.gu.setupPartyPassword='પાસવર્ડ સેટ કરો / બદલો'; COPY.hi.setupPartyPassword='पासवर्ड सेट करें / बदलें';
-  COPY.en.cloudSetupHint='Set up Cloud Sync first, then open the Join link on your Admin device.'; COPY.gu.cloudSetupHint='ક્લાઉડ સિંક સેટ કરો — Admin device નો Join link ખોલો.'; COPY.hi.cloudSetupHint='पहले क्लाउड सिंक चालू करें, फिर Admin डिवाइस का Join link खोलें।';
   COPY.en.verifyPartyMobile='Verify mobile'; COPY.gu.verifyPartyMobile='મોબાઇલ ચકાસો'; COPY.hi.verifyPartyMobile='मोबाइल सत्यापित करें';
   COPY.en.needHelp='Need help?'; COPY.gu.needHelp='મદદ જોઈએ?'; COPY.hi.needHelp='मदद चाहिए?';
   COPY.en.partyHelp='Ask your Admin to confirm your registered email and mobile.'; COPY.gu.partyHelp='તમારો ઈમેલ અને મોબાઇલ નોંધાયેલા છે કે નહીં તે Adminને પૂછો.'; COPY.hi.partyHelp='Admin से अपना दर्ज ईमेल और मोबाइल जाँचने को कहें।';
