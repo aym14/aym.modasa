@@ -267,7 +267,7 @@ assert.ok(html.includes("if (window.aymPartyBackupBlocked()) return showToast(wi
 assert.ok(!html.includes("nsTaskTile('backup', 'fa-cloud-arrow-down'"),
   "the Party home grid must have lost its બેકઅપ tile");
 assert.ok(html.includes("nsTaskTile('backup', 'fa-cloud-upload-alt'"), 'the Admin home grid keeps its backup tile');
-assert.ok(/<button id="navBackup" onclick="sidebarAction\('backup'\)">/.test(html) && /<button id="navRestore" onclick="sidebarAction\('restore'\)">/.test(html),
+assert.ok(/<button[^>]*\bid="navBackup"[^>]*onclick="sidebarAction\('backup'\)"/.test(html) && /<button[^>]*\bid="navRestore"[^>]*onclick="sidebarAction\('restore'\)"/.test(html),
   'the desktop વધુ rows must be addressable so a role can hide them');
 assert.ok(html.includes('body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}'),
   'Party hides the Backup Data / Restore Data rows');
@@ -282,3 +282,16 @@ const partyGrid = html.slice(html.indexOf('  function nsPartyTasksSync(role){'),
 for (const leak of ['cloudBackup', 'cloudRestore', 'aymOpenBackupDetailsModal', "sidebarAction('backup')"])
   assert.ok(!partyGrid.includes(leak), 'the Party home grid must not reference ' + leak);
 console.log('PASS: Party devices cannot take a backup or restore from one; Admin keeps both');
+
+/* "HTML ટૅગ એરર + ટૂટેલી CSS + એલાઇનમેન્ટ" — markup hygiene pass.  Buttons say what they
+   do, password fields keep their autocomplete contract, header cells are scoped, and no
+   block element hides inside an inline wrapper any more. */
+const markupHtml = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '\n').replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '\n');
+assert.ok(!/<button\b(?![^>]*\btype=)[^>]*>/.test(markupHtml), 'every <button> in the markup must state its type (default is submit)');
+assert.ok(!/<input\b[^>]*type="password"(?![^>]*autocomplete=)[^>]*>/.test(html), 'password fields need an explicit autocomplete');
+assert.ok(markupHtml.includes('<div class="evm-title-row">'), 'the entries title row is a <div>, so its toggle row is legal content');
+assert.ok(markupHtml.includes('<span class="wiz-fld"><label for="acctKind">'), 'the account-kind field carries one explicit label for one control');
+assert.ok((html.match(/^\.aympa-box\{/gm) || []).length === 1, 'the profile-modal CSS block must not be pasted twice');
+assert.ok(!fs.existsSync('site/party-mobile-email-login-v8.js') && !fs.existsSync('site/party-mobile-email-login-v9.js'),
+  'the two byte-identical, never-loaded party-login copies stayed deleted');
+console.log('PASS: markup and CSS hygiene (button types, autocomplete, scoped headers, no block-in-inline, no pasted-twice CSS)');

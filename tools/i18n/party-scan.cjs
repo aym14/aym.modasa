@@ -11,7 +11,7 @@ sb.window=sb;sb.self=sb;sb.globalThis=sb;vm.createContext(sb);
 vm.runInContext("(function(){"+html.slice(start,end)+"\nglobalThis.__t=translate;globalThis.__D=DICT;globalThis.__set=c=>{window.aymSetLang(c)};})();",sb);
 sb.__set("en");
 const t=sb.__t,D=sb.__D;
-const files=["party-requests.js","party-cloud.js","party-mobile-email-login.js","admin-account-recovery.js","party-mobile-email-login-v8.js","party-mobile-email-login-v9.js"];
+const files=["party-requests.js","party-cloud.js","party-mobile-email-login.js","admin-account-recovery.js"];
 const seen=new Map();
 for(const f of files){
   const p=path.join(R,"site",f); if(!fs.existsSync(p))continue;
