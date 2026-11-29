@@ -366,3 +366,27 @@ assert.match(html, /body\.ns2026 \.login-card\{position:relative;overflow:hidden
 assert.match(html, /body\.ns2026 \.login-card::before\{\n    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:0;/,
   "the accent bar drops the older rule's bottom rounding instead of overriding it twice");
 console.log('PASS: login card (one registration door, keyed labels, honest accent)');
+
+/* "બધી મદદ લિંક એક જ લીટીમાં" — the row's order is what makes the Party pair read as a
+   pair, and the one-line layout only works while the CSS classes and the measuring script
+   agree with each other, so both halves are pinned together. */
+const linkRow = html.slice(html.indexOf('<div class="login-links">'), html.indexOf('</div>', html.indexOf('<div class="login-links">')));
+const rowOrder = (linkRow.match(/id="(login\w+)"/g) || []).map((s) => s.slice(4, -1));
+assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginRegisterPartyLink', 'loginCreatePartyLink', 'loginCloudPullLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
+  'Party links must read registration → password → cloud → help, got ' + rowOrder.join(' · '));
+assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
+assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
+  'the fitter must try a plain one-liner before the compact one');
+assert.ok(html.includes("row.classList.remove('is-one-line','is-one-line-compact');"),
+  'and it must give up and let the row wrap, so nothing is ever clipped');
+for (const cls of ['is-one-line', 'is-one-line-compact']) {
+  const rule = new RegExp('body\\.ns2026 \\.login-card \\.login-links\\.' + cls + '\\{[^}]*\\}');
+  assert.ok(rule.test(html), 'the script sets .' + cls + ' but no CSS rule reads it');
+}
+assert.ok(/login-links\.is-one-line\{flex-wrap:nowrap!important/.test(html), 'the one-line row must switch wrap off');
+assert.ok(!/login-links\.is-one-line[^{]*\{[^}]*font-size:\.?[0-5][0-9]?rem/.test(html),
+  'one-line mode may not push the labels under the 10px floor');
+const paintFn = (html.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+assert.ok(/if\(window\.aymFitLoginLinks\)window\.aymFitLoginLinks\(\);/.test(paintFn),
+  'relabelling changes the row width, so paintLoginCopy itself has to re-measure (boot and resize do too)');
+console.log('PASS: login help links (Party order, measure-then-fit one-liner, 10px floor)');
