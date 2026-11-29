@@ -315,4 +315,8 @@ for (const line of html.split('\n')) {
   assert.ok(/: *"/.test(line) || /"\u0ab8\u0abe\u0a9a\u0ab5\u0acb": /.test(line),
     'a visible string still uses the older save word: ' + line.trim().slice(0, 70));
 }
+assert.ok(!new RegExp('\\u0aa8\\u0acb\\u0a82\\u0aa7\\u0aa3\\u0ac0').test(html), 'registration is one word across the site');
+assert.ok(!new RegExp('\\u0aae\\u0ac7\\u0ab8\\u0ac7\\u0a9c').test(html), 'the message module is one word across the site');
+assert.ok(!/[Ss]ave\s+(?:\u0a96\u0abe\u0aa8\u0ac7|\u0a95\u0ab0\u0acb)/.test(html) || /Excel|PDF/.test(html),
+  'the save verb inside Gujarati copy stays Gujarati (Excel and the print dialog quote their own button names)');
 console.log('PASS: copy hygiene (script-clean Gujarati, punctuation, one word per idea, complete COPY table)');
