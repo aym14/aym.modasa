@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.112 — એડમિન સ્ક્રીન (સેટિંગ્સ મૉડલ, લૅજર પૉપઓવર, લૉગિન પૅનલ) એપના જ token પર: AA લખાણ, 10px ફોન્ટ-ફ્લોર, elevation + reduced-motion guard */
+/* AYM Smart Ledger v1.2.113 — લોગિન કાર્ડ: ભાષા બદલાય ત્યારે placeholder પણ બદલાય, Party નોંધણીનો એક જ દરવાજો, વર્ઝન ચિપ ખરેખર છૂટેલી રિલીઝ આંકે */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.112-admin-ui-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.113-admin-ui-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {

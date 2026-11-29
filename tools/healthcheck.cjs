@@ -320,3 +320,49 @@ assert.ok(!new RegExp('\\u0aae\\u0ac7\\u0ab8\\u0ac7\\u0a9c').test(html), 'the me
 assert.ok(!/[Ss]ave\s+(?:\u0a96\u0abe\u0aa8\u0ac7|\u0a95\u0ab0\u0acb)/.test(html) || /Excel|PDF/.test(html),
   'the save verb inside Gujarati copy stays Gujarati (Excel and the print dialog quote their own button names)');
 console.log('PASS: copy hygiene (script-clean Gujarati, punctuation, one word per idea, complete COPY table)');
+
+/* "લોગિન કાર્ડ ખરું બોલે" — the version chip promised a release sixteen behind the one
+   that shipped, the card had grown a second door to register a Party, and one label kept
+   the language it was written in instead of the language the selector chose.  All three
+   are pinned here so they cannot drift back. */
+const pkgJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+const appVer = html.match(/var APP = \{ version: '([\d.]+)', code: (\d+) \};/);
+assert.ok(appVer, 'the in-app version literal has to stay readable by this guard');
+assert.equal(appVer[1], pkgJson.version, 'the update check must compare against the version that shipped');
+assert.equal(Number(appVer[2]), Number(pkgJson.version.split('.').pop()), 'APP.code must be the shipped patch number');
+const embedded = JSON.parse(html.match(/<script type="application\/json" id="aymVersionJson">([\s\S]*?)<\/script>/)[1]);
+assert.equal(embedded.version, pkgJson.version, 'the single-file manifest must carry the shipped version');
+assert.equal(embedded.versionCode, embedded.code, 'the manifest must not promise two different update codes');
+assert.equal(embedded.code, Number(appVer[2]), 'the manifest and the running app must agree on the update code');
+const chips = html.match(/id="aymVer(?:Login|Chip)"[^>]*>[\s\S]{0,90}?v\d+\.\d+\.\d+</g) || [];
+assert.ok(chips.length >= 2, 'both version chips need a fallback the script can replace');
+for (const chip of chips) {
+  assert.ok(chip.endsWith('v' + pkgJson.version + '<'), 'a chip still promises an old build: ' + chip.slice(-22));
+}
+console.log('PASS: one version across package.json, the update manifest and both chips');
+
+/* one door per job on the login card, and labels that follow the selector */
+assert.ok(!html.includes('aympoLinkReg') && !html.includes('Create Party login'),
+  'the card must offer exactly one way to open a new Party — the injected duplicate is gone');
+assert.ok(/id="loginRegisterPartyLink"[^>]*window\.AYMPartyPasswordLogin\.register\(/.test(html),
+  'Party registration must stay wired to the verified mobile → email OTP → password flow');
+assert.ok(/id="loginCreatePartyLink"[^>]*window\.AYMPartyPasswordLogin\.setup\(/.test(html),
+  'set / reset Party password must stay reachable from the login card');
+assert.ok(/<input type="password" id="loginPassword"[^>]*autocomplete="current-password"/.test(html),
+  'the Party password field keeps its autofill contract');
+const cloudLink = (html.match(/<a id="loginCloudPullLink"[\s\S]*?<\/a>/) || [''])[0];
+assert.ok(cloudLink && !/\u2601\ufe0f/.test(cloudLink), 'the cloud link has an <i> icon already; an emoji is the same cloud twice');
+assert.ok(/data-aym-login-copy="cloudPull"/.test(cloudLink), 'the cloud label must follow the login language selector');
+/* the Gujarati help fallback has to name the label the Gujarati card shows — quoting
+   the English button name was the bug, and retyping the label by hand invites a typo */
+const guSetupLabel = (html.match(/COPY\.gu\.setupPartyPassword='([^']*)'/) || [])[1];
+const otpFallback = (html.match(/aymLoginCopy\('partyOtpHelp'\) : '([^']*)'/) || [])[1];
+assert.ok(guSetupLabel && otpFallback && otpFallback.includes('\u201c' + guSetupLabel + '\u201d'),
+  'the Party help fallback must quote COPY.gu.setupPartyPassword exactly');
+assert.ok(!/COPY\.gu\.adminPasswordPlaceholder='[^']*\u0aa4\u0aae\u0abe\u0ab0\u0ac1\u0a82/.test(html),
+  'પાસવર્ડ is તમારો in this app, not તમારું');
+assert.match(html, /body\.ns2026 \.login-card\{position:relative;overflow:hidden\}/,
+  'the login card clips its own accent bar to the rounded corner');
+assert.match(html, /body\.ns2026 \.login-card::before\{\n    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:0;/,
+  "the accent bar drops the older rule's bottom rounding instead of overriding it twice");
+console.log('PASS: login card (one registration door, keyed labels, honest accent)');

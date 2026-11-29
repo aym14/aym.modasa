@@ -14,9 +14,11 @@
  *   4. password labels say લખો (write), not નાખો (put)
  *   5. one ellipsis glyph, not three dots
  *   6. markup for a keyed element equals COPY.en, so the card cannot relabel itself
- *   7. every COPY key exists in en, gu and hi (no empty overlay)
- *   8. help copy quotes the button label that is actually rendered
- *   9. root index.html / sw.js stay byte-identical mirrors of site/
+ *   7. every placeholder the card shows comes from that table, and is repainted when the
+ *      language changes — a Hindi hint under an English label is a bug, not a flavour
+ *   8. every COPY key exists in en, gu and hi (no empty overlay)
+ *   9. help copy quotes a button label that is actually rendered, in each language
+ *  10. root index.html / sw.js stay byte-identical mirrors of site/
  *
  * Run: node tools/copy-hygiene.test.cjs
  */
@@ -100,14 +102,26 @@ check('keyed markup matches COPY.en (no relabel after boot)', () => {
 });
 check('login placeholders match the COPY.en table', () => {
   const en = copyTable('en');
-  const pairs = [['loginUsername', 'adminUsernamePlaceholder'], ['signupName', null]];
+  const pairs = [['loginUsername', 'adminUsernamePlaceholder'],
+    ['loginPassword', 'adminPasswordPlaceholder'], ['signupName', null]];
   for (const [id, key] of pairs) {
     if (!key) continue;
     const m = SRC.match(new RegExp('id="' + id + '"[^>]*placeholder="([^"]*)"'));
     if (!m) throw new Error('input #' + id + ' not found in the login card');
     if (unesc(m[1]) !== en[key].trim()) throw new Error('#' + id + ' placeholder ' + JSON.stringify(unesc(m[1])) + ' != COPY.en.' + key + ' ' + JSON.stringify(en[key]));
   }
-  return '#loginUsername placeholder agrees with COPY.en';
+  // Both fields have to be re-painted when the language changes.  Writing a
+  // placeholder once, on the Admin/Party tab switch, is what left a Hindi hint sitting
+  // in the English card.
+  const paint = SRC.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/);
+  if (!paint) throw new Error('paintLoginCopy not found');
+  for (const id of ['loginUsername', 'loginPassword']) {
+    if (!paint[0].includes("getElementById('" + id + "')")) throw new Error('a language change leaves #' + id + ' in the previous language');
+  }
+  if (!/copy\[isParty\?'partyPasswordPlaceholder':'adminPasswordPlaceholder'\]/.test(paint[0])) {
+    throw new Error('#loginPassword is not keyed to the party / admin placeholder pair');
+  }
+  return pairs.filter((p) => p[1]).length + ' placeholders agree with COPY.en, both repaint on a language change';
 });
 check('every COPY key exists in en, gu and hi', () => {
   const en = copyTable('en'), gu = copyTable('gu'), hi = copyTable('hi');
@@ -125,16 +139,31 @@ check('every COPY key exists in en, gu and hi', () => {
   if (miss.length) throw new Error('missing: ' + miss.slice(0, 8).join(', '));
   return used.size + ' used keys, ' + Object.keys(en).length + '/' + Object.keys(gu).length + '/' + Object.keys(hi).length + ' defined';
 });
-check('help copy quotes a label the app really renders', () => {
+check('help copy quotes a label the app really renders, in every language', () => {
+  // A help line that names a button has to name it the way that language renders it.
+  // The Gujarati and Hindi lines quoted the English button name, so the card asked
+  // people to press a link they had never seen on screen.
+  const block = copyBlock();
+  let seen = 0;
+  for (const lang of ['en', 'gu', 'hi']) {
+    const table = copyTable(lang);
+    if (!table.setupPartyPassword) throw new Error('COPY.' + lang + '.setupPartyPassword missing');
+    const values = new Set(Object.values(table).map((v) => v.trim()));
+    for (const m of block.matchAll(new RegExp('COPY\\.' + lang + '\\.([A-Za-z0-9]+)\\s*=\\s*\'([^\']*)\'', 'g'))) {
+      for (const q of m[2].match(/“[^”]{3,80}?”/g) || []) {
+        seen++;
+        if (!values.has(q.slice(1, -1).trim())) throw new Error(lang + '.' + m[1] + ' quotes “' + q.slice(1, -1).trim() + '”, which no button says');
+      }
+    }
+  }
+  // Anything else in the file that quotes a password button by its English name has to
+  // agree with the English table too.
   const en = copyTable('en');
-  if (!en.setupPartyPassword) throw new Error('COPY.en.setupPartyPassword missing');
   const values = new Set(Object.values(en).map((v) => v.trim()));
-  // Help copy in all three languages points at the button by its English name, so that
-  // name is the one that has to stay in step with the label the app renders.
   const quoted = (SRC.match(/“[^”]{4,60}?”/g) || []).filter((q) => /Password/.test(q));
   const off = quoted.filter((q) => !values.has(q.slice(1, -1).trim()));
   if (off.length) throw new Error('quoted name is not a rendered label: ' + off[0]);
-  return quoted.length + ' quoted button names match COPY.en';
+  return seen + ' quoted labels match the language that renders them, ' + quoted.length + (quoted.length === 1 ? ' English quote matches' : ' English quotes match') + ' COPY.en';
 });
 check('one word per idea: device and save use a single term', () => {
   // The two forms the app settled on are ડિવાઇસ and સેવ કરો.  The bare-word translation
