@@ -16,6 +16,9 @@
  *   8. UI પોલિશ લેયર (<style id="aym-ui-polish">) તરી છે, <head> નું છેલ્લું <style> છે અને એમાં
  *      લખાણ નથી (content: નહીં) — એ ફક્ત CSS સુધારો છે, markup નહીં
  *   9. એ લેયર token બદલીને સુધારે છે; !important યુદ્ધ કરતું નથી (પહેલી @media પહેલાં કોઈ !important નહીં)
+ *  11. પાર્ટી લૉગિન ઓવરલે (JS માંથી inject થતી CSS) પર એ જ નિયમો — ફોન્ટ, ફોકસ રિંગ, 44px ટૅપ ટાર્ગેટ
+ *  12. એડમિન સ્ક્રીન (#settingsModal ના બ્લૉક + લૅજર પૉપઓવર) પણ એપના token પર: AA લખાણ,
+ *      સ્ક્રીન પર 10px થી નાનો ફોન્ટ નહીં, અને !important transition હોય તો reduced-motion guard
  *  10. પાર્ટી મૉડ્યુલ (PartyLink / PartyOnboard / Party login overlay) એપના જ token પર ચાલે છે —
  *      ગરમ palette ના bare hex બાકી ન રહે, નાના ફોન્ટ 10px થી નીચે ન જાય, અને focus-visible છે
  *
@@ -226,6 +229,60 @@ check('the Party login overlay keeps its own contrast, focus ring and touch targ
   assert(/:focus-visible\{outline:2px solid/.test(js), 'the overlay must keep a visible focus ring');
   assert(/min-height:44px/.test(js), 'the overlay inputs and buttons must stay thumb-sized');
   assert(!/border:1px solid #cbd8d1/.test(js), 'that field border was ~1.4:1 on the card — it must stay on var(--line-input,…)');
+});
+
+/* 12 ----------------------------------------------------------------- */
+/* એડમિન તરફ (સેટિંગ્સ મૉડલ + લૅજર પૉપઓવર) પણ એ જ માપદંડ પર રહે એ પકડી રાખવાનું ચેક */
+const ADMIN_BLOCKS = ['look-a-2026', 'evmAeStyles', 'aym-polish-2026', 'aymuiCss', 'settings-q-css',
+  'ws-pair-css', 'aym-messages-inbox-split', 'aym-login-language-qr-v1-2-56',
+  'settings-member-search-and-compact-party-v1-2-47', 'settings-member-controls-centered-v1-2-50',
+  'aym-version-style'];
+/* રિટાયર થયેલ ગરમ palette ના ટેક્સ્ટ રંગો — એ ફક્ત var(--token,#hex) ના fallback માં રહી શકે */
+const ADMIN_PALETTE = /#(8FA5A0|94A8A3|93A8A2|71857D|71827B|71827D|7C8C86|0F7B3A|B13E3E|E4F4EA|FAEAEA|C8C4B8)\b/gi;
+const stripPrint = (text) => {
+  let out = '', i = 0;
+  while (i < text.length) {
+    if (text.startsWith('@media', i)) {
+      const open = text.indexOf('{', i);
+      const prelude = text.slice(i, open);
+      let depth = 0, j = open;
+      for (; j < text.length; j++) {
+        if (text[j] === '{') depth++;
+        else if (text[j] === '}' && --depth === 0) { j++; break; }
+      }
+      if (/print/i.test(prelude)) { i = j; continue; }
+    }
+    out += text[i++];
+  }
+  return out;
+};
+const adminBlock = (id) => {
+  const at = html.indexOf('<style id="' + id + '">');
+  assert(at > 0, 'the ' + id + ' block must stay');
+  return html.slice(at, html.indexOf('</style>', at));
+};
+check('એડમિન સ્ક્રીન પણ એપના token પર છે — AA લખાણ, 10px થી નાનું નહીં, reduced motion', () => {
+  for (const id of ADMIN_BLOCKS) {
+    const block = adminBlock(id);
+    const bare = stripFallbacks(block.replace(/\/\*[\s\S]*?\*\//g, '')).match(ADMIN_PALETTE) || [];
+    assert(bare.length === 0, id + ' hard-codes ' + bare.length + ' retired text colour(s): ' +
+      [...new Set(bare.map((x) => x.toUpperCase()))].slice(0, 6).join(', ') + ' — use var(--gray-500/--income/--expense/…)');
+    const tinies = [...stripPrint(block).matchAll(/font-size:\s*\.(\d+)rem/g)]
+      .map((m) => Number((m[1] + '00').slice(0, 2))).filter((n) => n > 0 && n < 63);
+    assert(tinies.length === 0, id + ' sets ' + tinies.length + ' size(s) under 10px on screen (.' +
+      tinies.join('rem, .') + 'rem) — var(--fs-micro,.625rem) is the floor');
+    const forced = (block.match(/transition:[^;}]*!important/g) || []).length;
+    if (forced) {
+      assert(block.includes('prefers-reduced-motion'),
+        id + ' forces ' + forced + ' transition(s) with !important, so the app-wide reduced-motion guard cannot beat them — the block needs its own');
+    }
+  }
+  /* the settings-modal ink ramp: both steps must stay on the AA values they were retuned to */
+  const la = adminBlock('look-a-2026');
+  assert(/--la-ink3:#647571/.test(la) && /--la-ink4:#657470/.test(la),
+    '--la-ink3 / --la-ink4 carry every secondary label in #settingsModal; lightening them back under #647571 / #657470 drops that text below 4.5:1');
+  assert(/\.la-avatar\.g3\{ background:#FDF1E4; color:#946622; \}/.test(la),
+    'the amber avatar initials need 4.5:1 on their own tint (#946622)');
 });
 
 for (const c of checks) {
