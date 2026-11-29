@@ -24,6 +24,7 @@ jobs:
       - run: node tools/refresh-sync.test.cjs
       - run: node tools/party-backup-lock.test.cjs
       - run: node tools/markup-hygiene.test.cjs
+      - run: node tools/copy-hygiene.test.cjs
       - run: node tools/guarantor-pool.test.cjs
       - run: node tools/login-cloud-pull.test.cjs
       - run: node tools/edge-functions.test.mjs

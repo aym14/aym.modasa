@@ -230,7 +230,8 @@ console.log('PASS: Admin Party-request pill replaced by a Home task tile with th
    actually attempt a pull (again and again until it lands), must not need the Auto Sync
    switch for a read-only pull, and must name the reason out loud when it cannot. */
 assert.ok(html.includes('async function nsBootPull()'), 'the page-open pull must be its own retrying step');
-assert.ok(html.includes('if (nsBootTries++ < 8) setTimeout(nsBootPull, 900);'), 'a busy moment must re-arm the attempt, not drop it');
+assert.ok(html.includes('if (nsBootTries++ < 8) { setTimeout(nsBootPull, 900); return false; }'),
+  'a busy moment must re-arm the attempt, not drop it');
 assert.ok(html.includes('pulled = await nsFullPull(true, true)'), 'the boot pull must force the read-only pull past Auto Sync, quietly');
 assert.ok(html.includes('async function nsFullPull(force, quiet)'), 'nsFullPull needs the quiet flag so a refresh does not toast');
 assert.match(html, /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/,
@@ -247,7 +248,15 @@ assert.ok(html.includes("id = 'aymSyncAttention'") && html.includes("setAttribut
 assert.ok(html.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
 assert.ok(html.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
 assert.ok(html.includes("&order=updated_at.desc&limit=1'"), 'the ledger read must take the newest row for the slot');
-console.log('PASS: page open / refresh pulls the latest data and names why it could not');
+/* …and a page that stays open is not left behind: the slow read-only check covers the
+   Auto Sync-off device, and a boot pull that found the line busy retries once after a minute. */
+assert.ok(/setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(html),
+  'the 60-second read-only check has to be wired');
+assert.ok(/if \(!nsSessionOn\(\) \|\| nsCloudEnabled\(\)\) return false;/.test(html),
+  'the slow check must stay out of the way while the 3.5s peek is already running');
+assert.ok(/if \(!nsBootLateQueued\) \{[\s\S]{0,180}\}, 60000\);/.test(html),
+  'a boot pull that found syncing in progress retries once after 60 seconds');
+console.log('PASS: page open / refresh pulls the latest data, keeps pulling while the page is open, and names why it could not');
 
 /* "પાર્ટીમાંથી બેકઅપ અને રીસ્ટોર કાઢી નાખો" — a Party device must not be able to lift a copy
    of the whole ledger, and must not be able to write a backup file back over anyone's books.
@@ -350,9 +359,33 @@ assert.ok(/id="loginCreatePartyLink"[^>]*window\.AYMPartyPasswordLogin\.setup\(/
   'set / reset Party password must stay reachable from the login card');
 assert.ok(/<input type="password" id="loginPassword"[^>]*autocomplete="current-password"/.test(html),
   'the Party password field keeps its autofill contract');
-const cloudLink = (html.match(/<a id="loginCloudPullLink"[\s\S]*?<\/a>/) || [''])[0];
-assert.ok(cloudLink && !/\u2601\ufe0f/.test(cloudLink), 'the cloud link has an <i> icon already; an emoji is the same cloud twice');
-assert.ok(/data-aym-login-copy="cloudPull"/.test(cloudLink), 'the cloud label must follow the login language selector');
+/* Fresh data must not depend on a tapped link: the boot pull reaches the login
+   screen on its own, ahead of the Admin-only gate, and says what it brought. */
+assert.ok(!/id="loginCloudPullLink"/.test(html),
+  'the login card must not carry a manual cloud link — opening the page does it');
+const bootFn = (html.match(/  async function nsBootPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+assert.ok(bootFn.includes('nsLoginScreenPullAllowed()') && bootFn.indexOf('nsLoginScreenPullAllowed()') < bootFn.indexOf('if (!nsAdminOn())'),
+  'the pre-login pull has to run ahead of the Admin gate, or a fresh device waits for a login');
+const allowFn = (html.match(/function nsLoginScreenPullAllowed\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+assert.ok(/get\('login'\) === 'party'\) return false;/.test(allowFn) && /dataset\.role === 'party'\) return false;/.test(allowFn) && /aymPartyReadOnlyCloud/.test(allowFn),
+  'the gate stands down on the public QR, the Party tab and a Party cloud device — the Admin ledger is not their business');
+/* the pull is only worth having if the Admin tab actually triggers it: a fresh device
+   opens on the Party tab, so tapping "Admin" has to re-arm the boot pull right there. */
+assert.ok(/window\.aymArmLoginScreenPull = function\(\)\{ try \{ nsBootArm\(\); nsBootPull\(\); \}/.test(html) &&
+  /if \(role === 'admin' && !\(typeof currentSession !== 'undefined' && currentSession\)\) window\.aymArmLoginScreenPull\(\);/.test(html),
+  'tapping the Admin tab must re-arm the pre-login pull, not wait for a failed login');
+assert.ok(/if \(pulled && nsFreshBefore && nsFreshAfter && nsFreshBefore !== nsFreshAfter\)/.test(bootFn),
+  'a quiet boot pull confirms itself only when the cloud actually changed something');
+/* both reports are Gujarati-first, so the English and Hindi lines have to exist too —
+   read out of the call sites, never re-typed here */
+const bootToasts = [...bootFn.matchAll(/showToast\('([^']+)'\)/g)].map(m => m[1]);
+assert.ok(bootToasts.length === 2, 'the boot pull reports twice: the merged ledger, then the accounts on a fresh device');
+for (const msg of bootToasts) {
+  const parts = html.split('"' + msg + '": "');
+  assert.ok(parts.length === 3, 'each boot-pull report needs exactly a DICT.en and a DICT.hi line: ' + msg);
+  assert.ok(parts[1].split('"')[0] !== msg && parts[2].split('"')[0] !== msg,
+    'and they must be translations, not the Gujarati copied through: ' + msg);
+}
 /* the Gujarati help fallback has to name the label the Gujarati card shows — quoting
    the English button name was the bug, and retyping the label by hand invites a typo */
 const guSetupLabel = (html.match(/COPY\.gu\.setupPartyPassword='([^']*)'/) || [])[1];
@@ -372,8 +405,8 @@ console.log('PASS: login card (one registration door, keyed labels, honest accen
    agree with each other, so both halves are pinned together. */
 const linkRow = html.slice(html.indexOf('<div class="login-links">'), html.indexOf('</div>', html.indexOf('<div class="login-links">')));
 const rowOrder = (linkRow.match(/id="(login\w+)"/g) || []).map((s) => s.slice(4, -1));
-assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginRegisterPartyLink', 'loginCreatePartyLink', 'loginCloudPullLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
-  'Party links must read registration → password → cloud → help, got ' + rowOrder.join(' · '));
+assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginRegisterPartyLink', 'loginCreatePartyLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
+  'Party links must read registration → password → help, got ' + rowOrder.join(' · '));
 assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
 assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');
@@ -386,6 +419,19 @@ for (const cls of ['is-one-line', 'is-one-line-compact']) {
 assert.ok(/login-links\.is-one-line\{flex-wrap:nowrap!important/.test(html), 'the one-line row must switch wrap off');
 assert.ok(!/login-links\.is-one-line[^{]*\{[^}]*font-size:\.?[0-5][0-9]?rem/.test(html),
   'one-line mode may not push the labels under the 10px floor');
+/* one line keeps the labels' case, because the card is wide enough for it now.  The
+   880px card plus the 43vw brand pane is at most 95vw, so it still fits a 900px window,
+   and aymFitLoginLinks() gives the row back its wrap when even that is not enough. */
+assert.ok(/body\.ns2026 \.login-card\{flex:0 1 auto!important;width:min\(880px,52vw\)!important;max-width:880px!important/.test(html),
+  'the Party card has to stay wide enough to carry one uppercase help line');
+assert.ok(!/login-links\.is-one-line a\{[^}]*text-transform:none/.test(html),
+  'the one-line rule may not push the row out of the labels\u2019 uppercase any more');
+assert.ok(!/\.login-card\{width:min\(760px,47vw\)/.test(html),
+  'the 1500px-only widening is retired \u2014 880px applies from 900px up');
+const upIdx = html.indexOf('.login-links.is-one-line a{text-transform:uppercase;letter-spacing:.06em}');
+assert.ok(upIdx > 0 && /@media\(min-width:900px\)\{[^{}]*$/.test(html.slice(Math.max(0, upIdx - 700), upIdx)),
+  'the uppercase has to sit inside the \u2265900px block, so the 430px mobile card is untouched');
+
 const paintFn = (html.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(/if\(window\.aymFitLoginLinks\)window\.aymFitLoginLinks\(\);/.test(paintFn),
   'relabelling changes the row width, so paintLoginCopy itself has to re-measure (boot and resize do too)');

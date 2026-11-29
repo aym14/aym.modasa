@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.114 — લોગિન કાર્ડની બધી મદદ લિંક એક જ લીટીમાં (જગ્યા હોય ત્યારે), Party ક્રમ: રજિસ્ટ્રેશન · પાસવરડ · ક્લાઉડ · મદદ */
+/* AYM Smart Ledger v1.2.117 — પાનું ખુલ્લું રહે તોય દર 60 સેકન્ડે તાજું; Auto Sync બંધ હોય તોય વાંચવું ચાલુ, મોકલાતું નથી — અને 8 કોશિશ પછી એક વાર 60 સેકન્ડે ફરી કોશિશ */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.114-admin-ui-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.117-admin-ui-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
