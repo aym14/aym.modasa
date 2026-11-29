@@ -12,6 +12,7 @@ new vm.Script(fs.readFileSync('site/party-cloud.js', 'utf8'));
 new vm.Script(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'));
 new vm.Script(fs.readFileSync('site/admin-account-recovery.js', 'utf8'));
 new vm.Script(fs.readFileSync('site/party-requests.js', 'utf8'));
+new vm.Script(fs.readFileSync('site/push-notify.js', 'utf8'));
 const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
@@ -27,8 +28,9 @@ assert.match(fs.readFileSync('site/sw.js', 'utf8'), /'\.\/admin-account-recovery
 assert.match(html, /party_invite/, 'invite registration entry point is required');
 assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
 assert.match(html, /completeInviteRegistration/, 'verified Party password setup is required');
-assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-6/, 'request UI cache version must be explicit for the Admin inbox-tile build');
-assert.match(html, /party-cloud\.js\?v=party-beat-push-1/, 'the Party side-car holds a Realtime subscription now, so a browser must not reuse a stale copy of it');
+assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-7/, 'request UI cache version must be explicit for the Admin inbox-tile build');
+assert.match(html, /party-cloud\.js\?v=party-beat-push-2/, 'the Party side-car carries the phone notices too now, so a browser must not reuse a stale copy of it');
+assert.match(html, /push-notify\.js\?v=push-notify-1/, 'a second script tag is not the whole job: it needs its own explicit version, or an updated deploy stays invisible to a cached page');
 assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /function clearLocalLedgerSession\(\)\{try\{localStorage\.removeItem\('fm_session_v1'\)/, 'successful Party login must clear stale local ledger sessions');
@@ -158,7 +160,7 @@ async function emailRegression(){
 }
 emailRegression().catch(error=>{console.error(error);process.exitCode=1;});
 
-for (const syncedFile of ['index.html', 'sw.js', 'party-cloud.js', 'party-requests.js', 'party-mobile-email-login.js', 'admin-account-recovery.js', 'licensing-config.json', 'manifest.json']) {
+for (const syncedFile of ['index.html', 'sw.js', 'party-cloud.js', 'party-requests.js', 'party-mobile-email-login.js', 'admin-account-recovery.js', 'licensing-config.json', 'manifest.json', 'push-notify.js']) {
   assert.equal(
     fs.readFileSync(syncedFile, 'utf8'),
     fs.readFileSync('site/' + syncedFile, 'utf8'),

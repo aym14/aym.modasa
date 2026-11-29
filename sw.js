@@ -1,7 +1,7 @@
-/* AYM Smart Ledger v1.2.119 — પાનું ખુલ્લું રહે તોય દર 60 સેકન્ડે તાજું; Auto Sync બંધ હોય તોય વાંચવું ચાલુ, મોકલાતું નથી — અને 8 કોશિશ પછી એક વાર 60 સેકન્ડે ફરી કોશિશ */
+/* AYM Smart Ledger v1.2.120 — ટૅબ બંધ હોય ત્યારેય ફોન પર સૂચના: worker push સાંભળે, નોંધમાં સંખ્યા નહીં ફક્ત વાક્ય, ટૅપ કરો તો એ જ read-only pull તાજું લાવે */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.119-admin-ui-1';
-const APP_SHELL = ['./index.html', './party-cloud.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.120-push-1';
+const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -25,6 +25,58 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
+  })());
+});
+
+/* ---- phone notices (v1.2.120) -----------------------------------------------------------
+   The only place a notification is ever shown. The body arrives encrypted with this device's own
+   keys, so even the push provider cannot read it, and it carries a title, a sentence and a tag -
+   never a figure. `tag` is what keeps ten saves from becoming ten stacked notices: a notice with
+   the same tag replaces the one already on the screen.
+   A tap does not "open a record": it hands the kind back to the page, which pulls through the
+   same read-only path the user would have used. That keeps this file free of any data access, so
+   row level security stays the only answer to "what may this device see". */
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (_) { payload = {}; }
+  const title = String(payload.t || 'AYM Ledger').slice(0, 90);
+  const body = String(payload.b || '').slice(0, 240);
+  const kind = String(payload.k || '').slice(0, 24);
+  const tag = String(payload.g || ('aym-' + (kind || 'notice'))).slice(0, 80);
+  event.waitUntil((async () => {
+    try {
+      await self.registration.showNotification(title, {
+        body, tag, icon: './icons/app-icon-192.png', badge: './icons/app-icon-192.png',
+        data: { kind }, renotify: false, silent: false,
+        vibrate: [14, 45, 14]
+      });
+    } catch (error) {
+      /* a platform that refuses options it does not know still gets the plain notice */
+      await self.registration.showNotification(title, { body, tag, data: { kind } }).catch(() => {});
+    }
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  const kind = String((event.notification.data && event.notification.data.kind) || '');
+  event.notification.close();
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+      try { client.postMessage({ type: 'aym-notify-tap', kind }); } catch (_) {}
+      if (typeof client.focus === 'function') { try { await client.focus(); return; } catch (_) {} }
+    }
+    /* nothing open: the notice opened the app, and the app pulls what it always pulls */
+    try { await self.clients.openWindow('./index.html'); } catch (_) {}
+  })());
+});
+
+/* the browser rotated or dropped this device's subscription: the page re-registers, because only
+   the page has a session to register with. */
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) { try { client.postMessage({ type: 'aym-notify-renew' }); } catch (_) {} }
   })());
 });
 
