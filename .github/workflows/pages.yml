@@ -17,18 +17,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: node tools/healthcheck.cjs
-      - run: node tools/i18n-language.test.cjs
-      - run: node tools/join-qr.test.cjs
-      - run: node tools/admin-inbox-tile.test.cjs
-      - run: node tools/refresh-sync.test.cjs
-      - run: node tools/party-backup-lock.test.cjs
-      - run: node tools/markup-hygiene.test.cjs
-      - run: node tools/copy-hygiene.test.cjs
-      - run: node tools/guarantor-pool.test.cjs
-      - run: node tools/login-cloud-pull.test.cjs
-      - run: node tools/edge-functions.test.mjs
-      - run: node tools/server.test.mjs
+      # One entry point, so CI cannot drift behind package.json again: the suite used to be
+      # spelled out here tool-by-tool and quietly missed tools/push-send.test.mjs and
+      # tools/push-notify.test.mjs (14 tools in `npm test`, 12 listed).
+      - name: Test suite (every tool in `npm test`)
+        run: npm test
+      # `npm test` is static greps — it cannot see a login page that never finishes booting,
+      # which is exactly how v1.2.124 shipped a frozen card.  The probe needs jsdom, and the app
+      # deliberately has no dependencies, so jsdom is installed for this step alone and pinned to
+      # the version the probe was written against.  A hang prints nothing, hence `timeout`.
+      - name: Login boot probe
+        run: |
+          npm install --no-save --no-package-lock jsdom@31.0.1
+          timeout 180 node tools/login-boot-probe.cjs site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
