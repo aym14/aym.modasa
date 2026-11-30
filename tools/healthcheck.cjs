@@ -17,7 +17,7 @@ const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
-assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-5/, 'Admin account recovery must load on the login page');
+assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-6/, 'Admin account recovery must load on the login page');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /await supabaseEnsureAdmin\(\)/, 'Admin recovery must use the protected organization membership check');
 const recoverySource = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
 assert.match(recoverySource, /links\.insertBefore\(button, anchor && anchor\.parentNode === links \? anchor : links\.firstChild\)/,
@@ -446,11 +446,27 @@ const recoverySource2 = fs.readFileSync('site/admin-account-recovery.js', 'utf8'
 assert.ok(!/aymDivideLoginLinks/.test(recoverySource2), 'the recovery module may not paint the row either');
 assert.ok(!/button\.hidden = false;[\s\S]{0,240}(classList|setAttribute|innerHTML|appendChild|insertBefore)/.test(recoverySource2),
   'addUi is a MutationObserver callback watching class — its steady state may not write to the DOM at all, or the login page never finishes booting');
-assert.match(recoverySource2, /links\.parentNode\.insertBefore\(panel, links\.nextSibling\)/,
-  'the restore panel opens below the help row — the trigger lives inside that row now, so a panel beside it becomes one more flex item and squeezes the links to the edges');
-assert.ok(!/button\.parentNode\.insertBefore\(panel/.test(recoverySource2), 'it may not open next to its trigger again');
-assert.ok(!/panel\.style\.cssText/.test(recoverySource2),
-  'the panel is styled by the card, not by inline styles, so a reload and the language table reach it');
+/* v1.2.127: the restore option opens the way `Set / Reset Party Password` does — the card has a
+   fourth panel of its own markup, and opening it hides the login form.  Pinned on both sides,
+   because a panel the script builds (the older shape) and a panel the HTML owns disagree about the
+   language table, the card's accent, and what closes it. */
+assert.match(html, /<div id="adminRecoveryBlock" style="display:none;"[^>]*aria-labelledby="aymAdminRecoveryLead">[\s\S]{0,700}id="aymAdminRecoveryEmail"[\s\S]{0,900}id="aymAdminRecoveryOtpWrap"/,
+  'the Admin restore box has to be the card markup, with its email field and OTP step inside it');
+const recoveryAt = html.indexOf('id="adminRecoveryBlock"');
+assert.ok(recoveryAt > html.indexOf('id="forgotFormBlock"') && recoveryAt < html.indexOf('<div class="login-footer"'),
+  'the box sits beside the other login panels — inside the card, before its footer');
+assert.equal((html.match(/hideAdminRecoveryBox\(\);/g) || []).length, 4,
+  'every other panel of the card (login, signup, forgot, verify) has to close the restore box');
+assert.match(html, /showLoginForm = function \(\) \{\n  hideAdminRecoveryBox\(\);/,
+  'the box closes the way the password box closes: through showLoginForm');
+assert.ok(!/aymAdminRecoveryPanel|panel\.innerHTML|panel\.style\.cssText/.test(recoverySource2),
+  'the module may not build or style the box — index.html owns it, and the ?v= pin keeps the two in step');
+assert.match(recoverySource2, /function openPanel\(\) \{[\s\S]{0,900}'verifyMobileBlock'\]\.forEach/,
+  'opening it hides the other four panels, as showForgotForm does');
+assert.match(recoverySource2, /button\.addEventListener\('click', openPanel\);\n      wireBox\(\);/,
+  'the box is static markup, so its two buttons are wired once — right after the option is inserted');
+assert.match(html, /\.ns-party-register-cta\{[^}]*cursor:pointer/,
+  'the registration line is a control, so it has to answer with the LOG IN button’s pointer');
 assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
 assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');

@@ -9835,7 +9835,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.126</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.127</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9914,6 +9914,17 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 </div>
 <div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
 </div>
+<div id="adminRecoveryBlock" style="display:none;" role="region" aria-labelledby="aymAdminRecoveryLead">
+<p class="aym-ar-lead" id="aymAdminRecoveryLead">Admin ખાતું પાછું લાવવા તમારો નોંધાયેલ ઈમેલ નાખો — OTP કોડ એ ઈમેલ પર આવશે.</p>
+<div class="form-group"><label><i class="fas fa-envelope"></i> Admin ઈમેલ</label><input type="email" id="aymAdminRecoveryEmail" autocomplete="email" inputmode="email" maxlength="254" placeholder="તમારો Admin ઈમેલ લખો"></div>
+<div id="aymAdminRecoveryStatus" role="status" aria-live="polite"></div>
+<div id="aymAdminRecoveryOtpWrap" hidden>
+<div class="form-group"><label><i class="fas fa-shield-halved"></i> ઈમેલ OTP</label><input type="text" id="aymAdminRecoveryOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="ઈમેલમાં આવેલો કોડ દાખલ કરો"></div>
+</div>
+<button type="button" class="btn-login" id="aymAdminRecoverySend"><i class="fas fa-paper-plane" aria-hidden="true"></i> OTP મોકલો</button>
+<button type="button" class="btn-login" id="aymAdminRecoveryVerify" hidden><i class="fas fa-circle-check" aria-hidden="true"></i> OTP ચકાસીને ખાતું લાવો</button>
+<div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
+</div>
 </div>
 <div class="login-footer" role="contentinfo"><i class="fas fa-shield-alt"></i> સુરક્ષિત સ્થાનિક હિસાબ · Ansar Yuva Mandal - Modasa</div>
 </div>
@@ -9926,7 +9937,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.126</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.127</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -14796,6 +14807,7 @@ LedgerFeatures.identity.updateAdminButtons = function () {
   updateFabVisibility();
 };
 LedgerFeatures.identity.showLoginForm = function () {
+  hideAdminRecoveryBox();
   $('#loginFormBlock').style.display = 'block';
   $('#signupFormBlock').style.display = 'none';
   $('#forgotFormBlock').style.display = 'none';
@@ -14817,15 +14829,26 @@ LedgerFeatures.identity.showLoginForm = function () {
 LedgerFeatures.identity.showSignupForm = function () {
   $('#loginFormBlock').style.display = 'none';
   $('#signupFormBlock').style.display = 'block';
+  hideAdminRecoveryBox();
   $('#forgotFormBlock').style.display = 'none';
   $('#verifyMobileBlock').style.display = 'none';
   $('#signupError').textContent = '';
   $('#signupName').focus();
 };
+/* v1.2.127: Admin restore is the card's fourth panel. `#forgotFormBlock` closes the other panels
+   when it opens, so the restore box has to be closed by them too — and by `showLoginForm`, which is
+   what its own `લોગિન પર પાછા` link calls. The box is the card's own markup now, not script-built:
+   its labels arrive in the chosen language before boot finishes, and the card's field, button and
+   link-row styles reach it without a single rule of its own. */
+function hideAdminRecoveryBox() {
+  const box = $('#adminRecoveryBlock');
+  if (box) box.style.display = 'none';
+}
 LedgerFeatures.identity.showForgotForm = function () {
   $('#loginFormBlock').style.display = 'none';
   $('#signupFormBlock').style.display = 'none';
   $('#forgotFormBlock').style.display = 'block';
+  hideAdminRecoveryBox();
   $('#verifyMobileBlock').style.display = 'none';
   $('#forgotStep1').style.display = 'block';
   $('#forgotStep2').style.display = 'none';
@@ -14891,6 +14914,7 @@ LedgerFeatures.identity.showVerifyMobileForm = function () {
   $('#signupFormBlock').style.display = 'none';
   $('#forgotFormBlock').style.display = 'none';
   $('#verifyMobileBlock').style.display = 'block';
+  hideAdminRecoveryBox();
   $('#verifyStep1').style.display = 'block';
   $('#verifyStep2').style.display = 'none';
   $('#verifyError').textContent = '';
@@ -27208,7 +27232,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.126', code: 126 };
+var APP = { version: '1.2.127', code: 127 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -30966,7 +30990,7 @@ var APP = { version: '1.2.126', code: 126 };
     "🔒 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ડિવાઇસમાં એ બંધ છે.": "🔒 बैकअप और बैकअप से रिस्टोर केवल एडमिन कर सकते हैं — पार्टी डिवाइस पर वे बंद हैं।", "પાર્ટી ડિવાઇસ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.": "पार्टी डिवाइस पर बैकअप लेना और बैकअप से रिस्टोर करना बंद है — केवल एडमिन यह कर सकता है।"
   });
 
-  /* v1.2.126: Admin restore પેનલની પહેલી લીટી એક પૂરું વાક્ય છે, એટલે એ DICT.en અને DICT.hi
+  /* v1.2.127: Admin restore પેનલની પહેલી લીટી એક પૂરું વાક્ય છે, એટલે એ DICT.en અને DICT.hi
      બંનેમાં જોડ સાથે નોંધાયેલી છે — એ વગર અંગ્રેજી પાનામાં એ અડધી અનુવાદિત છપાય, અને એ જ
      અડધી લીટી ભાષા-કવચના ratchet ને દેખાય. */
   Object.assign(DICT.en, { 'તમારા Admin ઈમેલ પર OTP કોડ મોકલાય, પછી આ ડિવાઇસ પર ખાતું પાછું આવશે.': 'An OTP code goes to your Admin email, then the account comes back on this device.' });
@@ -30974,11 +30998,16 @@ var APP = { version: '1.2.126', code: 126 };
 
   /* the update note is Gujarati-only; without a pair of its own the English card shows a
      Gujarati sentence inside an English sentence, which reads as a bug in the language switch. */
-  Object.assign(DICT.en, { 'લોગિન કાર્ડ સ્પષ્ટ: Party રજિસ્ટ્રેશન હવે LOG IN ની બરાબર નીચે છે, Admin restore પેનલ મદદ લિંકની પંક્તિની નીચે પોતાના બ્લોકમાં ખૂલે છે (એટલે લિંકો સાથે ભેગી દબાતી નથી), અને દરેક વિકલ્પ પોતાના ઘેરાલામાં છૂટો દેખાય.': 'Login card cleared up: Party registration sits right under LOG IN, the Admin restore panel opens below the help links instead of squeezing between them, and every option keeps its own outline.' });
-  Object.assign(DICT.hi, { 'લોગિન કાર્ડ સ્પષ્ટ: Party રજિસ્ટ્રેશન હવે LOG IN ની બરાબર નીચે છે, Admin restore પેનલ મદદ લિંકની પંક્તિની નીચે પોતાના બ્લોકમાં ખૂલે છે (એટલે લિંકો સાથે ભેગી દબાતી નથી), અને દરેક વિકલ્પ પોતાના ઘેરાલામાં છૂટો દેખાય.': 'लॉगिन कार्ड साफ़-सुथरा: Party रजिस्ट्रेशन अब LOG IN के ठीक नीचे, Admin restore पैनल सहायता लिंकों के नीचे खुलता है (उनके बीच दबता नहीं), और हर विकल्प अपनी अलग बॉक्स में दिखता है।' });
+  Object.assign(DICT.en, { 'Admin restore હવે `Set / Reset Party Password` જેવું બોક્સ ખોલે છે — લોગિન ફોર્મની જગ્યાએ પોતાનું પેનલ, ઈમેલ-OTP-ચકાસણી એક જ લીટીમાં, અને `લોગિન પર પાછા` થી પાછું. `New Party Registration` પર કર્સર હવે `Log in` જેવો hand છે.': 'Admin restore now opens its own panel in place of the login form — the same exchange `Set / Reset Party Password` does — email, OTP and verification in one column, with `Back to login` underneath. The cursor over `New Party Registration` is the LOG IN hand now.' });
+  Object.assign(DICT.hi, { 'Admin restore હવે `Set / Reset Party Password` જેવું બોક્સ ખોલે છે — લોગિન ફોર્મની જગ્યાએ પોતાનું પેનલ, ઈમેલ-OTP-ચકાસણી એક જ લીટીમાં, અને `લોગિન પર પાછા` થી પાછું. `New Party Registration` પર કર્સર હવે `Log in` જેવો hand છે.': 'Admin restore अब लॉगिन फ़ॉर्म की जगह अपना पैनल खोलता है — बिल्कुल वैसे ही जैसे `Set / Reset Party Password` खोलता है — ईमेल, OTP और जाँच एक ही स्तंभ में, नीचे `लॉगिन पर वापस`। `New Party Registration` पर अब वही hand cursor है जो LOG IN पर है।' });
 
   Object.assign(DICT.en, { 'ખાતા પર નોંધાયેલો મોબાઇલ નંબર કે યુઝરનેમ અને તમારો પાસવર્ડ વાપરો.': 'Use the mobile number or username on your account and your password.' });
   Object.assign(DICT.hi, { 'ખાતા પર નોંધાયેલો મોબાઇલ નંબર કે યુઝરનેમ અને તમારો પાસવર્ડ વાપરો.': 'खाते पर पंजीकृत मोबाइल नंबर या यूज़रनेम और अपना पासवर्ड डालें।' });
+
+  Object.assign(DICT.en, { 'Admin ખાતું પાછું લાવવા તમારો નોંધાયેલ ઈમેલ નાખો — OTP કોડ એ ઈમેલ પર આવશે.': 'To bring the Admin account back, enter your registered email — an OTP code arrives on it.' });
+  Object.assign(DICT.hi, { 'Admin ખાતું પાછું લાવવા તમારો નોંધાયેલ ઈમેલ નાખો — OTP કોડ એ ઈમેલ પર આવશે.': 'Admin खाता लौटाने के लिए अपना पंजीकृत ईमेल डालें — OTP कोड उसी ईमेल पर आएगा।' });
+  Object.assign(DICT.en, { 'તમારો Admin ઈમેલ લખો': 'Enter your Admin email', 'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'Enter the code that arrived by email', 'OTP ચકાસીને ખાતું લાવો': 'Verify the OTP and bring the account back' });
+  Object.assign(DICT.hi, { 'તમારો Admin ઈમેલ લખો': 'अपना Admin ईमेल डालें', 'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'ईमेल में आया कोड डालें', 'OTP ચકાસીને ખાતું લાવો': 'OTP जाँचें और खाता लौटाएँ' });
 
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
@@ -32512,11 +32541,11 @@ var APP = { version: '1.2.126', code: 126 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.126",
-  "code": 126,
+  "version": "1.2.127",
+  "code": 127,
   "date": "2026-11-29",
-  "notes": "લોગિન કાર્ડ સ્પષ્ટ: Party રજિસ્ટ્રેશન હવે LOG IN ની બરાબર નીચે છે, Admin restore પેનલ મદદ લિંકની પંક્તિની નીચે પોતાના બ્લોકમાં ખૂલે છે (એટલે લિંકો સાથે ભેગી દબાતી નથી), અને દરેક વિકલ્પ પોતાના ઘેરાલામાં છૂટો દેખાય.",
-  "versionCode": 126
+  "notes": "Admin restore હવે `Set / Reset Party Password` જેવું બોક્સ ખોલે છે — લોગિન ફોર્મની જગ્યાએ પોતાનું પેનલ, ઈમેલ-OTP-ચકાસણી એક જ લીટીમાં, અને `લોગિન પર પાછા` થી પાછું. `New Party Registration` પર કર્સર હવે `Log in` જેવો hand છે.",
+  "versionCode": 127
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -47788,29 +47817,27 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   /* v1.2.124 — એક જ કાર્ડ પર વિકલ્પો ભેગા મળીને એક વાક્ય જેવા ન લાગે તે માટે દરેક
      વિકલ્પની પહેલાં પાતળી ઊબી રેખા. પાર્ટી રજિસ્ટ્રેશન LOG IN ની ઉપર બોક્સમાં ખસ્યું
      (પ્રથમ વખત આવનાર માટે એ જ સૌથી જરૂરી છે), અને Admin restore સામાન્ય લિંક બન્યું. */
-  /* v1.2.126: દરેક વિકલ્પ પોતાનો ઘેરાલો પહેરે. flex items વચ્ચેની ભાત દરેક વખતે લાંબી
+  /* v1.2.127: દરેક વિકલ્પ પોતાનો ઘેરાલો પહેરે. flex items વચ્ચેની ભાત દરેક વખતે લાંબી
      ખેંચાતી અને છુપાયેલી લિંક હોય ત્યારે હવામાં ટાંગેતી; ઘેરાલો એ જ સ્પષ્ટતા વધારે સ્થિર રીતે આપે.
      અને હવે JS માંથી કોઈ class લખાતું નથી — એ જ કારણ હતું કે કાર્ડ ક્યારેય બૂટ પૂરું કરતું નહીં. */
   body.ns2026 .login-card .login-links{align-items:center!important;row-gap:8px!important}
   body.ns2026 .login-card .login-links > a,
-  body.ns2026 .login-card .login-links > button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid #dbeae4;border-radius:999px;background:#f5faf8;color:#146a5c;font-weight:600;text-transform:uppercase;letter-spacing:.03em;line-height:1.35}
+  body.ns2026 .login-card .login-links > button{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:5px 11px;border:1px solid #dbeae4;border-radius:999px;background:#f5faf8;color:#146a5c;font-weight:600;text-transform:uppercase;letter-spacing:.03em;line-height:1.35}
   body.ns2026 .login-card .login-links > a:hover,
   body.ns2026 .login-card .login-links > button:hover{background:#eaf5f1;border-color:#bfdcd2;color:#0b5346}
   body.ns2026 .login-card .login-links > button{margin:0;font:inherit;font-size:.68rem;cursor:pointer;text-align:left;white-space:normal}
   body.ns2026 .login-card .login-links > button i{font-size:.9em;opacity:.85}
-  body.ns2026 .login-card .ns-party-register-cta{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:10px 12px;border:1px solid #b8d3cc;border-radius:10px;background:#f4faf7;color:#12685b;font:600 .8rem/1.35 var(--font,system-ui);text-align:center;text-decoration:none;letter-spacing:.02em}
-  body.ns2026 .login-card .ns-party-register-cta:hover{background:#eaf5f1}
+  /* v1.2.127: `cursor` was the tell that this was not a control — an <a> with no href gets no hand
+     pointer, while the LOG IN button above it does (`.login-card .btn-login{cursor:pointer}`). The
+     two ask for the same thing, so both answer the same way, and hover says it before the click. */
+  body.ns2026 .login-card .ns-party-register-cta{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:10px 12px;border:1px solid #b8d3cc;border-radius:10px;background:#f4faf7;color:#12685b;font:600 .8rem/1.35 var(--font,system-ui);text-align:center;text-decoration:none;letter-spacing:.02em;cursor:pointer}
+  body.ns2026 .login-card .ns-party-register-cta:hover{background:#e9f5f0;border-color:#9fc7bd;color:#0b5346}
   body.ns2026 .login-card .ns-party-register-cta i{margin-inline-end:6px;opacity:.9}
-  body.ns2026 #aymAdminRecoveryPanel{display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:14px 15px;border:1px solid #cbded7;border-radius:12px;background:#f7fbf9;text-align:left;box-shadow:0 1px 2px rgba(16,40,34,.05)}
-  body.ns2026 #aymAdminRecoveryPanel > strong{display:block;font-size:.86rem;letter-spacing:.01em}
-  body.ns2026 #aymAdminRecoveryPanel p.aym-ar-lead{margin:6px 0 4px;font-size:.78rem;line-height:1.5;color:#4b5f58}
-  body.ns2026 #aymAdminRecoveryPanel label{display:block;margin:9px 0 4px;font-size:.7rem;font-weight:700;color:#41534d;text-transform:none;letter-spacing:0}
-  body.ns2026 #aymAdminRecoveryPanel input{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #bacbc4;border-radius:9px;background:#fff;font:inherit;color:inherit}
-  body.ns2026 #aymAdminRecoveryPanel #aymAdminRecoveryStatus{min-height:1.3em;margin-top:8px;font-size:.74rem;line-height:1.45;overflow-wrap:anywhere}
-  body.ns2026 #aymAdminRecoveryPanel .aym-ar-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
-  body.ns2026 #aymAdminRecoveryPanel .aym-ar-actions button{padding:8px 13px;border:1px solid #0f6f60;border-radius:9px;background:#0f6f60;color:#fff;font:600 .78rem/1.2 var(--font,system-ui);cursor:pointer;text-transform:none;letter-spacing:0;white-space:normal}
-  body.ns2026 #aymAdminRecoveryPanel .aym-ar-actions button#aymAdminRecoveryClose{background:#fff;color:#146a5c;border-color:#bfdcd2}
-  body.ns2026 #aymAdminRecoveryPanel .aym-ar-actions button[hidden]{display:none}
+  /* v1.2.127: the box is a card panel now, so only its lead line needs a rule — `.form-group`,
+     `.btn-login` and `.login-links` carry everything else, exactly as the Party password box does. */
+  body.ns2026 .login-card .aym-ar-lead{margin:0 0 8px;font-size:.7rem;line-height:1.5;color:var(--gray-600);font-family:var(--font)}
+  body.ns2026 .login-card #aymAdminRecoveryStatus:not(:empty){margin:8px 0 0;font-size:.72rem;line-height:1.45;overflow-wrap:anywhere}
+  body.ns2026 .login-card #aymAdminRecoveryStatus:not(.login-error):not(:empty){color:var(--income);font-weight:700}
   body.ns2026 .login-card.is-party .ns-party-otp-note{display:block!important;margin:9px 0 0!important;text-align:center!important;color:var(--gray-500,#65766e)!important;font-size:.77rem!important;line-height:1.5!important}
   body.ns2026 .login-footer{display:none!important}
 }
@@ -48690,7 +48717,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
 }
 </style>
  <script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-13"></script>
- <script defer src="./admin-account-recovery.js?v=admin-recovery-5"></script>
+ <script defer src="./admin-account-recovery.js?v=admin-recovery-6"></script>
 <style id="settings-options-compact-preview-v1">
 @media screen {
   body #settingsModal .ws-settings-home-search {
