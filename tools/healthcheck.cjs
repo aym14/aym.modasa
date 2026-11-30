@@ -37,13 +37,18 @@ assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /funct
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /clearLocalLedgerSession\(\);\s*localStorage\.setItem\('aym_phone_auth_v1'/, 'Party login must restore from the authenticated cloud snapshot after reload');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /localStorage\.setItem\('aym_phone_auth_v1'[\s\S]{0,700}localStorage\.setItem\('aym_login_door_v1','party'\)/, 'a Party login must also say which door this browser is behind, or the Admin page will adopt the Party session again');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /cache:'no-store'/, 'Party ledger projection must be fetched fresh from the network');
-assert.match(html, /usernameField\.type = isPartyLogin \? 'tel' : 'text'/, 'Party login must use a mobile field');
+assert.ok(html.indexOf("usernameField.type = 'text'") > 0, 'the single identity field stays a text box, so a username or a mobile number both fit');
 assert.match(html, /window\.AYMPartyPasswordLogin\.login\(mobile, pw/, 'Party login must submit inline without opening a login dialog');
-/* one door (v1.2.121): the card asks for mobile + username + password and resolves the role
+/* one door (v1.2.121) with one identity field (v1.2.122): the card asks for the mobile or the
+   username plus the password and resolves the role
    itself, so there is no Admin/Party tab left to click into the wrong one */
 assert.ok(!/<button class="login-tab/.test(html), 'the login card must not offer two doors again');
-assert.match(html, /<input type="tel" id="loginMobile" inputmode="numeric"/, 'the login card needs its own mobile field');
-assert.match(html, /x\.role === 'admin' && byKey\(x\) && byMobile\(x\)/, 'the login resolves the Admin door from the account, not from a tab');
+assert.ok(!/id="loginMobile"/.test(html), 'the card asks for an identity once: no second mobile field next to the username field');
+assert.ok(html.indexOf('id="loginUsernameLabelText" data-aym-login-copy="usernameMobile"') > 0, 'the one identity field is labelled mobile-or-username');
+assert.ok(html.indexOf("COPY.en.usernameMobile='MOBILE / USERNAME'") > 0, 'the one identity label names both shapes of identity, never a door');
+assert.ok(!/buttonCopy = isPartyLogin \? 'partyLoginButton'/.test(html), 'the submit button stays "લોગિન કરો" for both doors');
+assert.ok(!/passwordCopy = isPartyLogin/.test(html) && !/copyKey = isPartyLogin/.test(html), 'labels do not flip to Party wording under one door');
+assert.match(html, /x\.role === 'admin' && byKey\(x\)/, 'the login resolves the Admin door from the account, not from a tab');
 assert.match(html, /localStorage\.setItem\('aym_login_door_v1', u\.role === 'admin' \? 'admin' : 'party'\)/, 'every successful login records its door');
 assert.match(html, /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return;/, 'a Party restore must refuse to run behind an Admin door');
 assert.match(html, /currentSession && currentSession\.role === 'party'/, 'log-out must follow the session role, not a page flag');

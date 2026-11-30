@@ -776,7 +776,7 @@ check('the server-side signal is read-only, and only the triggers may write it',
 function oneDoorChecks() {
   let resolver;
   try {
-    resolver = cut("  const unEl = $('#loginUsername'), pwEl = $('#loginPassword'), mobEl = $('#loginMobile');",
+    resolver = cut("  const unEl = $('#loginUsername'), pwEl = $('#loginPassword');",
       "  if (!aymPwMatches(u.password, pw)) {", 'the one-door resolver');
   } catch (e) { failures.push('one-door resolver not found: ' + e.message); return; }
 
@@ -784,10 +784,10 @@ function oneDoorChecks() {
   const PARTY = { id: 'p1', username: '8765432109', name: 'Party A', role: 'party', mobile: '+91 87654 32109' };
 
   function run(fields, users, withService) {
+    /* one field, so every case below types a single identity into #loginUsername */
     const box = {
       '#loginUsername': { value: fields.username || '' },
       '#loginPassword': { value: fields.password || '' },
-      '#loginMobile': { value: fields.mobile || '' },
       '#loginError': { textContent: '' },
       '#loginSubmitBtn': { innerHTML: 'x', disabled: false },
     };
@@ -808,23 +808,25 @@ function oneDoorChecks() {
 
   const byUsername = run({ username: 'mandaladmin', password: 'pw' }, [PARTY, ADMIN]);
   check('an Admin username opens the Admin door', byUsername.out === ADMIN && byUsername.seen.party === null);
-  const byMobile = run({ mobile: '98765 43210', password: 'pw' }, [PARTY, ADMIN]);
-  check('the same Admin is found from the mobile field alone', byMobile.out === ADMIN);
-  const partyCloud = run({ username: '8765432109', password: 'pw' }, [ADMIN, PARTY]);
+  const byMobile = run({ username: '98765 43210', password: 'pw' }, [PARTY, ADMIN]);
+  check('the same Admin is found when the mobile number is typed in that field instead', byMobile.out === ADMIN);
+  const partyCloud = run({ username: '87654 32109', password: 'pw' }, [ADMIN, PARTY]);
   check('a Party account is handed to the cloud Party service with its mobile',
     partyCloud.out === 'party-handoff' && partyCloud.seen.party && partyCloud.seen.party.mobile === '8765432109');
   check('and the card reveals the Party links for that door', partyCloud.seen.mode === 'party');
   /* a name from one account and a mobile from another must not open the Admin door — but the
      mobile still gets its chance at the Party service, since a Party record may not be on this
      device yet (that is the fresh-phone case the retry wrappers exist for) */
-  const mixed = run({ username: 'mandaladmin', mobile: '8765432109', password: 'pw' }, [ADMIN, PARTY]);
-  check('mismatched username and mobile never open the Admin door',
-    mixed.out !== ADMIN && mixed.seen.party && mixed.seen.party.mobile === '8765432109');
+  /* a name that belongs to a Party must not open the Admin door; and since the Party service
+     authenticates by mobile, the card asks for the number rather than guess at it */
+  const mixed = run({ username: 'Party A', password: 'pw' }, [ADMIN, PARTY]);
+  check('a Party name never opens the Admin door and asks for the mobile number',
+    mixed.out !== ADMIN && !mixed.seen.party && /મોબાઇલ નંબર લખો/.test(mixed.error), 'got ' + JSON.stringify(mixed.error));
   const noservice = run({ username: '8765432109', password: 'pw' }, [ADMIN, PARTY], false);
   check('without the Party service it says so instead of throwing',
     /સેવા ઉપલબ્ધ નથી/.test(noservice.error), 'got ' + JSON.stringify(noservice.error));
   const empty = run({ password: 'pw' }, [ADMIN, PARTY]);
-  check('an empty card asks for the two identity fields', /મોબાઇલ નંબર કે યુઝરનેમ લખો\./.test(empty.error));
+  check('an empty card asks for the identity field', /મોબાઇલ નંબર કે યુઝરનેમ લખો\./.test(empty.error));
   const unknown = run({ username: 'nobody', password: 'pw' }, [ADMIN, PARTY]);
   /* an unrecognised account keeps saying "મળ્યું નથી", so the cloud-pull-and-retry wrappers engage */
   check('an unknown account keeps the "not found" wording the retry wrapper looks for',
@@ -842,7 +844,13 @@ function oneDoorChecks() {
   check('the Party ways out of the card no longer hide behind a tab',
     !/id="loginRegisterPartyLink" style="display:none"/.test(html) && /if \(registerPartyLink\) registerPartyLink\.style\.display = '';/ .test(html));
   check('the card has no second door to click into',
-    !/<button class="login-tab/.test(html) && /id="loginMobile"/.test(html));
+    !/<button class="login-tab/.test(html) && !/id="loginMobile"/.test(html));
+  /* the wording round 22 was about: one identity box, and a button that does not name a door */
+  check('the card asks for an identity once',
+    (html.match(/id="loginUsername"/g) || []).length === 1 && !/id="loginMobile"/.test(html));
+  check('the button reads "લોગિન કરો" for both doors and never "પાર્ટી પાસવર્ડથી લોગિન"',
+    /const buttonCopy = 'adminLoginButton';/.test(html)
+    && !/submitLabel\.textContent = window\.aymLoginCopy \? window\.aymLoginCopy\(buttonCopy\) : \(isPartyLogin/.test(html));
 }
 oneDoorChecks();
 

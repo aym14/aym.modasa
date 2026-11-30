@@ -9835,7 +9835,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.121</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.122</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9844,10 +9844,9 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
     <option value="hi">हिंदी</option>
   </select>
 </div>
-<p class="ns-login-one-door" data-aym-login-copy="oneDoorNote">One login: mobile, username and password — the dashboard of whoever the account belongs to opens.</p>
+<p class="ns-login-one-door" data-aym-login-copy="oneDoorNote">One login: your registered mobile or username with your password — the dashboard that account owns opens.</p>
 <div id="loginFormBlock" data-role="admin">
-<div class="form-group" id="loginMobileGroup"><label><i class="fas fa-phone"></i> <span data-aym-login-copy="mobileLabel">MOBILE</span></label><input type="tel" id="loginMobile" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="Enter your registered mobile"></div>
-<div class="form-group" id="loginUsernameGroup"><label><i class="fas fa-user"></i> <span id="loginUsernameLabelText" data-aym-login-copy="usernameLabel">USERNAME</span></label><input type="text" id="loginUsername" placeholder="Enter your admin username" autocomplete="username"></div>
+<div class="form-group" id="loginUsernameGroup"><label><i class="fas fa-id-badge"></i> <span id="loginUsernameLabelText" data-aym-login-copy="usernameMobile">MOBILE / USERNAME</span></label><input type="text" id="loginUsername" placeholder="Enter your registered mobile or username" autocomplete="username" inputmode="text"></div>
 <div class="form-group" id="loginPasswordGroup"><label><i class="fas fa-lock"></i> <span data-aym-login-copy="passwordLabel">PASSWORD</span></label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"></div>
 <div class="login-error" id="loginError"></div>
 <button type="button" class="btn-login" id="loginSubmitBtn" onclick="doLogin()"><i class="fas fa-right-to-bracket" aria-hidden="true"></i> <span data-aym-login-copy="adminLoginButton">Log in</span></button>
@@ -9928,7 +9927,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.121</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.122</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -14500,35 +14499,25 @@ LedgerFeatures.identity.setLoginFormMode = function (mode) {
   if (submitBtn) submitBtn.style.display = '';
   const submitLabel = submitBtn && submitBtn.querySelector('[data-aym-login-copy]');
   if (submitLabel) {
-    const buttonCopy = isPartyLogin ? 'partyLoginButton' : 'adminLoginButton';
+    /* one door, one verb: the button used to read "Party Password Login" whenever the card had
+       last been in Party mode, which is exactly what made one login look like two */
+    const buttonCopy = 'adminLoginButton';
     submitLabel.setAttribute('data-aym-login-copy', buttonCopy);
-    submitLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy(buttonCopy) : (isPartyLogin ? 'પાર્ટી પાસવર્ડથી લોગિન' : 'લોગિન કરો');
+    submitLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy(buttonCopy) : 'લોગિન કરો';
   }
+  /* The two fields and their labels are the same for both doors: one asks for a mobile or a
+     username, the other for the password of whichever account that is. Only the helper note and
+     the links below follow the door, because those are genuinely different services. */
   const usernameField = $('#loginUsername');
   if (usernameField) {
-    usernameField.type = isPartyLogin ? 'tel' : 'text';
-    usernameField.inputMode = isPartyLogin ? 'numeric' : 'text';
-    usernameField.autocomplete = isPartyLogin ? 'tel' : 'username';
-    usernameField.placeholder = isPartyLogin
-      ? (window.aymLoginCopy ? window.aymLoginCopy('partyMobilePlaceholder') : 'તમારો નોંધાયેલ મોબાઇલ લખો')
-      : (window.aymLoginCopy ? window.aymLoginCopy('adminUsernamePlaceholder') : 'તમારું એડમિન યુઝરનેમ લખો');
-  }
-  const usernameLabel = $('#loginUsernameLabelText');
-  if (usernameLabel) {
-    const copyKey = isPartyLogin ? 'registeredMobile' : 'usernameMobile';
-    usernameLabel.setAttribute('data-aym-login-copy', copyKey);
-    usernameLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy(copyKey) : (isPartyLogin ? 'નોંધાયેલ મોબાઇલ' : 'યુઝરનેમ / મોબાઇલ');
-  }
-  const passwordLabel = $('#loginPasswordGroup [data-aym-login-copy]');
-  if (passwordLabel) {
-    const passwordCopy = isPartyLogin ? 'partyPasswordLabel' : 'passwordLabel';
-    passwordLabel.setAttribute('data-aym-login-copy', passwordCopy);
-    passwordLabel.textContent = window.aymLoginCopy ? window.aymLoginCopy(passwordCopy) : (isPartyLogin ? 'પાર્ટી પાસવર્ડ' : 'પાસવર્ડ');
+    usernameField.type = 'text';
+    usernameField.inputMode = 'text';
+    usernameField.autocomplete = 'username';
+    usernameField.placeholder = window.aymLoginCopy ? window.aymLoginCopy('adminUsernamePlaceholder') : 'નોંધાયેલો મોબાઇલ કે યુઝરનેમ લખો';
   }
   const passwordInput = $('#loginPassword');
-  if (passwordInput) passwordInput.placeholder = isPartyLogin
-    ? (window.aymLoginCopy ? window.aymLoginCopy('partyPasswordPlaceholder') : 'તમારો Party પાસવર્ડ લખો')
-    : (window.aymLoginCopy ? window.aymLoginCopy('adminPasswordPlaceholder') : 'Enter your password');
+  if (passwordInput) passwordInput.placeholder = window.aymLoginCopy
+    ? (window.aymLoginCopy('adminPasswordPlaceholder') || passwordInput.placeholder) : passwordInput.placeholder;
   if (window.aymRefreshLoginCopy) window.aymRefreshLoginCopy();
   const otpNote = document.querySelector('.ns-party-otp-note');
   if (otpNote) {
@@ -14606,39 +14595,39 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
   }
   return false;
 };
-/* One door for both roles (v1.2.121). The card no longer asks "Admin or Party?" — it takes
+/* One door for both roles (v1.2.121), one identity field (v1.2.122). The card no longer asks
+   "Admin or Party?" — it takes
    mobile + username + password, looks the account up, and opens whatever dashboard that account
    owns. An Admin is matched in the local list and verified here; anything that is not an Admin
    goes to the cloud Party service, which owns Party passwords. `#loginFormBlock` still carries
    a role for the copy painter and the login-screen pull gate, and it follows the account that was
    found — never the other way round. */
 LedgerFeatures.identity.doLogin = async function () {
-  const unEl = $('#loginUsername'), pwEl = $('#loginPassword'), mobEl = $('#loginMobile');
+  const unEl = $('#loginUsername'), pwEl = $('#loginPassword');
   const usernameInput = (unEl && unEl.value || '').trim();
   const pw = pwEl && pwEl.value || '';
   const last10 = (v) => { const d = String(v == null ? '' : v).replace(/\D/g, ''); return d.length > 10 ? d.slice(-10) : d; };
-  const mobileInput = mobEl ? last10(mobEl.value) : '';
   const typedDigits = last10(usernameInput);
-  const mobile = mobileInput || (typedDigits.length === 10 ? typedDigits : '');
+  /* one field carries either identity, so a ten-digit entry is the mobile the Party service needs */
+  const mobile = typedDigits.length === 10 ? typedDigits : '';
   const loginError = (m) => { const e = $('#loginError'); if (e) e.textContent = m; };
-  if (!usernameInput && !mobile) { loginError('મોબાઇલ નંબર કે યુઝરનેમ લખો.'); return; }
+  if (!usernameInput) { loginError('મોબાઇલ નંબર કે યુઝરનેમ લખો.'); return; }
   if (!pw) { loginError('પાસવર્ડ લખો.'); return; }
   const key = usernameInput.toLowerCase();
-  const byKey = (x) => !usernameInput
-    || String(x.username || '').trim().toLowerCase() === key
+  /* one field, two shapes: a username, a name, or the mobile number recorded on the account */
+  const byKey = (x) => String(x.username || '').trim().toLowerCase() === key
     || String(x.name || '').trim().toLowerCase() === key
-    || (typedDigits.length >= 6 && last10(x.username) === typedDigits);
-  const byMobile = (x) => !mobile || last10(x.username) === mobile || last10(x.mobile) === mobile;
-  let u = (users || []).find(x => x && x.role === 'admin' && byKey(x) && byMobile(x));
+    || (typedDigits.length >= 6 && (last10(x.username) === typedDigits || last10(x.mobile) === typedDigits));
+  let u = (users || []).find(x => x && x.role === 'admin' && byKey(x));
   if (!u) {
     /* not an Admin in this ledger — that is the Party door, and its password lives in Supabase */
-    const partyLocal = (users || []).find(x => x && x.role !== 'admin' && byKey(x) && byMobile(x));
+    const partyLocal = (users || []).find(x => x && x.role !== 'admin' && byKey(x));
     if (partyLocal) { try { setLoginFormMode('party'); } catch (e0) {} }
     if (!window.AYMPartyPasswordLogin || typeof window.AYMPartyPasswordLogin.login !== 'function') {
       loginError(partyLocal ? 'Party login સેવા ઉપલબ્ધ નથી. પેજ ફરી લોડ કરીને પ્રયાસ કરો.' : 'આ એકાઉન્ટ મળ્યું નથી.');
       return;
     }
-    if (!mobile) { loginError(partyLocal ? 'પાર્ટી લોગિન માટે નોંધાયેલો મોબાઇલ નંબર જરૂરી છે.' : 'આ એકાઉન્ટ મળ્યું નથી.'); return; }
+    if (!mobile) { loginError(partyLocal ? 'પાર્ટી લોગિન માટે નોંધાયેલો 10 અંકનો મોબાઇલ નંબર લખો.' : 'આ એકાઉન્ટ મળ્યું નથી.'); return; }
     return window.AYMPartyPasswordLogin.login(mobile, pw, $('#loginSubmitBtn'));
   }
   if (!aymPwMatches(u.password, pw)) {
@@ -14733,7 +14722,6 @@ LedgerFeatures.identity.doLogout = function () {
     $('#loginOverlay').style.display = 'flex';
     document.body.style.overflow = '';
     $('#loginUsername').value = '';
-    if ($('#loginMobile')) $('#loginMobile').value = '';
     $('#loginPassword').value = '';
     $('#loginError').textContent = '';
     showLoginForm();
@@ -27221,7 +27209,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.121', code: 121 };
+var APP = { version: '1.2.122', code: 122 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32511,13 +32499,12 @@ var APP = { version: '1.2.121', code: 121 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.121",
-  "code": 121,
+  "version": "1.2.122",
+  "code": 122,
   "date": "2026-11-29",
-  "notes": "One login instead of two. The card now asks for મોબાઇલ નંબર, યુઝરનેમ and પાસવર્ડ in one place and resolves the account itself: an Admin opens the ledger dashboard, a Party opens their own read-only dashboard, and nobody can press the wrong door any more. The door this browser is behind is recorded (aym_login_door_v1), so an Admin sign-in closes the Party half instead of letting a page left open adopt both sessions at once; a Party sign-in keeps clearing the local ledger session, as it always did. Log-out now follows the session's own role, so an Admin's લોગ આઉટ stops clearing a Party session. Phone notices follow the same rule: each half only ever speaks with its own session's credentials.",
-  "versionCode": 121
-}
-</script>
+  "notes": "One login card, one identity field. The card asks for your registered mobile or username and your password, resolves the account itself and opens the dashboard that account owns — no second mobile box, no button naming Party.",
+  "versionCode": 122
+}</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
   "enabled": false,
@@ -48151,17 +48138,14 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.featureDaily='Daily income and expense notes'; COPY.gu.featureDaily='દૈનિક આવક–જાવકની નોંધ'; COPY.hi.featureDaily='दैनिक आय–खर्च की एंट्री';
   COPY.en.featureLoans='Loans, instalments and guarantors'; COPY.gu.featureLoans='લોન, હપ્તા અને જામીનદાર વ્યવસ્થા'; COPY.hi.featureLoans='लोन, किस्तें और गारंटर';
   COPY.en.featureReports='Reports and account history'; COPY.gu.featureReports='રિપોર્ટ અને હિસાબનો ઇતિહાસ'; COPY.hi.featureReports='रिपोर्ट और खाते का इतिहास';
-  COPY.en.mobileLabel='MOBILE'; COPY.gu.mobileLabel='મોબાઇલ'; COPY.hi.mobileLabel='मोबाइल';
-  COPY.en.usernameLabel='USERNAME'; COPY.gu.usernameLabel='યુઝરનેમ'; COPY.hi.usernameLabel='यूज़रनेम';
-  COPY.en.oneDoorNote='One login: mobile, username and password — the dashboard of whoever the account belongs to opens.'; COPY.gu.oneDoorNote='એક જ લોગિન: મોબાઇલ, યુઝરનેમ અને પાસવર્ડ — જેનું ખાતું છે એનું ડેશબોર્ડ ખૂલે.'; COPY.hi.oneDoorNote='एक ही लॉगिन: मोबाइल, यूज़रनेम और पासवर्ड — जिसका खाता है उसी का डैशबोर्ड खुले।';
-  COPY.en.mobilePlaceholder='Enter your registered mobile'; COPY.gu.mobilePlaceholder='તમારો નોંધાયેલ મોબાઇલ નંબર લખો'; COPY.hi.mobilePlaceholder='अपना पंजीकृत मोबाइल नंबर लिखें';
+  COPY.en.oneDoorNote='One login: your registered mobile or username with your password — the dashboard that account owns opens.'; COPY.gu.oneDoorNote='એક જ લોગિન: નોંધાયેલો મોબાઇલ કે યુઝરનેમ અને પાસવર્ડ — જેનું ખાતું છે એનું ડેશબોર્ડ ખૂલે.'; COPY.hi.oneDoorNote='एक ही लॉगिन: पंजीकृत मोबाइल या यूज़रनेम और पासवर्ड — जिसका खाता है उसी का डैशबोर्ड खुले।';
   COPY.en.adminLogin='Admin login'; COPY.gu.adminLogin='એડમિન લોગિન'; COPY.hi.adminLogin='एडमिन लॉगिन';
   COPY.en.partyLogin='Party login'; COPY.gu.partyLogin='પાર્ટી લોગિન'; COPY.hi.partyLogin='पार्टी लॉगिन';
-  COPY.en.usernameMobile='USERNAME / MOBILE'; COPY.gu.usernameMobile='યુઝરનેમ / મોબાઇલ'; COPY.hi.usernameMobile='यूज़रनेम / मोबाइल';
+  COPY.en.usernameMobile='MOBILE / USERNAME'; COPY.gu.usernameMobile='મોબાઇલ / યુઝરનેમ'; COPY.hi.usernameMobile='मोबाइल / यूज़रनेम';
   COPY.en.registeredMobile='REGISTERED MOBILE'; COPY.gu.registeredMobile='નોંધાયેલ મોબાઇલ'; COPY.hi.registeredMobile='पंजीकृत मोबाइल';
   COPY.en.registeredEmail='REGISTERED EMAIL'; COPY.gu.registeredEmail='નોંધાયેલ ઈમેલ'; COPY.hi.registeredEmail='पंजीकृत ईमेल';
   COPY.en.passwordLabel='PASSWORD'; COPY.gu.passwordLabel='પાસવર્ડ'; COPY.hi.passwordLabel='पासवर्ड';
-  COPY.en.adminUsernamePlaceholder='Enter your admin username'; COPY.gu.adminUsernamePlaceholder='તમારું એડમિન યુઝરનેમ લખો'; COPY.hi.adminUsernamePlaceholder='एडमिन यूज़रनेम दर्ज करें';
+  COPY.en.adminUsernamePlaceholder='Enter your registered mobile or username'; COPY.gu.adminUsernamePlaceholder='નોંધાયેલો મોબાઇલ નંબર કે યુઝરનેમ લખો'; COPY.hi.adminUsernamePlaceholder='पंजीकृत मोबाइल या यूज़रनेम लिखें';
   COPY.en.adminPasswordPlaceholder='Enter your password'; COPY.gu.adminPasswordPlaceholder='તમારો પાસવર્ડ લખો'; COPY.hi.adminPasswordPlaceholder='अपना पासवर्ड दर्ज करें';
   COPY.en.partyMobilePlaceholder='Enter your registered mobile'; COPY.gu.partyMobilePlaceholder='તમારો નોંધાયેલ મોબાઇલ લખો'; COPY.hi.partyMobilePlaceholder='अपना पंजीकृत मोबाइल दर्ज करें';
   COPY.en.partyPasswordLabel='PARTY PASSWORD'; COPY.gu.partyPasswordLabel='પાર્ટી પાસવર્ડ'; COPY.hi.partyPasswordLabel='पार्टी पासवर्ड';
@@ -48216,10 +48200,8 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
     var select=document.getElementById('aymLoginLanguageSelect');if(select){select.value=language;select.setAttribute('aria-label',copy.language);}
     var form=document.getElementById('loginFormBlock'),isParty=!!(form&&form.dataset.role==='party');
     var mobile=document.getElementById('loginUsername'),pass=document.getElementById('loginPassword');
-    if(mobile)mobile.placeholder=copy[isParty?'partyMobilePlaceholder':'adminUsernamePlaceholder']||mobile.placeholder;
+    if(mobile)mobile.placeholder=copy.adminUsernamePlaceholder||mobile.placeholder;
     if(pass)pass.placeholder=copy[isParty?'partyPasswordPlaceholder':'adminPasswordPlaceholder']||pass.placeholder;
-    var mobField=document.getElementById('loginMobile');
-    if(mobField){mobField.placeholder=copy.mobilePlaceholder||mobField.placeholder;mobField.setAttribute('aria-label',copy.mobileLabel||'મોબાઇલ');}
     if(window.aymFitLoginLinks)window.aymFitLoginLinks();
   }
   window.aymRefreshLoginCopy=function(){paintLoginCopy(currentLang());};
