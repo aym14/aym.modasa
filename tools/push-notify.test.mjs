@@ -363,7 +363,7 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   const pushRow = html.match(/<input type="checkbox" id="cloudPushNotify"[^>]*>/);
   assert.ok(pushRow && pushRow[0].includes('onchange="toggleCloudPushNotify(this)"'), 'the master switch exists and names its handler');
   assert.ok(/<input type="checkbox" id="cloudPushLedger"[^>]*onchange="toggleCloudPushLedger\(this\)"/.test(html), 'the ledger opt-in is a switch of its own');
-  assert.match(html, /<script src="\.\/push-notify\.js\?v=push-notify-1"><\/script>\n<script src="\.\/party-cloud\.js\?v=party-beat-push-2">/, 'the module loads before the code that calls it');
+  assert.match(html, /<script src="\.\/push-notify\.js\?v=push-notify-1"><\/script>\n<script src="\.\/party-cloud\.js\?v=party-beat-push-3">/, 'the module loads before the code that calls it');
   const drain = bodyOf(html, 'async function nsBeatDrain(scope)', '\n  }');
   assert.ok(drain.includes("kit.alert('new_request'"), 'a Party beat chimes in the open tab');
   const push = bodyOf(html, 'LedgerFeatures.cloud.syncPushToCloud = async function', '\n};');
@@ -377,7 +377,7 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   assert.ok(bodyOf(req, 'async function showAdminInbox()', '\n  }').includes('window.aymPushNotify.badge(0)'), 'and comes off when the Admin looks at them');
 
   const sw = fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8');
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.120-push-1'/, 'the shell has to be re-cached for this build');
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.121-login-1'/, 'the shell has to be re-cached for this build');
   assert.ok(sw.includes("'./push-notify.js'"), 'the module is part of the app shell');
   const pushHandler = bodyOf(sw, "self.addEventListener('push', (event) => {", '\n});');
   assert.ok(pushHandler.includes('event.data.json()') && pushHandler.includes('catch (_) { payload = {}; }'), 'a malformed payload is dropped, not shown as junk');

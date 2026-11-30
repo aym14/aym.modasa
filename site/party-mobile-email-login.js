@@ -71,6 +71,7 @@
     var mobile10Digits=norm(party.mobile||partyRow.mobile);
     clearLocalLedgerSession();
     localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:mobile10Digits?'+91'+mobile10Digits:'',email:String(party.email).trim().toLowerCase(),portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
+    try{localStorage.setItem('aym_login_door_v1','party');}catch(_){}
     if(root)showError(root,'✅ સફળ! Party ખાતું ખોલી રહ્યા છીએ…',true);
     setTimeout(function(){location.reload();},250);
   }
@@ -92,6 +93,7 @@
     var partyMobile='';matches.forEach(function(row){(row.data&&row.data.parties||[]).forEach(function(p){if(String(p.id||'')===String(row.party_ref||''))partyMobile=norm(p.mobile);});});
     clearLocalLedgerSession();
     localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:partyMobile?'+91'+partyMobile:'',email:state.email,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
+    try{localStorage.setItem('aym_login_door_v1','party');}catch(_){}
     showError(root,'Party ખાતું ખોલી રહ્યા છીએ…',true);
     setTimeout(function(){location.reload();},250);
   }

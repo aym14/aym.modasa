@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.120 — ટૅબ બંધ હોય ત્યારેય ફોન પર સૂચના: worker push સાંભળે, નોંધમાં સંખ્યા નહીં ફક્ત વાક્ય, ટૅપ કરો તો એ જ read-only pull તાજું લાવે */
+/* AYM Smart Ledger v1.2.121 — એક જ લોગિન: મોબાઇલ + યુઝરનેમ + પાસવર્ડ, જે ખાતું હોય એનું ડેશબોર્ડ ખૂલે; shell ની નવી નકલ માટે cache નામ બદલાયું */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.120-push-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.121-login-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
