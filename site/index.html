@@ -9835,7 +9835,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.127</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.128</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9850,15 +9850,15 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="form-group" id="loginPasswordGroup"><label><i class="fas fa-lock"></i> <span data-aym-login-copy="passwordLabel">PASSWORD</span></label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"></div>
 <div class="login-error" id="loginError"></div>
 <button type="button" class="btn-login" id="loginSubmitBtn" onclick="doLogin()"><i class="fas fa-right-to-bracket" aria-hidden="true"></i> <span data-aym-login-copy="adminLoginButton">Log in</span></button>
-<a class="ns-party-register-cta" id="loginRegisterPartyLink" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.')"><i class="fas fa-user-check"></i> <span data-aym-login-copy="registerPartyMobile">New Party Registration (Verify Mobile)</span></a>
+<a class="ns-party-register-cta" id="loginRegisterPartyLink" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-user-check"></i> <span data-aym-login-copy="registerPartyMobile">New Party Registration (Verify Mobile)</span></a>
 <p class="ns-party-otp-note" data-aym-login-copy="otpDeliveryNote">Use the mobile number or username on your account and your password.</p>
 <p class="ns-mobile-party-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="mobilePartyQrNote">The same public QR works for every Party. Never scan the Admin Cloud Join QR.</span></p>
 <div class="login-links">
-<a id="loginCreateAdminLink" onclick="showSignupForm()"><i class="fas fa-user-plus"></i> <span data-aym-login-copy="createAdmin">Create new Admin</span></a>
-<a id="loginCreatePartyLink" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.setup(document.getElementById('loginUsername').value):showToast('Party password setup is unavailable. Reload the page and try again.')"><i class="fas fa-key"></i> <span data-aym-login-copy="setupPartyPassword">Set / Reset Party Password</span></a>
-<a id="loginPartyHelpLink" onclick="showToast(window.aymLoginCopy?window.aymLoginCopy('partyHelp'):'Ask your Admin to confirm your registered mobile and email.')"><i class="fas fa-circle-question"></i> <span data-aym-login-copy="needHelp">Need help?</span></a>
-<a id="loginVerifyPartyLink" style="display:none;" onclick="showVerifyMobileForm()"><i class="fas fa-phone" aria-hidden="true"></i> <span data-aym-login-copy="verifyPartyMobile">Verify mobile</span></a>
-<a id="loginForgotLink" onclick="showForgotForm()"><i class="fas fa-question-circle"></i> <span data-aym-login-copy="forgotPassword">Forgot password?</span></a>
+<a id="loginCreateAdminLink" onclick="showSignupForm()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-user-plus"></i> <span data-aym-login-copy="createAdmin">Create new Admin</span></a>
+<a id="loginCreatePartyLink" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.setup(document.getElementById('loginUsername').value):showToast('Party password setup is unavailable. Reload the page and try again.')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-key"></i> <span data-aym-login-copy="setupPartyPassword">Set / Reset Party Password</span></a>
+<a id="loginPartyHelpLink" onclick="showToast(window.aymLoginCopy?window.aymLoginCopy('partyHelp'):'Ask your Admin to confirm your registered mobile and email.')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-circle-question"></i> <span data-aym-login-copy="needHelp">Need help?</span></a>
+<a id="loginVerifyPartyLink" style="display:none;" onclick="showVerifyMobileForm()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-phone" aria-hidden="true"></i> <span data-aym-login-copy="verifyPartyMobile">Verify mobile</span></a>
+<a id="loginForgotLink" onclick="showForgotForm()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-question-circle"></i> <span data-aym-login-copy="forgotPassword">Forgot password?</span></a>
 </div>
 </div><div id="signupFormBlock" style="display:none;">
 <div class="form-group"><label><i class="fas fa-user"></i> પૂરું નામ</label><input type="text" id="signupName" placeholder="તમારું પૂરું નામ"></div>
@@ -9872,7 +9872,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="form-group"><label><i class="fas fa-key"></i> સુરક્ષા જવાબ</label><input type="text" id="signupSecurityA" placeholder="તમારો જવાબ"></div>
 <div class="login-error" id="signupError"></div>
 <button type="button" class="btn-login" onclick="doSignup()"><i class="fas fa-check-circle"></i> ખાતું બનાવો</button>
-<div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
+<div class="login-links"><a onclick="showLoginForm()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
 </div>
 <div id="verifyMobileBlock" style="display:none;">
 <div id="verifyStep1">
@@ -9880,7 +9880,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="form-group"><label><i class="fas fa-mobile-alt"></i> મોબાઇલ નંબર</label><input type="tel" inputmode="numeric" autocomplete="tel" id="verifyMobileInput" placeholder="તમારો મોબાઇલ નંબર નાખો" class="auto-prefix-mobile"></div>
 <div class="login-error" id="verifyError"></div>
 <button type="button" class="btn-login" onclick="checkVerifyMobile()"><i class="fas fa-check-circle"></i> મોબાઇલ ચકાસો</button>
-<div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
+<div class="login-links"><a onclick="showLoginForm()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
 </div>
 <div id="verifyStep2" style="display:none;">
 <div class="verify-success"><i class="fas fa-check-circle"></i> મોબાઇલ ચકાસાયો! હવે તમારો પાસવર્ડ બનાવો.</div>
@@ -9894,7 +9894,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="form-group"><label><i class="fas fa-key"></i> સુરક્ષા જવાબ</label><input type="text" id="verifySecurityA" placeholder="તમારો જવાબ"></div>
 <div class="login-error" id="verifyStep2Error"></div>
 <button type="button" class="btn-login" onclick="completeVerifyMobile()"><i class="fas fa-check-circle"></i> ખાતું બનાવો</button>
-<div class="login-links"><a onclick="showVerifyMobileForm()"><i class="fas fa-arrow-left"></i> Back</a></div>
+<div class="login-links"><a onclick="showVerifyMobileForm()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-arrow-left"></i> Back</a></div>
 </div>
 </div>
 <div id="forgotFormBlock" style="display:none;">
@@ -9912,7 +9912,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <p style="color:var(--income);font-weight:700;font-size:.7rem;font-family:var(--font);"><i class="fas fa-check-circle"></i> પાસવર્ડ રીસેટ થઈ ગયો! હવે લોગિન કરો.</p>
 <button type="button" class="btn-login" onclick="showLoginForm()"><i class="fas fa-right-to-bracket"></i> લોગિન કરો</button>
 </div>
-<div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
+<div class="login-links"><a onclick="showLoginForm()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
 </div>
 <div id="adminRecoveryBlock" style="display:none;" role="region" aria-labelledby="aymAdminRecoveryLead">
 <p class="aym-ar-lead" id="aymAdminRecoveryLead">Admin ખાતું પાછું લાવવા તમારો નોંધાયેલ ઈમેલ નાખો — OTP કોડ એ ઈમેલ પર આવશે.</p>
@@ -9923,7 +9923,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 </div>
 <button type="button" class="btn-login" id="aymAdminRecoverySend"><i class="fas fa-paper-plane" aria-hidden="true"></i> OTP મોકલો</button>
 <button type="button" class="btn-login" id="aymAdminRecoveryVerify" hidden><i class="fas fa-circle-check" aria-hidden="true"></i> OTP ચકાસીને ખાતું લાવો</button>
-<div class="login-links"><a onclick="showLoginForm()"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
+<div class="login-links"><a onclick="showLoginForm()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><i class="fas fa-arrow-left"></i> લોગિન પર પાછા</a></div>
 </div>
 </div>
 <div class="login-footer" role="contentinfo"><i class="fas fa-shield-alt"></i> સુરક્ષિત સ્થાનિક હિસાબ · Ansar Yuva Mandal - Modasa</div>
@@ -9937,7 +9937,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.127</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.128</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -27232,7 +27232,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.127', code: 127 };
+var APP = { version: '1.2.128', code: 128 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32541,11 +32541,11 @@ var APP = { version: '1.2.127', code: 127 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.127",
-  "code": 127,
+  "version": "1.2.128",
+  "code": 128,
   "date": "2026-11-29",
-  "notes": "Admin restore હવે `Set / Reset Party Password` જેવું બોક્સ ખોલે છે — લોગિન ફોર્મની જગ્યાએ પોતાનું પેનલ, ઈમેલ-OTP-ચકાસણી એક જ લીટીમાં, અને `લોગિન પર પાછા` થી પાછું. `New Party Registration` પર કર્સર હવે `Log in` જેવો hand છે.",
-  "versionCode": 127
+  "notes": "લોગિન કાર્ડની બધી બાબતો હવે કીબોર્ડથી છૂટે — Tab દબાવો તો `Set / Reset Party Password`, `Admin login મળતું નથી?`, `નવો એડમિન બનાવો` અને `New Party Registration` પર ફોક્સ આવે અને Enter/Space એ ખોલે. દેખાવમાં કંઈ બદલાયું નથી.",
+  "versionCode": 128
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -43177,6 +43177,18 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
   /* =====================================================================
  એન્ટ્રી પોઈન્ટ + એપ સાથે જોડાણ
      ===================================================================== */
+  /* v1.2.128: the card's static options carry role="button" + tabindex="0" + their own Enter/Space
+     handler in the markup.  These two links are built here instead, so they get the same contract
+     from one helper — a role-less <a> with a click listener is invisible to Tab and to a screen
+     reader, which is the whole reason the cursor had to be pinned by hand a release ago. */
+  function makeActivate(el) {
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+    });
+  }
+
   function injectLinks() {
     try {
       var box = q('#loginFormBlock .login-links');
@@ -43188,6 +43200,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
         a2.id = 'aympoLinkOtp';
         a2.innerHTML = '<i class="fas fa-shield-halved"></i> ઇમેલ OTP થી લોગિન';
         a2.addEventListener('click', function (e) { e.preventDefault(); stepLoginOtp(); });
+        makeActivate(a2);
         box.appendChild(a2);
       }
       var sms = q('#aympoLinkPhoneOtp');
@@ -43199,6 +43212,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
           var username = q('#loginUsername');
           stepPhoneLogin(username ? username.value : '');
         });
+        makeActivate(sms);
         box.insertBefore(sms, box.firstChild);
       }
       sms.innerHTML = '<i class="fas fa-mobile-screen-button"></i> ' + esc(loginText('Sign in with SMS code', 'SMS OTPથી લોગિન', 'SMS OTP से लॉगिन'));

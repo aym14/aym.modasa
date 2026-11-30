@@ -377,7 +377,7 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   assert.ok(bodyOf(req, 'async function showAdminInbox()', '\n  }').includes('window.aymPushNotify.badge(0)'), 'and comes off when the Admin looks at them');
 
   const sw = fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8');
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.127-login-1'/, 'the shell has to be re-cached for this build');
+  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.128-login-1'/, 'the shell has to be re-cached for this build');
   assert.ok(sw.includes("'./push-notify.js'"), 'the module is part of the app shell');
   const pushHandler = bodyOf(sw, "self.addEventListener('push', (event) => {", '\n});');
   assert.ok(pushHandler.includes('event.data.json()') && pushHandler.includes('catch (_) { payload = {}; }'), 'a malformed payload is dropped, not shown as junk');

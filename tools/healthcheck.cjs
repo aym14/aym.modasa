@@ -467,6 +467,32 @@ assert.match(recoverySource2, /button\.addEventListener\('click', openPanel\);\n
   'the box is static markup, so its two buttons are wired once — right after the option is inserted');
 assert.match(html, /\.ns-party-register-cta\{[^}]*cursor:pointer/,
   'the registration line is a control, so it has to answer with the LOG IN button’s pointer');
+
+/* v1.2.128 fixes the cause the cursor pin only papered over: an <a> with an onclick and no href is
+   skipped by Tab and read as plain text, so every option the card offers now carries
+   role="button" + tabindex="0" and its own Enter/Space handler.  That is why no CSS had to be added
+   for the hand or the ring — `body.ns2026 :focus-visible` and the anchor rules already cover them.
+   Pinned per element, because a new option quietly losing its tabindex is exactly how this started. */
+const cardAt = html.lastIndexOf('<', html.indexOf('id="loginCard"'));
+const cardEnd = html.indexOf('<div class="login-footer"', cardAt);
+assert.ok(cardAt > 0 && cardEnd > cardAt, 'the login card has to stay a region of its own');
+const cardControls = html.slice(cardAt, cardEnd).match(/<a\b[^>]*>/g) || [];
+assert.equal(cardControls.length, 11, 'the card has 11 options to keep reachable, found ' + cardControls.length);
+for (const control of cardControls) {
+  assert.ok(/onclick=/.test(control) && !/href=/.test(control),
+    'a card option is an action, not a navigation: ' + control.slice(0, 70));
+  assert.ok(/role="button"/.test(control) && /tabindex="0"/.test(control) &&
+      /onkeydown="if\(event\.key==='Enter'\|\|event\.key===' '\)\{event\.preventDefault\(\);this\.click\(\)\}"/.test(control),
+    'a card option has to be focusable and answer to Enter/Space: ' + control.slice(0, 70));
+}
+/* two of the card's options are not markup at all — injectLinks() builds them — so the same
+   contract is pinned on the helper that dresses them. */
+assert.match(html, /function makeActivate\(el\) \{[\s\S]{0,400}el\.addEventListener\('keydown', function \(e\) \{\n      if \(e\.key === 'Enter' \|\| e\.key === ' '\)/,
+  'the links injectLinks() builds have to answer to Enter/Space too, or the row is keyboard-broken again');
+assert.ok(/makeActivate\(a2\);\n        box\.appendChild\(a2\);/.test(html) &&
+    /makeActivate\(sms\);\n        box\.insertBefore\(sms, box\.firstChild\);/.test(html),
+  'both injected options have to go through makeActivate before they enter the row');
+console.log('PASS: every login-card option is a reachable control (role, tabindex, Enter/Space)');
 assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
 assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');

@@ -64,3 +64,9 @@
 કાર્ડની ઘણી બાબતો `<a onclick>` છે — `href` વગર browser હાથ (pointer) બતાવતો નથી, જ્યારે `લોગિન કરો` બટન બતાવે છે (`.login-card .btn-login{cursor:pointer}`) — એટલે બંને અલગ કામ લાગતાં. એ માટે `.ns-party-register-cta` ઉપર અને `.login-links > a` / `> button` ઉપર `cursor:pointer` છે, સાથે hover પર હળવો બેકગ્રાઉન્ડ. `tools/healthcheck.cjs` એ pin કરે છે અને `tools/login-boot-probe.cjs` એ નિયમમાં `cursor:pointer` ખરેખર છે કે નહીં એ વાંચે છે.
 
 **નિયમ:** કાર્ડમાં `onclick` વાળી નવી લિંક મૂકો તો `cursor:pointer` + hover અવસ્થા પણ મૂકો; અને નવું પેનલ મૂકો તો કાર્ડના જૂતા વર્ગો જ વાપરો (નવું inline style નહીં) — એટલે accent બદલાય તો એ પેનલ પણ આપોઆપ બદલાય.
+
+## 8. કાર્ડની બધી બાબતો કીબોર્ડથી છૂટે (v1.2.128)
+
+`href` વગરનું `<a onclick>` browser માટે લિંક નથી — એ Tab ક્રમમાં આવતું નથી અને screen reader એને સાદો શબ્દ વાંચે. એટલે દેખાવ સુધારવા માટે `cursor:pointer` હાથે લખવો પડ્યો હતો (v1.2.127) એ ખામીની નિશાની હતી, ઉકેલ નહીં. હવે કાર્ડની 13 બાબતોમાં દરેક પર `role="button" tabindex="0"` છે; markup માં જે 11 છે એની પાસે પોતાની જ `onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"` લીટી છે, અને `injectLinks()` જે 2 બનાવે છે એ `makeActivate(el)` માંથી પસાર થાય છે. CSS માં કંઈ ઉમેર્યું નથી — `body.ns2026 :focus-visible{outline:3px …}` એ જ focus રિંગ આપે છે, અને `<a>` એ જ રહ્યાં એટલે સોनेરંગ/uppercase rules એવાં જ લાગે.
+
+**નિયમ:** કાર્ડમાં નવી બાબત મૂકો (markup હોય કે `createElement` થી બનતી હોય) તો `role="button"` + `tabindex="0"` + Enter/Space handler સાથે જ મૂકો; `tools/healthcheck.cjs` એ pin કરે છે — એક પણ બાબત એ ત્રણેય વગર રહે કે બાબતોની ગણતરી 13 થી ઊલટાય તો check ફેલ કરે. `href="#"` વાપરવું નહીં — એ પानું ઉપર ખેંચે અને history ભરે.
