@@ -17,9 +17,12 @@ const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
-assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-2/, 'Admin account recovery must load on the login page');
+assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-3/, 'Admin account recovery must load on the login page');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /await supabaseEnsureAdmin\(\)/, 'Admin recovery must use the protected organization membership check');
-assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /button\.hidden = !!username && username\.type === 'tel'/, 'Admin recovery must stay hidden during Party login');
+const recoverySource = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
+assert.match(recoverySource, /links\.insertBefore\(button, anchor && anchor\.parentNode === links \? anchor : links\.firstChild\)/,
+  'Admin recovery is one option in the help row — a box above LOG IN made the single-door card look like a second login');
+assert.ok(!/login\.insertBefore\(button, submit\)/.test(recoverySource), 'the recovery control must not be re-parented above the submit button again');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /Object\.assign\(cloudCfg, value\)/, 'Admin recovery must update the live cloud config as well as persisted settings');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /cfg\.autoSync = previousAutoSync/, 'Failed Admin recovery must restore the prior Auto Sync setting');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /main” sync key[\s\S]*?Sync Now/, 'Missing snapshot error must provide concrete recovery instructions');
@@ -422,8 +425,28 @@ console.log('PASS: login card (one registration door, keyed labels, honest accen
    agree with each other, so both halves are pinned together. */
 const linkRow = html.slice(html.indexOf('<div class="login-links">'), html.indexOf('</div>', html.indexOf('<div class="login-links">')));
 const rowOrder = (linkRow.match(/id="(login\w+)"/g) || []).map((s) => s.slice(4, -1));
-assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginRegisterPartyLink', 'loginCreatePartyLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
-  'Party links must read registration → password → help, got ' + rowOrder.join(' · '));
+assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginCreatePartyLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
+  'the help row must read password → help (registration moved above LOG IN), got ' + rowOrder.join(' · '));
+/* v1.2.124: the two doors swapped places — the Party registration took the boxed slot above
+   LOG IN (it is what a first-time visitor needs), and the row lost its run-on look because every
+   option now carries its own divider.  Pinned because both halves are DOM-order facts the
+   recovery module and the painter cannot re-derive on their own. */
+const ctaAt = html.indexOf('class="ns-party-register-cta"');
+assert.ok(ctaAt > html.indexOf('id="loginError"') && ctaAt < html.indexOf('id="loginSubmitBtn"'),
+  'the Party registration link has to sit between the error line and LOG IN, where the Admin box used to be');
+assert.ok(html.indexOf('id="loginRegisterPartyLink"') === ctaAt + html.slice(ctaAt).indexOf('id="loginRegisterPartyLink"'),
+  'the registration option exists exactly once on the card, in that boxed slot');
+assert.match(html, /\.login-links > \.ns-link-divided\{border-left:1px solid/,
+  'each help option needs a divider, or three links read as one sentence');
+/* the divider cannot be a :first-child rule — the row carries links that are display:none
+   (Create new Admin, Verify mobile), and that pseudo-class would paint the line at the very
+   start of the row, before the first option a person can actually see */
+assert.match(html, /window\.aymDivideLoginLinks=function\(\)\{[\s\S]*?display==='none'\)\{el\.classList\.remove\('ns-link-divided'\);continue;\}/,
+  'the divider painter must skip hidden options before marking the first visible one');
+assert.match(html, /if\(window\.aymDivideLoginLinks\)window\.aymDivideLoginLinks\(\);/,
+  'a language change repaints the labels, so it has to re-mark the dividers too');
+assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /window\.aymDivideLoginLinks === 'function'\) window\.aymDivideLoginLinks\(\);/,
+  'the recovery option joins the row after the first paint, so it has to ask for the dividers itself');
 assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
 assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');

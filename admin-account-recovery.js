@@ -40,15 +40,22 @@
       button = document.createElement('button');
       button.id = buttonId;
       button.type = 'button';
-      button.textContent = 'Admin login મળતું નથી? Email OTPથી account restore કરો';
-      button.style.cssText = 'display:block;width:100%;margin:12px 0 0;padding:10px 12px;border:1px solid #b8d3cc;border-radius:10px;background:#f4faf7;color:#12685b;font:600 14px system-ui;cursor:pointer;white-space:normal';
-      var submit = document.getElementById('loginSubmitBtn');
-      if (submit && submit.parentNode === login) login.insertBefore(button, submit);
+      /* v1.2.124: this used to be a full-width box above LOG IN, which made the single login
+         card look like it offered a second login. It is one option among the help links now —
+         same size and colour as the Party pair, with a divider between them. */
+      button.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i> <span>Admin login મળતું નથી? Email OTPથી account restore કરો</span>';
+      var links = login.querySelector('.login-links');
+      var anchor = document.getElementById('loginCreatePartyLink');
+      if (links) links.insertBefore(button, anchor && anchor.parentNode === links ? anchor : links.firstChild);
       else login.appendChild(button);
       button.addEventListener('click', openPanel);
     }
-    var username = document.getElementById('loginUsername');
-    button.hidden = !!username && username.type === 'tel';
+    /* the card no longer switches the identity field to a tel box in Party mode, so the older
+       "hide this while Party login is showing" test never fired — and an Admin who cannot find
+       their account is exactly who needs this, whatever the field holds */
+    button.hidden = false;
+    /* the row divides its own options, and this control arrived after that painting ran */
+    if (typeof window.aymDivideLoginLinks === 'function') window.aymDivideLoginLinks();
   }
 
   function openPanel() {
