@@ -17,7 +17,7 @@ const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
-assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-3/, 'Admin account recovery must load on the login page');
+assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-4/, 'Admin account recovery must load on the login page');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /await supabaseEnsureAdmin\(\)/, 'Admin recovery must use the protected organization membership check');
 const recoverySource = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
 assert.match(recoverySource, /links\.insertBefore\(button, anchor && anchor\.parentNode === links \? anchor : links\.firstChild\)/,
@@ -441,12 +441,17 @@ assert.match(html, /\.login-links > \.ns-link-divided\{border-left:1px solid/,
 /* the divider cannot be a :first-child rule — the row carries links that are display:none
    (Create new Admin, Verify mobile), and that pseudo-class would paint the line at the very
    start of the row, before the first option a person can actually see */
-assert.match(html, /window\.aymDivideLoginLinks=function\(\)\{[\s\S]*?display==='none'\)\{el\.classList\.remove\('ns-link-divided'\);continue;\}/,
+assert.match(html, /window\.aymDivideLoginLinks=function\(\)\{[\s\S]*?display!=='none'\)\{want=seen;seen=true;\}/,
   'the divider painter must skip hidden options before marking the first visible one');
+assert.match(html, /if\(el\.classList\.contains\('ns-link-divided'\)!==want\)el\.classList\.toggle\('ns-link-divided',want\);/,
+  'a class-watching boot observer means this painter may write only when the mark actually changes');
 assert.match(html, /if\(window\.aymDivideLoginLinks\)window\.aymDivideLoginLinks\(\);/,
   'a language change repaints the labels, so it has to re-mark the dividers too');
-assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /window\.aymDivideLoginLinks === 'function'\) window\.aymDivideLoginLinks\(\);/,
-  'the recovery option joins the row after the first paint, so it has to ask for the dividers itself');
+const recoverySource2 = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
+assert.match(recoverySource2, /button\.addEventListener\('click', openPanel\);[\s\S]{0,400}window\.aymDivideLoginLinks\(\);\s*\}/,
+  'the recovery option asks for the dividers once, right after it is inserted');
+assert.ok(!/button\.hidden = false;[\s\S]{0,240}aymDivideLoginLinks/.test(recoverySource2),
+  'addUi is a MutationObserver callback watching class — its steady state may not write to the DOM at all, or the login page never finishes booting');
 assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
 assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');

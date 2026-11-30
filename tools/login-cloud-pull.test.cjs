@@ -859,16 +859,29 @@ function oneDoorChecks() {
       document: { querySelector: (sel) => (sel === '#loginFormBlock .login-links' ? row : null) },
       window: { getComputedStyle: (el) => ({ display: el.hidden ? hiddenDisplay : 'inline-flex' }) },
     });
+    const writes = [];
     const mk = (name, hidden) => {
       const cls = new Set();
-      return { name, hidden, classList: { add: (v) => cls.add(v), remove: (v) => cls.delete(v),
-        toggle: (v, on) => { if (on) cls.add(v); else cls.delete(v); }, has: (v) => cls.has(v) } };
+      const track = (kind, v) => writes.push(kind + ':' + name + ':' + v);
+      return { name, hidden, classList: { add: (v) => { if (cls.has(v)) track('add-while-present', v); else { cls.add(v); track('add', v); } },
+        remove: (v) => { if (!cls.has(v)) track('remove-while-absent', v); else { cls.delete(v); track('remove', v); } },
+        toggle: (v, on) => { if (on) { if (cls.has(v)) return track('no-op', v); cls.add(v); return track('toggle-on', v); }
+          if (!cls.has(v)) return track('no-op', v); cls.delete(v); return track('toggle-off', v); },
+        has: (v) => cls.has(v), contains: (v) => cls.has(v) } };
     };
     const row = { children: [mk('createAdmin', true), mk('adminRestore', false), mk('setupParty', false), mk('help', false), mk('verify', true)] };
     wrap(row, 'none')();
     const marked = row.children.map((el) => el.classList.has('ns-link-divided'));
     check('hidden options take no divider, and the first visible one does not either',
       JSON.stringify(marked) === JSON.stringify([false, false, true, true, false]), 'got ' + JSON.stringify(marked));
+    /* v1.2.124 hung the page: admin-account-recovery.js watches every class change under <body>,
+       so a repaint that toggles a class that is already right re-armed that observer for good.
+       The painter must therefore write nothing once the row is settled. */
+    const before = writes.length;
+    wrap(row, 'none')();
+    wrap(row, 'none')();
+    check('a second and third pass write no class at all, so a class-watching observer cannot re-arm itself',
+      writes.length === before, 'wrote ' + JSON.stringify(writes.slice(before)));
     /* a hidden row (the card closed) must not throw from getComputedStyle on nothing */
     const closedRow = { children: [mk('a', false)] };
     let threw = false;
