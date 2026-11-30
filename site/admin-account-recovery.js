@@ -49,13 +49,15 @@
       if (links) links.insertBefore(button, anchor && anchor.parentNode === links ? anchor : links.firstChild);
       else login.appendChild(button);
       button.addEventListener('click', openPanel);
+      /* the row divides its own options, and this control arrived after that painting ran —
+         asked for once, here, and never again: addUi is a MutationObserver callback that watches
+         class changes, so marking the row from the steady-state path kept re-arming itself */
+      if (typeof window.aymDivideLoginLinks === 'function') window.aymDivideLoginLinks();
     }
     /* the card no longer switches the identity field to a tel box in Party mode, so the older
        "hide this while Party login is showing" test never fired — and an Admin who cannot find
        their account is exactly who needs this, whatever the field holds */
     button.hidden = false;
-    /* the row divides its own options, and this control arrived after that painting ran */
-    if (typeof window.aymDivideLoginLinks === 'function') window.aymDivideLoginLinks();
   }
 
   function openPanel() {
