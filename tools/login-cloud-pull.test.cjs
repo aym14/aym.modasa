@@ -843,50 +843,53 @@ function oneDoorChecks() {
     /var partyDoor = !!\(window\.aymPartyReadOnlyCloud && typeof currentSession !== 'undefined' && currentSession && currentSession\.role === 'party'\);/.test(html));
   check('the Party ways out of the card no longer hide behind a tab',
     !/id="loginRegisterPartyLink" style="display:none"/.test(html) && /if \(registerPartyLink\) registerPartyLink\.style\.display = '';/ .test(html));
-  /* the boxed slot above LOG IN and the help row swapped occupants this round; the row is
-     marked up in index.html, but the divider between the options is decided in code, so the
-     shipped painter is executed here against a row that mixes visible and hidden options */
-  /* the boxed slot above LOG IN and the help row swapped occupants this round; the row is
-     marked up in index.html, but the divider between the options is decided in code, so the
-     shipped painter runs here against a row that mixes visible and hidden options */
-  let dividerSrc;
+  /* v1.2.126: the help row separates its options in CSS alone.  The painter that used to add a
+     class per repaint is what hung the page — admin-account-recovery.js watches every class change
+     under <body>, so painting re-armed that observer forever.  The shipped paint function is run
+     here twice over a card whose labels are already right: it must not touch the DOM the
+     second time. */
+  let paintSrc;
   try {
-    dividerSrc = cut('  window.aymDivideLoginLinks=function(){', '\n  };', 'the divider painter')
-      .replace('window.aymDivideLoginLinks=', '') + '}';
-  } catch (e) { failures.push('divider painter not found: ' + e.message); dividerSrc = null; }
-  if (dividerSrc) {
-    const wrap = (row, hiddenDisplay) => vm.runInNewContext('(function () { return ' + dividerSrc + '; })()', {
-      document: { querySelector: (sel) => (sel === '#loginFormBlock .login-links' ? row : null) },
-      window: { getComputedStyle: (el) => ({ display: el.hidden ? hiddenDisplay : 'inline-flex' }) },
-    });
+    paintSrc = cut('  function paintLoginCopy(language){', '\n  }\n', 'the login copy painter') + '\n  }';
+  } catch (e) { failures.push('painter not found: ' + e.message); paintSrc = null; }
+  if (paintSrc) {
     const writes = [];
-    const mk = (name, hidden) => {
-      const cls = new Set();
-      const track = (kind, v) => writes.push(kind + ':' + name + ':' + v);
-      return { name, hidden, classList: { add: (v) => { if (cls.has(v)) track('add-while-present', v); else { cls.add(v); track('add', v); } },
-        remove: (v) => { if (!cls.has(v)) track('remove-while-absent', v); else { cls.delete(v); track('remove', v); } },
-        toggle: (v, on) => { if (on) { if (cls.has(v)) return track('no-op', v); cls.add(v); return track('toggle-on', v); }
-          if (!cls.has(v)) return track('no-op', v); cls.delete(v); return track('toggle-off', v); },
-        has: (v) => cls.has(v), contains: (v) => cls.has(v) } };
+    const el = (name, text, attrs) => ({
+      name, textContent: text, attrs: Object.assign({}, attrs),
+      getAttribute: function (k) { return this.attrs[k]; },
+      setAttribute: function (k, v) { writes.push(name + ':' + k + '=' + v); this.attrs[k] = v; },
+      set placeholder(v) { writes.push(name + ':placeholder=' + v); this._ph = v; },
+      get placeholder() { return this._ph; },
+      classList: { contains: () => false, add() {}, remove() {}, toggle() {} },
+    });
+    const box = {
+      '#loginUsername': el('user', '', { placeholder: 'Enter your registered mobile or username' }),
+      '#loginPassword': el('pass', '', { placeholder: 'Enter your password' }),
     };
-    const row = { children: [mk('createAdmin', true), mk('adminRestore', false), mk('setupParty', false), mk('help', false), mk('verify', true)] };
-    wrap(row, 'none')();
-    const marked = row.children.map((el) => el.classList.has('ns-link-divided'));
-    check('hidden options take no divider, and the first visible one does not either',
-      JSON.stringify(marked) === JSON.stringify([false, false, true, true, false]), 'got ' + JSON.stringify(marked));
-    /* v1.2.124 hung the page: admin-account-recovery.js watches every class change under <body>,
-       so a repaint that toggles a class that is already right re-armed that observer for good.
-       The painter must therefore write nothing once the row is settled. */
-    const before = writes.length;
-    wrap(row, 'none')();
-    wrap(row, 'none')();
-    check('a second and third pass write no class at all, so a class-watching observer cannot re-arm itself',
-      writes.length === before, 'wrote ' + JSON.stringify(writes.slice(before)));
-    /* a hidden row (the card closed) must not throw from getComputedStyle on nothing */
-    const closedRow = { children: [mk('a', false)] };
-    let threw = false;
-    try { wrap(closedRow, 'none')(); } catch (e) { threw = true; }
-    check('painting a closed card throws no exception', !threw);
+    let valueWrites = 0;
+    /* the button label: already right, so a repaint must not write it again */
+    const keyed = el('label', 'LOG IN', { 'data-aym-login-copy': 'adminLoginButton' });
+    Object.defineProperty(keyed, 'textContent', {
+      get() { return 'LOG IN'; },
+      set(v) { valueWrites++; this._v = v; },
+    });
+    const ctx = {
+      COPY: { en: { adminLoginButton: 'LOG IN',
+        adminUsernamePlaceholder: 'Enter your registered mobile or username',
+        adminPasswordPlaceholder: 'Enter your password', language: 'Language' } },
+      document: {
+        getElementById: (id) => box[id] || null,
+        querySelectorAll: (sel) => (sel === '[data-aym-login-copy]' ? [keyed] : []),
+      },
+      currentLang: () => 'en',
+    };
+    ctx.window = {};
+    const paint = vm.runInNewContext('(function () {' + paintSrc + '\nreturn paintLoginCopy;\n})()', ctx);
+    paint('en');
+    paint('en');
+    check('a repaint with nothing changed writes no text and no placeholder — a class/attribute-watching observer has nothing to re-arm',
+      valueWrites === 0 && writes.length === 0, 'wrote ' + JSON.stringify({ valueWrites, writes }));
+    check('and the row is painted by CSS only', !/aymDivideLoginLinks|ns-link-divided/.test(html));
   }
   check('the card has no second door to click into',
     !/<button class="login-tab/.test(html) && !/id="loginMobile"/.test(html));

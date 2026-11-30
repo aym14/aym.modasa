@@ -17,7 +17,7 @@ const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
-assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-4/, 'Admin account recovery must load on the login page');
+assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-5/, 'Admin account recovery must load on the login page');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /await supabaseEnsureAdmin\(\)/, 'Admin recovery must use the protected organization membership check');
 const recoverySource = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
 assert.match(recoverySource, /links\.insertBefore\(button, anchor && anchor\.parentNode === links \? anchor : links\.firstChild\)/,
@@ -427,31 +427,30 @@ const linkRow = html.slice(html.indexOf('<div class="login-links">'), html.index
 const rowOrder = (linkRow.match(/id="(login\w+)"/g) || []).map((s) => s.slice(4, -1));
 assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginCreatePartyLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
   'the help row must read password → help (registration moved above LOG IN), got ' + rowOrder.join(' · '));
-/* v1.2.124: the two doors swapped places — the Party registration took the boxed slot above
-   LOG IN (it is what a first-time visitor needs), and the row lost its run-on look because every
-   option now carries its own divider.  Pinned because both halves are DOM-order facts the
-   recovery module and the painter cannot re-derive on their own. */
+/* v1.2.124 moved the two options around, v1.2.126 put the Party registration where it reads
+   best — straight under LOG IN, above the password-help note — and let the row separate its own
+   options in CSS.  Pinned because these are DOM-order facts the recovery module cannot re-derive. */
 const ctaAt = html.indexOf('class="ns-party-register-cta"');
-assert.ok(ctaAt > html.indexOf('id="loginError"') && ctaAt < html.indexOf('id="loginSubmitBtn"'),
-  'the Party registration link has to sit between the error line and LOG IN, where the Admin box used to be');
+assert.ok(ctaAt > html.indexOf('id="loginSubmitBtn"') && ctaAt < html.indexOf('class="ns-party-otp-note"'),
+  'the Party registration box has to sit between LOG IN and the “Forgot your password?” note');
 assert.ok(html.indexOf('id="loginRegisterPartyLink"') === ctaAt + html.slice(ctaAt).indexOf('id="loginRegisterPartyLink"'),
   'the registration option exists exactly once on the card, in that boxed slot');
-assert.match(html, /\.login-links > \.ns-link-divided\{border-left:1px solid/,
-  'each help option needs a divider, or three links read as one sentence');
-/* the divider cannot be a :first-child rule — the row carries links that are display:none
-   (Create new Admin, Verify mobile), and that pseudo-class would paint the line at the very
-   start of the row, before the first option a person can actually see */
-assert.match(html, /window\.aymDivideLoginLinks=function\(\)\{[\s\S]*?display!=='none'\)\{want=seen;seen=true;\}/,
-  'the divider painter must skip hidden options before marking the first visible one');
-assert.match(html, /if\(el\.classList\.contains\('ns-link-divided'\)!==want\)el\.classList\.toggle\('ns-link-divided',want\);/,
-  'a class-watching boot observer means this painter may write only when the mark actually changes');
-assert.match(html, /if\(window\.aymDivideLoginLinks\)window\.aymDivideLoginLinks\(\);/,
-  'a language change repaints the labels, so it has to re-mark the dividers too');
+assert.match(html, /\.login-links > a,[^}]*\.login-links > button\{[^}]*border-radius:999px/,
+  'each option wears its own pill, so a wrapped row still reads as separate choices');
+/* and the pill must be CSS alone: v1.2.124 painted a class per repaint, which re-armed the
+   MutationObserver in admin-account-recovery.js — that watches class — forever, and the login
+   page never finished booting ("Page Unresponsive" behind the boot splash). */
+assert.ok(!/ns-link-divided|aymDivideLoginLinks/.test(html),
+  'nothing may paint the help row from JS while a class-watching observer is running');
 const recoverySource2 = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
-assert.match(recoverySource2, /button\.addEventListener\('click', openPanel\);[\s\S]{0,400}window\.aymDivideLoginLinks\(\);\s*\}/,
-  'the recovery option asks for the dividers once, right after it is inserted');
-assert.ok(!/button\.hidden = false;[\s\S]{0,240}aymDivideLoginLinks/.test(recoverySource2),
+assert.ok(!/aymDivideLoginLinks/.test(recoverySource2), 'the recovery module may not paint the row either');
+assert.ok(!/button\.hidden = false;[\s\S]{0,240}(classList|setAttribute|innerHTML|appendChild|insertBefore)/.test(recoverySource2),
   'addUi is a MutationObserver callback watching class — its steady state may not write to the DOM at all, or the login page never finishes booting');
+assert.match(recoverySource2, /links\.parentNode\.insertBefore\(panel, links\.nextSibling\)/,
+  'the restore panel opens below the help row — the trigger lives inside that row now, so a panel beside it becomes one more flex item and squeezes the links to the edges');
+assert.ok(!/button\.parentNode\.insertBefore\(panel/.test(recoverySource2), 'it may not open next to its trigger again');
+assert.ok(!/panel\.style\.cssText/.test(recoverySource2),
+  'the panel is styled by the card, not by inline styles, so a reload and the language table reach it');
 assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
 assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');
