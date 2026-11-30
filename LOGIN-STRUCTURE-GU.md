@@ -11,7 +11,9 @@
 - **નવું પાર્ટી ખાતું:** `New Party Registration (Verify Mobile)` બટન (`#loginRegisterPartyLink`) `#loginSubmitBtn` ની **બરાબર નીચે** અને "Forgot your password?…" ની લીટીથી પહેલાં આવે છે (v1.2.126; v1.2.124 માં એ LOG IN ની ઉપર હતું, એ પાછું બદલાયું).
 - **ખાતું મળતું નથી?** લોગિન બટનની નીચેની મદદ લિંકોમાં `Admin login મળતું નથી? Email OTPથી account restore કરો` છે — એ લિંક `.login-links` પંક્તિમાં જ રહે (`#loginCreateAdminLink` પછી, `#loginCreatePartyLink` પહેલાં), એટલે Admin/Party બનાવવાની લિંકો સાથે જ દેખાય.
 - **વિકલ્પ છૂટા દેખાય:** દરેક મદદ લિંક પોતાના ઘેરાલામાં (CSS pill) બેસે, ભાત વચ્ચે નહીં. flex items વચ્ચે `border-left` મૂકવાથી રેખા પંક્તિની બધી ઉંચાઈ ખેંચાય, છુપાયેલી લિંક હોય ત્યારે એ હવામાં ટાંગે, અને એ class લખતો painter બૂટ રોકતો (નીચે).
-- **Admin restore પેનલ પંક્તિમાં નહીં:** `#aymAdminRecoveryPanel` `openPanel()` માં `.login-links` ની **પછી** મૂકાય છે, ટ્રિગર બટનની પછી નહીં — બટન એ જ પંક્તિમાં બેસે છે, એટલે ત્યાં પેનલ મૂકવાથી flex એને ચોથો વિકલ્પ સમજે અને ઈમેલ ખાનું કાપી નાખે.
+- **Admin restore એ કાર્ડનું ચોથું પેનલ (v1.2.127):** એ `Set / Reset Party Password` જેવું જ ખૂલે છે — `#adminRecoveryBlock` કાર્ડની Markup માં જ છે (`#forgotFormBlock` પછી, `.login-footer` પહેલાં), છુપાયેલું. વિકલ્પ દબાવો કેટલે `openPanel()` બાકીનાં પેનલ છુપાવે, પોતાનું બતાવે, ઈમેલ prefill કરે; પાછું આવવા એ જ લિંક `showLoginForm()` વાપરે.
+- **બીજાં પેનલ એને બંધ કરે:** `showSignupForm` / `showForgotForm` / `showVerifyMobileForm` / `showLoginForm` દરેક `hideAdminRecoveryBox()` બોલે — એક જ સમયે કાર્ડનું એક પેનલ, જેમ પાસવર્ડ-બોક્સ લોગિન છુપાવે.
+- **બોક્સ script થી બનતું નથી:** `.form-group`, `.btn-login`, `.login-links` એ જ એને સ્વરૂપ આપે — ઈમેલ ખાનું, OTP ખાનું, બટનો લોગિન કાર્ડ બરોબર, અને શબ્દો boot પહેલાંથી પસંદગીની ભાષામાં. Markup આ HTML માં છે, વર્તન `.js` માં; એ બંનેને `?v=admin-recovery-6` pin જ જોડે રાખે.
 - **ખાતું ભૂલી ગયા હો તો:** ડિવાઇસ પર Admin ખાતું ન હોય ત્યારે જ કાર્ડ નીચે `એડમિન ખાતું પુનઃપ્રાપ્ત કરો` દેખાય છે.
 - **નવું મંડળ / Admin:** જ્યારે ડિવાઇસમાં Admin ન હોય ત્યારે જ `નવો એડમિન બનાવો` દેખાય છે.
 
@@ -56,3 +58,9 @@
 `site/admin-account-recovery.js` નો શુરૂઆતી `MutationObserver` `<body>` પર `class`, `type`, `aria-selected` બદલાય છે કે નહીં એ જુએ છે (પાછળથી મૂકાયેલી પેનલ ફરી ગોઠવવા માટે). એટલે **જો કોઈ કોડ દર painting વખતે class બદલે, તો એ override પોતા જ કૉલ પર પાછો ચઢે** — અને પાના બૂટ ન પૂરું થાય (Chrome માં "Page Unresponsive" પરદા પાછળ લોગિન કાર્ડ ખૂલે જ નહીં). v1.2.124 માં `aymDivideLoginLinks` એ જ કરતું હતું; એ class painting હવે છેદી નાખી છે, CSS જ પોતાની જાતે કરે.
 
 **નિયમ:** કાર્ડ પરનું કંઈ પણ painting લખે એવું હોય તો `જુનું != નવું` હોય ત્યારે જ લખો (`if(value&&el.textContent!==value)…`, `if(el.classList.contains(x)!==want)…`). `tools/login-cloud-pull.test.cjs` `paintLoginCopy('en')` બે વાર ચલાવી બીજી વખતે એક પણ શબ્દ કે placeholder લખાય નહીં એ જુએ છે; `tools/healthcheck.cjs` `.login-links` ઉપર કોઈ JS painting બાકી રહે એ પણ જુએ છે.
+
+## 7. જે લિંક કામ કરે એ હાથ બતાવે (v1.2.127)
+
+કાર્ડની ઘણી બાબતો `<a onclick>` છે — `href` વગર browser હાથ (pointer) બતાવતો નથી, જ્યારે `લોગિન કરો` બટન બતાવે છે (`.login-card .btn-login{cursor:pointer}`) — એટલે બંને અલગ કામ લાગતાં. એ માટે `.ns-party-register-cta` ઉપર અને `.login-links > a` / `> button` ઉપર `cursor:pointer` છે, સાથે hover પર હળવો બેકગ્રાઉન્ડ. `tools/healthcheck.cjs` એ pin કરે છે અને `tools/login-boot-probe.cjs` એ નિયમમાં `cursor:pointer` ખરેખર છે કે નહીં એ વાંચે છે.
+
+**નિયમ:** કાર્ડમાં `onclick` વાળી નવી લિંક મૂકો તો `cursor:pointer` + hover અવસ્થા પણ મૂકો; અને નવું પેનલ મૂકો તો કાર્ડના જૂતા વર્ગો જ વાપરો (નવું inline style નહીં) — એટલે accent બદલાય તો એ પેનલ પણ આપોઆપ બદલાય.

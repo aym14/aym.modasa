@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.126 — લોગિન કાર્ડ: Party રજિસ્ટ્રેશન LOG IN ની નીચે, Admin restore પેનલ મદદ લિંકોની નીચે પોતાના બ્લોકમાં; shell ની નવી નકલ માટે cache નામ બદલાયું */
+/* AYM Smart Ledger v1.2.127 — Admin restore કાર્ડનું પોતાનું પેનલ બન્યું (Set / Reset Party Password જેવી રીતે ખૂલે); નવા shell માટે cache નામ બદલાયું */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.126-login-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.127-login-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var panelId = 'aymAdminRecoveryPanel';
+  var boxId = 'adminRecoveryBlock';
   var buttonId = 'aymAdminRecoveryButton';
 
   function config() {
@@ -49,6 +49,7 @@
       if (links) links.insertBefore(button, anchor && anchor.parentNode === links ? anchor : links.firstChild);
       else login.appendChild(button);
       button.addEventListener('click', openPanel);
+      wireBox();
     }
     /* the card no longer switches the identity field to a tel box in Party mode, so the older
        "hide this while Party login is showing" test never fired — and an Admin who cannot find
@@ -56,39 +57,54 @@
     button.hidden = false;
   }
 
+  /* v1.2.127: the box is the login card's own markup (`#adminRecoveryBlock`, right beside
+     `#forgotFormBlock`), so opening it is the same four display flips `showForgotForm()` does, and
+     the box's own `લોગિન પર પાછા` link closes it through `showLoginForm()`. Nothing is built here
+     any more — the labels are on the page before boot finishes, and the card's field, button and
+     link-row styles reach the box without a rule of its own. The `?v=` pin in index.html is what
+     keeps this file and that markup in step. */
   function openPanel() {
-    var existing = document.getElementById(panelId);
-    if (existing) { existing.hidden = false; return; }
-    var cfg = config();
-    var panel = document.createElement('section');
-    panel.id = panelId;
-    panel.setAttribute('aria-label', 'Restore Admin account');
-    /* v1.2.126: the panel used to open next to its trigger — which sits inside the help-links
-       row — so flex laid it out as one more option and squeezed the links to the card's edges.
-       It opens below the whole row now, where a form actually fits.  The look is the card's. */
-    panel.innerHTML = '<strong>Admin account restore</strong><p class="aym-ar-lead">તમારા Admin ઈમેલ પર OTP કોડ મોકલાય, પછી આ ડિવાઇસ પર ખાતું પાછું આવશે.</p>' +
-      '<label for="aymAdminRecoveryEmail" style="display:block;margin:8px 0 4px">Registered Admin email</label>' +
-      '<input id="aymAdminRecoveryEmail" type="email" autocomplete="email" inputmode="email" maxlength="254" style="box-sizing:border-box;width:100%;padding:10px;border:1px solid #bacbc4;border-radius:8px;font:inherit">' +
-      '<div id="aymAdminRecoveryOtpWrap" hidden><label for="aymAdminRecoveryOtp" style="display:block;margin:8px 0 4px">Email OTP</label><input id="aymAdminRecoveryOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" style="box-sizing:border-box;width:100%;padding:10px;border:1px solid #bacbc4;border-radius:8px;font:inherit"></div>' +
-      '<div id="aymAdminRecoveryStatus" role="status" aria-live="polite" style="min-height:1.4em;margin-top:8px;color:#8b2e2e;font-size:13px;overflow-wrap:anywhere"></div>' +
-      '<div class="aym-ar-actions"><button id="aymAdminRecoverySend" type="button">OTP મોકલો</button><button id="aymAdminRecoveryVerify" type="button" hidden>OTP ચકાસો અને accounts restore કરો</button><button id="aymAdminRecoveryClose" type="button">બંધ કરો</button></div>';
-    var login = document.getElementById('loginFormBlock');
-    var links = login && login.querySelector('.login-links');
-    if (links && links.parentNode) links.parentNode.insertBefore(panel, links.nextSibling);
-    else if (login) login.appendChild(panel);
+    var box = document.getElementById(boxId);
+    if (!box) return;
+    ['loginFormBlock', 'signupFormBlock', 'forgotFormBlock', 'verifyMobileBlock'].forEach(function (id) {
+      var other = document.getElementById(id);
+      if (other && other.style.display !== 'none') other.style.display = 'none';
+    });
+    if (box.style.display === 'none') box.style.display = 'block';
     var email = document.getElementById('aymAdminRecoveryEmail');
-    email.value = String(cfg.supabaseAdminEmail || '').trim();
-    document.getElementById('aymAdminRecoveryClose').addEventListener('click', function () { panel.remove(); });
-    document.getElementById('aymAdminRecoverySend').addEventListener('click', sendOtp);
-    document.getElementById('aymAdminRecoveryVerify').addEventListener('click', verifyOtp);
-    email.focus();
+    var otp = document.getElementById('aymAdminRecoveryOtp');
+    var wrap = document.getElementById('aymAdminRecoveryOtpWrap');
+    var send = document.getElementById('aymAdminRecoverySend');
+    var verify = document.getElementById('aymAdminRecoveryVerify');
+    if (otp) otp.value = '';
+    if (wrap && !wrap.hidden) wrap.hidden = true;
+    if (verify && !verify.hidden) verify.hidden = true;
+    if (send && send.hidden) send.hidden = false;
+    if (email) email.value = String(config().supabaseAdminEmail || '').trim();
+    setStatus('', false);
+    if (email) email.focus();
+  }
+
+  function wireBox() {
+    var send = document.getElementById('aymAdminRecoverySend');
+    var verify = document.getElementById('aymAdminRecoveryVerify');
+    if (send && !send.dataset.aymRecoveryWire) {
+      send.dataset.aymRecoveryWire = '1';
+      send.addEventListener('click', sendOtp);
+    }
+    if (verify && !verify.dataset.aymRecoveryWire) {
+      verify.dataset.aymRecoveryWire = '1';
+      verify.addEventListener('click', verifyOtp);
+    }
   }
 
   function setStatus(message, isError) {
     var status = document.getElementById('aymAdminRecoveryStatus');
     if (!status) return;
-    status.textContent = message;
-    status.style.color = isError ? '#8b2e2e' : '#17695b';
+    if (status.textContent !== message) status.textContent = message;
+    /* the card's error look is a class, and this module's own observer watches class — so the class
+       is written only when the state actually changes, the same rule that stopped the boot loop */
+    if (status.classList.contains('login-error') !== isError) status.classList.toggle('login-error', isError);
   }
 
   async function sendOtp() {
@@ -167,6 +183,10 @@
       }
       document.getElementById('aymAdminRecoveryOtp').value = '';
       setStatus('✅ Admin access અને login accounts restore થયા. હવે તમારું પહેલાંનું Admin username/password નાખીને Log in કરો.', false);
+      /* the password box's last step leaves one way forward, and so does this: no second attempt
+         after a restore, just `લોગિન પર પાછા` under the message */
+      var sendDone = document.getElementById('aymAdminRecoverySend');
+      if (sendDone && !sendDone.hidden) sendDone.hidden = true;
       var loginError = document.getElementById('loginError');
       if (loginError) loginError.textContent = '';
     } catch (error) {

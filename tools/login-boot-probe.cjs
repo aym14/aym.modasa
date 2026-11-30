@@ -16,8 +16,9 @@
    *     MutationObserver constructor, which tells you nothing about which module loops."
    * }
    *
-   * Exits 1 when the page never booted, when one callback fires more than BOOT_BUDGET times, or
-   * when the restore panel lands inside the help-links row.  On a build whose loop runs during
+   * Exits 1 when the page never booted, when one callback fires more than BOOT_BUDGET times, when
+   * the restore box lands inside the help-links row, or when opening it leaves the login form
+   * visible — the box is meant to replace the form the way `Set / Reset Party Password` does.  On a build whose loop runs during
    * module eval (v1.2.124) the probe prints nothing at all and has to be killed — run it under
    * `timeout 120`; silence is the failure. */
 const fs = require('fs');
@@ -68,6 +69,15 @@ setTimeout(() => {
   }
 }, 200);
 
+/* jsdom has no layout engine, so the cursor promise is read off the shipped stylesheet */
+function cursorOf(doc, sel) {
+  const style = [...doc.querySelectorAll('style')].map((x) => x.textContent).join('\n');
+  const at = style.indexOf(sel);
+  if (at < 0) return 'rule missing';
+  const body = style.slice(at, style.indexOf('}', at));
+  return /cursor:\s*pointer/.test(body) ? 'pointer' : 'NOT a pointer';
+}
+
 setTimeout(() => {
   const doc = dom.window.document;
   /* the card is built by boot: `#loginFormBlock` exists with its fields and its help row */
@@ -79,13 +89,31 @@ setTimeout(() => {
   if (!card) problems.push('the login card never rendered');
   if (button && !button.closest('.login-links')) problems.push('the restore option left the help row');
 
-  let panel = null;
-  if (button) {
+  /* v1.2.127: the restore box is the card's own panel.  Clicking the option must hide the login
+     form and show the box — the same exchange `Set / Reset Party Password` performs — and the box's
+     back link must bring the form back.  A box squeezed into the help-links row failed this. */
+  const box = doc.getElementById('adminRecoveryBlock');
+  if (!box) problems.push('the card has no Admin restore panel (#adminRecoveryBlock)');
+  else if (box.style.display !== 'none') problems.push('the restore box is open before anything is clicked');
+  let opened = null;
+  if (button && box) {
     button.click();
-    panel = doc.getElementById('aymAdminRecoveryPanel');
-    if (!panel) problems.push('clicking the restore option opened nothing');
-    else if (row && row.contains(panel)) problems.push('the restore panel opened INSIDE the help-links row');
-    else if (row && panel.previousElementSibling !== row) problems.push('the restore panel is not directly after the help row');
+    opened = box;
+    if (row && row.contains(opened)) problems.push('the restore box opened INSIDE the help-links row');
+    if (card && card.style.display !== 'none') problems.push('the login form stayed visible while the restore box was open');
+    if (opened.style.display !== 'block') problems.push('clicking the restore option did not open the box');
+    for (const id of ['aymAdminRecoveryEmail', 'aymAdminRecoveryOtpWrap', 'aymAdminRecoveryStatus',
+      'aymAdminRecoverySend', 'aymAdminRecoveryVerify']) {
+      if (!doc.getElementById(id)) problems.push('the restore box has no #' + id + ' for the module to wire');
+    }
+    if (!doc.getElementById('aymAdminRecoveryOtp')) problems.push('the restore box has no OTP field');
+    const back = opened.querySelector('.login-links a');
+    if (!back) problems.push('the restore box has no way back to the login form');
+    else {
+      back.click();
+      if (opened.style.display === 'block') problems.push('the back link left the restore box open');
+      if (card && card.style.display === 'none') problems.push('the back link did not return to the login form');
+    }
   }
 
   for (const [name, n] of [...counts.entries()].sort((a, b) => b[1] - a[1])) {
@@ -93,16 +121,16 @@ setTimeout(() => {
     if (n > BOOT_BUDGET) problems.push('observer ' + name + ' fired ' + n + ' times in ' + BOOT_MS + 'ms — a re-arming loop');
   }
   process.stdout.write('  total observer callbacks: ' + total + '\n');
-  if (panel) {
-    process.stdout.write('  panel parent: ' + (panel.parentNode.id || panel.parentNode.className) +
-      ' | email field: ' + !!doc.getElementById('aymAdminRecoveryEmail') +
-      ' | buttons: ' + ['Send', 'Verify', 'Close'].map((k) => (doc.getElementById('aymAdminRecovery' + k) ? k : '')).filter(Boolean).join(',') + '\n');
+  if (opened) {
+    process.stdout.write('  box parent: ' + (opened.parentNode.id || opened.parentNode.className || '(card)') +
+      ' | fields: ' + ['Email', 'Otp', 'Status', 'Send', 'Verify'].map((k) => (doc.getElementById('aymAdminRecovery' + k) ? k : '')).filter(Boolean).join(',') +
+      ' | cursor on the registration line: ' + cursorOf(doc, '.ns-party-register-cta') + '\n');
   }
   if (problems.length) {
     for (const p of problems) process.stdout.write('  FAIL ' + p + '\n');
     process.exitCode = 1;
   } else {
-    process.stdout.write('  PASS: the login card boots, no observer re-arms itself, and the restore panel opens below the help row\n');
+    process.stdout.write('  PASS: the login card boots, no observer re-arms itself, and the restore box opens as a panel of the card\n');
   }
   /* jsdom keeps a frame loop alive while the window exists — without this the probe never exits */
   dom.window.close();
