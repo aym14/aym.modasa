@@ -9835,7 +9835,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.122</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.123</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9850,7 +9850,6 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="form-group" id="loginPasswordGroup"><label><i class="fas fa-lock"></i> <span data-aym-login-copy="passwordLabel">PASSWORD</span></label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"></div>
 <div class="login-error" id="loginError"></div>
 <button type="button" class="btn-login" id="loginSubmitBtn" onclick="doLogin()"><i class="fas fa-right-to-bracket" aria-hidden="true"></i> <span data-aym-login-copy="adminLoginButton">Log in</span></button>
-<button class="btn-login" id="partyOtpLoginBtn" type="button" style="display:none" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.open(document.getElementById('loginUsername').value):showToast('Party password login is unavailable. Reload the page and try again.')"><i class="fas fa-right-to-bracket"></i> <span data-aym-login-copy="continueOtp">Party Password Login</span></button>
 <p class="ns-party-otp-note" data-aym-login-copy="otpDeliveryNote">A verification email is sent to your registered email.</p>
 <p class="ns-mobile-party-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="mobilePartyQrNote">The same public QR works for every Party. Never scan the Admin Cloud Join QR.</span></p>
 <div class="login-links">
@@ -9927,7 +9926,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.122</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.123</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -14476,10 +14475,8 @@ LedgerFeatures.identity.setLoginFormMode = function (mode) {
   if (loginCard) loginCard.classList.toggle('is-party', isPartyLogin);
   const usernameGroup = $('#loginUsernameGroup');
   const passwordGroup = $('#loginPasswordGroup');
-  const partyOtpButton = $('#partyOtpLoginBtn');
   if (usernameGroup) usernameGroup.style.display = '';
   if (passwordGroup) passwordGroup.style.display = '';
-  if (partyOtpButton) partyOtpButton.style.display = 'none';
   const createAdminLink = $('#loginCreateAdminLink');
   if (createAdminLink) createAdminLink.style.display = role === 'admin' && !users.some(user => user && user.role === 'admin') ? '' : 'none';
   /* One door means one set of ways out: whoever arrives here may be an Admin or a Party, so the
@@ -27209,7 +27206,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.122', code: 122 };
+var APP = { version: '1.2.123', code: 123 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32499,11 +32496,11 @@ var APP = { version: '1.2.122', code: 122 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.122",
-  "code": 122,
+  "version": "1.2.123",
+  "code": 123,
   "date": "2026-11-29",
-  "notes": "One login card, one identity field. The card asks for your registered mobile or username and your password, resolves the account itself and opens the dashboard that account owns — no second mobile box, no button naming Party.",
-  "versionCode": 122
+  "notes": "એક જ ઓળખ ખાનું (મોબાઇલ કે યુઝરનેમ) અને ફક્ત `લોગિન કરો` બટન; કાર્ડમાંથી છુપાયેલું બીજું પાર્ટી-લોગિન બટન પણ કાઢી નાખ્યું, એટલે પાર્ટી શબ્દ કાર્ડ પર રહ્યો નથી.",
+  "versionCode": 123
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -48152,8 +48149,6 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.partyPasswordPlaceholder='Enter your Party password'; COPY.gu.partyPasswordPlaceholder='તમારો Party પાસવર્ડ લખો'; COPY.hi.partyPasswordPlaceholder='अपना Party पासवर्ड दर्ज करें';
   COPY.en.partyEmailPlaceholder='Enter your registered email'; COPY.gu.partyEmailPlaceholder='તમારો નોંધાયેલ ઈમેલ લખો'; COPY.hi.partyEmailPlaceholder='अपना पंजीकृत ईमेल दर्ज करें';
   COPY.en.adminLoginButton='Log in'; COPY.gu.adminLoginButton='લોગિન કરો'; COPY.hi.adminLoginButton='लॉग इन';
-  COPY.en.partyLoginButton='Party Password Login'; COPY.gu.partyLoginButton='પાર્ટી પાસવર્ડથી લોગિન'; COPY.hi.partyLoginButton='पार्टी पासवर्ड से लॉगिन';
-  COPY.en.continueOtp='Party Password Login'; COPY.gu.continueOtp='પાર્ટી પાસવર્ડથી લોગિન'; COPY.hi.continueOtp='पार्टी पासवर्ड से लॉगिन';
   COPY.en.otpDeliveryNote='Use your registered mobile and Party password to sign in.'; COPY.gu.otpDeliveryNote='લોગિન માટે નોંધાયેલ મોબાઇલ નંબર અને Party પાસવર્ડ વાપરો.'; COPY.hi.otpDeliveryNote='लॉगिन के लिए पंजीकृत मोबाइल और Party पासवर्ड डालें।';
   COPY.en.partyOtpHelp='Forgot your password? Use “Set / Reset Party Password” to verify your registered mobile by email OTP.'; COPY.gu.partyOtpHelp='પાસવર્ડ ભૂલાયો? “પાસવર્ડ સેટ કરો / બદલો” થી નોંધાયેલ મોબાઇલ પર ઈમેલ OTP ચકાસો.'; COPY.hi.partyOtpHelp='पासवर्ड भूल गए? “पासवर्ड सेट करें / बदलें” से पंजीकृत मोबाइल पर ईमेल OTP सत्यापित करें।';
   COPY.en.mobilePartyQrNote='The same public QR works for every Party. Never scan the Admin Cloud Join QR.'; COPY.gu.mobilePartyQrNote='આ જ જાહેર QR દરેક પાર્ટી માટે છે. Adminનું Cloud Join QR સ્કેન ન કરો.'; COPY.hi.mobilePartyQrNote='यह सार्वजनिक QR हर पार्टी के लिए है। Admin का Cloud Join QR स्कैन न करें।';

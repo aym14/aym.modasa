@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.122 — એક જ લોગિન કાર્ડ: નોંધાયેલો મોબાઇલ કે યુઝરનેમ + પાસવર્ડ, જે ખાતું હોય એનું ડેશબોર્ડ ખૂલે; shell ની નવી નકલ માટે cache નામ બદલાયું */
+/* AYM Smart Ledger v1.2.123 — એક જ લોગિન કાર્ડ: એક ઓળખ ખાનું (મોબાઇલ કે યુઝરનેમ) + પાસવર્ડ, બટન ફક્ત `લોગિન કરો`; shell ની નવી નકલ માટે cache નામ બદલાયું */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.122-login-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.123-login-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {

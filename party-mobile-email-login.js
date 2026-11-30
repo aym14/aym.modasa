@@ -437,8 +437,8 @@
       loginEntry.__aymSeparatePassword=true;
       api.loginWithPhone=loginEntry;api.loginWithOtp=loginEntry;
     }
-    var link=document.getElementById('partyOtpLoginBtn');
-    if(link){link.onclick=function(){loginEntry(currentMobile());};}
+    /* the card once carried a hidden "Party Password Login" button; the one-door Login button
+       now hands straight to loginFromMain, so that element (and its handler) are gone */
     var regLink=document.getElementById('loginRegisterPartyLink');
     if(regLink){regLink.onclick=function(){registerEntry(currentMobile());};}
     var setup=document.getElementById('loginCreatePartyLink');

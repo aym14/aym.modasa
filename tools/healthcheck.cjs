@@ -46,6 +46,7 @@ assert.ok(!/<button class="login-tab/.test(html), 'the login card must not offer
 assert.ok(!/id="loginMobile"/.test(html), 'the card asks for an identity once: no second mobile field next to the username field');
 assert.ok(html.indexOf('id="loginUsernameLabelText" data-aym-login-copy="usernameMobile"') > 0, 'the one identity field is labelled mobile-or-username');
 assert.ok(html.indexOf("COPY.en.usernameMobile='MOBILE / USERNAME'") > 0, 'the one identity label names both shapes of identity, never a door');
+assert.ok(html.indexOf('id="partyOtpLoginBtn"') < 0, 'no hidden second login control may sit on the card, or the old wording comes back on inspect');
 assert.ok(!/buttonCopy = isPartyLogin \? 'partyLoginButton'/.test(html), 'the submit button stays "લોગિન કરો" for both doors');
 assert.ok(!/passwordCopy = isPartyLogin/.test(html) && !/copyKey = isPartyLogin/.test(html), 'labels do not flip to Party wording under one door');
 assert.match(html, /x\.role === 'admin' && byKey\(x\)/, 'the login resolves the Admin door from the account, not from a tab');
