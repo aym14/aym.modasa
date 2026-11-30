@@ -1,11 +1,15 @@
 -- One-time/idempotent Admin membership setup for AYM Online Sync.
 -- Run after migrations 202611030001, 202611070001, and 202611090001.
 -- This does not write ledger records or expose the service-role key.
+--
+-- The admin email and organization name used to be baked into this file, which put
+-- a live account identifier in a public repository. Replace the two placeholders
+-- below before running it; nothing depends on the old literal values.
 
 do $$
 declare
-  admin_email constant text := 'modasa.aym@gmail.com';
-  org_name constant text := 'Ansar Yuva Mandal - Modasa';
+  admin_email constant text := 'YOUR_ADMIN_EMAIL@example.com';
+  org_name constant text := 'YOUR ORGANIZATION NAME';
   admin_auth_id uuid;
   org_id uuid;
   org_count integer;

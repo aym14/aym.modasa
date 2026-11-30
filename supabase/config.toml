@@ -1,19 +1,41 @@
+# Edge Function configuration.
+#
+# `verify_jwt = false` is intentional for EVERY function here: the platform-level
+# JWT check only proves "some Supabase JWT", not "a member of this organization".
+# Each function therefore does its own authorization and returns a typed error.
+# The reason is spelled out per function so a new one does not inherit the
+# insecure default by accident.
+#
+# See supabase/functions/_shared/http.ts for the shared plumbing.
+
 project_id = "aym-smart-ledger"
 
 [functions.party-bootstrap]
+# Public preflight; every POST requires a bearer token, then checks active
+# membership with the caller's own JWT so RLS does the enforcing.
 verify_jwt = false
 
 [functions.party-mobile-email-otp]
+# Party OTP sign-in happens BEFORE a session exists, so there is no JWT yet.
+# Authorization is the mobile→email mapping plus Supabase Auth's own OTP limits.
 verify_jwt = false
 
 [functions.party-password-auth]
+# `login` is pre-session by definition; `set_password` verifies the caller's own
+# token itself (email_confirmed_at + the party's projection row).
 verify_jwt = false
 
 [functions.party-mobile-registration]
+# Self-registration is pre-session; the email OTP is verified by Supabase Auth
+# before any account is created, and the RPC is service_role only.
 verify_jwt = false
 
 [functions.entry-sms]
+# Requires an Admin session: the function calls /auth/v1/user and checks an active
+# `admin` membership, then rate-limits per admin and per IP.
 verify_jwt = false
 
 [functions.push-send]
+# Requires a session (whoAmI), but WHO IS TOLD is decided by aym_push_recipients()
+# from the caller's own token — never from the request body.
 verify_jwt = false

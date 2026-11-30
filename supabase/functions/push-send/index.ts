@@ -27,56 +27,27 @@
  *   AYM_ALLOWED_ORIGINS  comma-separated site origins to lock CORS (unset keeps "*").
  */
 
+import {
+  clientIp,
+  corsFor,
+  createLimiter,
+  envKey,
+  ipKey,
+  secretKey,
+} from '../_shared/http.ts';
+
 type Dict = Record<string, unknown>;
+
+const tooMany = createLimiter();
 
 const PUSH_TTL_SECONDS = 3600;
 const RECORD_SIZE = 4096;
 const MAX_RECIPIENTS = 30;
 const SEND_TIMEOUT_MS = 8000;
 
-/* ------------------------------------------------------------------ plumbing, as entry-sms does it */
-
-const attempts = new Map<string, { count: number; resetAt: number }>();
-
-function tooMany(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  if (attempts.size > 5000) {
-    for (const [k, v] of attempts) if (v.resetAt <= now) attempts.delete(k);
-  }
-  const cur = attempts.get(key);
-  if (!cur || cur.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + windowMs });
-    return false;
-  }
-  cur.count += 1;
-  return cur.count > limit;
-}
-
-function clientIp(request: Request): string {
-  return (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
-}
-
-function envKey(name: string): string {
-  const raw = Deno.env.get(name) || '';
-  if (!raw) return '';
-  try {
-    const parsed = JSON.parse(raw);
-    return typeof parsed === 'string' ? parsed : String((parsed as Dict).default || '');
-  } catch (_) {
-    return raw;
-  }
-}
-
-function corsFor(request: Request): Record<string, string> {
-  const base: Record<string, string> = {
-    'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  };
-  const allowed = String(Deno.env.get('AYM_ALLOWED_ORIGINS') || '').split(',').map((v) => trimTrailing(v.trim(), '/')).filter(Boolean);
-  if (!allowed.length) return { ...base, 'Access-Control-Allow-Origin': '*' };
-  const origin = trimTrailing(String(request.headers.get('Origin') || ''), '/');
-  return allowed.includes(origin) ? { ...base, 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : { ...base, Vary: 'Origin' };
-}
+/* ------------------------------------------------------------------ plumbing
+   Shared with every other function: one env resolver, one throttle, one CORS
+   policy, one definition of "where did this request come from". */
 
 /* ------------------------------------------------------------------ base64url + byte helpers */
 
@@ -309,6 +280,11 @@ async function deliverOne(row: Dict, kind: string, publicKey: string, privateKey
   }
   const response = await fetch(endpoint, {
     method: 'POST',
+    /* Manual redirects: isPublicPushEndpoint() vets the URL we were given, but a
+       push service that answers 30x would move the request to a host that was
+       never vetted — including the cloud metadata address the guard exists to
+       block. A redirect is a failed delivery, not a second attempt. */
+    redirect: 'manual',
     headers: {
       'TTL': String(PUSH_TTL_SECONDS),
       'Content-Encoding': 'aes128gcm',
@@ -320,6 +296,7 @@ async function deliverOne(row: Dict, kind: string, publicKey: string, privateKey
     signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
   });
   if (response.status === 404 || response.status === 410) return 'gone';
+  if (response.status >= 300 && response.status < 400) return 'failed';
   if (!response.ok) return 'failed';
   return 'sent';
 }
@@ -340,13 +317,19 @@ Deno.serve(async (request: Request) => {
 
   if (request.method !== 'POST') return done({ error: 'use_post' }, 405);
   const url = trimTrailing(envKey('SUPABASE_URL'), '/');
-  const apikey = envKey('SUPABASE_SERVICE_ROLE_KEY') || envKey('SUPABASE_SECRET_KEYS') || envKey('SUPABASE_ANON_KEY');
+  // The secret key, and ONLY the secret key. The old chain ended in the publishable
+  // key, so a missing secret silently downgraded the sender: every call then failed
+  // at aym_push_failed (service_role only) with an opaque 403 instead of the clear
+  // "not configured" answer below. Note the order now matches the other functions.
+  const apikey = secretKey();
   const publicKey = envKey('VAPID_PUBLIC_KEY');
   const privateKey = envKey('VAPID_PRIVATE_KEY');
   const subject = envKey('VAPID_SUBJECT') || 'https://github.com/aym14/aym.modasa';
-  if (!url || !apikey) return done({ error: 'supabase_not_configured' }, 501);
+  if (!url || !apikey) {
+    return done({ error: 'supabase_not_configured', hint: 'set the SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEYS) secret — the publishable key is not enough to send push' }, 501);
+  }
   if (!publicKey || !privateKey) return done({ error: 'push_not_configured', hint: 'set the VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY secrets' }, 501);
-  if (tooMany('ip:' + clientIp(request), 40, 60000)) return done({ error: 'too_many_requests' }, 429);
+  if (tooMany('ip:' + ipKey(clientIp(request)), 40, 60000)) return done({ error: 'too_many_requests' }, 429);
 
   // the token is simply the last space-separated part of `Authorization: Bearer <jwt>`
   const bearer = String(request.headers.get('authorization') || '').split(' ').filter(Boolean).pop() || '';

@@ -1,12 +1,9 @@
-// Regression tests for all 5 Supabase Edge Functions (mocked network, no Deno needed).
+// Regression tests for all 6 Supabase Edge Functions (mocked network, no Deno needed).
 // Run: node tools/edge-functions.test.mjs   (Node 22.7+)
-import { stripTypeScriptTypes } from 'node:module';
-import fs from 'node:fs';
-import path from 'node:path';
 import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
+import { loadEdgeFunction, FUNCTIONS_DIR } from './lib/load-edge-function.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = FUNCTIONS_DIR;
 const env = { SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'svc', SUPABASE_ANON_KEY: 'pub' };
 let handler;
 let sentOtp = 0;
@@ -79,13 +76,17 @@ globalThis.fetch = async (u, opts = {}) => {
   return new Response('', { status: 201 });
 };
 
+/**
+ * Load one Edge Function with a fresh module graph. `globalThis.Deno.serve` is
+ * what captures the handler; ./lib/load-edge-function.mjs does the TypeScript
+ * stripping and keeps the `../_shared/` import graph intact.
+ */
 async function load(name) {
-  const src = stripTypeScriptTypes(fs.readFileSync(path.join(root, 'supabase/functions', name, 'index.ts'), 'utf8'));
-  const file = path.join(root, `.tmp-${name}.mjs`);
-  fs.writeFileSync(file, src);
-  try { await import(file + '?' + Math.random()); } finally { fs.unlinkSync(file); }
-  return handler;
+  const ns = await loadEdgeFunction(name);
+  handler = ns.handler;
+  return ns.handler;
 }
+
 const post = (h, body, headers = {}) => h(new Request('https://f/', { method: 'POST', headers: { 'x-forwarded-for': '9.9.9.9', ...headers }, body: JSON.stringify(body) }));
 
 let h = await load('party-mobile-email-otp');
@@ -165,13 +166,36 @@ r = await post(h, { action: 'verify_mobile', mobile: '9876543210' });
 assert.equal(r.status, 409);
 assert.equal((await r.json()).error, 'party_already_registered');
 
-// Unregistered Admin-synced mobile -> 200 eligible with prefill
+// Unregistered Admin-synced mobile -> 200 eligible, but MASKED: this reply comes
+// before any OTP, so it must not be a directory entry (regression: it used to
+// return name + father name + address + occupation + email for any typed number).
 accountExists = false;
-r = await post(h, { action: 'verify_mobile', mobile: '9876543210' });
+snapshotRows[0].parties.push({
+  id: 'p-pii', name: 'Rameshbhai Kumar Patel', mobile: '9765432100',
+  email: 'ramesh.patel@gmail.com', fatherName: 'Manibhai Patel',
+  address: 'Modasa Bazaar', occupation: 'Farmer',
+});
+r = await post(h, { action: 'verify_mobile', mobile: '9765432100' });
 assert.equal(r.status, 200);
 const vmBody = await r.json();
 assert.equal(vmBody.status, 'eligible');
-assert.equal(vmBody.party.name, 'Rameshbhai Patel');
+assert.equal(vmBody.masked, true, 'the pre-OTP reply is flagged as masked');
+assert.equal(vmBody.party.name, 'Rameshbhai P.', 'name is reduced to first word + initial');
+assert.equal(vmBody.party.fatherName, 'Manibhai P.');
+assert.equal(vmBody.party.email, 'r***@gmail.com', 'email keeps one letter and the domain');
+assert.equal(vmBody.party.address, '', 'address must not leak before verification');
+assert.equal(vmBody.party.occupation, '', 'occupation must not leak before verification');
+assert.ok(!JSON.stringify(vmBody).includes('Modasa Bazaar'), 'no address anywhere in the reply');
+assert.ok(!JSON.stringify(vmBody).includes('ramesh.patel'), 'no full email anywhere in the reply');
+
+// A number with no email on record stays eligible with an empty masked email,
+// which is what tells the client "registration still needed".
+r = await post(h, { action: 'verify_mobile', mobile: '9876543210' });
+assert.equal(r.status, 200);
+const vmNoMail = await r.json();
+assert.equal(vmNoMail.status, 'eligible');
+assert.equal(vmNoMail.party.email, '', 'a party without an email offers no prefill');
+assert.equal(vmNoMail.party.name, 'Rameshbhai P.');
 
 // Duplicate email rejected -> 409 party_email_taken
 r = await post(h, {

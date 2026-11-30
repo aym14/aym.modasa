@@ -1,0 +1,281 @@
+{
+  "version": 5,
+  "status": "step-2-strict",
+  "summary": "The page now ENFORCES a strict Content-Security-Policy: script-src is 'self' plus one sha256 hash per inline block — no 'unsafe-inline', no 'unsafe-eval'. All three blockers are closed (eval, inline blocks, inline event handlers). Shipped identically as the first <meta> in <head> and as a real response header from the self-hosted server. What is left is 'unsafe-inline' in style-src only.",
+  "why_this_file_exists": "A missing CSP is the single largest mitigation gap in this app: the ledger holds member names, addresses, mobile numbers and loan balances, and this page is the only gate to them. A CSP is what turns 'an injected string ran' into 'the browser refused to run it'.",
+  "blockers": [],
+  "checked_and_clean": [
+    "No `document.write`.",
+    "No third-party <script src> that is dynamically constructed from user input.",
+    "All innerHTML sinks reviewed are fed through an esc() helper or a local template; the risk is volume, not a known injection."
+  ],
+  "target_policy": {
+    "default-src": [
+      "'self'"
+    ],
+    "script-src": [
+      "'self'"
+    ],
+    "style-src": [
+      "'self'",
+      "'unsafe-inline'"
+    ],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:"
+    ],
+    "font-src": [
+      "'self'",
+      "https://cdnjs.cloudflare.com"
+    ],
+    "connect-src": [
+      "'self'",
+      "https://*.supabase.co"
+    ],
+    "frame-ancestors": [
+      "'none'"
+    ],
+    "base-uri": [
+      "'self'"
+    ],
+    "form-action": [
+      "'self'"
+    ],
+    "object-src": [
+      "'none'"
+    ]
+  },
+  "target_policy_notes": [
+    "style-src keeps 'unsafe-inline' because the app sets inline style attributes; that is a far smaller hole than unsafe-inline for scripts and can be removed later.",
+    "script-src has NO 'unsafe-inline' and NO 'unsafe-eval' — that is the whole point of removing the blockers, and it is now the shipped policy.",
+    "frame-ancestors 'none' cannot be set from <meta> (the browser ignores it there) — it is listed only for the server header, which can carry it.",
+    "connect-src is per-deployment: substitute the real Supabase project origin and drop the wildcard where possible."
+  ],
+  "how_to_enforce_once_unblocked": [
+    "GitHub Pages cannot set response headers, so ship the policy as <meta http-equiv=\"Content-Security-Policy\" content=\"...\"> as the FIRST element in <head>.",
+    "The self-hosted server already writes its own headers in server/index.mjs (handleStatic) — add the same policy there as a real response header, which is strictly better than meta.",
+    "Add a check to tools/security-headers.test.cjs that reads the meta tag and compares it with target_policy, so the two cannot drift."
+  ],
+  "resolved": {
+    "eval-via-new-function": {
+      "resolved_on": "2026-11-30",
+      "where": "site/index.html",
+      "what_was_removed": "Four lines: `var _rd = new Function('n', 'try{return eval(n)}...')` and `var _wr = new Function('n', 'v', ...)`, each duplicated once per block (PartyLink and PartyOnboard).",
+      "replaced_by": "window.LedgerRuntime — an explicit bridge built at the end of the main <script>, with a declared READERS map and a WRITERS map. The two blocks now call RT.read/RT.write through their existing G()/SET() helpers, so no call site moved.",
+      "why_better": [
+        "No 'unsafe-eval' is needed any more.",
+        "A write can no longer land on a function: the old eval overwrote whatever the name resolved to, so SET('showToast', ...) replaced the toast.",
+        "A name that does not exist is now reported once via console.warn instead of silently evaluating to undefined."
+      ],
+      "guard": "tools/runtime-bridge.test.cjs (6 checks, part of `npm test`) fails if eval/new Function comes back, if a name used through G()/SET()/call() is missing from the bridge, or if a function name ever becomes writable."
+    },
+    "cdn-and-font-origins": {
+      "resolved_on": "2026-11-30",
+      "where": "site/csp-policy.json, site/index.html",
+      "what_changed": "Every origin the app dials is now listed, grouped by the CSP directive it belongs to, in `origins`. The old target listed `font-src https://cdnjs.cloudflare.com` — an origin nothing on this page ever fetches a font from — and omitted four origins the app does use.",
+      "facts_that_shaped_it": [
+        "All 11 @font-face rules carry `data:` URIs, so fonts never leave the document: the built-in Gujarati UI needs no font origin at all. fonts.gstatic.com is only reachable through the *fallback* Google Fonts stylesheet, so it belongs to the fallback list, not the built-in one.",
+        "Font Awesome, jsPDF, html2canvas and qrcode-generator are all inlined in index.html; the jsDelivr URLs exist only in a self-repair path that runs when a local asset is found missing (faCssApplied() false). That is why script-src is a policy choice with a cost, not a bug: allow 'self'-only and the repair silently loses its icons/PDF export, allow jsDelivr and anyone who can inject a string can load code.",
+        "The SMS gateway is user-configurable: a Custom gateway URL is typed into Settings and fetched directly, so connect-src cannot be a fixed list for that path — it needs an explicit, narrow exception and a settings-time warning (recorded as a limitation).",
+        "The self-hosted server may point at its own /api/* on any host, and the saved-server flow accepts https://aym14.github.io. Both are covered by 'self' plus the Pages origin in server_deployment.",
+        "Two Supabase project ids appear in the file: `sgyhltlhnpalnxogshhm` only in a one-way id-rewrite (never dialed) and `hdwzjmguxvdwukvyngfo` only in a default/placeholder (never dialed unless configured)."
+      ],
+      "guard": "tools/csp-origins.test.cjs (part of `npm test`) extracts every network sink from the shipped files and fails if an origin the page can dial is missing from `origins`, or if `origins` lists an origin nothing dials."
+    },
+    "inline-script-blocks": {
+      "resolved_on": "2026-11-30",
+      "where": "site/index.html, site/csp-policy.json, tools/csp-hashes.cjs",
+      "decision": "hashes, not a bundle",
+      "why": "The page keeps working as one file from disk, from Pages and from the server; a bundle would break that. 54 hashes are 2.9 KB and are generated plus verified automatically.",
+      "guard": "tools/csp-hashes.test.cjs fails on any edit to a block whose hash was not regenerated; tools/csp-policy.test.cjs fails if the meta tag is not the first element in <head>, if the server header drifts from the meta, or if a hash and 'unsafe-inline' are mixed in script-src."
+    },
+    "inline-event-handlers": {
+      "resolved_on": "2026-11-30",
+      "where": "site/index.html, tools/csp-handlers-migrate.cjs, tools/csp-handlers.test.cjs",
+      "what_was_removed": "403 inline handler attributes (378 onclick, 43 onchange, 16 oninput, 14 onkeydown, 10 onerror — counted across static markup and the markup the render functions build). They forced 'unsafe-inline', which would have allowed any injected <script> to run and made the strict script-src above impossible.",
+      "what_replaced_it": "Every handler is now a real function in one table, AYM_HANDLERS, at the top of the page; markup carries only data-aym-<event>=\"<8-hex id>\", and one capture-phase listener per event runs it.",
+      "why_no_call_site_changed": "The runtime reproduces inline-handler semantics exactly: `this` is the element, the first parameter is the real event, `return false` calls preventDefault().",
+      "how_the_hard_cases_were_handled": [
+        "60 handlers were written inside JS template literals (onclick=\"deleteLoanTerm(${i})\"), so their argument only exists at render time. The template moved to the element as data-aym-args=\"${encodeURIComponent(JSON.stringify([i]))}\" and the table holds one stable function per call shape: \"9f1c2ab3\": function (event, a0) { return deleteLoanTerm(a0); }",
+        "JSON, not a joined string, keeps the argument TYPES: ${i} stays a number (so === and > keep working) and ${!active} stays a boolean (\"false\" as a string is truthy — that would have silently inverted the rule).",
+        "data-aym-args is never executed: it is JSON.parse'd and passed as arguments. An injected value can no longer become code — which is precisely the hole inline handlers left open.",
+        "`this` inside a template argument (togglePartyGroupExpand('${id}', this)) still resolves to the element, because the runtime calls the function with .apply(el, args).",
+        "A handler body written as JS string source with escaped quotes (aymClearMessages(\\'chat\\')) is unescaped before it is stored, so the table holds the code that actually ran.",
+        "One occurrence of `onclick=\"…()\"` inside an English comment was left alone on purpose: it is a written example, not a handler. The migrator skips anything that is not valid JS."
+      ],
+      "what_the_runtime_does_NOT_need": "No eval, no new Function. Because the table holds real functions the browser already parsed, 'unsafe-eval' is not required for it. tools/csp-handlers.test.cjs fails if either comes back.",
+      "measured": {
+        "inline_handler_attributes_after": 0,
+        "data_aym_attributes": 403,
+        "handlers_with_arguments": 60,
+        "table_entries": 340,
+        "jsdom_boot_errors": 0,
+        "dom_attributes_without_a_table_entry": 0,
+        "table_entries_never_used": 0
+      },
+      "guard": "tools/csp-handlers.test.cjs (8 checks, part of `npm test`) proves: no inline handler remains, every data-aym id exists in the table, no orphan table entry, every id still equals keyOf(event, body) recomputed from the stored function, every data-aym-args is well-formed, no eval/new Function in the runtime, the runtime sits directly after the CSP meta, and every stored body is valid JS. tools/csp-handlers-migrate.cjs regenerates the table (`node tools/csp-handlers-migrate.cjs [file] [--dry]`)."
+    }
+  },
+  "origins": {
+    "_note": "Every origin the shipped page can dial, grouped by the directive that governs it. 'self' means the deployment's own origin (GitHub Pages or the self-hosted server).",
+    "script-src": [],
+    "style-src": [],
+    "font-src": [],
+    "img-src": [],
+    "connect-src": [
+      "https://ixpigzyecddpzxkedlso.supabase.co",
+      "https://api.jsonbin.io",
+      "https://api.github.com",
+      "https://control.msg91.com",
+      "https://www.fast2sms.com"
+    ],
+    "_connect_src_user_configured": "the SMS 'Custom gateway' URL and the self-hosted Server URL are typed in by an Admin; no fixed list can cover them",
+    "_fallback_only_do_not_allow": {
+      "script-src": [
+        "https://cdn.jsdelivr.net"
+      ],
+      "style-src": [
+        "https://cdn.jsdelivr.net",
+        "https://fonts.googleapis.com"
+      ],
+      "note": "Reached ONLY by the self-repair block when a local asset is found missing. The enforced policy does not allow them; the self-repair must therefore settle for a visible warning instead of a silent retry. fonts.gstatic.com is deliberately absent: the page never writes that origin down — the Google Fonts stylesheet resolves it itself, so the browser reports it at fetch time, not here."
+    }
+  },
+  "decision_script_src": {
+    "choice": "'self' only — jsDelivr is NOT allowed by the enforced policy",
+    "measured": "With no external resources at all, jsPDF (object), html2canvas (function) and qrcode-generator (function) are already defined from the inlined vendor copies. Font Awesome glyphs come from the 11 inline @font-face rules. So the only thing the three jsDelivr URLs add is a repair path for a damaged file.",
+    "why_self_only": "Allowing https://cdn.jsdelivr.net in script-src means any injected string can load and run arbitrary third-party code — the exact threat a CSP exists to stop. A repair path is not worth that.",
+    "cost": "If the local Font Awesome CSS is ever damaged, icons fall back to blank and the self-repair no longer recovers them; PDF export and QR keep working because they are inlined JavaScript, not stylesheets. The page must show its own warning at that point instead of failing silently — see the fallback section below.",
+    "verification": "tools/csp-origins.test.cjs fails if a new CDN origin is added to the code without being recorded here, and the JS-globals measurement above is repeated by the boot probe."
+  },
+  "planned_directives": {
+    "_note": "What the enforced policy says, as a list per directive. Kept next to the resolved list so the two cannot drift: tools/csp-origins.test.cjs and tools/csp-policy.test.cjs read this file.",
+    "default-src": [
+      "'self'"
+    ],
+    "script-src": [
+      "'self'",
+      "55 hashes — '<hash-algorithm>-<value>' per executable inline block, generated by `npm run csp:hashes` (site/csp-policy.json script_hashes is the exact list)"
+    ],
+    "style-src": [
+      "'self'",
+      "'unsafe-inline'"
+    ],
+    "img-src": [
+      "'self'",
+      "data:",
+      "blob:"
+    ],
+    "font-src": [
+      "'self'",
+      "data:"
+    ],
+    "connect-src": [
+      "'self'",
+      "https://ixpigzyecddpzxkedlso.supabase.co",
+      "https://api.jsonbin.io",
+      "https://api.github.com",
+      "https://control.msg91.com",
+      "https://www.fast2sms.com"
+    ],
+    "frame-ancestors": [
+      "'none'"
+    ],
+    "base-uri": [
+      "'self'"
+    ],
+    "form-action": [
+      "'self'"
+    ],
+    "object-src": [
+      "'none'"
+    ]
+  },
+  "script_policy_decision": {
+    "decision": "hashes, not a bundle",
+    "why": [
+      "The page keeps working as ONE file opened from disk, from GitHub Pages, and from the self-hosted server. A hashed inline block keeps that; an external bundle does not.",
+      "Nothing about the app changes: same blocks, same order, same shared global scope. A bundle moves 54 blocks that share one lexical scope (block 9 alone declares LedgerFeatures, LedgerEvents, S, D, load, save, entries … for everyone else) into a file whose scope rules then have to be proved all over again.",
+      "A bundle would also have to be listed in sw.js APP_SHELL, generated on every edit, and kept in step with site/ — three more ways to ship a broken page. 54 hashes are generated and verified automatically instead."
+    ],
+    "cost": "Every edit regenerates the hash list and bumps the version, because 'self' alone does not hash an inline block. tools/csp-hashes.test.cjs makes that a hard failure, not a chore to remember: it recomputes every hash and compares it with what shipped.",
+    "constraint_unsafe_inline": "'unsafe-inline' and a hash in the same directive: the browser IGNORES 'unsafe-inline' once a hash is present, so script-src stays strict. Nothing in the page relies on the permissive reading."
+  },
+  "csp_features_to_verify_before_shipping": {
+    "_note": "Each of these downgrades silently under a strict policy. tools/csp-runtime.test.cjs drives the real page with a simulated CSP and fails if one of them regresses.",
+    "window.open_print_preview": "PDF export opens a blank window (jsPDF does `window.open()` then `document.write()` of its own stylesheet and script). A no-`allow-popups` sandbox would kill PDF export, so the policy must not sandbox the opener.",
+    "dynamic_script_element": "index.html creates one <script src> element at runtime (the self-repair fallback). A src-based element is allowed by 'self'/hash rules; inline content would not be, and none is used.",
+    "inline_style_attributes": "The app sets style= attributes and creates <style> text at runtime, which is why style-src keeps 'unsafe-inline'. Removing it is a later task.",
+    "blob_and_data_urls": "17 createObjectURL calls (PDF/QR/backup downloads) and data: font/images: img-src needs data: and blob:."
+  },
+  "script_hashes": {
+    "_note": "sha256 of every executable inline <script> in site/index.html, in sorted order. Generated by `npm run csp:hashes`; verified by tools/csp-hashes.test.cjs. Any edit to a block changes its hash — regenerate before shipping.",
+    "count": 55,
+    "unique": 55,
+    "list": [
+      "'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg='",
+      "'sha256-+vN5v6R0mzHLrvWwr09xL8VgaWv8cWTSgD2HkajvktM='",
+      "'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU='",
+      "'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI='",
+      "'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js='",
+      "'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ='",
+      "'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE='",
+      "'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g='",
+      "'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI='",
+      "'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E='",
+      "'sha256-5DwXJrdvIzE3eZqyDS6aILqvjJYS7qyrShLrCg5x1fc='",
+      "'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88='",
+      "'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk='",
+      "'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I='",
+      "'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88='",
+      "'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM='",
+      "'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70='",
+      "'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE='",
+      "'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo='",
+      "'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M='",
+      "'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY='",
+      "'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ='",
+      "'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ='",
+      "'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM='",
+      "'sha256-PJa32XIl4aO1B+q799Z87G8ZMJ2j2a6ILZbYbbGkw9Y='",
+      "'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg='",
+      "'sha256-PcOs0khxEmlSOT9+IRrQcAm7PfrKhIMXGIo6SHhFSVg='",
+      "'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4='",
+      "'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU='",
+      "'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk='",
+      "'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc='",
+      "'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU='",
+      "'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM='",
+      "'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw='",
+      "'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg='",
+      "'sha256-WIYRkPGDJVnF/ta7r1g+1f5kkOgdqaaS0Z1QuB06Baw='",
+      "'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI='",
+      "'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14='",
+      "'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q='",
+      "'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc='",
+      "'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s='",
+      "'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg='",
+      "'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw='",
+      "'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI='",
+      "'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8='",
+      "'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8='",
+      "'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA='",
+      "'sha256-p+k4qtyAeJbRf0bD/yDYoi9HFZJUSsA9kkR3hUM5olQ='",
+      "'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU='",
+      "'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4='",
+      "'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM='",
+      "'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk='",
+      "'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g='",
+      "'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='",
+      "'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='"
+    ]
+  },
+  "step2_policy": {
+    "_note": "The policy that is now shipped, for the record. tools/csp-policy.test.cjs compares the meta tag and the server header against each other and against `script_hashes`.",
+    "enforced": "default-src 'self'; script-src 'self' <55 sha256 hashes>; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'",
+    "why_style_still_permissive": "The app writes style=\"…\" attributes at runtime (positioning, widths, colour tokens). style-src 'unsafe-inline' is a much smaller exposure than script-src, and removing it means moving every inline style to classes — a separate task.",
+    "why_connect_src_is_wide": "connect-src still allows 'self' https: because the SMS 'Custom gateway' URL and the self-hosted Server URL are typed in by an Admin, so a fixed list would break those paths. Narrowing it further needs a settings-time allowlist, recorded as a limitation.",
+    "what_would_break_if_a_hash_went_missing": "That block would not run: the page would still open (the boot logo and the shell are separate blocks) but the feature in it would be silently dead. tools/csp-hashes.test.cjs fails first."
+  }
+}

@@ -37,6 +37,10 @@ const vm = require('node:vm');
 
 const file = path.join(__dirname, '..', 'site', 'index.html');
 const html = fs.readFileSync(file, 'utf8');
+/* CSP પછી markup પર `onchange=` નહીં — handler ટોચના ટેબલમાં છે. એટલે handler
+   પરખવા એક જ સાધન (જૂનું સ્વરૂપ પણ સમજે છે, એટલે નિયમ એ જ રહે). */
+const handlers = require('./html-handlers.cjs');
+const table = handlers.handlersTable(html);
 
 const cut = (from, to, label) => {
   const start = html.indexOf(from);
@@ -752,7 +756,10 @@ check('the old force-off of the switch is gone from setupRealtimeSync',
 check('setup now hands the decision to the channel helper - admin + Supabase only',
   /setupRealtimeSync = function \(\) \{[\s\S]*?cloudCfg\.provider === 'supabase' && cloudCfg\.realtime === true && isAdmin\(\)/.test(html));
 check('the settings row exists, is admin-toggled, and shows the live state',
-  /id="cloudRealtime"[^>]*onchange="toggleRealtimeSync\(this\)"/.test(html) &&
+  (() => {
+    const row = (html.match(/<input[^>]*id="cloudRealtime"[^>]*>/) || [''])[0];
+    return !!row && /toggleRealtimeSync\s*\(\s*this\s*\)/.test(handlers.codeOf(row, table));
+  })() &&
   /id="cloudRealtimeState"/.test(html) &&
   /realtimeInput\.checked = provider === 'supabase' && cfg\.realtime === true && isAdmin\(\)/.test(html));
 check('realtime defaults on for a new config, with a one-time upgrade for stored ones',

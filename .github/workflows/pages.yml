@@ -23,13 +23,13 @@ jobs:
       - name: Test suite (every tool in `npm test`)
         run: npm test
       # `npm test` is static greps — it cannot see a login page that never finishes booting,
-      # which is exactly how v1.2.124 shipped a frozen card.  The probe needs jsdom, and the app
-      # deliberately has no dependencies, so jsdom is installed for this step alone and pinned to
-      # the version the probe was written against.  A hang prints nothing, hence `timeout`.
-      - name: Login boot probe
+      # which is exactly how v1.2.124 shipped a frozen card, and it cannot see a CSP-blocked asset
+      # failing silently.  Those two probes need jsdom, the ONLY dev dependency, declared in
+      # package.json so its version lives in one place.  A hang prints nothing, hence `timeout`.
+      - name: Browser probes (boot + asset fallback)
         run: |
-          npm install --no-save --no-package-lock jsdom@31.0.1
-          timeout 180 node tools/login-boot-probe.cjs site
+          npm install --no-audit --no-fund
+          timeout 180 npm run test:boot
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
