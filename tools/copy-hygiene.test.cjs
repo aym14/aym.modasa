@@ -120,8 +120,14 @@ check('login placeholders match the COPY.en table', () => {
   for (const id of ['loginUsername', 'loginPassword']) {
     if (!paint[0].includes("getElementById('" + id + "')")) throw new Error('a language change leaves #' + id + ' in the previous language');
   }
-  if (!/copy\[isParty\?'partyPasswordPlaceholder':'adminPasswordPlaceholder'\]/.test(paint[0])) {
-    throw new Error('#loginPassword is not keyed to the party / admin placeholder pair');
+  /* one door, one wording (v1.2.124): the password box belongs to whichever account the card
+     resolves, so the painter switching it to "Enter your Party password" while an Admin typed
+     was the bug the screenshot caught.  A language change must still repaint it from the table. */
+  if (/copy\[isParty\?/.test(paint[0])) {
+    throw new Error('#loginPassword may not switch its placeholder to Party wording under one door');
+  }
+  if (!paint[0].includes('copy.adminPasswordPlaceholder')) {
+    throw new Error('#loginPassword placeholder must still come from COPY.<lang>.adminPasswordPlaceholder');
   }
   return pairs.filter((p) => p[1]).length + ' placeholders agree with COPY.en, both repaint on a language change';
 });

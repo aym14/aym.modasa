@@ -843,6 +843,38 @@ function oneDoorChecks() {
     /var partyDoor = !!\(window\.aymPartyReadOnlyCloud && typeof currentSession !== 'undefined' && currentSession && currentSession\.role === 'party'\);/.test(html));
   check('the Party ways out of the card no longer hide behind a tab',
     !/id="loginRegisterPartyLink" style="display:none"/.test(html) && /if \(registerPartyLink\) registerPartyLink\.style\.display = '';/ .test(html));
+  /* the boxed slot above LOG IN and the help row swapped occupants this round; the row is
+     marked up in index.html, but the divider between the options is decided in code, so the
+     shipped painter is executed here against a row that mixes visible and hidden options */
+  /* the boxed slot above LOG IN and the help row swapped occupants this round; the row is
+     marked up in index.html, but the divider between the options is decided in code, so the
+     shipped painter runs here against a row that mixes visible and hidden options */
+  let dividerSrc;
+  try {
+    dividerSrc = cut('  window.aymDivideLoginLinks=function(){', '\n  };', 'the divider painter')
+      .replace('window.aymDivideLoginLinks=', '') + '}';
+  } catch (e) { failures.push('divider painter not found: ' + e.message); dividerSrc = null; }
+  if (dividerSrc) {
+    const wrap = (row, hiddenDisplay) => vm.runInNewContext('(function () { return ' + dividerSrc + '; })()', {
+      document: { querySelector: (sel) => (sel === '#loginFormBlock .login-links' ? row : null) },
+      window: { getComputedStyle: (el) => ({ display: el.hidden ? hiddenDisplay : 'inline-flex' }) },
+    });
+    const mk = (name, hidden) => {
+      const cls = new Set();
+      return { name, hidden, classList: { add: (v) => cls.add(v), remove: (v) => cls.delete(v),
+        toggle: (v, on) => { if (on) cls.add(v); else cls.delete(v); }, has: (v) => cls.has(v) } };
+    };
+    const row = { children: [mk('createAdmin', true), mk('adminRestore', false), mk('setupParty', false), mk('help', false), mk('verify', true)] };
+    wrap(row, 'none')();
+    const marked = row.children.map((el) => el.classList.has('ns-link-divided'));
+    check('hidden options take no divider, and the first visible one does not either',
+      JSON.stringify(marked) === JSON.stringify([false, false, true, true, false]), 'got ' + JSON.stringify(marked));
+    /* a hidden row (the card closed) must not throw from getComputedStyle on nothing */
+    const closedRow = { children: [mk('a', false)] };
+    let threw = false;
+    try { wrap(closedRow, 'none')(); } catch (e) { threw = true; }
+    check('painting a closed card throws no exception', !threw);
+  }
   check('the card has no second door to click into',
     !/<button class="login-tab/.test(html) && !/id="loginMobile"/.test(html));
   /* the wording round 22 was about: one identity box, and a button that does not name a door */
