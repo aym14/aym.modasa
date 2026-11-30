@@ -49,10 +49,6 @@
       if (links) links.insertBefore(button, anchor && anchor.parentNode === links ? anchor : links.firstChild);
       else login.appendChild(button);
       button.addEventListener('click', openPanel);
-      /* the row divides its own options, and this control arrived after that painting ran —
-         asked for once, here, and never again: addUi is a MutationObserver callback that watches
-         class changes, so marking the row from the steady-state path kept re-arming itself */
-      if (typeof window.aymDivideLoginLinks === 'function') window.aymDivideLoginLinks();
     }
     /* the card no longer switches the identity field to a tel box in Party mode, so the older
        "hide this while Party login is showing" test never fired — and an Admin who cannot find
@@ -67,16 +63,19 @@
     var panel = document.createElement('section');
     panel.id = panelId;
     panel.setAttribute('aria-label', 'Restore Admin account');
-    panel.style.cssText = 'margin:12px 0;padding:14px;border:1px solid #cbded7;border-radius:12px;background:#f8fbf9;text-align:left;box-sizing:border-box;width:100%';
-    panel.innerHTML = '<strong>Admin account restore</strong><p style="margin:6px 0 10px;font-size:13px;line-height:1.45">તમારા Supabase Admin email પર OTP મોકલી, અધિકાર ચકાસ્યા પછી આ device પર cloud account પાછું લાવશે.</p>' +
+    /* v1.2.126: the panel used to open next to its trigger — which sits inside the help-links
+       row — so flex laid it out as one more option and squeezed the links to the card's edges.
+       It opens below the whole row now, where a form actually fits.  The look is the card's. */
+    panel.innerHTML = '<strong>Admin account restore</strong><p class="aym-ar-lead">તમારા Admin ઈમેલ પર OTP કોડ મોકલાય, પછી આ ડિવાઇસ પર ખાતું પાછું આવશે.</p>' +
       '<label for="aymAdminRecoveryEmail" style="display:block;margin:8px 0 4px">Registered Admin email</label>' +
       '<input id="aymAdminRecoveryEmail" type="email" autocomplete="email" inputmode="email" maxlength="254" style="box-sizing:border-box;width:100%;padding:10px;border:1px solid #bacbc4;border-radius:8px;font:inherit">' +
       '<div id="aymAdminRecoveryOtpWrap" hidden><label for="aymAdminRecoveryOtp" style="display:block;margin:8px 0 4px">Email OTP</label><input id="aymAdminRecoveryOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" style="box-sizing:border-box;width:100%;padding:10px;border:1px solid #bacbc4;border-radius:8px;font:inherit"></div>' +
       '<div id="aymAdminRecoveryStatus" role="status" aria-live="polite" style="min-height:1.4em;margin-top:8px;color:#8b2e2e;font-size:13px;overflow-wrap:anywhere"></div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="aymAdminRecoverySend" type="button">OTP મોકલો</button><button id="aymAdminRecoveryVerify" type="button" hidden>OTP ચકાસો અને accounts restore કરો</button><button id="aymAdminRecoveryClose" type="button">બંધ કરો</button></div>';
-    var button = document.getElementById(buttonId);
-    if (button && button.parentNode) button.parentNode.insertBefore(panel, button.nextSibling);
-    else document.getElementById('loginFormBlock').appendChild(panel);
+      '<div class="aym-ar-actions"><button id="aymAdminRecoverySend" type="button">OTP મોકલો</button><button id="aymAdminRecoveryVerify" type="button" hidden>OTP ચકાસો અને accounts restore કરો</button><button id="aymAdminRecoveryClose" type="button">બંધ કરો</button></div>';
+    var login = document.getElementById('loginFormBlock');
+    var links = login && login.querySelector('.login-links');
+    if (links && links.parentNode) links.parentNode.insertBefore(panel, links.nextSibling);
+    else if (login) login.appendChild(panel);
     var email = document.getElementById('aymAdminRecoveryEmail');
     email.value = String(cfg.supabaseAdminEmail || '').trim();
     document.getElementById('aymAdminRecoveryClose').addEventListener('click', function () { panel.remove(); });

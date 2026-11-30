@@ -8,7 +8,10 @@
 - **શું નાખવું:** Admin યુઝરનેમ, અથવા Admin ખાતા પર નોંધાયેલો મોબાઇલ નંબર
 - **Cloud સુરક્ષા:** Admin Supabase email/password session (`aym_org_members`, role `admin`)થી પૂર્ણ ledger વાંચી અને લખી શકે છે.
 - **બટન:** `લોગિન કરો` — બટન કોઈ દિશાનું નામ પકડતું નથી, એટલે Party વાળા માટે `પાર્ટી પાસવર્ડથી લોગિન` જેવું લેબલ હવે દેખાતું નથી.
-- **ખાતું મળતું નથી?** લોગિન બટનની નીચે મુકાયેલી મદદ લિંકોમાં `Admin login મળતું નથી? Email OTPથી account restore કરો` છે (v1.2.124 થી એ લોગિન બટનની ઉપરના બોક્સમાં નથી — એ બોક્સ હવે `નવું પાર્ટી રજિસ્ટ્રેશન (મોબાઇલથી)` નું છે, કારણ કે પહેલી વાર આવનારને એ જ સૌથી વધુ જોઈએ). દરેક લિંક વચ્ચે પાતળી ઊબી રેખા છે, એટલે ત્રણ વિકલ્પ ભેગા મળીને એક વાક્ય જેવા ન લાગે.
+- **નવું પાર્ટી ખાતું:** `New Party Registration (Verify Mobile)` બટન (`#loginRegisterPartyLink`) `#loginSubmitBtn` ની **બરાબર નીચે** અને "Forgot your password?…" ની લીટીથી પહેલાં આવે છે (v1.2.126; v1.2.124 માં એ LOG IN ની ઉપર હતું, એ પાછું બદલાયું).
+- **ખાતું મળતું નથી?** લોગિન બટનની નીચેની મદદ લિંકોમાં `Admin login મળતું નથી? Email OTPથી account restore કરો` છે — એ લિંક `.login-links` પંક્તિમાં જ રહે (`#loginCreateAdminLink` પછી, `#loginCreatePartyLink` પહેલાં), એટલે Admin/Party બનાવવાની લિંકો સાથે જ દેખાય.
+- **વિકલ્પ છૂટા દેખાય:** દરેક મદદ લિંક પોતાના ઘેરાલામાં (CSS pill) બેસે, ભાત વચ્ચે નહીં. flex items વચ્ચે `border-left` મૂકવાથી રેખા પંક્તિની બધી ઉંચાઈ ખેંચાય, છુપાયેલી લિંક હોય ત્યારે એ હવામાં ટાંગે, અને એ class લખતો painter બૂટ રોકતો (નીચે).
+- **Admin restore પેનલ પંક્તિમાં નહીં:** `#aymAdminRecoveryPanel` `openPanel()` માં `.login-links` ની **પછી** મૂકાય છે, ટ્રિગર બટનની પછી નહીં — બટન એ જ પંક્તિમાં બેસે છે, એટલે ત્યાં પેનલ મૂકવાથી flex એને ચોથો વિકલ્પ સમજે અને ઈમેલ ખાનું કાપી નાખે.
 - **ખાતું ભૂલી ગયા હો તો:** ડિવાઇસ પર Admin ખાતું ન હોય ત્યારે જ કાર્ડ નીચે `એડમિન ખાતું પુનઃપ્રાપ્ત કરો` દેખાય છે.
 - **નવું મંડળ / Admin:** જ્યારે ડિવાઇસમાં Admin ન હોય ત્યારે જ `નવો એડમિન બનાવો` દેખાય છે.
 
@@ -47,3 +50,9 @@
 - Party અને Admin પાસવર્ડ ખાતાં સંપૂર્ણ અલગ છે (`aym_party_password_accounts` / `aym_party_login: true`).
 - `aym_my_party_data()` ફંક્શન ફક્ત લૉગિન થયેલી પાર્ટીનો પોતાનો જ હિસાબ અને એન્ટ્રી પરત કરે છે — બીજી કોઈ પાર્ટીનો ડેટા કે મોબાઇલ/ઈમેલ ક્યારેય બ્રાઉઝરમાં મોકલાતો નથી.
 - `aym_complete_party_mobile_registration` ફંક્શન ફક્ત `service_role` (Edge Function મારફતે OTP ચકાસ્યા પછી જ) ચાલી શકે છે અને `updatedAt` સ્ટેમ્પ મૂકે છે, જેથી Admin ફોન પર Cloud Sync થતાં પાર્ટીની રજિસ્ટર થયેલી વિગતો અને ઈમેલ આપોઆપ મર્જ થઈ જાય છે.
+
+## 6. લોગિન કાર્ડ બૂટ થાય એની ખાતરી (v1.2.125 નો પાઠ)
+
+`site/admin-account-recovery.js` નો શુરૂઆતી `MutationObserver` `<body>` પર `class`, `type`, `aria-selected` બદલાય છે કે નહીં એ જુએ છે (પાછળથી મૂકાયેલી પેનલ ફરી ગોઠવવા માટે). એટલે **જો કોઈ કોડ દર painting વખતે class બદલે, તો એ override પોતા જ કૉલ પર પાછો ચઢે** — અને પાના બૂટ ન પૂરું થાય (Chrome માં "Page Unresponsive" પરદા પાછળ લોગિન કાર્ડ ખૂલે જ નહીં). v1.2.124 માં `aymDivideLoginLinks` એ જ કરતું હતું; એ class painting હવે છેદી નાખી છે, CSS જ પોતાની જાતે કરે.
+
+**નિયમ:** કાર્ડ પરનું કંઈ પણ painting લખે એવું હોય તો `જુનું != નવું` હોય ત્યારે જ લખો (`if(value&&el.textContent!==value)…`, `if(el.classList.contains(x)!==want)…`). `tools/login-cloud-pull.test.cjs` `paintLoginCopy('en')` બે વાર ચલાવી બીજી વખતે એક પણ શબ્દ કે placeholder લખાય નહીં એ જુએ છે; `tools/healthcheck.cjs` `.login-links` ઉપર કોઈ JS painting બાકી રહે એ પણ જુએ છે.

@@ -92,7 +92,10 @@ check('password labels use લખો, not નાખો', () => {
 });
 check('keyed markup matches COPY.en (no relabel after boot)', () => {
   const en = copyTable('en');
-  const exempt = new Set(['otpDeliveryNote']);
+  /* v1.2.126: `otpDeliveryNote` used to be exempt — its markup said one thing and COPY.en
+   another, so the card re-labelled itself a beat after boot. Now both halves agree, and the
+   exemption list is empty: a keyed element may not arrive in the wrong words. */
+  const exempt = new Set();   /* empty since v1.2.126 — see the rule above */
   const re = /<(?:span|p|a|button|div|b)[^>]*?data-aym-login-copy="([A-Za-z0-9]+)"[^>]*?>([^<]{1,240})<\/(?:span|p|a|button|div|b)>/g;
   let seen = 0;
   for (const m of SRC.matchAll(re)) {

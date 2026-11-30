@@ -9835,7 +9835,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.125</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.126</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" onchange="window.aymApplyLoginLanguage(this.value)">
@@ -9849,9 +9849,9 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="form-group" id="loginUsernameGroup"><label><i class="fas fa-id-badge"></i> <span id="loginUsernameLabelText" data-aym-login-copy="usernameMobile">MOBILE / USERNAME</span></label><input type="text" id="loginUsername" placeholder="Enter your registered mobile or username" autocomplete="username" inputmode="text"></div>
 <div class="form-group" id="loginPasswordGroup"><label><i class="fas fa-lock"></i> <span data-aym-login-copy="passwordLabel">PASSWORD</span></label><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"></div>
 <div class="login-error" id="loginError"></div>
-<a class="ns-party-register-cta" id="loginRegisterPartyLink" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.')"><i class="fas fa-user-check"></i> <span data-aym-login-copy="registerPartyMobile">New Party Registration (Verify Mobile)</span></a>
 <button type="button" class="btn-login" id="loginSubmitBtn" onclick="doLogin()"><i class="fas fa-right-to-bracket" aria-hidden="true"></i> <span data-aym-login-copy="adminLoginButton">Log in</span></button>
-<p class="ns-party-otp-note" data-aym-login-copy="otpDeliveryNote">A verification email is sent to your registered email.</p>
+<a class="ns-party-register-cta" id="loginRegisterPartyLink" onclick="window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.')"><i class="fas fa-user-check"></i> <span data-aym-login-copy="registerPartyMobile">New Party Registration (Verify Mobile)</span></a>
+<p class="ns-party-otp-note" data-aym-login-copy="otpDeliveryNote">Use the mobile number or username on your account and your password.</p>
 <p class="ns-mobile-party-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="mobilePartyQrNote">The same public QR works for every Party. Never scan the Admin Cloud Join QR.</span></p>
 <div class="login-links">
 <a id="loginCreateAdminLink" onclick="showSignupForm()"><i class="fas fa-user-plus"></i> <span data-aym-login-copy="createAdmin">Create new Admin</span></a>
@@ -9926,7 +9926,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.125</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.126</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -27208,7 +27208,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.125', code: 125 };
+var APP = { version: '1.2.126', code: 126 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -30966,6 +30966,20 @@ var APP = { version: '1.2.125', code: 125 };
     "🔒 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ડિવાઇસમાં એ બંધ છે.": "🔒 बैकअप और बैकअप से रिस्टोर केवल एडमिन कर सकते हैं — पार्टी डिवाइस पर वे बंद हैं।", "પાર્ટી ડિવાઇસ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.": "पार्टी डिवाइस पर बैकअप लेना और बैकअप से रिस्टोर करना बंद है — केवल एडमिन यह कर सकता है।"
   });
 
+  /* v1.2.126: Admin restore પેનલની પહેલી લીટી એક પૂરું વાક્ય છે, એટલે એ DICT.en અને DICT.hi
+     બંનેમાં જોડ સાથે નોંધાયેલી છે — એ વગર અંગ્રેજી પાનામાં એ અડધી અનુવાદિત છપાય, અને એ જ
+     અડધી લીટી ભાષા-કવચના ratchet ને દેખાય. */
+  Object.assign(DICT.en, { 'તમારા Admin ઈમેલ પર OTP કોડ મોકલાય, પછી આ ડિવાઇસ પર ખાતું પાછું આવશે.': 'An OTP code goes to your Admin email, then the account comes back on this device.' });
+  Object.assign(DICT.hi, { 'તમારા Admin ઈમેલ પર OTP કોડ મોકલાય, પછી આ ડિવાઇસ પર ખાતું પાછું આવશે.': 'आपके Admin ईमेल पर OTP कोड भेजा जाता है, फिर यह खाता इस डिवाइस पर लौट आता है।' });
+
+  /* the update note is Gujarati-only; without a pair of its own the English card shows a
+     Gujarati sentence inside an English sentence, which reads as a bug in the language switch. */
+  Object.assign(DICT.en, { 'લોગિન કાર્ડ સ્પષ્ટ: Party રજિસ્ટ્રેશન હવે LOG IN ની બરાબર નીચે છે, Admin restore પેનલ મદદ લિંકની પંક્તિની નીચે પોતાના બ્લોકમાં ખૂલે છે (એટલે લિંકો સાથે ભેગી દબાતી નથી), અને દરેક વિકલ્પ પોતાના ઘેરાલામાં છૂટો દેખાય.': 'Login card cleared up: Party registration sits right under LOG IN, the Admin restore panel opens below the help links instead of squeezing between them, and every option keeps its own outline.' });
+  Object.assign(DICT.hi, { 'લોગિન કાર્ડ સ્પષ્ટ: Party રજિસ્ટ્રેશન હવે LOG IN ની બરાબર નીચે છે, Admin restore પેનલ મદદ લિંકની પંક્તિની નીચે પોતાના બ્લોકમાં ખૂલે છે (એટલે લિંકો સાથે ભેગી દબાતી નથી), અને દરેક વિકલ્પ પોતાના ઘેરાલામાં છૂટો દેખાય.': 'लॉगिन कार्ड साफ़-सुथरा: Party रजिस्ट्रेशन अब LOG IN के ठीक नीचे, Admin restore पैनल सहायता लिंकों के नीचे खुलता है (उनके बीच दबता नहीं), और हर विकल्प अपनी अलग बॉक्स में दिखता है।' });
+
+  Object.assign(DICT.en, { 'ખાતા પર નોંધાયેલો મોબાઇલ નંબર કે યુઝરનેમ અને તમારો પાસવર્ડ વાપરો.': 'Use the mobile number or username on your account and your password.' });
+  Object.assign(DICT.hi, { 'ખાતા પર નોંધાયેલો મોબાઇલ નંબર કે યુઝરનેમ અને તમારો પાસવર્ડ વાપરો.': 'खाते पर पंजीकृत मोबाइल नंबर या यूज़रनेम और अपना पासवर्ड डालें।' });
+
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
     var english = DICT.en[sourceKey];
@@ -32498,11 +32512,11 @@ var APP = { version: '1.2.125', code: 125 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.125",
-  "code": 125,
+  "version": "1.2.126",
+  "code": 126,
   "date": "2026-11-29",
-  "notes": "લોગિન કાર્ડ ફરી બૂટ થાય છે: વિકલ્પો વચ્ચેની રેખા હવે ફક્ત બદલાવ પડે ત્યારે જ લાય છે, એટલે class પર નજર રાખતો观察者 પોતા જ કૉલ પર પાછો ચઢતો નથી.",
-  "versionCode": 125
+  "notes": "લોગિન કાર્ડ સ્પષ્ટ: Party રજિસ્ટ્રેશન હવે LOG IN ની બરાબર નીચે છે, Admin restore પેનલ મદદ લિંકની પંક્તિની નીચે પોતાના બ્લોકમાં ખૂલે છે (એટલે લિંકો સાથે ભેગી દબાતી નથી), અને દરેક વિકલ્પ પોતાના ઘેરાલામાં છૂટો દેખાય.",
+  "versionCode": 126
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -47774,14 +47788,29 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   /* v1.2.124 — એક જ કાર્ડ પર વિકલ્પો ભેગા મળીને એક વાક્ય જેવા ન લાગે તે માટે દરેક
      વિકલ્પની પહેલાં પાતળી ઊબી રેખા. પાર્ટી રજિસ્ટ્રેશન LOG IN ની ઉપર બોક્સમાં ખસ્યું
      (પ્રથમ વખત આવનાર માટે એ જ સૌથી જરૂરી છે), અને Admin restore સામાન્ય લિંક બન્યું. */
-  body.ns2026 .login-card .login-links:not(.is-one-line):not(.is-one-line-compact){gap:8px 14px!important}
-  body.ns2026 .login-card .login-links > .ns-link-divided{border-left:1px solid #cfe0d9;margin-inline-start:-4px;padding-inline-start:10px!important}
-  body.ns2026 .login-card .login-links button{display:inline-flex;align-items:center;gap:6px;background:none;border-top:0;border-right:0;border-bottom:0;margin:0;padding:0;font:inherit;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;text-align:left;white-space:normal}
-  body.ns2026 .login-card .login-links button i{font-size:.9em;opacity:.85}
-  body.ns2026 .login-card .login-links button:hover{color:#D4B87A}
-  body.ns2026 .login-card .ns-party-register-cta{display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 12px;border:1px solid #b8d3cc;border-radius:10px;background:#f4faf7;color:#12685b;font:600 .8rem/1.35 var(--font,system-ui);text-align:center;text-decoration:none;letter-spacing:.02em}
+  /* v1.2.126: દરેક વિકલ્પ પોતાનો ઘેરાલો પહેરે. flex items વચ્ચેની ભાત દરેક વખતે લાંબી
+     ખેંચાતી અને છુપાયેલી લિંક હોય ત્યારે હવામાં ટાંગેતી; ઘેરાલો એ જ સ્પષ્ટતા વધારે સ્થિર રીતે આપે.
+     અને હવે JS માંથી કોઈ class લખાતું નથી — એ જ કારણ હતું કે કાર્ડ ક્યારેય બૂટ પૂરું કરતું નહીં. */
+  body.ns2026 .login-card .login-links{align-items:center!important;row-gap:8px!important}
+  body.ns2026 .login-card .login-links > a,
+  body.ns2026 .login-card .login-links > button{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid #dbeae4;border-radius:999px;background:#f5faf8;color:#146a5c;font-weight:600;text-transform:uppercase;letter-spacing:.03em;line-height:1.35}
+  body.ns2026 .login-card .login-links > a:hover,
+  body.ns2026 .login-card .login-links > button:hover{background:#eaf5f1;border-color:#bfdcd2;color:#0b5346}
+  body.ns2026 .login-card .login-links > button{margin:0;font:inherit;font-size:.68rem;cursor:pointer;text-align:left;white-space:normal}
+  body.ns2026 .login-card .login-links > button i{font-size:.9em;opacity:.85}
+  body.ns2026 .login-card .ns-party-register-cta{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:10px 12px;border:1px solid #b8d3cc;border-radius:10px;background:#f4faf7;color:#12685b;font:600 .8rem/1.35 var(--font,system-ui);text-align:center;text-decoration:none;letter-spacing:.02em}
   body.ns2026 .login-card .ns-party-register-cta:hover{background:#eaf5f1}
   body.ns2026 .login-card .ns-party-register-cta i{margin-inline-end:6px;opacity:.9}
+  body.ns2026 #aymAdminRecoveryPanel{display:block;box-sizing:border-box;width:100%;margin:12px 0 0;padding:14px 15px;border:1px solid #cbded7;border-radius:12px;background:#f7fbf9;text-align:left;box-shadow:0 1px 2px rgba(16,40,34,.05)}
+  body.ns2026 #aymAdminRecoveryPanel > strong{display:block;font-size:.86rem;letter-spacing:.01em}
+  body.ns2026 #aymAdminRecoveryPanel p.aym-ar-lead{margin:6px 0 4px;font-size:.78rem;line-height:1.5;color:#4b5f58}
+  body.ns2026 #aymAdminRecoveryPanel label{display:block;margin:9px 0 4px;font-size:.7rem;font-weight:700;color:#41534d;text-transform:none;letter-spacing:0}
+  body.ns2026 #aymAdminRecoveryPanel input{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #bacbc4;border-radius:9px;background:#fff;font:inherit;color:inherit}
+  body.ns2026 #aymAdminRecoveryPanel #aymAdminRecoveryStatus{min-height:1.3em;margin-top:8px;font-size:.74rem;line-height:1.45;overflow-wrap:anywhere}
+  body.ns2026 #aymAdminRecoveryPanel .aym-ar-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  body.ns2026 #aymAdminRecoveryPanel .aym-ar-actions button{padding:8px 13px;border:1px solid #0f6f60;border-radius:9px;background:#0f6f60;color:#fff;font:600 .78rem/1.2 var(--font,system-ui);cursor:pointer;text-transform:none;letter-spacing:0;white-space:normal}
+  body.ns2026 #aymAdminRecoveryPanel .aym-ar-actions button#aymAdminRecoveryClose{background:#fff;color:#146a5c;border-color:#bfdcd2}
+  body.ns2026 #aymAdminRecoveryPanel .aym-ar-actions button[hidden]{display:none}
   body.ns2026 .login-card.is-party .ns-party-otp-note{display:block!important;margin:9px 0 0!important;text-align:center!important;color:var(--gray-500,#65766e)!important;font-size:.77rem!important;line-height:1.5!important}
   body.ns2026 .login-footer{display:none!important}
 }
@@ -48162,7 +48191,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.partyPasswordPlaceholder='Enter your Party password'; COPY.gu.partyPasswordPlaceholder='તમારો Party પાસવર્ડ લખો'; COPY.hi.partyPasswordPlaceholder='अपना Party पासवर्ड दर्ज करें';
   COPY.en.partyEmailPlaceholder='Enter your registered email'; COPY.gu.partyEmailPlaceholder='તમારો નોંધાયેલ ઈમેલ લખો'; COPY.hi.partyEmailPlaceholder='अपना पंजीकृत ईमेल दर्ज करें';
   COPY.en.adminLoginButton='Log in'; COPY.gu.adminLoginButton='લોગિન કરો'; COPY.hi.adminLoginButton='लॉग इन';
-  COPY.en.otpDeliveryNote='Use your registered mobile and Party password to sign in.'; COPY.gu.otpDeliveryNote='લોગિન માટે નોંધાયેલ મોબાઇલ નંબર અને Party પાસવર્ડ વાપરો.'; COPY.hi.otpDeliveryNote='लॉगिन के लिए पंजीकृत मोबाइल और Party पासवर्ड डालें।';
+  COPY.en.otpDeliveryNote='Use the mobile number or username on your account and your password.'; COPY.gu.otpDeliveryNote='ખાતા પર નોંધાયેલો મોબાઇલ નંબર કે યુઝરનેમ અને તમારો પાસવર્ડ વાપરો.'; COPY.hi.otpDeliveryNote='खाते पर पंजीकृत मोबाइल नंबर या यूज़रनेम और अपना पासवर्ड डालें';
   COPY.en.partyOtpHelp='Forgot your password? Use “Set / Reset Party Password” to verify your registered mobile by email OTP.'; COPY.gu.partyOtpHelp='પાસવર્ડ ભૂલાયો? “પાસવર્ડ સેટ કરો / બદલો” થી નોંધાયેલ મોબાઇલ પર ઈમેલ OTP ચકાસો.'; COPY.hi.partyOtpHelp='पासवर्ड भूल गए? “पासवर्ड सेट करें / बदलें” से पंजीकृत मोबाइल पर ईमेल OTP सत्यापित करें।';
   COPY.en.mobilePartyQrNote='The same public QR works for every Party. Never scan the Admin Cloud Join QR.'; COPY.gu.mobilePartyQrNote='આ જ જાહેર QR દરેક પાર્ટી માટે છે. Adminનું Cloud Join QR સ્કેન ન કરો.'; COPY.hi.mobilePartyQrNote='यह सार्वजनिक QR हर पार्टी के लिए है। Admin का Cloud Join QR स्कैन न करें।';
   COPY.en.createPartyAccount='Create Party account'; COPY.gu.createPartyAccount='પાર્ટી ખાતું બનાવો'; COPY.hi.createPartyAccount='पार्टी खाता बनाएँ';
@@ -48190,22 +48219,6 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   window.aymLoginCopy=function(key){var language=currentLang();return (COPY[language]&&COPY[language][key])||COPY.en[key]||key;};
   /* .login-links ની લીટી ગણવાનું માપ — ફોન્ટ, ભાષા અને પહોળાઈ બધું બ્રાઉઝર પોતે
      જાણે, એટલે અહીં અંધારામાં અંક નથી ગણતા: અમલ પહેલાં એક લીટી અજમાવી જુઓ. */
-  /* દરેક વિકલ્પ પોતાની જગ્યાએ દેખાય — પણ CSS એ છુપાયેલી લિંક ઓળખતું નથી, એટલે
-     :first-child થી રેખા લગાડવાને બદલે દેખાતી પહેલી લિંક જાતે નક્કી કરવી પડે.
-     (Create new Admin કે Verify mobile છુપાયેલાં હોય ત્યારે રેખા પંક્તિની શરૂઆતમાં ન આવે.) */
-  window.aymDivideLoginLinks=function(){
-    var row=document.querySelector('#loginFormBlock .login-links');
-    if(!row)return;
-    var seen=false;
-    for(var i=0;i<row.children.length;i++){
-      var el=row.children[i],want=false;
-      if(window.getComputedStyle(el).display!=='none'){want=seen;seen=true;}
-      /* v1.2.125: write only when it actually changes.  This painter runs from a card repaint,
-         and admin-account-recovery.js watches every class change under <body> — an unconditional
-         toggle re-armed that observer forever and the page never finished booting. */
-      if(el.classList.contains('ns-link-divided')!==want)el.classList.toggle('ns-link-divided',want);
-    }
-  };
   window.aymFitLoginLinks=function(){
     try{
       var row=document.querySelector('#loginFormBlock .login-links');
@@ -48226,7 +48239,6 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
     var mob=copy.adminUsernamePlaceholder||'',pas=copy.adminPasswordPlaceholder||'';
     if(mobile&&mob&&mobile.placeholder!==mob)mobile.placeholder=mob;
     if(pass&&pas&&pass.placeholder!==pas)pass.placeholder=pas; /* one password box for both doors, written only on change */
-    if(window.aymDivideLoginLinks)window.aymDivideLoginLinks();
     if(window.aymFitLoginLinks)window.aymFitLoginLinks();
   }
   window.aymRefreshLoginCopy=function(){paintLoginCopy(currentLang());};
@@ -48263,7 +48275,6 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   }
   function init(){
     paintLoginCopy(currentLang());
-    if(window.aymDivideLoginLinks)window.aymDivideLoginLinks();
     if(window.aymFitLoginLinks)window.aymFitLoginLinks();
     renderAppDownloadQr();
     try{
@@ -48679,7 +48690,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
 }
 </style>
  <script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-13"></script>
- <script defer src="./admin-account-recovery.js?v=admin-recovery-4"></script>
+ <script defer src="./admin-account-recovery.js?v=admin-recovery-5"></script>
 <style id="settings-options-compact-preview-v1">
 @media screen {
   body #settingsModal .ws-settings-home-search {
