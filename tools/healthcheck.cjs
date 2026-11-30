@@ -29,15 +29,24 @@ assert.match(html, /party_invite/, 'invite registration entry point is required'
 assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
 assert.match(html, /completeInviteRegistration/, 'verified Party password setup is required');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-7/, 'request UI cache version must be explicit for the Admin inbox-tile build');
-assert.match(html, /party-cloud\.js\?v=party-beat-push-2/, 'the Party side-car carries the phone notices too now, so a browser must not reuse a stale copy of it');
+assert.match(html, /party-cloud\.js\?v=party-beat-push-3/, 'the Party side-car carries the phone notices too now, so a browser must not reuse a stale copy of it');
 assert.match(html, /push-notify\.js\?v=push-notify-1/, 'a second script tag is not the whole job: it needs its own explicit version, or an updated deploy stays invisible to a cached page');
 assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /function clearLocalLedgerSession\(\)\{try\{localStorage\.removeItem\('fm_session_v1'\)/, 'successful Party login must clear stale local ledger sessions');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /clearLocalLedgerSession\(\);\s*localStorage\.setItem\('aym_phone_auth_v1'/, 'Party login must restore from the authenticated cloud snapshot after reload');
+assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /localStorage\.setItem\('aym_phone_auth_v1'[\s\S]{0,700}localStorage\.setItem\('aym_login_door_v1','party'\)/, 'a Party login must also say which door this browser is behind, or the Admin page will adopt the Party session again');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /cache:'no-store'/, 'Party ledger projection must be fetched fresh from the network');
 assert.match(html, /usernameField\.type = isPartyLogin \? 'tel' : 'text'/, 'Party login must use a mobile field');
-assert.match(html, /window\.AYMPartyPasswordLogin\.login\(usernameInput, pw/, 'Party login must submit inline without opening a login dialog');
+assert.match(html, /window\.AYMPartyPasswordLogin\.login\(mobile, pw/, 'Party login must submit inline without opening a login dialog');
+/* one door (v1.2.121): the card asks for mobile + username + password and resolves the role
+   itself, so there is no Admin/Party tab left to click into the wrong one */
+assert.ok(!/<button class="login-tab/.test(html), 'the login card must not offer two doors again');
+assert.match(html, /<input type="tel" id="loginMobile" inputmode="numeric"/, 'the login card needs its own mobile field');
+assert.match(html, /x\.role === 'admin' && byKey\(x\) && byMobile\(x\)/, 'the login resolves the Admin door from the account, not from a tab');
+assert.match(html, /localStorage\.setItem\('aym_login_door_v1', u\.role === 'admin' \? 'admin' : 'party'\)/, 'every successful login records its door');
+assert.match(html, /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return;/, 'a Party restore must refuse to run behind an Admin door');
+assert.match(html, /currentSession && currentSession\.role === 'party'/, 'log-out must follow the session role, not a page flag');
 assert.match(fs.readFileSync('supabase/functions/party-password-auth/index.ts', 'utf8'), /findTarget\(url, serviceKey, mobile\)/, 'Party password login must resolve the registered mobile server-side');
 assert.match(html, /if \(editor && ownerIsEditor\) continue;/, 'full-screen Party form actions must remain inside the editor overlay');
 assert.match(html, /ફોટો અહીં અપલોડ કરો/, 'loan photo upload instructions must use the correct Gujarati label');

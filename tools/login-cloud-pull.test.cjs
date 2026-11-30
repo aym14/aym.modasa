@@ -736,7 +736,7 @@ check('the Party side never gains a write path from the signal',
       !/rest\/v1\/aym_sync_beat/.test(PCL_SRC);
   })());
 check('the side-car carries a fresh cache tag, and the service worker still precaches it unversioned',
-  /party-cloud\.js\?v=party-beat-push-2/.test(html) && /'\.\/party-cloud\.js'/.test(fs.readFileSync(path.join(__dirname, '..', 'site', 'sw.js'), 'utf8')));
+  /party-cloud\.js\?v=party-beat-push-3/.test(html) && /'\.\/party-cloud\.js'/.test(fs.readFileSync(path.join(__dirname, '..', 'site', 'sw.js'), 'utf8')));
 
 /* ---- static pins: the poll paths and the DB contract ---- */
 check('the polling wake-ups stay in place beside the channel - 3.5s peek and 60s idle check',
@@ -769,6 +769,82 @@ check('the server-side signal is read-only, and only the triggers may write it',
       /scope = 'party'/.test(sql) &&
       /organization_id, scope, sync_key, party_ref/.test(sql);
   })());
+
+/* ---- 8. one door: the account decides which dashboard opens, not a tab ----
+   The resolver is lifted out of the shipped doLogin and executed, because the whole point of this
+   round is that the card has no Admin/Party switch left to get wrong. */
+function oneDoorChecks() {
+  let resolver;
+  try {
+    resolver = cut("  const unEl = $('#loginUsername'), pwEl = $('#loginPassword'), mobEl = $('#loginMobile');",
+      "  if (!aymPwMatches(u.password, pw)) {", 'the one-door resolver');
+  } catch (e) { failures.push('one-door resolver not found: ' + e.message); return; }
+
+  const ADMIN = { id: 'a1', username: 'mandaladmin', name: 'Mandal Admin', role: 'admin', mobile: '+91 98765 43210' };
+  const PARTY = { id: 'p1', username: '8765432109', name: 'Party A', role: 'party', mobile: '+91 87654 32109' };
+
+  function run(fields, users, withService) {
+    const box = {
+      '#loginUsername': { value: fields.username || '' },
+      '#loginPassword': { value: fields.password || '' },
+      '#loginMobile': { value: fields.mobile || '' },
+      '#loginError': { textContent: '' },
+      '#loginSubmitBtn': { innerHTML: 'x', disabled: false },
+    };
+    const seen = { mode: null, party: null };
+    const win = {};
+    if (withService !== false) {
+      win.AYMPartyPasswordLogin = { login: (m, pw, btn) => { seen.party = { mobile: m, password: pw, button: !!btn }; return 'party-handoff'; } };
+    }
+    const ctx = vm.createContext({
+      $: (sel) => box[sel] || null,
+      users, window: win,
+      setLoginFormMode: (m) => { seen.mode = m; },
+      document: { getElementById: () => null },
+    });
+    const out = vm.runInNewContext('(function () {' + resolver + '\nreturn u;\n})()', ctx);
+    return { out, seen, error: box['#loginError'].textContent };
+  }
+
+  const byUsername = run({ username: 'mandaladmin', password: 'pw' }, [PARTY, ADMIN]);
+  check('an Admin username opens the Admin door', byUsername.out === ADMIN && byUsername.seen.party === null);
+  const byMobile = run({ mobile: '98765 43210', password: 'pw' }, [PARTY, ADMIN]);
+  check('the same Admin is found from the mobile field alone', byMobile.out === ADMIN);
+  const partyCloud = run({ username: '8765432109', password: 'pw' }, [ADMIN, PARTY]);
+  check('a Party account is handed to the cloud Party service with its mobile',
+    partyCloud.out === 'party-handoff' && partyCloud.seen.party && partyCloud.seen.party.mobile === '8765432109');
+  check('and the card reveals the Party links for that door', partyCloud.seen.mode === 'party');
+  /* a name from one account and a mobile from another must not open the Admin door — but the
+     mobile still gets its chance at the Party service, since a Party record may not be on this
+     device yet (that is the fresh-phone case the retry wrappers exist for) */
+  const mixed = run({ username: 'mandaladmin', mobile: '8765432109', password: 'pw' }, [ADMIN, PARTY]);
+  check('mismatched username and mobile never open the Admin door',
+    mixed.out !== ADMIN && mixed.seen.party && mixed.seen.party.mobile === '8765432109');
+  const noservice = run({ username: '8765432109', password: 'pw' }, [ADMIN, PARTY], false);
+  check('without the Party service it says so instead of throwing',
+    /સેવા ઉપલબ્ધ નથી/.test(noservice.error), 'got ' + JSON.stringify(noservice.error));
+  const empty = run({ password: 'pw' }, [ADMIN, PARTY]);
+  check('an empty card asks for the two identity fields', /મોબાઇલ નંબર કે યુઝરનેમ લખો\./.test(empty.error));
+  const unknown = run({ username: 'nobody', password: 'pw' }, [ADMIN, PARTY]);
+  /* an unrecognised account keeps saying "મળ્યું નથી", so the cloud-pull-and-retry wrappers engage */
+  check('an unknown account keeps the "not found" wording the retry wrapper looks for',
+    /મળ્યું નથી/.test(unknown.error), 'got ' + JSON.stringify(unknown.error));
+
+  // one session per browser: the door is recorded, and the Party half refuses the Admin door
+  check('a successful login records which door this browser is behind',
+    /localStorage\.setItem\('aym_login_door_v1', u\.role === 'admin' \? 'admin' : 'party'\)/.test(html));
+  check('an Admin login clears the Party session it would otherwise inherit',
+    /window\.aymPartyReadOnlyCloud = false;[\s\S]{0,90}localStorage\.removeItem\('aym_phone_auth_v1'\)/.test(html));
+  check('a Party restore refuses to run while the Admin door is the last one used',
+    /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return;/.test(html));
+  check('log-out follows the session role, not a page flag left behind by an adoption',
+    /var partyDoor = !!\(window\.aymPartyReadOnlyCloud && typeof currentSession !== 'undefined' && currentSession && currentSession\.role === 'party'\);/.test(html));
+  check('the Party ways out of the card no longer hide behind a tab',
+    !/id="loginRegisterPartyLink" style="display:none"/.test(html) && /if \(registerPartyLink\) registerPartyLink\.style\.display = '';/ .test(html));
+  check('the card has no second door to click into',
+    !/<button class="login-tab/.test(html) && /id="loginMobile"/.test(html));
+}
+oneDoorChecks();
 
 function report() {
   if (failures.length) {
