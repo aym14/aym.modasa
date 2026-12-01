@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-062NntMUdQwURPBcw1juOO/T/O+BOQBf46JnU5Z2i4I=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-O0LlpEzVrs8xq/mRXKjvy/Q/Jp3KbFNmHY6q7ZUf45o=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PcOs0khxEmlSOT9+IRrQcAm7PfrKhIMXGIo6SHhFSVg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-iIUxxQcfJ29b/nbhate3ukeSUNoL5c4BU/Cuh3pGCM4=' 'sha256-mf8FM7uz9kPNuH+uCiMJx7GwMGJx33y4Im4IeAXvHug=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-szTEJFN02JnnxNdrbISrf13NytqawOpOwFdsG+gyFCs=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LGHhGf1JYhY2xdyTK6/yEtr7+fvprSqvD53Iy8GB2nk=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PcOs0khxEmlSOT9+IRrQcAm7PfrKhIMXGIo6SHhFSVg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QqWdBW2Ch6zWgf9R3G5us5tbHDlGgpStntSBL8PAf80=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-fyfWlZQOwQj+Y8sj87mT6eQozfh4YA3KLnjO4pE/39c=' 'sha256-mf8FM7uz9kPNuH+uCiMJx7GwMGJx33y4Im4IeAXvHug=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* ======================================================================
    Delegated event handlers — CSP માટે 'unsafe-inline' ની જરૂર ન રહે
@@ -367,6 +367,8 @@ var AYM_HANDLERS = {
   "c236c08c": function (event, a0) { return openLoanFormById(a0); },
   "c273c17b": function (event, a0) { return resetUserPassword(a0); },
   "ca8d6cd7": function (event, a0) { return onGuarantorNameInput(a0); },
+  "a1220ac3": function (event) { supabasePasswordSignIn() },
+  "fd6a7e28": function (event) { supabasePasswordSave() },
   "cb490c74": function (event, a0) { return shareMemberQr(a0); },
   "cfa142e8": function (event, a0) { return event.stopPropagation();viewEntryDetail(a0); },
   "db175c9b": function (event, a0) { return closeViewEntry();editEntry(a0); },
@@ -10244,7 +10246,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.137</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.138</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -10346,7 +10348,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.137</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.138</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -11471,13 +11473,19 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
   <div id="supabaseConfigBlock" style="display:none;">
     <div class="form-group"><label>Supabase Project URL</label><input type="url" id="supabaseUrl" placeholder="https://your-project.supabase.co" autocomplete="url"></div>
     <div class="form-group"><label>Supabase Publishable Key</label><input type="password" id="supabaseAnonKey" placeholder="sb_publishable_..." autocomplete="off"><small>આ Publishable/anon key છે. Secret અથવા service-role key અહીં ક્યારેય ન નાખો.</small></div>
-<div class="form-group"><label>Admin account email</label><input type="email" id="supabaseAdminEmail" placeholder="admin@example.com" autocomplete="username"><small>Supabaseમાં નોંધાયેલ Admin email પર 8 અંકનો OTP આવશે.</small></div>
-<div class="form-group"><label>Email OTP</label><input type="text" id="supabaseAdminOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="8 અંકનો કોડ"></div>
+<div class="form-group"><label>Admin account email</label><input type="email" id="supabaseAdminEmail" placeholder="admin@example.com" autocomplete="username"><small>Supabaseમાં નોંધાયેલ Admin email — પાસવર્ડ અથવા OTP બંને આ જ ઈમેલ પર ચાલે છે.</small></div>
+<div class="form-group" data-cloud-owner="supabase"><label for="supabaseAdminPassword">Admin password</label><input type="password" id="supabaseAdminPassword" autocomplete="current-password" placeholder="તમારો Admin પાસવર્ડ"><small>એક જ વાર લોગિન કરો — પછી 400 દિવસ સુધી ડિવાઇસ જાતે જ જોડાયેલું રહે છે. પાસવર્ડ સંગ્રહાય નહીં; ફક્ત session આ browserમાં રહે છે.</small></div>
+<div class="form-group" data-cloud-owner="supabase"><label for="supabaseAdminPasswordConfirm">નવો પાસવર્ડ (ફક્ત બદલવા માટે)</label><input type="password" id="supabaseAdminPasswordConfirm" autocomplete="new-password" placeholder="ખાલી રાખો — બદલવો હોય તો જ ભરો"><small>પાસવર્ડ બદલવા બંને બોક્સ ભરો (8+ અક્ષર). નીચેનું બટન દબાવો.</small></div>
+<div class="form-group"><label>Email OTP</label><input type="text" id="supabaseAdminOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="8 અંકનો કોડ"><small>પાસવર્ડ ભૂલાય તો આ રસ્તો વાપરો — ઈમેલ OTP થી સાઇન-ઇન અને નવો પાસવર્ડ સેટ.</small></div>
     <div class="form-group"><label>Organization UUID (વૈકલ્પિક)</label><input type="text" id="supabaseOrganizationId" placeholder="ખાલી રાખો — Admin sign-in પછી આપમેળે મળશે" autocomplete="off"><small>Project URLમાંનો project ref અહીં ન નાખો; Organization ID એક UUID છે.</small></div>
     <div class="form-group"><label>Sync name</label><input type="text" id="supabaseSyncKey" placeholder="main"></div>
     <div class="form-group" data-cloud-owner="supabase"><div class="auto-sync-toggle" style="margin:8px 0 12px"><input type="checkbox" id="githubBackupEnabled" aria-label="GitHub વધારાનો બેકઅપ"><span>Supabase sync પછી GitHubમાં private backup પણ સેવ કરો</span></div></div>
     <div class="action-row" data-cloud-owner="supabase" style="margin:8px 0">
-      <button type="button" class="btn btn-primary btn-sm" id="supabaseConnectBtn" data-aym-click="c780a80b">ઇમેલ OTP મોકલો</button>
+      <button type="button" class="btn btn-primary btn-sm" id="supabasePasswordSignInBtn" data-aym-click="a1220ac3">પાસવર્ડ થી સાઇન-ઇન</button>
+      <button type="button" class="btn btn-sm" id="supabasePasswordSaveBtn" data-aym-click="fd6a7e28">પાસવર્ડ સેટ / બદલો</button>
+    </div>
+    <div class="action-row" data-cloud-owner="supabase" style="margin:8px 0">
+      <button type="button" class="btn btn-sm" id="supabaseConnectBtn" data-aym-click="c780a80b">ઇમેલ OTP મોકલો</button>
       <button type="button" class="btn btn-sm" id="supabaseVerifyOtpBtn" data-aym-click="8e03b173">OTP ચકાસો અને જોડો</button>
       <button type="button" class="btn btn-sm" id="supabaseTestBtn" data-aym-click="04a030ff">કનેક્શન તપાસો</button>
       <button type="button" class="btn btn-sm" id="supabaseDisconnectBtn" data-aym-click="f516a5a5">Sign out</button>
@@ -12531,6 +12539,124 @@ LedgerFeatures.cloud.supabaseConnectAdmin = async function () {
     if (verifyButton) verifyButton.disabled = false;
   }
 };
+/* v1.2.138 — Admin ઈમેલ + પાસવર્ડ લોગિન.
+   ઓળખ ઈમેલ જ છે (મોબાઇલ નહીં): એટલે પાસવર્ડ, OTP અને "પાસવર્ડ ભૂલાય તો" —
+   ત્રણેય એક જ ઓળખ પર ચાલે. Supabase નું પોતાનું password grant વપરાય છે,
+   એટલે session એ જ સ્વરૂપમાં આવે જે OTP પછી આવે છે — બાકીનો આખો સિંક-કોડ
+   (લેજર વાંચ/લખ, CAS, 3.5 સેકન્ડનું વાંચન, "મુખ્ય બનાવો") એ જ રહે છે. */
+LedgerFeatures.cloud.supabaseReadAdminFields = function () {
+  const read = (id) => String((document.getElementById(id) || {}).value || '');
+  cloudCfg.supabaseUrl = read('supabaseUrl').trim().replace(/\/+$/, '') || cloudCfg.supabaseUrl || '';
+  cloudCfg.supabaseAnonKey = read('supabaseAnonKey').trim() || cloudCfg.supabaseAnonKey || '';
+  /* ઈમેલ સેવ થયેલા મૂલ્ય પર પાછું ફરે — ખાલી બોક્સ કારણે જૂનું ઈમેલ ન ભૂંસાય. */
+  cloudCfg.supabaseAdminEmail = (read('supabaseAdminEmail').trim() || cloudCfg.supabaseAdminEmail || '').toLowerCase();
+  cloudCfg.supabaseOrganizationId = read('supabaseOrganizationId').trim() || cloudCfg.supabaseOrganizationId || '';
+  cloudCfg.supabaseSyncKey = read('supabaseSyncKey').trim() || cloudCfg.supabaseSyncKey || 'main';
+  return {
+    password: read('supabaseAdminPassword'),
+    next: read('supabaseAdminPasswordConfirm'),
+    email: cloudCfg.supabaseAdminEmail
+  };
+};
+LedgerFeatures.cloud.supabasePasswordReady = function (fields) {
+  if (!/^https:\/\//i.test(cloudCfg.supabaseUrl) || !cloudCfg.supabaseAnonKey) {
+    showToast('⚠️ પહેલાં Supabase Project URL અને Publishable Key ભરો'); return false;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
+    showToast('⚠️ Admin account email ભરો'); return false;
+  }
+  if (!fields.password) { showToast('⚠️ પહેલાં Admin પાસવર્ડ ભરો'); return false; }
+  return true;
+};
+/* સેશન મળ્યા પછી OTP માર્ગે થતું બધું જ — એ જ ક્રમમાં, એ જ helper વાપરીને. */
+LedgerFeatures.cloud.supabaseAcceptSession = async function (data) {
+  supabaseSaveSession(data);
+  if (typeof updateCloudUI === 'function') updateCloudUI();
+  try { if (typeof setupRealtimeSync === 'function') setupRealtimeSync(); } catch (_) {}
+  await supabaseEnsureAdmin();
+  if (typeof updateCloudUI === 'function') updateCloudUI();
+  try { if (typeof window.aymLoginScreenPull === 'function') await window.aymLoginScreenPull(); } catch (_) {}
+  return true;
+};
+LedgerFeatures.cloud.supabasePasswordSignIn = async function () {
+  const fields = LedgerFeatures.cloud.supabaseReadAdminFields();
+  if (!LedgerFeatures.cloud.supabasePasswordReady(fields)) return false;
+  const status = document.getElementById('supabaseAuthStatus');
+  const button = document.getElementById('supabasePasswordSignInBtn');
+  const passwordInput = document.getElementById('supabaseAdminPassword');
+  cloudCfg.provider = 'supabase';
+  cloudCfg.supabaseTable = 'aym_cloud_ledger_snapshots';
+  saveCloudConfig(cloudCfg);
+  if (button) button.disabled = true;
+  if (status) status.textContent = 'પાસવર્ડ ચકાસી રહ્યું છે…';
+  try {
+    const response = await fetch(supabaseBaseUrl() + '/auth/v1/token?grant_type=password', {
+      method: 'POST', headers: supabaseAuthHeaders(),
+      body: JSON.stringify({ email: fields.email, password: fields.password })
+    });
+    const data = await response.json().catch(() => ({}));
+    /* એક જ સામાન્ય સંદેશ: ખાતું છે કે નથી એ બહાર જાણવું ન જોઈએ.
+       Supabase નો લખાણ (દા.ત. Email not confirmed) જે સીધો મદદરૂપ હોય એ જ બતાવો. */
+    if (!response.ok || !data.access_token) {
+      const serverText = String(data.error_description || data.msg || data.message || '');
+      const helpful = /confirm|banned|disabled|rate|limit/i.test(serverText) ? serverText : '';
+      throw new Error(helpful || 'ઈમેલ કે પાસવર્ડ સાચો નથી. ભૂલાયું હોય તો OTP થી સાઇન-ઇન કરો.');
+    }
+    if (passwordInput) passwordInput.value = '';
+    await LedgerFeatures.cloud.supabaseAcceptSession(data);
+    if (status) status.textContent = '✅ પાસવર્ડ થી સાઇન-ઇન થયું — આ ડિવાઇસ હવે ક્લાઉડ સાથે જોડાયેલું છે.';
+    showToast('✅ Admin સાઇન-ઇન થયું');
+    return true;
+  } catch (error) {
+    if (status) status.textContent = error.message || 'સાઇન-ઇન નિષ્ફળ';
+    showToast('❌ ' + (error.message || 'સાઇન-ઇન નિષ્ફળ'));
+    return false;
+  } finally {
+    if (button) button.disabled = false;
+  }
+};
+/* પાસવર્ડ સેટ/બદલવો — ફક્ત તાજા સેશન સાથે (OTP અથવા પાસવર્ડથી મળેલું).
+   જૂનો પાસવર્ડ ચકાસવાનું કામ ઢાંચામાં જ છે — જૂનો પાસવર્ડ ખોટો હોય તો Supabase
+   નવો પાસવર્ડ સ્વીકારશે નહીં, એટલે વધારાની ડિઝાઇનની જરૂર નથી. */
+LedgerFeatures.cloud.supabasePasswordSave = async function () {
+  const fields = LedgerFeatures.cloud.supabaseReadAdminFields();
+  if (!fields.next) { showToast('⚠️ નવો પાસવર્ડ ભરો (8+ અક્ષર)'); return false; }
+  if (fields.next.length < 8) { showToast('⚠️ પાસવર્ડ ઓછામાં ઓછો 8 અક્ષરનો રાખો'); return false; }
+  if (/^\s|\s$/.test(fields.next)) { showToast('⚠️ પાસવર્ડની શરૂઆત કે અંતમાં ખાલી જગ્યા ન રાખો'); return false; }
+  const status = document.getElementById('supabaseAuthStatus');
+  const button = document.getElementById('supabasePasswordSaveBtn');
+  if (!/^https:\/\//i.test(cloudCfg.supabaseUrl) || !cloudCfg.supabaseAnonKey) {
+    showToast('⚠️ પહેલાં Supabase Project URL અને Publishable Key ભરો'); return false;
+  }
+  const session = supabaseLoadSession();
+  if (!session || !session.access_token) {
+    showToast('⚠️ પહેલાં OTP થી સાઇન-ઇન કરો, પછી પાસવર્ડ સેટ કરો'); return false;
+  }
+  if (button) button.disabled = true;
+  if (status) status.textContent = 'પાસવર્ડ સેવ થઈ રહ્યો છે…';
+  try {
+    await supabaseEnsureAdmin();
+    const response = await fetch(supabaseBaseUrl() + '/auth/v1/user', {
+      method: 'PUT', headers: supabaseHeaders(),
+      body: JSON.stringify({ password: fields.next })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.id) {
+      throw new Error(String(data.error_description || data.msg || data.message || 'પાસવર્ડ સેવ થઈ શકાયો નહીં'));
+    }
+    const nextInput = document.getElementById('supabaseAdminPasswordConfirm');
+    if (nextInput) nextInput.value = '';
+    if (status) status.textContent = '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર ઈમેલ + પાસવર્ડ થી સીધું સાઇન-ઇન થશે.';
+    showToast('✅ પાસવર્ડ સેવ થયો');
+    return true;
+  } catch (error) {
+    if (status) status.textContent = error.message || 'પાસવર્ડ સેવ થઈ શકાયો નહીં';
+    showToast('❌ ' + (error.message || 'પાસવર્ડ સેવ થઈ શકાયો નહીં'));
+    return false;
+  } finally {
+    if (button) button.disabled = false;
+  }
+};
 LedgerFeatures.cloud.supabaseDisconnectAdmin = async function () {
   const session = supabaseLoadSession();
   try { if (session && session.access_token) await fetch(supabaseBaseUrl() + '/auth/v1/logout', { method: 'POST', headers: { apikey: cloudCfg.supabaseAnonKey, Authorization: 'Bearer ' + session.access_token } }); } catch (_) {}
@@ -13129,6 +13255,9 @@ LedgerFeatures.cloud.updateCloudUI = function () {
   set('supabaseUrl', cfg.supabaseUrl);
   setPw('supabaseAnonKey', cfg.supabaseAnonKey);
   set('supabaseAdminEmail', cfg.supabaseAdminEmail);
+  /* v1.2.138: પાસવર્ડ બોક્સ કદી ભરાય નહીં — ટાઇપ કરેલો પાસવર્ડ બીજા કોઈ ક્ષેત્રે ન જાય. */
+  set('supabaseAdminPassword', '');
+  set('supabaseAdminPasswordConfirm', '');
   set('supabaseOrganizationId', cfg.supabaseOrganizationId);
   set('supabaseSyncKey', cfg.supabaseSyncKey || 'main');
   const ghBackupToggle = document.getElementById('githubBackupEnabled');
@@ -21735,6 +21864,8 @@ function supabaseLoadSession(...args) { return LedgerFeatures.cloud.supabaseLoad
 async function supabaseRefreshSession(...args) { return LedgerFeatures.cloud.supabaseRefreshSession.apply(this, args); }
 async function supabaseEnsureAdmin(...args) { return LedgerFeatures.cloud.supabaseEnsureAdmin.apply(this, args); }
 async function supabaseConnectAdmin(...args) { return LedgerFeatures.cloud.supabaseConnectAdmin.apply(this, args); }
+async function supabasePasswordSignIn(...args) { return LedgerFeatures.cloud.supabasePasswordSignIn.apply(this, args); }
+async function supabasePasswordSave(...args) { return LedgerFeatures.cloud.supabasePasswordSave.apply(this, args); }
 async function supabaseDisconnectAdmin(...args) { return LedgerFeatures.cloud.supabaseDisconnectAdmin.apply(this, args); }
 async function supabaseUpsert(...args) { return LedgerFeatures.cloud.supabaseUpsert.apply(this, args); }
 async function supabaseFetchRow(...args) { return LedgerFeatures.cloud.supabaseFetchRow.apply(this, args); }
@@ -28115,7 +28246,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.137', code: 137 };
+var APP = { version: '1.2.138', code: 138 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32035,7 +32166,79 @@ var APP = { version: '1.2.137', code: 137 };
     '” પર મળ્યું — એ વાપર્યું': '" पर मिला — वही इस्तेमाल किया',
     'મૃત બટન': 'मृत बटन'
   });
+  /* v1.2.138: Admin ઈમેલ + પાસવર્ડ લોગિન — નવી લીટીઓનું અંગ્રેજી. */
+  Object.assign(DICT.en, {
+    'Admin password': 'Admin password',
+    'Admin account email': 'Admin account email',
+    'supabaseAdminPassword': 'Admin password',
+    'supabaseAdminPasswordConfirm': 'New password (only to change)',
+    'supabasePasswordSignInBtn': 'Sign in with password',
+    'supabasePasswordSaveBtn': 'Set / change password'
+  });
+  /* v1.2.138: Admin પાસવર્ડ લોગિનના નવા સંદેશા. */
+  Object.assign(DICT.en, {
+    'Supabaseમાં નોંધાયેલ Admin email — પાસવર્ડ અથવા OTP બંને આ જ ઈમેલ પર ચાલે છે.': 'The Admin email registered in Supabase — both the password and the OTP work on this one email.',
+    'તમારો Admin પાસવર્ડ': 'Your Admin password',
+    'એક જ વાર લોગિન કરો — પછી 400 દિવસ સુધી ડિવાઇસ જાતે જ જોડાયેલું રહે છે. પાસવર્ડ સંગ્રહાય નહીં; ફક્ત session આ browserમાં રહે છે.': 'Sign in once — after that the device stays connected on its own. The password is never stored; only the session stays in this browser.',
+    'નવો પાસવર્ડ (ફક્ત બદલવા માટે)': 'New password (only to change it)',
+    'ખાલી રાખો — બદલવો હોય તો જ ભરો': 'Leave blank — fill it only to change the password',
+    'પાસવર્ડ બદલવા બંને બોક્સ ભરો (8+ અક્ષર). નીચેનું બટન દબાવો.': 'To change the password fill both boxes (8+ characters), then press the button below.',
+    'પાસવર્ડ ભૂલાય તો આ રસ્તો વાપરો — ઈમેલ OTP થી સાઇન-ઇન અને નવો પાસવર્ડ સેટ.': 'If the password is forgotten use this route — sign in with the email OTP, then set a new password.',
+    'પાસવર્ડ થી સાઇન-ઇન': 'Sign in with password',
+    'પાસવર્ડ સેટ / બદલો': 'Set / change password',
+    '⚠️ પહેલાં Supabase Project URL અને Publishable Key ભરો': '⚠️ Fill in the Supabase Project URL and Publishable Key first',
+    '⚠️ Admin account email ભરો': '⚠️ Enter the Admin account email',
+    '⚠️ પહેલાં Admin પાસવર્ડ ભરો': '⚠️ Enter the Admin password first',
+    'ઈમેલ કે પાસવર્ડ સાચો નથી. ભૂલાયું હોય તો OTP થી સાઇન-ઇન કરો.': 'The email or password is not correct. If it is forgotten, sign in with the OTP.',
+    '✅ પાસવર્ડ થી સાઇન-ઇન થયું — આ ડિવાઇસ હવે ક્લાઉડ સાથે જોડાયેલું છે.': '✅ Signed in with the password — this device is now connected to the cloud.',
+    '✅ Admin સાઇન-ઇન થયું': '✅ Admin signed in',
+    'સાઇન-ઇન નિષ્ફળ': 'Sign-in failed',
+    '⚠️ નવો પાસવર્ડ ભરો (8+ અક્ષર)': '⚠️ Enter the new password (8+ characters)',
+    '⚠️ પાસવર્ડ ઓછામાં ઓછો 8 અક્ષરનો રાખો': '⚠️ Keep the password at least 8 characters long',
+    '⚠️ પાસવર્ડની શરૂઆત કે અંતમાં ખાલી જગ્યા ન રાખો': '⚠️ Do not start or end the password with a space',
+    '⚠️ પહેલાં OTP થી સાઇન-ઇન કરો, પછી પાસવર્ડ સેટ કરો': '⚠️ Sign in with the OTP first, then set the password',
+    'પાસવર્ડ સેવ થઈ રહ્યો છે…': 'Saving the password…',
+    'પાસવર્ડ સેવ થઈ શકાયો નહીં': 'The password could not be saved',
+    '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર ઈમેલ + પાસવર્ડ થી સીધું સાઇન-ઇન થશે.': '✅ Password saved — any device can now sign in directly with the email and password.',
+    '✅ પાસવર્ડ સેવ થયો': '✅ Password saved',
+    'પાસવર્ડ ચકાસી રહ્યું છે…': 'Checking the password…'
+  });
   Object.assign(DICT.en, { 'તમારો Admin ઈમેલ લખો': 'Enter your Admin email', 'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'Enter the code that arrived by email', 'OTP ચકાસીને ખાતું લાવો': 'Verify the OTP and bring the account back' });
+  Object.assign(DICT.hi, {
+    'Admin password': 'Admin पासवर्ड',
+    'Admin account email': 'Admin खाते का ईमेल',
+    'supabaseAdminPassword': 'Admin पासवर्ड',
+    'supabaseAdminPasswordConfirm': 'नया पासवर्ड (सिर्फ़ बदलने के लिए)',
+    'supabasePasswordSignInBtn': 'पासवर्ड से साइन-इन',
+    'supabasePasswordSaveBtn': 'पासवर्ड सेट / बदलें'
+  });
+  Object.assign(DICT.hi, {
+    'Supabaseમાં નોંધાયેલ Admin email — પાસવર્ડ અથવા OTP બંને આ જ ઈમેલ પર ચાલે છે.': 'Supabase में दर्ज Admin ईमेल — पासवर्ड और OTP दोनों इसी ईमेल पर चलते हैं।',
+    'તમારો Admin પાસવર્ડ': 'आपका Admin पासवर्ड',
+    'એક જ વાર લોગિન કરો — પછી 400 દિવસ સુધી ડિવાઇસ જાતે જ જોડાયેલું રહે છે. પાસવર્ડ સંગ્રહાય નહીં; ફક્ત session આ browserમાં રહે છે.': 'एक बार लॉगिन करें — फिर डिवाइस अपने आप जुड़ा रहता है। पासवर्ड कहीं सेव नहीं होता; सिर्फ़ session इस ब्राउज़र में रहता है।',
+    'નવો પાસવર્ડ (ફક્ત બદલવા માટે)': 'नया पासवर्ड (सिर्फ़ बदलने के लिए)',
+    'ખાલી રાખો — બદલવો હોય તો જ ભરો': 'खाली रखें — बदलना हो तभी भरें',
+    'પાસવર્ડ બદલવા બંને બોક્સ ભરો (8+ અક્ષર). નીચેનું બટન દબાવો.': 'पासवर्ड बदलने के लिए दोनों बॉक्स भरें (8+ अक्षर), फिर नीचे का बटन दबाएँ।',
+    'પાસવર્ડ ભૂલાય તો આ રસ્તો વાપરો — ઈમેલ OTP થી સાઇન-ઇન અને નવો પાસવર્ડ સેટ.': 'पासवर्ड भूल जाए तो यह रास्ता इस्तेमाल करें — ईमेल OTP से साइन-इन कर नया पासवर्ड सेट करें।',
+    'પાસવર્ડ થી સાઇન-ઇન': 'पासवर्ड से साइन-इन',
+    'પાસવર્ડ સેટ / બદલો': 'पासवर्ड सेट / बदलें',
+    '⚠️ પહેલાં Supabase Project URL અને Publishable Key ભરો': '⚠️ पहले Supabase Project URL और Publishable Key भरें',
+    '⚠️ Admin account email ભરો': '⚠️ Admin खाते का ईमेल भरें',
+    '⚠️ પહેલાં Admin પાસવર્ડ ભરો': '⚠️ पहले Admin पासवर्ड भरें',
+    'ઈમેલ કે પાસવર્ડ સાચો નથી. ભૂલાયું હોય તો OTP થી સાઇન-ઇન કરો.': 'ईमेल या पासवर्ड सही नहीं है। भूल गए हों तो OTP से साइन-इन करें।',
+    '✅ પાસવર્ડ થી સાઇન-ઇન થયું — આ ડિવાઇસ હવે ક્લાઉડ સાથે જોડાયેલું છે.': '✅ पासवर्ड से साइन-इन हो गया — यह डिवाइस अब क्लाउड से जुड़ा है।',
+    '✅ Admin સાઇન-ઇન થયું': '✅ Admin साइन-इन हो गया',
+    'સાઇન-ઇન નિષ્ફળ': 'साइन-इन नहीं हुआ',
+    '⚠️ નવો પાસવર્ડ ભરો (8+ અક્ષર)': '⚠️ नया पासवर्ड भरें (8+ अक्षर)',
+    '⚠️ પાસવર્ડ ઓછામાં ઓછો 8 અક્ષરનો રાખો': '⚠️ पासवर्ड कम से कम 8 अक्षर का रखें',
+    '⚠️ પાસવર્ડની શરૂઆત કે અંતમાં ખાલી જગ્યા ન રાખો': '⚠️ पासवर्ड के शुरू या अंत में खाली जगह न रखें',
+    '⚠️ પહેલાં OTP થી સાઇન-ઇન કરો, પછી પાસવર્ડ સેટ કરો': '⚠️ पहले OTP से साइन-इन करें, फिर पासवर्ड सेट करें',
+    'પાસવર્ડ સેવ થઈ રહ્યો છે…': 'पासवर्ड सेव हो रहा है…',
+    'પાસવર્ડ સેવ થઈ શકાયો નહીં': 'पासवर्ड सेव नहीं हो सका',
+    '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર ઈમેલ + પાસવર્ડ થી સીધું સાઇન-ઇન થશે.': '✅ पासवर्ड सेव हो गया — अब किसी भी डिवाइस पर ईमेल और पासवर्ड से सीधे साइन-इन होगा।',
+    '✅ પાસવર્ડ સેવ થયો': '✅ पासवर्ड सेव हो गया',
+    'પાસવર્ડ ચકાસી રહ્યું છે…': 'पासवर्ड जाँचा जा रहा है…'
+  });
   Object.assign(DICT.hi, { 'તમારો Admin ઈમેલ લખો': 'अपना Admin ईमेल डालें', 'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'ईमेल में आया कोड डालें', 'OTP ચકાસીને ખાતું લાવો': 'OTP जाँचें और खाता लौटाएँ' });
 
   var EN_SOURCE = {};
@@ -33570,11 +33773,11 @@ var APP = { version: '1.2.137', code: 137 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.137",
-  "code": 137,
+  "version": "1.2.138",
+  "code": 138,
   "date": "2026-12-01",
-  "notes": "ક્લાઉડ પર પડેલાં જૂનાં ડિલીટ-ચિહ્ન હવે Settings → ડેટા ના 「આ ડિવાઇસનો ડેટા ક્લાઉડ પર મુખ્ય બનાવો」 બટનથી દૂર થાય છે; 「નીચે વધુ એન્ટ્રી છે」 લેબલ હવે સાચું વર્તે છે",
-  "versionCode": 137
+  "notes": "Settings → Cloud માં હવે Admin ઈમેલ + પાસવર્ડ થી સીધું સાઇન-ઇન થાય છે; ઈમેલ OTP રસ્તો અને પાસવર્ડ સેટ/બદલવાનું બોક્સ પણ છે",
+  "versionCode": 138
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
