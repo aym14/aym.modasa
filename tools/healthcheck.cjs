@@ -273,7 +273,9 @@ assert.ok(html.includes('async function nsFullPull(force, quiet)'), 'nsFullPull 
 assert.match(html, /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/,
   'a page open must schedule the pull at once');
 assert.ok(html.includes('else setTimeout(nsBootPull, 250);'), 'a late script must still pull when the DOM is ready');
-assert.ok(html.includes('if (ev && ev.persisted) { nsBootArm(); setTimeout(nsBootPull, 120); }'),
+/* a bfcache restore re-arms the pull, and a Party phone arriving reads the
+   ledger instead of the login-screen fetch (its poll cannot see a ledger save) */
+assert.match(html, /if \(ev && ev\.persisted\) \{ nsBootArm\(\); setTimeout\(function\(\)\{ if \(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\); \}, 120\); \}/, 
   'a bfcache restore (back into the app) must re-arm the pull');
 assert.ok(!html.includes("setTimeout(function(){ nsAutoPullCheck(true); }, 900);"),
   'the old single-shot boot attempt must be gone');

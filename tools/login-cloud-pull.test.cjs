@@ -117,8 +117,10 @@ check('a logged-in device still only auto-pulls with Auto Sync, while a forced p
   /if \(!nsCloudEnabled\(\) && forceFull !== true\) return;/.test(html));
 check('a failed first login on a fresh device pulls the accounts',
   /if \(!logged && nsCloudPullReady\(\)\)/.test(html));
-check('a successful login fetches the newest ledger immediately',
-  /\} else if \(logged\) \{[\s\S]{0,400}nsEnableAutoSyncOnLogin\(\);[\s\S]{0,300}nsAutoPullCheck\(true\);/.test(html));
+check('a successful login re-arms the boot pull and reads the newest ledger immediately',
+  /\} else if \(logged\) \{[\s\S]{0,600}nsEnableAutoSyncOnLogin\(\);[\s\S]{0,600}nsBootArm\(\); setTimeout\(function\(\)\{ try \{ nsBootPull\(\); \}[\s\S]{0,200}nsAutoPullCheck\(true\);/.test(html));
+check('…and a pull left over from before the login cannot swallow it',
+  /nsBootArm\(\); setTimeout\(function\(\)\{ try \{ nsBootPull\(\); \}/.test(html));
 check('the cloud fetch is retried against the pulled accounts',
   /var got = await nsLoginCloudPull\(\);[\s\S]{0,260}if \(!logged && got\) r = await nsOrigDoLogin\.apply\(this, arguments\);/.test(html));
 check('the failure hint tells the user which side to check',
@@ -209,7 +211,9 @@ check('a logged-in Party device still stands down (projection polling does it)',
    harness — pin the guard that keeps a silent pull silent instead */
 check('and it stays quiet unless the pull really brought accounts',
   /if \(nsGotLogin\) \{[\s\S]{0,260}if \(nsAcctsNow > nsAcctsBefore\) showToast\('/.test(bootFns) &&
-  bootFns.split('showToast(').length - 1 === 2);   /* one report per branch: pre-login + logged-in Admin */
+  /* one report per branch: pre-login + logged-in Admin. The Party-entry read that
+     follows nsBootPull carries a toast of its own, so it is cut away first. */
+  bootFns.slice(0, bootFns.indexOf('  function nsPartyEntering()')).split('showToast(').length - 1 === 2);
 
 /* ---- 4. the two round-11 gaps: the slow read-only check, and one late retry ----
    nsIdlePullAllowed is the shipped function, executed with stubs, so re-gating it
@@ -731,6 +735,31 @@ check('the Party poll feeds the socket too, so a channel lost in a call comes ba
 check('focus, unlock and reconnect all re-arm the channel and clear its quarantine',
   /beat\.hiddenSince = document\.hidden \? Date\.now\(\) : 0;[\s\S]{0,220}beat\.badUntil = 0; beat\.fails = 0;[\s\S]{0,120}beatConnect\(\)/.test(PCL_SRC) &&
   /window\.addEventListener\('online', function \(\) \{[\s\S]{0,160}beat\.badUntil = 0; beat\.nextTryAt = 0;/.test(PCL_SRC));
+/* the poll compares portal/form/request stamps only - the ledger stamp is not in
+   aym_my_party_sync_state(), so one forced read a minute has to cover it */
+check('the Party portal re-reads the ledger on a slow timer the stamps cannot fake',
+  /\}, 60000\);/.test(PCL_SRC) && /setInterval\(function \(\) \{[\s\S]{0,120}syncLive\(true, true\)[\s\S]{0,40}\}, 60000\);/.test(PCL_SRC));
+check('that slow read is read-only: it never submits, never broadcasts a write',
+  (() => {
+    const slow = PCL_SRC.slice(PCL_SRC.indexOf('syncLive(true, true)'), PCL_SRC.indexOf('}, 60000);'));
+    return !/submit|broadcastChange|partyPushSend/.test(slow);
+  })());
+/* nsFullPull owns nsSyncBusy (it refuses to run while the flag is up), so a caller
+   that pre-sets it turns its own pull into a no-op - this is exactly the bug the
+   first cut of the Party-entry read shipped */
+check('the Party-entry read never pre-sets the busy flag it needs cleared',
+  (() => {
+    const enter = (html.match(/function nsPartyEnterPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+    return enter.length > 0 && !/nsSyncBusy\s*=\s*true/.test(enter);
+  })());
+check('a Party device that is already inside does not pull twice',
+  /if \(window\.aymPartyReadOnlyCloud\) return false;/.test(html) &&
+  /\(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\);/.test(html));
+check('the Party-entry read is quiet, and speaks only when the payload moved',
+  (() => {
+    const enter = (html.match(/function nsPartyEnterPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+    return /nsFullPull\(true, true\)/.test(enter) && enter.split('showToast(').length - 1 === 1;
+  })());
 check('the Party portal keeps its own 3.5s poll beside the channel',
   /\}, 3500\);/.test(PCL_SRC) && /setInterval\(function \(\) \{[\s\S]{0,40}document\.hidden[\s\S]{0,80}\}, 3500\);/.test(PCL_SRC));
 check('the Party side never gains a write path from the signal',
