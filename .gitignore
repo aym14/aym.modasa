@@ -2,5 +2,5 @@ node_modules/
 server/data/
 server/.env
 supabase/.env
-.tmp-*.mjs
+.tmp-*          # temp files written by tools/lib/load-edge-function.mjs
 .DS_Store

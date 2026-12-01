@@ -3,17 +3,13 @@
 // the request body, the bytes that reach a push service decrypt to a sentence with no figures in
 // it, and a dead subscription is reported instead of retried forever.
 // Run: node tools/push-send.test.mjs   (Node 22.7+)
-import { stripTypeScriptTypes } from 'node:module';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import assert from 'node:assert/strict';
-import { fileURLToPath } from 'node:url';
-import crypto from 'node:crypto';
+import { loadEdgeFunction, REPO_ROOT } from './lib/load-edge-function.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const src = stripTypeScriptTypes(fs.readFileSync(path.join(root, 'supabase/functions/push-send/index.ts'), 'utf8'));
-const tmp = path.join(root, '.tmp-push-send.mjs');
-fs.writeFileSync(tmp, src);
+const root = REPO_ROOT;
 
 /* ---------------------------------------------------------------- fake environment */
 // A throwaway VAPID pair for the test; the shipped project has its own in the secrets store.
@@ -31,10 +27,9 @@ const env = {
   VAPID_SUBJECT: 'https://example.org/aym',
   AYM_ALLOWED_ORIGINS: 'https://aym14.github.io',
 };
-let handler;
-globalThis.Deno = { env: { get: (k) => env[k] }, serve: (h) => { handler = h; } };
-const ns = await import(tmp + '?' + Math.random());
-fs.unlinkSync(tmp);
+globalThis.Deno = { env: { get: (k) => env[k] } };
+const ns = await loadEdgeFunction('push-send');
+const handler = ns.handler;
 
 /* ---------------------------------------------------------------- fake Supabase + push service */
 const CALLER = 'party-uid-1';
@@ -69,7 +64,7 @@ globalThis.fetch = async (u, opts = {}) => {
   }
   if (url.startsWith('https://push.test/')) {
     const body = Buffer.from(await new Response(opts.body).arrayBuffer());
-    providerCalls.push({ url, headers: opts.headers, body });
+    providerCalls.push({ url, headers: opts.headers, body, redirect: opts.redirect });
     if (providerStatus === 'throw') throw new Error('socket hang up');
     return new Response(providerStatus === '201' ? '' : 'nope', { status: Number(providerStatus) });
   }
@@ -377,6 +372,56 @@ console.log('PASS: the fan-out is capped at 30 devices, and the 41st call in a m
     'https://169.254.169.254/latest/meta-data', 'https://a@b.test/c', 'ftp://x.test', '', 'x'])
     assert.equal(isPublicPushEndpoint(bad), false, 'must refuse ' + bad);
   console.log('PASS: endpoint guard');
+}
+
+/* ---------------------------------------------------------------- redirects are not followed
+   isPublicPushEndpoint() vets the URL we were given. Without `redirect: 'manual'`
+   a 302 from an attacker's endpoint would make a SECOND request to a host that was
+   never vetted - including 169.254.169.254, the address the guard exists to block.
+   The assertion is on the option the sender passes, because Node's fetch would
+   happily follow it and the test mock cannot model that. */
+{
+  resetRows(1);
+  providerStatus = '302';
+  try {
+    await post({ kind: 'new_request' }, bearer);
+  } finally {
+    providerStatus = '201';
+  }
+  const delivery = providerCalls[providerCalls.length - 1];
+  assert.ok(delivery, 'the sender must attempt a delivery');
+  assert.equal(delivery.redirect, 'manual',
+    'delivery must pass redirect: manual so a 30x cannot move the request to an unvetted host');
+  console.log('PASS: a redirect is a failed delivery, never a second request');
+}
+
+/* ---------------------------------------------------------------- no publishable-key fallback
+   The old chain ended in SUPABASE_ANON_KEY, so a project missing the service-role
+   secret silently downgraded: every push then died at aym_push_failed (service_role
+   only) with an opaque 403. It must say so instead. */
+{
+  const saved = env.SUPABASE_SERVICE_ROLE_KEY;
+  const savedSecretKeys = env.SUPABASE_SECRET_KEYS;
+  delete env.SUPABASE_SERVICE_ROLE_KEY;
+  delete env.SUPABASE_SECRET_KEYS;
+  env.SUPABASE_ANON_KEY = 'publishable-but-useless-here';
+  let body; let status;
+  try {
+    const response = await handler(new Request('https://f/', {
+      method: 'POST',
+      headers: { authorization: 'Bearer tok', 'x-forwarded-for': '1.2.3.5' },
+      body: JSON.stringify({ kind: 'new_request' }),
+    }));
+    body = await response.json();
+    status = response.status;
+  } finally {
+    env.SUPABASE_SERVICE_ROLE_KEY = saved;
+    if (savedSecretKeys !== undefined) env.SUPABASE_SECRET_KEYS = savedSecretKeys;
+  }
+  assert.equal(status, 501, 'a missing service key is a configuration error, not a silent downgrade');
+  assert.equal(body.error, 'supabase_not_configured');
+  assert.match(String(body.hint || ''), /service/i, 'the hint names the secret that is missing');
+  console.log('PASS: push-send never falls back to the publishable key');
 }
 
 /* the sender must never read or write the subscription table itself, and it must stay a file

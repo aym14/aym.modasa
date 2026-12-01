@@ -10,8 +10,12 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/* CSP પછી markup પર `onchange=` નહીં, ફક્ત data-aym આઈડી છે — એટલે handler પરખવા
+   એક જ સાધન (જૂનું સ્વરૂપ પણ સમજે છે). */
+const handlersModule = createRequire(import.meta.url)('./html-handlers.cjs');
 /* objects that came out of the vm sandbox have the sandboxes prototypes, so they are compared as
    plain data - the assertion is about the fields, not about which realm built them */
 const plain = (v) => JSON.parse(JSON.stringify(v));
@@ -356,13 +360,17 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   assert.ok(bodyOf(party, 'if (statusChanged && !silent)', '}').includes("partyPushKnock('reply')"), 'an answer heard in this tab still chimes');
 
   const html = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
+  const handlers = handlersModule; const table = handlers.handlersTable(html);
   const admin = bodyOf(html, 'window.aymPushAdminCreds = function', '\n  };');
   assert.match(admin, /cloudCfg\.provider !== 'supabase'/, 'no creds, no push, on a JSONBin or server device');
   assert.match(admin, /supabaseLoadSession\(\)/, 'the Admin accessor reads the session the cloud panel already keeps');
   assert.ok(!/access_token\s*,\s*$/.test(admin) && admin.includes('token: sess.access_token'), 'it hands over the access token and nothing else');
+  /* CSP પછી `onchange=` markup પર નથી — ટેબલમાં છે. નિયમ એ જ: દરેક સ્વિચ પોતાનો
+     handler બોલાવે (એટલે `this` એ સ્વિચ જ રહે). */
   const pushRow = html.match(/<input type="checkbox" id="cloudPushNotify"[^>]*>/);
-  assert.ok(pushRow && pushRow[0].includes('onchange="toggleCloudPushNotify(this)"'), 'the master switch exists and names its handler');
-  assert.ok(/<input type="checkbox" id="cloudPushLedger"[^>]*onchange="toggleCloudPushLedger\(this\)"/.test(html), 'the ledger opt-in is a switch of its own');
+  assert.ok(pushRow && /toggleCloudPushNotify\s*\(\s*this\s*\)/.test(handlers.codeOf(pushRow[0], table)), 'the master switch exists and names its handler');
+  const ledgerRow = html.match(/<input type="checkbox" id="cloudPushLedger"[^>]*>/);
+  assert.ok(ledgerRow && /toggleCloudPushLedger\s*\(\s*this\s*\)/.test(handlers.codeOf(ledgerRow[0], table)), 'the ledger opt-in is a switch of its own');
   assert.match(html, /<script src="\.\/push-notify\.js\?v=push-notify-1"><\/script>\n<script src="\.\/party-cloud\.js\?v=party-beat-push-3">/, 'the module loads before the code that calls it');
   const drain = bodyOf(html, 'async function nsBeatDrain(scope)', '\n  }');
   assert.ok(drain.includes("kit.alert('new_request'"), 'a Party beat chimes in the open tab');
@@ -377,7 +385,14 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   assert.ok(bodyOf(req, 'async function showAdminInbox()', '\n  }').includes('window.aymPushNotify.badge(0)'), 'and comes off when the Admin looks at them');
 
   const sw = fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8');
-  assert.match(sw, /CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.128-login-1'/, 'the shell has to be re-cached for this build');
+  // The cache name must carry the CURRENT version, read from package.json, so a
+  // release can never leave the shell cached under the previous build. Pinning a
+  // literal here only moved the drift into the test.
+  const appVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  assert.ok(
+    sw.includes("const CACHE_NAME = CACHE_PREFIX + 'v" + appVersion),
+    'the service-worker cache name must carry v' + appVersion + ' so the shell is re-cached for this build'
+  );
   assert.ok(sw.includes("'./push-notify.js'"), 'the module is part of the app shell');
   const pushHandler = bodyOf(sw, "self.addEventListener('push', (event) => {", '\n});');
   assert.ok(pushHandler.includes('event.data.json()') && pushHandler.includes('catch (_) { payload = {}; }'), 'a malformed payload is dropped, not shown as junk');

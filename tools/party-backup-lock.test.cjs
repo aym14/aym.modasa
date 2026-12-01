@@ -30,6 +30,8 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const handlers = require('./html-handlers.cjs');
+const table = handlers.handlersTable(HTML);
 
 const LOCK = '\uD83D\uDD12 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ડિવાઇસમાં એ બંધ છે.';
 const PARTY_NOTE = 'પાર્ટી ડિવાઇસ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.';
@@ -259,7 +261,9 @@ check('Party UI offers no backup or restore affordance; Admin UI is untouched', 
   assert(adminGrid.indexOf("nsTaskTile('backup', 'fa-cloud-upload-alt'") >= 0, 'Admin keeps its બેકઅપ tile');
 
   const navTag = (sel) => { const m = new RegExp('<button[^>]*id=\"' + sel + '\"[^>]*>').exec(HTML); assert(m, sel + ' row is gone from the markup'); return m[0]; };
-  assert(/onclick="sidebarAction\('backup'\)"/.test(navTag('navBackup')) && /type="button"/.test(navTag('navBackup')), 'the hidden row keeps its handler and an explicit type');
+  /* CSP પછી handler `data-aym-click` + ટેબલમાં છે — નિયમ એ જ રહે: એ પંક્તિ ખરેખર
+     sidebarAction('backup') બોલાવે, ને `type` સ્પષ્ટ હોય. */
+  assert(/sidebarAction\('backup'\)/.test(handlers.codeOf(navTag('navBackup'), table)) && /type="button"/.test(navTag('navBackup')), 'the hidden row keeps its handler and an explicit type');
   const css = 'body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}';
   assert(HTML.indexOf(css) > 0, 'Party must have the two menu rows hidden by CSS');
   assert(HTML.indexOf('body.ns-viewer #navBackup') < 0, 'the auditor keeps its own menu rows (the ask was Party only)');

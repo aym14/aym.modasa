@@ -57,6 +57,18 @@
     el.style.color=isSuccess?'#087f70':'';
     el.textContent=message||'';
   }
+  /* A masked hint ("Rameshbhai P.", "r***@gmail.com") is for the eye only: it is
+     never valid input, so it becomes an empty field plus a placeholder. */
+  function unmaskText(value){
+    var text=String(value==null?'':value).trim();
+    if(!text)return '';
+    if(text.indexOf('***')!==-1)return '';
+    return text;
+  }
+  function hintOr(value,fallback){
+    var text=String(value==null?'':value).trim();
+    return text||fallback;
+  }
   function authLogout(c,access){if(access)fetch(c.url+'/auth/v1/logout',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+access}}).catch(function(){});}
   function clearLocalLedgerSession(){try{localStorage.removeItem('fm_session_v1');}catch(_){} }
 
@@ -167,13 +179,23 @@
     try{
       var res=await regApi({action:'verify_mobile',mobile:mobile});
       var p=(res&&res.party)||{};
+      /* v1.2.129: the pre-OTP prefill is masked by the server ("Rameshbhai P.",
+         "r***@gmail.com", no address) — anything it hands back is a hint, never the
+         real value. maskText() strips the mask back to nothing so a masked name can
+         never be stored as somebody's name: a hint appears as a placeholder and the
+         Party types the real detail. */
       state.regForm={
         mobile:mobile,
-        name:String(p.name||'').trim(),
-        fatherName:String(p.fatherName||'').trim(),
-        address:String(p.address||'').trim(),
-        occupation:String(p.occupation||'').trim(),
-        email:String(p.email||'').trim().toLowerCase()
+        name:unmaskText(p.name),
+        fatherName:unmaskText(p.fatherName),
+        address:unmaskText(p.address),
+        occupation:unmaskText(p.occupation),
+        email:unmaskText(p.email),
+        hint:{
+          name:String(p.name||'').trim(),
+          fatherName:String(p.fatherName||'').trim(),
+          email:String(p.email||'').trim()
+        }
       };
       renderRegistrationFormStep(root);
     }catch(e){
@@ -190,6 +212,7 @@
 
   function renderRegistrationFormStep(root){
     var f=state.regForm||{};
+    var h=f.hint||{};
     showError(root,'');
     setStepBadge(root,'સ્ટેપ 2 / 3 — રજિસ્ટ્રેશન ફોર્મ');
     root.querySelector('h2').textContent='પાર્ટી રજિસ્ટ્રેશન ફોર્મ ભરો';
@@ -197,15 +220,15 @@
       '<div class="verified-box">✅ મોબાઇલ નંબર વેરિફાઇ થયો: +91 '+esc(f.mobile)+'</div>'+
       '<p class="note">તમારી વિગતો અને ઈમેલ આઇડી ભરીને ફોર્મ સબમિટ કરો. સબમિટ કર્યા બાદ તમારા ઈમેલ પર OTP જશે અને તમે પોતાનો પાસવર્ડ બનાવી શકશો.</p>'+
       '<label for="aymRegName">પાર્ટીનું પૂરું નામ *</label>'+
-      '<input id="aymRegName" type="text" maxlength="160" required placeholder="તમારું પૂરું નામ" value="'+esc(f.name)+'">'+
+      '<input id="aymRegName" type="text" maxlength="160" required placeholder="'+esc(hintOr(h.name,'તમારું પૂરું નામ'))+'" value="'+esc(f.name)+'">'+
       '<label for="aymRegFather">પિતા / વાલીનું નામ *</label>'+
-      '<input id="aymRegFather" type="text" maxlength="160" required placeholder="પિતા / વાલીનું પૂરું નામ" value="'+esc(f.fatherName)+'">'+
+      '<input id="aymRegFather" type="text" maxlength="160" required placeholder="'+esc(hintOr(h.fatherName,'પિતા / વાલીનું પૂરું નામ'))+'" value="'+esc(f.fatherName)+'">'+
       '<label for="aymRegAddress">સરનામું *</label>'+
       '<input id="aymRegAddress" type="text" maxlength="300" required placeholder="ગામ / વિસ્તાર / શહેર" value="'+esc(f.address)+'">'+
       '<label for="aymRegOccupation">વ્યવસાય (વૈકલ્પિક)</label>'+
       '<input id="aymRegOccupation" type="text" maxlength="120" placeholder="ધંધો / નોકરી" value="'+esc(f.occupation)+'">'+
       '<label for="aymRegEmail">ઈમેલ આઇડી (Email ID) *</label>'+
-      '<input id="aymRegEmail" type="email" inputmode="email" autocomplete="email" maxlength="160" required placeholder="ઉદાહરણ: yourname@gmail.com" value="'+esc(f.email)+'">';
+      '<input id="aymRegEmail" type="email" inputmode="email" autocomplete="email" maxlength="160" required placeholder="'+esc(hintOr(h.email,'ઉદાહરણ: yourname@gmail.com'))+'" value="'+esc(f.email)+'">';
     var regBtn=root.querySelector('[data-reg]');if(regBtn)regBtn.hidden=true;
     var setBtn=root.querySelector('[data-set]');
     if(setBtn){setBtn.hidden=false;setBtn.textContent='← મોબાઇલ બદલો';setBtn.onclick=function(){startRegistrationFlow(root,f.mobile);};}
@@ -357,7 +380,8 @@
         if(checkRes&&checkRes.status==='eligible'&&!String((checkRes.party||{}).email||'').trim()){
           button.disabled=false;
           var p=checkRes.party||{};
-          state.regForm={mobile:mobile,name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),address:String(p.address||'').trim(),occupation:String(p.occupation||'').trim(),email:''};
+          /* Masked server reply: only the hint is shown, never stored as input. */
+          state.regForm={mobile:mobile,name:'',fatherName:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
           renderRegistrationFormStep(root);
           return;
         }

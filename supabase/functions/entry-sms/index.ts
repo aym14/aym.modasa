@@ -1,52 +1,15 @@
-const attempts = new Map<string, { count: number; resetAt: number }>();
+import {
+  clientIp,
+  corsFor,
+  createLimiter,
+  envKey,
+  ipKey,
+  json,
+  serve,
+  publishableKey,
+} from '../_shared/http.ts';
 
-function tooMany(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  if (attempts.size > 5000) {
-    for (const [k, v] of attempts) if (v.resetAt <= now) attempts.delete(k);
-  }
-  const cur = attempts.get(key);
-  if (!cur || cur.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + windowMs });
-    return false;
-  }
-  cur.count += 1;
-  return cur.count > limit;
-}
-
-function clientIp(request: Request): string {
-  return (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
-}
-
-/* Set AYM_ALLOWED_ORIGINS (comma separated, e.g. https://aym14.github.io) to lock CORS; unset keeps "*". */
-function corsFor(request: Request): Record<string, string> {
-  const base: Record<string, string> = {
-    'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  };
-  const allowed = String(Deno.env.get('AYM_ALLOWED_ORIGINS') || '').split(',').map((v) => v.trim().replace(/\/+$/, '')).filter(Boolean);
-  if (!allowed.length) return { ...base, 'Access-Control-Allow-Origin': '*' };
-  const origin = String(request.headers.get('Origin') || '').replace(/\/+$/, '');
-  return allowed.includes(origin) ? { ...base, 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : { ...base, Vary: 'Origin' };
-}
-
-function envKey(name: string): string {
-  const raw = Deno.env.get(name) || '';
-  if (!raw) return '';
-  try {
-    const parsed = JSON.parse(raw);
-    return typeof parsed === 'string' ? parsed : String(parsed.default || '');
-  } catch (_) {
-    return raw;
-  }
-}
-
-function json(body: Record<string, unknown>, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
+const tooMany = createLimiter();
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -126,8 +89,8 @@ async function handle(request: Request): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
   const url = String(Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
-  const publishableKey = envKey('SUPABASE_PUBLISHABLE_KEYS') || envKey('SUPABASE_ANON_KEY');
-  if (!url || !publishableKey) return json({ error: 'function_not_configured' }, 500);
+  const publishable = publishableKey();
+  if (!url || !publishable) return json({ error: 'function_not_configured' }, 500);
 
   const authorization = request.headers.get('Authorization') || '';
   const accessToken = authorization.replace(/^Bearer\s+/i, '').trim();
@@ -148,13 +111,13 @@ async function handle(request: Request): Promise<Response> {
   }
 
   const ip = clientIp(request);
-  if (tooMany('sms-ip:' + ip, 60, 15 * 60_000)) {
+  if (tooMany('sms-ip:' + ipKey(ip), 60, 15 * 60_000)) {
     return json({ error: 'sms_rate_limited' }, 429);
   }
 
   // Verify caller session & active Admin organization membership (enforced via RLS).
   const userResp = await fetch(url + '/auth/v1/user', {
-    headers: { apikey: publishableKey, Authorization: 'Bearer ' + accessToken },
+    headers: { apikey: publishable, Authorization: 'Bearer ' + accessToken },
     cache: 'no-store',
   });
   const user = await userResp.json().catch(() => null);
@@ -169,7 +132,7 @@ async function handle(request: Request): Promise<Response> {
   let memberUrl = url + '/rest/v1/aym_org_members?select=organization_id,role,is_active&role=eq.admin&is_active=eq.true&limit=1';
   if (orgId) memberUrl += '&organization_id=eq.' + encodeURIComponent(orgId);
   const memberResp = await fetch(memberUrl, {
-    headers: { apikey: publishableKey, Authorization: 'Bearer ' + accessToken },
+    headers: { apikey: publishable, Authorization: 'Bearer ' + accessToken },
     cache: 'no-store',
   });
   const members = await memberResp.json().catch(() => null);
@@ -185,15 +148,4 @@ async function handle(request: Request): Promise<Response> {
   return json({ ok: true, provider: sent.provider });
 }
 
-Deno.serve(async (request) => {
-  const cors = corsFor(request);
-  if (request.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  let response: Response;
-  try {
-    response = await handle(request);
-  } catch (_) {
-    response = json({ error: 'internal_error' }, 500);
-  }
-  for (const [k, v] of Object.entries(cors)) response.headers.set(k, v);
-  return response;
-});
+serve(handle);

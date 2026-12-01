@@ -1,47 +1,20 @@
-const attempts = new Map<string, { count: number; resetAt: number }>();
-/* Best-effort per-instance throttle (Supabase Auth keeps its own global limits). */
-function tooMany(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  if (attempts.size > 5000) { for (const [k, v] of attempts) if (v.resetAt <= now) attempts.delete(k); }
-  const cur = attempts.get(key);
-  if (!cur || cur.resetAt <= now) { attempts.set(key, { count: 1, resetAt: now + windowMs }); return false; }
-  cur.count += 1;
-  return cur.count > limit;
-}
-function clientIp(request: Request): string {
-  return (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
-}
-/* Set AYM_ALLOWED_ORIGINS (comma separated, e.g. https://aym14.github.io) to lock CORS; unset keeps "*". */
-function corsFor(request: Request): Record<string, string> {
-  const base: Record<string, string> = {
-    'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  };
-  const allowed = String(Deno.env.get('AYM_ALLOWED_ORIGINS') || '').split(',').map((v) => v.trim().replace(/\/+$/, '')).filter(Boolean);
-  if (!allowed.length) return { ...base, 'Access-Control-Allow-Origin': '*' };
-  const origin = String(request.headers.get('Origin') || '').replace(/\/+$/, '');
-  return allowed.includes(origin) ? { ...base, 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : { ...base, Vary: 'Origin' };
-}
+import {
+  clientIp,
+  corsFor,
+  createLimiter,
+  envKey,
+  ipKey,
+  json,
+  serve,
+  secretKey,
+  publishableKey,
+} from '../_shared/http.ts';
 
-function envKey(name: string): string {
-  const raw = Deno.env.get(name) || '';
-  if (!raw) return '';
-  try {
-    const parsed = JSON.parse(raw);
-    return typeof parsed === 'string' ? parsed : String(parsed.default || '');
-  } catch (_) { return raw; }
-}
+const tooMany = createLimiter();
 
 function lastTen(value: unknown): string {
   const digits = String(value || '').replace(/\D/g, '');
   return digits.length >= 10 ? digits.slice(-10) : '';
-}
-
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
 }
 
 type PartyLookup = { email: string | null; ambiguous: boolean };
@@ -93,9 +66,9 @@ async function handle(request: Request): Promise<Response> {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
   const url = String(Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
-  const serviceKey = envKey('SUPABASE_SECRET_KEYS') || envKey('SUPABASE_SERVICE_ROLE_KEY');
-  const publishableKey = envKey('SUPABASE_PUBLISHABLE_KEYS') || envKey('SUPABASE_ANON_KEY');
-  if (!url || !serviceKey || !publishableKey) return json({ error: 'function_not_configured' }, 500);
+  const serviceKey = secretKey();
+  const publishable = publishableKey();
+  if (!url || !serviceKey || !publishable) return json({ error: 'function_not_configured' }, 500);
 
   let input: { action?: string; mobile?: string; token?: string };
   try { input = await request.json(); } catch (_) { return json({ error: 'invalid_request' }, 400); }
@@ -104,8 +77,8 @@ async function handle(request: Request): Promise<Response> {
   if (input.action !== 'send' && input.action !== 'verify') return json({ error: 'invalid_request' }, 400);
 
   const ip = clientIp(request);
-  if (input.action === 'send' && (tooMany('otp-send:' + mobile, 5, 15 * 60_000) || tooMany('otp-send-ip:' + ip, 30, 15 * 60_000))) return json({ error: 'otp_rate_limited' }, 429);
-  if (input.action === 'verify' && (tooMany('otp-verify:' + mobile, 10, 15 * 60_000) || tooMany('otp-verify-ip:' + ip, 60, 15 * 60_000))) return json({ error: 'otp_rate_limited' }, 429);
+  if (input.action === 'send' && (tooMany('otp-send:' + mobile, 5, 15 * 60_000) || tooMany('otp-send-ip:' + ipKey(ip), 30, 15 * 60_000))) return json({ error: 'otp_rate_limited' }, 429);
+  if (input.action === 'verify' && (tooMany('otp-verify:' + mobile, 10, 15 * 60_000) || tooMany('otp-verify-ip:' + ipKey(ip), 60, 15 * 60_000))) return json({ error: 'otp_rate_limited' }, 429);
 
   try {
     const lookup = await findPartyEmail(url, serviceKey, mobile);
@@ -116,7 +89,7 @@ async function handle(request: Request): Promise<Response> {
       if (lookup.ambiguous || !email) return json({ ok: true });
       const response = await fetch(url + '/auth/v1/otp', {
         method: 'POST',
-        headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
+        headers: { apikey: publishable, 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, create_user: false }),
       });
       if (!response.ok) {
@@ -130,7 +103,7 @@ async function handle(request: Request): Promise<Response> {
     if (!email || token.length < 6 || token.length > 10) return json({ error: 'invalid_code' }, 400);
     const response = await fetch(url + '/auth/v1/verify', {
       method: 'POST',
-      headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
+      headers: { apikey: publishable, 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, token, type: 'email' }),
     });
     const result = await response.json().catch(() => null);
@@ -152,11 +125,4 @@ async function handle(request: Request): Promise<Response> {
   }
 }
 
-Deno.serve(async (request) => {
-  const cors = corsFor(request);
-  if (request.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  let response: Response;
-  try { response = await handle(request); } catch (_) { response = json({ error: 'internal_error' }, 500); }
-  for (const [k, v] of Object.entries(cors)) response.headers.set(k, v);
-  return response;
-});
+serve(handle);

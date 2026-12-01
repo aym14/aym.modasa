@@ -1,4 +1,8 @@
-# કોડ નોંધ — AYM Smart Ledger v1.2.82
+# કોડ નોંધ — AYM Smart Ledger
+
+> **આ ફાઇલ ચેન્જલોગ છે, નિયંત્રણોની યાદી નહીં.** વર્તમાન વર્ઝન `package.json` માં છે.
+> જાણીને રાખેલી મર્યાદાઓ હવે [`known-limitations.md`](known-limitations.md) માં ટેબલ સ્વરૂપે છે —
+> ત્યાં જ ઉમેરો, આ ફાઇલમાં ફક્ત થયેલા ફેરફારોની નોંધ રાખો.
 
 ## 2026-11-09 તપાસ અને સુધારા
 
@@ -43,7 +47,7 @@
 - Deploy: `supabase functions deploy party-mobile-email-otp party-password-auth`.
 
 ### હજી ખુલ્લું (આર્કિટેક્ચર બદલવું પડે)
-- Party session (refresh token) `localStorage`માં સચવાય છે; `index.html`માં બે જગ્યાએ `new Function(...eval...)` છે (CSP લાગુ કરવી હોય તો પહેલાં આ દૂર કરવું).
+- Party session (refresh token) `localStorage`માં સચવાય છે. ~~`index.html`માં બે જગ્યાએ `new Function(...eval...)`~~ — **v1.2.130 માં દૂર થયું**, ને v1.2.133 થી CSP સ્ટ્રિક્ટ છે (`script-src` માં ફક્ત `'self'` + 55 sha256 hash; `'unsafe-inline'`/`'unsafe-eval'` નહીં). બાકી ફક્ત `style-src 'unsafe-inline'` — `known-limitations.md` #૧.
 - Invite link 365 દિવસ માન્ય (SQL function બદલવી પડે).
 - Rate limit instance-wise છે; કડક global limit માટે Supabaseમાં table-આધારિત counter જોઈએ.
 - Live Supabase પર આ ફેરફારો ચકાસ્યા નથી (ફક્ત mocked tests).

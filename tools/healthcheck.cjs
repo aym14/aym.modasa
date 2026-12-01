@@ -2,6 +2,10 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync('site/index.html', 'utf8');
+/* CSP પછી markup પર handler નહીં, ફક્ત `data-aym-*` આઈડી છે — એટલે "આ element શું કરે છે"
+   પૂછવા માટે એક જ સાધન (બંને સ્વરૂપ સમજે છે, જૂનું `onclick=` પણ). */
+const handlers = require('./html-handlers.cjs');
+const ayHandlerTable = handlers.handlersTable(html);
 let count = 0;
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
   if (/type=["']application\/json/.test(match[1])) JSON.parse(match[2]);
@@ -296,7 +300,11 @@ assert.ok(html.includes("if (window.aymPartyBackupBlocked()) return showToast(wi
 assert.ok(!html.includes("nsTaskTile('backup', 'fa-cloud-arrow-down'"),
   "the Party home grid must have lost its બેકઅપ tile");
 assert.ok(html.includes("nsTaskTile('backup', 'fa-cloud-upload-alt'"), 'the Admin home grid keeps its backup tile');
-assert.ok(/<button[^>]*\bid="navBackup"[^>]*onclick="sidebarAction\('backup'\)"/.test(html) && /<button[^>]*\bid="navRestore"[^>]*onclick="sidebarAction\('restore'\)"/.test(html),
+const navBackupTag = (html.match(/<button[^>]*\bid="navBackup"[^>]*>/) || [''])[0];
+const navRestoreTag = (html.match(/<button[^>]*\bid="navRestore"[^>]*>/) || [''])[0];
+assert.ok(handlers.calls(handlers.codeOf(navBackupTag, ayHandlerTable), 'sidebarAction') &&
+  /sidebarAction\('backup'\)/.test(handlers.codeOf(navBackupTag, ayHandlerTable)) &&
+  /sidebarAction\('restore'\)/.test(handlers.codeOf(navRestoreTag, ayHandlerTable)),
   'the desktop વધુ rows must be addressable so a role can hide them');
 assert.ok(html.includes('body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}'),
   'Party hides the Backup Data / Restore Data rows');
@@ -373,9 +381,12 @@ console.log('PASS: one version across package.json, the update manifest and both
 /* one door per job on the login card, and labels that follow the selector */
 assert.ok(!html.includes('aympoLinkReg') && !html.includes('Create Party login'),
   'the card must offer exactly one way to open a new Party — the injected duplicate is gone');
-assert.ok(/id="loginRegisterPartyLink"[^>]*window\.AYMPartyPasswordLogin\.register\(/.test(html),
+/* CSP પછી handler markup પર નથી (data-aym-click + ટેબલ), એટલે એ જ નિયમ છેકોડ પર
+   લગાવીએ: એ લિંક ખરેખર એ જ function બોલાવે. */
+const linkCode = (id) => handlers.codeOf((html.match(new RegExp('<[^>]*id="' + id + '"[^>]*>')) || [''])[0], ayHandlerTable);
+assert.ok(/window\.AYMPartyPasswordLogin\??\.?\s*(\?[^:]*:\s*)?window\.AYMPartyPasswordLogin\.register\(/.test(linkCode('loginRegisterPartyLink')),
   'Party registration must stay wired to the verified mobile → email OTP → password flow');
-assert.ok(/id="loginCreatePartyLink"[^>]*window\.AYMPartyPasswordLogin\.setup\(/.test(html),
+assert.ok(/window\.AYMPartyPasswordLogin\??\.?\s*(\?[^:]*:\s*)?window\.AYMPartyPasswordLogin\.setup\(/.test(linkCode('loginCreatePartyLink')),
   'set / reset Party password must stay reachable from the login card');
 assert.ok(/<input type="password" id="loginPassword"[^>]*autocomplete="current-password"/.test(html),
   'the Party password field keeps its autofill contract');
@@ -479,10 +490,15 @@ assert.ok(cardAt > 0 && cardEnd > cardAt, 'the login card has to stay a region o
 const cardControls = html.slice(cardAt, cardEnd).match(/<a\b[^>]*>/g) || [];
 assert.equal(cardControls.length, 11, 'the card has 11 options to keep reachable, found ' + cardControls.length);
 for (const control of cardControls) {
-  assert.ok(/onclick=/.test(control) && !/href=/.test(control),
+  const click = handlers.handlerOf(control, ayHandlerTable, 'click');
+  const keydown = handlers.handlerOf(control, ayHandlerTable, 'keydown');
+  assert.ok(click && click.code && !/href=/.test(control),
     'a card option is an action, not a navigation: ' + control.slice(0, 70));
-  assert.ok(/role="button"/.test(control) && /tabindex="0"/.test(control) &&
-      /onkeydown="if\(event\.key==='Enter'\|\|event\.key===' '\)\{event\.preventDefault\(\);this\.click\(\)\}"/.test(control),
+  /* Enter/Space → click. નિયમ એ જ છે: દરેક પસંદગી કીબોર્ડથી ચાલે. કોડ ગમે તે રીતે
+     સ્ટોર થયો હોય (inline કે ટેબલમાં) એ આ ચકાસે છે. */
+  assert.ok(keydown && /Enter/.test(keydown.code) && /\bclick\s*\(\s*\)/.test(keydown.code) &&
+      /preventDefault/.test(keydown.code) &&
+      /role="button"/.test(control) && /tabindex="0"/.test(control),
     'a card option has to be focusable and answer to Enter/Space: ' + control.slice(0, 70));
 }
 /* two of the card's options are not markup at all — injectLinks() builds them — so the same

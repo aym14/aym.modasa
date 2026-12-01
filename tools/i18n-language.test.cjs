@@ -30,6 +30,10 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
+/* CSP પછી markup પર `onclick=` નહીં — કોડ ટોચના AYM_HANDLERS ટેબલમાં છે. એટલે
+   "આ બટન શું કરે છે" પૂછવા આ સાધન વાપરીએ (જૂનું સ્વરૂપ પણ સમજે છે). */
+const handlers = require('./html-handlers.cjs');
+const table = handlers.handlersTable(html);
 
 const GU = /[\u0A80-\u0AFF]/;   /* Gujarati script */
 const DEV = /[\u0900-\u097F]/;  /* Devanagari script */
@@ -371,13 +375,22 @@ check('the language choice is persisted under one storage key', () => {
 });
 
 check('all three settings buttons drive the same selector', () => {
-  ['gu', 'en', 'hi'].forEach((code) => assertMatch(
-    new RegExp('class="aym-lang-btn" data-lang="' + code + '" onclick="aymSetLang\\(\'' + code + '\'\\)'),
-    'the settings language button for ' + code + ' is missing'));
+  /* નિયમ એ જ છે: દરેક બટન પોતાના ભાષા-કોડ સાથે aymSetLang બોલાવે. કોડ ગમે તે રીતે
+     સ્ટોર થયો હોય (inline કે ટેબલમાં) એ ચકાસાય. */
+  const buttons = [...html.matchAll(/<[^>]*class="aym-lang-btn"[^>]*>/g)].map((m) => m[0]);
+  ['gu', 'en', 'hi'].forEach((code) => {
+    const btn = buttons.find((b) => new RegExp('data-lang="' + code + '"').test(b));
+    assert(!!btn, 'the settings language button for ' + code + ' is missing');
+    const body = handlers.codeOf(btn, table, 'click');
+    assert(new RegExp("aymSetLang\\('" + code + "'\\)").test(body),
+      'the settings language button for ' + code + ' must call aymSetLang(\'' + code + '\') — got: ' + body);
+  });
 });
 
 check('the login screen picker is wired to aymSetLang', () => {
-  assertMatch(/<select id="aymLoginLanguageSelect"[^>]*onchange="window\.aymApplyLoginLanguage\(this\.value\)"/,
+  const sel = (html.match(/<select[^>]*id="aymLoginLanguageSelect"[^>]*>/) || [''])[0];
+  assert(sel, 'the login language select is gone from the markup');
+  assert(/window\.aymApplyLoginLanguage\(this\.value\)/.test(handlers.codeOf(sel, table, 'change')),
     'the login language select must call window.aymApplyLoginLanguage');
   assertMatch(/window\.aymApplyLoginLanguage=function\(language\)\{[\s\S]{0,140}window\.aymSetLang\(/,
     'aymApplyLoginLanguage must call window.aymSetLang so both pickers stay in sync');

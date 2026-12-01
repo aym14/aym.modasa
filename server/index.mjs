@@ -87,7 +87,56 @@ function normalizeMobile(raw) {
   return { digits, mobile10: digits.slice(-10) };
 }
 
+/* ------------------------------------------------------------------ masking
+ * The registration prefill is served before the caller proves it owns the
+ * number, so it must not be a directory entry. Kept identical to
+ * supabase/functions/_shared/mask.ts — tools/security-headers.test.cjs asserts
+ * the two agree, because a divergence here is a silent privacy bug.
+ */
+
+const EMAIL_RE_FULL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** "Rameshbhai Kumar Patel" -> "Rameshbhai P."; a one-word name is kept. */
+function maskName(value) {
+  const words = String(value || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  if (words.length === 1) return words[0].slice(0, 40);
+  return words[0].slice(0, 40) + ' ' + words[words.length - 1].charAt(0).toUpperCase() + '.';
+}
+
+/** "ramesh.patel@gmail.com" -> "r***@gmail.com" */
+function maskEmail(value) {
+  const text = String(value || '').trim().toLowerCase();
+  if (!EMAIL_RE_FULL.test(text)) return '';
+  const at = text.lastIndexOf('@');
+  const local = text.slice(0, at);
+  const domain = text.slice(at + 1);
+  if (!local) return '***@' + domain;
+  return local.charAt(0) + '***@' + domain;
+}
+
+/** What verify_mobile may show: enough to say "this is you", not enough to collect. */
+function maskRegistrationProfile(party) {
+  return {
+    name: maskName(party && party.name),
+    fatherName: maskName(party && party.fatherName),
+    address: '',
+    occupation: '',
+    email: maskEmail(party && party.email),
+  };
+}
+
 const VALID_DATA_KEY = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/;
+
+/* The same policy the page carries in its <meta http-equiv>, sent as a real response header —
+   a header is strictly stronger than meta (it cannot be edited by anything already on the page).
+   Kept in step with site/index.html by tools/csp-policy.test.cjs. */
+export const CONTENT_SECURITY_POLICY =
+  "default-src 'self'; " + "script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+vN5v6R0mzHLrvWwr09xL8VgaWv8cWTSgD2HkajvktM=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5DwXJrdvIzE3eZqyDS6aILqvjJYS7qyrShLrCg5x1fc=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PJa32XIl4aO1B+q799Z87G8ZMJ2j2a6ILZbYbbGkw9Y=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PcOs0khxEmlSOT9+IRrQcAm7PfrKhIMXGIo6SHhFSVg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-WIYRkPGDJVnF/ta7r1g+1f5kkOgdqaaS0Z1QuB06Baw=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-p+k4qtyAeJbRf0bD/yDYoi9HFZJUSsA9kkR3hUM5olQ=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; " +
+  "style-src 'self' 'unsafe-inline'; " + "img-src 'self' data: blob:; " +
+  "font-src 'self' data:; " + "connect-src 'self' https:; " +
+  "object-src 'none'; " + "base-uri 'self'; " +
+  "form-action 'self'";
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const MAX_JSON_BYTES = 25 * 1024 * 1024;
 
@@ -119,13 +168,53 @@ export function createAppServer(options = {}) {
     return cur.count > limit;
   }
 
+  /* The LAST x-forwarded-for hop is the one our own reverse proxy appended; every
+     hop before it is whatever the caller wrote. Reading the first hop (the old
+     behaviour) let any client mint a fresh rate-limit bucket per request, so
+     every IP-keyed limit was advisory only. Falls back to the socket peer, which
+     a caller cannot forge. */
   function clientIp(req) {
-    const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    return fwd || req.socket?.remoteAddress || 'unknown';
+    const hops = String(req.headers['x-forwarded-for'] || '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
+    if (hops.length) return hops[hops.length - 1];
+    return String(req.socket?.remoteAddress || '').trim() || 'unknown';
+  }
+
+  /* ------------------------------------------------------------------ CORS
+   * This used to reflect ANY origin back with Allow-Credentials: true whenever
+   * ALLOWED_ORIGINS was empty (the documented default), and buildSessionCookie()
+   * then switched the session cookie to SameSite=None for that same cross-site
+   * request. Those two together are the textbook CSRF shape: a third-party page
+   * could make a credentialed call, and the only thing standing in the way was
+   * the browser's own preflight.
+   *
+   * The rule now:
+   *   * no Origin header at all  -> not a browser cross-origin request (curl, a
+   *     same-origin navigation, a service worker): no CORS headers are needed;
+   *   * Origin is same-origin    -> allow it, no credentials wildcard involved;
+   *   * Origin is allow-listed   -> allow it with credentials;
+   *   * anything else            -> no Access-Control-Allow-Origin, i.e. the
+   *     browser refuses to hand the response to the page.
+   */
+  function originOf(req) {
+    return String(req.headers.origin || '').trim().replace(/\/+$/, '');
+  }
+
+  function isSameOrigin(req, origin) {
+    if (!origin) return false;
+    const host = String(req.headers.host || '').trim().toLowerCase();
+    if (!host) return false;
+    try {
+      return new URL(origin).host.toLowerCase() === host;
+    } catch (_) {
+      return false;
+    }
   }
 
   function corsHeaders(req) {
-    const origin = String(req.headers.origin || '').trim().replace(/\/+$/, '');
+    const origin = originOf(req);
     const allowed = getAllowedOrigins();
     const base = {
       'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, OPTIONS',
@@ -134,23 +223,37 @@ export function createAppServer(options = {}) {
       'Referrer-Policy': 'strict-origin-when-cross-origin',
     };
     if (!origin) return base;
-    if (allowed.length > 0) {
-      if (allowed.includes(origin)) {
-        return {
-          ...base,
-          'Access-Control-Allow-Origin': origin,
-          'Access-Control-Allow-Credentials': 'true',
-          Vary: 'Origin',
-        };
-      }
-      return { ...base, Vary: 'Origin' };
-    }
+
+    const permitted =
+      isSameOrigin(req, origin) || (allowed.length > 0 && allowed.includes(origin));
+    if (!permitted) return { ...base, Vary: 'Origin' };
+
     return {
       ...base,
       'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Credentials': 'true',
       Vary: 'Origin',
     };
+  }
+
+  /* ------------------------------------------------------------------ CSRF
+   * The session cookie is a bearer credential in cookie form, so a state-changing
+   * request must prove it came from our own page. Sec-Fetch-Site is sent by every
+   * current browser and cannot be set by a page; an absent header means a
+   * non-browser client (curl, a test), which is also fine because those have to
+   * present X-Access-Key or a Bearer token anyway. Only an explicit cross-site
+   * request is refused.
+   */
+  const STATE_CHANGING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+  function crossSiteWriteRefused(req) {
+    if (!STATE_CHANGING.has(String(req.method || '').toUpperCase())) return false;
+    const site = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
+    if (!site) return false;
+    if (site === 'same-origin' || site === 'same-site' || site === 'none') return false;
+    // A cross-site request is only acceptable when it is not riding a cookie:
+    // X-Access-Key or Authorization means the caller supplied its own credential.
+    return !req.headers['x-access-key'] && !req.headers.authorization;
   }
 
   function sendJson(req, res, status, body, extraHeaders = {}) {
@@ -366,10 +469,13 @@ export function createAppServer(options = {}) {
   function buildSessionCookie(req, value, maxAgeSeconds) {
     const proto = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
     const isHttps = proto === 'https' || Boolean(req.socket?.encrypted);
-    const origin = String(req.headers.origin || '').trim();
-    const host = String(req.headers.host || '').trim();
-    const isCrossSiteHttps = isHttps && origin && host && !origin.endsWith('://' + host);
-    const sameSite = isCrossSiteHttps ? 'None' : 'Lax';
+    /* SameSite=None is only ever needed for a cross-site front end that we have
+     * explicitly allow-listed. It used to be set for any cross-site Origin header,
+     * which handed the CSRF surface to whoever sent one. */
+    const origin = originOf(req);
+    const allowed = getAllowedOrigins();
+    const isAllowedCrossSite = isHttps && origin && !isSameOrigin(req, origin) && allowed.includes(origin);
+    const sameSite = isAllowedCrossSite ? 'None' : 'Lax';
     const parts = [
       `aym_admin_sid=${encodeURIComponent(value)}`,
       'HttpOnly',
@@ -459,6 +565,10 @@ export function createAppServer(options = {}) {
       res.writeHead(204, corsHeaders(req));
       res.end();
       return;
+    }
+
+    if (crossSiteWriteRefused(req)) {
+      return sendJson(req, res, 403, { error: 'cross_site_write_refused' });
     }
 
     if (pathname === '/api/health' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -740,16 +850,14 @@ export function createAppServer(options = {}) {
         if (accounts[`${target.syncKey}:${target.party_ref}`]) {
           return sendJson(req, res, 409, { error: 'party_already_registered' });
         }
+        // Same rule as the Edge Function: this reply happens before the caller
+        // has proved it owns the number, so it carries only enough to recognise
+        // your own record. Address and occupation are withheld on purpose.
         return sendJson(req, res, 200, {
           ok: true,
           status: 'eligible',
-          party: {
-            name: target.name,
-            fatherName: target.fatherName,
-            address: target.address,
-            occupation: target.occupation,
-            email: target.email,
-          },
+          masked: true,
+          party: maskRegistrationProfile(target),
         });
       }
 
@@ -933,6 +1041,7 @@ export function createAppServer(options = {}) {
         'Content-Length': data.length,
         'Cache-Control': cacheControl,
         'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': CONTENT_SECURITY_POLICY,
       });
       if (req.method === 'HEAD') res.end();
       else res.end(data);

@@ -187,7 +187,14 @@ try {
   });
   assert.equal(vmOk.status, 200);
   const vmJson = await vmOk.json();
-  assert.equal(vmJson.party.name, 'Sureshbhai Shah');
+  // Pre-OTP prefill is masked: this endpoint answers before the caller proves it
+  // owns the number, so no address, occupation or full email may come back here.
+  assert.equal(vmJson.status, 'eligible');
+  assert.equal(vmJson.masked, true, 'the self-hosted prefill is flagged as masked');
+  assert.equal(vmJson.party.name, 'Sureshbhai S.');
+  assert.equal(vmJson.party.address, '', 'address must not leak before verification');
+  assert.equal(vmJson.party.occupation, '', 'occupation must not leak before verification');
+  assert.ok(!JSON.stringify(vmJson).includes('Modasa Bazaar'), 'no address anywhere in the reply');
 
   const sfResp = await fetch(`${baseUrl}/api/party-registration`, {
     method: 'POST',
@@ -286,6 +293,45 @@ try {
   const firstChunk = new TextDecoder().decode((await reader.read()).value);
   assert.match(firstChunk, /event: connected/);
   sseAbort.abort();
+
+  /* ---------------------------------------------------------------- CSRF / CORS
+     The session cookie is a bearer credential, and the old code reflected ANY
+     origin back with Allow-Credentials:true when ALLOWED_ORIGINS was empty — the
+     documented default — while switching the cookie to SameSite=None for the same
+     request. These four cases pin the fix. */
+
+  // (a) A cross-site browser write is refused outright.
+  const csrf = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'cross-site', Origin: 'https://evil.example' },
+    body: JSON.stringify({ username: 'admin', password: 'whatever' }),
+  });
+  assert.equal(csrf.status, 403, 'a cross-site write must be refused');
+  assert.equal((await csrf.json()).error, 'cross_site_write_refused');
+
+  // (b) The same write is fine when it comes from our own page.
+  const sameOrigin = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin', Origin: baseUrl },
+    body: JSON.stringify({ action: 'verify_mobile', mobile: '9111111111' }),
+  });
+  assert.notEqual(sameOrigin.status, 403, 'a same-origin write must not be blocked');
+
+  // (c) An origin that is not allow-listed gets no Access-Control-Allow-Origin,
+  //     so the browser refuses to hand the response to that page.
+  const evil = await fetch(`${baseUrl}/api/health`, {
+    headers: { Origin: 'https://evil.example' },
+  });
+  assert.equal(evil.headers.get('access-control-allow-origin'), null,
+    'an unlisted origin must not be reflected');
+  assert.notEqual(evil.headers.get('access-control-allow-credentials'), 'true',
+    'credentials must not be advertised to an unlisted origin');
+
+  // (d) No origin header at all (curl, a test, a same-origin navigation) still works.
+  const plain = await fetch(`${baseUrl}/api/health`);
+  assert.equal(plain.status, 200, 'a request without an Origin must still answer');
+
+  console.log('PASS: cross-site writes are refused and unlisted origins are not reflected');
 
   console.log('PASS: Self-hosted Node.js server (static PWA, health, /api/data CAS + ?meta=1 + SSE, /api/auth/*, /api/party-registration, /api/sms/send)');
 } finally {
