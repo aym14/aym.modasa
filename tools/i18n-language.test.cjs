@@ -530,6 +530,28 @@ check('every Party-side label is Gujarati-free in Hindi mode', () => {
   assert(leaks.length === 0, leaks.length + ' leaks: ' + leaks.slice(0, 5).map((x) => JSON.stringify(x) + ' \u2192 ' + JSON.stringify(translate(x))).join(', '));
 });
 
+check('admin restore panel speaks English and Hindi — every line, not just a sample', () => {
+  /* v1.2.127 હેઠળ ઉમેરાયેલું Admin restore પેનલ એક અલગ સ્ક્રિપ્ટમાં લખાય છે. એની બધી જ લાઇન
+   * DICT માંથી પસાર થવી જોઈએ — પહેલાં ફક્ત બે લાઇન નમૂના તરીકે ચકાસાતી હતી, એટલે પાંચ ગુજરાતી
+   * વાક્ય English/Hindi મોડમાં જ મોડમાં રહી ગયાં હતાં. હવે આખું પેનલ ચકાસાય છે. */
+  const src = fs.readFileSync(path.join(ROOT, 'site', 'admin-account-recovery.js'), 'utf8');
+  const lines = new Set();
+  for (const m of src.matchAll(/'([^'\n]{4,200})'|"([^"\n]{4,200})"|`([^`\n]{4,200})`/g)) {
+    const value = (m[1] || m[2] || m[3] || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!value || !GU.test(value)) continue;
+    if (/[[\]{}()<>|\\=;]|=>|querySelector|getElementById|localStorage|\.join|\.split|\.replace|\.map\(/.test(value)) continue;
+    lines.add(value);
+  }
+  assert(lines.size >= 10, 'the admin recovery panel should still hold its copy — found only ' + lines.size + ' translatable line(s)');
+  for (const code of ['en', 'hi']) {
+    setLang(code);
+    const leaks = Array.from(lines).filter((text) => GU.test(translate(text)));
+    assert(leaks.length === 0, code + ': ' + leaks.length + ' of ' + lines.size +
+      ' admin recovery lines stay Gujarati: ' + leaks.slice(0, 5).map((x) => JSON.stringify(x)).join(', '));
+  }
+  setLang('gu');
+});
+
 check('ratchet: the Party screens keep their translations (ceiling 20 strings)', () => {
   const MAX_PARTY = 20;   /* measured 2026-11-28: 10, all runtime-concatenated fragments */
   setLang('en');

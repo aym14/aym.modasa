@@ -13,7 +13,7 @@
 - **વિકલ્પ છૂટા દેખાય:** દરેક મદદ લિંક પોતાના ઘેરાલામાં (CSS pill) બેસે, ભાત વચ્ચે નહીં. flex items વચ્ચે `border-left` મૂકવાથી રેખા પંક્તિની બધી ઉંચાઈ ખેંચાય, છુપાયેલી લિંક હોય ત્યારે એ હવામાં ટાંગે, અને એ class લખતો painter બૂટ રોકતો (નીચે).
 - **Admin restore એ કાર્ડનું ચોથું પેનલ (v1.2.127):** એ `Set / Reset Party Password` જેવું જ ખૂલે છે — `#adminRecoveryBlock` કાર્ડની Markup માં જ છે (`#forgotFormBlock` પછી, `.login-footer` પહેલાં), છુપાયેલું. વિકલ્પ દબાવો કેટલે `openPanel()` બાકીનાં પેનલ છુપાવે, પોતાનું બતાવે, ઈમેલ prefill કરે; પાછું આવવા એ જ લિંક `showLoginForm()` વાપરે.
 - **બીજાં પેનલ એને બંધ કરે:** `showSignupForm` / `showForgotForm` / `showVerifyMobileForm` / `showLoginForm` દરેક `hideAdminRecoveryBox()` બોલે — એક જ સમયે કાર્ડનું એક પેનલ, જેમ પાસવર્ડ-બોક્સ લોગિન છુપાવે.
-- **બોક્સ script થી બનતું નથી:** `.form-group`, `.btn-login`, `.login-links` એ જ એને સ્વરૂપ આપે — ઈમેલ ખાનું, OTP ખાનું, બટનો લોગિન કાર્ડ બરોબર, અને શબ્દો boot પહેલાંથી પસંદગીની ભાષામાં. Markup આ HTML માં છે, વર્તન `.js` માં; એ બંનેને `?v=admin-recovery-6` pin જ જોડે રાખે.
+- **બોક્સ script થી બનતું નથી:** `.form-group`, `.btn-login`, `.login-links` એ જ એને સ્વરૂપ આપે — ઈમેલ ખાનું, OTP ખાનું, બટનો લોગિન કાર્ડ બરોબર, અને શબ્દો boot પહેલાંથી પસંદગીની ભાષામાં. Markup આ HTML માં છે, વર્તન `.js` માં; એ બંનેને `?v=admin-recovery-7` pin જ જોડે રાખે.
 - **ખાતું ભૂલી ગયા હો તો:** ડિવાઇસ પર Admin ખાતું ન હોય ત્યારે જ કાર્ડ નીચે `એડમિન ખાતું પુનઃપ્રાપ્ત કરો` દેખાય છે.
 - **નવું મંડળ / Admin:** જ્યારે ડિવાઇસમાં Admin ન હોય ત્યારે જ `નવો એડમિન બનાવો` દેખાય છે.
 
@@ -70,3 +70,11 @@
 `href` વગરનું `<a onclick>` browser માટે લિંક નથી — એ Tab ક્રમમાં આવતું નથી અને screen reader એને સાદો શબ્દ વાંચે. એટલે દેખાવ સુધારવા માટે `cursor:pointer` હાથે લખવો પડ્યો હતો (v1.2.127) એ ખામીની નિશાની હતી, ઉકેલ નહીં. હવે કાર્ડની 13 બાબતોમાં દરેક પર `role="button" tabindex="0"` છે; markup માં જે 11 છે એની પાસે પોતાની જ `onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"` લીટી છે, અને `injectLinks()` જે 2 બનાવે છે એ `makeActivate(el)` માંથી પસાર થાય છે. CSS માં કંઈ ઉમેર્યું નથી — `body.ns2026 :focus-visible{outline:3px …}` એ જ focus રિંગ આપે છે, અને `<a>` એ જ રહ્યાં એટલે સોनेરંગ/uppercase rules એવાં જ લાગે.
 
 **નિયમ:** કાર્ડમાં નવી બાબત મૂકો (markup હોય કે `createElement` થી બનતી હોય) તો `role="button"` + `tabindex="0"` + Enter/Space handler સાથે જ મૂકો; `tools/healthcheck.cjs` એ pin કરે છે — એક પણ બાબત એ ત્રણેય વગર રહે કે બાબતોની ગણતરી 13 થી ઊલટાય તો check ફેલ કરે. `href="#"` વાપરવું નહીં — એ પानું ઉપર ખેંચે અને history ભરે.
+
+## 9. પેનલની દરેક લાઇન ત્રણેય ભાષામાં (v1.2.141)
+
+પેનલનું લખાણ `site/admin-account-recovery.js` માં છે — એટલે એ `DICT` ના પાના-વોકર સુધી પોતાની જાતે પહોંચતું નથી. v1.2.127 માં એની ફક્ત બે લાઇન ટેસ્ટમાં નમૂના તરીકે ચકાસાતી હતી, અને પરિણામે **પાંચ લાઇન English/Hindi માં પણ ગુજરાતી જ રહી ગઈ** હતી (નેટવર્ક ભૂલ, restore નિષ્ફળતા, OTP મોકલવાની ભૂલ, OTP ચકાસણી નિષ્ફળતા, અને લાંબું membership વાક્ય). હવે એ પાંચેય `DICT.en` / `DICT.hi` માં છે, અને વધુ એક કી — લિંકનું લેબલ.
+
+લિંકનું લેબલ HTML સાથે (આઇકન + લખાણ) એક જ ટુકડામાં બનતું હતું, અને એ પદ્ધતિ કદી ચાલે નહીં: `translate()` લખાણ (text node) પર કામ કરે છે, HTML પર નહીં. એટલે લેબલ હવે `<span class="aym-recovery-label">` માં છે અને `paint()` ફક્ત એ `<span>` રંગે છે. ભાષા બદલો ત્યારે પાનું `aym:languagechange` ઘટના મોકલે છે, એ સાંભળીને પેનલ પોતાનું લેબલ ફરી રંગે — **પાનું ફરી લોડ કરવાની જરૂર નથી**.
+
+**નિયમ:** કોઈ side-car ફાઇલ પોતાનું લખાણ રંગે, તો (૧) લખાણ `data-aym-source` માં સાચવો, (૨) `window.aymTranslate` વાપરો, (૩) ખરેખર બદલાય તો જ લખો (નહીં તો `addUi` નો MutationObserver લૂપ બની જાય — §6 જુઓ), (૪) `aym:languagechange` સાંભળો. પાનાનો વોકર `data-aym-source` ધરાવતું લખાણ છોડી દે છે, જેથી શબ્દ-જોડાણનો ફોલબેક અડધું-અડધું વાક્ય ન બનાવે. `tools/i18n-language.test.cjs` નો ચેક `admin restore panel speaks English and Hindi` હવે પેનલની **દરેક** લાઇન ચકાસે છે, નમૂનો નહીં.

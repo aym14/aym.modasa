@@ -27,7 +27,39 @@
     return message || 'Admin account restore થઈ શક્યું નહીં.';
   }
 
+  /* Paint the injected link in the chosen language. `window.aymTranslate` is the page's one
+     entry point; when it is missing (another page embeds this file) the Gujarati text stays. */
+  var painting = false;
+
+  function paint(button) {
+    if (!button || painting) return;
+    var label = button.querySelector('.aym-recovery-label');
+    if (!label) return;
+    var source = label.getAttribute('data-aym-source');
+    if (!source) { source = label.textContent; label.setAttribute('data-aym-source', source); }
+    var out = source;
+    try { if (typeof window.aymTranslate === 'function') out = window.aymTranslate(source) || source; } catch (e) {}
+    /* `addUi` runs from a MutationObserver that watches attributes, so writing the label would
+       call it again — and an unconditional write would loop forever. Write only on a real change,
+       and never run `addUi` from here. */
+    if (label.textContent === out) return;
+    painting = true;
+    try { label.textContent = out; } finally { painting = false; }
+  }
+
+  /* ભાષા બદલાય ત્યારે આ લિંક પોતાની જાતે ફરી રંગાય — પાનું ફરી લોડ કરવાની જરૂર નહીં. */
+  function watchLanguage() {
+    if (watchLanguage.done) return;
+    watchLanguage.done = true;
+    var repaint = function () { paint(document.getElementById(buttonId)); };
+    try {
+      document.addEventListener('aym:languagechange', repaint);
+      window.addEventListener('aym:languagechange', repaint);
+    } catch (e) {}
+  }
+
   function addUi() {
+    if (painting) return;
     document.querySelectorAll('[data-login-role]').forEach(function (tab) {
       if (tab.dataset.aymRecoveryWatch) return;
       tab.dataset.aymRecoveryWatch = '1';
@@ -43,7 +75,16 @@
       /* v1.2.124: this used to be a full-width box above LOG IN, which made the single login
          card look like it offered a second login. It is one option among the help links now —
          same size and colour as the Party pair, with a divider between them. */
-      button.innerHTML = '<i class="fas fa-key" aria-hidden="true"></i> <span>Admin login મળતું નથી? Email OTPથી account restore કરો</span>';
+      /* v1.2.127 — the label is the page's own sentence, painted through the translator, so an
+         English or Hindi card shows this link in English or Hindi like every other help link.
+         Built here once; a later language switch repaints it through `aymApplyLang` below. */
+      var label = document.createElement('span');
+      label.className = 'aym-recovery-label';
+      label.textContent = 'Admin login મળતું નથી? Email OTPથી account restore કરો';
+      button.appendChild(document.createElement('i')).className = 'fas fa-key';
+      button.lastChild.setAttribute('aria-hidden', 'true');
+      button.appendChild(label);
+      paint(button);
       var links = login.querySelector('.login-links');
       var anchor = document.getElementById('loginCreatePartyLink');
       if (links) links.insertBefore(button, anchor && anchor.parentNode === links ? anchor : links.firstChild);
@@ -201,6 +242,7 @@
   }
 
   addUi();
+  watchLanguage();
   document.addEventListener('DOMContentLoaded', addUi, { once: true });
   window.setTimeout(addUi, 250);
   window.setTimeout(addUi, 1000);

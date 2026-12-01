@@ -156,7 +156,128 @@ check('every browser-callable SECURITY DEFINER function that writes reads the ca
   return exposed.size + ' exposed functions reviewed, none unguarded';
 });
 
-/* ------------------------------------------------------------------ 4. the structural test itself is registered */
+/* ------------------------------------------------------------------ 4. the mobile identity (v1.2.141) */
+
+/*
+ * The portal used to be keyed by whatever e-mail an Admin had typed into the
+ * Party, so a Party with only a mobile number had no projection row and could
+ * not sign in. 202612010001 replaced that with a derived key. These checks keep
+ * the property: the key is the hash of (org, party_ref) — never a typed address
+ * — every Party with an id gets a row, and the Party door never compares an
+ * address with an address.
+ */
+
+const identityMigration = files.find((name) => name.includes('party_portal_mobile_identity'));
+check('the mobile-identity migration exists', () => {
+  assert(identityMigration, 'no *party_portal_mobile_identity*.sql migration');
+  return identityMigration;
+});
+
+check('the portal key is derived from (organization_id, party_ref), not from a typed e-mail', () => {
+  const body = definitionText(latestDefinition('aym_party_portal_key'));
+  assert(body, 'aym_party_portal_key is not defined');
+  assert(/extensions\.digest/i.test(body), 'the key is not a digest');
+  assert(/p_organization_id[\s\S]{0,80}p_party_ref/i.test(body), 'the key does not mix org and party_ref');
+  return 'sha256(org:party_ref)';
+});
+
+check('every Party with an id gets a projection row', () => {
+  const body = definitionText(latestDefinition('aym_rebuild_party_portal'));
+  assert(body, 'aym_rebuild_party_portal is not defined');
+  assert(/aym_party_portal_key\s*\(/i.test(body), 'the rebuild does not use the portal key');
+  assert(
+    !/q\s*->>\s*'email'[\s\S]{0,120}~\s*'\^\[/i.test(body),
+    'the rebuild still skips Parties that have no e-mail'
+  );
+  assert(
+    /where\s+nullif\s*\(\s*q\s*->>\s*'id'\s*,\s*''\s*\)\s+is\s+not\s+null/i.test(body),
+    'the only Party requirement must be a non-empty id'
+  );
+  return 'id is the only requirement';
+});
+
+check('the Party door resolves a Party password account to its own key', () => {
+  const body = definitionText(latestDefinition('aym_party_identity'));
+  assert(body, 'aym_party_identity is not defined');
+  assert(/aym_party_password_accounts/i.test(body), 'a Party password session is not resolved through its mapping');
+  assert(/min\s*\(\s*pp\.email\s*\)/i.test(body), 'the identity is not read from the portal row');
+  return 'password session -> portal key';
+});
+
+check('every Party guard compares against the bound identity, never a raw typed address', () => {
+  /* Two shapes are legitimate now:
+       (a) a guard that uses the new helper aym_party_account_owns(...), or
+       (b) a guard that compares pp.email with aym_verified_email(), which since
+           202612010001 resolves to the Party's own portal key.
+     What must not exist is a guard that trusts a bare typed address. */
+  const offenders = [];
+  for (const name of files) {
+    const text = source.get(name);
+    const re = /create\s+or\s+replace\s+function\s+public\.(\w+)\s*\(([\s\S]*?)\$\$;/gi;
+    let match;
+    while ((match = re.exec(text))) {
+      const body = match[0].toLowerCase();
+      if (/returns\s+trigger/i.test(body)) continue;
+      const comparesPortalEmail = /pp\.email\s*=\s*verified_email/.test(body)
+        || /lower\(btrim\(pp\.email\)\)\s*=\s*verified_email/.test(body)
+        || /pp\.email\s*=\s*aym_verified_email/.test(body);
+      if (comparesPortalEmail) {
+        // shape (b): only acceptable while aym_verified_email IS the bound identity
+        const verifiedIsBound = /aym_party_identity\s*\(/.test(
+          definitionText(latestDefinition('aym_verified_email')).toLowerCase()
+        );
+        if (!verifiedIsBound) offenders.push(name + ':' + match[1]);
+      }
+    }
+  }
+  assert(offenders.length === 0, 'a function still trusts an unbound e-mail match: ' + offenders.join(', '));
+  return 'verified_email resolves the bound identity';
+});
+
+check('the portal key can never be stored on a Party submission', () => {
+  const body = definitionText(latestDefinition('aym_hide_portal_key_email'));
+  assert(body, 'aym_hide_portal_key_email is not defined');
+  assert(/login\.aym\.invalid/i.test(body), 'the guard does not recognise a portal key');
+  const triggers = files.filter((name) => /aym_hide_portal_key_email_(forms|requests)/.test(source.get(name)));
+  assert(triggers.length > 0, 'the guard is not attached to aym_party_forms / aym_party_requests');
+  return 'forms + requests';
+});
+
+/* ------------------------------------------------------------------ 4b. an empty address owns nothing */
+
+/*
+ * 202612010001 relaxed the registration e-mail CHECK so a Party can sign up with
+ * only a mobile number. The CHECK was not the only place that read the address:
+ * the two ownership guards below it compared with `= v_email`, and in SQL ''
+ * matches '', so a mobile-only registration raised party_email_taken on the
+ * Party's own twin AND overwrote a stored address with ''. 202612010002 patches
+ * all four places. These checks fail if any of them is ever dropped again.
+ */
+
+const blankEmailGuard = files.filter((name) => /blank_email_guard/.test(name));
+check('a migration guards the blank-address registration paths', () => {
+  assert(blankEmailGuard.length > 0, 'no *blank_email_guard*.sql migration');
+  return blankEmailGuard.join(', ');
+});
+
+check('every address comparison in the registration RPC is skipped for an empty value', () => {
+  const guard = blankEmailGuard.map((name) => source.get(name)).join('\n');
+  /* The migration writes SQL literals, so an empty string inside it appears as
+     four quotes. Count the guarded comparisons rather than the exact spacing. */
+  const guarded = (guard.match(/nullif\(v_email/g) || []).length;
+  assert(guarded >= 3, 'expected the CHECK and both ownership guards to be guarded, found ' + guarded);
+  assert(/lower\(btrim\(pp\.email\)\) = v_email/.test(guard), 'the portal ownership guard is not touched');
+  assert(/lower\(btrim\(coalesce\(p->>''?email''?/.test(guard), 'the ledger ownership guard is not touched');
+  return guarded + ' guarded comparisons';
+});
+
+check('a blank address never overwrites the stored one', () => {
+  const guard = blankEmailGuard.map((name) => source.get(name)).join('\n');
+  assert(/case when v_email = '''' then coalesce\(item\.value->>''?email''?/.test(guard), 'the write still uses the raw v_email');
+  return 'keeps the stored address';
+});
+
+/* ------------------------------------------------------------------ 5. the structural test itself is registered */
 
 check('package.json runs this file as part of npm test', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
