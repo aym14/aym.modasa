@@ -13,10 +13,18 @@ let fast2smsCalls = 0;
 let regRpcCalls = 0;
 let otpFirstAttempt422 = false;
 let adminUsersCreated = 0;
+let aliasCreateFails = false;
+let authUsersOnDisk = [];
+/* what the database says this session is (aym_party_identity); a real address
+   for a legacy Party, a portal key for every other one */
+let ownIdentity = 'a@b.in';
 
 globalThis.Deno = { env: { get: (k) => env[k] }, serve: (h) => { handler = h; } };
 const rows = [{ organization_id: 'o1', party_ref: 'p1', email: 'a@b.in', parties: [{ id: 'p1', mobile: '+919999999999', email: 'a@b.in' }] }];
 let snapshotRows = [];
+let firstGrantFails = false;
+let tokenGrants = 0;
+let adminUsersUpdated = 0;
 
 globalThis.fetch = async (u, opts = {}) => {
   if (u.includes('fast2sms.com/dev/bulkV2')) {
@@ -67,12 +75,33 @@ globalThis.fetch = async (u, opts = {}) => {
     return new Response(JSON.stringify(rows));
   }
   if (u.includes('aym_cloud_ledger_snapshots')) return new Response(JSON.stringify(snapshotRows));
+  if (u.includes('/rest/v1/rpc/aym_party_identity')) return new Response(JSON.stringify(ownIdentity));
   if (u.includes('aym_party_password_accounts?select')) return new Response(JSON.stringify(accountExists ? [{ auth_user_id: 'au1' }] : []));
   if (u.includes('/auth/v1/admin/users')) {
-    if ((opts.method || 'GET') === 'POST') adminUsersCreated++;
+    if ((opts.method || 'GET') === 'POST') {
+      if (aliasCreateFails) {
+        return new Response(JSON.stringify({ code: 422, msg: 'A user with this email address has already been registered' }), { status: 422 });
+      }
+      adminUsersCreated++;
+    }
+    if ((opts.method || 'GET') === 'GET' && u.includes('/admin/users?page=')) {
+      return new Response(JSON.stringify({ users: authUsersOnDisk, aud: 'authenticated' }));
+    }
+    if ((opts.method || 'GET') === 'PUT') adminUsersUpdated++;
     return new Response(JSON.stringify({ id: 'au1' }));
   }
-  if (u.includes('/auth/v1/token')) return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', user: { id: 'au1', app_metadata: { aym_party_login: true } } }));
+  if (u.includes('/auth/v1/token')) {
+    /* An alias the account does not own is rejected by GoTrue: "user not found".
+       The handler must re-point the user once and still sign in. */
+    if (firstGrantFails) {
+      /* The stored alias is not the computed one, so GoTrue says "user not
+         found"; after the Admin-API re-point the same grant succeeds. */
+      firstGrantFails = false;
+      return new Response(JSON.stringify({ error: 'invalid_grant', error_description: 'User not found' }), { status: 400 });
+    }
+    tokenGrants++;
+    return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', user: { id: 'au1', app_metadata: { aym_party_login: true } } }));
+  }
   return new Response('', { status: 201 });
 };
 
@@ -82,6 +111,8 @@ globalThis.fetch = async (u, opts = {}) => {
  * stripping and keeps the `../_shared/` import graph intact.
  */
 async function load(name) {
+  aliasCreateFails = false;
+  authUsersOnDisk = [];
   const ns = await loadEdgeFunction(name);
   handler = ns.handler;
   return ns.handler;
@@ -89,6 +120,9 @@ async function load(name) {
 
 const post = (h, body, headers = {}) => h(new Request('https://f/', { method: 'POST', headers: { 'x-forwarded-for': '9.9.9.9', ...headers }, body: JSON.stringify(body) }));
 
+/* The OTP door is keyed on the ledger's own mobile number now, so a Party that
+   has one — with or without an e-mail — is reachable. */
+snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] }];
 let h = await load('party-mobile-email-otp');
 let r = await post(h, { action: 'send', mobile: '9999999999' });
 assert.equal(r.status, 200); assert.equal(sentOtp, 1);
@@ -100,16 +134,41 @@ assert.equal(r.status, 429, 'OTP send is rate limited');
 console.log('PASS: party-mobile-email-otp (generic reply, rate limit)');
 
 h = await load('party-password-auth');
+snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] }];
 r = await post(h, { action: 'set_password', mobile: '9999999999', password: '12345678' }, { authorization: 'Bearer t' });
 assert.equal(r.status, 200, 'set_password with 8 chars works');
 r = await post(h, { action: 'set_password', mobile: '9999999999', password: '123456' }, { authorization: 'Bearer t' });
 assert.equal(r.status, 400, 'new passwords shorter than 8 are refused');
 accountExists = true;
+snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999' }] }];
+r = await post(h, { action: 'login', mobile: '9999999999', password: '12345678' });
+assert.equal(r.status, 200, 'a Party with only a mobile number (no e-mail anywhere) can log in');
+const mobileLogin = await r.json();
+assert.equal(mobileLogin.party.party_ref, 'p1');
+assert.equal(mobileLogin.party.mobile, '+919999999999');
 r = await post(h, { action: 'login', email: 'a@b.in', password: '12345678' });
-assert.equal(r.status, 200, 'login must work (regression: TDZ ReferenceError)');
-r = await post(h, { action: 'login', email: 'nobody@b.in', password: '12345678' });
+assert.equal(r.status, 400, 'an e-mail address is no longer a login identity');
+r = await post(h, { action: 'login', mobile: '8888888888', password: '12345678' });
 assert.equal(r.status, 401); assert.equal((await r.json()).error, 'invalid_party_credentials');
-for (let i = 0; i < 12; i++) r = await post(h, { action: 'login', email: 'a@b.in', password: 'wrong-pass' });
+/* One mobile stored twice must not lock its holder out: the password decides
+   which Party it opens, and a duplicate without a password account is skipped. */
+snapshotRows = [
+  { organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999' }] },
+  { organization_id: 'o1', sync_key: 'main_presync_backup', parties: [{ id: 'p2', name: 'A B', mobile: '+919999999999' }] },
+];
+/* An account whose stored alias predates the derived one: the first grant is
+   rejected as "user not found", the handler re-points the user, and the second
+   grant succeeds instead of answering 500. */
+firstGrantFails = true;
+tokenGrants = 0; adminUsersUpdated = 0;
+r = await post(h, { action: 'login', mobile: '9999999999', password: '12345678' });
+assert.equal(r.status, 200, 'a stale alias is re-pointed instead of failing (never a 500)');
+assert.equal(adminUsersUpdated, 1, 'the auth user is re-pointed exactly once');
+assert.equal(tokenGrants, 1, 'the password grant is retried after the re-point');
+r = await post(h, { action: 'login', mobile: '9999999999', password: '12345678' });
+assert.equal(r.status, 200, 'a duplicated mobile still logs in');
+assert.equal((await r.json()).party.party_ref, 'p1', 'the Party that owns the password account is the one signed in');
+for (let i = 0; i < 12; i++) r = await post(h, { action: 'login', mobile: '9999999999', password: 'wrong-pass' });
 assert.equal(r.status, 429, 'login is rate limited');
 console.log('PASS: party-password-auth (login, set_password, enumeration, rate limit)');
 
@@ -262,3 +321,57 @@ assert.equal(regRpcCalls, 1, 'calls atomic ledger registration RPC after OTP ver
 assert.equal(crBody.party.email, 'newmember@gmail.com');
 assert.equal(crBody.session.access_token, 'a');
 console.log('PASS: party-mobile-registration (verify_mobile, submit_form OTP, OTP-gated password creation)');
+
+// 5b. A Party with no e-mail at all: registration must not demand one (the mobile
+//     number is the identity), and the OTP gate must be skipped, not faked.
+snapshotRows[0].parties.push({ id: 'p-mobile-only', name: 'Kishanbhai Solanki', mobile: '9700000001' });
+accountExists = false;
+const rpcBefore = regRpcCalls;
+const adminBeforeMobileOnly = adminUsersCreated;
+const otpBeforeMobileOnly = sentOtp;
+r = await post(h, {
+  action: 'submit_form', mobile: '9700000001',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', address: 'Modasa',
+  occupation: 'Farmer', email: '',
+});
+assert.equal(r.status, 200, 'submit_form accepts a Party with no e-mail');
+assert.deepEqual(await r.json(), { ok: true, email: '', skip_otp: true }, 'and says the OTP step is skipped');
+assert.equal(sentOtp, otpBeforeMobileOnly, 'no OTP is sent when there is no address to send it to');
+assert.equal(adminUsersCreated, adminBeforeMobileOnly, 'no throw-away Auth user is created for an empty address');
+
+r = await post(h, {
+  action: 'complete_registration', mobile: '9700000001',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', address: 'Modasa',
+  occupation: 'Farmer', email: '', token: '', password: 'MyPartyPassword123',
+});
+assert.equal(r.status, 200, 'complete_registration works without any OTP token');
+assert.equal(regRpcCalls, rpcBefore + 1, 'the ledger is written once');
+const mobileOnlyBody = await r.json();
+assert.equal(mobileOnlyBody.ok, true);
+assert.equal(mobileOnlyBody.party.email, '', 'no address is invented for the Party');
+
+// But a Party that DOES type an address still has to prove it.
+r = await post(h, {
+  action: 'complete_registration', mobile: '9700000001',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', address: 'Modasa',
+  occupation: 'Farmer', email: 'kishan@gmail.com', token: '', password: 'MyPartyPassword123',
+});
+assert.equal(r.status, 400, 'an address without an OTP is refused');
+// 5c. An address that already exists in Auth (an interrupted sign-up, or a reset
+//     that kept its account) must be reused, not reported as an internal error.
+aliasCreateFails = true;
+/* The address the registration will compute for (org, party_ref). */
+const aliasBytes = new TextEncoder().encode(String(snapshotRows[0].organization_id) + ':p-mobile-only');
+const aliasHex = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', aliasBytes)))
+  .map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+const aliasOfTarget = 'party-' + aliasHex + '@login.aym.invalid';
+authUsersOnDisk = [{ id: 'leftover-u1', email: aliasOfTarget }];
+r = await post(h, {
+  action: 'complete_registration', mobile: '9700000001',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', address: 'Modasa',
+  occupation: 'Farmer', email: '', token: '', password: 'MyPartyPassword123',
+});
+assert.equal(r.status, 200, 'an existing Auth address does not fail the registration');
+assert.equal((await r.json()).ok, true);
+aliasCreateFails = false;
+console.log('PASS: party-mobile-registration (mobile-only registration, optional e-mail)');

@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3GbWY4K2W0iJuYjTtG9A7ACKjCbxnL9PgTbSLQcecRc=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LGHhGf1JYhY2xdyTK6/yEtr7+fvprSqvD53Iy8GB2nk=' 'sha256-LTdns0N76TBx3tUS+l8sydQ/ep88n9LXVzXxdB1+ark=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PcOs0khxEmlSOT9+IRrQcAm7PfrKhIMXGIo6SHhFSVg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-fyfWlZQOwQj+Y8sj87mT6eQozfh4YA3KLnjO4pE/39c=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Gm1X3sCe35qWgnhpWZoK/Z8BJ1Qbq+XmMoU3ZySHq0g=' 'sha256-HJSOw+I/XQNXw6Hl+362AwSQ/4gtusWRXni2nfsPBt4=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-fyfWlZQOwQj+Y8sj87mT6eQozfh4YA3KLnjO4pE/39c=' 'sha256-mnhCwgG7HMJNisQgY8AK3WCgd28ZPMm5Fj1UWsihU0Q=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-qI5EQVBQGYKEYQTldoetwSVCRMRR7vUgCZdbUSeA/5o=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* ======================================================================
    Delegated event handlers — CSP માટે 'unsafe-inline' ની જરૂર ન રહે
@@ -10246,7 +10246,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.139</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.141</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -10348,7 +10348,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.139</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.141</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -24367,6 +24367,67 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
      the cloud shortly later; devices also check for a newer cloud copy.
       Supabase snapshots are limited to active Admin membership by database RLS. */
   var nsSyncTimer = null, nsSyncBusy = false, nsSuppressUntil = 0, nsLastChangeTs = 0, nsInCloudPersist = false, nsCloudPersistPending = false;
+  /* v1.2.141 — 「કદી ખોવાય નહીં」: પુશ નિષ્ફળ જાય (નેટવર્કક્ષણિક ગયું, CAS ટકરાવ,
+     ટોકન સમાપ્ત) તો ફેરફાર ફક્ત ફોનમાં રહી જતો હતો — આગલા ફેરફાર સુધી ક્લાઉડ પર
+     જતો નહોતો. હવે "મોકલવાનું બાકી છે" એ વાત યાદ રહે છે, થોડી વારે પોતે ફરી
+     પ્રયાસ થાય છે, અને સ્ક્રીન પર સાફ દેખાય છે. */
+  var NS_PENDING_KEY = 'fm_push_pending_v1';
+  var nsPushPending = false;        /* આ ડિવાઇસે કંઈક મોકલવાનું બાકી છે */
+  var nsPushRetryTimer = null;
+  var nsPushRetryCount = 0;
+  var NS_RETRY_MS = [5000, 15000, 45000, 120000];
+  function nsPendingLoad(){
+    try { nsPushPending = localStorage.getItem(NS_PENDING_KEY) === '1'; } catch(e) { nsPushPending = false; }
+    return nsPushPending;
+  }
+  function nsPendingSet(on){
+    nsPushPending = !!on;
+    try {
+      if (on) localStorage.setItem(NS_PENDING_KEY, '1');
+      else localStorage.removeItem(NS_PENDING_KEY);
+    } catch(e) {}
+    try { nsPaintPushState(); } catch(e) {}
+  }
+  /* પટ્ટી: કેટલું બાકી છે એ સીધું દેખાય — "કંઈ થયું કે નહીં" એ અનુમાન ન રહે. */
+  function nsPaintPushState(){
+    try {
+      var el = document.getElementById('aymPushState');
+      if (!el) {
+        if (!nsPushPending) return;
+        el = document.createElement('div');
+        el.id = 'aymPushState';
+        el.setAttribute('role', 'status');
+        el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99997;' +
+          'background:#8A5314;color:#fff;padding:8px 14px;border-radius:10px;font:700 12.5px/1.5 var(--font,system-ui);' +
+          'box-shadow:0 6px 18px rgba(0,0,0,.22);max-width:92vw;text-align:center';
+        document.body.appendChild(el);
+      }
+      if (!nsPushPending) { el.remove(); return; }
+      el.textContent = '⏳ ક્લાઉડ પર મોકલવાનું બાકી છે — આપોઆપ ફરી પ્રયાસ થાય છે…';
+    } catch(e) {}
+  }
+  function nsPendingClear(){
+    if (nsPushRetryTimer) { clearTimeout(nsPushRetryTimer); nsPushRetryTimer = null; }
+    nsPushRetryCount = 0;
+    if (nsPushPending || (function(){ try { return localStorage.getItem(NS_PENDING_KEY) === '1'; } catch(e) { return false; } })()) nsPendingSet(false);
+  }
+  /* નિષ્ફળ પુશ પછી થોડી વારે પોતે ફરી પ્રયાસ — ઝડપથી, પછી ધીમે. */
+  function nsPushRetrySchedule(){
+    if (nsPushRetryTimer) return;
+    var wait = NS_RETRY_MS[Math.min(nsPushRetryCount, NS_RETRY_MS.length - 1)];
+    nsPushRetryCount++;
+    nsPushRetryTimer = setTimeout(function(){
+      nsPushRetryTimer = null;
+      try {
+        if (!nsPushPending) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) { nsPushRetrySchedule(); return; }
+        Promise.resolve(nsFullPush()).then(function(ok){
+          /* nsFullPush પોતે જ સફળ થયે nsPendingClear() કરે છે. */
+          if (!ok) nsPushRetrySchedule();
+        }, function(){ nsPushRetrySchedule(); });
+      } catch(e) { nsPushRetrySchedule(); }
+    }, wait);
+  }
   var nsLastBackgroundSyncError = '', nsLastBackgroundSyncErrorAt = 0;
   function nsRecordBackgroundSyncError(action, error){
     var message = String(error && error.message || 'અજાણી ભૂલ');
@@ -24461,6 +24522,9 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   }
   function nsSchedulePush(){
     if (!nsCloudReady()) return;
+    /* v1.2.141: દરેક સ્થાનિક ફેરફાર "બાકી" તરીકે નોંધાય — પુશ નિષ્ફળ જાય તો પણ
+       એ વાત ન ભૂલાય, અને એપ/નેટવર્ક પાછું આવતાં પોતે મોકલાય. */
+    try { nsPendingSet(true); } catch(eP) {}
     if (nsSyncTimer) clearTimeout(nsSyncTimer);
     nsSyncTimer = setTimeout(function(){
       nsSyncTimer = null;
@@ -24988,6 +25052,8 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       }
       if (force && (cloudCfg.provider || 'jsonbin') !== 'supabase') { try { showToast('✅ Cloud Sync થયું'); } catch(e) {} }
       ok = true;
+      /* v1.2.141: આ પુશ સફળ — હવે બાકી કંઈ નથી. */
+      try { nsPendingClear(); } catch(eOk) {}
     } catch(e) {
       try { nsSetPill('error'); } catch(e2) {}
       try {
@@ -25000,8 +25066,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       } catch(e2) {}
     }
     nsSyncBusy = false;
+    /* v1.2.141: નિષ્ફળ જાય તો પણ ફેરફાર ફોનમાં સલામત છે — હવે એ વાત યાદ રહે,
+       પટ્ટી પર દેખાય, અને થોડી વારે પોતે ફરી પ્રયાસ થાય. */
+    if (!ok && nsSessionOn()) {
+      try { nsPendingSet(true); nsPushRetrySchedule(); } catch(ePend) {}
+    }
     return ok;
   }
+
   /* ---------- "ક્લાઉડ સાથે વાત થઈ નથી" સ્પષ્ટ કહો ----------
  આવા સંજોગોમાં પહેલાં ઍપ ફક્ત pill નો રંગ બદલતું, એટલે "પેજ ખોલ્યો / રીફ્રેશ કર્યું
  પણ તાજું ડેટા ન આવ્યું" નું કારણ કોઈ દેખાતું નહીં. હવે એક પટ્ટી કારણ + રસ્તો
@@ -25131,6 +25203,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     }
     nsBootPullDone = true;
     try { nsEnableAutoSyncOnLogin(); } catch(e) {}
+    try { nsFlushPendingPush(700); } catch(eFP) {}
     nsLastPullTs = 0;
     var nsFreshBefore = '';
     try { nsFreshBefore = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null); } catch(e) {}
@@ -25723,6 +25796,31 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     }
     await nsLoginCloudPull(); /* login screen: accounts arrive before first login */
   }
+  /* v1.2.141 — બાકી રહેલું પુશ ક્યારે મોકલવું:
+     લોગિન થયું · પેજ ખૂલ્યું · ટૅબ પાછી આવી · ફોન ઓનલાઇન થયું · વિન્ડો ફોકસમાં આવી.
+     આ ચારેય ક્ષણે કંઈ દબાવવાની જરૂર નહીં. */
+  function nsFlushPendingPush(wait){
+    try {
+      if (!nsPushPending) return;
+      if (!nsSessionOn() || !nsCloudReady()) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      setTimeout(function(){
+        try {
+          if (!nsPushPending || !nsCloudReady()) return;
+          Promise.resolve(nsFullPush()).then(function(ok){ if (!ok) nsPushRetrySchedule(); }, function(){ nsPushRetrySchedule(); });
+        } catch(e) {}
+      }, wait || 0);
+    } catch(e) {}
+  }
+  window.nsFlushPendingPush = nsFlushPendingPush;
+  window.aymFlushPendingPush = nsFlushPendingPush;
+  try { nsPendingLoad(); } catch(eLP) {}
+  window.addEventListener('online', function(){ try { nsFlushPendingPush(300); } catch(e) {} });
+  window.addEventListener('focus', function(){ try { nsFlushPendingPush(400); } catch(e) {} });
+  /* એપ બંધ થાય છે — છેલ્લો પ્રયાસ (બ્રાઉઝર વચન આપતું નથી, પણ નિષ્ફળ જવાથી નુકસાન નહીં:
+     "બાકી" ની નોંધ રહે જ છે, ને પાછી ખોલતાં ફરી મોકલાય). */
+  window.addEventListener('pagehide', function(){ try { nsFlushPendingPush(0); } catch(e) {} });
+
   /* ઝડપી આપોઆપ સિંક: દર 3.5 સેકન્ડે હળવી (100-byte) ચકાસણી — ફેરફાર હોય ત્યારે જ તરત મર્જ */
   setInterval(function(){ nsAutoPullCheck(false); }, 3500);
   /* પેજ ખોલ્યું = તાજું ડેટા (re-tries with nsBootPull, so a busy moment can't
@@ -25730,6 +25828,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(nsBootPull, 250); });
   else setTimeout(nsBootPull, 250);
   document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) { try { nsFlushPendingPush(500); } catch(eV) {} }
     if (!document.hidden) setTimeout(function(){ if (nsBootPullDone) nsAutoPullCheck(false); else if (nsPartyEntering()) nsPartyEnterPull(); else nsBootPull(); }, 120);
   });
   /* ફોન બહાર જઈને પાછું 'back' કરીએ તો (bfcache) પેજ લોડ થતું નથી — એટલે
@@ -28257,7 +28356,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.139', code: 139 };
+var APP = { version: '1.2.141', code: 141 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32118,6 +32217,28 @@ var APP = { version: '1.2.139', code: 139 };
     "🔒 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ડિવાઇસમાં એ બંધ છે.": "🔒 बैकअप और बैकअप से रिस्टोर केवल एडमिन कर सकते हैं — पार्टी डिवाइस पर वे बंद हैं।", "પાર્ટી ડિવાઇસ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.": "पार्टी डिवाइस पर बैकअप लेना और बैकअप से रिस्टोर करना बंद है — केवल एडमिन यह कर सकता है।"
   });
 
+  /* v1.2.127 — Admin restoreની બાકી બધી લીટીઓ પણ ત્રણ ભાષામાં. રિકવરી ફાઇલના સંદેશા JS માંથી
+     આવે છે, એટલે એ દરેક લીટી અહીં જોડ-સાથે નોંધાય તો જ en/hi માં પૂરી દેખાય — અડધી
+     ગુજરાતી રહી જાય નહીં, ને ratchetને પણ દેખાય નહીં. */
+  Object.assign(DICT.en, {
+    'Supabase સાથે જોડાઈ શકાતું નથી. ઇન્ટરનેટ તપાસો.': 'Cannot reach Supabase. Check the internet connection.',
+    'Admin account restore થઈ શક્યું નહીં.': 'The Admin account could not be restored.',
+    'Admin login મળતું નથી? Email OTPથી account restore કરો': 'Cannot find the Admin login? Restore the account with an email OTP',
+    'Email OTP મોકલી શકાયો નહીં (': 'The email OTP could not be sent (',
+    'OTP ચકાસણી નિષ્ફળ. ફરી પ્રયાસ કરો.': 'The OTP check failed. Try again.',
+    'Supabase Admin membership ચકાસાઈ, પરંતુ આ organizationની “main” sync key માટે cloud Ledger snapshot નથી. જૂના Admin deviceમાં સેટિંગ → Cloud ખોલી Auto Sync ચાલુ કરો અને Sync Now સફળ થાય તેની ખાતરી કરો. ત્યારબાદ અહીં OTPથી ફરી account restore કરો.':
+      'The Supabase Admin membership was confirmed, but the cloud holds no Ledger snapshot for this organization’s “main” sync key. On the old Admin device open Settings → Cloud, switch Auto Sync on and make sure Sync Now succeeds. Then do the OTP account restore here again.'
+  });
+  Object.assign(DICT.hi, {
+    'Supabase સાથે જોડાઈ શકાતું નથી. ઇન્ટરનેટ તપાસો.': 'Supabase से जुड़ा नहीं जा सकता. इंटरनेट जाँचें.',
+    'Admin account restore થઈ શક્યું નહીં.': 'Admin खाता restore नहीं हो सका.',
+    'Admin login મળતું નથી? Email OTPથી account restore કરો': 'Admin लॉगिन नहीं मिल रहा? Email OTP से खाता restore करें',
+    'Email OTP મોકલી શકાયો નહીં (': 'Email OTP नहीं भेजा जा सका (',
+    'OTP ચકાસણી નિષ્ફળ. ફરી પ્રયાસ કરો.': 'OTP जाँच विफल रही. दोबारा प्रयास करें.',
+    'Supabase Admin membership ચકાસાઈ, પરંતુ આ organizationની “main” sync key માટે cloud Ledger snapshot નથી. જૂના Admin deviceમાં સેટિંગ → Cloud ખોલી Auto Sync ચાલુ કરો અને Sync Now સફળ થાય તેની ખાતરી કરો. ત્યારબાદ અહીં OTPથી ફરી account restore કરો.':
+      'Supabase Admin membership जाँच ली गई, पर इस organization की “main” sync key के लिए क्लाउड पर कोई Ledger snapshot नहीं है. पुराने Admin डिवाइस में Settings → Cloud खोलकर Auto Sync चालू करें और Sync Now सफल होने की पुष्टि करें. फिर यहाँ OTP से दोबारा account restore करें.'
+  });
+
   /* v1.2.127: Admin restore પેનલની પહેલી લીટી એક પૂરું વાક્ય છે, એટલે એ DICT.en અને DICT.hi
      બંનેમાં જોડ સાથે નોંધાયેલી છે — એ વગર અંગ્રેજી પાનામાં એ અડધી અનુવાદિત છપાય, અને એ જ
      અડધી લીટી ભાષા-કવચના ratchet ને દેખાય. */
@@ -32405,6 +32526,9 @@ var APP = { version: '1.2.139', code: 139 };
     var el = node.nodeType === 1 ? node : node.parentElement;
     while (el && el !== document.body && el !== document.documentElement) {
       if ((SKIP[el.tagName] && !(allowTextareaAttrs && el.tagName === 'TEXTAREA')) || el.hasAttribute('data-no-i18n') || el.isContentEditable) return true;
+      /* side-car module (e.g. the Admin restore link) પોતાનું લખાણ જાતે રંગે છે — એના પર
+         શબ્દ-જોડાણનો ફોલબેક ચલાવીએ તો અડધું-અડધું વાક્ય બને, એટલે એ લખાણ અમે છોડી દઈએ. */
+      if (el.hasAttribute('data-aym-source')) return true;
       if (el.classList && (el.classList.contains('aym-ver-chip') || el.classList.contains('aym-lang-btn'))) return true;
       if (el.classList) {
         for (var className in USER_TEXT_CLASSES) if (USER_TEXT_CLASSES[className] && el.classList.contains(className)) return true;
@@ -33784,11 +33908,11 @@ var APP = { version: '1.2.139', code: 139 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.139",
-  "code": 139,
+  "version": "1.2.141",
+  "code": 141,
   "date": "2026-12-01",
-  "notes": "「આ ડિવાઇસનો ડેટા ક્લાઉડ પર મુખ્ય બનાવો」 બટન હવે ખરેખર કામ કરે છે — પહેલાં એ 'sync engine missing' કહેતું હતું",
-  "versionCode": 139
+  "notes": "પાર્ટી લોગિન હવે મોબાઇલ નંબરથી ચાલે છે — ઇમેલ જરૂરી નથી. લેજરમાં જે પાર્ટી છે તેને પોતાનું પોર્ટલ મળે છે, અને દરેક ફેરફાર પોતાની જાતે ક્લાઉડ પર જાય છે.",
+  "versionCode": 141
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -44579,10 +44703,10 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
   async function finishPartyCloudLogin(auth){
     if(!window.AYMPartyCloud) throw new Error('Party cloud module unavailable. Reload online.');
     var records=await window.AYMPartyCloud.rows(S.phoneAuthConfig,auth);
-    if(!records.length) throw new Error('Your verified email has no shared Party ledger. Ask your Admin to add this email to your Party record and Sync.');
+    if(!records.length) throw new Error('આ લોગિન સાથે કોઈ Party હિસાબ જોડાયેલો નથી. એડમિને તમારી Party વિગતો Sync કરવી પડશે.');
     if(records.length===1){adoptPartyCloud(records[0],auth);return;}
     var b=open('Choose your Party ledger','Only ledgers authorized for your verified email are listed.');
-    b.innerHTML=records.map(function(r,i){var p=r.data&&r.data.parties&&r.data.parties[0]||{};return '<button type="button" class="aympo-btn" data-cloud-party="'+i+'">'+esc(p.name||r.party_ref)+' · '+esc(r.sync_key)+'</button>';}).join('');
+    b.innerHTML=records.map(function(r,i){var p=r.data&&r.data.parties&&r.data.parties[0]||{};return '<button type="button" class="aympo-btn" data-cloud-party="'+i+'">'+esc(p.name||r.party_ref)+'</button>';}).join('');
     qa('[data-cloud-party]',b).forEach(function(button){button.onclick=function(){adoptPartyCloud(records[Number(this.dataset.cloudParty)],auth);};});
   }
   /* A Cloud Party projection is the complete truth for that member: their own
@@ -44627,11 +44751,15 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     try{if(window.aymUpdateSimpleBackupStatus)window.aymUpdateSimpleBackupStatus();}catch(_){}
   }
   function adoptPartyCloud(row,auth){
-    var data=row&&row.data,p=data&&data.parties&&data.parties[0],rowEmail=nMail(row&&row.email),separate=isSeparatePartyAuth(auth);
-    if(!partyEmailIdentity(auth,separate?rowEmail:S.email)||!p||String(p.id)!==row.party_ref||!rowEmail||(!separate&&rowEmail!==S.email))throw new Error('Party identity mismatch.');
-    S.email=rowEmail;
+    var data=row&&row.data,p=data&&data.parties&&data.parties[0],separate=isSeparatePartyAuth(auth);
+    /* `aym_party_portal.email` is the Party's portal KEY, not an address: the
+       identity check is the RLS row that reached us (its party_ref) plus the
+       Party id inside it. A Party no longer needs an e-mail to sign in. */
+    var ownMail=nMail(p&&p.email);
+    if(!auth||!auth.access_token||!auth.refresh_token||!auth.user||!auth.user.email_confirmed_at||!p||String(p.id)!==String(row.party_ref))throw new Error('Party identity mismatch.');
+    S.email=ownMail;
     applyPartyProjection(data);
-    var user={id:'cloud:'+row.organization_id+':'+row.sync_key+':'+row.party_ref,role:'party',partyId:p.id,name:p.name||'Party',username:S.email||p.mobile,email:S.email,authProvider:'supabase-party-cloud',emailVerified:true};
+    var user={id:'cloud:'+row.organization_id+':'+row.sync_key+':'+row.party_ref,role:'party',partyId:p.id,name:p.name||'Party',username:p.mobile||S.email,email:S.email,authProvider:'supabase-party-cloud',emailVerified:true};
     SET('users',[user]);S.phoneAuth=auth;S.emailAuth=auth;S.mobile=p.mobile||'';
     window.aymPartyReadOnlyCloud=true;
     var storageKeys=G('S',{});if(storageKeys.session)localStorage.removeItem(storageKeys.session);
@@ -49981,7 +50109,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
 }
 </style>
  <script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-13"></script>
- <script defer src="./admin-account-recovery.js?v=admin-recovery-6"></script>
+ <script defer src="./admin-account-recovery.js?v=admin-recovery-7"></script>
 <style id="settings-options-compact-preview-v1">
 @media screen {
   body #settingsModal .ws-settings-home-search {

@@ -106,16 +106,43 @@ async function isAlreadyRegistered(url: string, serviceKey: string, orgId: strin
   return Array.isArray(rows) && rows.length > 0;
 }
 
+/* An e-mail published by the ledger is what makes a Party reachable, so the
+   search runs over the ledger's own Party objects. The portal key is not an
+   address and is never matched: every Party now has one. */
 async function isEmailTakenInPortal(url: string, serviceKey: string, email: string, ownIdentity: string): Promise<boolean> {
-  const path = 'aym_party_portal?select=organization_id,party_ref&email=eq.' + encodeURIComponent(email) + '&limit=5';
-  const resp = await fetch(url + '/rest/v1/' + path, {
-    headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey },
-    cache: 'no-store',
-  });
-  if (!resp.ok) throw new Error('portal_lookup_failed');
-  const rows = await resp.json();
-  if (!Array.isArray(rows)) return false;
-  return rows.some((r) => String(r?.organization_id || '') + ':' + String(r?.party_ref || '') !== ownIdentity);
+  /* An empty address is nobody's address. Without this, '' matched every Party
+     with a blank e-mail and refused the registration of a Party that only has a
+     mobile number. */
+  if (!email) return false;
+  for (let offset = 0; offset < 10000; offset += 500) {
+    const response = await fetch(
+      url + '/rest/v1/aym_cloud_ledger_snapshots?select=organization_id,sync_key,parties:data->parties&order=organization_id.asc,sync_key.asc&limit=500',
+      {
+        headers: {
+          apikey: serviceKey,
+          Authorization: 'Bearer ' + serviceKey,
+          Range: offset + '-' + (offset + 499),
+          'Range-Unit': 'items',
+        },
+        cache: 'no-store',
+      },
+    );
+    if (!response.ok) throw new Error('portal_lookup_failed');
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('portal_lookup_failed');
+    for (const row of rows) {
+      const parties = Array.isArray(row?.parties) ? row.parties : [];
+      for (const party of parties) {
+        const ref = String(party?.id || '').trim();
+        if (!ref) continue;
+        const published = String(party?.email || '').trim().toLowerCase();
+        if (published !== email) continue;
+        if (String(row?.organization_id || '') + ':' + ref !== ownIdentity) return true;
+      }
+    }
+    if (rows.length < 500) break;
+  }
+  return false;
 }
 
 async function sendRegistrationEmailOtp(url: string, serviceKey: string, publishableKey: string, email: string): Promise<Response> {
@@ -173,6 +200,32 @@ async function authAdmin(url: string, serviceKey: string, method: string, path: 
   return data;
 }
 
+/**
+ * Find an Auth user by address, scanning a bounded number of admin pages.
+ * Used when creating the Party alias fails: an address that already exists (a
+ * leftover from an interrupted sign-up, or from a reset) must be reused, not
+ * reported as an internal error.
+ */
+async function findAuthUserByEmail(url: string, serviceKey: string, email: string): Promise<string> {
+  const wanted = String(email || '').trim().toLowerCase();
+  if (!wanted) return '';
+  for (let page = 1; page <= 10; page += 1) {
+    const response = await fetch(url + '/auth/v1/admin/users?page=' + page + '&per_page=200', {
+      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey },
+      cache: 'no-store',
+    });
+    if (!response.ok) return '';
+    const body = await response.json().catch(() => null);
+    const users = Array.isArray(body) ? body : (Array.isArray(body?.users) ? body.users : []);
+    if (!users.length) return '';
+    for (const user of users) {
+      if (String(user?.email || '').trim().toLowerCase() === wanted && user?.id) return String(user.id);
+    }
+    if (users.length < 200) return '';
+  }
+  return '';
+}
+
 async function restUpsert(url: string, serviceKey: string, path: string, body: unknown) {
   const response = await fetch(url + '/rest/v1/' + path, {
     method: 'POST',
@@ -199,8 +252,7 @@ function validateFormFields(input: Record<string, unknown>) {
     fatherName.length < 2 || fatherName.length > 160 ||
     address.length < 2 || address.length > 300 ||
     occupation.length > 120 ||
-    !EMAIL_RE.test(email) ||
-    email.endsWith('@login.aym.invalid')
+    (email !== '' && (!EMAIL_RE.test(email) || email.endsWith('@login.aym.invalid')))
   ) {
     return null;
   }
@@ -264,7 +316,7 @@ async function handle(request: Request): Promise<Response> {
     if (action === 'submit_form') {
       if (
         tooMany('reg-sf-mob:' + mobile, 6, 15 * 60_000) ||
-        tooMany('reg-sf-mail:' + fields.email, 6, 15 * 60_000) ||
+        (fields.email !== '' && tooMany('reg-sf-mail:' + fields.email, 6, 15 * 60_000)) ||
         tooMany('reg-sf-ip:' + ipKey(ip), 25, 15 * 60_000)
       ) {
         return json({ error: 'otp_rate_limited' }, 429);
@@ -279,6 +331,10 @@ async function handle(request: Request): Promise<Response> {
       if (await isAlreadyRegistered(url, serviceKey, target.organization_id, target.party_ref)) {
         return json({ error: 'party_already_registered' }, 409);
       }
+
+      /* No e-mail is required any more: the Party's mobile number is the
+         identity. An admin can add an e-mail later from the ledger. */
+      if (!fields.email) return json({ ok: true, email: '', skip_otp: true });
 
       const ownersInLedger = emailSet.get(fields.email);
       if (ownersInLedger) {
@@ -304,7 +360,9 @@ async function handle(request: Request): Promise<Response> {
     // action === 'complete_registration'
     const token = String(input?.token || '').replace(/\D/g, '');
     const password = String(input?.password || '');
-    if (token.length < 6 || token.length > 10 || password.length < 8 || password.length > 64) {
+    /* A token is only needed when the Party chose to publish an e-mail. */
+    const emailNeedsProof = String(fields.email || '') !== '';
+    if ((emailNeedsProof && (token.length < 6 || token.length > 10)) || password.length < 8 || password.length > 64) {
       return json({ error: 'invalid_request' }, 400);
     }
 
@@ -325,37 +383,40 @@ async function handle(request: Request): Promise<Response> {
       return json({ error: 'party_already_registered' }, 409);
     }
 
-    const ownersInLedger = emailSet.get(fields.email);
-    if (ownersInLedger) {
-      for (const id of ownersInLedger) {
-        if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
+    if (emailNeedsProof) {
+      const ownersInLedger = emailSet.get(fields.email);
+      if (ownersInLedger) {
+        for (const id of ownersInLedger) {
+          if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
+        }
       }
-    }
-    if (await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity)) {
-      return json({ error: 'party_email_taken' }, 409);
-    }
+      if (await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity)) {
+        return json({ error: 'party_email_taken' }, 409);
+      }
 
-    // Verify OTP sent to the Party's entered Email ID.
-    const verifyResp = await fetch(url + '/auth/v1/verify', {
-      method: 'POST',
-      headers: { apikey: publishable, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: fields.email, token, type: 'email' }),
-    });
-    const verified = await verifyResp.json().catch(() => null);
-    if (
-      !verifyResp.ok ||
-      !verified?.access_token ||
-      !verified?.user?.id ||
-      String(verified.user.email || '').trim().toLowerCase() !== fields.email
-    ) {
-      return json({ error: 'invalid_code' }, 400);
-    }
+      // Verify OTP sent to the Party's entered Email ID.
+      const verifyResp = await fetch(url + '/auth/v1/verify', {
+        method: 'POST',
+        headers: { apikey: publishable, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: fields.email, token, type: 'email' }),
+      });
+      const verified = await verifyResp.json().catch(() => null);
+      if (
+        !verifyResp.ok ||
+        !verified?.access_token ||
+        !verified?.user?.id ||
+        String(verified.user.email || '').trim().toLowerCase() !== fields.email
+      ) {
+        return json({ error: 'invalid_code' }, 400);
+      }
 
-    // Revoke temporary email OTP token (Party uses separate internal password account).
-    fetch(url + '/auth/v1/logout', {
-      method: 'POST',
-      headers: { apikey: publishable, Authorization: 'Bearer ' + verified.access_token },
-    }).catch(() => {});
+      // Revoke the temporary e-mail OTP token: the Party signs in with the
+      // separate internal password account, never with this session.
+      fetch(url + '/auth/v1/logout', {
+        method: 'POST',
+        headers: { apikey: publishable, Authorization: 'Bearer ' + verified.access_token },
+      }).catch(() => {});
+    }
 
     // Persist profile + verified email into the ledger snapshot atomically (rebuilds portal projection).
     const rpcResp = await fetch(url + '/rest/v1/rpc/aym_complete_party_mobile_registration', {
@@ -389,14 +450,30 @@ async function handle(request: Request): Promise<Response> {
     // Create separate Party password Auth identity & link membership.
     const aliasEmail = await partyAlias(target.organization_id, target.party_ref);
     let partyAuthUserId = '';
-    const createdUser = await authAdmin(url, serviceKey, 'POST', '', {
-      email: aliasEmail,
-      password,
-      email_confirm: true,
-      user_metadata: { account_type: 'party' },
-    });
+    let createdUser: { id?: string; user?: { id?: string } } | null = null;
+    try {
+      createdUser = await authAdmin(url, serviceKey, 'POST', '', {
+        email: aliasEmail,
+        password,
+        email_confirm: true,
+        user_metadata: { account_type: 'party' },
+      });
+    } catch (_) {
+      /* "A user with this email address has already been registered" is not a
+         failure of this sign-up: the party's address was left behind by an
+         interrupted attempt. It is looked up below and reused. */
+      createdUser = null;
+    }
     partyAuthUserId = String(createdUser?.id || createdUser?.user?.id || '');
-    if (!partyAuthUserId) throw new Error('party_auth_create_failed');
+    if (!partyAuthUserId) {
+      /* The address already exists — a sign-up that was interrupted after the
+         ledger was written, or a reset that kept its account row. Reuse it
+         rather than failing the whole registration; the PUT below is what
+         actually gives it the Party flag and the password. */
+      partyAuthUserId = await findAuthUserByEmail(url, serviceKey, aliasEmail);
+      if (!partyAuthUserId) throw new Error('party_auth_lookup_failed');
+      createdUser = null;
+    }
 
     try {
       await authAdmin(url, serviceKey, 'PUT', '/' + encodeURIComponent(partyAuthUserId), {

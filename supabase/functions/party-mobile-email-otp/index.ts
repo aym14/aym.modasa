@@ -10,6 +10,13 @@ import {
   publishableKey,
 } from '../_shared/http.ts';
 
+/* Password recovery, keyed by the Party's own mobile number.
+   The identity this function hands to Auth is the Party's portal key
+   (…@login.aym.invalid) when that Party owns a portal row or a password
+   account, and only falls back to a real e-mail address for a legacy Party
+   that the Admin filled in by e-mail alone. Because Auth now also accepts the
+   portal key for both identities, a Party with no e-mail of its own can still
+   reset a password. */
 const tooMany = createLimiter();
 
 function lastTen(value: unknown): string {
@@ -17,16 +24,26 @@ function lastTen(value: unknown): string {
   return digits.length >= 10 ? digits.slice(-10) : '';
 }
 
-type PartyLookup = { email: string | null; ambiguous: boolean };
+type PartyLookup = { identity: string | null; ambiguous: boolean };
 
-async function findPartyEmail(url: string, serviceKey: string, mobile: string): Promise<PartyLookup> {
-  const identities = new Map<string, Set<string>>();
-  // Party emails may live on the Party object in the live ledger snapshot.
-  // Keep the portal directory fallback for existing deployments that still use it.
-  for (const table of ['aym_cloud_ledger_snapshots', 'aym_party_portal']) {
-    for (let offset = 0; offset < 10000; offset += 500) {
-      const select = table === 'aym_party_portal' ? 'organization_id,party_ref,email,parties:data->parties' : 'organization_id,parties:data->parties';
-      const response = await fetch(url + '/rest/v1/' + table + '?select=' + select + '&limit=500', {
+async function serviceGet(url: string, serviceKey: string, path: string): Promise<unknown[] | null> {
+  const response = await fetch(url + '/rest/v1/' + path, {
+    headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey },
+    cache: 'no-store',
+  });
+  if (!response.ok) return null;
+  const body = await response.json().catch(() => null);
+  return Array.isArray(body) ? body : null;
+}
+
+type LedgerCandidate = { organization_id: string; party_ref: string; email: string };
+
+async function ledgerPartiesByMobile(url: string, serviceKey: string, mobile: string): Promise<LedgerCandidate[]> {
+  const found: LedgerCandidate[] = [];
+  for (let offset = 0; offset < 10000; offset += 500) {
+    const response = await fetch(
+      url + '/rest/v1/aym_cloud_ledger_snapshots?select=organization_id,sync_key,parties:data->parties&order=organization_id.asc,sync_key.asc&limit=500',
+      {
         headers: {
           apikey: serviceKey,
           Authorization: 'Bearer ' + serviceKey,
@@ -34,32 +51,61 @@ async function findPartyEmail(url: string, serviceKey: string, mobile: string): 
           'Range-Unit': 'items',
         },
         cache: 'no-store',
-      });
-      if (!response.ok) throw new Error('Party directory lookup failed.');
-      const rows = await response.json();
-      if (!Array.isArray(rows)) throw new Error('Party directory response was invalid.');
-      for (const row of rows) {
-        const parties = row && Array.isArray(row.parties) ? row.parties : [];
-        for (const party of parties) {
-          if (lastTen(party.mobile) !== mobile) continue;
-          const email = String(party.email || party.partyEmail || party.emailAddress || row.email || '').trim().toLowerCase();
-          if (!email) continue;
-          const partyId = String(party.id || row.party_ref || '');
-          const identity = String(row.organization_id || '') + ':' + partyId;
-          if (!identities.has(identity)) identities.set(identity, new Set<string>());
-          identities.get(identity)!.add(email);
-        }
+      },
+    );
+    if (!response.ok) throw new Error('party_lookup_failed');
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('party_lookup_failed');
+    for (const row of rows) {
+      const orgId = String(row?.organization_id || '');
+      const parties = Array.isArray(row?.parties) ? row.parties : [];
+      if (!orgId) continue;
+      for (const party of parties) {
+        const ref = String(party?.id || '').trim();
+        if (!ref || lastTen(party?.mobile) !== mobile) continue;
+        const email = String(party?.email || '').trim().toLowerCase();
+        if (found.some((f) => f.organization_id === orgId && f.party_ref === ref)) continue;
+        found.push({ organization_id: orgId, party_ref: ref, email });
       }
-      if (rows.length < 500) break;
     }
+    if (rows.length < 500) break;
   }
-  const emails = new Set<string>();
-  let identityHasConflictingEmails = false;
-  for (const values of identities.values()) {
-    if (values.size !== 1) identityHasConflictingEmails = true;
-    for (const value of values) emails.add(value);
+  return found;
+}
+
+async function findPartyIdentity(url: string, serviceKey: string, mobile: string): Promise<PartyLookup> {
+  const matches = await ledgerPartiesByMobile(url, serviceKey, mobile);
+  if (matches.length !== 1) return { identity: null, ambiguous: matches.length > 1 };
+  const match = matches[0];
+
+  /* A real address in the ledger is a readable inbox, so it wins; a Party with
+     no address still resets through its portal key (nothing is delivered, and
+     the screen says so) instead of being told the account does not exist. */
+  const ledgerMail = match.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(match.email) ? match.email : '';
+
+  const portal = await serviceGet(
+    url, serviceKey,
+    'aym_party_portal?select=email&organization_id=eq.' + encodeURIComponent(match.organization_id) +
+      '&party_ref=eq.' + encodeURIComponent(match.party_ref) + '&limit=2',
+  );
+  if (portal && portal.length === 1) {
+    const key = String((portal[0] as { email?: string })?.email || '');
+    if (ledgerMail) return { identity: ledgerMail, ambiguous: false };
+    if (key) return { identity: key, ambiguous: false };
   }
-  return { email: identities.size === 1 && emails.size === 1 ? Array.from(emails)[0] : null, ambiguous: identities.size > 1 || emails.size > 1 || identityHasConflictingEmails };
+
+  const account = await serviceGet(
+    url, serviceKey,
+    'aym_party_password_accounts?select=auth_user_id&organization_id=eq.' + encodeURIComponent(match.organization_id) +
+      '&party_ref=eq.' + encodeURIComponent(match.party_ref) + '&limit=2',
+  );
+  if (account && account.length > 0) {
+    // The Party owns a password account but no projection row: never guess an
+    // address, let the Admin's next sync repair the projection first.
+    return { identity: null, ambiguous: false };
+  }
+
+  return { identity: ledgerMail || null, ambiguous: false };
 }
 
 async function handle(request: Request): Promise<Response> {
@@ -81,16 +127,16 @@ async function handle(request: Request): Promise<Response> {
   if (input.action === 'verify' && (tooMany('otp-verify:' + mobile, 10, 15 * 60_000) || tooMany('otp-verify-ip:' + ipKey(ip), 60, 15 * 60_000))) return json({ error: 'otp_rate_limited' }, 429);
 
   try {
-    const lookup = await findPartyEmail(url, serviceKey, mobile);
-    const email = lookup.email;
+    const lookup = await findPartyIdentity(url, serviceKey, mobile);
+    const identity = lookup.identity;
     if (input.action === 'send') {
-      // Do not report success unless a unique registered email was found and Auth accepted the OTP.
-      // Same reply whether or not the number is registered: no phone-number enumeration.
-      if (lookup.ambiguous || !email) return json({ ok: true });
+      // Do not report success unless a unique Party identity was found and Auth
+      // accepted the OTP. Same reply either way: no phone-number enumeration.
+      if (lookup.ambiguous || !identity) return json({ ok: true });
       const response = await fetch(url + '/auth/v1/otp', {
         method: 'POST',
         headers: { apikey: publishable, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, create_user: false }),
+        body: JSON.stringify({ email: identity, create_user: false }),
       });
       if (!response.ok) {
         return json({ error: response.status === 429 ? 'otp_rate_limited' : 'otp_unavailable' }, response.status === 429 ? 429 : 502);
@@ -100,14 +146,14 @@ async function handle(request: Request): Promise<Response> {
 
     const token = String(input.token || '').replace(/\D/g, '');
     if (lookup.ambiguous) return json({ error: 'party_mobile_ambiguous' }, 409);
-    if (!email || token.length < 6 || token.length > 10) return json({ error: 'invalid_code' }, 400);
+    if (!identity || token.length < 6 || token.length > 10) return json({ error: 'invalid_code' }, 400);
     const response = await fetch(url + '/auth/v1/verify', {
       method: 'POST',
       headers: { apikey: publishable, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, token, type: 'email' }),
+      body: JSON.stringify({ email: identity, token, type: 'email' }),
     });
     const result = await response.json().catch(() => null);
-    if (!response.ok || !result || !result.access_token || !result.refresh_token || !result.user || String(result.user.email || '').trim().toLowerCase() !== email) {
+    if (!response.ok || !result || !result.access_token || !result.refresh_token || !result.user || String(result.user.email || '').trim().toLowerCase() !== identity) {
       return json({ error: 'invalid_code' }, 400);
     }
     return json({
@@ -120,7 +166,7 @@ async function handle(request: Request): Promise<Response> {
       user: result.user,
     });
   } catch (_) {
-    // Avoid logging or returning Party identifiers, email addresses, or auth tokens.
+    // Avoid logging or returning Party identifiers, e-mail addresses, or auth tokens.
     return json({ error: input.action === 'send' ? 'otp_unavailable' : 'invalid_code' }, 400);
   }
 }
