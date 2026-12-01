@@ -504,6 +504,13 @@
   setInterval(function () {
     if (!document.hidden) { syncLive(false, false); try { beatConnect(); } catch (e) {} }
   }, 3500);
+  /* aym_my_party_sync_state() reports the portal, form and request stamps and
+     nothing about the ledger, so the 3.5 s poll above cannot notice an Admin save.
+     One forced read every 60 seconds covers what the stamps do not say. It writes
+     nothing, and a phone that is already current pays nothing for it. */
+  setInterval(function () {
+    if (!document.hidden) { try { syncLive(true, true); } catch (e) {} }
+  }, 60000);
   document.addEventListener('visibilitychange', function () {
     beat.hiddenSince = document.hidden ? Date.now() : 0;
     if (!document.hidden) {

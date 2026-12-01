@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+vN5v6R0mzHLrvWwr09xL8VgaWv8cWTSgD2HkajvktM=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5DwXJrdvIzE3eZqyDS6aILqvjJYS7qyrShLrCg5x1fc=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-KwFJ+DCw8q4+9mQj9vuXWB645516hMnceq6+ZRD8gNU=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PcOs0khxEmlSOT9+IRrQcAm7PfrKhIMXGIo6SHhFSVg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-ZvD6GegLwpBY/vcCcVEC3ndY9ceNG1X2n+lTRfs03H4=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-z4vrhRDqtYG8mJCcsVZcln2UfDBv4rp+ZsgHFQL6Bdw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+vN5v6R0mzHLrvWwr09xL8VgaWv8cWTSgD2HkajvktM=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NOFCA6FYDboCiOmay9yYqnLIzeL83T1q4IF4ganc8uQ=' 'sha256-O0qMyieLmYHS6iSfhl2+Z7++LBuDLx6LkNgUQwBYoPQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PcOs0khxEmlSOT9+IRrQcAm7PfrKhIMXGIo6SHhFSVg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-mFdi6WcVNrFrpmhKW/58fVrUaq4FWjAJv8VsnDLfN4s=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-z4vrhRDqtYG8mJCcsVZcln2UfDBv4rp+ZsgHFQL6Bdw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* ======================================================================
    Delegated event handlers — CSP માટે 'unsafe-inline' ની જરૂર ન રહે
@@ -10243,7 +10243,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.134</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.135</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -10345,7 +10345,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.134</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.135</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -24868,7 +24868,38 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     try { if (nsCloudReady()) nsSchedulePush(); } catch(e) {}
     return !!pulled;
   }
-  window.aymRefreshLatestNow = function(){ try { nsBootArm(); return nsBootPull(); } catch(e) { return false; } };
+  /* The Party door has its own way in (a password or an emailed OTP, both handled in
+     site/party-*.js, which then reloads the page). By the time it runs, this device
+     may already have signs of a Party session — the phone auth, the ledger session or
+     the login-door mark — so that is the moment to read the cloud. The boot pull only
+     runs while nobody is signed in, and the Party poll compares portal stamps that say
+     nothing about the ledger, so without this a member could open yesterday's books. */
+  function nsPartyEntering(){
+    try {
+      if (window.aymPartyReadOnlyCloud) return false;           /* already inside */
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem('aym_phone_auth_v1') || 'null'); } catch(e) {}
+      var phone = !!(saved && saved.portal && saved.access_token);
+      return phone && !nsSessionOn();
+    } catch(e) { return false; }
+  }
+  function nsPartyEnterPull(){
+    try {
+      if (nsSyncBusy || !nsCloudPullReady()) return false;
+      nsLastPullTs = Date.now();
+      var before = '';
+      try { before = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null); } catch(e0) {}
+      return Promise.resolve(nsFullPull(true, true)).then(function(got){
+        try {
+          var after = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null);
+          if (got && before && after && before !== after) showToast('☁️ પાર્ટી પોર્ટલને લેટેસ્ટ ડેટા મળી ગયો');
+        } catch(e1) {}
+        return !!got;
+      }, function(){ return false; });
+    } catch(e) { return false; }
+  }
+
+    window.aymRefreshLatestNow = function(){ try { nsBootArm(); return nsBootPull(); } catch(e) { return false; } };
   /* Admin ટૅબ પર આવ્યું એટલે લોગિન-પહેલાંની ચકાસણી ફરી શરૂ — નવા ડિવાઇસે પહેલી
      કોશિશમાં જ "એકાઉન્ટ મળ્યું નથી" ન સહી કરવી પડે નહીં. બીજું કંઈ છૂપાતું નથી:
      pull read-only જ છે, એટલે session હોય તો પણ નુકસાન નહીં. */
@@ -25404,12 +25435,12 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(nsBootPull, 250); });
   else setTimeout(nsBootPull, 250);
   document.addEventListener('visibilitychange', function(){
-    if (!document.hidden) setTimeout(function(){ if (nsBootPullDone) nsAutoPullCheck(false); else nsBootPull(); }, 120);
+    if (!document.hidden) setTimeout(function(){ if (nsBootPullDone) nsAutoPullCheck(false); else if (nsPartyEntering()) nsPartyEnterPull(); else nsBootPull(); }, 120);
   });
   /* ફોન બહાર જઈને પાછું 'back' કરીએ તો (bfcache) પેજ લોડ થતું નથી — એટલે
      pageshow ઉપર boot pull ફરી દોડાવો. */
   window.addEventListener('pageshow', function(ev){
-    try { if (ev && ev.persisted) { nsBootArm(); setTimeout(nsBootPull, 120); } } catch(e) {}
+    try { if (ev && ev.persisted) { nsBootArm(); setTimeout(function(){ if (nsPartyEntering()) nsPartyEnterPull(); else nsBootPull(); }, 120); } } catch(e) {}
   });
   /* કોઈ પણ મોટી ક્રિયા પછી તરત મોકલો (રાહ ન જોવી પડે) */
   window.aymPullNow = function () { try { nsLastPullTs = 0; return nsAutoPullCheck(true); } catch (e) { return false; } };
@@ -26221,7 +26252,11 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
             /* Newest data on this device the moment the session opens, instead of
                waiting for the next 3.5s tick / 4s session watcher. */
             try { nsEnableAutoSyncOnLogin(); } catch(e3) {}
-            try { nsLastPullTs = 0; setTimeout(function(){ try { nsAutoPullCheck(true); } catch(e4) {} }, 60); } catch(e5) {}
+            /* Read the cloud now. nsBootPull is the path that also publishes what
+               this device holds, but it refuses while nsBootPullDone is still set
+               from a pull that ran before anyone signed in — re-arm it first. */
+            try { nsLastPullTs = 0; nsBootArm(); setTimeout(function(){ try { nsBootPull(); } catch(e4) {} }, 60); } catch(e5) {}
+            try { setTimeout(function(){ try { nsAutoPullCheck(true); } catch(e4) {} }, 1200); } catch(e5) {}
           }
         } catch(e) {}
         return r;
@@ -27916,7 +27951,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.134', code: 134 };
+var APP = { version: '1.2.135', code: 135 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -31538,12 +31573,14 @@ var APP = { version: '1.2.134', code: 134 };
     "ચાલુ હોય તો: Pending/Rejected લોન એન્ટ્રી યાદીમાં \"⏳ Pending\" બેજ સાથે દેખાશે, પણ ડેશબોર્ડ, કેટેગરી સારાંશ, રિપોર્ટ અને પ્રિન્ટના કુલ સરવાળામાંથી બાકાત રહેશે. Accept થતાં જ આપોઆપ ગણાવા લાગશે.": "If left active: that loan appears in the entry list with an \"⏳ Pending\" badge but stays out of the dashboard, category summary, reports and print totals; it is counted on its own as soon as it is accepted.",
     "Reject કારણ (Optional):": "Rejection reason (optional):",
     "રકમ શબ્દોમાં (હંમેશા ચાલુ)": "Amount in words (always on)",
+    "☁️ પાર્ટી પોર્ટલને લેટેસ્ટ ડેટા મળી ગયો": "☁️ The Party portal got the latest data",
     "☁️ પેજ ખોલતાં ક્લાઉડનો તાજો ડેટા આવી ગયો": "☁️ Fresh data from the cloud arrived when the page opened",
     "☁️ ક્લાઉડથી નવા એકાઉન્ટ લવાયાં — હવે લોગીન કરો": "☁️ New accounts were pulled from the cloud — you can log in now"
   });
   Object.assign(DICT.hi, {
     "Reject કારણ (Optional):": "अस्वीकृति का कारण (वैकल्पिक):",
     "રકમ શબ્દોમાં (હંમેશા ચાલુ)": "राशि शब्दों में (हमेशा चालू)",
+    "☁️ પાર્ટી પોર્ટલને લેટેસ્ટ ડેટા મળી ગયો": "☁️ पार्टी पोर्टल को ताज़ा डेटा मिल गया",
     "☁️ પેજ ખોલતાં ક્લાઉડનો તાજો ડેટા આવી ગયો": "☁️ पेज खोलते ही क्लाउड का ताज़ा डेटा आ गया",
     "☁️ ક્લાઉડથી નવા એકાઉન્ટ લવાયાં — હવે લોગીન કરો": "☁️ क्लाउड से नए खाते आ गए — अब लॉगिन करें"
   });
@@ -33302,11 +33339,11 @@ var APP = { version: '1.2.134', code: 134 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.134",
-  "code": 134,
+  "version": "1.2.135",
+  "code": 135,
   "date": "2026-12-01",
-  "notes": "સિંક નામની ગેરમેળ સુધારી: બીજા ડિવાઇસ પર જૂનો ડેટા ન દેખાવાનું કારણ હતું — લેજર ક્લાઉડમાં “default” નામ પર હતું જ્યારે એપ “main” વાંચતી. હવે ડિવાઇસ જે નામ પર લેજર મળે એ જ વાપરે (એક વાર ચેતવણી સાથે), અને ખાલી ડિવાઇસ કદી ખાલી ક્લાઉડ સ્લોટ ભરે નહીં. દેખાવમાં ફેરફાર નથી.",
-  "versionCode": 134
+  "notes": "લોગિન થતાં જ લેટેસ્ટ ડેટા (v1.2.135)",
+  "versionCode": 135
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",

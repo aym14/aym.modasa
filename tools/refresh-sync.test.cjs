@@ -285,8 +285,15 @@ check('refresh / bfcache / tab-return all re-arm the boot pull', () => {
     'a page open must schedule the boot pull right away');
   assert(html.includes("else setTimeout(nsBootPull, 250);"), 'a DOMContentLoaded that already happened must not lose the pull');
   assert(html.includes("window.addEventListener('pageshow', function(ev){"), 'bfcache restore (back button) must re-arm the pull');
-  assert(html.includes('if (ev && ev.persisted) { nsBootArm(); setTimeout(nsBootPull, 120); }'), 'only a restored page needs the re-arm');
-  assert(html.includes('if (nsBootPullDone) nsAutoPullCheck(false); else nsBootPull();'), 'returning to a hidden-at-boot tab finishes the boot pull');
+  /* only a restored page needs the re-arm. Both handlers now route a Party phone
+     entering the portal to the party-entry read first (its own poll compares portal
+     stamps that say nothing about the ledger), and fall back to the boot pull. */
+  assert(/if \(ev && ev\.persisted\) \{ nsBootArm\(\); setTimeout\(function\(\)\{ if \(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\); \}, 120\); \}/.test(html),
+    'only a restored page needs the re-arm');
+  assert(html.includes('if (nsBootPullDone) nsAutoPullCheck(false); else if (nsPartyEntering()) nsPartyEnterPull(); else nsBootPull();'),
+    'returning to a hidden-at-boot tab finishes the boot pull');
+  assert(!/nsAutoPullCheck\(false\); else if \(nsPartyEntering\(\)\) nsBootPull\(\);/.test(html),
+    'a Party phone entering must not take the Admin boot pull it would refuse');
   assert(!html.includes("setTimeout(function(){ nsAutoPullCheck(true); }, 900);"), 'the old single 900ms attempt must be gone');
 });
 
