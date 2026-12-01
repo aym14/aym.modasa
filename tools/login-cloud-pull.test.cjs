@@ -113,8 +113,16 @@ check('the login-screen pull is gated on the pull helper, not Auto Sync',
   /async function nsLoginCloudPull\(\)\{\s*\n\s*if \(nsSyncBusy \|\| !nsCloudPullReady\(\)\) return false;/.test(html));
 check('the periodic check keeps running for the login screen without Auto Sync',
   /if \(!nsCloudEnabled\(\) && !nsCloudPullReady\(\)\) return;/.test(html));
-check('a logged-in device still only auto-pulls with Auto Sync, while a forced pull always runs',
-  /if \(!nsCloudEnabled\(\) && forceFull !== true\) return;/.test(html));
+/* the rule changed in v1.2.136: reading is safe (a merge that writes nothing), so
+   a logged-in device follows the cloud with the switch on OR off; only pushing
+   still needs Auto Sync, and nsFullPush keeps that guard of its own */
+check('a logged-in device follows the cloud whether or not Auto Sync is on',
+  /var shouldPull = forceFull === true \? true : await nsPeekCloudNeedsPull\(\);/.test(html) &&
+  !/if \(!nsCloudEnabled\(\) && forceFull !== true\) return;/.test(html));
+check('…and the read is never a write: the push keeps its own Auto Sync guard',
+  /if \(nsSyncBusy \|\| !nsSessionOn\(\) \|\| \(!force && !nsCloudEnabled\(\)\)\) return false;/.test(html));
+check('…and a read that brought real data says so, instead of looking like nothing happened',
+  /showToast\('☁️ ક્લાઉડનો નવો ડેટા આવી ગયો'\)/.test(html));
 check('a failed first login on a fresh device pulls the accounts',
   /if \(!logged && nsCloudPullReady\(\)\)/.test(html));
 check('a successful login re-arms the boot pull and reads the newest ledger immediately',

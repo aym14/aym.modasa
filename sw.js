@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.135 — લોગિન કરતાં જ લેટેસ્ટ ડેટા: એડમિન લોગિન પછી તરત ક્લાઉડ વાંચન ફરી ચાલે, અને પાર્ટી ફોન પોર્ટલમાં પેસે ત્યાં જ લેજર ખેંચે + દર મિનિટે ધીમું વાંચન */
+/* AYM Smart Ledger v1.2.136 — લોગિન થયેલું દરેક ડિવાઇસ હવે ક્લાઉડનો નવો ડેટા પોતાની મેળે લે (Auto Sync ચાલુ હોય કે નહીં); મોકલવા માટે Auto Sync જરૂરી */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.135-login-fresh-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.136-always-fresh-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
