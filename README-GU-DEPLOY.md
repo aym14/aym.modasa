@@ -4,7 +4,7 @@
 
 ## પહેલાં Supabase તૈયાર કરો
 
-1. `supabase/README-GU.md` વાંચો.
+1. `supabase/README-GU.md` વાંચો; ડિપ્લોય પછીની પગલાવાર ચકાસણી માટે `GOLIVE-CHECKLIST-GU.md` જુઓ.
 2. `supabase/migrations/`ની બધી migration SQL ફાઇલો નામના ક્રમમાં Supabase projectમાં લાગુ કરો. Party email OTP login અને password setup માટે `party-mobile-email-otp` તથા `party-password-auth` Edge Functions deploy કરો (`supabase functions deploy party-mobile-email-otp party-password-auth`).
 3. Admin માટે Supabase Auth email user બનાવો અને એ જ user UUIDને `aym_org_members`ની active `admin` membership સાથે જોડો. OTP sign-in પહેલાં user અસ્તિત્વમાં હોવો જરૂરી છે; public signup ચાલુ ન કરો.
 4. Publishable key વાપરો. Supabase Secret/service-role key બ્રાઉઝર કે packageમાં ન મૂકો.
