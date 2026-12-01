@@ -2,6 +2,8 @@
 
 Supabaseમાં organization-scoped ledger snapshot રાખવામાં આવે છે. આ full-ledger snapshot ફક્ત સક્રિય `admin` membership ધરાવતા Supabase Auth વપરાશકર્તા વાંચી/લખી શકે છે. Party login/OTP અલગ રહે છે. Browserમાં ફક્ત Publishable key વાપરો; Secret અથવા service-role key ક્યારેય ન મૂકો.
 
+> **સેટઅપ પૂરો કર્યા પછી:** બ્રાઉઝર/ફોનમાંથી થતી ચકાસણી માટે `GOLIVE-CHECKLIST-GU.md` (repo root) અનુસરો — ડિપ્લોય પછી ખરેખર કઈ વસ્તુ ચકાસવી, શું દેખાવું જોઈએ અને ભૂલ આવે તો શું કરવું એ ત્યાં પગલાવાર છે.
+
 ## Supabase project તૈયાર કરો
 
 1. `migrations/`ની બધી SQL ફાઇલો નામના ક્રમમાં લાગુ કરો. Supabase CLIથી `supabase db push` અથવા Dashboard → SQL Editor વાપરો. છેલ્લી migration Party માટે અલગ password account mapping અને scoped RLS બનાવે છે.
