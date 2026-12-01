@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.133 — લોગિન કાર્ડની બધી બાબતો કીબોર્ડથી છૂટે (role=button + tabindex + Enter/Space); દેખાવ એવો જ, નવા shell માટે cache નામ બદલાયું */
+/* AYM Smart Ledger v1.2.134 — લેજર જે નામ પર છે એ જ નામ વપરાય (default/main ગેરમેળ હવે જાતે સુધરે) અને ખાલી ડિવાઇસ કદી ખાલી ક્લાઉડ સ્લોટ ભરે નહીં */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.133-csp-strict-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.134-sync-name-fix-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {

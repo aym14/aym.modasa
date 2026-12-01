@@ -132,16 +132,28 @@ async function regression() {
     fetch: async (url, options) => { requests.push({ url, ...options }); return reply; }
   };
   vm.createContext(c);
+  /* supabaseUpsert now resolves the row name first (a drifted name must never
+     start a second empty row). The resolver is the shipped code; it resolves to
+     the stored name here because this fake organization has no rows yet. */
+  const resolverStart = html.indexOf('  var NS_SYNC_KEY_RE =');
+  const resolverEnd = html.indexOf('LedgerFeatures.cloud.supabaseFetchRow = async function () {', resolverStart);
+  assert.ok(resolverStart > 0 && resolverEnd > resolverStart, 'the sync-key resolver must stay extractable from site/index.html');
+  vm.runInContext(html.slice(resolverStart, resolverEnd), c);
   vm.runInContext(appFunction('supabaseUpsert'), c);
   const save = c.LedgerFeatures.cloud.supabaseUpsert;
+  /* The resolver reads before the write, and the write itself must still be the
+     compare-and-swap PATCH — so the assertion is on the last write, not on the
+     first request the function happens to make. */
+  const lastWrite = () => requests.filter((r) => r.method === 'PATCH' || r.method === 'POST').at(-1);
   await save({ entries: [] }, '2026-11-09T00:00:00+00:00');
-  assert.equal(requests[0].method, 'PATCH');
-  assert.ok(requests[0].url.includes('updated_at=eq.2026-11-09T00%3A00%3A00%2B00%3A00'));
+  assert.equal(lastWrite().method, 'PATCH');
+  assert.ok(lastWrite().url.includes('updated_at=eq.2026-11-09T00%3A00%3A00%2B00%3A00'));
+  assert.ok(/sync_key=eq\.main/.test(lastWrite().url), 'a PATCH must carry the resolved sync name in its filter');
   reply = { ok: true, json: async () => [] };
   await assert.rejects(save({}, 'stale'), e => e.syncConflict === true);
   reply = { ok: false, status: 409, json: async () => ({ code: '23505' }) };
   await assert.rejects(save({}, null), e => e.syncConflict === true);
-  assert.equal(requests.at(-1).method, 'POST');
+  assert.equal(lastWrite().method, 'POST');
   reply = { ok: false, status: 403, json: async () => ({ message: 'denied' }) };
   await assert.rejects(save({}, 'old'), e => !e.syncConflict && e.message === 'denied');
   c.LedgerFeatures.cloud.supabaseAuthState = () => c.window.aymSupabaseLedgerAuth;

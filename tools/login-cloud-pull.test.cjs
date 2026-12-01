@@ -909,6 +909,163 @@ function oneDoorChecks() {
 }
 oneDoorChecks();
 
+(async function driftChecks() {
+/* ---- 8. the row a device names vs the row a ledger actually sits on ----------
+ * A regression seen in the field: the cloud held one row under 'default' while
+ * the app defaulted to 'main'. The peek then asked about 'main', was told there
+ * was no ledger, and no pull ever ran — data present, invisible. These cases run
+ * the shipped resolver and the shipped push guard, and assert both the rescue and
+ * the two ways it must stay quiet. */
+const driftBlock = cut('  /* ---- Which row is this ledger on? ---', 'LedgerFeatures.cloud.supabaseFetchRow = async function () {', 'the sync-key resolver');
+const pushBlock = cut('  function nsHasOwnLedger(payload){', '  async function nsFullPush(force){', 'the own-ledger test');
+/* nsFullPush itself, up to the next top-level function in the same closure */
+const fullPushFn = (() => {
+  const start = html.indexOf('  async function nsFullPush(force){');
+  const end = html.indexOf('  function nsPullAfterPush', start) > 0 ? html.indexOf('  function nsPullAfterPush', start) : html.indexOf('\n  function ', start + 40);
+  return html.slice(start, end > start ? end : start + 6000);
+})();
+
+function driftSandbox(rows, cfg) {
+  const sb = {
+    console, Date, JSON, Math, Promise, String, Number, encodeURIComponent,
+    localStorage: (() => {
+      const m = {};
+      return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; }, __m: m };
+    })(),
+    cloudCfg: Object.assign({
+      provider: 'supabase', supabaseUrl: 'https://acme.supabase.co', supabaseAnonKey: 'pk',
+      supabaseTable: 'aym_cloud_ledger_snapshots', supabaseOrganizationId: ORG
+    }, (cfg && cfg.cloudCfg) || {}),
+    supabaseBaseUrl: () => sb.cloudCfg.supabaseUrl,
+    supabaseHeaders: () => ({ apikey: 'pk' }),
+    saveCloudConfig: (c) => { sb.__saves.push(JSON.parse(JSON.stringify(c))); },
+    showToast: (t) => sb.__toasts.push(String(t)),
+    appendSyncLog: (t, k) => sb.__log.push(String(t) + '|' + String(k)),
+    fetch: async (url) => {
+      sb.__urls.push(String(url));
+      if (!Array.isArray(rows)) return { ok: false, status: 500, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => rows };
+    },
+    setSyncStatus: () => {},
+    nsSetPill: () => {},
+    nsSessionOn: () => true,
+    getCloudDataPayload: () => sb.__payload,
+    nsFetchCloudRecord: async () => sb.__cloud,
+    nsBaseLoad: () => null,
+    nsMerge3: (l, c) => ({ tag: ((l && l.tag) || '') + '|' + ((c && c.tag) || '') }),
+    nsFingerprint: (x) => (x && x.tag) || '',
+    nsPutCloudRecord: async () => { sb.__puts.push(1); return { casVerified: true, updatedAt: 'now' }; },
+    nsApplyDataLocal: () => true,
+    nsNoteSynced: () => {},
+    nsBaseSave: () => {},
+    nsCloudEnabled: () => true,
+    nsSyncBusy: false, nsSyncTimer: null, nsAdminOn: () => true, nsCloudReady: () => true,
+    nsLastKnownCloudUpdatedAt: '',
+    __payload: { tag: 'local' }, __cloud: null,
+    __saves: [], __toasts: [], __log: [], __urls: [], __puts: []
+  };
+  sb.window = sb;
+  vm.createContext(sb);
+  vm.runInContext(driftBlock + '\n' + pushBlock + '\n' + fullPushFn +
+    '\nthis.d = { nsResolveSupabaseSyncKey, nsSyncKeyFor, nsHasOwnLedger, nsFullPush, nsSyncKeyWanted };', sb);
+  return sb;
+}
+const runD = (sb, code) => vm.runInContext(code, sb);
+const ledger = (n) => ({ _meta: { recordCount: n }, entries: n ? [{ id: 'e1' }] : [] });
+
+/* the rescue: 'main' is empty, the ledger sits under 'default' */
+{
+  const sb = driftSandbox([
+    { sync_key: 'default', data: ledger(4), updated_at: '2026-11-28T14:15:41Z' },
+    { sync_key: 'main', data: ledger(0), updated_at: '2026-11-20T00:00:00Z' }
+  ], { cloudCfg: { supabaseSyncKey: 'main' } });
+  const used = await runD(sb, 'd.nsResolveSupabaseSyncKey({ organizationId: ' + JSON.stringify(ORG) + ' })');
+  check('a device told "main" finds the ledger that actually sits under "default"', used === 'default');
+  check('…and the resolved name is written back once, with a reason on screen',
+    sb.__saves.length === 1 && sb.__saves[0].supabaseSyncKey === 'default' && sb.__toasts.length === 1 &&
+    /default/.test(sb.__toasts[0]));
+  check('…so every later read, write and peek uses that same name', runD(sb, 'd.nsSyncKeyFor()') === 'default');
+}
+
+/* a name that already holds a ledger is left completely alone */
+{
+  const sb = driftSandbox([
+    { sync_key: 'main', data: ledger(7), updated_at: '2026-11-29T00:00:00Z' },
+    { sync_key: 'default', data: ledger(4), updated_at: '2026-11-28T14:15:41Z' }
+  ], { cloudCfg: { supabaseSyncKey: 'main' } });
+  const used = await runD(sb, 'd.nsResolveSupabaseSyncKey({ organizationId: ' + JSON.stringify(ORG) + ' })');
+  check('a name that already holds a ledger never follows another row', used === 'main' && sb.__saves.length === 0 && sb.__toasts.length === 0);
+}
+
+/* no rows at all (a first push on a fresh project) keeps the old behaviour */
+{
+  const sb = driftSandbox([], { cloudCfg: { supabaseSyncKey: 'main' } });
+  const used = await runD(sb, 'd.nsResolveSupabaseSyncKey({ organizationId: ' + JSON.stringify(ORG) + ' })');
+  check('an organization with no row at all resolves to the stored name and says nothing', used === 'main' && sb.__toasts.length === 0);
+}
+
+/* an unreadable table must not change the name either */
+{
+  const sb = driftSandbox(null, { cloudCfg: { supabaseSyncKey: 'main' } });
+  const used = await runD(sb, 'd.nsResolveSupabaseSyncKey({ organizationId: ' + JSON.stringify(ORG) + ' })');
+  check('a failed lookup falls back to the stored name instead of guessing', used === 'main');
+}
+
+/* the name the Admin saved is a choice, and it outranks an implicit default */
+{
+  const sb = driftSandbox([], { cloudCfg: { supabaseSyncKey: 'main', supabaseOrganizationId: ORG } });
+  sb.localStorage.setItem('aym_sync_key_chosen_v1:' + ORG, 'default');
+  sb.fetch = async () => ({ ok: true, status: 200, json: async () => ([{ sync_key: 'default', data: ledger(0), updated_at: '2026-12-01T00:00:00Z' }, { sync_key: 'main', data: ledger(0), updated_at: '2026-11-20T00:00:00Z' }]) });
+  const used = await runD(sb, 'd.nsResolveSupabaseSyncKey({ organizationId: ' + JSON.stringify(ORG) + ' })');
+  check('a row under the name the Admin saved wins over the app default, even while both are empty',
+    used === 'default' && sb.__saves.length === 1 && sb.__saves[0].supabaseSyncKey === 'default');
+}
+
+/* a row that somehow carries no name must never become the name */
+{
+  const sb = driftSandbox([{ data: ledger(3), updated_at: '2026-12-01T00:00:00Z' }], { cloudCfg: { supabaseSyncKey: 'main' } });
+  const used = await runD(sb, 'd.nsResolveSupabaseSyncKey({ organizationId: ' + JSON.stringify(ORG) + ' })');
+  check('a row with no usable sync_key is ignored instead of becoming the name "undefined"',
+    used === 'main' && sb.__saves.length === 0);
+}
+
+/* what counts as "this device owns a ledger" */
+{
+  const sb = driftSandbox([]);
+  check('starter categories alone do not make a device the owner of a ledger',
+    runD(sb, 'd.nsHasOwnLedger({ entries: [], parties: [], categories: [{ id: "c1" }] })') === false);
+  check('one real entry does', runD(sb, 'd.nsHasOwnLedger({ entries: [{ id: "e1" }] })') === true);
+  check('a party list does too', runD(sb, 'd.nsHasOwnLedger({ entries: [], parties: [{ id: "p1" }] })') === true);
+  check('and an unreadable payload is never treated as owning one', runD(sb, 'd.nsHasOwnLedger(null)') === false);
+}
+
+/* the push guard: an empty device must never be the one to fill an empty slot */
+{
+  const sb = driftSandbox([]);
+  sb.__cloud = null;                      /* no ledger in the cloud */
+  sb.__payload = { tag: 'starter', entries: [], parties: [], categories: [{ id: 'c1' }] };
+  await runD(sb, 'd.nsFullPush(true)');
+  check('an empty device leaves an empty cloud slot empty instead of publishing its starter data',
+    sb.__puts.length === 0 && sb.__log.some((l) => /પુશ ટાળ્યો/.test(l)));
+}
+{
+  const sb = driftSandbox([]);
+  sb.__cloud = null;
+  sb.__payload = { tag: 'real', entries: [{ id: 'e1' }] };
+  await runD(sb, 'd.nsFullPush(true)');
+  check('a device that does hold a ledger still creates the first snapshot', sb.__puts.length === 1);
+}
+{
+  const sb = driftSandbox([]);
+  sb.__cloud = { tag: 'cloud', record: { tag: 'cloud', entries: [{ id: 'e1' }] }, updatedAt: 't1' };
+  sb.__payload = { tag: 'starter', entries: [], parties: [] };
+  await runD(sb, 'd.nsFullPush(true)');
+  check('a slot that already holds a ledger stays writable by a device that merged into it',
+    sb.__puts.length === 1 && !sb.__log.some((l) => /પુશ ટાળ્યો/.test(l)));
+}
+
+})().then(function(){}, function(e){ failures.push("sync-name drift: " + (e && e.message)); });
+
 function report() {
   if (failures.length) {
     console.error('FAIL: login-time cloud bootstrap');
