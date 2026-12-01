@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.136 — લોગિન થયેલું દરેક ડિવાઇસ હવે ક્લાઉડનો નવો ડેટા પોતાની મેળે લે (Auto Sync ચાલુ હોય કે નહીં); મોકલવા માટે Auto Sync જરૂરી */
+/* AYM Smart Ledger v1.2.137 — (૧) Settings → ડેટા માં નવું કાર્ડ: 「આ ડિવાઇસનો ડેટા ક્લાઉડ પર મુખ્ય બનાવો」 — ક્લાઉડ પર પડેલાં જૂનાં ડિલીટ-ચિહ્ન જે દરેક ડિવાઇસની પાર્ટી કાપી નાખતાં હતાં, એ દૂર કરી આ ડિવાઇસનો ડેટા મુખ્ય બનાવે છે. (૨) 「નીચે વધુ એન્ટ્રી છે」 લેબલ હવે ખોટું નથી: સ્ક્રોલ ન થાય તો છુપાય, તળિયે પહોંચે તો પોતે અદૃશ્ય થાય. */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.136-always-fresh-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.137-main-copy-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
