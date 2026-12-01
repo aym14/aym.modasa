@@ -54,6 +54,21 @@ function extractSyncBlock() {
 
 const BLOCK = extractSyncBlock();
 
+/* The boot-sync block resolves the Supabase row name before it reads (a stored
+   name can point at an empty row while the ledger sits one name away). That
+   resolver is shipped code, declared a little above the block, so it is cut out
+   and prepended rather than stubbed: the wording, the fallback order and the
+   write-back are all the real ones. */
+const RESOLVER = (() => {
+  const start = html.indexOf('  var NS_SYNC_KEY_RE =');
+  const end = html.indexOf('LedgerFeatures.cloud.supabaseFetchRow = async function () {', start);
+  if (start < 0 || end < start) throw new Error('the sync-name resolver is missing from site/index.html');
+  const slice = html.slice(start, end);
+  for (const must of ['function nsSyncKeyWanted', 'function nsResolveSupabaseSyncKey', 'async function nsResolveSupabaseSyncKey'])
+    if (!slice.includes(must)) throw new Error('the resolver should contain ' + must);
+  return slice;
+})();
+
 /* ------------------------------------------------------------------ *
  * The shipped block, on top of stubs at the module boundary           *
  * ------------------------------------------------------------------ */
@@ -156,6 +171,7 @@ function makeEnv(options) {
   },
 });`;
   vm.createContext(sb);
+  vm.runInContext(RESOLVER, sb, { filename: 'sync-key.js' });
   vm.runInContext('(function(){\n' + BLOCK + tail + '\n})();', sb, { filename: 'boot-sync.js' });
   return { sb, timers, toasts, logs, elements, attentionGet: () => sb.__boot.attention() };
 }
