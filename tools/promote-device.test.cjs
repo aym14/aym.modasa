@@ -101,6 +101,44 @@ function makeEnv(o) {
 }
 
 /* ---------------------------------------------------------------- *
+ * 0. એન્જિન બહારથી દેખાય છે?  (v1.2.139)
+ *
+ * કેમ: ફોન પર 「Make main」 દબાવતાં 「sync engine missing」 આવ્યું. કારણ —
+ * બટન સિંક-એન્જિનને નામથી શોધે છે, પણ એન્જિન પોતાના ખાનગી ખાનામાં બંધ
+ * હતું. ઉપરના બધા ટેસ્ટ એ જ ખાનામાં ચાલે છે એટલે એ ખામી પકડાઈ નહોતી.
+ * હવે ફાઇલમાં જ જોઈએ કે બટન જે નામ વાપરે છે એ ખરેખર window પર મુકાયું છે.
+ * ---------------------------------------------------------------- */
+check('Make main જે નામ વાપરે છે એ બધાં window પર મુકાયેલાં છે', () => {
+  /* બટનનો કોડ જે internals નામથી બોલાવે છે (typeof X === 'function' / X()) */
+  const used = new Set();
+  const re = /\b(ns[A-Z][A-Za-z]+)\s*\(/g;
+  let m;
+  while ((m = re.exec(SRC.promote))) used.add(m[1]);
+  assert(used.size >= 3, 'the promote code should call several engine names, found ' + [...used].join(','));
+
+  for (const name of used) {
+    /* window.<name> = <name> — એ જ લીટી ફાઇલમાં હોવી જોઈએ */
+    const exposed = new RegExp('window\\.' + name + '\\s*=\\s*' + name + '\\b').test(HTML);
+    assert(exposed, 'Make main calls ' + name + '() but the page never does window.' + name + ' = ' + name +
+      ' — the button will say "sync engine missing"');
+  }
+});
+
+check('એન્જિન ખુલ્લું હોય તો Make main ખરેખર પુશ કરે છે (એ જ નામ, એ જ કામ)', async () => {
+  /* ઉપરનો ચેક નામની હાજરી જુએ છે; આ ચેક કહે છે કે એ નામ પર ખરેખર કામ કરતું
+     ફંક્શન છે — બંને મળીને "બટન મૃત નથી" સાબિત કરે છે. */
+  const env = makeEnv({
+    payload: { parties: [{ id: 'p1', name: 'ક' }], entries: [{ id: 'e1' }], users: [{ id: 'u1', role: 'admin' }] },
+    confirms: [true, true],
+    cloudRecord: { parties: [{ id: 'p1' }], entries: [], deleted: {} }
+  });
+  const ok = await env.sb.aymPromoteThisDevice();
+  assert(ok === true, 'promote must succeed with the engine present: ' + env.toasts.join(' | '));
+  assert(env.pushCount() === 1, 'the engine must be called exactly once, got ' + env.pushCount());
+  assert(!env.toasts.some((t) => /sync engine missing/.test(t)), 'engine must not be reported missing');
+});
+
+/* ---------------------------------------------------------------- *
  * 1. ચિહ્ન: ફક્ત કહ્યા એ પ્રકારનાં જ દૂર થાય
  * ---------------------------------------------------------------- */
 check('tombCount / tombDropKinds: ફક્ત parties·users·entries દૂર થાય', () => {
