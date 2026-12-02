@@ -151,6 +151,9 @@ const CRITICAL = [
   ["સુરક્ષા પ્રશ્ન", "security question"],
   ["સામાન્ય વિભાગ", "section name"],
   ["સિંક થયું", "cloud panel"],
+  ["સિંક બાકી", "header sync popover"],
+  ["ક્લાઉડ સિંકની સ્થિતિ જુઓ", "header sync icon accessibility label"],
+  ["તમારો ડેટા આ ડિવાઇસમાં સુરક્ષિત છે. ઇન્ટરનેટ મળતાં ક્લાઉડમાં આપમેળે મોકલાશે.", "header sync popover reassurance"],
   ["ક્લાઉડ પર મોકલો", "cloud panel"],
   ["ક્લાઉડમાંથી મેળવો", "cloud panel"],
   ["ઓફલાઇન", "cloud panel"],
@@ -302,6 +305,21 @@ check('all ' + CRITICAL.length + ' pinned labels are Gujarati-free in Hindi mode
   const leaks = CRITICAL.filter((row) => GU.test(translate(row[0])));
   assert(leaks.length === 0, leaks.length + ' leaks: ' +
     leaks.slice(0, 8).map((row) => row[1] + ' ' + JSON.stringify(row[0]) + ' \u2192 ' + JSON.stringify(translate(row[0]))).join(', '));
+});
+
+check('pending sync reassurance has complete English and Hindi translations', () => {
+  const pendingTitle = 'સિંક બાકી';
+  const pendingMessage = 'તમારો ડેટા આ ડિવાઇસમાં સુરક્ષિત છે. ઇન્ટરનેટ મળતાં ક્લાઉડમાં આપમેળે મોકલાશે.';
+  setLang('en');
+  assert(translate(pendingTitle) === 'Sync pending', 'English pending title is missing or changed');
+  assert(translate(pendingMessage) === 'Your data is safe on this device. It will be sent to the cloud automatically when internet is available.',
+    'English reassurance is missing or incomplete');
+  setLang('hi');
+  assert(translate(pendingTitle) === 'सिंक बाकी है', 'Hindi pending title is missing or changed');
+  assert(translate(pendingMessage) === 'आपका डेटा इस डिवाइस में सुरक्षित है। इंटरनेट मिलते ही यह अपने आप क्लाउड पर भेज दिया जाएगा।',
+    'Hindi reassurance is missing or incomplete');
+  setLang('gu');
+  assert(translate(pendingMessage) === pendingMessage, 'Gujarati reassurance should retain the approved wording');
 });
 
 check('pinned labels actually change in Hindi mode (Devanagari, not copy-paste)', () => {
