@@ -10349,8 +10349,8 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
-<button type="button" id="headerLogoutBtn" data-aym-click="9030ecf5" title="લોગ આઉટ" aria-label="લોગ આઉટ"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> લોગ આઉટ</button>
 <span class="sync-status" id="syncStatusBadge" role="status" aria-live="polite" title="ઓફલાઇન"><i class="fas fa-plug-circle-xmark sync-ico" id="syncStatusIcon" aria-hidden="true"></i><span class="dot"></span> <span id="syncStatusText" data-short-text="ઓફલાઇન">ઓફલાઇન</span></span>
+<button type="button" id="headerLogoutBtn" data-aym-click="9030ecf5" title="લોગ આઉટ" aria-label="લોગ આઉટ"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> લોગ આઉટ</button>
 </div>
 </header>
 
@@ -50413,5 +50413,116 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   } catch (_) {}
 })();
 </script>
+<!-- AYM-SYNC-STATUS-POLISH-START -->
+<style id="aym-sync-status-polish-v1">
+@media screen {
+  /* A compact icon-only sync control; the live status name stays accessible. */
+  body.ns2026 .header-actions #syncStatusBadge {
+    box-sizing:border-box!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:0!important;
+    width:40px!important;
+    height:40px!important;
+    min-width:40px!important;
+    min-height:40px!important;
+    padding:0!important;
+    border:1px solid #DDE6E0!important;
+    border-radius:50%!important;
+    background:#F3F6F4!important;
+    color:#53645B!important;
+    box-shadow:0 2px 6px rgba(18,52,38,.06)!important;
+    font-family:var(--font,Inter,system-ui,sans-serif)!important;
+    font-size:.76rem!important;
+    font-weight:750!important;
+    line-height:1!important;
+    letter-spacing:0!important;
+    text-transform:none!important;
+    flex:0 0 40px!important;
+    animation:none!important;
+    transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease!important;
+    cursor:help!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge.synced {
+    background:#EAF7EF!important;
+    border-color:#BFE3CC!important;
+    color:#176346!important;
+    box-shadow:0 2px 7px rgba(20,83,45,.08)!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge.syncing {
+    background:#FFF7E3!important;
+    border-color:#F0D99F!important;
+    color:#805D10!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge.error {
+    background:#FFF0EF!important;
+    border-color:#ECC8C5!important;
+    color:#9C3430!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge #syncStatusIcon {
+    display:inline-block!important;
+    width:auto!important;
+    margin:0!important;
+    color:inherit!important;
+    font-size:1rem!important;
+    line-height:1!important;
+    opacity:1!important;
+    flex:0 0 auto!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge .dot { display:none!important; }
+  body.ns2026 .header-actions #syncStatusBadge #syncStatusText {
+    position:absolute!important;
+    display:block!important;
+    width:1px!important;
+    height:1px!important;
+    margin:-1px!important;
+    padding:0!important;
+    overflow:hidden!important;
+    clip:rect(0,0,0,0)!important;
+    clip-path:inset(50%)!important;
+    border:0!important;
+    white-space:nowrap!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge.syncing #syncStatusIcon {
+    animation:aymSyncStatusRotate 1.15s linear infinite!important;
+  }
+  @keyframes aymSyncStatusRotate { to { transform:rotate(360deg); } }
+
+  @media (max-width:1023.98px) {
+    body.ns2026 .header-actions #syncStatusBadge {
+      width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important;
+    }
+  }
+  @media (max-width:430px) {
+    body.ns2026 .header-actions #syncStatusBadge {
+      width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important;
+    }
+  }
+  @media (max-width:360px) {
+    body.ns2026 .header-actions #syncStatusBadge {
+      width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;flex-basis:32px!important;
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    body.ns2026 .header-actions #syncStatusBadge.syncing #syncStatusIcon { animation:none!important; }
+  }
+
+  /* Preserve the same state cues in the optional dark theme. */
+  body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge {
+    background:#1B2823!important;border-color:#374940!important;color:#C1D0C8!important;
+  }
+  body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge.synced {
+    background:#193126!important;border-color:#315B43!important;color:#B9E6C7!important;
+  }
+  body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge.syncing {
+    background:#342D1D!important;border-color:#66552B!important;color:#F0D998!important;
+  }
+  body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge.error {
+    background:#392321!important;border-color:#6C3E3A!important;color:#F0B9B5!important;
+  }
+}
+</style>
+<!-- AYM-SYNC-STATUS-POLISH-END -->
 </body>
 </html>
