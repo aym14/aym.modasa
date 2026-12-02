@@ -870,7 +870,7 @@ function oneDoorChecks() {
   check('without the Party service it says so instead of throwing',
     /સેવા ઉપલબ્ધ નથી/.test(noservice.error), 'got ' + JSON.stringify(noservice.error));
   const empty = run({ password: 'pw' }, [ADMIN, PARTY]);
-  check('an empty card asks for the identity field', /મોબાઇલ નંબર કે યુઝરનેમ લખો\./.test(empty.error));
+  check('an empty card asks for the identity field', /ઈમેલ, મોબાઇલ નંબર કે યુઝરનેમ લખો\./.test(empty.error));
   const unknown = run({ username: 'nobody', password: 'pw' }, [ADMIN, PARTY]);
   /* an unrecognised account keeps saying "મળ્યું નથી", so the cloud-pull-and-retry wrappers engage */
   check('an unknown account keeps the "not found" wording the retry wrapper looks for',
@@ -907,7 +907,7 @@ function oneDoorChecks() {
       classList: { contains: () => false, add() {}, remove() {}, toggle() {} },
     });
     const box = {
-      '#loginUsername': el('user', '', { placeholder: 'Enter your registered mobile or username' }),
+      '#loginUsername': el('user', '', { placeholder: 'Enter your registered email, mobile or username' }),
       '#loginPassword': el('pass', '', { placeholder: 'Enter your password' }),
     };
     let valueWrites = 0;
@@ -919,7 +919,7 @@ function oneDoorChecks() {
     });
     const ctx = {
       COPY: { en: { adminLoginButton: 'LOG IN',
-        adminUsernamePlaceholder: 'Enter your registered mobile or username',
+        adminUsernamePlaceholder: 'Enter your registered email, mobile or username',
         adminPasswordPlaceholder: 'Enter your password', language: 'Language' } },
       document: {
         getElementById: (id) => box[id] || null,
