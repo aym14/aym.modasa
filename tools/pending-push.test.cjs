@@ -8,8 +8,8 @@
  *
  * બે પ્રકારની ચકાસણી:
  *   અ) વર્તન — શિપ થયેલો કોડ જ vm માં ચલાવીને (નોંધ, સફળતા, નિષ્ફળતા, પુનઃપ્રયાસ,
- *      ઓનલાઇન/ઓફલાઇન, પટ્ટી)
- *   બ) જોડાણ — પાનામાં ખરેખર એ જ ક્ષણે એ જ ક્રિયા જોડાયેલી છે કે નહીં (લોગિન,
+ *      ઓનલાઇન/ઓફલાઇન, icon popover)
+ *   બ) જોડાણ — પાનામાં ખરેખર એ જ ક્ષણે એ જ ક્રિયા જોડાયેલી છે કે નહીં (popover, લોગિન,
  *      ટૅબ પાછી આવે, ફોકસ, ઓનલાઇન, pagehide)
  *
  * Run: node tools/pending-push.test.cjs
@@ -48,25 +48,81 @@ function makeEnv(o) {
   const opt = o || {};
   const store = new Map(Object.entries(opt.stored || {}));
   const timers = [];
+  const created = [];
+  const documentListeners = Object.create(null);
+  const windowListeners = Object.create(null);
+  const elements = Object.create(null);
   let timerId = 0;
   let pushCalls = 0;
   let pushResult = opt.pushResult !== false;
-  let strip = null;
+  let activeElement = null;
 
+  function addListener(bucket, type, fn) { (bucket[type] || (bucket[type] = [])).push(fn); }
+  function fire(bucket, type, event) {
+    const e = Object.assign({ type, target: null, key: '', preventDefault() { this.defaultPrevented = true; } }, event || {});
+    (bucket[type] || []).slice().forEach((fn) => fn(e));
+    return e;
+  }
   const doc = {
-    body: { appendChild(el) { strip = el; } },
-    getElementById(id) { return id === 'aymPushState' && strip && !strip.removed ? strip : null; },
-    createElement() {
-      return { id: '', style: {}, textContent: '', removed: false,
-        setAttribute() {}, remove() { this.removed = true; } };
-    },
-    addEventListener() {}, hidden: false
+    documentElement: { clientWidth: 360, clientHeight: 800 },
+    body: { appendChild(el) { created.push(el); } },
+    getElementById(id) { return elements[id] || null; },
+    addEventListener(type, fn) { addListener(documentListeners, type, fn); },
+    hidden: false
   };
+  function makeElement(id, init) {
+    const optEl = init || {};
+    const el = {
+      id, className: optEl.className || '', hidden: !!optEl.hidden,
+      textContent: '', attributes: Object.create(null), listeners: Object.create(null),
+      style: { setProperty(name, value) { this[name] = value; } },
+      rect: optEl.rect || { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 },
+      setAttribute(name, value) { this.attributes[name] = String(value); },
+      getAttribute(name) { return this.attributes[name] || null; },
+      addEventListener(type, fn) { addListener(this.listeners, type, fn); },
+      contains(target) {
+        while (target) { if (target === this) return true; target = target.parentNode; }
+        return false;
+      },
+      getBoundingClientRect() { return this.rect; },
+      focus() { this.focused = true; activeElement = this; doc.activeElement = this; }
+    };
+    el.classList = {
+      contains(name) { return el.className.split(/\s+/).includes(name); },
+      toggle(name, force) {
+        const names = el.className.split(/\s+/).filter(Boolean);
+        const has = names.includes(name), next = force === undefined ? !has : !!force;
+        if (next && !has) names.push(name);
+        if (!next && has) names.splice(names.indexOf(name), 1);
+        el.className = names.join(' ');
+        return next;
+      }
+    };
+    elements[id] = el;
+    return el;
+  }
+  const badge = makeElement('syncStatusBadge', {
+    className: 'sync-status idle',
+    rect: { left: 300, top: 10, right: 334, bottom: 44, width: 34, height: 34 }
+  });
+  const popover = makeElement('syncStatusPopover', {
+    hidden: true,
+    rect: { left: 0, top: 0, right: 320, bottom: 120, width: 320, height: 120 }
+  });
+  const title = makeElement('syncStatusPopoverTitle');
+  const message = makeElement('syncStatusPopoverMessage');
+  const iconWrap = makeElement('syncStatusPopoverIconWrap');
+  const icon = makeElement('syncStatusPopoverIcon');
+  title.parentNode = popover;
+  message.parentNode = popover;
+  iconWrap.parentNode = popover;
+  icon.parentNode = iconWrap;
 
   const sb = {
     document: doc,
     console: { warn() {}, log() {} },
     JSON, Math, Date, Array, Object, String, Number, Promise, Error, isNaN,
+    innerWidth: 360, innerHeight: 800,
     /* ખરું setTimeout આઈડી પાછી આપે છે ને clearTimeout એ જ આઈડી લે છે —
        એટલે "પહેલેથી ટાઇમર ગોઠવેલો છે?" એ ચેક સાચો રહે. */
     setTimeout(fn, ms) { const id = ++timerId; timers.push({ id, fn, ms, live: true }); return id; },
@@ -83,13 +139,13 @@ function makeEnv(o) {
     nsSessionOn: () => true,
     nsCloudReady: () => opt.ready !== false,
     nsCloudPullReady: () => true,
+    aymTranslate: (text) => text,
     /* નકલ નહીં — ખરી નકલ એટલી જ કે સફળ થયે આગળનો કોડ નોંધ ઉતારે. એ આ ટેસ્ટમાં
-       નીચે "સફળ પુશ પછી" ચેકમાં સીધું nsPendingClear() થી ચકાસાય છે. */
+       નીચે "સફળ પુશ પછી" ચેકમાં સીધું nsPendingClear() થી ચકાસાય. */
     nsFullPush: async () => { pushCalls++; return pushResult; }
   };
-
   sb.window = sb;                    /* પાના જેવું: window એ જ વૈશ્વિક */
-  sb.addEventListener = () => {};
+  sb.addEventListener = (type, fn) => addListener(windowListeners, type, fn);
   vm.createContext(sb);
   vm.runInContext(SRC.state, sb);
   vm.runInContext(SRC.flush, sb);
@@ -98,11 +154,20 @@ function makeEnv(o) {
   sb.nsCloudReady = () => opt.ready !== false;
   sb.nsFullPush = () => { pushCalls++; return Promise.resolve(pushResult); };
 
+  function click(target) {
+    fire(target.listeners, 'click', { target });
+    fire(documentListeners, 'click', { target });
+  }
   return {
-    sb, store, timers,
+    sb, store, timers, badge, popover, title, message, created,
     pushCount: () => pushCalls,
     failedPush: () => { pushResult = false; },
     succeedPush: () => { pushResult = true; },
+    clickBadge: () => click(badge),
+    clickOutside: () => fire(documentListeners, 'click', { target: {} }),
+    keydown: (key) => fire(documentListeners, 'keydown', { target: badge, key }),
+    focusin: (target) => fire(documentListeners, 'focusin', { target }),
+    activeElement: () => activeElement,
     /* એક ટાઇમર ચાલે ત્યારે બીજો ગોઠવાય શકે — એટલે થોડી વાર સુધી ચલાવો. */
     runTimers(limitMs) {
       for (let round = 0; round < 5 && timers.length; round++) {
@@ -111,11 +176,9 @@ function makeEnv(o) {
         if (limitMs !== undefined && !run.some((t) => t.ms <= limitMs)) break;
       }
     },
-    pending: () => store.get('fm_push_pending_v1') === '1',
-    strip: () => strip
+    pending: () => store.get('fm_push_pending_v1') === '1'
   };
 }
-
 /* ============ અ) વર્તન ============ */
 
 check('બાકી હોય તો નોંધ પડે, અને એ નોંધ ફોનમાં સચવાય', () => {
@@ -126,12 +189,15 @@ check('બાકી હોય તો નોંધ પડે, અને એ ન�
   assert(env.sb.nsPushPending === true, 'the in-memory flag must follow');
 });
 
-check('પુશ સફળ થયે નોંધ ઊતરી જાય (પટ્ટી પણ જાય)', () => {
+check('પુશ સફળ થયે બાકી નોંધ સાફ થાય અને popoverમાં હાલની સ્થિતિ રહે', () => {
   const env = makeEnv();
   env.sb.nsPendingSet(true);
   env.sb.nsPendingClear();
   assert(!env.pending(), 'a successful push must clear the pending mark');
   assert(env.sb.nsPushPending === false, 'flag must clear too');
+  assert(env.title.textContent === '', 'closed popover content should stay out of the accessibility tree');
+  env.clickBadge();
+  assert(env.title.textContent === 'સિંક સ્થિતિ', 'the popover should stop reporting a pending push when opened');
 });
 
 check('એપ બંધ કરીને ખોલો તો પણ "બાકી" યાદ રહે', () => {
@@ -186,22 +252,59 @@ check('કંઈ બાકી ન હોય તો વ્યર્થ પ્ર�
   assert(env.pushCount() === 0, 'an empty queue must not hit the network');
 });
 
-check('બાકી હોય તો પટ્ટી પર સ્પષ્ટ દેખાય', () => {
+check('બાકી હોય ત્યારે આઇકનના popoverમાં આશ્વાસક ગુજરાતી copy દેખાય, banner નહીં', () => {
   const env = makeEnv();
   env.sb.nsPendingSet(true);
-  const s = env.strip();
-  assert(s, 'a status strip must be created while a push is pending');
-  assert(/મોકલવાનું બાકી/.test(s.textContent), 'the strip must say what is pending: ' + s.textContent);
+  assert(env.pending(), 'the pending mark must still be stored');
+  assert(env.popover.hidden, 'the popover stays compact until the icon is opened');
+  assert(env.title.textContent === '' && env.message.textContent === '', 'closed popover copy stays hidden');
+  env.clickBadge();
+  assert(env.title.textContent === 'સિંક બાકી', 'the popover should name the pending state');
+  assert(env.message.textContent === 'તમારો ડેટા આ ડિવાઇસમાં સુરક્ષિત છે. ઇન્ટરનેટ મળતાં ક્લાઉડમાં આપમેળે મોકલાશે.',
+    'the popover should reassure the user in Gujarati');
+  assert(env.created.length === 0, 'pending state must not create a fixed banner or toast');
+  assert(!HTML.includes('aymPushState'), 'the fixed pending strip must be removed from shipped HTML');
 });
 
-check('પટ્ટી ડિવાઇસ બંધ કરીને ખોલો તો પણ પાછી આવે', () => {
+check('હેડરનું sync icon popover ખોલે; બહાર ક્લિક અને Escape બંધ કરે', () => {
   const env = makeEnv({ stored: { fm_push_pending_v1: '1' } });
   env.sb.nsPendingLoad();
-  env.sb.nsPaintPushState();
-  assert(env.strip() && !env.strip().removed, 'the strip must come back after a reload');
+  env.clickBadge();
+  assert(!env.popover.hidden, 'clicking the sync icon should open its popover');
+  assert(env.badge.getAttribute('aria-expanded') === 'true', 'the disclosure state should be announced');
+  assert(env.popover.style.left === '28px', 'popover should stay within the narrow viewport');
+  env.clickOutside();
+  assert(env.popover.hidden, 'an outside click should dismiss the popover');
+  assert(env.badge.getAttribute('aria-expanded') === 'false', 'dismissal should reset aria-expanded');
+  env.clickBadge();
+  env.keydown('Escape');
+  assert(env.popover.hidden, 'Escape should dismiss the popover');
+  assert(env.activeElement() === env.badge, 'Escape should return focus to the sync icon');
+});
+
+check('પેન્ડિંગ નોંધ ફરી લોડ થયા પછી પણ icon popoverમાં દેખાય', () => {
+  const env = makeEnv({ stored: { fm_push_pending_v1: '1' } });
+  env.sb.nsPendingLoad();
+  assert(env.popover.hidden, 'loading a pending state must not force the popover open');
+  assert(env.title.textContent === '', 'the status copy should stay hidden until the icon opens');
+  env.clickBadge();
+  assert(env.title.textContent === 'સિંક બાકી', 'the pending title should be restored on reload');
+  assert(env.message.textContent.includes('આ ડિવાઇસમાં સુરક્ષિત છે'), 'the reassurance should survive reload');
 });
 
 /* ============ બ) જોડાણ — ખરા પાનામાં ============ */
+
+check('header sync icon એ જ accessible popover ખોલે અને online indicator અલગ રહે', () => {
+  const button = HTML.match(/<button[^>]*id="syncStatusBadge"[^>]*>/);
+  assert(button, 'the icon trigger must remain a real button');
+  assert(/aria-expanded="false"/.test(button[0]) && /aria-controls="syncStatusPopover"/.test(button[0]),
+    'the trigger must expose its collapsed state and controlled popover');
+  assert(/<div class="sync-status-popover" id="syncStatusPopover"[^>]*role="status"[^>]*hidden>/.test(HTML),
+    'the compact status popover must be hidden until requested and announced as status');
+  assert(/\.ns-online-pill/.test(HTML), 'the separate online indicator must remain in the page');
+  assert(/body\.ns2026 \.header-actions #syncStatusBadge #syncStatusText\s*\{[^}]*clip-path:inset\(50%\)/.test(HTML),
+    'the sync status control must stay icon-only visually while retaining its accessible text');
+});
 
 check('દરેક સ્થાનિક ફેરફાર "બાકી" તરીકે નોંધાય છે (નિયત જગ્યાએ)', () => {
   const schedule = slice('  function nsSchedulePush(){', '  if (typeof LedgerEvents !==');

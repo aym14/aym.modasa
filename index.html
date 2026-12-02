@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-CG5gLYpcZGky5eJ78EtEI2znuyNTxqfHqKobQ/xbvi8=' 'sha256-FXlGcJmuJ7xR4ETI7sMhpaODCzERlW57lWHHZ61b98o=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-M0yKqEBPryWmBaV0KQPF8dALFjOh9Z4XAZfIuR+4MMY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-SUbD8DLnPZhxg2UQdkmmBKRmEPmladtR96CsBG8AkDs=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-x4ykx8Mf/j4mzmtL1tMv7Dv6elfn5Mbat+MI2Y0bhkA=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-ykuryQ+0AaHjsJl0wK3J0uy2Vc3Caq1hm0uV0HemXUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Cx9iu7+ricYZsV1fFWgpTro6pNvejgfS+wASVCJ4LLc=' 'sha256-FXlGcJmuJ7xR4ETI7sMhpaODCzERlW57lWHHZ61b98o=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eTeRKV7vOLfXRzabMI3eF8f+CQv2SMquWWidgsv74T4=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-oeiUs6m9OYzTbzHeeCZU7GYNqbjIIjvrzSDD5TRKmdc=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-t5mjaKQfKROklpxHY/snkKQjkw2HQ3h3UrSVF41l7BI=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-ykuryQ+0AaHjsJl0wK3J0uy2Vc3Caq1hm0uV0HemXUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* ======================================================================
    Delegated event handlers — CSP માટે 'unsafe-inline' ની જરૂર ન રહે
@@ -9162,6 +9162,7 @@ body.ns2026 #wsDock button{position:relative}
   html body .toast-container,
   html body .ns-online-pill,
   html body .sync-status,
+  html body #syncStatusPopover,
   html body .ws-pagebar,
   html body .ws-breadcrumb,
   html body .studio-page-actions,
@@ -10244,7 +10245,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.143</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.144</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -10345,14 +10346,15 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.143</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.144</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
-<span class="sync-status" id="syncStatusBadge" role="status" aria-live="polite" title="ઓફલાઇન"><i class="fas fa-plug-circle-xmark sync-ico" id="syncStatusIcon" aria-hidden="true"></i><span class="dot"></span> <span id="syncStatusText" data-short-text="ઓફલાઇન">ઓફલાઇન</span></span>
+<div class="sync-status-anchor"><button type="button" class="sync-status" id="syncStatusBadge" aria-expanded="false" aria-controls="syncStatusPopover" aria-label="ક્લાઉડ સિંકની સ્થિતિ જુઓ" title="ક્લાઉડ સિંકની સ્થિતિ જુઓ"><i class="fas fa-plug-circle-xmark sync-ico" id="syncStatusIcon" aria-hidden="true"></i><span class="dot" aria-hidden="true"></span><span id="syncStatusText" data-short-text="ઓફલાઇન">ઓફલાઇન</span></button></div>
 <button type="button" id="headerLogoutBtn" data-aym-click="9030ecf5" title="લોગ આઉટ" aria-label="લોગ આઉટ"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> લોગ આઉટ</button>
 </div>
 </header>
+<div class="sync-status-popover" id="syncStatusPopover" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="syncStatusPopoverTitle" aria-describedby="syncStatusPopoverMessage" hidden><span class="sync-status-popover-icon" id="syncStatusPopoverIconWrap" aria-hidden="true"><i id="syncStatusPopoverIcon" class="fas fa-cloud" aria-hidden="true"></i></span><div class="sync-status-popover-copy"><strong id="syncStatusPopoverTitle"></strong><p id="syncStatusPopoverMessage"></p></div></div>
 
 <nav class="ns-topnav" id="nsTopNav" aria-label="મુખ્ય મેનુ">
   <div class="ns-nav-inner">
@@ -13235,6 +13237,7 @@ LedgerFeatures.cloud.setSyncStatus = function (status, label) {
     statusBadge.className = 'status-badge ' + status;
     statusBadge.textContent = finalLabel.charAt(0).toUpperCase() + finalLabel.slice(1);
   }
+  try { if (typeof window.aymRefreshSyncStatusPopover === 'function') window.aymRefreshSyncStatusPopover(); } catch (e) {}
 };
 LedgerFeatures.cloud.updateCloudUI = function () {
   const cfg = loadCloudConfig();
@@ -24416,7 +24419,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   /* v1.2.141 — 「કદી ખોવાય નહીં」: પુશ નિષ્ફળ જાય (નેટવર્કક્ષણિક ગયું, CAS ટકરાવ,
      ટોકન સમાપ્ત) તો ફેરફાર ફક્ત ફોનમાં રહી જતો હતો — આગલા ફેરફાર સુધી ક્લાઉડ પર
      જતો નહોતો. હવે "મોકલવાનું બાકી છે" એ વાત યાદ રહે છે, થોડી વારે પોતે ફરી
-     પ્રયાસ થાય છે, અને સ્ક્રીન પર સાફ દેખાય છે. */
+     પ્રયાસ થાય છે, અને હેડરના sync icon ખોલતાં સ્થિતિ સમજાય છે. */
   var NS_PENDING_KEY = 'fm_push_pending_v1';
   var nsPushPending = false;        /* આ ડિવાઇસે કંઈક મોકલવાનું બાકી છે */
   var nsPushRetryTimer = null;
@@ -24424,6 +24427,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   var NS_RETRY_MS = [5000, 15000, 45000, 120000];
   function nsPendingLoad(){
     try { nsPushPending = localStorage.getItem(NS_PENDING_KEY) === '1'; } catch(e) { nsPushPending = false; }
+    try { nsPaintPushState(); } catch(e) {}
     return nsPushPending;
   }
   function nsPendingSet(on){
@@ -24434,24 +24438,114 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     } catch(e) {}
     try { nsPaintPushState(); } catch(e) {}
   }
-  /* પટ્ટી: કેટલું બાકી છે એ સીધું દેખાય — "કંઈ થયું કે નહીં" એ અનુમાન ન રહે. */
+  function nsTranslateSyncCopy(source){
+    try { if (typeof window.aymTranslate === 'function') return window.aymTranslate(source); } catch(e) {}
+    return source;
+  }
+  /* Keep the upload state in the icon's popover; never add a banner or toast. */
   function nsPaintPushState(){
     try {
-      var el = document.getElementById('aymPushState');
-      if (!el) {
-        if (!nsPushPending) return;
-        el = document.createElement('div');
-        el.id = 'aymPushState';
-        el.setAttribute('role', 'status');
-        el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99997;' +
-          'background:#8A5314;color:#fff;padding:8px 14px;border-radius:10px;font:700 12.5px/1.5 var(--font,system-ui);' +
-          'box-shadow:0 6px 18px rgba(0,0,0,.22);max-width:92vw;text-align:center';
-        document.body.appendChild(el);
+      var popover = document.getElementById('syncStatusPopover');
+      var titleEl = document.getElementById('syncStatusPopoverTitle');
+      var messageEl = document.getElementById('syncStatusPopoverMessage');
+      var icon = document.getElementById('syncStatusPopoverIcon');
+      var iconWrap = document.getElementById('syncStatusPopoverIconWrap');
+      var badge = document.getElementById('syncStatusBadge');
+      if (!popover || !titleEl || !messageEl) return;
+      var hasClass = function(name){ return !!(badge && badge.classList && badge.classList.contains(name)); };
+      var title, message, iconName, iconState;
+      if (hasClass('syncing')) {
+        title = 'સિંક થઈ રહ્યું છે…';
+        message = 'ક્લાઉડ સાથે ડેટાનું આદાન-પ્રદાન ચાલુ છે.';
+        iconName = 'fa-arrows-rotate'; iconState = 'syncing';
+      } else if (nsPushPending) {
+        title = 'સિંક બાકી';
+        message = 'તમારો ડેટા આ ડિવાઇસમાં સુરક્ષિત છે. ઇન્ટરનેટ મળતાં ક્લાઉડમાં આપમેળે મોકલાશે.';
+        iconName = 'fa-cloud-arrow-up'; iconState = 'pending';
+      } else if (hasClass('error')) {
+        title = 'સિંકમાં સમસ્યા';
+        message = 'ક્લાઉડ સાથે સિંક થઈ શક્યું નથી. ઇન્ટરનેટ અને ક્લાઉડ ગોઠવણી તપાસો.';
+        iconName = 'fa-triangle-exclamation'; iconState = 'error';
+      } else if (hasClass('synced')) {
+        title = 'સિંક થયું';
+        message = 'તમારો ડેટા ક્લાઉડમાં સુરક્ષિત રીતે સેવ થયો છે.';
+        iconName = 'fa-cloud-arrow-up'; iconState = 'synced';
+      } else {
+        title = 'સિંક સ્થિતિ';
+        message = 'હાલમાં ક્લાઉડમાં મોકલવાનું બાકી નથી.';
+        iconName = 'fa-cloud'; iconState = 'idle';
       }
-      if (!nsPushPending) { el.remove(); return; }
-      el.textContent = '⏳ ક્લાઉડ પર મોકલવાનું બાકી છે — આપોઆપ ફરી પ્રયાસ થાય છે…';
+      var localizedTitle = nsTranslateSyncCopy(title);
+      if (!popover.hidden) {
+        titleEl.textContent = localizedTitle;
+        messageEl.textContent = nsTranslateSyncCopy(message);
+      }
+      if (icon) icon.className = 'fas ' + iconName;
+      if (iconWrap) iconWrap.className = 'sync-status-popover-icon ' + iconState;
+      if (badge) {
+        badge.setAttribute('aria-label', nsTranslateSyncCopy('ક્લાઉડ સિંકની સ્થિતિ') + ': ' + localizedTitle);
+        badge.setAttribute('title', nsTranslateSyncCopy('સિંકની સ્થિતિ જુઓ') + ' — ' + localizedTitle);
+      }
+      if (!popover.hidden) nsPositionSyncPopover();
     } catch(e) {}
   }
+  function nsPositionSyncPopover(){
+    var badge = document.getElementById('syncStatusBadge');
+    var popover = document.getElementById('syncStatusPopover');
+    if (!badge || !popover || popover.hidden || !badge.getBoundingClientRect || !popover.getBoundingClientRect) return;
+    var anchor = badge.getBoundingClientRect();
+    var box = popover.getBoundingClientRect();
+    var viewportWidth = window.innerWidth || (document.documentElement && document.documentElement.clientWidth) || box.width + 24;
+    var viewportHeight = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || box.height + 24;
+    var margin = 12, left = Math.max(margin, Math.min(anchor.left + anchor.width / 2 - box.width / 2, viewportWidth - box.width - margin));
+    var top = anchor.bottom + 10, above = top + box.height > viewportHeight - margin;
+    if (above) top = anchor.top - box.height - 10;
+    top = Math.max(margin, Math.min(top, viewportHeight - box.height - margin));
+    popover.style.left = Math.round(left) + 'px';
+    popover.style.top = Math.round(top) + 'px';
+    if (popover.style.setProperty) popover.style.setProperty('--sync-status-arrow-x', Math.round(Math.max(18, Math.min(box.width - 18, anchor.left + anchor.width / 2 - left))) + 'px');
+    if (popover.classList && popover.classList.toggle) popover.classList.toggle('is-above', above);
+  }
+  function nsSetSyncPopoverOpen(open){
+    var badge = document.getElementById('syncStatusBadge');
+    var popover = document.getElementById('syncStatusPopover');
+    if (!badge || !popover) return;
+    popover.hidden = !open;
+    badge.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) nsPaintPushState();
+    else {
+      var titleEl = document.getElementById('syncStatusPopoverTitle');
+      var messageEl = document.getElementById('syncStatusPopoverMessage');
+      if (titleEl) titleEl.textContent = '';
+      if (messageEl) messageEl.textContent = '';
+    }
+  }
+  function nsInitSyncPopover(){
+    var badge = document.getElementById('syncStatusBadge');
+    var popover = document.getElementById('syncStatusPopover');
+    if (!badge || !popover) return;
+    badge.setAttribute('aria-expanded', 'false');
+    badge.addEventListener('click', function(){ nsSetSyncPopoverOpen(popover.hidden); });
+    document.addEventListener('click', function(event){
+      if (popover.hidden) return;
+      if (badge.contains(event.target) || popover.contains(event.target)) return;
+      nsSetSyncPopoverOpen(false);
+    });
+    document.addEventListener('focusin', function(event){
+      if (!popover.hidden && !badge.contains(event.target) && !popover.contains(event.target)) nsSetSyncPopoverOpen(false);
+    });
+    document.addEventListener('keydown', function(event){
+      if (event.key !== 'Escape' || popover.hidden) return;
+      event.preventDefault();
+      nsSetSyncPopoverOpen(false);
+      badge.focus();
+    });
+    window.addEventListener('resize', nsPositionSyncPopover);
+    window.addEventListener('scroll', nsPositionSyncPopover, true);
+  }
+  window.aymRefreshSyncStatusPopover = nsPaintPushState;
+  nsInitSyncPopover();
+  document.addEventListener('aym:languagechange', nsPaintPushState);
   function nsPendingClear(){
     if (nsPushRetryTimer) { clearTimeout(nsPushRetryTimer); nsPushRetryTimer = null; }
     nsPushRetryCount = 0;
@@ -28525,7 +28619,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.143', code: 143 };
+var APP = { version: '1.2.144', code: 144 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32565,6 +32659,36 @@ var APP = { version: '1.2.143', code: 143 };
   });
   Object.assign(DICT.hi, { 'તમારો Admin ઈમેલ લખો': 'अपना Admin ईमेल डालें', 'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'ईमेल में आया कोड डालें', 'OTP ચકાસીને ખાતું લાવો': 'OTP जाँचें और खाता लौटाएँ' });
 
+  /* Header sync popover: reassuring local-first status copy in all app languages. */
+  Object.assign(DICT.en, {
+    'ક્લાઉડ સિંકની સ્થિતિ': 'Cloud sync status',
+    'ક્લાઉડ સિંકની સ્થિતિ જુઓ': 'View cloud sync status',
+    'સિંકની સ્થિતિ જુઓ': 'View sync status',
+    'સિંક બાકી': 'Sync pending',
+    'તમારો ડેટા આ ડિવાઇસમાં સુરક્ષિત છે. ઇન્ટરનેટ મળતાં ક્લાઉડમાં આપમેળે મોકલાશે.': 'Your data is safe on this device. It will be sent to the cloud automatically when internet is available.',
+    'સિંક થઈ રહ્યું છે…': 'Syncing…',
+    'ક્લાઉડ સાથે ડેટાનું આદાન-પ્રદાન ચાલુ છે.': 'Data is syncing with the cloud.',
+    'સિંકમાં સમસ્યા': 'Sync needs attention',
+    'ક્લાઉડ સાથે સિંક થઈ શક્યું નથી. ઇન્ટરનેટ અને ક્લાઉડ ગોઠવણી તપાસો.': 'Could not sync with the cloud. Check your internet connection and cloud settings.',
+    'તમારો ડેટા ક્લાઉડમાં સુરક્ષિત રીતે સેવ થયો છે.': 'Your data has been saved securely to the cloud.',
+    'સિંક સ્થિતિ': 'Sync status',
+    'હાલમાં ક્લાઉડમાં મોકલવાનું બાકી નથી.': 'Nothing is waiting to be sent to the cloud.'
+  });
+  Object.assign(DICT.hi, {
+    'ક્લાઉડ સિંકની સ્થિતિ': 'क्लाउड सिंक की स्थिति',
+    'ક્લાઉડ સિંકની સ્થિતિ જુઓ': 'क्लाउड सिंक की स्थिति देखें',
+    'સિંકની સ્થિતિ જુઓ': 'सिंक की स्थिति देखें',
+    'સિંક બાકી': 'सिंक बाकी है',
+    'તમારો ડેટા આ ડિવાઇસમાં સુરક્ષિત છે. ઇન્ટરનેટ મળતાં ક્લાઉડમાં આપમેળે મોકલાશે.': 'आपका डेटा इस डिवाइस में सुरक्षित है। इंटरनेट मिलते ही यह अपने आप क्लाउड पर भेज दिया जाएगा।',
+    'સિંક થઈ રહ્યું છે…': 'सिंक हो रहा है…',
+    'ક્લાઉડ સાથે ડેટાનું આદાન-પ્રદાન ચાલુ છે.': 'क्लाउड के साथ डेटा का आदान-प्रदान जारी है।',
+    'સિંકમાં સમસ્યા': 'सिंक में समस्या',
+    'ક્લાઉડ સાથે સિંક થઈ શક્યું નથી. ઇન્ટરનેટ અને ક્લાઉડ ગોઠવણી તપાસો.': 'क्लाउड से सिंक नहीं हो सका। इंटरनेट और क्लाउड सेटिंग जाँचें।',
+    'તમારો ડેટા ક્લાઉડમાં સુરક્ષિત રીતે સેવ થયો છે.': 'आपका डेटा क्लाउड पर सुरक्षित रूप से सेव हो गया है।',
+    'સિંક સ્થિતિ': 'सिंक स्थिति',
+    'હાલમાં ક્લાઉડમાં મોકલવાનું બાકી નથી.': 'फिलहाल क्लाउड पर भेजने के लिए कुछ बाकी नहीं है।'
+  });
+
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
     var english = DICT.en[sourceKey];
@@ -34100,11 +34224,11 @@ var APP = { version: '1.2.143', code: 143 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.143",
-  "code": 143,
+  "version": "1.2.144",
+  "code": 144,
   "date": "2026-12-02",
-  "notes": "Supabase Realtime WebSocket (wss:) ચાલુ કરી તરત ઓટો-સિંક સુધાર્યું — હવે દરેક ફેરફાર તરત જ બધા ડિવાઇસ પર લાઇવ સિંક થાય છે.",
-  "versionCode": 143
+  "notes": "ક્લાઉડ અપલોડ બાકી હોય ત્યારે હેડરના sync icon પર ટૅપ કરી સ્થિતિ જુઓ; ડેટા આ ડિવાઇસમાં સુરક્ષિત છે અને ઇન્ટરનેટ મળતાં આપમેળે મોકલાશે.",
+  "versionCode": 144
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -50419,6 +50543,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   /* A compact icon-only sync control; the live status name stays accessible. */
   body.ns2026 .header-actions #syncStatusBadge {
     box-sizing:border-box!important;
+    -webkit-appearance:none!important;appearance:none!important;
     display:inline-flex!important;
     align-items:center!important;
     justify-content:center!important;
@@ -50442,7 +50567,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
     flex:0 0 40px!important;
     animation:none!important;
     transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease!important;
-    cursor:help!important;
+    cursor:pointer!important;
   }
   body.ns2026 .header-actions #syncStatusBadge.synced {
     background:#EAF7EF!important;
@@ -50521,6 +50646,45 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge.error {
     background:#392321!important;border-color:#6C3E3A!important;color:#F0B9B5!important;
   }
+
+  .sync-status-anchor { display:inline-flex;align-items:center;flex:0 0 auto; }
+  .sync-status-popover[hidden] { display:none!important; }
+  .sync-status-popover {
+    position:fixed!important;z-index:950;display:flex;align-items:flex-start;gap:11px;
+    box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+    overflow:auto;padding:14px 16px;border:1px solid #D7E4DC;border-radius:14px;
+    background:#FFFFFF;color:#19372C;box-shadow:0 14px 34px rgba(18,52,38,.20);
+    font-family:var(--font,Inter,system-ui,sans-serif);font-size:.82rem;font-weight:500;
+    line-height:1.5;letter-spacing:0;text-align:left;text-transform:none;
+  }
+  .sync-status-popover::before {
+    content:"";position:absolute;top:-7px;left:var(--sync-status-arrow-x,22px);width:12px;height:12px;
+    transform:translateX(-50%) rotate(45deg);background:#FFFFFF;border-left:1px solid #D7E4DC;border-top:1px solid #D7E4DC;
+  }
+  .sync-status-popover.is-above::before {
+    top:auto;bottom:-7px;transform:translateX(-50%) rotate(225deg);
+  }
+  .sync-status-popover-icon {
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;
+    border-radius:50%;background:#EDF3F0;color:#456157;font-size:.9rem;
+  }
+  .sync-status-popover-icon.pending,.sync-status-popover-icon.synced { background:#EAF7EF;color:#176346; }
+  .sync-status-popover-icon.syncing { background:#FFF7E3;color:#805D10; }
+  .sync-status-popover-icon.error { background:#FFF0EF;color:#9C3430; }
+  .sync-status-popover-copy { min-width:0;flex:1 1 auto; }
+  .sync-status-popover-copy strong { display:block;color:#174D39;font-size:.85rem;font-weight:800;line-height:1.35; }
+  .sync-status-popover-copy p { margin:4px 0 0;color:#52665B;font-size:.76rem;font-weight:500;line-height:1.55; }
+  body.ns2026[data-theme="dark"] .sync-status-popover {
+    background:#202B26;color:#E5EEE9;border-color:#3A4B42;box-shadow:0 14px 34px rgba(0,0,0,.42);
+  }
+  body.ns2026[data-theme="dark"] .sync-status-popover::before { background:#202B26;border-color:#3A4B42; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon { background:#27362E;color:#C1D0C8; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon.pending,
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon.synced { background:#193126;color:#B9E6C7; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon.syncing { background:#342D1D;color:#F0D998; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon.error { background:#392321;color:#F0B9B5; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-copy strong { color:#D9EEE1; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-copy p { color:#B1C1B8; }
 }
 </style>
 <!-- AYM-SYNC-STATUS-POLISH-END -->
