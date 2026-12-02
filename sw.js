@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.142 — કોઈપણ ડિવાઇસ પર મોબાઇલ નંબર + પાસવર્ડથી Admin અને Party બંને તરત વેરિફાઇ થઈને ક્લાઉડથી બધો ડેટા ઓટોમેટિક લાવી દેખાડે; v1.2.141 — બાકી રહેલું પુશ પોતે ફરી પ્રયાસ કરે */
+/* AYM Smart Ledger v1.2.143 — Supabase Realtime WebSocket (wss:) ચાલુ કરી તરત ઓટો-સિંક; v1.2.142 — કોઈપણ ડિવાઇસ પર મોબાઇલ + પાસવર્ડથી ક્લાઉડ લોગિન */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.142-cloud-mobile-login-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.143-instant-realtime-sync-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -72,6 +72,9 @@ check('દરેક જરૂરી directive હાજર છે', () => {
     throw new Error("object-src 'none' હોવું જોઈએ, મળ્યું: " + d['object-src'].join(' '));
   }
   if (!d['base-uri'].includes("'self'")) throw new Error("base-uri 'self' જોઈએ");
+  if (!d['connect-src'].some((v) => v === 'wss:' || /^wss:\/\//.test(v))) {
+    throw new Error('connect-src માં wss: જોઈએ — નહીં તો Supabase Realtime (તરત સિંક) બ્રાઉઝર બ્લોક કરી દેશે');
+  }
 });
 
 check("'unsafe-inline' ને hash સાથે ભેગું નથી (બ્રાઉઝર એ વખતે hash વાપરે)", () => {
