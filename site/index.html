@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Gm1X3sCe35qWgnhpWZoK/Z8BJ1Qbq+XmMoU3ZySHq0g=' 'sha256-HJSOw+I/XQNXw6Hl+362AwSQ/4gtusWRXni2nfsPBt4=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-fyfWlZQOwQj+Y8sj87mT6eQozfh4YA3KLnjO4pE/39c=' 'sha256-mnhCwgG7HMJNisQgY8AK3WCgd28ZPMm5Fj1UWsihU0Q=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-qI5EQVBQGYKEYQTldoetwSVCRMRR7vUgCZdbUSeA/5o=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-EeXhsuZ0iHaFVLvkttshod/g8FeOitIMHtsZTtSqj88=' 'sha256-FLuzYIV6iMbYe2jTWzAsoaGN7dbgL4R1wxn2JJcdTvs=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UXQmc7/PfAiQCM227gdf5E1t2TufpBrPbym4V+erPww=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-m0G9J4Xb9HZ4ehl2konXPXbqGl+svaPCXRiiizfVeiE=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-x4ykx8Mf/j4mzmtL1tMv7Dv6elfn5Mbat+MI2Y0bhkA=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-ykuryQ+0AaHjsJl0wK3J0uy2Vc3Caq1hm0uV0HemXUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* ======================================================================
    Delegated event handlers — CSP માટે 'unsafe-inline' ની જરૂર ન રહે
@@ -10246,7 +10246,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.141</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.142</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -10348,7 +10348,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.141</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.142</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -12646,7 +12646,19 @@ LedgerFeatures.cloud.supabasePasswordSave = async function () {
     }
     const nextInput = document.getElementById('supabaseAdminPasswordConfirm');
     if (nextInput) nextInput.value = '';
-    if (status) status.textContent = '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર ઈમેલ + પાસવર્ડ થી સીધું સાઇન-ઇન થશે.';
+    try {
+      if (typeof currentSession !== 'undefined' && currentSession && currentSession.role === 'admin' && typeof users !== 'undefined' && Array.isArray(users) && typeof aymMakeHash === 'function') {
+        const localAdmin = users.find(u => u && u.role === 'admin' && u.id === currentSession.userId);
+        if (localAdmin) {
+          localAdmin.password = aymMakeHash(fields.next);
+          localAdmin.passwordUpdatedAt = new Date().toISOString();
+          localAdmin.updatedAt = new Date().toISOString();
+          if (typeof persistAll === 'function') persistAll();
+          else if (typeof save === 'function' && typeof S !== 'undefined') save(S.users, users);
+        }
+      }
+    } catch (_) {}
+    if (status) status.textContent = '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર મોબાઇલ / ઈમેલ + પાસવર્ડથી સીધું સાઇન-ઇન થશે.';
     showToast('✅ પાસવર્ડ સેવ થયો');
     return true;
   } catch (error) {
@@ -15201,7 +15213,22 @@ LedgerFeatures.identity.saveProfile = async function () {
       p.updatedAt = new Date().toISOString();
     }
   }
-  if (newPw) { user.password = aymMakeHash(newPw); user.passwordUpdatedAt = new Date().toISOString(); }
+  if (newPw) {
+    user.password = aymMakeHash(newPw);
+    user.passwordUpdatedAt = new Date().toISOString();
+    if (user.role === 'admin' && typeof supabaseLoadSession === 'function' && typeof supabaseBaseUrl === 'function' && typeof supabaseHeaders === 'function') {
+      try {
+        const sbSess = supabaseLoadSession();
+        if (sbSess && sbSess.access_token && newPw.length >= 6) {
+          fetch(supabaseBaseUrl() + '/auth/v1/user', {
+            method: 'PUT',
+            headers: supabaseHeaders(),
+            body: JSON.stringify({ password: newPw })
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+  }
   user.updatedAt = new Date().toISOString();
   currentSession.name = user.name;
   currentSession.username = user.username;
@@ -15391,6 +15418,9 @@ LedgerFeatures.identity.doLogin = async function () {
     /* not an Admin in this ledger — that is the Party door, and its password lives in Supabase */
     const partyLocal = (users || []).find(x => x && x.role !== 'admin' && byKey(x));
     if (partyLocal) { try { setLoginFormMode('party'); } catch (e0) {} }
+    if (!partyLocal && !mobile && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(usernameInput) && window.aymTryCloudAdminLogin && typeof window.aymTryCloudAdminLogin === 'function') {
+      return window.aymTryCloudAdminLogin({ email: usernameInput }, pw, $('#loginSubmitBtn'));
+    }
     if (!window.AYMPartyPasswordLogin || typeof window.AYMPartyPasswordLogin.login !== 'function') {
       loginError(partyLocal ? 'Party login સેવા ઉપલબ્ધ નથી. પેજ ફરી લોડ કરીને પ્રયાસ કરો.' : 'આ એકાઉન્ટ મળ્યું નથી.');
       return;
@@ -15399,6 +15429,15 @@ LedgerFeatures.identity.doLogin = async function () {
     return window.AYMPartyPasswordLogin.login(mobile, pw, $('#loginSubmitBtn'));
   }
   if (!aymPwMatches(u.password, pw)) {
+    if (typeof window.aymTryCloudAdminLogin === 'function') {
+      const cloudMatched = await window.aymTryCloudAdminLogin(
+        { mobile: mobile || u.mobile || u.username, email: u.email || (usernameInput.indexOf('@') >= 0 ? usernameInput : '') },
+        pw,
+        $('#loginSubmitBtn'),
+        { silentError: true }
+      );
+      if (cloudMatched) return true;
+    }
     $('#loginError').textContent = 'પાસવર્ડ ખોટો છે.';
     return;
   }
@@ -15428,6 +15467,16 @@ LedgerFeatures.identity.doLogin = async function () {
   recordLogin(u);
   persistSession();
   if (u.role === 'admin') {
+    if (typeof window.aymTryCloudAdminLogin === 'function' && (typeof supabaseLoadSession !== 'function' || !supabaseLoadSession())) {
+      try {
+        await window.aymTryCloudAdminLogin(
+          { mobile: mobile || u.mobile || u.username, email: u.email || (cloudCfg && cloudCfg.supabaseAdminEmail) || '' },
+          pw,
+          $('#loginSubmitBtn'),
+          { silentError: true, alreadyLoggedIn: true }
+        );
+      } catch (_) {}
+    }
     const serverEnabled = typeof nsServerApiOn === 'function' && nsServerApiOn();
     smsServerSessionPromise = !serverEnabled
       ? Promise.resolve(false)
@@ -26635,6 +26684,129 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       return false;
     }
   };
+  /* After verifying Admin credentials via mobile/email + password on any device:
+     store the Supabase session, immediately fetch and merge the full cloud ledger,
+     and open the Admin dashboard with all cloud data visible (no Join QR or OTP). */
+  window.aymCompleteCloudAdminLogin = async function (c, result, typedPassword, opts) {
+    try {
+      var options = opts || {};
+      var auth = result && result.session;
+      var authUser = (result && result.user) || (auth && auth.user) || {};
+      var admin = (result && result.admin) || {};
+      if (!auth || !auth.access_token || !auth.refresh_token || !admin.organization_id) return false;
+      var last10 = function (v) { var d = String(v == null ? '' : v).replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : d; };
+
+      window.aymPartyReadOnlyCloud = false;
+      try { localStorage.removeItem('aym_phone_auth_v1'); } catch (_) {}
+      try { localStorage.setItem('aym_login_door_v1', 'admin'); } catch (_) {}
+
+      cloudCfg.provider = 'supabase';
+      if (c && c.url) cloudCfg.supabaseUrl = String(c.url).trim().replace(/\/+$/, '');
+      if (c && c.key) cloudCfg.supabaseAnonKey = String(c.key).trim();
+      cloudCfg.supabaseOrganizationId = String(admin.organization_id).trim();
+      cloudCfg.supabaseAdminEmail = String(admin.email || authUser.email || cloudCfg.supabaseAdminEmail || '').trim().toLowerCase();
+      cloudCfg.supabaseTable = 'aym_cloud_ledger_snapshots';
+      if (admin.sync_key) {
+        cloudCfg.supabaseSyncKey = String(admin.sync_key).trim();
+        nsSyncKeyResolved = cloudCfg.supabaseSyncKey;
+      }
+      cloudCfg.autoSync = true;
+      cloudCfg.realtime = true;
+      saveCloudConfig(cloudCfg);
+
+      supabaseSaveSession(auth);
+      window.aymSupabaseCloudAuthorized = true;
+
+      for (var w = 0; w < 15 && nsSyncBusy; w++) {
+        await new Promise(function (resolve) { setTimeout(resolve, 200); });
+      }
+      if (!nsSyncBusy) {
+        nsSyncBusy = true;
+        try {
+          var row = await supabaseFetchRow();
+          if (row && row.data) {
+            await nsMergeApply(row.data);
+          }
+        } catch (_) {}
+        nsSyncBusy = false;
+      }
+
+      if (options.alreadyLoggedIn) {
+        try { if (typeof nsClearCloudAttention === 'function') nsClearCloudAttention(); } catch (_) {}
+        try { if (typeof updateCloudUI === 'function') updateCloudUI(); } catch (_) {}
+        try { if (typeof setupRealtimeSync === 'function') setupRealtimeSync(); } catch (_) {}
+        try { nsRefreshAfterPull(); } catch (_) {}
+        return true;
+      }
+
+      var adminMob10 = last10(admin.mobile || admin.username || '');
+      var adminMail = String(admin.email || authUser.email || '').trim().toLowerCase();
+      var adminList = (typeof users !== 'undefined' && Array.isArray(users)) ? users : [];
+      var matched = adminList.find(function (x) {
+        if (!x || x.role !== 'admin') return false;
+        if (admin.user_id && String(x.id || '') === String(admin.user_id)) return true;
+        if (adminMob10 && (last10(x.mobile) === adminMob10 || last10(x.username) === adminMob10)) return true;
+        if (adminMail && String(x.email || '').trim().toLowerCase() === adminMail) return true;
+        return false;
+      });
+      if (!matched) {
+        matched = {
+          id: admin.user_id || ('admin-' + Date.now()),
+          username: admin.username || admin.mobile || adminMail || 'admin',
+          name: admin.name || 'Admin',
+          role: 'admin',
+          mobile: admin.mobile || '',
+          email: adminMail,
+          password: (typeof aymMakeHash === 'function' && typedPassword) ? aymMakeHash(typedPassword) : '',
+          updatedAt: new Date().toISOString()
+        };
+        if (typeof users !== 'undefined' && Array.isArray(users)) {
+          users.push(matched);
+          try { if (typeof save === 'function' && typeof S !== 'undefined') save(S.users, users); } catch (_) {}
+        }
+      } else if (typedPassword && typeof aymPwMatches === 'function' && typeof aymMakeHash === 'function' && !aymPwMatches(matched.password, typedPassword)) {
+        try {
+          matched.password = aymMakeHash(typedPassword);
+          if (typeof save === 'function' && typeof S !== 'undefined') save(S.users, users);
+        } catch (_) {}
+      }
+
+      currentSession = {
+        userId: matched.id,
+        username: matched.username,
+        name: matched.name,
+        role: 'admin',
+        partyId: matched.partyId,
+        loggedAt: new Date().toISOString()
+      };
+      try { if (typeof recordLogin === 'function') recordLogin(matched); } catch (_) {}
+      try { if (typeof persistSession === 'function') persistSession(); } catch (_) {}
+
+      var ov = document.getElementById('loginOverlay');
+      if (ov) ov.style.display = 'none';
+      var appEl = document.getElementById('app');
+      if (appEl) appEl.style.display = 'block';
+      document.body.style.overflow = '';
+      var pwEl = document.getElementById('loginPassword');
+      if (pwEl) pwEl.value = '';
+      var errEl = document.getElementById('loginError');
+      if (errEl) errEl.textContent = '';
+
+      try { if (typeof updateUserBadge === 'function') updateUserBadge(); } catch (_) {}
+      try { if (typeof aymApplyBootHash === 'function') aymApplyBootHash(); } catch (_) {}
+      try { if (typeof aymSeedDefaultCategories === 'function') aymSeedDefaultCategories(); } catch (_) {}
+      try { if (typeof updateAdminButtons === 'function') updateAdminButtons(); } catch (_) {}
+      try { if (typeof initApp === 'function') initApp(); } catch (_) {}
+      try { if (typeof updateCloudUI === 'function') updateCloudUI(); } catch (_) {}
+      try { if (typeof setupRealtimeSync === 'function') setupRealtimeSync(); } catch (_) {}
+      try { if (typeof nsClearCloudAttention === 'function') nsClearCloudAttention(); } catch (_) {}
+      try { nsRefreshAfterPull(); } catch (_) {}
+      try { showToast('✅ વેરિફાઇ થયું — ક્લાઉડનો બધો ડેટા આવી ગયો!'); } catch (_) {}
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
   /* Login anywhere: wrap doLogin so a first "not found" on a fresh device
      quietly pulls the accounts from the cloud and retries once. */
   try {
@@ -28356,7 +28528,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.141', code: 141 };
+var APP = { version: '1.2.142', code: 142 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -32332,8 +32504,16 @@ var APP = { version: '1.2.141', code: 141 };
     'પાસવર્ડ સેવ થઈ રહ્યો છે…': 'Saving the password…',
     'પાસવર્ડ સેવ થઈ શકાયો નહીં': 'The password could not be saved',
     '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર ઈમેલ + પાસવર્ડ થી સીધું સાઇન-ઇન થશે.': '✅ Password saved — any device can now sign in directly with the email and password.',
+    '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર મોબાઇલ / ઈમેલ + પાસવર્ડથી સીધું સાઇન-ઇન થશે.': '✅ Password saved — any device can now sign in directly with mobile / email and password.',
     '✅ પાસવર્ડ સેવ થયો': '✅ Password saved',
-    'પાસવર્ડ ચકાસી રહ્યું છે…': 'Checking the password…'
+    'પાસવર્ડ ચકાસી રહ્યું છે…': 'Checking the password…',
+    '✅ વેરિફાઇ થયું — ક્લાઉડનો બધો ડેટા આવી ગયો!': '✅ Verified — all cloud data loaded!',
+    'વેરિફાઇ કરી ક્લાઉડ ડેટા લવાય છે…': 'Verifying and loading cloud data…',
+    'ક્લાઉડથી બધો ડેટા આવી રહ્યો છે…': 'Loading all data from cloud…',
+    'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે.': 'Mobile number or password is incorrect.',
+    'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે. (નવા પાર્ટી સભ્ય હો તો નીચે “નવું પાર્ટી રજિસ્ટ્રેશન” પર ક્લિક કરો.)': 'Mobile number or password is incorrect. (New Party members can click “New Party Registration” below.)',
+    'તમારો પાસવર્ડ લખો.': 'Enter your password.',
+    'યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર લખો.': 'Enter a valid 10-digit registered mobile number.'
   });
   Object.assign(DICT.en, { 'તમારો Admin ઈમેલ લખો': 'Enter your Admin email', 'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'Enter the code that arrived by email', 'OTP ચકાસીને ખાતું લાવો': 'Verify the OTP and bring the account back' });
   Object.assign(DICT.hi, {
@@ -32368,8 +32548,16 @@ var APP = { version: '1.2.141', code: 141 };
     'પાસવર્ડ સેવ થઈ રહ્યો છે…': 'पासवर्ड सेव हो रहा है…',
     'પાસવર્ડ સેવ થઈ શકાયો નહીં': 'पासवर्ड सेव नहीं हो सका',
     '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર ઈમેલ + પાસવર્ડ થી સીધું સાઇન-ઇન થશે.': '✅ पासवर्ड सेव हो गया — अब किसी भी डिवाइस पर ईमेल और पासवर्ड से सीधे साइन-इन होगा।',
+    '✅ પાસવર્ડ સેવ થયો — હવે કોઈ પણ ડિવાઇસ પર મોબાઇલ / ઈમેલ + પાસવર્ડથી સીધું સાઇન-ઇન થશે.': '✅ पासवर्ड सेव हो गया — अब किसी भी डिवाइस पर मोबाइल / ईमेल और पासवर्ड से सीधे साइन-इन होगा।',
     '✅ પાસવર્ડ સેવ થયો': '✅ पासवर्ड सेव हो गया',
-    'પાસવર્ડ ચકાસી રહ્યું છે…': 'पासवर्ड जाँचा जा रहा है…'
+    'પાસવર્ડ ચકાસી રહ્યું છે…': 'पासवर्ड जाँचा जा रहा है…',
+    '✅ વેરિફાઇ થયું — ક્લાઉડનો બધો ડેટા આવી ગયો!': '✅ सत्यापित — क्लाउड का सारा डेटा आ गया!',
+    'વેરિફાઇ કરી ક્લાઉડ ડેટા લવાય છે…': 'सत्यापित कर क्लाउड डेटा लाया जा रहा है…',
+    'ક્લાઉડથી બધો ડેટા આવી રહ્યો છે…': 'क्लाउड से सारा डेटा आ रहा है…',
+    'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે.': 'मोबाइल नंबर या पासवर्ड गलत है।',
+    'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે. (નવા પાર્ટી સભ્ય હો તો નીચે “નવું પાર્ટી રજિસ્ટ્રેશન” પર ક્લિક કરો.)': 'मोबाइल नंबर या पासवर्ड गलत है। (नए पार्टी सदस्य नीचे “नया पार्टी पंजीकरण” पर क्लिक करें।)',
+    'તમારો પાસવર્ડ લખો.': 'अपना पासवर्ड दर्ज करें।',
+    'યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર લખો.': 'सही 10 अंकों का पंजीकृत मोबाइल नंबर दर्ज करें।'
   });
   Object.assign(DICT.hi, { 'તમારો Admin ઈમેલ લખો': 'अपना Admin ईमेल डालें', 'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'ईमेल में आया कोड डालें', 'OTP ચકાસીને ખાતું લાવો': 'OTP जाँचें और खाता लौटाएँ' });
 
@@ -33908,11 +34096,11 @@ var APP = { version: '1.2.141', code: 141 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.141",
-  "code": 141,
-  "date": "2026-12-01",
-  "notes": "પાર્ટી લોગિન હવે મોબાઇલ નંબરથી ચાલે છે — ઇમેલ જરૂરી નથી. લેજરમાં જે પાર્ટી છે તેને પોતાનું પોર્ટલ મળે છે, અને દરેક ફેરફાર પોતાની જાતે ક્લાઉડ પર જાય છે.",
-  "versionCode": 141
+  "version": "1.2.142",
+  "code": 142,
+  "date": "2026-12-02",
+  "notes": "કોઈપણ ડિવાઇસ પર મોબાઇલ નંબર અને પાસવર્ડથી લોગિન થતાં જ Admin અને Party બંને તરત વેરિફાઇ થઈને ક્લાઉડથી તેમનો બધો ડેટા ઓટોમેટિક આવીને દેખાય છે.",
+  "versionCode": 142
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -44704,6 +44892,16 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     if(!window.AYMPartyCloud) throw new Error('Party cloud module unavailable. Reload online.');
     var records=await window.AYMPartyCloud.rows(S.phoneAuthConfig,auth);
     if(!records.length) throw new Error('આ લોગિન સાથે કોઈ Party હિસાબ જોડાયેલો નથી. એડમિને તમારી Party વિગતો Sync કરવી પડશે.');
+    var liveRecords=records.filter(function(r){return r&&!/_(presync|prezero)/i.test(String(r.sync_key||''));});
+    if(liveRecords.length)records=liveRecords;
+    if(records.length>1){
+      var byParty={};
+      records.forEach(function(r){
+        var k=String(r.organization_id||'')+':'+String(r.party_ref||'');
+        if(!byParty[k]||String(r.updated_at||'')>String(byParty[k].updated_at||''))byParty[k]=r;
+      });
+      records=Object.keys(byParty).map(function(k){return byParty[k];});
+    }
     if(records.length===1){adoptPartyCloud(records[0],auth);return;}
     var b=open('Choose your Party ledger','Only ledgers authorized for your verified email are listed.');
     b.innerHTML=records.map(function(r,i){var p=r.data&&r.data.parties&&r.data.parties[0]||{};return '<button type="button" class="aympo-btn" data-cloud-party="'+i+'">'+esc(p.name||r.party_ref)+'</button>';}).join('');
@@ -44763,8 +44961,11 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     SET('users',[user]);S.phoneAuth=auth;S.emailAuth=auth;S.mobile=p.mobile||'';
     window.aymPartyReadOnlyCloud=true;
     var storageKeys=G('S',{});if(storageKeys.session)localStorage.removeItem(storageKeys.session);
+    try{if(typeof supabaseClearSession==='function')supabaseClearSession();}catch(sc){}
     try{localStorage.setItem('aym_login_door_v1','party');}catch(e){}
     savePhoneAuthSession(true);
+    var pwField=q('#loginPassword');if(pwField)pwField.value='';
+    var errField=q('#loginError');if(errField)errField.textContent='';
     close();loginAs(user,'Email Cloud');
     /* A Cloud Party reads their own books; only the write path is hidden.
        Messages and the guarantor-change form are served by the projection and
@@ -44776,6 +44977,10 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     toast('તમારો પોતાનો cloud હિસાબ મળ્યો. આ view ફક્ત વાંચવા માટે છે.');
   }
   window.AYMPO = {
+    adoptPartyRow: function(row,auth,config){
+      if(config)S.phoneAuthConfig=config;
+      adoptPartyCloud(row,auth);
+    },
     createPartyRegistrationInvite: async function(tokenHash){
       if(typeof isAdmin!=='function'||!isAdmin())throw new Error('Admin sign-in required.');
       var auth=await supabaseEnsureAdmin(),syncKey=String(cloudCfg.supabaseSyncKey||'main').trim()||'main';
@@ -50108,7 +50313,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   body #settingsModal .settings-section-heading > .la-header-party-controls { gap:5px !important; }
 }
 </style>
- <script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-13"></script>
+ <script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-14"></script>
  <script defer src="./admin-account-recovery.js?v=admin-recovery-7"></script>
 <style id="settings-options-compact-preview-v1">
 @media screen {

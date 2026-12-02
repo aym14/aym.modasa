@@ -1103,6 +1103,27 @@ const ledger = (n) => ({ _meta: { recordCount: n }, entries: n ? [{ id: 'e1' }] 
 
 })().then(function(){}, function(e){ failures.push("sync-name drift: " + (e && e.message)); });
 
+function anyDeviceMobileCloudLoginChecks() {
+  const partyJs = fs.readFileSync(path.join(__dirname, '..', 'site', 'party-mobile-email-login.js'), 'utf8');
+  check('mobile+password login falls back to admin-password-auth when party-password-auth refuses',
+    /\/functions\/v1\/admin-password-auth/.test(partyJs) &&
+    /window\.aymTryCloudAdminLogin=tryCloudAdminLogin/.test(partyJs) &&
+    /tryCloudAdminLogin\(\{mobile:mobile\},password,button/.test(partyJs));
+  check('mobile-only Party login does not require party.email',
+    !/!party\.email\)/.test(partyJs) &&
+    /pickLivePartyRow\(matches\)/.test(partyJs));
+  check('authenticated Party session adopts live cloud data immediately when AYMPO.adoptPartyRow is available',
+    /window\.AYMPO\.adoptPartyRow\(chosen,fullAuth,c\)/.test(partyJs) &&
+    /adoptPartyRow:\s*function\(row,auth,config\)/.test(html));
+  check('cloud Admin login pulls and merges the full ledger immediately before opening the dashboard',
+    /window\.aymCompleteCloudAdminLogin\s*=\s*async function/.test(html) &&
+    /var row = await supabaseFetchRow\(\);[\s\S]{0,160}await nsMergeApply\(row\.data\);/.test(html) &&
+    /window\.aymTryCloudAdminLogin\(/.test(html));
+  check('finishPartyCloudLogin filters backup snapshots so a Party opens its live ledger directly',
+    /var liveRecords=records\.filter\(function\(r\)\{return r&&!\/_\(presync\|prezero\)\/i\.test\(String\(r\.sync_key\|\|''\)\);\}\);/.test(html));
+}
+anyDeviceMobileCloudLoginChecks();
+
 function report() {
   if (failures.length) {
     console.error('FAIL: login-time cloud bootstrap');

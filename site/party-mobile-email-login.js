@@ -134,38 +134,105 @@
   }
   function authLogout(c,access){if(access)fetch(c.url+'/auth/v1/logout',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+access}}).catch(function(){});}
   function clearLocalLedgerSession(){try{localStorage.removeItem('fm_session_v1');}catch(_){} }
+  function pickLivePartyRow(rows){
+    if(!Array.isArray(rows)||!rows.length)return null;
+    var live=rows.filter(function(r){return r&&!/_(presync|prezero)/i.test(String(r.sync_key||''));});
+    var pool=live.length?live:rows;
+    pool.sort(function(a,b){return String(b&&b.updated_at||'').localeCompare(String(a&&a.updated_at||''));});
+    return pool[0]||null;
+  }
 
   async function finalizeAuthenticatedPartySession(c,auth,user,party,root){
     var response=await fetch(c.url+'/rest/v1/rpc/aym_my_party_data',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+auth.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
     var rows=await response.json().catch(function(){return null;});
     if(!response.ok||!Array.isArray(rows)){var dataError=new Error('party_data_forbidden');dataError.status=response.status;dataError.code='party_data_forbidden';throw dataError;}
     var matches=rows.filter(function(row){return String(row.organization_id)===String(party.organization_id)&&String(row.party_ref)===String(party.party_ref);});
-    var partyData=matches.length===1&&matches[0].data;
-    var partyRow=partyData&&Array.isArray(partyData.parties)&&partyData.parties.find(function(p){return p&&String(p.id)===String(party.party_ref)&&String(p.email||'').trim().toLowerCase()===String(party.email).trim().toLowerCase();});
+    var chosen=pickLivePartyRow(matches);
+    var partyData=chosen&&chosen.data;
+    var partyRow=partyData&&Array.isArray(partyData.parties)&&partyData.parties.find(function(p){return p&&String(p.id)===String(party.party_ref);});
     if(!partyRow){var syncErr=new Error('party_record_not_synced');syncErr.code='party_record_not_synced';throw syncErr;}
     var mobile10Digits=norm(party.mobile||partyRow.mobile);
+    var partyEmail=String(party.email||partyRow.email||'').trim().toLowerCase();
+    try{if(typeof window.supabaseClearSession==='function')window.supabaseClearSession();}catch(_){}
     clearLocalLedgerSession();
-    localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:mobile10Digits?'+91'+mobile10Digits:'',email:String(party.email).trim().toLowerCase(),portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
+    localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:mobile10Digits?'+91'+mobile10Digits:'',email:partyEmail,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
     try{localStorage.setItem('aym_login_door_v1','party');}catch(_){}
     if(root)showError(root,'✅ સફળ! Party ખાતું ખોલી રહ્યા છીએ…',true);
+    if(window.AYMPO&&typeof window.AYMPO.adoptPartyRow==='function'){
+      remove();
+      var fullAuth=Object.assign({},auth,{user:user});
+      window.AYMPO.adoptPartyRow(chosen,fullAuth,c);
+      try{if(window.AYMPartyCloud&&typeof window.AYMPartyCloud.pushConnect==='function')window.AYMPartyCloud.pushConnect();}catch(_){}
+      try{if(window.AYMPartyCloud&&typeof window.AYMPartyCloud.syncLive==='function')setTimeout(function(){window.AYMPartyCloud.syncLive(false,true);},300);}catch(_){}
+      return true;
+    }
     setTimeout(function(){location.reload();},250);
+    return true;
+  }
+
+  async function tryCloudAdminLogin(identity,passwordValue,button,opts){
+    var options=opts||{};
+    var idObj=typeof identity==='object'&&identity?identity:{};
+    var mobile=norm(idObj.mobile||(typeof identity==='string'&&identity.indexOf('@')<0?identity:''));
+    var rawEmail=String(idObj.email||(typeof identity==='string'&&identity.indexOf('@')>=0?identity:'')).trim().toLowerCase();
+    var email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)?rawEmail:'';
+    var password=String(passwordValue||'');
+    var error=document.getElementById('loginError');
+    if((!mobile&&!email)||password.length<6)return false;
+    var oldHtml=button&&!options.keepButton?button.innerHTML:null;
+    if(button&&!options.keepButton){button.disabled=true;button.innerHTML='વેરિફાઇ કરી ક્લાઉડ ડેટા લવાય છે…';}
+    try{
+      var c=state.config||await cfg();state.config=c;
+      var payload={action:'login',password:password};
+      if(mobile)payload.mobile=mobile;
+      if(email)payload.email=email;
+      var result=await postJson(c.url+'/functions/v1/admin-password-auth',{'apikey':c.key,'Content-Type':'application/json'},payload);
+      var auth=result.session||{},user=result.user||{},admin=result.admin||{};
+      if(!auth.access_token||!auth.refresh_token||!user.id||!admin.organization_id||(user.app_metadata&&user.app_metadata.aym_party_login===true)){
+        authLogout(c,auth.access_token);
+        throw new Error('invalid_admin_credentials');
+      }
+      if(typeof window.aymCompleteCloudAdminLogin==='function'){
+        if(button&&!options.keepButton)button.innerHTML='ક્લાઉડથી બધો ડેટા આવી રહ્યો છે…';
+        var done=await window.aymCompleteCloudAdminLogin(c,result,password,options);
+        if(done)return true;
+      }
+      return false;
+    }catch(e){
+      if(!options.silentError&&error){
+        var adminMessages={
+          too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',
+          invalid_admin_credentials:'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે.'
+        };
+        error.textContent=adminMessages[e&&e.code]||adminMessages[e&&e.message]||(e&&e.status?'લોગિન સેવા તરફથી ભૂલ ('+e.status+') આવી.':'લોગિન માટે સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.');
+      }
+      if(options.rethrow)throw e;
+      return false;
+    }finally{
+      if(button&&!options.keepButton){button.disabled=false;button.innerHTML=oldHtml||'લોગિન કરો';}
+    }
   }
 
   async function signIn(root,password){
     var c=state.config||await cfg();state.config=c;
-    var result=await postJson(c.url+'/functions/v1/party-password-auth',{'apikey':c.key,'Content-Type':'application/json'},{action:'login',email:state.email,password:password});
-    var auth=result.session||{},user=result.user||{};
+    var payload=state.mobile?{action:'login',mobile:state.mobile,password:password}:{action:'login',email:state.email,password:password};
+    var result=await postJson(c.url+'/functions/v1/party-password-auth',{'apikey':c.key,'Content-Type':'application/json'},payload);
+    var auth=result.session||{},user=result.user||{},party=result.party||{};
     if(!auth.access_token||!auth.refresh_token||!user.id||!user.email_confirmed_at||!user.app_metadata||user.app_metadata.aym_party_login!==true){
-      authLogout(c,auth.access_token);throw new Error('આ ઈમેલ માટે Party પાસવર્ડ ખાતું મળ્યું નથી. પહેલા રજિસ્ટ્રેશન અથવા પાસવર્ડ સેટ કરો.');
+      authLogout(c,auth.access_token);throw new Error('આ ખાતા માટે Party પાસવર્ડ ખાતું મળ્યું નથી. પહેલા રજિસ્ટ્રેશન અથવા પાસવર્ડ સેટ કરો.');
+    }
+    if(party.organization_id&&party.party_ref){
+      await finalizeAuthenticatedPartySession(c,auth,user,party,root);
+      return true;
     }
     var response=await fetch(c.url+'/rest/v1/rpc/aym_my_party_data',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+auth.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
     var rows=await response.json().catch(function(){return null;});
     if(!response.ok||!Array.isArray(rows)){var dataError=new Error('Party data access failed.');dataError.status=response.status;dataError.code='party_data_forbidden';throw dataError;}
     var matches=[];
     rows.forEach(function(row){var parties=row&&row.data&&Array.isArray(row.data.parties)?row.data.parties:[];parties.forEach(function(p){if(p&&String(p.email||'').trim().toLowerCase()===state.email&&String(p.id||'')===String(row.party_ref||''))matches.push(row);});});
-    var identities=Array.from(new Set(matches.map(function(row){return String(row.organization_id)+':'+String(row.party_ref);} )));
-    if(identities.length!==1){authLogout(c,auth.access_token);var mappingError=new Error('Party record mapping failed.');mappingError.code=identities.length?'party_mobile_ambiguous':'party_record_not_synced';throw mappingError;}
-    var partyMobile='';matches.forEach(function(row){(row.data&&row.data.parties||[]).forEach(function(p){if(String(p.id||'')===String(row.party_ref||''))partyMobile=norm(p.mobile);});});
+    var chosen=pickLivePartyRow(matches);
+    if(!chosen){authLogout(c,auth.access_token);var mappingError=new Error('Party record mapping failed.');mappingError.code='party_record_not_synced';throw mappingError;}
+    var partyMobile='';(chosen.data&&chosen.data.parties||[]).forEach(function(p){if(String(p.id||'')===String(chosen.party_ref||''))partyMobile=norm(p.mobile);});
     clearLocalLedgerSession();
     localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:partyMobile?'+91'+partyMobile:'',email:state.email,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
     try{localStorage.setItem('aym_login_door_v1','party');}catch(_){}
@@ -176,20 +243,38 @@
   async function loginFromMain(mobileValue,passwordValue,button){
     var mobile=norm(mobileValue),password=String(passwordValue||''),error=document.getElementById('loginError');
     if(error)error.textContent='';
-    if(mobile.length!==10){if(error)error.textContent='યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર નાખો.';return;}
-    if(!password){if(error)error.textContent='તમારો Party પાસવર્ડ નાખો.';return;}
+    if(mobile.length!==10){if(error)error.textContent='યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર લખો.';return false;}
+    if(!password){if(error)error.textContent='તમારો પાસવર્ડ લખો.';return false;}
     var oldHtml=button&&button.innerHTML;if(button){button.disabled=true;button.innerHTML='ચકાસાઈ રહ્યું છે…';}
     try{
       var c=state.config||await cfg();state.config=c;
-      var result=await postJson(c.url+'/functions/v1/party-password-auth',{'apikey':c.key,'Content-Type':'application/json'},{action:'login',mobile:mobile,password:password});
-      var auth=result.session||{},user=result.user||{},party=result.party||{};
-      if(!auth.access_token||!auth.refresh_token||!user.id||!user.app_metadata||user.app_metadata.aym_party_login!==true||!party.organization_id||!party.party_ref||!party.email){authLogout(c,auth.access_token);throw new Error('invalid_party_credentials');}
-      await finalizeAuthenticatedPartySession(c,auth,user,party,null);
-      if(error)error.textContent='Party ડેશબોર્ડ ખોલી રહ્યા છીએ…';
+      var partyErr=null;
+      try{
+        var result=await postJson(c.url+'/functions/v1/party-password-auth',{'apikey':c.key,'Content-Type':'application/json'},{action:'login',mobile:mobile,password:password});
+        var auth=result.session||{},user=result.user||{},party=result.party||{};
+        if(!auth.access_token||!auth.refresh_token||!user.id||!user.app_metadata||user.app_metadata.aym_party_login!==true||!party.organization_id||!party.party_ref){authLogout(c,auth.access_token);throw new Error('invalid_party_credentials');}
+        if(button)button.innerHTML='ક્લાઉડથી બધો ડેટા આવી રહ્યો છે…';
+        await finalizeAuthenticatedPartySession(c,auth,user,party,null);
+        if(error)error.textContent='';
+        return true;
+      }catch(pe){
+        partyErr=pe;
+      }
+      /* જો આ મોબાઇલ પાર્ટી ખાતામાં ન ખૂલે (દા.ત. નવા ડિવાઇસ પર એડમિન મોબાઇલ + પાસવર્ડ),
+         તો તરત જ એડમિન ક્લાઉડ લોગિન ચકાસીને બધો ડેટા ઓટોમેટિક લાવો. */
+      if(partyErr&&(partyErr.code==='invalid_party_credentials'||partyErr.message==='invalid_party_credentials'||partyErr.status===401)){
+        var adminOk=await tryCloudAdminLogin({mobile:mobile},password,button,{keepButton:true,silentError:true});
+        if(adminOk){
+          if(error)error.textContent='';
+          return true;
+        }
+      }
+      throw partyErr;
     }catch(e){
-      var messages={too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',invalid_party_credentials:'મોબાઇલ નંબર અથવા Party પાસવર્ડ ખોટો છે. (નવા સભ્ય હો તો નીચે “નવું પાર્ટી રજિસ્ટ્રેશન” પર ક્લિક કરો.)',party_data_forbidden:'લોગિન થયું, પરંતુ Party ledger access મળ્યો નથી. Admin પાસે Sync અને permissions ચકાસાવો.',party_record_not_synced:'Party record synced નથી. Admin પાસે Partyની વિગતો Sync કરાવો.'};
+      var messages={too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',invalid_party_credentials:'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે. (નવા પાર્ટી સભ્ય હો તો નીચે “નવું પાર્ટી રજિસ્ટ્રેશન” પર ક્લિક કરો.)',party_data_forbidden:'લોગિન થયું, પરંતુ Party ledger access મળ્યો નથી. Admin પાસે Sync અને permissions ચકાસાવો.',party_record_not_synced:'Party record synced નથી. Admin પાસે Partyની વિગતો Sync કરાવો.'};
       if(error)error.textContent=messages[e&&e.code]||messages[e&&e.message]||(e&&e.status?'લોગિન સેવા તરફથી ભૂલ ('+e.status+') આવી.':'લોગિન માટે સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.');
-    }finally{if(button){button.disabled=false;button.innerHTML=oldHtml||'પાર્ટી પાસવર્ડથી લોગિન';}}
+      return false;
+    }finally{if(button){button.disabled=false;button.innerHTML=oldHtml||'લોગિન કરો';}}
   }
 
   async function login(root,button){
@@ -524,6 +609,7 @@
   function setupEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startOtpFlow(root,mobile);if(mobile.length===10)sendOtp(root,root.querySelector('[data-main]'));}
   function registerEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startRegistrationFlow(root,mobile);if(mobile.length===10)verifyRegistrationMobile(root,root.querySelector('[data-main]'));}
   window.AYMPartyPasswordLogin={open:loginEntry,setup:setupEntry,register:registerEntry,login:loginFromMain};
+  window.aymTryCloudAdminLogin=tryCloudAdminLogin;
   function install(){
     var api=window.AYMPO;if(!api)return;
     if(!api.loginWithPhone||!api.loginWithPhone.__aymSeparatePassword){

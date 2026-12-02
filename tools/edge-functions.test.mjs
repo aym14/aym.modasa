@@ -25,6 +25,12 @@ let snapshotRows = [];
 let firstGrantFails = false;
 let tokenGrants = 0;
 let adminUsersUpdated = 0;
+let orphanPhoneRow = null;
+let orphanRebindPatches = 0;
+let adminGrantEmail = '';
+let adminGrantPassword = '';
+let adminMemberRows = [];
+let adminTokenIsParty = false;
 
 globalThis.fetch = async (u, opts = {}) => {
   if (u.includes('fast2sms.com/dev/bulkV2')) {
@@ -52,8 +58,12 @@ globalThis.fetch = async (u, opts = {}) => {
   }
   if (u.includes('/auth/v1/logout')) return new Response('', { status: 204 });
   if (u.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'u1', email: 'a@b.in', email_confirmed_at: 'x' }));
+  if (u.includes('/rest/v1/aym_party_password_accounts?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
+  if (u.includes('/rest/v1/aym_party_auth_links?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
+  if (u.includes('/rest/v1/aym_org_members?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
   if (u.includes('aym_org_members?select=')) {
     if (u.includes('role=eq.admin')) {
+      if (adminMemberRows.length) return new Response(JSON.stringify(adminMemberRows));
       return new Response(JSON.stringify(isAdminMember ? [{ organization_id: '11111111-1111-4111-8111-111111111111', role: 'admin', is_active: true }] : []));
     }
     if (u.includes('11111111-1111-4111-8111-111111111111')) {
@@ -76,7 +86,10 @@ globalThis.fetch = async (u, opts = {}) => {
   }
   if (u.includes('aym_cloud_ledger_snapshots')) return new Response(JSON.stringify(snapshotRows));
   if (u.includes('/rest/v1/rpc/aym_party_identity')) return new Response(JSON.stringify(ownIdentity));
-  if (u.includes('aym_party_password_accounts?select')) return new Response(JSON.stringify(accountExists ? [{ auth_user_id: 'au1' }] : []));
+  if (u.includes('aym_party_password_accounts?select')) {
+    if (u.includes('phone=eq.')) return new Response(JSON.stringify(orphanPhoneRow ? [orphanPhoneRow] : []));
+    return new Response(JSON.stringify(accountExists ? [{ auth_user_id: 'au1' }] : []));
+  }
   if (u.includes('/auth/v1/admin/users')) {
     if ((opts.method || 'GET') === 'POST') {
       if (aliasCreateFails) {
@@ -87,10 +100,26 @@ globalThis.fetch = async (u, opts = {}) => {
     if ((opts.method || 'GET') === 'GET' && u.includes('/admin/users?page=')) {
       return new Response(JSON.stringify({ users: authUsersOnDisk, aud: 'authenticated' }));
     }
+    if ((opts.method || 'GET') === 'GET' && u.includes('/admin/users/au-orphan')) {
+      return new Response(JSON.stringify({ id: 'au-orphan', email: 'party-oldalias@login.aym.invalid' }));
+    }
     if ((opts.method || 'GET') === 'PUT') adminUsersUpdated++;
     return new Response(JSON.stringify({ id: 'au1' }));
   }
   if (u.includes('/auth/v1/token')) {
+    const body = JSON.parse(opts.body || '{}');
+    if (adminGrantEmail) {
+      if (String(body.email || '').toLowerCase() === adminGrantEmail && body.password === adminGrantPassword) {
+        tokenGrants++;
+        return new Response(JSON.stringify({
+          access_token: 'adm-tok',
+          refresh_token: 'adm-ref',
+          expires_in: 3600,
+          user: { id: 'adm-u1', email: adminGrantEmail, email_confirmed_at: '2026-01-01T00:00:00Z', app_metadata: adminTokenIsParty ? { aym_party_login: true } : {} },
+        }));
+      }
+      return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 });
+    }
     /* An alias the account does not own is rejected by GoTrue: "user not found".
        The handler must re-point the user once and still sign in. */
     if (firstGrantFails) {
@@ -100,7 +129,8 @@ globalThis.fetch = async (u, opts = {}) => {
       return new Response(JSON.stringify({ error: 'invalid_grant', error_description: 'User not found' }), { status: 400 });
     }
     tokenGrants++;
-    return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', user: { id: 'au1', app_metadata: { aym_party_login: true } } }));
+    const uid = orphanPhoneRow && body.email === 'party-oldalias@login.aym.invalid' ? 'au-orphan' : (orphanPhoneRow ? 'au-orphan' : 'au1');
+    return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', user: { id: uid, app_metadata: { aym_party_login: true } } }));
   }
   return new Response('', { status: 201 });
 };
@@ -146,6 +176,9 @@ assert.equal(r.status, 200, 'a Party with only a mobile number (no e-mail anywhe
 const mobileLogin = await r.json();
 assert.equal(mobileLogin.party.party_ref, 'p1');
 assert.equal(mobileLogin.party.mobile, '+919999999999');
+assert.equal(mobileLogin.session.access_token, 'a', 'session must carry access_token directly (not wrapped in { ok, auth })');
+assert.equal(mobileLogin.session.refresh_token, 'r', 'session must carry refresh_token directly');
+assert.equal(mobileLogin.user.id, 'au1', 'top-level user.id must be present');
 r = await post(h, { action: 'login', email: 'a@b.in', password: '12345678' });
 assert.equal(r.status, 400, 'an e-mail address is no longer a login identity');
 r = await post(h, { action: 'login', mobile: '8888888888', password: '12345678' });
@@ -168,9 +201,24 @@ assert.equal(tokenGrants, 1, 'the password grant is retried after the re-point')
 r = await post(h, { action: 'login', mobile: '9999999999', password: '12345678' });
 assert.equal(r.status, 200, 'a duplicated mobile still logs in');
 assert.equal((await r.json()).party.party_ref, 'p1', 'the Party that owns the password account is the one signed in');
+/* An orphaned password account pointing at a deleted party_ref for the same
+   mobile is verified FIRST, then safely re-bound to the live party_ref. */
+accountExists = false;
+orphanPhoneRow = { auth_user_id: 'au-orphan', party_ref: 'p-deleted', phone: '+919999999999' };
+orphanRebindPatches = 0;
+snapshotRows = [{ organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-live', name: 'A B', mobile: '+919999999999' }] }];
+r = await post(h, { action: 'login', mobile: '9999999999', password: '12345678' });
+assert.equal(r.status, 200, 'an orphaned party_ref is rebound after verifying password');
+const reboundBody = await r.json();
+assert.equal(reboundBody.party.party_ref, 'p-live');
+assert.equal(reboundBody.session.access_token, 'a');
+assert.equal(reboundBody.user.id, 'au-orphan');
+assert.equal(orphanRebindPatches, 3, 'password_accounts, auth_links and org_members are all rebound');
+orphanPhoneRow = null;
+accountExists = true;
 for (let i = 0; i < 12; i++) r = await post(h, { action: 'login', mobile: '9999999999', password: 'wrong-pass' });
 assert.equal(r.status, 429, 'login is rate limited');
-console.log('PASS: party-password-auth (login, set_password, enumeration, rate limit)');
+console.log('PASS: party-password-auth (login, set_password, orphan rebind, enumeration, rate limit)');
 
 h = await load('party-bootstrap');
 const preflight = await h(new Request('https://f/', { method: 'OPTIONS' }));
@@ -375,3 +423,64 @@ assert.equal(r.status, 200, 'an existing Auth address does not fail the registra
 assert.equal((await r.json()).ok, true);
 aliasCreateFails = false;
 console.log('PASS: party-mobile-registration (mobile-only registration, optional e-mail)');
+
+// 6. admin-password-auth: any-device Admin login via mobile OR email + password.
+h = await load('admin-password-auth');
+snapshotRows = [
+  {
+    organization_id: 'org-live',
+    sync_key: 'default_presync_backup_20261130',
+    updated_at: '2026-12-02T10:00:00Z',
+    users: [{ id: 'old-adm', role: 'admin', username: '+919426674770', mobile: '+919426674770', email: 'modasa.aym@gmail.com', name: 'Old Backup' }],
+  },
+  {
+    organization_id: 'org-live',
+    sync_key: 'default',
+    updated_at: '2026-12-01T10:00:00Z',
+    users: [{ id: 'adm-1', role: 'admin', username: '+919426674770', mobile: '+919426674770', email: 'modasa.aym@gmail.com', name: 'ANSAR YUVA MANDAL' }],
+  },
+];
+adminGrantEmail = 'modasa.aym@gmail.com';
+adminGrantPassword = 'AdminSecretPassword99';
+adminMemberRows = [{ organization_id: 'org-live', role: 'admin', is_active: true }];
+adminTokenIsParty = false;
+
+r = await post(h, { action: 'login', mobile: '9426674770', password: 'AdminSecretPassword99' });
+assert.equal(r.status, 200, 'Admin mobile + password succeeds');
+const adminMobBody = await r.json();
+assert.equal(adminMobBody.session.access_token, 'adm-tok');
+assert.equal(adminMobBody.session.refresh_token, 'adm-ref');
+assert.equal(adminMobBody.user.id, 'adm-u1');
+assert.equal(adminMobBody.admin.organization_id, 'org-live');
+assert.equal(adminMobBody.admin.sync_key, 'default', 'live snapshot wins over backup snapshot');
+assert.equal(adminMobBody.admin.email, 'modasa.aym@gmail.com');
+
+r = await post(h, { action: 'login', email: 'modasa.aym@gmail.com', password: 'AdminSecretPassword99' });
+assert.equal(r.status, 200, 'Admin email + password also succeeds');
+assert.equal((await r.json()).admin.sync_key, 'default');
+
+r = await post(h, { action: 'login', mobile: '9426674770', password: 'WrongPassword99' });
+assert.equal(r.status, 401, 'wrong password is refused');
+assert.equal((await r.json()).error, 'invalid_admin_credentials');
+
+r = await post(h, { action: 'login', mobile: '8888888888', password: 'AdminSecretPassword99' });
+assert.equal(r.status, 401, 'unknown mobile returns identical generic refusal');
+assert.equal((await r.json()).error, 'invalid_admin_credentials');
+
+adminTokenIsParty = true;
+r = await post(h, { action: 'login', mobile: '9426674770', password: 'AdminSecretPassword99' });
+assert.equal(r.status, 401, 'a Party auth user can never log in through admin-password-auth');
+adminTokenIsParty = false;
+
+adminMemberRows = [];
+isAdminMember = false;
+r = await post(h, { action: 'login', mobile: '9426674770', password: 'AdminSecretPassword99' });
+assert.equal(r.status, 401, 'a user without an active admin membership is refused');
+adminMemberRows = [{ organization_id: 'org-live', role: 'admin', is_active: true }];
+
+for (let i = 0; i < 12; i++) r = await post(h, { action: 'login', mobile: '9426674770', password: 'wrong-pass' });
+assert.equal(r.status, 429, 'admin-password-auth is rate limited');
+adminGrantEmail = '';
+adminGrantPassword = '';
+adminMemberRows = [];
+console.log('PASS: admin-password-auth (mobile/email login, live snapshot priority, party/member guard, rate limit)');
