@@ -63,23 +63,62 @@ async function ledgerParties(url: string, serviceKey: string): Promise<LedgerPar
   return out;
 }
 
+const BACKUP_KEY_RE = /_(presync|prezero)/i;
+
 /* One mobile may legitimately appear twice (a real handset and, say, the mobile
    an Admin used as a placeholder). A login is only allowed when exactly one
    ledger Party carries it AND it owns a password account, otherwise the answer
-   is the same generic refusal. */
-async function findTarget(url: string, serviceKey: string, mobile: string): Promise<Target[]> {
-  const found = new Map<string, Target>();
-  for (const party of await ledgerParties(url, serviceKey)) {
+   is the same generic refusal. Live snapshots always rank ahead of backup
+   snapshots so a party signs into its current ledger rather than a pre-sync copy. */
+async function findTarget(url: string, serviceKey: string, mobile: string, allParties?: LedgerParty[]): Promise<Target[]> {
+  const parties = allParties || await ledgerParties(url, serviceKey);
+  const live = new Map<string, Target>();
+  const backup = new Map<string, Target>();
+  for (const party of parties) {
     if (mobile10(party.mobile) !== mobile) continue;
     const key = party.organization_id + ':' + party.party_ref;
-    found.set(key, {
+    const target: Target = {
       organization_id: party.organization_id,
       party_ref: party.party_ref,
       email: party.email,
       mobile: party.mobile,
-    });
+    };
+    if (BACKUP_KEY_RE.test(party.sync_key)) backup.set(key, target);
+    else live.set(key, target);
   }
-  return Array.from(found.values());
+  if (live.size > 0) return Array.from(live.values());
+  return Array.from(backup.values());
+}
+
+async function rebindOrphanedPartyAccount(
+  url: string,
+  serviceKey: string,
+  oldOrgId: string,
+  oldPartyRef: string,
+  authUserId: string,
+  target: Target,
+): Promise<void> {
+  await rest(
+    url,
+    serviceKey,
+    'aym_party_password_accounts?organization_id=eq.' + encodeURIComponent(oldOrgId) + '&party_ref=eq.' + encodeURIComponent(oldPartyRef) + '&auth_user_id=eq.' + encodeURIComponent(authUserId),
+    'PATCH',
+    { party_ref: target.party_ref, phone: target.mobile, updated_at: new Date().toISOString() },
+  );
+  await rest(
+    url,
+    serviceKey,
+    'aym_party_auth_links?organization_id=eq.' + encodeURIComponent(oldOrgId) + '&auth_user_id=eq.' + encodeURIComponent(authUserId),
+    'PATCH',
+    { party_ref: target.party_ref },
+  );
+  await rest(
+    url,
+    serviceKey,
+    'aym_org_members?organization_id=eq.' + encodeURIComponent(oldOrgId) + '&auth_user_id=eq.' + encodeURIComponent(authUserId) + '&role=eq.party',
+    'PATCH',
+    { party_ref: target.party_ref, is_active: true },
+  );
 }
 
 async function ownParty(url: string, serviceKey: string, identity: string): Promise<Target | null> {
@@ -191,31 +230,73 @@ async function handle(request: Request): Promise<Response> {
          A single candidate keeps the old, cheaper path. */
       if (targets.length === 0) return json({ error: 'invalid_party_credentials' }, 401);
       if (targets.length > 1 && tooMany('pw-login-multi:' + mobile, 10, 15 * 60_000)) return json({ error: 'too_many_attempts' }, 429);
+      let livePartyRefs: Set<string> | null = null;
       for (const target of targets) {
         const accountPath = 'aym_party_password_accounts?select=auth_user_id&organization_id=eq.' + encodeURIComponent(target.organization_id) + '&party_ref=eq.' + encodeURIComponent(target.party_ref);
         const accountResponse = await fetch(url + '/rest/v1/' + accountPath, { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey }, cache: 'no-store' });
         const accounts = await accountResponse.json().catch(() => null);
-        if (!accountResponse.ok || !Array.isArray(accounts) || accounts.length !== 1 || !accounts[0]?.auth_user_id) continue;
-        const authUserId = String(accounts[0].auth_user_id);
-        const alias = await partyAlias(target);
-        let auth = await passwordGrant(url, publishable, alias, password);
-        if (!isPartySession(auth, authUserId)) {
-          /* The mapping may predate this alias — an account created before the
-             key was derived, or one made under an older party_ref. GoTrue then
-             answers "user not found" for the grant, which used to surface as a
-             failed sign-in (and once as a 500). Re-point the user at the alias
-             and try once more; the Admin API keeps auth.users and
-             auth.identities in step, which is why this cannot be done from SQL. */
-          try {
+        if (accountResponse.ok && Array.isArray(accounts) && accounts.length === 1 && accounts[0]?.auth_user_id) {
+          const authUserId = String(accounts[0].auth_user_id);
+          const alias = await partyAlias(target);
+          let grant = await passwordGrant(url, publishable, alias, password);
+          if (!isPartySession(grant, authUserId)) {
+            /* The mapping may predate this alias — an account created before the
+               key was derived, or one made under an older party_ref. GoTrue then
+               answers "user not found" for the grant, which used to surface as a
+               failed sign-in (and once as a 500). Re-point the user at the alias
+               and try once more; the Admin API keeps auth.users and
+               auth.identities in step, which is why this cannot be done from SQL. */
+            try {
+              await authAdmin(url, serviceKey, 'PUT', '/' + encodeURIComponent(authUserId), {
+                email: alias, email_confirm: true,
+                app_metadata: { aym_party_login: true },
+              });
+            } catch (_) { continue; }
+            grant = await passwordGrant(url, publishable, alias, password);
+            if (!isPartySession(grant, authUserId)) continue;
+          }
+          return json({ session: grant.auth, user: grant.auth.user, party: { organization_id: target.organization_id, party_ref: target.party_ref, email: target.email, mobile: target.mobile } });
+        }
+
+        /* If the Admin deleted and re-added this Party under a new party_ref,
+           the password account may still point at the removed party_ref for the
+           same phone in the same organization. Verify the password FIRST against
+           the existing Auth user; only after verification succeeds, re-bind the
+           orphaned mapping to the live party_ref so the Party lands directly in
+           its live cloud ledger. */
+        const byPhonePath = 'aym_party_password_accounts?select=auth_user_id,party_ref,phone&organization_id=eq.' + encodeURIComponent(target.organization_id) + '&phone=eq.' + encodeURIComponent('+91' + mobile);
+        const byPhoneResp = await fetch(url + '/rest/v1/' + byPhonePath, { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey }, cache: 'no-store' });
+        const byPhoneRows = await byPhoneResp.json().catch(() => null);
+        if (!byPhoneResp.ok || !Array.isArray(byPhoneRows) || byPhoneRows.length !== 1 || !byPhoneRows[0]?.auth_user_id) continue;
+        const orphan = byPhoneRows[0];
+        const oldRef = String(orphan.party_ref || '');
+        if (!livePartyRefs) {
+          livePartyRefs = new Set<string>();
+          for (const lp of await ledgerParties(url, serviceKey)) {
+            if (!BACKUP_KEY_RE.test(lp.sync_key)) livePartyRefs.add(lp.organization_id + ':' + lp.party_ref);
+          }
+        }
+        if (!oldRef || oldRef === target.party_ref || livePartyRefs.has(target.organization_id + ':' + oldRef)) continue;
+        const authUserId = String(orphan.auth_user_id);
+        let authUserData: { email?: string; user?: { email?: string } } | null = null;
+        try { authUserData = await authAdmin(url, serviceKey, 'GET', '/' + encodeURIComponent(authUserId)); } catch (_) { continue; }
+        const currentAlias = String(authUserData?.email || authUserData?.user?.email || '').trim().toLowerCase();
+        if (!currentAlias) continue;
+        let grant = await passwordGrant(url, publishable, currentAlias, password);
+        if (!isPartySession(grant, authUserId)) continue;
+        const newAlias = await partyAlias(target);
+        try {
+          await rebindOrphanedPartyAccount(url, serviceKey, target.organization_id, oldRef, authUserId, target);
+          if (currentAlias !== newAlias) {
             await authAdmin(url, serviceKey, 'PUT', '/' + encodeURIComponent(authUserId), {
-              email: alias, email_confirm: true,
+              email: newAlias, email_confirm: true,
               app_metadata: { aym_party_login: true },
             });
-          } catch (_) { continue; }
-          auth = await passwordGrant(url, publishable, alias, password);
-          if (!isPartySession(auth, authUserId)) continue;
-        }
-        return json({ session: auth, user: auth.user, party: { organization_id: target.organization_id, party_ref: target.party_ref, email: target.email, mobile: target.mobile } });
+            const refreshed = await passwordGrant(url, publishable, newAlias, password);
+            if (isPartySession(refreshed, authUserId)) grant = refreshed;
+          }
+        } catch (_) { continue; }
+        return json({ session: grant.auth, user: grant.auth.user, party: { organization_id: target.organization_id, party_ref: target.party_ref, email: target.email, mobile: target.mobile } });
       }
       return json({ error: 'invalid_party_credentials' }, 401);
     }
