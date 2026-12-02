@@ -21,11 +21,11 @@ const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
-assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-7/, 'Admin account recovery must load on the login page');
+assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-8/, 'Admin account recovery must load on the login page');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /await supabaseEnsureAdmin\(\)/, 'Admin recovery must use the protected organization membership check');
 const recoverySource = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
-assert.match(recoverySource, /links\.insertBefore\(button, anchor && anchor\.parentNode === links \? anchor : links\.firstChild\)/,
-  'Admin recovery is one option in the help row — a box above LOG IN made the single-door card look like a second login');
+assert.match(recoverySource, /if \(links\) links\.appendChild\(button\);\n      else login\.appendChild\(button\);/,
+  'Admin recovery is the LAST option in the help row (after Set / Reset Party Password, Need help? and Forgot password?) — a box above LOG IN made the single-door card look like a second login');
 assert.ok(!/login\.insertBefore\(button, submit\)/.test(recoverySource), 'the recovery control must not be re-parented above the submit button again');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /Object\.assign\(cloudCfg, value\)/, 'Admin recovery must update the live cloud config as well as persisted settings');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /cfg\.autoSync = previousAutoSync/, 'Failed Admin recovery must restore the prior Auto Sync setting');
@@ -51,8 +51,8 @@ assert.match(html, /window\.AYMPartyPasswordLogin\.login\(mobile, pw/, 'Party lo
    itself, so there is no Admin/Party tab left to click into the wrong one */
 assert.ok(!/<button class="login-tab/.test(html), 'the login card must not offer two doors again');
 assert.ok(!/id="loginMobile"/.test(html), 'the card asks for an identity once: no second mobile field next to the username field');
-assert.ok(html.indexOf('id="loginUsernameLabelText" data-aym-login-copy="usernameMobile"') > 0, 'the one identity field is labelled mobile-or-username');
-assert.ok(html.indexOf("COPY.en.usernameMobile='MOBILE / USERNAME'") > 0, 'the one identity label names both shapes of identity, never a door');
+assert.ok(html.indexOf('id="loginUsernameLabelText" data-aym-login-copy="usernameMobile"') > 0, 'the one identity field is labelled email, mobile or username');
+assert.ok(html.indexOf("COPY.en.usernameMobile='EMAIL / MOBILE / USERNAME'") > 0, 'the one identity label names every shape of identity (email, mobile, username), never a door');
 assert.ok(html.indexOf('id="partyOtpLoginBtn"') < 0, 'no hidden second login control may sit on the card, or the old wording comes back on inspect');
 assert.ok(!/buttonCopy = isPartyLogin \? 'partyLoginButton'/.test(html), 'the submit button stays "લોગિન કરો" for both doors');
 assert.ok(!/passwordCopy = isPartyLogin/.test(html) && !/copyKey = isPartyLogin/.test(html), 'labels do not flip to Party wording under one door');

@@ -86,8 +86,10 @@
       button.appendChild(label);
       paint(button);
       var links = login.querySelector('.login-links');
-      var anchor = document.getElementById('loginCreatePartyLink');
-      if (links) links.insertBefore(button, anchor && anchor.parentNode === links ? anchor : links.firstChild);
+      /* The Admin-restore option sits at the END of the help row: `Set / Reset Party Password`,
+         `Need help?` and `Forgot password?` keep the top, so the row reads password → help →
+         admin restore. It is still one option among the help links, only in the last slot. */
+      if (links) links.appendChild(button);
       else login.appendChild(button);
       button.addEventListener('click', openPanel);
       wireBox();
