@@ -9,11 +9,11 @@
 - **Cloud સુરક્ષા:** Admin Supabase email/password session (`aym_org_members`, role `admin`)થી પૂર્ણ ledger વાંચી અને લખી શકે છે.
 - **બટન:** `લોગિન કરો` — બટન કોઈ દિશાનું નામ પકડતું નથી, એટલે Party વાળા માટે `પાર્ટી પાસવર્ડથી લોગિન` જેવું લેબલ હવે દેખાતું નથી.
 - **નવું પાર્ટી ખાતું:** `New Party Registration (Verify Mobile)` બટન (`#loginRegisterPartyLink`) `#loginSubmitBtn` ની **બરાબર નીચે** અને "Forgot your password?…" ની લીટીથી પહેલાં આવે છે (v1.2.126; v1.2.124 માં એ LOG IN ની ઉપર હતું, એ પાછું બદલાયું).
-- **ખાતું મળતું નથી?** લોગિન બટનની નીચેની મદદ લિંકોમાં `Admin login મળતું નથી? Email OTPથી account restore કરો` છે — એ લિંક `.login-links` પંક્તિમાં જ રહે (`#loginCreateAdminLink` પછી, `#loginCreatePartyLink` પહેલાં), એટલે Admin/Party બનાવવાની લિંકો સાથે જ દેખાય.
+- **ખાતું મળતું નથી?** લોગિન બટનની નીચેની મદદ લિંકોમાં `Admin login મળતું નથી? Email OTPથી account restore કરો` છે — એ લિંક `.login-links` પંક્તિમાં જ રહે, પણ **છેડે**: `Set / Reset Party Password`, `Need help?`, `Forgot password?` પછી (`#loginForgotLink` પછી), એટલે પહેલાં પાર્ટીના રસ્તા વંચાય અને એડમિન-રીસ્ટોર છેલ્લું રહે.
 - **વિકલ્પ છૂટા દેખાય:** દરેક મદદ લિંક પોતાના ઘેરાલામાં (CSS pill) બેસે, ભાત વચ્ચે નહીં. flex items વચ્ચે `border-left` મૂકવાથી રેખા પંક્તિની બધી ઉંચાઈ ખેંચાય, છુપાયેલી લિંક હોય ત્યારે એ હવામાં ટાંગે, અને એ class લખતો painter બૂટ રોકતો (નીચે).
 - **Admin restore એ કાર્ડનું ચોથું પેનલ (v1.2.127):** એ `Set / Reset Party Password` જેવું જ ખૂલે છે — `#adminRecoveryBlock` કાર્ડની Markup માં જ છે (`#forgotFormBlock` પછી, `.login-footer` પહેલાં), છુપાયેલું. વિકલ્પ દબાવો કેટલે `openPanel()` બાકીનાં પેનલ છુપાવે, પોતાનું બતાવે, ઈમેલ prefill કરે; પાછું આવવા એ જ લિંક `showLoginForm()` વાપરે.
 - **બીજાં પેનલ એને બંધ કરે:** `showSignupForm` / `showForgotForm` / `showVerifyMobileForm` / `showLoginForm` દરેક `hideAdminRecoveryBox()` બોલે — એક જ સમયે કાર્ડનું એક પેનલ, જેમ પાસવર્ડ-બોક્સ લોગિન છુપાવે.
-- **બોક્સ script થી બનતું નથી:** `.form-group`, `.btn-login`, `.login-links` એ જ એને સ્વરૂપ આપે — ઈમેલ ખાનું, OTP ખાનું, બટનો લોગિન કાર્ડ બરોબર, અને શબ્દો boot પહેલાંથી પસંદગીની ભાષામાં. Markup આ HTML માં છે, વર્તન `.js` માં; એ બંનેને `?v=admin-recovery-7` pin જ જોડે રાખે.
+- **બોક્સ script થી બનતું નથી:** `.form-group`, `.btn-login`, `.login-links` એ જ એને સ્વરૂપ આપે — ઈમેલ ખાનું, OTP ખાનું, બટનો લોગિન કાર્ડ બરોબર, અને શબ્દો boot પહેલાંથી પસંદગીની ભાષામાં. Markup આ HTML માં છે, વર્તન `.js` માં; એ બંનેને `?v=admin-recovery-8` pin જ જોડે રાખે.
 - **ખાતું ભૂલી ગયા હો તો:** ડિવાઇસ પર Admin ખાતું ન હોય ત્યારે જ કાર્ડ નીચે `એડમિન ખાતું પુનઃપ્રાપ્ત કરો` દેખાય છે.
 - **નવું મંડળ / Admin:** જ્યારે ડિવાઇસમાં Admin ન હોય ત્યારે જ `નવો એડમિન બનાવો` દેખાય છે.
 

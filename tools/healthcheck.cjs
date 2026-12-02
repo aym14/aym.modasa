@@ -21,11 +21,11 @@ const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
-assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-7/, 'Admin account recovery must load on the login page');
+assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-8/, 'Admin account recovery must load on the login page');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /await supabaseEnsureAdmin\(\)/, 'Admin recovery must use the protected organization membership check');
 const recoverySource = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
-assert.match(recoverySource, /links\.insertBefore\(button, anchor && anchor\.parentNode === links \? anchor : links\.firstChild\)/,
-  'Admin recovery is one option in the help row — a box above LOG IN made the single-door card look like a second login');
+assert.match(recoverySource, /if \(links\) links\.appendChild\(button\);\n      else login\.appendChild\(button\);/,
+  'Admin recovery is the LAST option in the help row (after Set / Reset Party Password, Need help? and Forgot password?) — a box above LOG IN made the single-door card look like a second login');
 assert.ok(!/login\.insertBefore\(button, submit\)/.test(recoverySource), 'the recovery control must not be re-parented above the submit button again');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /Object\.assign\(cloudCfg, value\)/, 'Admin recovery must update the live cloud config as well as persisted settings');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /cfg\.autoSync = previousAutoSync/, 'Failed Admin recovery must restore the prior Auto Sync setting');
