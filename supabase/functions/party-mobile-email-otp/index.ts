@@ -11,12 +11,10 @@ import {
 } from '../_shared/http.ts';
 
 /* Password recovery, keyed by the Party's own mobile number.
-   The identity this function hands to Auth is the Party's portal key
-   (…@login.aym.invalid) when that Party owns a portal row or a password
-   account, and only falls back to a real e-mail address for a legacy Party
-   that the Admin filled in by e-mail alone. Because Auth now also accepts the
-   portal key for both identities, a Party with no e-mail of its own can still
-   reset a password. */
+   The identity this function hands to Auth is the real address the ledger
+   publishes for that Party; a Party the Admin never gave an address falls back
+   to its portal key (…@login.aym.invalid), which is an opaque key rather than
+   a mailbox — nothing can be delivered to it, and the screen says so. */
 const tooMany = createLimiter();
 
 function lastTen(value: unknown): string {
@@ -24,7 +22,11 @@ function lastTen(value: unknown): string {
   return digits.length >= 10 ? digits.slice(-10) : '';
 }
 
-type PartyLookup = { identity: string | null; ambiguous: boolean };
+/* `deliverable` says whether the identity is an address a person can read.
+   A portal key (…@login.aym.invalid) is an opaque key: nothing can ever be
+   delivered to it, so a failure to send to one must never be reported as a
+   broken service. */
+type PartyLookup = { identity: string | null; ambiguous: boolean; deliverable: boolean };
 
 async function serviceGet(url: string, serviceKey: string, path: string): Promise<unknown[] | null> {
   const response = await fetch(url + '/rest/v1/' + path, {
@@ -85,7 +87,7 @@ async function ledgerPartiesByMobile(url: string, serviceKey: string, mobile: st
 
 async function findPartyIdentity(url: string, serviceKey: string, mobile: string): Promise<PartyLookup> {
   const matches = await ledgerPartiesByMobile(url, serviceKey, mobile);
-  if (matches.length !== 1) return { identity: null, ambiguous: matches.length > 1 };
+  if (matches.length !== 1) return { identity: null, ambiguous: matches.length > 1, deliverable: false };
   const match = matches[0];
 
   /* A real address in the ledger is a readable inbox, so it wins; a Party with
@@ -100,8 +102,8 @@ async function findPartyIdentity(url: string, serviceKey: string, mobile: string
   );
   if (portal && portal.length === 1) {
     const key = String((portal[0] as { email?: string })?.email || '');
-    if (ledgerMail) return { identity: ledgerMail, ambiguous: false };
-    if (key) return { identity: key, ambiguous: false };
+    if (ledgerMail) return { identity: ledgerMail, ambiguous: false, deliverable: true };
+    if (key) return { identity: key, ambiguous: false, deliverable: false };
   }
 
   const account = await serviceGet(
@@ -112,10 +114,35 @@ async function findPartyIdentity(url: string, serviceKey: string, mobile: string
   if (account && account.length > 0) {
     // The Party owns a password account but no projection row: never guess an
     // address, let the Admin's next sync repair the projection first.
-    return { identity: null, ambiguous: false };
+    return { identity: null, ambiguous: false, deliverable: false };
   }
 
-  return { identity: ledgerMail || null, ambiguous: false };
+  return { identity: ledgerMail || null, ambiguous: false, deliverable: Boolean(ledgerMail) };
+}
+
+/* Auth only sends a one-time code to an address that already has a user, and a
+   Party who was given an address AFTER their password account was created has
+   none: the reset died with otp_unavailable and the Admin had no way to repair
+   it from the app. Register the address once — confirmed, no password, no
+   membership, exactly what party-mobile-registration does for a new Party —
+   and send again. Whoever reads that mailbox is who the ledger says the Party
+   is, which is the same trust the reset already relies on. */
+async function sendOtp(url: string, serviceKey: string, publishable: string, identity: string): Promise<Response> {
+  const request = () => fetch(url + '/auth/v1/otp', {
+    method: 'POST',
+    headers: { apikey: publishable, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: identity, create_user: false }),
+  });
+  let response = await request();
+  if (!response.ok && response.status !== 429) {
+    await fetch(url + '/auth/v1/admin/users', {
+      method: 'POST',
+      headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: identity, email_confirm: true, user_metadata: { account_purpose: 'party_email_verification' } }),
+    }).catch(() => null);
+    response = await request();
+  }
+  return response;
 }
 
 async function handle(request: Request): Promise<Response> {
@@ -143,11 +170,19 @@ async function handle(request: Request): Promise<Response> {
       // Do not report success unless a unique Party identity was found and Auth
       // accepted the OTP. Same reply either way: no phone-number enumeration.
       if (lookup.ambiguous || !identity) return json({ ok: true });
-      const response = await fetch(url + '/auth/v1/otp', {
-        method: 'POST',
-        headers: { apikey: publishable, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: identity, create_user: false }),
-      });
+      const response = lookup.deliverable
+        ? await sendOtp(url, serviceKey, publishable, identity)
+        : await fetch(url + '/auth/v1/otp', {
+          method: 'POST',
+          headers: { apikey: publishable, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: identity, create_user: false }),
+        });
+      /* A portal key that Auth does not know (422) is not a broken service: no
+         code can ever arrive there, and the screen already says that a Party
+         without an e-mail has to ask the Admin to add one. Answer the same
+         generic reply an unknown number gets instead of otp_unavailable, which
+         would both mislead the Party and confirm that the number exists. */
+      if (!response.ok && !lookup.deliverable && response.status === 422) return json({ ok: true });
       if (!response.ok) {
         return json({ error: response.status === 429 ? 'otp_rate_limited' : 'otp_unavailable' }, response.status === 429 ? 429 : 502);
       }

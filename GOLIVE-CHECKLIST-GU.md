@@ -239,6 +239,7 @@ rollback;
 | ફંક્શન પર 401 | `verify_jwt` ચાલુ | Dashboard → Edge Functions → ફંક્શન → Settings → JWT verification **બંધ** |
 | લોગિન/જોડાણ પર `CORS` કે `Failed to fetch` | origin allow-list કે નેટવર્ક | `AYM_ALLOWED_ORIGINS` સેટ કર્યું હોય તો તેમાં `https://aym14.github.io` હોવું જોઈએ; ન સેટ કર્યું હોય તો `*` રહે |
 | OTP મેલ ન આવે | Auth email template / SMTP | Dashboard → Auth → Email Templates માં `{{ .Token }}` હોવું જોઈએ (લિંક નહીં); પછી Auth → SMTP |
+| `otp_unavailable` (Party reset) | Auth એ OTP મોકલવાનું નકાર્યું | Party નો ઈમેલ સાચો અને Sync થયેલો છે તે ખાતરી કરો; પછી Auth → Email Templates / SMTP. Party માં ઈમેલ જ ન હોય તો આ ભૂલ નથી આવતી — સ્ક્રીન પર “એડમિન પાસે ઈમેલ ઉમેરાવો” એવું સામાન્ય સંદેશ આવે છે |
 | `party_mobile_not_found` | મોબાઇલ ledgerમાં નથી કે sync થયો નથી | Admin પાસે Partyની વિગતો sync કરાવો |
 | `party_mobile_ambiguous` | એ જ મોબાઇલ **live** લેજરમાં એક કરતાં વધુ Party રેકોર્ડમાં છે. Backup snapshot (`*_presync*`, `*_prezero*`) હવે ડુપ્લિકેટ ગણાતા નથી — Party ભૂલથી કાઢીને ફરી ઉમેરાઈ હોય તો જૂની id માત્ર backup માં રહે છે | Admin લેજરમાં નંબર સુધારે |
 | `party_already_registered` | આ મોબાઇલનું Party ખાતું પહેલેથી બનેલું છે | મોબાઇલ + પાસવર્ડથી લોગિન કરો. પાસવર્ડ ભૂલાયો હોય તો લોગિન સ્ક્રીન પરનું `Set / Reset Party Password` વાપરો — એ માટે Party રેકોર્ડમાં ઈમેલ હોવો જરૂરી છે, નહીંતર Admin ઈમેલ ઉમેરી Sync કરે |

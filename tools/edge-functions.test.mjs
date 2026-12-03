@@ -13,6 +13,10 @@ let fast2smsCalls = 0;
 let regRpcCalls = 0;
 let regRpcBodies = [];
 let otpFirstAttempt422 = false;
+/* status the Auth OTP endpoint answers with (0 = 200); the portal key the
+   projection row carries for the Party the OTP suite is exercising */
+let otpStatus = 0;
+let otpPortalRows = null;
 let adminUsersCreated = 0;
 let aliasCreateFails = false;
 let authUsersOnDisk = [];
@@ -43,6 +47,7 @@ globalThis.fetch = async (u, opts = {}) => {
       otpFirstAttempt422 = false;
       return new Response(JSON.stringify({ msg: 'Signups not allowed for otp' }), { status: 422 });
     }
+    if (otpStatus) return new Response('{}', { status: otpStatus });
     sentOtp++;
     return new Response('{}');
   }
@@ -78,6 +83,7 @@ globalThis.fetch = async (u, opts = {}) => {
     return new Response(JSON.stringify({ ok: true }));
   }
   if (u.includes('aym_party_portal')) {
+    if (otpPortalRows && u.includes('select=email&organization_id=')) return new Response(JSON.stringify(otpPortalRows));
     if (u.includes('email=eq.taken%40b.in')) {
       return new Response(JSON.stringify([{ organization_id: 'o99', party_ref: 'other' }]));
     }
@@ -196,7 +202,43 @@ assert.equal(sentOtp, otpBeforeBackup, 'a number two live Parties share still se
 r = await post(h, { action: 'verify', mobile: '9016674771', token: '123456' });
 assert.equal(r.status, 409);
 assert.equal((await r.json()).error, 'party_mobile_ambiguous');
-console.log('PASS: party-mobile-email-otp (generic reply, rate limit, live snapshot wins over backup)');
+
+/* An address the Admin adds to a Party AFTER its password account was created
+   has no Auth user yet, and Auth will not send a one-time code to an address
+   that has none (create_user:false → 422). The reset used to die there with
+   otp_unavailable, which left the Admin no way to repair it from the app. The
+   identity is registered once and the code goes out. */
+h = await load('party-mobile-email-otp');
+snapshotRows = [{ organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-late', name: 'A B', mobile: '+919016674772', email: 'abbas.new@example.com' }] }];
+otpPortalRows = [{ email: 'party-key@login.aym.invalid' }];
+otpFirstAttempt422 = true; adminUsersCreated = 0; sentOtp = 0;
+r = await post(h, { action: 'send', mobile: '9016674772' });
+assert.equal(r.status, 200, 'a real address without an Auth user still gets its code');
+assert.deepEqual(await r.json(), { ok: true });
+assert.equal(adminUsersCreated, 1, 'the address is registered exactly once');
+assert.equal(sentOtp, 1, 'the code is sent on the retry');
+
+/* Auth's own rate limit is passed through, and never answered by registering
+   anything. */
+otpStatus = 429; adminUsersCreated = 0; sentOtp = 0;
+r = await post(h, { action: 'send', mobile: '9016674772' });
+assert.equal(r.status, 429);
+assert.equal((await r.json()).error, 'otp_rate_limited');
+assert.equal(adminUsersCreated, 0, 'a throttled send registers nothing');
+otpStatus = 0;
+
+/* A portal key is not an address. Auth not knowing it means nothing can be
+   delivered — the same as an unknown number, so the reply is the same generic
+   one and no Auth user is ever created for a key. */
+snapshotRows = [{ organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-noMail', name: 'A B', mobile: '+919016674773' }] }];
+otpFirstAttempt422 = true; adminUsersCreated = 0; sentOtp = 0;
+r = await post(h, { action: 'send', mobile: '9016674773' });
+assert.equal(r.status, 200, 'a Party without an address is not told the service is broken');
+assert.deepEqual(await r.json(), { ok: true });
+assert.equal(adminUsersCreated, 0, 'a portal key never becomes an Auth user');
+assert.equal(sentOtp, 0);
+otpPortalRows = null;
+console.log('PASS: party-mobile-email-otp (generic reply, rate limit, live snapshot wins over backup, late address, portal key)');
 
 h = await load('party-password-auth');
 snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] }];
