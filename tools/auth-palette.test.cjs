@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /*
- * tools/auth-palette.test.cjs — login card stays neutral, Party dialog keeps its green.
+ * tools/auth-palette.test.cjs — login card accents and Party dialog carry the restored greens.
  *
- * History: the green logo tile was removed (white 104px framed logo kept), then the Party
- * registration dialog was also made neutral.  The user then said the dialog green was good
- * and asked for it back ("ડાયલોગમાં લીલો રંગ સારું હતું એ ફરીથી કરી આપો").
- * So this probe now guards BOTH decisions:
- *   - the main login card + centered-login CSS carry no green, logo is 104px white framed;
- *   - the Party registration dialog DOES paint green (step badge, primary button, link),
- *     read from computed styles so the app's global !important cascade cannot silently
- *     repaint it neutral again.
+ * History: the green logo tile was removed (a white 104px framed logo, 88px on phones / 72px on
+ * short screens, is kept). The Party registration dialog was then made neutral, the user said its
+ * green was good and asked for it back, and later said the login card's key motifs/accents should
+ * also be deep green again ("પહેલા જેવું લીલું"). This probe therefore guards the restored state:
+ *   - the login card paints the deep-green accent palette (--cn-teal family) again, read from
+ *     computed styles so the app's global !important cascade cannot silently neutralise it;
+ *   - the white framed login logo stays 104px;
+ *   - the Party registration dialog paints green (step badge, primary button, link).
  *
  * Run: node tools/auth-palette.test.cjs          (jsdom required)
  */
@@ -50,33 +50,10 @@ function rgbTriples(value) {
   return out;
 }
 
-function assertNeutral(label, property, value) {
-  for (const [r, g, b] of rgbTriples(value)) {
-    if (isGreen(r, g, b)) fail(`${label}: ${property} is still green (${value})`);
-  }
-}
-
 function assertGreen(label, property, value) {
   const triples = rgbTriples(value);
   if (!triples.length || !triples.some(([r, g, b]) => isGreen(r, g, b))) {
     fail(`${label}: ${property} is not green (${value})`);
-  }
-}
-
-function checkTree(w, root, label) {
-  if (!root) {
-    fail(label + ': element missing');
-    return;
-  }
-  const all = [root, ...root.querySelectorAll('*')];
-  for (const el of all) {
-    /* Green success copy and red error copy are semantic states, not the brand colour. */
-    if (el.closest && el.closest('.verify-success, .login-error, #forgotStep3, #aymAdminRecoveryStatus')) continue;
-    const cs = w.getComputedStyle(el);
-    const name = label + ' <' + el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '') + '>';
-    for (const prop of ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'boxShadow']) {
-      assertNeutral(name, prop, cs[prop]);
-    }
   }
 }
 
@@ -89,19 +66,33 @@ const dom = new JSDOM(html, {
 const w = dom.window;
 const d = w.document;
 
-/* Main login card — this catches the global !important cascade as well as our own CSS. */
+/* Main login card — the deep-green accent palette must be live again. */
 const loginCard = d.querySelector('.login-card');
-checkTree(w, loginCard, 'login card');
-if (loginCard) {
-  loginCard.classList.add('is-party');
-  checkTree(w, loginCard, 'party login card');
-  loginCard.classList.remove('is-party');
+if (!loginCard) {
+  fail('login card missing');
+} else {
+  const sub = loginCard.querySelector('.login-sub');
+  if (sub) assertGreen('login card overline', 'color', w.getComputedStyle(sub).color);
+  else fail('login card overline missing');
+  const main = loginCard.querySelector('.btn-login');
+  if (main) assertGreen('login card primary button', 'backgroundColor', w.getComputedStyle(main).backgroundColor);
+  else fail('login card primary button missing');
+  const link = loginCard.querySelector('.login-links a, .login-links button');
+  if (link) {
+    const c = w.getComputedStyle(link).color;
+    /* #5B6C66 is a muted green-grey — saturated enough to be unmistakably the old palette. */
+    if (c !== 'rgb(91, 108, 102)') fail('login card quiet link colour changed: ' + c);
+  } else {
+    fail('login card links missing');
+  }
 }
 const logo = d.querySelector('.login-card .login-logo');
 if (logo) {
   const cs = w.getComputedStyle(logo);
   if (cs.width !== '104px' || cs.height !== '104px') fail(`login logo size changed: ${cs.width} × ${cs.height}`);
   if (cs.backgroundColor !== 'rgb(255, 255, 255)') fail('login logo background is not white: ' + cs.backgroundColor);
+} else {
+  fail('login logo missing');
 }
 
 /* Party mobile login + registration dialog — the user wants its green back. */
@@ -128,7 +119,11 @@ try {
   fail('party registration dialog could not be exercised: ' + e.message);
 }
 
-/* Source palettes: the dialog source must keep its green; the centered login CSS must not. */
+/* Source palettes: the centered login CSS and the dialog source must keep their greens. */
+const centeredCss = (html.split('<style id="aym-login-centered-v1">')[1] || '').split('</style>')[0];
+if (!/--cn-teal:\s*#0B5652/i.test(centeredCss)) fail('centered login CSS lost --cn-teal #0B5652');
+if (!/--cn-teal-dark:\s*#084642/i.test(centeredCss)) fail('centered login CSS lost --cn-teal-dark #084642');
+if (/#3F3F46/i.test(centeredCss) || /#27272A/i.test(centeredCss)) fail('centered login CSS still carries the neutral charcoal accents');
 function sourceColors(text) {
   return text.match(/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|rgba?\([^)]*\)/g) || [];
 }
@@ -138,12 +133,6 @@ function tokenIsGreen(token) {
 }
 if (!sourceColors(partyAuth).some(tokenIsGreen)) fail('party auth source lost its green colour');
 if (!/#087f70/i.test(partyAuth)) fail('party auth source lost the #087f70 dialog green');
-const centeredCss = (html.split('<style id="aym-login-centered-v1">')[1] || '').split('</style>')[0];
-for (const token of sourceColors(centeredCss)) {
-  for (const [r, g, b] of rgbTriples(token.startsWith('#') ? `rgb(${parseInt(token.slice(1, 3), 16)},${parseInt(token.slice(3, 5), 16)},${parseInt(token.slice(5, 7), 16)})` : token)) {
-    if (isGreen(r, g, b)) fail('centered login CSS still has a green colour: ' + token);
-  }
-}
 
 w.close();
 
@@ -151,4 +140,4 @@ if (failures.length) {
   for (const f of failures) console.log('  FAIL ' + f);
   process.exit(1);
 }
-console.log('  PASS: login card is neutral with the 104px white framed logo, and the Party dialog paints its green again');
+console.log('  PASS: login card paints the deep-green accents again, the 104px white framed logo is intact, and the Party dialog paints green');
