@@ -240,7 +240,8 @@ rollback;
 | લોગિન/જોડાણ પર `CORS` કે `Failed to fetch` | origin allow-list કે નેટવર્ક | `AYM_ALLOWED_ORIGINS` સેટ કર્યું હોય તો તેમાં `https://aym14.github.io` હોવું જોઈએ; ન સેટ કર્યું હોય તો `*` રહે |
 | OTP મેલ ન આવે | Auth email template / SMTP | Dashboard → Auth → Email Templates માં `{{ .Token }}` હોવું જોઈએ (લિંક નહીં); પછી Auth → SMTP |
 | `party_mobile_not_found` | મોબાઇલ ledgerમાં નથી કે sync થયો નથી | Admin પાસે Partyની વિગતો sync કરાવો |
-| `party_mobile_ambiguous` | એ જ મોબાઇલ એક કરતાં વધુ Party રેકોર્ડમાં | Admin લેજરમાં નંબર સુધારે |
+| `party_mobile_ambiguous` | એ જ મોબાઇલ **live** લેજરમાં એક કરતાં વધુ Party રેકોર્ડમાં છે. Backup snapshot (`*_presync*`, `*_prezero*`) હવે ડુપ્લિકેટ ગણાતા નથી — Party ભૂલથી કાઢીને ફરી ઉમેરાઈ હોય તો જૂની id માત્ર backup માં રહે છે | Admin લેજરમાં નંબર સુધારે |
+| `party_already_registered` | આ મોબાઇલનું Party ખાતું પહેલેથી બનેલું છે | મોબાઇલ + પાસવર્ડથી લોગિન કરો. પાસવર્ડ ભૂલાયો હોય તો લોગિન સ્ક્રીન પરનું `Set / Reset Party Password` વાપરો — એ માટે Party રેકોર્ડમાં ઈમેલ હોવો જરૂરી છે, નહીંતર Admin ઈમેલ ઉમેરી Sync કરે |
 | `party_email_taken` | ઈમેલ બીજા Party પાસે | બીજો ઈમેલ વાપરો |
 | `party_data_forbidden` / `party_record_not_synced` | લોગિન થયું પણ scoped ડેટા મળ્યો નહીં | Admin sync + membership ચકાસે (ભાગ 4.5 ની `aym_org_members` પંક્તિ) |
 | `too_many_attempts` / `otp_rate_limited` | મર્યાદા પૂરી | 15 મિનિટ પછી |

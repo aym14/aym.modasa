@@ -366,11 +366,21 @@ export function createAppServer(options = {}) {
     }
   }
 
+  /* A data file whose key marks it as a pre-sync / pre-zero copy is a historical
+     backup, not the ledger the Admin is working with. The same rule the
+     Supabase Edge Functions follow: the live file decides, and a backup is only
+     read when no live file carries the number. Without it a Party the Admin
+     deleted and re-added (new id in the live file, old id in the backup) could
+     neither register nor log in — it was reported as a duplicate number. */
+  const BACKUP_KEY_RE = /_(presync|prezero)/i;
+
   async function scanLocalLedgersForMobile(mobile10) {
     await ensureDataDir();
     const files = await fs.readdir(dataDir).catch(() => []);
-    const matches = [];
-    const emailOwners = new Map(); // email -> Set("syncKey:partyId")
+    const live = [];
+    const backup = [];
+    const liveEmails = new Map(); // email -> Set("syncKey:partyId")
+    const backupEmails = new Map();
     for (const file of files) {
       if (!file.endsWith('.json') || file.startsWith('_')) continue;
       const syncKey = file.slice(0, -5);
@@ -384,6 +394,9 @@ export function createAppServer(options = {}) {
       } catch (_) {
         continue;
       }
+      const isBackup = BACKUP_KEY_RE.test(syncKey);
+      const matches = isBackup ? backup : live;
+      const emailOwners = isBackup ? backupEmails : liveEmails;
       const parties = Array.isArray(parsed?.record?.parties) ? parsed.record.parties : [];
       for (const p of parties) {
         const ref = String(p?.id || '').trim();
@@ -409,7 +422,27 @@ export function createAppServer(options = {}) {
         }
       }
     }
-    return { matches, emailOwners };
+    /* Which files own an address follows the file the Party was found in. Once
+       a live file carries the number it is the whole truth, so an address only
+       a backup still publishes is that Party's history, not a second owner. A
+       Party found only in a backup registers into that backup, so there every
+       other Party in it still counts. */
+    const fromBackup = live.length === 0;
+    return {
+      matches: fromBackup ? backup : live,
+      emailOwners: fromBackup ? mergeEmailOwners(liveEmails, backupEmails) : liveEmails,
+    };
+  }
+
+  function mergeEmailOwners(...maps) {
+    const merged = new Map();
+    for (const map of maps) {
+      for (const [mail, ids] of map) {
+        if (!merged.has(mail)) merged.set(mail, new Set());
+        for (const id of ids) merged.get(mail).add(id);
+      }
+    }
+    return merged;
   }
 
   async function dispatchEmailOtp(email, otpCode, partyName) {

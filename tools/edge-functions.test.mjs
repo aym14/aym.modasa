@@ -11,6 +11,7 @@ let accountExists = false;
 let isAdminMember = true;
 let fast2smsCalls = 0;
 let regRpcCalls = 0;
+let regRpcBodies = [];
 let otpFirstAttempt422 = false;
 let adminUsersCreated = 0;
 let aliasCreateFails = false;
@@ -73,6 +74,7 @@ globalThis.fetch = async (u, opts = {}) => {
   }
   if (u.includes('/rest/v1/rpc/aym_complete_party_mobile_registration')) {
     regRpcCalls++;
+    regRpcBodies.push(JSON.parse(opts.body || '{}'));
     return new Response(JSON.stringify({ ok: true }));
   }
   if (u.includes('aym_party_portal')) {
@@ -161,7 +163,40 @@ assert.equal(r.status, 200); assert.equal(sentOtp, 1, 'unknown number must not t
 assert.deepEqual(await r.json(), { ok: true }, 'no phone-number enumeration');
 for (let i = 0; i < 6; i++) r = await post(h, { action: 'send', mobile: '9999999999' });
 assert.equal(r.status, 429, 'OTP send is rate limited');
-console.log('PASS: party-mobile-email-otp (generic reply, rate limit)');
+
+/* A number that also sits in a pre-sync BACKUP snapshot under the Party's old
+   id is one Party, not two. The live ledger decides, so the reset must reach
+   the live Party instead of answering "ambiguous" and silently sending nothing
+   (the caller is told a code was sent, and no code ever arrives). */
+snapshotRows = [
+  { organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-live', name: 'A B', mobile: '+919016674770', email: 'abbas@example.com' }] },
+  { organization_id: 'o1', sync_key: 'default_presync_backup_20261130', parties: [{ id: 'p-old', name: 'A B', mobile: '+919016674770', email: 'abbas@example.com' }] },
+];
+let otpBeforeBackup = sentOtp;
+r = await post(h, { action: 'send', mobile: '9016674770' });
+assert.equal(r.status, 200);
+assert.equal(sentOtp, otpBeforeBackup + 1, 'a backup copy of the same number must not make the live Party unreachable');
+r = await post(h, { action: 'verify', mobile: '9016674770', token: '123456' });
+assert.equal(r.status, 200, 'the reset code verifies against the live Party');
+
+/* Two LIVE Parties that really share a number are still ambiguous: no e-mail is
+   sent, and the generic reply does not say which Parties exist. */
+snapshotRows = [{
+  organization_id: 'o1', sync_key: 'default',
+  parties: [
+    { id: 'p-a', name: 'A B', mobile: '+919016674771', email: 'a@example.com' },
+    { id: 'p-b', name: 'C D', mobile: '+919016674771', email: 'b@example.com' },
+  ],
+}];
+otpBeforeBackup = sentOtp;
+r = await post(h, { action: 'send', mobile: '9016674771' });
+assert.equal(r.status, 200);
+assert.deepEqual(await r.json(), { ok: true }, 'no phone-number enumeration');
+assert.equal(sentOtp, otpBeforeBackup, 'a number two live Parties share still sends nothing');
+r = await post(h, { action: 'verify', mobile: '9016674771', token: '123456' });
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_mobile_ambiguous');
+console.log('PASS: party-mobile-email-otp (generic reply, rate limit, live snapshot wins over backup)');
 
 h = await load('party-password-auth');
 snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] }];
@@ -423,6 +458,99 @@ assert.equal(r.status, 200, 'an existing Auth address does not fail the registra
 assert.equal((await r.json()).ok, true);
 aliasCreateFails = false;
 console.log('PASS: party-mobile-registration (mobile-only registration, optional e-mail)');
+
+/* 5d. The same mobile in the live snapshot AND in a pre-sync / pre-zero backup
+   is ONE Party, not a duplicate. Regression: the ledger was re-created, the
+   backup kept the Party's old id, and every registration step answered
+   `party_mobile_ambiguous` — "ask the admin to fix the duplicate number" — for
+   a number the live ledger holds exactly once. Login already ranked the live
+   snapshot first; registration has to agree. */
+snapshotRows = [
+  { organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-live', name: 'Abbas Gulmohammed Ansari', mobile: '+919016674770', email: 'abbas@example.com' }] },
+  { organization_id: 'o1', sync_key: 'default_presync_backup_20261130', parties: [{ id: 'p-old', name: 'Abbas Gulmohammed Ansari', mobile: '+919016674770', email: 'abbas@example.com' }] },
+  { organization_id: 'o1', sync_key: 'default_prezero_20261201', parties: [] },
+];
+accountExists = false;
+r = await post(h, { action: 'verify_mobile', mobile: '9016674770' });
+assert.equal(r.status, 200, 'a backup copy of the same number is not a duplicate');
+const liveWinsBody = await r.json();
+assert.equal(liveWinsBody.status, 'eligible');
+assert.equal(liveWinsBody.party.name, 'Abbas A.', 'the live record is the one offered');
+
+/* The backup copy of the same address is that Party's history, so it must not
+   turn the Party's own address into "already used by another Party". */
+r = await post(h, {
+  action: 'submit_form', mobile: '9016674770',
+  name: 'Abbas Gulmohammed Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: 'Business', email: 'abbas@example.com',
+});
+assert.equal(r.status, 200, 'the backup copy of the same address is not a second owner');
+
+r = await post(h, {
+  action: 'complete_registration', mobile: '9016674770',
+  name: 'Abbas Gulmohammed Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: 'Business', email: 'abbas@example.com', token: '123456', password: 'MyPartyPassword123',
+});
+assert.equal(r.status, 200, 'the whole registration completes against the live Party');
+const liveWinsRpc = regRpcBodies[regRpcBodies.length - 1];
+assert.equal(liveWinsRpc.p_sync_key, 'default', 'the registration is written to the live snapshot, never the backup');
+assert.equal(liveWinsRpc.p_party_ref, 'p-live', 'and to the live party id');
+
+/* Two LIVE Parties that really share a number are still ambiguous: that is a
+   duplicate the admin has to fix. */
+snapshotRows = [{
+  organization_id: 'o1', sync_key: 'default',
+  parties: [
+    { id: 'p-a', name: 'A B', mobile: '+919016674771' },
+    { id: 'p-b', name: 'C D', mobile: '+919016674771' },
+  ],
+}];
+r = await post(h, { action: 'verify_mobile', mobile: '9016674771' });
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_mobile_ambiguous', 'two live Parties sharing a number are still ambiguous');
+
+/* A number only a backup carries is still reachable. An address only a backup
+   publishes is history, not an owner, so a live Party may take it; but a Party
+   registering INTO a backup must still respect every other Party in it. */
+snapshotRows = [
+  {
+    organization_id: 'o1', sync_key: 'default',
+    parties: [
+      { id: 'p-live', name: 'Abbas', mobile: '+919016674773' },
+      { id: 'p-live2', name: 'Other', mobile: '+919016674774', email: 'live@example.com' },
+    ],
+  },
+  {
+    organization_id: 'o1', sync_key: 'default_presync_backup_20261130',
+    parties: [
+      { id: 'p-old', name: 'Abbas', mobile: '+919016674772' },
+      { id: 'p-old2', name: 'Deleted', mobile: '+919016674779', email: 'old@example.com' },
+    ],
+  },
+];
+r = await post(h, { action: 'verify_mobile', mobile: '9016674772' });
+assert.equal(r.status, 200, 'a number only a backup carries is still reachable');
+r = await post(h, {
+  action: 'submit_form', mobile: '9016674773',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: '', email: 'old@example.com',
+});
+assert.equal(r.status, 200, 'an address only a backup publishes is not an owner for a live Party');
+r = await post(h, {
+  action: 'submit_form', mobile: '9016674772',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: '', email: 'old@example.com',
+});
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_email_taken', 'inside a backup, another Party of that backup still owns its address');
+r = await post(h, {
+  action: 'submit_form', mobile: '9016674772',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: '', email: 'live@example.com',
+});
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_email_taken', 'and so does a live Party');
+console.log('PASS: party-mobile-registration (live snapshot wins over backup, real duplicates stay ambiguous)');
 
 // 6. admin-password-auth: any-device Admin login via mobile OR email + password.
 h = await load('admin-password-auth');

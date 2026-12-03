@@ -294,6 +294,95 @@ try {
   assert.match(firstChunk, /event: connected/);
   sseAbort.abort();
 
+  /* A Party the Admin deleted and re-added: the live file carries the new id,
+     a pre-sync backup still carries the old one under the same mobile number
+     and the same address. That is one Party, not a duplicate — the live file
+     decides, so registration and login must both keep working. */
+  const putLive = await fetch(`${baseUrl}/api/data/main`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({
+      record: {
+        parties: [
+          { id: 'party-101', name: 'Sureshbhai Shah', mobile: '9988776655', email: 'suresh@example.com' },
+          { id: 'party-102', name: 'Kiranbhai Parmar', mobile: '9988776656' },
+        ],
+        entries: [{ id: 'e1', partyId: 'party-101', amount: 1500 }],
+      },
+    }),
+  });
+  assert.equal(putLive.status, 200);
+  const putBackup = await fetch(`${baseUrl}/api/data/main_presync_backup_20261130`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({
+      record: {
+        parties: [
+          { id: 'party-001', name: 'Sureshbhai Shah', mobile: '9988776655', email: 'suresh@example.com' },
+          { id: 'party-002', name: 'Kiranbhai Parmar', mobile: '9988776656', email: 'kiran@example.com' },
+        ],
+      },
+    }),
+  });
+  assert.equal(putBackup.status, 200);
+
+  const vmBackup = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'verify_mobile', mobile: '9988776656' }),
+  });
+  assert.equal(vmBackup.status, 200, 'a backup copy of the same number is not a duplicate');
+  assert.equal((await vmBackup.json()).party.name, 'Kiranbhai P.');
+
+  const sfBackup = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'submit_form',
+      mobile: '9988776656',
+      name: 'Kiranbhai Parmar',
+      fatherName: 'Rameshbhai Parmar',
+      address: 'Modasa',
+      occupation: 'Farmer',
+      email: 'kiran@example.com',
+    }),
+  });
+  assert.equal(sfBackup.status, 200, 'the backup copy of the same address is not a second owner');
+
+  const crBackup = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'complete_registration',
+      mobile: '9988776656',
+      name: 'Kiranbhai Parmar',
+      fatherName: 'Rameshbhai Parmar',
+      address: 'Modasa',
+      occupation: 'Farmer',
+      email: 'kiran@example.com',
+      token: emailOtpsSent[emailOtpsSent.length - 1].code,
+      password: 'PartySecretPassword1',
+    }),
+  });
+  assert.equal(crBackup.status, 200);
+  assert.equal((await crBackup.json()).party.syncKey, 'main', 'the registration is written to the live file, never the backup');
+
+  const loginBackup = await fetch(`${baseUrl}/api/party-auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mobile: '9988776656', password: 'PartySecretPassword1' }),
+  });
+  assert.equal(loginBackup.status, 200, 'a backup copy of the same number does not break login');
+
+  const vmRegistered = await fetch(`${baseUrl}/api/party-registration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'verify_mobile', mobile: '9988776655' }),
+  });
+  assert.equal(vmRegistered.status, 409);
+  assert.equal((await vmRegistered.json()).error, 'party_already_registered', 'a registered Party with a backup copy is not reported as a duplicate number');
+  console.log('PASS: a pre-sync backup copy of the same mobile is not a duplicate (registration + login)');
+
   /* ---------------------------------------------------------------- CSRF / CORS
      The session cookie is a bearer credential, and the old code reflected ANY
      origin back with Allow-Credentials:true when ALLOWED_ORIGINS was empty — the

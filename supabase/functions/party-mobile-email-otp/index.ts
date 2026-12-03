@@ -38,8 +38,17 @@ async function serviceGet(url: string, serviceKey: string, path: string): Promis
 
 type LedgerCandidate = { organization_id: string; party_ref: string; email: string };
 
+/* A snapshot whose sync key marks it as a pre-sync / pre-zero copy is a
+   historical backup, not the ledger the Admin is working with. Login
+   (party-password-auth) already ranks the live snapshot ahead of those copies,
+   so a password reset must not call a number ambiguous just because a backup
+   still carries it under the Party's old id: the live ledger decides, and a
+   backup is only read when the live ledger does not carry the number at all. */
+const BACKUP_KEY_RE = /_(presync|prezero)/i;
+
 async function ledgerPartiesByMobile(url: string, serviceKey: string, mobile: string): Promise<LedgerCandidate[]> {
-  const found: LedgerCandidate[] = [];
+  const live = new Map<string, LedgerCandidate>();
+  const backup = new Map<string, LedgerCandidate>();
   for (let offset = 0; offset < 10000; offset += 500) {
     const response = await fetch(
       url + '/rest/v1/aym_cloud_ledger_snapshots?select=organization_id,sync_key,parties:data->parties&order=organization_id.asc,sync_key.asc&limit=500',
@@ -60,17 +69,18 @@ async function ledgerPartiesByMobile(url: string, serviceKey: string, mobile: st
       const orgId = String(row?.organization_id || '');
       const parties = Array.isArray(row?.parties) ? row.parties : [];
       if (!orgId) continue;
+      const found = BACKUP_KEY_RE.test(String(row?.sync_key || '')) ? backup : live;
       for (const party of parties) {
         const ref = String(party?.id || '').trim();
         if (!ref || lastTen(party?.mobile) !== mobile) continue;
         const email = String(party?.email || '').trim().toLowerCase();
-        if (found.some((f) => f.organization_id === orgId && f.party_ref === ref)) continue;
-        found.push({ organization_id: orgId, party_ref: ref, email });
+        const identity = orgId + ':' + ref;
+        if (!found.has(identity)) found.set(identity, { organization_id: orgId, party_ref: ref, email });
       }
     }
     if (rows.length < 500) break;
   }
-  return found;
+  return Array.from((live.size ? live : backup).values());
 }
 
 async function findPartyIdentity(url: string, serviceKey: string, mobile: string): Promise<PartyLookup> {
