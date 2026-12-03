@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /*
- * tools/auth-palette.test.cjs — the login / Party-auth screens carry no green.
+ * tools/auth-palette.test.cjs — login card stays neutral, Party dialog keeps its green.
  *
- * The user asked for the green to be removed.  Checking a few hard-coded hex values is not
- * enough: the app's global `body.ns2026 .card`, `body.ns2026 input` and `body.ns2026 label[for]`
- * rules use !important, so a normal declaration in an auth dialog can silently lose the cascade
- * and still paint the old green.  This probe therefore reads the computed style of every element
- * in the shipped login card and in the Party registration dialog, and fails on any green hue.
+ * History: the green logo tile was removed (white 104px framed logo kept), then the Party
+ * registration dialog was also made neutral.  The user then said the dialog green was good
+ * and asked for it back ("ડાયલોગમાં લીલો રંગ સારું હતું એ ફરીથી કરી આપો").
+ * So this probe now guards BOTH decisions:
+ *   - the main login card + centered-login CSS carry no green, logo is 104px white framed;
+ *   - the Party registration dialog DOES paint green (step badge, primary button, link),
+ *     read from computed styles so the app's global !important cascade cannot silently
+ *     repaint it neutral again.
  *
  * Run: node tools/auth-palette.test.cjs          (jsdom required)
  */
@@ -53,6 +56,13 @@ function assertNeutral(label, property, value) {
   }
 }
 
+function assertGreen(label, property, value) {
+  const triples = rgbTriples(value);
+  if (!triples.length || !triples.some(([r, g, b]) => isGreen(r, g, b))) {
+    fail(`${label}: ${property} is not green (${value})`);
+  }
+}
+
 function checkTree(w, root, label) {
   if (!root) {
     fail(label + ': element missing');
@@ -94,27 +104,40 @@ if (logo) {
   if (cs.backgroundColor !== 'rgb(255, 255, 255)') fail('login logo background is not white: ' + cs.backgroundColor);
 }
 
-/* Party mobile login + registration dialog, including the global app rules it must beat. */
+/* Party mobile login + registration dialog — the user wants its green back. */
 try {
   w.eval(partyAuth);
   w.AYMPartyPasswordLogin.register('9016674770');
   const overlay = d.getElementById('aymMobileEmailOtpOverlay');
-  checkTree(w, overlay, 'party registration dialog');
+  if (!overlay) fail('party registration dialog did not render');
   const step = overlay && overlay.querySelector('.step-pill');
   if (!step || !step.textContent.trim()) fail('party registration step badge did not render');
+  if (step) {
+    const cs = w.getComputedStyle(step);
+    assertGreen('party registration step badge', 'color', cs.color);
+    /* #e0f2ef is a pale mint — too low-saturation for the hue check — so pin it exactly. */
+    if (cs.backgroundColor !== 'rgb(224, 242, 239)') fail('party registration step badge background changed: ' + cs.backgroundColor);
+  }
+  const main = overlay && overlay.querySelector('[data-main]');
+  if (!main) fail('party registration primary button missing');
+  if (main) assertGreen('party registration primary button', 'backgroundColor', w.getComputedStyle(main).backgroundColor);
+  const set = overlay && overlay.querySelector('[data-set]');
+  if (!set) fail('party registration forgotten-password link missing');
+  if (set) assertGreen('party registration forgotten-password link', 'color', w.getComputedStyle(set).color);
 } catch (e) {
   fail('party registration dialog could not be exercised: ' + e.message);
 }
 
-/* The source palettes themselves must not keep a green literal that another path could use. */
+/* Source palettes: the dialog source must keep its green; the centered login CSS must not. */
 function sourceColors(text) {
   return text.match(/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|rgba?\([^)]*\)/g) || [];
 }
-for (const token of sourceColors(partyAuth)) {
-  for (const [r, g, b] of rgbTriples(token.startsWith('#') ? `rgb(${parseInt(token.slice(1, 3), 16)},${parseInt(token.slice(3, 5), 16)},${parseInt(token.slice(5, 7), 16)})` : token)) {
-    if (isGreen(r, g, b)) fail('party auth source still has a green colour: ' + token);
-  }
+function tokenIsGreen(token) {
+  const rgb = token.startsWith('#') ? `rgb(${parseInt(token.slice(1, 3), 16)},${parseInt(token.slice(3, 5), 16)},${parseInt(token.slice(5, 7), 16)})` : token;
+  return rgbTriples(rgb).some(([r, g, b]) => isGreen(r, g, b));
 }
+if (!sourceColors(partyAuth).some(tokenIsGreen)) fail('party auth source lost its green colour');
+if (!/#087f70/i.test(partyAuth)) fail('party auth source lost the #087f70 dialog green');
 const centeredCss = (html.split('<style id="aym-login-centered-v1">')[1] || '').split('</style>')[0];
 for (const token of sourceColors(centeredCss)) {
   for (const [r, g, b] of rgbTriples(token.startsWith('#') ? `rgb(${parseInt(token.slice(1, 3), 16)},${parseInt(token.slice(3, 5), 16)},${parseInt(token.slice(5, 7), 16)})` : token)) {
@@ -128,4 +151,4 @@ if (failures.length) {
   for (const f of failures) console.log('  FAIL ' + f);
   process.exit(1);
 }
-console.log('  PASS: login and Party registration paint neutral colours, with the 104px white framed logo intact');
+console.log('  PASS: login card is neutral with the 104px white framed logo, and the Party dialog paints its green again');
