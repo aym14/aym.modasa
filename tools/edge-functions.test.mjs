@@ -11,7 +11,12 @@ let accountExists = false;
 let isAdminMember = true;
 let fast2smsCalls = 0;
 let regRpcCalls = 0;
+let regRpcBodies = [];
 let otpFirstAttempt422 = false;
+/* status the Auth OTP endpoint answers with (0 = 200); the portal key the
+   projection row carries for the Party the OTP suite is exercising */
+let otpStatus = 0;
+let otpPortalRows = null;
 let adminUsersCreated = 0;
 let aliasCreateFails = false;
 let authUsersOnDisk = [];
@@ -31,17 +36,58 @@ let adminGrantEmail = '';
 let adminGrantPassword = '';
 let adminMemberRows = [];
 let adminTokenIsParty = false;
+/* who /auth/v1/user says the caller is (the purge asks it before anything else) */
+let currentUser = { id: 'u1', email: 'a@b.in', email_confirmed_at: 'x' };
+/* ledger-purge: the rows and Auth users a purge is allowed to reach, and a
+   record of everything it removed */
+let purgeFixture = null;
 
 globalThis.fetch = async (u, opts = {}) => {
   if (u.includes('fast2sms.com/dev/bulkV2')) {
     fast2smsCalls++;
     return new Response(JSON.stringify({ return: true }));
   }
+  if (purgeFixture) {
+    const P = purgeFixture;
+    const method = opts.method || 'GET';
+    const partyRef = u.includes('party_ref=eq.') ? decodeURIComponent(u.split('party_ref=eq.')[1].split('&')[0]) : '';
+    const userId = u.includes('auth_user_id=eq.') ? decodeURIComponent(u.split('auth_user_id=eq.')[1].split('&')[0]) : '';
+    if (u.includes('/auth/v1/admin/users/')) {
+      const id = u.split('/auth/v1/admin/users/')[1].split('?')[0];
+      const user = P.authUsers[id];
+      if (method === 'DELETE') {
+        if (!user) return new Response('{}', { status: 404 });
+        P.deletedUsers.push(id);
+        delete P.authUsers[id];
+        return new Response('{}');
+      }
+      if (!user) return new Response('{}', { status: 404 });
+      return new Response(JSON.stringify(user));
+    }
+    if (u.includes('aym_org_members?select=auth_user_id&organization_id=eq.')) return new Response(JSON.stringify(P.members[partyRef] || []));
+    if (u.includes('aym_org_members?select=id&auth_user_id=eq.')) return new Response(JSON.stringify(P.userMembers[userId] || []));
+    if (u.includes('aym_party_password_accounts?select=auth_user_id&organization_id=eq.')) return new Response(JSON.stringify(P.accounts[partyRef] || []));
+    if (u.includes('aym_party_auth_links?select=auth_user_id&organization_id=eq.')) return new Response(JSON.stringify(P.links[partyRef] || []));
+    if (u.includes('aym_party_portal?select=data&organization_id=eq.')) return new Response(JSON.stringify(P.portals[partyRef] || []));
+    if (method === 'DELETE') {
+      if (u.includes('aym_cloud_ledger_snapshots?organization_id=eq.')) {
+        P.deletedSnapshots.push(decodeURIComponent(u.split('sync_key=eq.')[1].split('&')[0]));
+        return new Response(null, { status: 204 });
+      }
+      for (const table of ['aym_party_password_accounts', 'aym_party_auth_links', 'aym_org_members', 'aym_party_portal']) {
+        if (u.includes(table + '?organization_id=eq.')) {
+          P.deletedRows.push(table + ':' + partyRef);
+          return new Response(null, { status: 204 });
+        }
+      }
+    }
+  }
   if (u.includes('/auth/v1/otp')) {
     if (otpFirstAttempt422) {
       otpFirstAttempt422 = false;
       return new Response(JSON.stringify({ msg: 'Signups not allowed for otp' }), { status: 422 });
     }
+    if (otpStatus) return new Response('{}', { status: otpStatus });
     sentOtp++;
     return new Response('{}');
   }
@@ -57,7 +103,7 @@ globalThis.fetch = async (u, opts = {}) => {
     return new Response(JSON.stringify({ error: 'Token has expired or is invalid' }), { status: 400 });
   }
   if (u.includes('/auth/v1/logout')) return new Response('', { status: 204 });
-  if (u.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'u1', email: 'a@b.in', email_confirmed_at: 'x' }));
+  if (u.includes('/auth/v1/user')) return new Response(JSON.stringify(currentUser));
   if (u.includes('/rest/v1/aym_party_password_accounts?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
   if (u.includes('/rest/v1/aym_party_auth_links?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
   if (u.includes('/rest/v1/aym_org_members?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
@@ -73,9 +119,11 @@ globalThis.fetch = async (u, opts = {}) => {
   }
   if (u.includes('/rest/v1/rpc/aym_complete_party_mobile_registration')) {
     regRpcCalls++;
+    regRpcBodies.push(JSON.parse(opts.body || '{}'));
     return new Response(JSON.stringify({ ok: true }));
   }
   if (u.includes('aym_party_portal')) {
+    if (otpPortalRows && u.includes('select=email&organization_id=')) return new Response(JSON.stringify(otpPortalRows));
     if (u.includes('email=eq.taken%40b.in')) {
       return new Response(JSON.stringify([{ organization_id: 'o99', party_ref: 'other' }]));
     }
@@ -161,7 +209,76 @@ assert.equal(r.status, 200); assert.equal(sentOtp, 1, 'unknown number must not t
 assert.deepEqual(await r.json(), { ok: true }, 'no phone-number enumeration');
 for (let i = 0; i < 6; i++) r = await post(h, { action: 'send', mobile: '9999999999' });
 assert.equal(r.status, 429, 'OTP send is rate limited');
-console.log('PASS: party-mobile-email-otp (generic reply, rate limit)');
+
+/* A number that also sits in a pre-sync BACKUP snapshot under the Party's old
+   id is one Party, not two. The live ledger decides, so the reset must reach
+   the live Party instead of answering "ambiguous" and silently sending nothing
+   (the caller is told a code was sent, and no code ever arrives). */
+snapshotRows = [
+  { organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-live', name: 'A B', mobile: '+919016674770', email: 'abbas@example.com' }] },
+  { organization_id: 'o1', sync_key: 'default_presync_backup_20261130', parties: [{ id: 'p-old', name: 'A B', mobile: '+919016674770', email: 'abbas@example.com' }] },
+];
+let otpBeforeBackup = sentOtp;
+r = await post(h, { action: 'send', mobile: '9016674770' });
+assert.equal(r.status, 200);
+assert.equal(sentOtp, otpBeforeBackup + 1, 'a backup copy of the same number must not make the live Party unreachable');
+r = await post(h, { action: 'verify', mobile: '9016674770', token: '123456' });
+assert.equal(r.status, 200, 'the reset code verifies against the live Party');
+
+/* Two LIVE Parties that really share a number are still ambiguous: no e-mail is
+   sent, and the generic reply does not say which Parties exist. */
+snapshotRows = [{
+  organization_id: 'o1', sync_key: 'default',
+  parties: [
+    { id: 'p-a', name: 'A B', mobile: '+919016674771', email: 'a@example.com' },
+    { id: 'p-b', name: 'C D', mobile: '+919016674771', email: 'b@example.com' },
+  ],
+}];
+otpBeforeBackup = sentOtp;
+r = await post(h, { action: 'send', mobile: '9016674771' });
+assert.equal(r.status, 200);
+assert.deepEqual(await r.json(), { ok: true }, 'no phone-number enumeration');
+assert.equal(sentOtp, otpBeforeBackup, 'a number two live Parties share still sends nothing');
+r = await post(h, { action: 'verify', mobile: '9016674771', token: '123456' });
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_mobile_ambiguous');
+
+/* An address the Admin adds to a Party AFTER its password account was created
+   has no Auth user yet, and Auth will not send a one-time code to an address
+   that has none (create_user:false → 422). The reset used to die there with
+   otp_unavailable, which left the Admin no way to repair it from the app. The
+   identity is registered once and the code goes out. */
+h = await load('party-mobile-email-otp');
+snapshotRows = [{ organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-late', name: 'A B', mobile: '+919016674772', email: 'abbas.new@example.com' }] }];
+otpPortalRows = [{ email: 'party-key@login.aym.invalid' }];
+otpFirstAttempt422 = true; adminUsersCreated = 0; sentOtp = 0;
+r = await post(h, { action: 'send', mobile: '9016674772' });
+assert.equal(r.status, 200, 'a real address without an Auth user still gets its code');
+assert.deepEqual(await r.json(), { ok: true });
+assert.equal(adminUsersCreated, 1, 'the address is registered exactly once');
+assert.equal(sentOtp, 1, 'the code is sent on the retry');
+
+/* Auth's own rate limit is passed through, and never answered by registering
+   anything. */
+otpStatus = 429; adminUsersCreated = 0; sentOtp = 0;
+r = await post(h, { action: 'send', mobile: '9016674772' });
+assert.equal(r.status, 429);
+assert.equal((await r.json()).error, 'otp_rate_limited');
+assert.equal(adminUsersCreated, 0, 'a throttled send registers nothing');
+otpStatus = 0;
+
+/* A portal key is not an address. Auth not knowing it means nothing can be
+   delivered — the same as an unknown number, so the reply is the same generic
+   one and no Auth user is ever created for a key. */
+snapshotRows = [{ organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-noMail', name: 'A B', mobile: '+919016674773' }] }];
+otpFirstAttempt422 = true; adminUsersCreated = 0; sentOtp = 0;
+r = await post(h, { action: 'send', mobile: '9016674773' });
+assert.equal(r.status, 200, 'a Party without an address is not told the service is broken');
+assert.deepEqual(await r.json(), { ok: true });
+assert.equal(adminUsersCreated, 0, 'a portal key never becomes an Auth user');
+assert.equal(sentOtp, 0);
+otpPortalRows = null;
+console.log('PASS: party-mobile-email-otp (generic reply, rate limit, live snapshot wins over backup, late address, portal key)');
 
 h = await load('party-password-auth');
 snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] }];
@@ -424,6 +541,99 @@ assert.equal((await r.json()).ok, true);
 aliasCreateFails = false;
 console.log('PASS: party-mobile-registration (mobile-only registration, optional e-mail)');
 
+/* 5d. The same mobile in the live snapshot AND in a pre-sync / pre-zero backup
+   is ONE Party, not a duplicate. Regression: the ledger was re-created, the
+   backup kept the Party's old id, and every registration step answered
+   `party_mobile_ambiguous` — "ask the admin to fix the duplicate number" — for
+   a number the live ledger holds exactly once. Login already ranked the live
+   snapshot first; registration has to agree. */
+snapshotRows = [
+  { organization_id: 'o1', sync_key: 'default', parties: [{ id: 'p-live', name: 'Abbas Gulmohammed Ansari', mobile: '+919016674770', email: 'abbas@example.com' }] },
+  { organization_id: 'o1', sync_key: 'default_presync_backup_20261130', parties: [{ id: 'p-old', name: 'Abbas Gulmohammed Ansari', mobile: '+919016674770', email: 'abbas@example.com' }] },
+  { organization_id: 'o1', sync_key: 'default_prezero_20261201', parties: [] },
+];
+accountExists = false;
+r = await post(h, { action: 'verify_mobile', mobile: '9016674770' });
+assert.equal(r.status, 200, 'a backup copy of the same number is not a duplicate');
+const liveWinsBody = await r.json();
+assert.equal(liveWinsBody.status, 'eligible');
+assert.equal(liveWinsBody.party.name, 'Abbas A.', 'the live record is the one offered');
+
+/* The backup copy of the same address is that Party's history, so it must not
+   turn the Party's own address into "already used by another Party". */
+r = await post(h, {
+  action: 'submit_form', mobile: '9016674770',
+  name: 'Abbas Gulmohammed Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: 'Business', email: 'abbas@example.com',
+});
+assert.equal(r.status, 200, 'the backup copy of the same address is not a second owner');
+
+r = await post(h, {
+  action: 'complete_registration', mobile: '9016674770',
+  name: 'Abbas Gulmohammed Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: 'Business', email: 'abbas@example.com', token: '123456', password: 'MyPartyPassword123',
+});
+assert.equal(r.status, 200, 'the whole registration completes against the live Party');
+const liveWinsRpc = regRpcBodies[regRpcBodies.length - 1];
+assert.equal(liveWinsRpc.p_sync_key, 'default', 'the registration is written to the live snapshot, never the backup');
+assert.equal(liveWinsRpc.p_party_ref, 'p-live', 'and to the live party id');
+
+/* Two LIVE Parties that really share a number are still ambiguous: that is a
+   duplicate the admin has to fix. */
+snapshotRows = [{
+  organization_id: 'o1', sync_key: 'default',
+  parties: [
+    { id: 'p-a', name: 'A B', mobile: '+919016674771' },
+    { id: 'p-b', name: 'C D', mobile: '+919016674771' },
+  ],
+}];
+r = await post(h, { action: 'verify_mobile', mobile: '9016674771' });
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_mobile_ambiguous', 'two live Parties sharing a number are still ambiguous');
+
+/* A number only a backup carries is still reachable. An address only a backup
+   publishes is history, not an owner, so a live Party may take it; but a Party
+   registering INTO a backup must still respect every other Party in it. */
+snapshotRows = [
+  {
+    organization_id: 'o1', sync_key: 'default',
+    parties: [
+      { id: 'p-live', name: 'Abbas', mobile: '+919016674773' },
+      { id: 'p-live2', name: 'Other', mobile: '+919016674774', email: 'live@example.com' },
+    ],
+  },
+  {
+    organization_id: 'o1', sync_key: 'default_presync_backup_20261130',
+    parties: [
+      { id: 'p-old', name: 'Abbas', mobile: '+919016674772' },
+      { id: 'p-old2', name: 'Deleted', mobile: '+919016674779', email: 'old@example.com' },
+    ],
+  },
+];
+r = await post(h, { action: 'verify_mobile', mobile: '9016674772' });
+assert.equal(r.status, 200, 'a number only a backup carries is still reachable');
+r = await post(h, {
+  action: 'submit_form', mobile: '9016674773',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: '', email: 'old@example.com',
+});
+assert.equal(r.status, 200, 'an address only a backup publishes is not an owner for a live Party');
+r = await post(h, {
+  action: 'submit_form', mobile: '9016674772',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: '', email: 'old@example.com',
+});
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_email_taken', 'inside a backup, another Party of that backup still owns its address');
+r = await post(h, {
+  action: 'submit_form', mobile: '9016674772',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  occupation: '', email: 'live@example.com',
+});
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_email_taken', 'and so does a live Party');
+console.log('PASS: party-mobile-registration (live snapshot wins over backup, real duplicates stay ambiguous)');
+
 // 6. admin-password-auth: any-device Admin login via mobile OR email + password.
 h = await load('admin-password-auth');
 snapshotRows = [
@@ -484,3 +694,103 @@ adminGrantEmail = '';
 adminGrantPassword = '';
 adminMemberRows = [];
 console.log('PASS: admin-password-auth (mobile/email login, live snapshot priority, party/member guard, rate limit)');
+
+/* ---------------------------------------------------------------------------
+   ledger-purge — a delete in the app must leave nothing of a Party behind.
+   The live snapshot says which Parties were deleted (its delete marks); the
+   caller names nobody, so a caller cannot aim the purge at a Party that is
+   still in the ledger. ------------------------------------------------------ */
+h = await load('ledger-purge');
+authUsersOnDisk = [{ id: 'au-verify', email: 'old@example.com' }];
+/* ledger-purge reads the snapshot row itself (`data`), like PostgREST returns
+   it for `select=sync_key,updated_at,data`. */
+snapshotRows = [
+  {
+    organization_id: 'o1', sync_key: 'default',
+    data: {
+      parties: [{ id: 'p-live', name: 'Live', mobile: '+919016674770' }],
+      /* p-live carries a mark too, but a live snapshot still has it: the record
+         won over the mark, so its account must survive. */
+      deleted: { 'parties:p-old': 1796148755762, 'parties:p-live': 1700000000000, 'entries:e1': 1796148755762 },
+    },
+  },
+  { organization_id: 'o1', sync_key: 'default_presync_backup_20261130', data: { parties: [{ id: 'p-old', name: 'Old', mobile: '+919016674770' }] } },
+];
+adminMemberRows = [{ organization_id: 'o1', role: 'admin', is_active: true }];
+currentUser = { id: 'adm-u1', email: 'admin@example.com', email_confirmed_at: 'x' };
+purgeFixture = {
+  accounts: { 'p-old': [{ auth_user_id: 'au-old' }], 'p-live': [{ auth_user_id: 'au-live' }] },
+  links: { 'p-old': [{ auth_user_id: 'au-old' }, { auth_user_id: 'adm-u1' }] },
+  members: { 'p-old': [{ auth_user_id: 'au-old' }] },
+  portals: { 'p-old': [{ data: { parties: [{ id: 'p-old', email: 'old@example.com' }] } }] },
+  authUsers: {
+    'au-old': { id: 'au-old', email: 'party-old@login.aym.invalid', app_metadata: { aym_party_login: true }, user_metadata: { account_type: 'party' } },
+    'au-live': { id: 'au-live', email: 'party-live@login.aym.invalid', app_metadata: { aym_party_login: true }, user_metadata: { account_type: 'party' } },
+    'au-verify': { id: 'au-verify', email: 'old@example.com', app_metadata: {}, user_metadata: { account_purpose: 'party_email_verification' } },
+    'adm-u1': { id: 'adm-u1', email: 'admin@example.com', app_metadata: {}, user_metadata: {} },
+  },
+  userMembers: {},
+  deletedUsers: [], deletedSnapshots: [], deletedRows: [],
+};
+
+r = await post(h, {});
+assert.equal(r.status, 403, 'no session, no purge');
+assert.equal((await r.json()).error, 'admin_required');
+
+adminMemberRows = [];
+r = await post(h, {}, { authorization: 'Bearer party-token' });
+assert.equal(r.status, 403, 'a signed-in user without an active Admin membership cannot purge');
+adminMemberRows = [{ organization_id: 'o1', role: 'admin', is_active: true }];
+
+r = await post(h, {}, { authorization: 'Bearer adm-token' });
+assert.equal(r.status, 200, 'an Admin purges what the ledger says was deleted');
+assert.deepEqual(await r.json(), {
+  ok: true,
+  backup_rows_deleted: 1,
+  parties_purged: 1,
+  auth_users_deleted: 2,
+  account_rows_deleted: 3,
+  portal_rows_deleted: 1,
+  auth_users_left_alone: 1,
+});
+assert.deepEqual(purgeFixture.deletedUsers.slice().sort(), ['au-old', 'au-verify'], 'the Party login and its e-mail-OTP identity are gone');
+assert.ok(purgeFixture.authUsers['au-live'], 'a Party a live snapshot still carries keeps its account');
+assert.ok(purgeFixture.authUsers['adm-u1'], 'an Admin Auth user is never deleted by a purge');
+assert.deepEqual(purgeFixture.deletedSnapshots, ['default_presync_backup_20261130'], 'the backup copy of the deleted Party is gone');
+assert.deepEqual(
+  purgeFixture.deletedRows.slice().sort(),
+  ['aym_org_members:p-old', 'aym_party_auth_links:p-old', 'aym_party_password_accounts:p-old', 'aym_party_portal:p-old'],
+  'every mapping row of the deleted Party is removed',
+);
+
+/* A device that lost its ledger once marked everything as deleted. Purging a
+   large backlog needs the Admin to say so. */
+const manyMarks = {};
+for (let i = 0; i < 51; i++) manyMarks['parties:gone-' + i] = 1796148755762;
+snapshotRows = [{ organization_id: 'o1', sync_key: 'default', data: { parties: [], deleted: manyMarks } }];
+r = await post(h, {}, { authorization: 'Bearer adm-token' });
+assert.equal(r.status, 409, 'a large backlog is not purged on a silent call');
+assert.deepEqual(await r.json(), { ok: false, needs_confirm: true, parties: 51 });
+r = await post(h, { confirm: true }, { authorization: 'Bearer adm-token' });
+assert.equal(r.status, 200, 'confirming purges it');
+assert.equal((await r.json()).parties_purged, 51);
+
+/* A backup row is never rewritten in place (the write clock would make it look
+   like the newest ledger); it is removed, and nothing else in the ledger is
+   touched. */
+snapshotRows = [
+  { organization_id: 'o1', sync_key: 'default', data: { parties: [{ id: 'p-live', name: 'Live' }], deleted: {} } },
+  { organization_id: 'o1', sync_key: 'default_prezero_20261201', data: { parties: [] } },
+];
+r = await post(h, {}, { authorization: 'Bearer adm-token' });
+assert.equal(r.status, 200);
+assert.deepEqual(await r.json(), {
+  ok: true, backup_rows_deleted: 1, parties_purged: 0, auth_users_deleted: 0,
+  account_rows_deleted: 0, portal_rows_deleted: 0, auth_users_left_alone: 0,
+});
+assert.deepEqual(purgeFixture.deletedSnapshots, ['default_presync_backup_20261130', 'default_prezero_20261201']);
+
+purgeFixture = null;
+currentUser = { id: 'u1', email: 'a@b.in', email_confirmed_at: 'x' };
+adminMemberRows = [];
+console.log('PASS: ledger-purge (admin only, marked Parties only, backup rows removed, large backlog needs confirm)');

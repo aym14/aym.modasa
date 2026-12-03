@@ -32,9 +32,36 @@ type SnapshotCandidate = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-async function findPartiesByMobile(url: string, serviceKey: string, mobile: string): Promise<{ matches: SnapshotCandidate[]; emailSet: Map<string, Set<string>> }> {
-  const byIdentity = new Map<string, SnapshotCandidate>();
-  const emailSet = new Map<string, Set<string>>(); // email -> set of "org:party_ref"
+/* A snapshot whose sync key marks it as a pre-sync / pre-zero copy is a
+   historical backup, not the ledger the Admin is working with.
+   party-password-auth already ranks the live snapshot ahead of those copies
+   when a mobile number appears in both, and registration has to agree.
+
+   WHY: when an Admin deletes and re-adds a Party — or restores the ledger from
+   a backup — the same mobile number stays behind in the backup under the old
+   party id. Counting that copy as a second Party refused the real Party's
+   registration with `party_mobile_ambiguous` and told them to ask the Admin to
+   fix a duplicate that does not exist in the live ledger. A mobile number that
+   two LIVE Parties really share is still ambiguous. */
+const BACKUP_KEY_RE = /_(presync|prezero)/i;
+
+/* email -> set of "org:party_ref", one map per kind of snapshot. */
+function mergeEmailOwners(...maps: Map<string, Set<string>>[]): Map<string, Set<string>> {
+  const merged = new Map<string, Set<string>>();
+  for (const map of maps) {
+    for (const [email, identities] of map) {
+      if (!merged.has(email)) merged.set(email, new Set<string>());
+      for (const identity of identities) merged.get(email)!.add(identity);
+    }
+  }
+  return merged;
+}
+
+async function findPartiesByMobile(url: string, serviceKey: string, mobile: string): Promise<{ matches: SnapshotCandidate[]; emailSet: Map<string, Set<string>>; fromBackup: boolean }> {
+  const live = new Map<string, SnapshotCandidate>();
+  const backup = new Map<string, SnapshotCandidate>();
+  const liveEmails = new Map<string, Set<string>>();
+  const backupEmails = new Map<string, Set<string>>();
 
   for (let offset = 0; offset < 10000; offset += 500) {
     const response = await fetch(
@@ -58,6 +85,10 @@ async function findPartiesByMobile(url: string, serviceKey: string, mobile: stri
       const syncKey = String(row?.sync_key || '');
       const parties = Array.isArray(row?.parties) ? row.parties : [];
       if (!orgId || !syncKey) continue;
+
+      const isBackup = BACKUP_KEY_RE.test(syncKey);
+      const byIdentity = isBackup ? backup : live;
+      const emailSet = isBackup ? backupEmails : liveEmails;
 
       for (const p of parties) {
         const ref = String(p?.id || '').trim();
@@ -87,7 +118,20 @@ async function findPartiesByMobile(url: string, serviceKey: string, mobile: stri
     if (rows.length < 500) break;
   }
 
-  return { matches: Array.from(byIdentity.values()), emailSet };
+  /* The live ledger decides; a backup is only read when the live ledger does
+     not carry the number at all.
+
+     Which copies own an address follows the copy the Party was found in. Once
+     the live ledger carries the number it is the whole truth, so an address
+     only a backup still publishes is that Party's history, not a second owner.
+     A Party found only in a backup registers into that backup, so there every
+     other Party in it still counts. */
+  const fromBackup = live.size === 0;
+  return {
+    matches: Array.from((fromBackup ? backup : live).values()),
+    emailSet: fromBackup ? mergeEmailOwners(liveEmails, backupEmails) : liveEmails,
+    fromBackup,
+  };
 }
 
 async function isAlreadyRegistered(url: string, serviceKey: string, orgId: string, partyRef: string): Promise<boolean> {
@@ -108,8 +152,10 @@ async function isAlreadyRegistered(url: string, serviceKey: string, orgId: strin
 
 /* An e-mail published by the ledger is what makes a Party reachable, so the
    search runs over the ledger's own Party objects. The portal key is not an
-   address and is never matched: every Party now has one. */
-async function isEmailTakenInPortal(url: string, serviceKey: string, email: string, ownIdentity: string): Promise<boolean> {
+   address and is never matched: every Party now has one. Backup snapshots are
+   skipped unless the Party itself was found in one (includeBackup): a backup
+   copy of an address is history, not an owner. */
+async function isEmailTakenInPortal(url: string, serviceKey: string, email: string, ownIdentity: string, includeBackup: boolean): Promise<boolean> {
   /* An empty address is nobody's address. Without this, '' matched every Party
      with a blank e-mail and refused the registration of a Party that only has a
      mobile number. */
@@ -131,6 +177,7 @@ async function isEmailTakenInPortal(url: string, serviceKey: string, email: stri
     const rows = await response.json();
     if (!Array.isArray(rows)) throw new Error('portal_lookup_failed');
     for (const row of rows) {
+      if (!includeBackup && BACKUP_KEY_RE.test(String(row?.sync_key || ''))) continue;
       const parties = Array.isArray(row?.parties) ? row.parties : [];
       for (const party of parties) {
         const ref = String(party?.id || '').trim();
@@ -322,7 +369,7 @@ async function handle(request: Request): Promise<Response> {
         return json({ error: 'otp_rate_limited' }, 429);
       }
 
-      const { matches, emailSet } = await findPartiesByMobile(url, serviceKey, mobile);
+      const { matches, emailSet, fromBackup } = await findPartiesByMobile(url, serviceKey, mobile);
       if (matches.length === 0) return json({ error: 'party_mobile_not_found' }, 404);
       if (matches.length > 1) return json({ error: 'party_mobile_ambiguous' }, 409);
 
@@ -342,7 +389,7 @@ async function handle(request: Request): Promise<Response> {
           if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
         }
       }
-      if (await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity)) {
+      if (await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
         return json({ error: 'party_email_taken' }, 409);
       }
 
@@ -373,7 +420,7 @@ async function handle(request: Request): Promise<Response> {
       return json({ error: 'too_many_attempts' }, 429);
     }
 
-    const { matches, emailSet } = await findPartiesByMobile(url, serviceKey, mobile);
+    const { matches, emailSet, fromBackup } = await findPartiesByMobile(url, serviceKey, mobile);
     if (matches.length === 0) return json({ error: 'party_mobile_not_found' }, 404);
     if (matches.length > 1) return json({ error: 'party_mobile_ambiguous' }, 409);
 
@@ -390,7 +437,7 @@ async function handle(request: Request): Promise<Response> {
           if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
         }
       }
-      if (await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity)) {
+      if (await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
         return json({ error: 'party_email_taken' }, 409);
       }
 
