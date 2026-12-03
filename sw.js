@@ -1,6 +1,6 @@
 /* AYM Smart Ledger v1.2.144 — compact pending-cloud sync status popover; v1.2.143 — Supabase Realtime WebSocket (wss:) ચાલુ કરી તરત ઓટો-સિંક */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.144-centered-login-4';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.144-centered-login-5';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
