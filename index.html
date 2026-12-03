@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Cx9iu7+ricYZsV1fFWgpTro6pNvejgfS+wASVCJ4LLc=' 'sha256-FXlGcJmuJ7xR4ETI7sMhpaODCzERlW57lWHHZ61b98o=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eTeRKV7vOLfXRzabMI3eF8f+CQv2SMquWWidgsv74T4=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-oeiUs6m9OYzTbzHeeCZU7GYNqbjIIjvrzSDD5TRKmdc=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-t5mjaKQfKROklpxHY/snkKQjkw2HQ3h3UrSVF41l7BI=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-ykuryQ+0AaHjsJl0wK3J0uy2Vc3Caq1hm0uV0HemXUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Cx9iu7+ricYZsV1fFWgpTro6pNvejgfS+wASVCJ4LLc=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eTeRKV7vOLfXRzabMI3eF8f+CQv2SMquWWidgsv74T4=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-oeiUs6m9OYzTbzHeeCZU7GYNqbjIIjvrzSDD5TRKmdc=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-t5mjaKQfKROklpxHY/snkKQjkw2HQ3h3UrSVF41l7BI=' 'sha256-vbyWoe5ll1uYUr0EIP25Dv1cguMcudANeLqM8OwHaaM=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-ykuryQ+0AaHjsJl0wK3J0uy2Vc3Caq1hm0uV0HemXUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* ======================================================================
    Delegated event handlers — CSP માટે 'unsafe-inline' ની જરૂર ન રહે
@@ -10235,10 +10235,6 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
     <li><i class="fas fa-circle-check" aria-hidden="true"></i><span data-aym-login-copy="featureLoans">Loans, instalments and guarantors</span></li>
     <li><i class="fas fa-circle-check" aria-hidden="true"></i><span data-aym-login-copy="featureReports">Reports and account history</span></li>
   </ul>
-    <div class="ns-party-common-qr">
-    <div class="ns-party-qr-code"><img id="aymLoginPartyCommonQr" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Common AYM Smart Ledger app QR for all parties" loading="eager" hidden></div>
-    <div class="ns-party-qr-copy"><strong data-aym-login-copy="partyQrHeading">One QR for every Party</strong><p data-aym-login-copy="partyQrText">Scan the shared code to open the app. Sign in with your registered email and Party password.</p><small class="ns-party-qr-public-label" data-aym-login-copy="partyQrPublicLabel">APP LINK ONLY · NO ACCOUNT DATA</small><a id="aymLoginPartyQrDownload" href="#" download="AYM-Smart-Ledger-Party-App-QR.png" hidden><i class="fas fa-download" aria-hidden="true"></i> <span data-aym-login-copy="downloadPartyQr">Download QR image</span></a></div>
-  </div>
   <p class="ns-login-foot"><i class="fas fa-shield-alt" aria-hidden="true"></i> <span data-aym-login-copy="partyQrPrivacy">This is one public app link for all parties. It contains no account password or Cloud Sync key.</span></p>
 </section>
 <div class="login-card" id="loginCard" role="region" aria-label="લોગિન ફોર્મ">
@@ -10269,6 +10265,13 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <a id="loginVerifyPartyLink" style="display:none;" data-aym-click="3c0312ae" role="button" tabindex="0" data-aym-keydown="1b018c1a"><i class="fas fa-phone" aria-hidden="true"></i> <span data-aym-login-copy="verifyPartyMobile">Verify mobile</span></a>
 <a id="loginForgotLink" data-aym-click="1cfc381a" role="button" tabindex="0" data-aym-keydown="1b018c1a"><i class="fas fa-question-circle"></i> <span data-aym-login-copy="forgotPassword">Forgot password?</span></a>
 </div>
+<details class="ns-party-qr-details">
+<summary><i class="fas fa-qrcode" aria-hidden="true"></i> <span data-aym-login-copy="partyQrButton">Party App QR</span></summary>
+<div class="ns-party-common-qr">
+  <div class="ns-party-qr-code"><img id="aymLoginPartyCommonQr" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Common AYM Smart Ledger app QR for all parties" loading="eager" hidden></div>
+  <div class="ns-party-qr-copy"><strong data-aym-login-copy="partyQrHeading">One QR for every Party</strong><p data-aym-login-copy="partyQrText">Scan the shared code to open the app. Sign in with your registered email and Party password.</p><small class="ns-party-qr-public-label" data-aym-login-copy="partyQrPublicLabel">APP LINK ONLY · NO ACCOUNT DATA</small><button type="button" id="aymLoginPartyQrDownload" hidden><i class="fas fa-download" aria-hidden="true"></i> <span data-aym-login-copy="downloadPartyQr">Download QR image</span></button></div>
+</div>
+</details>
 </div><div id="signupFormBlock" style="display:none;">
 <div class="form-group"><label><i class="fas fa-user"></i> પૂરું નામ</label><input type="text" id="signupName" placeholder="તમારું પૂરું નામ"></div>
 <div class="form-group"><label><i class="fas fa-user-tie"></i> પિતાનું નામ (વૈકલ્પિક)</label><input type="text" id="signupFatherName" placeholder="પિતાનું નામ"></div>
@@ -49890,6 +49893,9 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.partyQrTitle='Party app QR';
   COPY.gu.partyQrTitle='બધા પાર્ટી માટે એપ QR';
   COPY.hi.partyQrTitle='सभी पार्टी के लिए ऐप QR';
+  COPY.en.partyQrButton='Party App QR';
+  COPY.gu.partyQrButton='પાર્ટી એપ QR';
+  COPY.hi.partyQrButton='पार्टी ऐप QR';
   COPY.en.partyQrHeading='One QR for every Party';
   COPY.gu.partyQrHeading='બધી પાર્ટી માટે એક જ QR';
   COPY.hi.partyQrHeading='हर पार्टी के लिए एक QR';
@@ -50012,6 +50018,16 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
     var link=document.getElementById('aymSettingsAppDownloadLink'),img=document.getElementById('aymSettingsAppDownloadQr'),save=document.getElementById('aymSettingsAppDownloadSave');
     var loginImg=document.getElementById('aymLoginPartyCommonQr'),loginSave=document.getElementById('aymLoginPartyQrDownload'),loginQrCard=document.querySelector('.ns-party-common-qr');
     if(!link||!img)return;
+    if(loginSave&&!loginSave.dataset.bound){
+      loginSave.dataset.bound='1';
+      loginSave.addEventListener('click',function(){
+        var url=loginSave.dataset.downloadUrl||'';
+        if(!url)return;
+        var a=document.createElement('a');
+        a.href=url;a.download='AYM-Smart-Ledger-Party-App-QR.png';
+        document.body.appendChild(a);a.click();a.remove();
+      });
+    }
     var url=appDownloadUrl();link.href=url;
     var alt=window.aymLoginCopy?window.aymLoginCopy('appQrAlt'):'QR code to open AYM Smart Ledger';
     img.alt=alt;if(loginImg)loginImg.alt=alt;
@@ -50021,7 +50037,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
       var dataUrl=qr.createDataURL(6,4);img.src=dataUrl;img.hidden=false;
       if(save){save.href=dataUrl;save.hidden=false;}
       if(loginImg){loginImg.src=dataUrl;loginImg.hidden=false;}
-      if(loginSave){loginSave.href=dataUrl;loginSave.hidden=false;}
+      if(loginSave){loginSave.dataset.downloadUrl=dataUrl;loginSave.hidden=false;}
       if(loginQrCard)loginQrCard.hidden=false;
     }catch(e){img.hidden=true;if(save)save.hidden=true;if(loginImg)loginImg.hidden=true;if(loginSave)loginSave.hidden=true;if(loginQrCard)loginQrCard.hidden=true;}
   }
@@ -50755,6 +50771,159 @@ body.ns2026 .header .logo .brand .sub{font-size:.66rem!important}
 @media (max-height:560px){
   body.ns2026 .login-card .login-logo{width:72px!important;height:72px!important;min-width:72px!important;margin-bottom:8px!important;font-size:1.8rem!important}
   body.ns2026 #loginOrgTitle{font-size:1.15rem!important}
+}
+</style>
+<style id="aym-login-centered-v1">
+/* Centered, quiet sign-in: warm paper, one compact card, no competing panels. */
+body.ns2026{
+  --cn-bg:#FCF9F2;--cn-card:#FFFFFF;--cn-ink:#18342E;--cn-muted:#64736D;
+  --cn-teal:#0B5652;--cn-teal-dark:#084642;--cn-line:#D8E2DD;--cn-soft:#F2F7F4;
+}
+body.ns2026 #loginOverlay.login-overlay{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-height:100vh!important;min-height:100dvh!important;height:100dvh!important;
+  margin:0!important;padding:28px 16px!important;
+  background:radial-gradient(ellipse at 50% 42%,rgba(182,217,213,.42) 0%,rgba(252,249,242,0) 62%),var(--cn-bg)!important;
+  overflow-y:auto!important;
+}
+body.ns2026 .ns-login-brand{display:none!important}
+body.ns2026 .login-card{
+  position:relative!important;display:block!important;
+  width:min(100%,460px)!important;max-width:460px!important;
+  height:auto!important;min-height:0!important;max-height:calc(100dvh - 40px)!important;
+  margin:auto!important;padding:30px 32px 26px!important;
+  background:var(--cn-card)!important;border:1px solid rgba(11,86,82,.10)!important;
+  border-radius:20px!important;
+  box-shadow:0 22px 65px rgba(26,61,53,.11),0 2px 9px rgba(26,61,53,.05)!important;
+  overflow-y:auto!important;text-align:center!important;
+}
+body.ns2026 .ns-mobile-login-brand{display:none!important}
+body.ns2026 .login-card .login-logo{
+  width:56px!important;height:56px!important;min-width:56px!important;
+  margin:2px auto 13px!important;border:1px solid rgba(11,86,82,.18)!important;border-radius:16px!important;
+  background:var(--cn-teal)!important;color:#fff!important;font-size:1.45rem!important;box-shadow:none!important;
+}
+body.ns2026 .login-card .login-logo img{padding:6px!important;background:#fff!important}
+body.ns2026 #loginOrgTitle{
+  margin:0 0 4px!important;color:var(--cn-ink)!important;
+  font-size:1.5rem!important;font-weight:760!important;line-height:1.25!important;letter-spacing:-.025em!important;
+}
+body.ns2026 .login-card .login-sub{
+  margin:0 0 18px!important;color:var(--cn-teal)!important;
+  font-size:.65rem!important;font-weight:800!important;letter-spacing:.16em!important;text-transform:uppercase!important;
+}
+body.ns2026 #loginCard .aym-login-language{
+  position:absolute!important;top:22px!important;right:22px!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;
+  width:auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+  color:var(--cn-muted)!important;font-size:.58rem!important;
+}
+body.ns2026 #loginCard .aym-login-language label{
+  gap:4px!important;color:var(--cn-muted)!important;font-size:.58rem!important;font-weight:600!important;
+}
+body.ns2026 #loginCard .aym-login-language select{
+  min-width:94px!important;min-height:30px!important;max-width:120px!important;padding:3px 25px 3px 8px!important;
+  border:1px solid var(--cn-line)!important;border-radius:8px!important;background:#fff!important;
+  color:var(--cn-ink)!important;font-size:.7rem!important;font-weight:700!important;
+}
+body.ns2026 .login-card .login-tabs{display:none!important}
+body.ns2026 .login-card .form-group{margin:0 0 14px!important;text-align:left!important}
+body.ns2026 .login-card .form-group label{
+  margin-bottom:6px!important;color:#4C5D57!important;
+  font-family:var(--font-mono,ui-monospace,monospace)!important;
+  font-size:.64rem!important;font-weight:700!important;letter-spacing:.075em!important;
+}
+body.ns2026 .login-card input{
+  width:100%!important;min-height:50px!important;padding:11px 13px!important;
+  border:1px solid var(--cn-line)!important;border-radius:10px!important;
+  background:#fff!important;color:var(--cn-ink)!important;box-shadow:none!important;
+  font-size:.88rem!important;line-height:1.4!important;
+}
+body.ns2026 .login-card input::placeholder{color:#96A39D!important;opacity:1!important}
+body.ns2026 .login-card input:focus{
+  border-color:var(--cn-teal)!important;outline:none!important;
+  box-shadow:0 0 0 3px rgba(11,86,82,.10)!important;
+}
+body.ns2026 .login-card .btn-login{
+  width:100%!important;min-height:50px!important;margin-top:2px!important;
+  border:1px solid var(--cn-teal)!important;border-radius:10px!important;
+  background:var(--cn-teal)!important;color:#fff!important;box-shadow:none!important;
+  font-size:.88rem!important;font-weight:800!important;letter-spacing:.015em!important;
+}
+body.ns2026 .login-card .btn-login:hover{background:var(--cn-teal-dark)!important}
+body.ns2026 .login-card .ns-party-register-cta{
+  display:block!important;width:100%!important;min-height:46px!important;margin-top:10px!important;
+  padding:10px 12px!important;border:1px solid var(--cn-line)!important;border-radius:10px!important;
+  background:#fff!important;color:var(--cn-teal)!important;box-shadow:none!important;
+  font-size:.78rem!important;font-weight:750!important;line-height:1.4!important;
+}
+body.ns2026 .login-card .ns-party-register-cta:hover{
+  border-color:var(--cn-teal)!important;background:var(--cn-soft)!important;color:var(--cn-teal-dark)!important;
+}
+body.ns2026 .login-card .login-links{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
+  gap:7px 16px!important;margin-top:15px!important;align-items:center!important;
+}
+body.ns2026 .login-card .login-links > a,
+body.ns2026 .login-card .login-links > button{
+  padding:1px 0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  color:#5B6C66!important;box-shadow:none!important;
+  font-size:.67rem!important;font-weight:650!important;letter-spacing:0!important;
+  text-decoration:none!important;text-transform:none!important;
+}
+body.ns2026 .login-card .login-links > a:hover,
+body.ns2026 .login-card .login-links > button:hover{
+  background:transparent!important;color:var(--cn-teal)!important;text-decoration:underline!important;
+  text-underline-offset:3px!important;
+}
+body.ns2026 .login-card .login-links > #aymAdminRecoveryButton{flex:0 0 100%!important;justify-content:center!important}
+body.ns2026 .login-card .login-error{min-height:0!important;color:#A33B32!important;font-size:.72rem!important}
+body.ns2026 .login-card.is-party .ns-party-otp-note,
+body.ns2026 .login-card.is-party .ns-mobile-party-note{
+  border:0!important;border-radius:8px!important;background:var(--cn-soft)!important;
+  color:var(--cn-muted)!important;font-size:.7rem!important;
+}
+body.ns2026 .ns-party-qr-details{margin-top:13px!important;text-align:center!important}
+body.ns2026 .ns-party-qr-details>summary{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  min-height:28px!important;color:var(--cn-teal)!important;cursor:pointer!important;
+  font-size:.7rem!important;font-weight:750!important;list-style:none!important;
+}
+body.ns2026 .ns-party-qr-details>summary::-webkit-details-marker{display:none!important}
+body.ns2026 .ns-party-qr-details>summary:hover{text-decoration:underline!important;text-underline-offset:3px!important}
+body.ns2026 .ns-party-common-qr{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  margin:10px 0 0!important;padding:12px!important;
+  border:1px solid var(--cn-line)!important;border-radius:12px!important;
+  background:var(--cn-soft)!important;color:var(--cn-ink)!important;text-align:left!important;
+}
+body.ns2026 .ns-party-qr-code{
+  width:82px!important;height:82px!important;flex:0 0 82px!important;padding:5px!important;
+  border:1px solid var(--cn-line)!important;border-radius:8px!important;background:#fff!important;
+}
+body.ns2026 .ns-party-qr-copy{min-width:0!important}
+body.ns2026 .ns-party-qr-copy strong{display:block!important;color:var(--cn-ink)!important;font-size:12px!important;line-height:1.35!important}
+body.ns2026 .ns-party-qr-copy p{margin:4px 0 6px!important;color:var(--cn-muted)!important;font-size:10.5px!important;line-height:1.45!important}
+body.ns2026 .ns-party-qr-copy a,body.ns2026 .ns-party-qr-copy button{color:var(--cn-teal)!important;font-size:10.5px!important;font-weight:800!important}
+body.ns2026 .ns-party-qr-copy button{padding:0!important;border:0!important;background:transparent!important;cursor:pointer!important;text-decoration:underline!important;text-underline-offset:3px!important}
+body.ns2026 .ns-party-qr-public-label{color:var(--cn-teal)!important;font-size:9px!important}
+body.ns2026 .login-footer{display:none!important}
+
+@media (max-width:480px){
+  body.ns2026 #loginOverlay.login-overlay{padding:14px 10px!important}
+  body.ns2026 .login-card{width:100%!important;padding:24px 20px 22px!important;border-radius:16px!important}
+  body.ns2026 #loginOrgTitle{font-size:1.3rem!important}
+  body.ns2026 #loginCard .aym-login-language{
+    position:static!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+    margin:12px 0 15px!important;text-align:left!important;
+  }
+  body.ns2026 #loginCard .aym-login-language select{min-width:110px!important}
+}
+@media (max-height:720px){
+  body.ns2026 .login-card{padding-top:22px!important;padding-bottom:20px!important}
+  body.ns2026 .login-card .login-logo{width:48px!important;height:48px!important;min-width:48px!important;margin-bottom:9px!important}
+  body.ns2026 .login-card .login-sub{margin-bottom:12px!important}
+  body.ns2026 .login-card .form-group{margin-bottom:10px!important}
 }
 </style>
 </body>
