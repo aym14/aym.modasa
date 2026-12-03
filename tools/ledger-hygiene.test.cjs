@@ -213,6 +213,21 @@ check('મર્જ: ૧૪/૧૨/૯ જૂનાં ચિહ્ન ક્લ
   assert(env.tomb()['parties:recent'] === now, 'a recent mark stays on the device');
 });
 
+check('મર્જ: બધા પ્રકારની "માફ" નોંધથી જૂનાં ચિહ્ન કપાય, નવાં રહે', () => {
+  const now = Date.now(), old = now - 5 * DAY, epoch = now - DAY;
+  const KINDS = ['entries', 'parties', 'categories', 'users', 'messages', 'moduleRecords', 'customModules', 'loanForms', 'guarantorChangeForms'];
+  const marks = {}, cleared = {}, empty = {};
+  KINDS.forEach((k) => { marks[k + ':old'] = old; marks[k + ':recent'] = now; cleared[k] = epoch; empty[k] = []; });
+  const env = mergeEnv({ store: [['fm_deleted_v1', JSON.stringify(marks)]] });
+  const local = Object.assign({}, empty, { deleted: marks });
+  const cloud = Object.assign({}, empty, { deleted: marks, deletedClearedAt: cleared });
+  const merged = vm.runInContext('nsMerge3', env.sb)(local, cloud, local);
+  const left = Object.keys(merged.deleted);
+  assert(left.length === KINDS.length && left.every((k) => k.endsWith(':recent')), 'only the recent marks remain, got ' + left.join(','));
+  assert(KINDS.every((k) => merged.deletedClearedAt[k] === epoch), 'every kind carries the cleared time');
+  assert(KINDS.every((k) => !env.tomb()[k + ':old'] && env.tomb()[k + ':recent'] === now), 'and this device dropped its own old marks');
+});
+
 check('મર્જ: ચિહ્ન કપાયા પછી રેકોર્ડ પાછો જીવંત થાય, નવું ચિહ્ન રેકોર્ડ કાપે', () => {
   const now = Date.now(), old = now - 5 * DAY, epoch = now - DAY;
   const env = mergeEnv();
@@ -435,7 +450,7 @@ const oldMarks = () => {
   return marks;
 };
 
-check('જૂનાં ચિહ્ન કાઢો: બે ખાતરી, બે પુશ, ૧૪/૧૨/૯ કપાય, કેટેગરીનાં રહે', async () => {
+check('જૂનાં ચિહ્ન કાઢો: બે ખાતરી, બે પુશ, બધા પ્રકારનાં જૂનાં ચિહ્ન કપાય', async () => {
   const marks = oldMarks();
   const env = makeEnv({
     parts: ['tomb', 'actions'],
@@ -445,14 +460,14 @@ check('જૂનાં ચિહ્ન કાઢો: બે ખાતરી, બ
   });
   assert(await env.sb.aymClearDeleteMarks() === true, 'the action succeeds');
   assert(env.pushes.length === 2, 'sync first, then the note, then sync again — got ' + env.pushes.length);
-  const left = env.tomb();
-  const kinds = Object.keys(left).map((k) => k.split(':')[0]);
-  assert(kinds.length === 1 && kinds[0] === 'categories', 'only the category mark is left locally, got ' + kinds.join(','));
+  assert(Object.keys(env.tomb()).length === 0, 'no mark is left on the device, got ' + Object.keys(env.tomb()).join(','));
   const map = env.sb.aymTombClearedMap();
-  assert(map.parties > 0 && map.users === map.parties && map.entries === map.parties, 'all three kinds carry the cleared time');
+  const KINDS = env.sb.AYM_CLEAR_MARK_KINDS;
+  assert(KINDS.length === 9, 'every kind the app keeps is covered, got ' + KINDS.join(','));
+  assert(KINDS.every((k) => map[k] > 0 && map[k] === map.parties), 'every kind carries the same cleared time');
   assert(env.toasts.some((t) => /કઢાયાં/.test(t)), 'the result is reported');
   const asked = env.logs.filter((l) => l.startsWith('confirm:'));
-  assert(asked.length === 2 && /પાર્ટી 14/.test(asked[0]) && /લોગિન 12/.test(asked[0]) && /એન્ટ્રી 9/.test(asked[0]), 'the first confirmation shows 14 / 12 / 9');
+  assert(asked.length === 2 && /પાર્ટી 14/.test(asked[0]) && /લોગિન 12/.test(asked[0]) && /એન્ટ્રી 9/.test(asked[0]) && /કેટેગરી 1/.test(asked[0]), 'the first confirmation shows 14 / 12 / 9 and the category');
   assert(/બધા એડમિન ડિવાઇસ/.test(asked[1]), 'the second one asks whether every admin device has synced');
 });
 
@@ -468,7 +483,7 @@ check('જૂનાં ચિહ્ન કાઢો: ખાતરી નકા�
 
   const second = makeEnv({ parts: ['tomb', 'actions'], store: [['fm_deleted_v1', JSON.stringify(marks)]], confirms: [true, true], pushResults: [true, false] });
   assert(await second.sb.aymClearDeleteMarks() === false, 'a failed second sync is reported');
-  assert(Object.keys(second.tomb()).length === 1, 'the local marks are gone but the cloud was not told');
+  assert(Object.keys(second.tomb()).length === 0, 'the local marks are gone but the cloud was not told');
 
   const party = makeEnv({ parts: ['tomb', 'actions'], store: [['fm_deleted_v1', JSON.stringify(marks)]], admin: false, confirms: [true, true] });
   await party.sb.aymClearDeleteMarks();
@@ -477,16 +492,18 @@ check('જૂનાં ચિહ્ન કાઢો: ખાતરી નકા�
 
 check('જૂનાં ચિહ્ન કાઢો: ૨૪ કલાકથી નવાં ચિહ્ન બાકી રહે, કંઈ ન હોય તો કંઈ ન થાય', async () => {
   const now = Date.now();
-  const recent = { 'parties:p1': now, 'users:u1': now, 'categories:c1': now - 5 * DAY };
+  const recent = { 'parties:p1': now, 'users:u1': now, 'categories:c1': now, 'messages:m1': now };
   const env = makeEnv({ parts: ['tomb', 'actions'], store: [['fm_deleted_v1', JSON.stringify(recent)]], confirms: [true, true] });
   assert(await env.sb.aymClearDeleteMarks() === false && env.pushes.length === 0, 'nothing old enough to clear');
-  assert(env.toasts.some((t) => /તાજાં 2 ચિહ્ન/.test(t)), 'and the reason is explained');
+  assert(env.toasts.some((t) => /તાજાં 4 ચિહ્ન/.test(t)), 'and the reason is explained');
 
   const mixed = makeEnv({ parts: ['tomb', 'actions'], store: [['fm_deleted_v1', JSON.stringify(recent)]], confirms: [true, true] });
   mixed.sb.AYM_TOMB['parties:p0'] = now - 5 * DAY;
+  mixed.sb.AYM_TOMB['messages:m0'] = now - 5 * DAY;
   assert(await mixed.sb.aymClearDeleteMarks() === true, 'one old mark is enough to run');
   const left = mixed.tomb();
-  assert(left['parties:p1'] === now && left['users:u1'] === now && !left['parties:p0'], 'recent marks stay, the old one goes');
+  assert(left['parties:p1'] === now && left['users:u1'] === now && left['categories:c1'] === now && left['messages:m1'] === now, 'recent marks stay, whatever their kind');
+  assert(!left['parties:p0'] && !left['messages:m0'], 'the old ones go — whichever kind they are');
   assert(/તાજાં ચિહ્ન/.test(mixed.logs.find((l) => l.startsWith('confirm:')) || ''), 'the confirmation warns that recent marks stay');
 
   const empty = makeEnv({ parts: ['tomb', 'actions'], store: [['fm_deleted_v1', '{}']], confirms: [true, true] });
