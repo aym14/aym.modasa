@@ -19,7 +19,7 @@ Supabaseમાં organization-scoped ledger snapshot રાખવામાં �
 4. પહેલા **મોકલો** દબાવી હાલના Ledgerનો પ્રથમ snapshot બનાવો. ત્યાર પછી જ Auto Sync ચાલુ કરો.
 5. અન્ય વિશ્વાસપાત્ર Admin device પર પણ તેની પોતાની Supabase Auth sessionથી Sign in કરો. Join QR config આપી શકે છે, પરંતુ તેમાં Supabase password/session નથી.
 
-દરેક sync પહેલાં local અને cloud records merge થાય છે. Supabase policy full Ledger snapshotને Admin role સુધી મર્યાદિત રાખે છે; Party accountને આ table access મળતો નથી. Party નોંધાયેલા ઈમેલ અને Party passwordથી sign-in કરે છે. પહેલી વાર password બનાવવા અથવા ભૂલેલો password બદલવા નોંધાયેલ mobileથી Party record ઓળખીને તેના email પર આવેલ OTP verify કરવો પડે છે. આ Party Auth user માટે અલગ internal identity બને છે; Adminનું email/password અસ્પર્શિત રહે છે. પાંચ Edge Functions deploy કરેલા હોવા જરૂરી છે: `supabase functions deploy party-bootstrap party-mobile-email-otp party-password-auth entry-sms push-send` (`push-send` ફક્ત ફોન સૂચના માટે જોઈએ; એ ન હોય તો બાકીનું બધું પહેલાની જેમ ચાલે). Function OTP setup માટે mobile પરથી Party record શોધે છે; login પછી browserને ફક્ત scoped Party data મળે છે. Party portalમાં “ઓનલાઇન ફોર્મ”થી લોન અરજી અને જામીનદાર ફેરફાર મોકલી શકાય છે. Admin loginના “પાર્ટી અરજીઓ” inboxમાં ફોર્મ જોઈને નવી/તપાસમાં/મંજૂર/નામંજૂર સ્થિતિ તથા નોંધ સાચવી શકાય છે. સામાન્ય વિનંતીઓ માટેનું inbox પણ ઉપલબ્ધ છે.
+દરેક sync પહેલાં local અને cloud records merge થાય છે. Supabase policy full Ledger snapshotને Admin role સુધી મર્યાદિત રાખે છે; Party accountને આ table access મળતો નથી. Party નોંધાયેલા ઈમેલ અને Party passwordથી sign-in કરે છે. પહેલી વાર password બનાવવા અથવા ભૂલેલો password બદલવા નોંધાયેલ mobileથી Party record ઓળખીને તેના email પર આવેલ OTP verify કરવો પડે છે. આ Party Auth user માટે અલગ internal identity બને છે; Adminનું email/password અસ્પર્શિત રહે છે. આઠ Edge Functions deploy કરેલા હોવા જરૂરી છે: `supabase functions deploy party-bootstrap party-mobile-email-otp party-mobile-registration party-password-auth admin-password-auth ledger-purge entry-sms push-send` (`push-send` ફક્ત ફોન સૂચના માટે જોઈએ; `ledger-purge` ફક્ત ડિલીટ કરેલી પાર્ટીની સફાઈ માટે; બંને ન હોય તો બાકીનું બધું પહેલાની જેમ ચાલે). Function OTP setup માટે mobile પરથી Party record શોધે છે; login પછી browserને ફક્ત scoped Party data મળે છે. Party portalમાં “ઓનલાઇન ફોર્મ”થી લોન અરજી અને જામીનદાર ફેરફાર મોકલી શકાય છે. Admin loginના “પાર્ટી અરજીઓ” inboxમાં ફોર્મ જોઈને નવી/તપાસમાં/મંજૂર/નામંજૂર સ્થિતિ તથા નોંધ સાચવી શકાય છે. સામાન્ય વિનંતીઓ માટેનું inbox પણ ઉપલબ્ધ છે.
 
 ## તરત સિંક — Realtime `beat` channel
 
@@ -49,6 +49,29 @@ Auto Sync અને 3.5 સેકન્ડનો peek એટલું નક્�
 - બંધ કરવાનું બટન: switch બંધ = endpoint એ RPC થી દૂર. `તરત સિંક` બંધ = beat channel બંધ અને *નવી* subscription બનવાનું બંધ; પહેલેથી જોડાયેલી device પર Admin નો જવાબ તો પહોંચે જ છે, કારણ કે `send()` પોતાના mute flag નથી જોતું (એ ફક્ત બીજા device નો data ક્યારે ખેંચાય એ નક્કી કરે).
 - તપાસ: `node tools/push-send.test.mjs` (hand-written aes128gcm કી schedule `http_ece` ના known-answer vector સાથે byte-for-byte મેળ ખાય છે, અને handler ના permission/fan-out rules) તથા `node tools/push-notify.test.mjs` (browser બાજુ: enable/disable, repair, payload contract, switch wiring). `supabase/migrations/202611290005_aym_push_prefs.sql` માંથી `aym_push_prefs(text)` એ client નું વાંચવાનું એકમાત્ર દર છે.
 
+## ડિલીટ કરેલી પાર્ટીની સફાઈ (`ledger-purge` Edge Function)
+
+એપમાં પાર્ટી ડિલીટ કરતાં એ લાઇવ લેજરમાંથી જાય છે ને `data.deleted` માં "ડિલીટ થયું" ચિહ્ન રહે છે. બાકીનું — password account, Auth user, auth link,
+org member row, portal row અને બેકઅપ નકલ — Supabase માં જીવતું રહે છે; એટલે "ડિલીટ" એટલે "છુપાયેલ", "ગઈ" નહીં. `ledger-purge` એ બાકીનું કાયમ માટે કાઢે છે.
+
+- **કોણ બોલાવી શકે:** ફક્ત સક્રિય `admin` membership ધરાવતો સાઇન-ઇન વપરાશકર્તા. Function caller નો પોતાનો token `/auth/v1/user` થી ચકાસે છે, પછી
+  `aym_org_members` (`role='admin'`, `is_active=true`) નક્કી કરે છે. `verify_jwt` **બંધ** રાખો (બાકીના ફંક્શન જેમ).
+- **કઈ પાર્ટી:** caller કોઈ id મોકલતો નથી. Function લાઇવ snapshot નાં `data.deleted` માં `parties:` ચિહ્ન વાંચે છે, ને જે પાર્ટી હવે **કોઈ લાઇવ snapshot માં નથી**
+  એને જ કાઢે છે. લાઇવ લેજરમાં હોય એવી પાર્ટી કદી કપાતી નથી — ચિહ્ન હોવા છતાં.
+- **શું કપાય:** Party login Auth user (`app_metadata.aym_party_login` કે `…@login.aym.invalid`), Party ના ઈમેલ OTP માટે બનેલો
+  `account_purpose: party_email_verification` Auth user (માત્ર એ જ, અને એનું કોઈ membership ન હોય તો), પછી `aym_party_password_accounts`, `aym_party_auth_links`,
+  `aym_org_members` (`role='party'`), `aym_party_portal` ની એ પાર્ટીની rows, અને `*_presync*` / `*_prezero*` નામની બેકઅપ snapshot rows.
+  Auth user કપાતાં એની requests/forms/push subscriptions cascade થી જાય છે.
+- **શું ન કપાય:** Admin નું Auth ખાતું, બીજી પાર્ટીનું કંઈ, અને લાઇવ લેજરનાં ચિહ્ન (ચિહ્ન રહે છે જેથી હજી સિંક ન થયેલા ડિવાઇસનો ડેટા પાછો ન આવે).
+- **મર્યાદા:** ૧૫ મિનિટમાં ૧૦ વાર પ્રતિ organization, ૩૦ વાર પ્રતિ IP. ૫૦ થી વધુ પાર્ટી હોય તો `{ "confirm": true }` જોઈએ, નહીં તો
+  `409 { ok:false, needs_confirm:true, parties:N }`.
+- **એપ ક્યારે બોલાવે:** Settings → ડેટા → **ક્લાઉડમાંથી સાફ કરો** બટનથી (ખાતરી પછી), અને સિંક પછી આપમેળે (જ્યારે નવું ચિહ્ન દેખાય).
+  Silent call માં `confirm` મોકલાતું નથી, એટલે મોટો બાકી-ભંડોળ કદી આપમેળે કપાતો નથી.
+- **જવાબ:** `{ ok, backup_rows_deleted, parties_purged, auth_users_deleted, account_rows_deleted, portal_rows_deleted, auth_users_left_alone }`.
+  ભૂલ પર ફક્ત `admin_required` (403), `too_many_attempts` (429), `purge_failed` (500), `function_not_configured` (500), `method_not_allowed` (405) —
+  કોઈ id, ઈમેલ કે token પાછો નથી આવતો.
+- **ટેસ્ટ:** `node tools/edge-functions.test.mjs` (ledger-purge section) અને `node tools/ledger-hygiene.test.cjs` (બ્રાઉઝર બાજુ).
+
 ## ઓટોમેટિક Entry SMS (`entry-sms` Edge Function)
 
 જ્યારે સેટિંગ્સમાં **Auto SMS** ચાલુ હોય અને Admin Supabase સાથે જોડાયેલા હોય, ત્યારે નવી/સુધારેલી/ડિલીટ કરેલી એન્ટ્રીનો SMS સુરક્ષિત રીતે `entry-sms` Edge Function મારફતે મોકલાય છે (બ્રાઉઝરમાં SMS કી મૂકવાની જરૂર નથી). તેને ચાલુ કરવા Supabase Dashboard → Edge Functions → Secrets માં નીચે પૈકી કોઈ એક સેટ કરો:
@@ -70,7 +93,8 @@ Auto Sync અને 3.5 સેકન્ડનો peek એટલું નક્�
 - `Could not reach Supabase`: URL સાચું છે, project ચાલુ છે અને network access છે તે તપાસો.
 - `Signups not allowed for otp`: આ emailનું Auth user configured Supabase projectમાં મળ્યું નથી. Dashboard → Authentication → Usersમાં user બનાવો/ચકાસો; પછી તેનો UUID `aym_org_members.auth_user_id`ની `role='admin'`, `is_active=true` rowમાં જોડાયેલું હોવું જોઈએ. Public signups ચાલુ ન કરો.
 - Party login ન થાય: `party-password-auth` function deployed છે, Party recordમાં mobile/email બંને synced છે અને email OTPથી Party password સેટ થયું છે તેની ખાતરી કરો. Party password Admin passwordથી અલગ છે.
-- `party_mobile_ambiguous` (નવું રજિસ્ટ્રેશન કે પાસવર્ડ રીસેટ): એ મોબાઇલ **live** ledger snapshot માં એક કરતાં વધુ Party પાસે છે. `*_presync*` / `*_prezero*` નામના backup snapshot ડુપ્લિકેટ ગણાતા નથી (login પણ live snapshot પહેલા જુએ છે), એટલે Party કાઢીને ફરી ઉમેરવાથી આ ભૂલ હવે નથી આવતી. ખરેખર બે live Party નો નંબર એક જ હોય તો જ Admin લેજરમાં સુધારવાનો રહે છે.
+- `party_mobile_ambiguous` (નવું રજિસ્ટ્રેશન કે પાસવર્ડ રીસેટ): એ મોબાઇલ **live** ledger snapshot માં એક કરતાં વધુ Party પાસે છે. `*_presync*` / `*_prezero*` નામના backup snapshot ડુપ્લિકેટ ગણાતા નથી (login પણ live snapshot પહેલા જુએ છે), એટલે Party કાઢીને ફરી ઉમેરવાથી આ ભૂલ હવે નથી આવતી. ખરેખર બે live Party નો નંબર એક જ હોય તો જ Admin લેજરમાં સુધારવાનો રહે છે. `ledger-purge` (ઉપર) ડિલીટ થયેલી પાર્ટીની બધી rows કાઢી નાખે છે, એટલે ફરી ઉમેરતાં `party_already_registered` પણ નથી આવતું.
+- `ledger-purge` પર 404: ફંક્શન ડિપ્લોય નથી. 403 `admin_required`: caller સક્રિય Admin નથી કે session નથી. 409 `needs_confirm`: ૫૦ થી વધુ પાર્ટી — ખાતરી સાથે ફરી બોલાવો.
 - Party પાસવર્ડ રીસેટ (`party-mobile-email-otp`): કોડ ledger માં લખેલા Party ના સાચા ઈમેલ પર જાય છે. એ address નો Auth user હજી ન હોય (Party નું ખાતું બન્યા પછી Admin એ ઈમેલ ઉમેર્યો હોય) તો function એ address એક વાર register કરીને OTP મોકલે છે. Party માં ઈમેલ જ ન હોય તો portal key (`…@login.aym.invalid`) પર કોડ જઈ શકતો નથી — સ્ક્રીન પર એ જ સંદેશ આવે છે, અને Admin એ Party માં ઈમેલ ઉમેરી Sync કરવાનું રહે છે.
 - membership/403: organization ID અને `aym_org_members` rowમાં Auth UUID, `role='admin'`, `is_active=true` ચકાસો.
 - Organization ID validation error: અહીં Supabase project ref નહીં, UUID જોઈએ; field ખાલી રાખીને OTP ચકાસ્યા પછી auto-detect થવા દો.

@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Cx9iu7+ricYZsV1fFWgpTro6pNvejgfS+wASVCJ4LLc=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RSaz/tUghK4T2uJrdGrC3r7YjtfRqdHILnXPmlCV5nA=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eTeRKV7vOLfXRzabMI3eF8f+CQv2SMquWWidgsv74T4=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-oeiUs6m9OYzTbzHeeCZU7GYNqbjIIjvrzSDD5TRKmdc=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-sy6Q9t8ahe+fZCU4GJeVzEs1DH/apkLRc30PGoBu2fY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-ykuryQ+0AaHjsJl0wK3J0uy2Vc3Caq1hm0uV0HemXUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GEeKfOz5eI2yJOoR5QZueMEhOh3nHg4tGIS+VMIxflg=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LdFDm10SgvF/kkqCPaJxcm6VoGTm6JuRfnwLYQtx0kU=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Oc7KJemByCts7FssU0fAVLWlanZT6zLc4dxvrMJMxJQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-jfTLmG3NwAJbtNOAeXi1JnCC0Hys0tYBzkqbkWU1SWU=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-nc4nGwXnWH3Ymvaml8GthEsTfAvIaW56eY65jfyNguA=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-sLCQ9O7O0UFzyGvJwUYKysXTuNlFoYFLI8pr06NBK0A=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wtzQaM6x9JmcfYgX9BvtD/BS4YTx/iV8+o4abNDpfYg=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-ykuryQ+0AaHjsJl0wK3J0uy2Vc3Caq1hm0uV0HemXUc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script>
 /* ======================================================================
    Delegated event handlers — CSP માટે 'unsafe-inline' ની જરૂર ન રહે
@@ -100,6 +100,7 @@ var AYM_HANDLERS = {
   "323387a1": function (event) { evmMarkDefault(this.value) },
   "32b5951f": function (event) { toggleCategoryDropdown() },
   "33cd7fd5": function (event) { window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.') },
+  "3347f865": function (event) { aymClearDeleteMarks() },
   "3428ca53": function (event) { if(event.target===this)closeJoinQr() },
   "35b13e54": function (event) { aymAccountFilter('expense',this) },
   "38ae26c5": function (event) { clearCloudSettings() },
@@ -254,6 +255,7 @@ var AYM_HANDLERS = {
   "b89d92ee": function (event) { handlePartyGroupSort('income') },
   "b8e601b7": function (event) { printPrefsChanged() },
   "b9dfef98": function (event) { sidebarAction('loanForm') },
+  "bade3fb5": function (event) { aymPurgeDeletedParties() },
   "bb3f61e4": function (event) { cancelEdit() },
   "bb8c484e": function (event) { sidebarAction('logout') },
   "bbd6089f": function (event) { clearByDateRange() },
@@ -272,6 +274,7 @@ var AYM_HANDLERS = {
   "c8e5c20c": function (event) { renderGcTermsSettings() },
   "ca2eb527": function (event) { aymKindAdd(' + q(id) + ') },
   "cba49056": function (event) { confirmLoanAccept() },
+  "cb8ccd0b": function (event) { aymRecycleEmpty() },
   "cbca59a0": function (event) { sidebarAction('push') },
   "cca76af5": function (event) { renderSettingsLoan() },
   "ccec52cf": function (event) { addCategoryAmountRow() },
@@ -10241,7 +10244,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.144</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.145</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -10349,7 +10352,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.144</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.145</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -11612,6 +11615,35 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
         <li><span data-aym-login-copy="syncFileStep3">Open this page there and restore the file.</span></li>
       </ol>
       <p data-aym-login-copy="syncManualNote" style="margin:0;color:var(--gray-500);font-size:.72rem;">Repeat these steps to transfer later changes. File sync is manual.</p>
+    </div>
+    <div id="aymDataToolsCard" style="border:1px solid #e6dcc6;border-radius:12px;padding:12px;background:#fff;min-width:0;">
+      <strong style="display:block;color:#6b4a12;"><i class="fas fa-broom"></i> ડિલીટ ચિહ્ન અને ક્લાઉડ સફાઈ</strong>
+      <p style="margin:6px 0 4px;font-size:.74rem;color:#5c4a22;line-height:1.65;">
+        <b>જૂનાં ચિહ્ન કાઢો:</b> ૨૪ કલાકથી જૂનાં પાર્ટી / લોગિન / એન્ટ્રીનાં "ડિલીટ" ચિહ્ન ક્લાઉડ પરથી ને દરેક ડિવાઇસના બ્રાઉઝરમાંથી કપાશે.
+        <b>પહેલાં બધા એડમિન ડિવાઇસ સિંક કરો.</b>
+      </p>
+      <p style="margin:6px 0 4px;font-size:.74rem;color:#5c4a22;line-height:1.65;">
+        <b>ક્લાઉડમાંથી સાફ કરો:</b> ડિલીટ કરેલી પાર્ટીનાં લોગિન ખાતાં, પોર્ટલ, મેમ્બરશીપ ને બેકઅપ નકલ કાયમ માટે કાઢી નાખશે — પાછું લાવી શકાશે નહીં.
+      </p>
+      <p id="aymDataToolsStatus" role="status" style="margin:0 0 8px;font-size:.72rem;color:#6b5a30;font-variant-numeric:tabular-nums;">—</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" style="background:#7A4F00;color:#fff;border:1px solid #5f3d00;font-weight:800;" data-aym-click="3347f865"><i class="fas fa-eraser"></i> જૂનાં ચિહ્ન કાઢો</button>
+        <button type="button" class="btn btn-sm" style="background:#8a2b2b;color:#fff;border:1px solid #6d1f1f;font-weight:800;" data-aym-click="bade3fb5"><i class="fas fa-cloud-bolt"></i> ક્લાઉડમાંથી સાફ કરો</button>
+      </div>
+      <p style="margin:8px 0 0;font-size:.7rem;color:#8a7550;"><i class="fas fa-lock"></i> ફક્ત એડમિન. ક્લાઉડ સાથે સાઇન-ઇન હોય તો જ ચાલશે.</p>
+    </div>
+    <div id="aymRecycleCard" style="border:1px solid #d7e8e0;border-radius:12px;padding:12px;background:#fff;min-width:0;">
+      <strong style="display:block;color:#0b5d51;"><i class="fas fa-recycle"></i> રીસાયકલ બિન (આ ડિવાઇસ)</strong>
+      <p style="margin:6px 0 4px;font-size:.74rem;color:#37514B;line-height:1.65;">
+        અહીં ડિલીટ કરેલા રેકોર્ડ ૩૦ દિવસ સુધી રહે છે ને 「પાછું લાવો」થી પાછા લેજરમાં આવે છે.
+        બિન ફક્ત આ ડિવાઇસ પર છે — ક્લાઉડ પર નહીં. ૩૦ દિવસ પછી કે બિન ખાલી કરતાં એ કાયમ માટે જાય છે.
+      </p>
+      <p id="aymRecycleStatus" role="status" style="margin:0 0 6px;font-size:.72rem;color:#1d3b34;font-variant-numeric:tabular-nums;">—</p>
+      <div id="aymRecycleList"></div>
+      <div style="margin-top:8px;">
+        <button type="button" class="btn btn-sm" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;font-weight:700;" data-aym-click="cb8ccd0b"><i class="fas fa-trash-can"></i> બિન ખાલી કરો</button>
+      </div>
+      <p style="margin:8px 0 0;font-size:.7rem;color:#64748b;"><i class="fas fa-lock"></i> ફક્ત એડમિન.</p>
     </div>
   </div>
 </div><div class="preference-card" id="aymExcelCard" style="border:1.5px solid #cfe3d9;background:linear-gradient(180deg,#F6FBF8,#FFFFFF);">
@@ -13879,6 +13911,196 @@ window.aymPromoteStatusRefresh = function () {
       parts.push('જૂનાં ડિલીટ ચિહ્ન: ' + tm);
     } catch (e) {}
     note.textContent = parts.join(' · ');
+  } catch (e) {}
+};
+
+/* ============ 「ડિલીટ કરેલી પાર્ટી ક્લાઉડમાંથી સાફ કરો」 ============
+   એપમાં ડિલીટ કરતાં પાર્ટી લેજરમાંથી જાય છે, પણ ક્લાઉડમાં એનું લોગિન ખાતું, પોર્ટલ,
+   મેમ્બરશીપ ને બેકઅપ નકલ બાકી રહે છે — એટલે "ડિલીટ" એટલે "છુપાયેલ", "ગઈ" નહીં.
+   આ ક્રિયા ledger-purge ફંક્શનને બોલાવે છે: એ લાઇવ લેજરનાં ડિલીટ-ચિહ્ન વાંચીને જે
+   પાર્ટી હવે કોઈ લાઇવ લેજરમાં નથી એને બધેથી કાઢી નાખે છે. કોઈ આઈડી મોકલવાનો નથી,
+   એટલે કોઈ બીજાની પાર્ટી સામે નિશાન ન બની શકાય.
+     · સિંક પછી આપમેળે ચાલે છે (નવું ચિહ્ન દેખાય ત્યારે).
+     · જૂના બાકી ચિહ્ન માટે બટન છે — એ પહેલાં ખાતરી પૂછે છે. */
+window.aymPurgeDeletedParties = async function (opts) {
+  opts = opts || {};
+  var manual = !opts.silent;
+  function reply(msg) { try { showToast(msg); } catch (e) { try { alert(msg); } catch (e2) {} } return false; }
+  if (typeof window.aymPartyBackupBlocked === 'function' && window.aymPartyBackupBlocked())
+    return reply('🔒 આ કામ ફક્ત એડમિન ડિવાઇસ પર થાય છે.');
+  var isAdm = false;
+  try { isAdm = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}
+  if (!isAdm) return reply('🔒 પહેલા એડમિન તરીકે લૉગિન કરો.');
+  var provider = '';
+  try { provider = (cloudCfg && cloudCfg.provider) || 'jsonbin'; } catch (e) {}
+  if (provider !== 'supabase') return manual ? reply('⚠️ આ સુવિધા ફક્ત Supabase ક્લાઉડ સાથે ચાલે છે.') : false;
+  if (typeof supabaseLoadSession !== 'function' || !supabaseLoadSession())
+    return manual ? reply('🔒 પહેલા ક્લાઉડ સાથે એડમિન સાઇન-ઇન કરો.') : false;
+
+  /* કઈ પાર્ટી? લેજરનાં ચિહ્ન કહે છે. */
+  var merged = opts.merged || null;
+  if (!merged) { try { merged = typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null; } catch (e) {} }
+  var present = {}, stale = [];
+  try {
+    (merged && Array.isArray(merged.parties) ? merged.parties : []).forEach(function (p) { if (p && p.id) present[p.id] = 1; });
+    var marks = merged && merged.deleted && typeof merged.deleted === 'object' ? merged.deleted : {};
+    Object.keys(marks).forEach(function (k) {
+      if (String(k).indexOf('parties:') !== 0) return;
+      var ref = String(k).slice(8);
+      if (ref && !present[ref]) stale.push(ref + '@' + (Number(marks[k]) || 0));
+    });
+  } catch (e) {}
+  stale.sort();
+  if (!stale.length) return manual ? reply('✅ ડિલીટ કરેલી કોઈ પાર્ટી બાકી નથી.') : false;
+  /* એ જ ચિહ્ન માટે દર મિનિટે ફરી ન બોલાવો. */
+  var sig = stale.join('|');
+  if (!manual && sig === window.__aymPurgeSig) return false;
+  if (manual && !confirm('ડિલીટ કરેલી પાર્ટી ક્લાઉડમાંથી પૂરી સાફ કરવી?\n\n' +
+    'આ ડિવાઇસના લેજર પ્રમાણે ' + stale.length + ' પાર્ટી ડિલીટ થયેલી છે.\n' +
+    'એનાં લોગિન ખાતાં, પોર્ટલ, મેમ્બરશીપ ને બેકઅપ નકલ કાયમ માટે કપાઈ જશે.\n\n' +
+    'આ પાછું લાવી શકાશે નહીં. આગળ વધવું?')) return false;
+
+  var auth = null;
+  try { auth = await supabaseEnsureAdmin(); } catch (e) { auth = null; }
+  if (!auth || !auth.organizationId) return manual ? reply('🔒 એડમિન સેશન મળ્યું નહીં — ફરી સાઇન-ઇન કરો.') : false;
+  var res = null, body = null;
+  try {
+    res = await fetch(supabaseBaseUrl() + '/functions/v1/ledger-purge', {
+      method: 'POST',
+      headers: supabaseHeaders(),
+      body: JSON.stringify({ organization_id: auth.organizationId, confirm: manual ? true : undefined })
+    });
+    body = await res.json().catch(function () { return {}; });
+  } catch (e) {
+    if (!manual) window.__aymPurgeSig = '';     /* નેટવર્ક ભૂલ: આવતી સિંક પર ફરી પ્રયાસ */
+    return manual ? reply('❌ ક્લાઉડ સાથે વાત થઈ નથી — થોડી વાર પછી ફરી પ્રયાસ કરો.') : false;
+  }
+  if (!res.ok || !body || body.ok !== true) {
+    if (!manual) { window.__aymPurgeSig = sig; return false; }   /* needs_confirm / 429: બટનથી જ */
+    if (body && body.needs_confirm) return reply('⚠️ ' + body.parties + ' પાર્ટી છે — ખાતરી સાથે ફરી દબાવો.');
+    if (body && body.error === 'admin_required') return reply('🔒 આ સંસ્થામાં એડમિન સભ્ય નથી.');
+    return reply('❌ સફાઈ નિષ્ફળ' + (body && body.error ? ' (' + body.error + ')' : '') + ' — થોડી વાર પછી ફરી પ્રયાસ કરો.');
+  }
+  window.__aymPurgeSig = sig;
+  if (manual) {
+    reply('✅ સફાઈ પૂર્ણ — પાર્ટી: ' + (body.parties_purged || 0) + ' · ખાતાં: ' + (body.auth_users_deleted || 0) +
+      ' · મેપિંગ પંક્તિ: ' + ((body.account_rows_deleted || 0) + (body.portal_rows_deleted || 0)) +
+      ' · બેકઅપ નકલ: ' + (body.backup_rows_deleted || 0));
+    try { if (window.aymDataToolsRefresh) window.aymDataToolsRefresh(); } catch (e) {}
+  } else {
+    try { appendSyncLog('ડિલીટ કરેલી પાર્ટી ક્લાઉડમાંથી સાફ: ' + (body.parties_purged || 0), 'ok'); } catch (e) {}
+  }
+  return true;
+};
+
+/* ============ 「જૂનાં ડિલીટ ચિહ્ન કાઢી નાખો」 ============
+   ૧૪ પાર્ટી / ૧૨ લોગિન / ૯ એન્ટ્રીનાં ચિહ્ન દરેક ડિવાઇસના બ્રાઉઝરમાં સચવાયેલાં છે, એટલે
+   ફક્ત ક્લાઉડ સાફ કરવાથી એ પાછાં આવે છે. આ ક્રિયા:
+     ૧. પહેલાં સિંક કરે છે (આ ડિવાઇસનો ડેટા ક્લાઉડ પર પહોંચે).
+     ૨. "આ સમય પહેલાંનાં ચિહ્ન માફ" નોંધ ક્લાઉડ પર મોકલે છે (૨૪ કલાકથી જૂનાં).
+     ૩. ફરી પુશ કરે છે — ક્લાઉડ પરનાં એ ચિહ્ન કપાય છે.
+     ૪. બીજી ડિવાઇસ સિંક કરે ત્યારે એ જ નોંધ વાંચીને પોતાનાં ચિહ્ન કાઢી નાખે છે.
+   શરત: બધા એડમિન ડિવાઇસ પર સિંક થઈ ગયું હોવું જોઈએ — નહીં તો ત્યાંનો ડિલીટ કરેલો
+   ડેટા ચિહ્ન વગર પાછો ક્લાઉડ પર આવી શકે. */
+window.AYM_CLEAR_MARK_KINDS = ['parties', 'users', 'entries'];
+window.AYM_CLEAR_MARK_MIN_AGE = 24 * 60 * 60 * 1000;
+window.aymClearDeleteMarks = async function () {
+  var KINDS = window.AYM_CLEAR_MARK_KINDS, MIN_AGE = window.AYM_CLEAR_MARK_MIN_AGE;
+  function reply(msg) { try { showToast(msg); } catch (e) { try { alert(msg); } catch (e2) {} } return false; }
+  if (typeof window.aymPartyBackupBlocked === 'function' && window.aymPartyBackupBlocked())
+    return reply('🔒 આ કામ ફક્ત એડમિન ડિવાઇસ પર થાય છે.');
+  var isAdm = false;
+  try { isAdm = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}
+  if (!isAdm) return reply('🔒 પહેલા એડમિન તરીકે લૉગિન કરો.');
+  var provider = '';
+  try { provider = (cloudCfg && cloudCfg.provider) || 'jsonbin'; } catch (e) {}
+  if (provider !== 'supabase') return reply('⚠️ આ સુવિધા ફક્ત Supabase ક્લાઉડ સાથે ચાલે છે.');
+  var ready = false;
+  try { ready = typeof nsCloudPullReady === 'function' && !!nsCloudPullReady(); } catch (e) {}
+  if (!ready) return reply('🔒 ક્લાઉડ સાથે જોડાણ નથી — પહેલા એડમિન સાઇન-ઇન કરો.');
+
+  var cutoff = Date.now() - MIN_AGE, counts = {}, old = {}, recent = {};
+  KINDS.forEach(function (k) { counts[k] = 0; old[k] = 0; recent[k] = 0; });
+  try {
+    var tomb = window.AYM_TOMB && typeof window.AYM_TOMB === 'object' ? window.AYM_TOMB : {};
+    Object.keys(tomb).forEach(function (key) {
+      var kind = String(key).split(':')[0];
+      if (KINDS.indexOf(kind) < 0) return;
+      counts[kind]++;
+      if ((Number(tomb[key]) || 0) <= cutoff) old[kind]++; else recent[kind]++;
+    });
+  } catch (e) {}
+  var sum = function (o) { return KINDS.reduce(function (n, k) { return n + (o[k] || 0); }, 0); };
+  var totalOld = sum(old), totalRecent = sum(recent);
+  if (!totalOld) {
+    return reply(totalRecent
+      ? '⚠️ ૨૪ કલાકથી જૂનું કોઈ ચિહ્ન નથી. તાજાં ' + totalRecent + ' ચિહ્ન બાકી રહેશે (બીજા ડિવાઇસ સાથે સિંક બાકી).'
+      : '✅ કોઈ ડિલીટ ચિહ્ન નથી.');
+  }
+  if (!confirm('જૂનાં ડિલીટ ચિહ્ન કાઢી નાખવાં?\n\n' +
+    'આ ડિવાઇસ પર: પાર્ટી ' + old.parties + ' · લોગિન ' + old.users + ' · એન્ટ્રી ' + old.entries + '\n' +
+    (totalRecent ? 'તાજાં ચિહ્ન (૨૪ કલાકથી નવાં): ' + totalRecent + ' — એ બાકી રહેશે.\n' : '') +
+    '\nક્લાઉડ પરનાં ચિહ્ન કપાશે ને દરેક ડિવાઇસ સિંક વખતે પોતાનાં ચિહ્ન કાઢી નાખશે.\n' +
+    'કોઈ રેકોર્ડ ડિલીટ થતો નથી.')) return false;
+  if (!confirm('છેલ્લી ખાતરી:\n\nબધા એડમિન ડિવાઇસ પર સિંક થઈ ગયું છે?\n\n' +
+    'જો કોઈ ડિવાઇસ હજી સિંક ન થયું હોય તો ત્યાંનો ડિલીટ કરેલો ડેટા પાછો ક્લાઉડ પર આવી શકશે.')) return false;
+
+  try { setSyncStatus('syncing', 'સિંક થાય છે…'); } catch (e) {}
+  var first = false;
+  try { first = !!(await nsFullPush(true)); } catch (e) { first = false; }
+  if (!first) return reply('❌ પહેલો સિંક પૂરો થયો નહીં — ચિહ્ન કાઢ્યાં નથી. ફરી પ્રયાસ કરો.');
+
+  var map = {}, dropped = 0;
+  KINDS.forEach(function (k) { map[k] = Date.now() - MIN_AGE; });
+  try { dropped = window.aymTombApplyCleared(map) | 0; } catch (e) {}
+  var second = false;
+  try { second = !!(await nsFullPush(true)); } catch (e) { second = false; }
+  if (!second) return reply('⚠️ આ ડિવાઇસનાં ' + dropped + ' ચિહ્ન કપાયાં, પણ ક્લાઉડ પર નોંધ નથી ગઈ — સિંક થયા પછી ફરી દબાવો.');
+
+  var left = 0, leftOld = 0;
+  try {
+    var cloud = await nsFetchCloudRecord();
+    var marks = cloud && cloud.record && cloud.record.deleted && typeof cloud.record.deleted === 'object' ? cloud.record.deleted : {};
+    Object.keys(marks).forEach(function (key) {
+      var kind = String(key).split(':')[0];
+      if (KINDS.indexOf(kind) < 0) return;
+      left++;
+      if ((Number(marks[key]) || 0) <= Date.now() - MIN_AGE) leftOld++;
+    });
+  } catch (e) {}
+  try { if (window.aymDataToolsRefresh) window.aymDataToolsRefresh(); } catch (e) {}
+  reply('✅ જૂનાં ચિહ્ન કઢાયાં — આ ડિવાઇસ: ' + dropped + ' · ક્લાઉડ પર બાકી: ' + left +
+    (leftOld ? ' (જૂનાં ' + leftOld + ' — ફરી પ્રયાસ કરો)' : '') +
+    ' · બીજા ડિવાઇસ સિંક કરતાં એમનાં ચિહ્ન પણ કપાશે.');
+  return true;
+};
+
+/* સેટિંગ → ડેટા માં બંને નવા કાર્ડની સ્થિતિ */
+window.aymDataToolsRefresh = function () {
+  try {
+    var adm = false;
+    try { adm = typeof isAdmin === 'function' && isAdmin(); } catch (e) {}
+    ['aymDataToolsCard', 'aymRecycleCard'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = adm ? '' : 'none';
+    });
+    if (!adm) return;
+    var note = document.getElementById('aymDataToolsStatus');
+    if (note) {
+      var counts = { parties: 0, users: 0, entries: 0 }, old = 0, cutoff = Date.now() - window.AYM_CLEAR_MARK_MIN_AGE;
+      try {
+        var tomb = window.AYM_TOMB && typeof window.AYM_TOMB === 'object' ? window.AYM_TOMB : {};
+        Object.keys(tomb).forEach(function (key) {
+          var kind = String(key).split(':')[0];
+          if (!(kind in counts)) return;
+          counts[kind]++;
+          if ((Number(tomb[key]) || 0) <= cutoff) old++;
+        });
+      } catch (e) {}
+      note.textContent = 'આ ડિવાઇસ પર ડિલીટ ચિહ્ન — પાર્ટી: ' + counts.parties + ' · લોગિન: ' + counts.users +
+        ' · એન્ટ્રી: ' + counts.entries + ' · ૨૪ કલાકથી જૂનાં: ' + old;
+    }
+    try { if (window.aymRecycleRender) window.aymRecycleRender(); } catch (e) {}
   } catch (e) {}
 };
 
@@ -16638,6 +16860,7 @@ LedgerFeatures.settings.switchSettingsTab = function (t) {
     updateTotalEntriesCount();
     try { if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus(); } catch (e) {}
     try { if (window.aymPromoteStatusRefresh) window.aymPromoteStatusRefresh(); } catch (e) {}
+    try { if (window.aymDataToolsRefresh) window.aymDataToolsRefresh(); } catch (e) {}
   } else if (t === 'profile') {
     const u = users.find(u => u.id === currentSession?.userId);
     if (u) {
@@ -16791,7 +17014,8 @@ LedgerFeatures.settings.deletePartySettings = function (id) {
   const gcFormIds = new Set(relatedGcForms.map(f => f.id));
   const ec = entries.filter(e => e.partyId === id || loanFormIds.has(e.loanFormId) || recIds.has(e.linkedRecordId)).length;
   const uc = users.filter(u => u.partyId === id && u.role === 'party').length;
-  if (!confirm(`પાર્ટી "${party.name}" ડિલીટ કરવી?\n\nસાથે જતું રહેશે:\n• ${ec} એન્ટ્રી\n• ${relatedRecords.length} લોન રેકોર્ડ\n• ${partyLoanForms.length} લોન અરજી\n• ${relatedGcForms.length} જામીન ફોર્મ\n• ${uc} લોગિન\n\nઆ પાછું લાવી શકાશે નહીં.`)) return;
+  const mc = Array.isArray(messages) ? messages.filter(m => m && m.partyId === id).length : 0;
+  if (!confirm(`પાર્ટી "${party.name}" ડિલીટ કરવી?\n\nસાથે જતું રહેશે:\n• ${ec} એન્ટ્રી\n• ${relatedRecords.length} લોન રેકોર્ડ\n• ${partyLoanForms.length} લોન અરજી\n• ${relatedGcForms.length} જામીન ફોર્મ\n• ${uc} લોગિન\n• ${mc} સંદેશ\n\n૩૦ દિવસ સુધી આ ડિવાઇસના રીસાયકલ બિનમાંથી પાછું લાવી શકાશે.`)) return;
   const linkedEntryIds = new Set();
   relatedRecords.forEach(r => {
     if (r.expenseEntryId) linkedEntryIds.add(r.expenseEntryId);
@@ -16808,6 +17032,8 @@ LedgerFeatures.settings.deletePartySettings = function (id) {
   loanForms = loanForms.filter(f => !loanFormIds.has(f.id));
   guarantorChangeForms = guarantorChangeForms.filter(f => !gcFormIds.has(f.id));
   users = users.filter(u => !(u.partyId === id && u.role === 'party'));
+  /* પાર્ટીના સંદેશ પણ સાથે જાય — નહીં તો ભંગાર જેવા સંદેશ લેજરમાં પડ્યા રહે. */
+  if (Array.isArray(messages)) messages = messages.filter(m => !(m && m.partyId === id));
   parties = parties.filter(p => p.id !== id);
   persistAll();
   populatePartyList();
@@ -17868,7 +18094,7 @@ LedgerFeatures.shell.clearAllEntries = function () {
   const totalAll = Object.values(counts).reduce((a, b) => a + b, 0);
   if (totalAll === 0) return showToast('📭 પહેલેથી ખાલી છે');
   if (!confirm('⚠️ બધો ડેટા કાઢી નાખવો\n\n• એન્ટ્રી: ' + counts.entries + '\n• વિભાગ રેકોર્ડ: ' + counts.records + '\n• લોન ફોર્મ: ' + counts.loans + '\n• જામીન ફોર્મ: ' + counts.gc + '\n• સંદેશા: ' + counts.messages + '\n• પાર્ટીઓ: ' + counts.parties + '\n• કેટેગરી: ' + counts.categories + '\n• પોતાના વિભાગ: ' + counts.modules + '\n• પાર્ટી/જોનાર લોગિન: ' + counts.users + '\n\nઆ પાછું લાવી શકાશે નહીં!')) return;
-  if (!confirm('ખરેખર બધો ડેટા કાઢી નાખવો છે?\n\nઆ પછી પાછું લાવી શકાશે નહીં — પહેલા બેકઅપ લઈ લીધો છે?')) return;
+  if (!confirm('ખરેખર બધો ડેટા કાઢી નાખવો છે?\n\nઆ પછી પાછું લાવવાનું હોય તો પહેલા બેકઅપ લઈ લો.\n૩૦ દિવસ સુધી આ ડિવાઇસના રીસાયકલ બિનમાંથી પાછું લાવી શકાશે (બિનમાં સમાય તો).')) return;
   entries = [];
   moduleRecords = [];
   loanForms = [];
@@ -24708,6 +24934,8 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
           if (data && Array.isArray(data.users) && data.users.length) users = data.users;
           if (data && Array.isArray(data.messages)) messages = data.messages;
         } catch(e) {}
+        /* "આ સમય પહેલાંનાં ચિહ્ન માફ" — પહેલાં એ લાગુ કરો, પછી જ બાકીનાં ચિહ્ન ભેગાં કરો. */
+        try { if (data && data.deletedClearedAt && typeof window.aymTombApplyCleared === 'function') window.aymTombApplyCleared(data.deletedClearedAt); } catch(e) {}
         try { if (data && data.deleted && typeof data.deleted === 'object' && typeof window.aymTombMerge === 'function') window.aymTombMerge(data.deleted); } catch(e) {}
         return nsApplyResult;
       };
@@ -24769,6 +24997,8 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         try { if (d && typeof users !== 'undefined' && Array.isArray(users)) d.users = users; } catch(e) {}
         try { if (d && typeof messages !== 'undefined' && Array.isArray(messages)) d.messages = messages; } catch(e) {}
         try { if (d) d.deleted = (window.AYM_TOMB && typeof window.AYM_TOMB === 'object') ? window.AYM_TOMB : {}; } catch(e) {}
+        /* ક્લાઉડ પર "માફ" થયેલા સમય પણ જાય — બીજી ડિવાઇસ એ પ્રમાણે પોતાનાં ચિહ્ન કાઢે. */
+        try { if (d && typeof window.aymTombClearedMap === 'function') d.deletedClearedAt = window.aymTombClearedMap(); } catch(e) {}
         return d;
       };
       nsWrappedPayload.__nsWrapped = true;
@@ -24952,6 +25182,24 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   }
   function nsMerge3(local, cloud, base){
     if (!cloud || typeof cloud !== 'object') return local;
+    /* "આ સમય પહેલાંનાં ચિહ્ન માફ" — ત્રણેય બાજુમાંથી સૌથી મોટો સમય લો. આ પહેલાં
+       લાગુ થવું જોઈએ, નહીં તો ક્લાઉડનાં જૂનાં ચિહ્ન ફરી આ ડિવાઇસમાં આવી જાય. */
+    var nsCleared = {};
+    [local, cloud, base].forEach(function(src){
+      var map = src && typeof src === 'object' ? src.deletedClearedAt : null;
+      if (!map || typeof map !== 'object') return;
+      Object.keys(map).forEach(function(kind){
+        var ts = Number(map[kind]) || 0;
+        if (ts > (nsCleared[kind] || 0)) nsCleared[kind] = ts;
+      });
+    });
+    try {
+      if (typeof window.aymTombClearedMap === 'function') {
+        var nsMine = window.aymTombClearedMap();
+        Object.keys(nsMine).forEach(function(kind){ if ((nsMine[kind] || 0) > (nsCleared[kind] || 0)) nsCleared[kind] = nsMine[kind]; });
+      }
+      if (typeof window.aymTombApplyCleared === 'function') window.aymTombApplyCleared(nsCleared);
+    } catch(e) {}
     /* ક્લાઉડ પરથી આવેલાં ડિલીટ-ચિહ્ન પહેલાં ભેગાં કરો — નહીં તો આ જ મર્જમાં
  બીજા ફોને ડિલીટ કરેલો રેકોર્ડ પાછો ઊભો થઈ જાય. */
     try {
@@ -24969,12 +25217,17 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
           if (!src || typeof src !== 'object') return;
           Object.keys(src).forEach(function(kk){ dm[kk] = Math.max(dm[kk] || 0, Number(src[kk]) || 0); });
         });
+        /* માફ થયેલાં ચિહ્ન ક્લાઉડ પર પાછાં ન જાય. */
+        Object.keys(dm).forEach(function(kk){
+          if ((Number(dm[kk]) || 0) <= (nsCleared[String(kk).split(':')[0]] || 0)) delete dm[kk];
+        });
         out.deleted = dm;
       }
       else if (NS_MERGE_ARRAY_KEYS.indexOf(k) >= 0 && (Array.isArray(l) || Array.isArray(c))) out[k] = nsMergeArrays(k, l || [], c || [], b || []);
       else if (c !== undefined) out[k] = c; /* settings/plans/terms: cloud (admin) copy wins */
       else out[k] = l;
     });
+    if (Object.keys(nsCleared).length) out.deletedClearedAt = nsCleared;
     out._meta = { version: '4.0', exportedAt: new Date().toISOString(), recordCount: (out.entries || []).length };
     return out;
   }
@@ -24986,7 +25239,10 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         applied = LedgerFeatures.cloud.applyCloudData(data);
     } catch(e) {}
     if (applied) {
+      /* રીસાયકલ બિન માટે: આ પર્સિસ્ટ ક્લાઉડમાંથી આવેલા ડેટાનો છે. */
+      window.__aymCloudApply = true;
       try { if (typeof persistAll === 'function') persistAll(); } catch(e) {}
+      window.__aymCloudApply = false;
       nsRefreshAfterPull();
     }
     return applied;
@@ -25215,6 +25471,10 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
        પટ્ટી પર દેખાય, અને થોડી વારે પોતે ફરી પ્રયાસ થાય. */
     if (!ok && nsSessionOn()) {
       try { nsPendingSet(true); nsPushRetrySchedule(); } catch(ePend) {}
+    }
+    /* ડિલીટ કરેલી પાર્ટી ક્લાઉડમાંથી પૂરી સાફ કરો — સિંક પૂરો થયા પછી જ. */
+    if (ok && (cloudCfg.provider || 'jsonbin') === 'supabase' && typeof window.aymPurgeDeletedParties === 'function') {
+      try { window.aymPurgeDeletedParties({ silent: true, merged: merged }); } catch(e) {}
     }
     return ok;
   }
@@ -28624,7 +28884,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.144', code: 144 };
+var APP = { version: '1.2.145', code: 145 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -30931,9 +31191,39 @@ var APP = { version: '1.2.144', code: 144 };
  ગણવું — એટલે ડિલીટ થયાનું અલગ ચિહ્ન રાખીએ છીએ. ============ */
   (function () {
     var TOMB_KEY = 'fm_deleted_v1';
+    var CLEARED_KEY = 'fm_deleted_cleared_v1';
     var tomb = {};
     try { tomb = JSON.parse(localStorage.getItem(TOMB_KEY) || '{}') || {}; } catch (e) { tomb = {}; }
     window.AYM_TOMB = tomb;
+    /* "આ સમય પહેલાંનાં ચિહ્ન માફ" — પ્રકાર પ્રમાણે (parties / users / entries).
+       ચિહ્ન ફક્ત એક ડિવાઇસમાંથી કાઢવાથી કંઈ નથી થતું: બીજી ડિવાઇસ પોતાનાં ચિહ્ન
+       ફરી ક્લાઉડ પર મોકલી દે છે. એટલે ક્લાઉડના લેજરમાં આ સમય સાથે નોંધાય છે, ને
+       દરેક ડિવાઇસ સિંક વખતે એ પ્રકારનાં જૂનાં ચિહ્ન પોતાને ત્યાંથી કાઢી નાખે છે. */
+    var cleared = {};
+    try { cleared = JSON.parse(localStorage.getItem(CLEARED_KEY) || '{}') || {}; } catch (e) { cleared = {}; }
+    function clearedTs(kind) { var v = Number(cleared[kind]) || 0; return v > 0 ? v : 0; }
+    function kindOfKey(k) { return String(k).split(':')[0]; }
+    window.aymTombClearedMap = function () {
+      var out = {};
+      Object.keys(cleared).forEach(function (k) { if (clearedTs(k)) out[k] = clearedTs(k); });
+      return out;
+    };
+    window.aymTombApplyCleared = function (map) {
+      if (!map || typeof map !== 'object') return 0;
+      var dropped = 0;
+      Object.keys(map).forEach(function (kind) {
+        var ts = Number(map[kind]) || 0;
+        if (ts <= clearedTs(kind)) return;
+        cleared[kind] = ts;
+        Object.keys(tomb).forEach(function (k) {
+          if (kindOfKey(k) !== kind) return;
+          if ((Number(tomb[k]) || 0) <= ts) { delete tomb[k]; dropped++; }
+        });
+      });
+      try { localStorage.setItem(CLEARED_KEY, JSON.stringify(cleared)); } catch (e) {}
+      if (dropped) saveTomb();
+      return dropped;
+    };
     function saveTomb() {
       try {
         var keys = Object.keys(tomb);
@@ -30972,7 +31262,8 @@ var APP = { version: '1.2.144', code: 144 };
       var ch = false;
       Object.keys(obj).forEach(function (k) {
         var v = Number(obj[k]) || 0;
-        if (v && v > (tomb[k] || 0)) { tomb[k] = v; ch = true; }
+        if (!v || v <= clearedTs(kindOfKey(k))) return;   /* માફ થયેલું જૂનું ચિહ્ન પાછું ન આવે */
+        if (v > (tomb[k] || 0)) { tomb[k] = v; ch = true; }
       });
       if (ch) saveTomb();
     };
@@ -30988,24 +31279,35 @@ var APP = { version: '1.2.144', code: 144 };
       ['guarantorChangeForms', function () { return typeof guarantorChangeForms !== 'undefined' ? guarantorChangeForms : []; }]
     ];
     var prev = {};
-    function ids(g) { try { return (g() || []).map(function (r) { return r && r.id; }).filter(Boolean); } catch (e) { return []; } }
-    function snap() { KINDS.forEach(function (k) { prev[k[0]] = ids(k[1]); }); }
+    /* અગાઉની યાદીમાં આઈડી નહીં, રેકોર્ડ પોતે રાખો — એ જ રીસાયકલ બિનમાં જાય છે. */
+    function recs(g) { try { return (g() || []).filter(function (r) { return r && r.id; }); } catch (e) { return []; } }
+    function snap() { KINDS.forEach(function (k) { prev[k[0]] = recs(k[1]); }); }
     snap();
     window.aymDeleteScan = function () {
-      /* પહેલી વાર સિંક પૂરું ન થયું હોય તો ચિહ્ન ન બનાવો (ખાલી ફોન બધું ડિલીટ ન કરે) */
-      if (!window.__aymSyncSeen) { snap(); return false; }
-      var changed = false, now = Date.now();
+      /* પહેલી વાર સિંક પૂરું ન થયું હોય તો ચિહ્ન ન બનાવો (ખાલી ફોન બધું ડિલીટ ન કરે).
+         રીસાયકલ બિન તો સ્થાનિક જ છે, એટલે એ બધા કિસ્સામાં ભેગું થાય. */
+      var seen = !!window.__aymSyncSeen;
+      var changed = false, now = Date.now(), removed = [];
       KINDS.forEach(function (k) {
-        var kind = k[0], cur = ids(k[1]), p = prev[kind];
+        var kind = k[0], cur = recs(k[1]), p = prev[kind];
         if (p && p.length) {
           var set = {};
-          cur.forEach(function (id) { set[id] = 1; });
-          p.forEach(function (id) { if (!set[id] && !tomb[kind + ':' + id]) { tomb[kind + ':' + id] = now; changed = true; } });
-          cur.forEach(function (id) { if (tomb[kind + ':' + id]) { delete tomb[kind + ':' + id]; changed = true; } });
+          cur.forEach(function (r) { set[r.id] = 1; });
+          p.forEach(function (r) {
+            if (set[r.id]) return;
+            removed.push({ kind: kind, record: r });
+            /* ચિહ્ન "માફ" થયેલા સમય પછીનું જ હોવું જોઈએ, નહીં તો મર્જ વખતે કપાઈ જાય. */
+            if (seen && !tomb[kind + ':' + r.id]) { tomb[kind + ':' + r.id] = Math.max(now, clearedTs(kind) + 1); changed = true; }
+          });
+          cur.forEach(function (r) { if (tomb[kind + ':' + r.id]) { delete tomb[kind + ':' + r.id]; changed = true; } });
         }
         prev[kind] = cur;
       });
       if (changed) saveTomb();
+      /* રીસાયકલ બિન: જે ગયું એ પાછું લાવી શકાય (આ ડિવાઇસ પર, ૩૦ દિવસ). */
+      if (removed.length && typeof window.aymRecycleAdd === 'function') {
+        try { window.aymRecycleAdd(removed, !!window.__aymCloudApply); } catch (e) {}
+      }
       return changed;
     };
     /* ---------- દરેક લખાણ પર આપોઆપ updatedAt ----------
@@ -31058,6 +31360,212 @@ var APP = { version: '1.2.144', code: 144 };
       window.persistAll = wrapped;
       try { persistAll = wrapped; } catch (e) {}
     }
+  })();
+
+  /* ============ 1e) રીસાયકલ બિન — ડિલીટ કરેલું ૩૦ દિવસ પાછું લાવી શકાય ============
+     ડિલીટ કરતાં જ રેકોર્ડ આ ડિવાઇસના બિનમાં ઊતરે છે (ક્લાઉડમાં નહીં — બિન ફક્ત એડમિન
+     ડિવાઇસ પર રહે છે). ૩૦ દિવસ પછી કે બિન ખાલી કરતાં એ કાયમ માટે જાય છે.
+     「પાછું લાવો」 રેકોર્ડ પાછો મૂકે છે ને એનું ડિલીટ-ચિહ્ન કાઢી નાખે છે, એટલે
+     બીજા ડિવાઇસ પર પણ એ પાછું આવે છે. */
+  (function () {
+    var BIN_KEY = 'fm_recycle_v1';
+    var TTL = 30 * 24 * 60 * 60 * 1000;
+    var MAX_BATCHES = 60;
+    var bin = [];
+    var loaded = false;
+    window.aymRecycleError = '';
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      try {
+        var raw = JSON.parse(localStorage.getItem(BIN_KEY) || '[]');
+        bin = Array.isArray(raw) ? raw.filter(function (b) { return b && Array.isArray(b.items); }) : [];
+      } catch (e) { bin = []; }
+    }
+    function save() {
+      var dropped = 0;
+      for (var attempt = 0; attempt < 5; attempt++) {
+        try {
+          localStorage.setItem(BIN_KEY, JSON.stringify(bin));
+          /* જૂનાં બેચ કાપીને લખાયું હોય તો એ વાત યાદ રહે (UI માં બતાવવા). */
+          window.aymRecycleDropped = dropped;
+          window.aymRecycleError = dropped ? 'storage_full' : '';
+          return true;
+        } catch (e) {
+          /* સ્ટોરેજ ભરાઈ ગયું: સૌથી જૂનાં અડધાં બેચ કાઢીને ફરી પ્રયાસ. */
+          window.aymRecycleError = 'storage_full';
+          if (!bin.length) return false;
+          var cut = Math.max(1, Math.floor(bin.length / 2));
+          dropped += cut;
+          bin = bin.slice(cut);
+        }
+      }
+      return false;
+    }
+    function prune() {
+      var now = Date.now(), before = bin.length;
+      bin = bin.filter(function (b) { return (Number(b.deletedAt) || 0) + TTL > now; });
+      if (bin.length > MAX_BATCHES) bin = bin.slice(bin.length - MAX_BATCHES);
+      return before !== bin.length;
+    }
+    function refresh() { load(); if (prune()) save(); return bin; }
+    function adminOn() { try { return typeof isAdmin === 'function' && isAdmin(); } catch (e) { return false; } }
+    function listOf(kind) {
+      try {
+        switch (kind) {
+          case 'entries': return entries;
+          case 'parties': return parties;
+          case 'categories': return categories;
+          case 'users': return users;
+          case 'messages': return messages;
+          case 'moduleRecords': return moduleRecords;
+          case 'customModules': return customModules;
+          case 'loanForms': return loanForms;
+          case 'guarantorChangeForms': return guarantorChangeForms;
+        }
+      } catch (e) { return null; }
+      return null;
+    }
+    var KIND_LABEL = {
+      parties: 'પાર્ટી', entries: 'એન્ટ્રી', users: 'લોગિન', messages: 'સંદેશ',
+      moduleRecords: 'લોન રેકોર્ડ', loanForms: 'લોન અરજી', guarantorChangeForms: 'જામીન ફોર્મ',
+      categories: 'કેટેગરી', customModules: 'મોડ્યુલ'
+    };
+    function summarize(batch) {
+      var counts = {}, names = [];
+      (batch.items || []).forEach(function (it) {
+        counts[it.kind] = (counts[it.kind] || 0) + 1;
+        if (it.kind === 'parties' && it.record && it.record.name) names.push(String(it.record.name));
+      });
+      var parts = Object.keys(counts).map(function (k) { return (counts[k] + ' ' + (KIND_LABEL[k] || k)); });
+      return { counts: counts, names: names, text: parts.join(' · '), total: (batch.items || []).length };
+    }
+    function redraw() { try { if (typeof window.aymRecycleRender === 'function') window.aymRecycleRender(); } catch (e) {} }
+
+    /* ડિલીટ થયેલા રેકોર્ડ (એક જ પર્સિસ્ટમાં ગયેલા બધા) બિનમાં મૂકો. */
+    window.aymRecycleAdd = function (removed, fromCloud) {
+      if (!removed || !removed.length || !adminOn()) return null;
+      var items = [];
+      removed.forEach(function (r) {
+        if (!r || !r.record || !r.record.id) return;
+        var copy;
+        try { copy = JSON.parse(JSON.stringify(r.record)); } catch (e) { return; }
+        items.push({ kind: String(r.kind || ''), record: copy });
+      });
+      if (!items.length) return null;
+      load(); prune();
+      /* એ જ રેકોર્ડ ફરી ડિલીટ થાય તો જૂનો બેચ કાઢી નાખો — બિનમાં એક જ નકલ રહે. */
+      var ids = {};
+      items.forEach(function (it) { ids[it.kind + ':' + it.record.id] = 1; });
+      bin = bin.filter(function (b) {
+        return !b.items.some(function (it) { return it.record && ids[it.kind + ':' + it.record.id]; });
+      });
+      var batch = {
+        id: 'rb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        deletedAt: Date.now(),
+        fromCloud: !!fromCloud,
+        items: items
+      };
+      bin.push(batch);
+      prune();
+      save();
+      redraw();
+      return batch.id;
+    };
+
+    window.aymRecycleList = function () {
+      return refresh().slice().reverse().map(function (b) {
+        var s = summarize(b);
+        return {
+          id: b.id, deletedAt: Number(b.deletedAt) || 0, fromCloud: !!b.fromCloud,
+          total: s.total, text: s.text, names: s.names,
+          daysLeft: Math.max(0, Math.ceil(((Number(b.deletedAt) || 0) + TTL - Date.now()) / (24 * 60 * 60 * 1000)))
+        };
+      });
+    };
+
+    window.aymRecycleRestore = function (batchId) {
+      if (!adminOn()) return -1;
+      refresh();
+      var idx = -1;
+      for (var i = 0; i < bin.length; i++) if (bin[i] && bin[i].id === batchId) { idx = i; break; }
+      if (idx < 0) return -1;
+      var batch = bin[idx], nowIso = new Date().toISOString(), restored = 0;
+      batch.items.forEach(function (it) {
+        var list = listOf(it.kind);
+        if (!list || !it.record || !it.record.id) return;
+        if (list.some(function (r) { return r && r.id === it.record.id; })) return;
+        var copy;
+        try { copy = JSON.parse(JSON.stringify(it.record)); } catch (e) { return; }
+        /* નવો સમય: જૂનું ડિલીટ-ચિહ્ન (બીજા ડિવાઇસ પર) આ રેકોર્ડને ફરી કાપી ન શકે. */
+        copy.updatedAt = nowIso;
+        list.push(copy);
+        try { if (window.AYM_TOMB) delete window.AYM_TOMB[it.kind + ':' + copy.id]; } catch (e) {}
+        restored++;
+      });
+      try { if (typeof window.aymTombSave === 'function') window.aymTombSave(); } catch (e) {}
+      bin.splice(idx, 1);
+      save();
+      try { if (typeof persistAll === 'function') persistAll(); } catch (e) {}
+      ['populatePartyList', 'refreshAllSelects', 'refreshEntryViews', 'renderSettingsParties',
+       'renderSettingsUsers', 'renderAvailableGuarantorsView', 'updateLoanFormGuarantorDatalist',
+       'updateGcAvailablePartyDatalist'].forEach(function (fn) {
+        try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+      });
+      redraw();
+      return restored;
+    };
+
+    window.aymRecycleEmpty = function () {
+      if (!adminOn()) return false;
+      load(); bin = []; save(); redraw();
+      return true;
+    };
+
+    window.aymRecycleRender = function () {
+      var box = document.getElementById('aymRecycleList');
+      var note = document.getElementById('aymRecycleStatus');
+      if (!box && !note) return;
+      var rows = [];
+      try { rows = window.aymRecycleList(); } catch (e) { rows = []; }
+      if (note) {
+        note.textContent = rows.length
+          ? rows.length + ' વખતનું ડિલીટ · કુલ ' + rows.reduce(function (n, r) { return n + r.total; }, 0) + ' રેકોર્ડ · ૩૦ દિવસ પછી કાયમ માટે જશે'
+          : 'બિન ખાલી છે — હવે ડિલીટ કરેલું અહીં દેખાશે.';
+        if (window.aymRecycleError === 'storage_full') note.textContent += ' · ⚠️ સ્ટોરેજ ભરાઈ ગયું: જૂનાં બેચ કપાઈ ગયાં';
+      }
+      if (!box) return;
+      box.textContent = '';
+      if (!rows.length) return;
+      rows.forEach(function (r) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:8px 10px;border:1px solid #e3e8ef;border-radius:10px;background:#fff;margin-top:6px;';
+        var info = document.createElement('div');
+        info.style.cssText = 'min-width:0;flex:1;font-size:.73rem;line-height:1.55;color:#334155;';
+        var title = document.createElement('div');
+        title.style.fontWeight = '700';
+        title.textContent = (r.names.length ? r.names.slice(0, 3).join(', ') + (r.names.length > 3 ? '…' : '') + ' — ' : '') + r.text;
+        var meta = document.createElement('div');
+        meta.style.color = '#64748b';
+        var when = '';
+        try { when = new Date(r.deletedAt).toLocaleString('gu-IN'); } catch (e) { when = new Date(r.deletedAt).toISOString(); }
+        meta.textContent = when + ' · ' + (r.fromCloud ? 'ક્લાઉડ સિંક પછી દૂર થયેલ' : 'આ ડિવાઇસ પર ડિલીટ કરેલ') + ' · ' + r.daysLeft + ' દિવસ બાકી';
+        info.appendChild(title); info.appendChild(meta);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm';
+        btn.style.cssText = 'background:#0E7569;color:#fff;border:1px solid #0b5d51;font-weight:700;white-space:nowrap;';
+        btn.textContent = '↩ પાછું લાવો';
+        btn.addEventListener('click', function () {
+          if (!confirm('આ ડિલીટ કરેલું પાછું લાવવું?\n\n' + r.text + '\n\nરેકોર્ડ પાછા લેજરમાં આવશે ને ક્લાઉડ પર પણ સિંક થશે.')) return;
+          var n = window.aymRecycleRestore(r.id);
+          if (n < 0) { try { showToast('⚠️ આ બેચ હવે બિનમાં નથી'); } catch (e) {} return; }
+          try { showToast('✅ ' + n + ' રેકોર્ડ પાછા આવ્યા' + (n < r.total ? ' (' + (r.total - n) + ' પહેલેથી હાજર)' : '')); } catch (e) {}
+        });
+        row.appendChild(info); row.appendChild(btn);
+        box.appendChild(row);
+      });
+    };
   })();
 
   /* ============ 1c) સંદેશા — લાઇવ આવે (ક્લાઉડથી પણ), બેજ + ટોસ્ટ ============ */
@@ -32694,6 +33202,83 @@ var APP = { version: '1.2.144', code: 144 };
     'હાલમાં ક્લાઉડમાં મોકલવાનું બાકી નથી.': 'फिलहाल क्लाउड पर भेजने के लिए कुछ बाकी नहीं है।'
   });
 
+  /* Delete marks, cloud clean-up and the recycle bin (Settings → Data). */
+  Object.assign(DICT.en, {
+    "ડિલીટ ચિહ્ન અને ક્લાઉડ સફાઈ": "Delete marks and cloud clean-up",
+    "જૂનાં ચિહ્ન કાઢો:": "Remove old marks:",
+    "જૂનાં ચિહ્ન કાઢો": "Remove old marks",
+    "રીસાયકલ બિન (આ ડિવાઇસ)": "Recycle bin (this device)",
+    "બિન ખાલી કરો": "Empty bin",
+    "છુપાયેલ": "hidden",
+    "⚠️ આ સુવિધા ફક્ત Supabase ક્લાઉડ સાથે ચાલે છે.": "⚠️ This feature works only with Supabase cloud.",
+    "🔒 પહેલા ક્લાઉડ સાથે એડમિન સાઇન-ઇન કરો.": "🔒 Sign in as Admin to the cloud first.",
+    "આ પાછું લાવી શકાશે નહીં. આગળ વધવું?": "This cannot be undone. Continue?",
+    "🔒 એડમિન સેશન મળ્યું નહીં — ફરી સાઇન-ઇન કરો.": "🔒 Admin session not found — sign in again.",
+    "❌ સફાઈ નિષ્ફળ": "❌ Clean-up failed",
+    "✅ સફાઈ પૂર્ણ — પાર્ટી:": "✅ Clean-up complete — parties:",
+    "· મેપિંગ પંક્તિ:": "· mapping rows:",
+    "આ સમય પહેલાંનાં ચિહ્ન માફ": "marks before this time are forgiven",
+    "🔒 ક્લાઉડ સાથે જોડાણ નથી — પહેલા એડમિન સાઇન-ઇન કરો.": "🔒 Not connected to the cloud — sign in as Admin first.",
+    "⚠️ ૨૪ કલાકથી જૂનું કોઈ ચિહ્ન નથી. તાજાં": "⚠️ No mark is older than 24 hours. Recent",
+    "✅ કોઈ ડિલીટ ચિહ્ન નથી.": "✅ There are no delete marks.",
+    "જો કોઈ ડિવાઇસ હજી સિંક ન થયું હોય તો ત્યાંનો ડિલીટ કરેલો ડેટા પાછો ક્લાઉડ પર આવી શકશે.": "If a device has not synced yet, its deleted data can come back to the cloud.",
+    "❌ પહેલો સિંક પૂરો થયો નહીં — ચિહ્ન કાઢ્યાં નથી. ફરી પ્રયાસ કરો.": "❌ The first sync did not finish — no marks were removed. Try again.",
+    "⚠️ આ ડિવાઇસનાં": "⚠️ This device's",
+    "ચિહ્ન કપાયાં, પણ ક્લાઉડ પર નોંધ નથી ગઈ — સિંક થયા પછી ફરી દબાવો.": "marks were removed, but the cloud was not told — press again after a sync.",
+    "✅ જૂનાં ચિહ્ન કઢાયાં — આ ડિવાઇસ:": "✅ Old marks removed — this device:",
+    "· બીજા ડિવાઇસ સિંક કરતાં એમનાં ચિહ્ન પણ કપાશે.": "· when other devices sync, their marks will be removed too.",
+    "આ ડિવાઇસ પર ડિલીટ ચિહ્ન — પાર્ટી:": "Delete marks on this device — parties:",
+    "· ૨૪ કલાકથી જૂનાં:": "· older than 24 hours:",
+    "માફ": "forgiven",
+    "વખતનું ડિલીટ · કુલ": "deletes · total",
+    "રેકોર્ડ · ૩૦ દિવસ પછી કાયમ માટે જશે": "records · gone for good after 30 days",
+    "બિન ખાલી છે — હવે ડિલીટ કરેલું અહીં દેખાશે.": "The bin is empty — what you delete from now on will appear here.",
+    "· ⚠️ સ્ટોરેજ ભરાઈ ગયું: જૂનાં બેચ કપાઈ ગયાં": "· ⚠️ Storage is full: old batches were dropped",
+    "ક્લાઉડ સિંક પછી દૂર થયેલ": "removed after a cloud sync",
+    "આ ડિવાઇસ પર ડિલીટ કરેલ": "deleted on this device",
+    "⚠️ આ બેચ હવે બિનમાં નથી": "⚠️ This batch is no longer in the bin",
+    "રેકોર્ડ પાછા આવ્યા": "records are back",
+    "Settings → ડેટા માં નવાં સાધન: જૂનાં ડિલીટ ચિહ્ન કાઢો, ડિલીટ કરેલી પાર્ટી ક્લાઉડમાંથી સાફ કરો, અને ૩૦ દિવસનો રીસાયકલ બિન. પાર્ટી ડિલીટ કરતાં એના સંદેશ પણ જાય છે.": "New in Settings → Data: remove old delete marks, purge a deleted Party from the cloud, and a 30-day recycle bin. Deleting a Party now also removes its messages."
+  });
+  /* … and the same lines in Hindi. */
+  Object.assign(DICT.hi, {
+    "ડિલીટ ચિહ્ન અને ક્લાઉડ સફાઈ": "डिलीट चिह्न और क्लाउड सफ़ाई",
+    "જૂનાં ચિહ્ન કાઢો:": "पुराने चिह्न हटाएँ:",
+    "જૂનાં ચિહ્ન કાઢો": "पुराने चिह्न हटाएँ",
+    "રીસાયકલ બિન (આ ડિવાઇસ)": "रीसायकल बिन (यह डिवाइस)",
+    "બિન ખાલી કરો": "बिन खाली करें",
+    "છુપાયેલ": "छुपा हुआ",
+    "⚠️ આ સુવિધા ફક્ત Supabase ક્લાઉડ સાથે ચાલે છે.": "⚠️ यह सुविधा केवल Supabase क्लाउड के साथ चलती है।",
+    "🔒 પહેલા ક્લાઉડ સાથે એડમિન સાઇન-ઇન કરો.": "🔒 पहले क्लाउड में एडमिन साइन-इन करें।",
+    "આ પાછું લાવી શકાશે નહીં. આગળ વધવું?": "यह वापस नहीं लाया जा सकता। आगे बढ़ें?",
+    "🔒 એડમિન સેશન મળ્યું નહીં — ફરી સાઇન-ઇન કરો.": "🔒 एडमिन सेशन नहीं मिला — फिर साइन-इन करें।",
+    "❌ સફાઈ નિષ્ફળ": "❌ सफ़ाई विफल",
+    "✅ સફાઈ પૂર્ણ — પાર્ટી:": "✅ सफ़ाई पूर्ण — पार्टी:",
+    "· મેપિંગ પંક્તિ:": "· मैपिंग पंक्तियाँ:",
+    "આ સમય પહેલાંનાં ચિહ્ન માફ": "इस समय से पहले के चिह्न माफ़",
+    "🔒 ક્લાઉડ સાથે જોડાણ નથી — પહેલા એડમિન સાઇન-ઇન કરો.": "🔒 क्लाउड से जुड़ाव नहीं है — पहले एडमिन साइन-इन करें।",
+    "⚠️ ૨૪ કલાકથી જૂનું કોઈ ચિહ્ન નથી. તાજાં": "⚠️ 24 घंटे से पुराना कोई चिह्न नहीं है। ताज़ा",
+    "✅ કોઈ ડિલીટ ચિહ્ન નથી.": "✅ कोई डिलीट चिह्न नहीं है।",
+    "જો કોઈ ડિવાઇસ હજી સિંક ન થયું હોય તો ત્યાંનો ડિલીટ કરેલો ડેટા પાછો ક્લાઉડ પર આવી શકશે.": "यदि कोई डिवाइस अभी सिंक नहीं हुआ है तो वहाँ का डिलीट किया डेटा क्लाउड पर वापस आ सकता है।",
+    "❌ પહેલો સિંક પૂરો થયો નહીં — ચિહ્ન કાઢ્યાં નથી. ફરી પ્રયાસ કરો.": "❌ पहला सिंक पूरा नहीं हुआ — चिह्न नहीं हटाए गए। फिर प्रयास करें।",
+    "⚠️ આ ડિવાઇસનાં": "⚠️ इस डिवाइस के",
+    "ચિહ્ન કપાયાં, પણ ક્લાઉડ પર નોંધ નથી ગઈ — સિંક થયા પછી ફરી દબાવો.": "चिह्न हट गए, पर क्लाउड को सूचना नहीं गई — सिंक होने के बाद फिर दबाएँ।",
+    "✅ જૂનાં ચિહ્ન કઢાયાં — આ ડિવાઇસ:": "✅ पुराने चिह्न हट गए — यह डिवाइस:",
+    "· બીજા ડિવાઇસ સિંક કરતાં એમનાં ચિહ્ન પણ કપાશે.": "· दूसरे डिवाइस सिंक करते ही उनके चिह्न भी हट जाएँगे।",
+    "આ ડિવાઇસ પર ડિલીટ ચિહ્ન — પાર્ટી:": "इस डिवाइस पर डिलीट चिह्न — पार्टी:",
+    "· ૨૪ કલાકથી જૂનાં:": "· 24 घंटे से पुराने:",
+    "માફ": "माफ़",
+    "વખતનું ડિલીટ · કુલ": "बार का डिलीट · कुल",
+    "રેકોર્ડ · ૩૦ દિવસ પછી કાયમ માટે જશે": "रिकॉर्ड · 30 दिन बाद हमेशा के लिए चले जाएँगे",
+    "બિન ખાલી છે — હવે ડિલીટ કરેલું અહીં દેખાશે.": "बिन खाली है — अब डिलीट किया हुआ यहाँ दिखेगा।",
+    "· ⚠️ સ્ટોરેજ ભરાઈ ગયું: જૂનાં બેચ કપાઈ ગયાં": "· ⚠️ स्टोरेज भर गया: पुराने बैच हट गए",
+    "ક્લાઉડ સિંક પછી દૂર થયેલ": "क्लाउड सिंक के बाद हटा हुआ",
+    "આ ડિવાઇસ પર ડિલીટ કરેલ": "इस डिवाइस पर डिलीट किया हुआ",
+    "⚠️ આ બેચ હવે બિનમાં નથી": "⚠️ यह बैच अब बिन में नहीं है",
+    "રેકોર્ડ પાછા આવ્યા": "रिकॉर्ड वापस आ गए",
+    "Settings → ડેટા માં નવાં સાધન: જૂનાં ડિલીટ ચિહ્ન કાઢો, ડિલીટ કરેલી પાર્ટી ક્લાઉડમાંથી સાફ કરો, અને ૩૦ દિવસનો રીસાયકલ બિન. પાર્ટી ડિલીટ કરતાં એના સંદેશ પણ જાય છે.": "Settings → डेटा में नए साधन: पुराने डिलीट चिह्न हटाएँ, डिलीट की गई पार्टी को क्लाउड से साफ़ करें, और 30 दिन का रीसायकल बिन। पार्टी डिलीट करने पर उसके संदेश भी चले जाते हैं।"
+  });
+
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
     var english = DICT.en[sourceKey];
@@ -34229,11 +34814,11 @@ var APP = { version: '1.2.144', code: 144 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.144",
-  "code": 144,
-  "date": "2026-12-02",
-  "notes": "ક્લાઉડ અપલોડ બાકી હોય ત્યારે હેડરના sync icon પર ટૅપ કરી સ્થિતિ જુઓ; ડેટા આ ડિવાઇસમાં સુરક્ષિત છે અને ઇન્ટરનેટ મળતાં આપમેળે મોકલાશે.",
-  "versionCode": 144
+  "version": "1.2.145",
+  "code": 145,
+  "date": "2026-12-03",
+  "notes": "Settings → ડેટા માં નવાં સાધન: જૂનાં ડિલીટ ચિહ્ન કાઢો, ડિલીટ કરેલી પાર્ટી ક્લાઉડમાંથી સાફ કરો, અને ૩૦ દિવસનો રીસાયકલ બિન. પાર્ટી ડિલીટ કરતાં એના સંદેશ પણ જાય છે.",
+  "versionCode": 145
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",

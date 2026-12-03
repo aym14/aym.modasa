@@ -36,11 +36,51 @@ let adminGrantEmail = '';
 let adminGrantPassword = '';
 let adminMemberRows = [];
 let adminTokenIsParty = false;
+/* who /auth/v1/user says the caller is (the purge asks it before anything else) */
+let currentUser = { id: 'u1', email: 'a@b.in', email_confirmed_at: 'x' };
+/* ledger-purge: the rows and Auth users a purge is allowed to reach, and a
+   record of everything it removed */
+let purgeFixture = null;
 
 globalThis.fetch = async (u, opts = {}) => {
   if (u.includes('fast2sms.com/dev/bulkV2')) {
     fast2smsCalls++;
     return new Response(JSON.stringify({ return: true }));
+  }
+  if (purgeFixture) {
+    const P = purgeFixture;
+    const method = opts.method || 'GET';
+    const partyRef = u.includes('party_ref=eq.') ? decodeURIComponent(u.split('party_ref=eq.')[1].split('&')[0]) : '';
+    const userId = u.includes('auth_user_id=eq.') ? decodeURIComponent(u.split('auth_user_id=eq.')[1].split('&')[0]) : '';
+    if (u.includes('/auth/v1/admin/users/')) {
+      const id = u.split('/auth/v1/admin/users/')[1].split('?')[0];
+      const user = P.authUsers[id];
+      if (method === 'DELETE') {
+        if (!user) return new Response('{}', { status: 404 });
+        P.deletedUsers.push(id);
+        delete P.authUsers[id];
+        return new Response('{}');
+      }
+      if (!user) return new Response('{}', { status: 404 });
+      return new Response(JSON.stringify(user));
+    }
+    if (u.includes('aym_org_members?select=auth_user_id&organization_id=eq.')) return new Response(JSON.stringify(P.members[partyRef] || []));
+    if (u.includes('aym_org_members?select=id&auth_user_id=eq.')) return new Response(JSON.stringify(P.userMembers[userId] || []));
+    if (u.includes('aym_party_password_accounts?select=auth_user_id&organization_id=eq.')) return new Response(JSON.stringify(P.accounts[partyRef] || []));
+    if (u.includes('aym_party_auth_links?select=auth_user_id&organization_id=eq.')) return new Response(JSON.stringify(P.links[partyRef] || []));
+    if (u.includes('aym_party_portal?select=data&organization_id=eq.')) return new Response(JSON.stringify(P.portals[partyRef] || []));
+    if (method === 'DELETE') {
+      if (u.includes('aym_cloud_ledger_snapshots?organization_id=eq.')) {
+        P.deletedSnapshots.push(decodeURIComponent(u.split('sync_key=eq.')[1].split('&')[0]));
+        return new Response(null, { status: 204 });
+      }
+      for (const table of ['aym_party_password_accounts', 'aym_party_auth_links', 'aym_org_members', 'aym_party_portal']) {
+        if (u.includes(table + '?organization_id=eq.')) {
+          P.deletedRows.push(table + ':' + partyRef);
+          return new Response(null, { status: 204 });
+        }
+      }
+    }
   }
   if (u.includes('/auth/v1/otp')) {
     if (otpFirstAttempt422) {
@@ -63,7 +103,7 @@ globalThis.fetch = async (u, opts = {}) => {
     return new Response(JSON.stringify({ error: 'Token has expired or is invalid' }), { status: 400 });
   }
   if (u.includes('/auth/v1/logout')) return new Response('', { status: 204 });
-  if (u.includes('/auth/v1/user')) return new Response(JSON.stringify({ id: 'u1', email: 'a@b.in', email_confirmed_at: 'x' }));
+  if (u.includes('/auth/v1/user')) return new Response(JSON.stringify(currentUser));
   if (u.includes('/rest/v1/aym_party_password_accounts?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
   if (u.includes('/rest/v1/aym_party_auth_links?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
   if (u.includes('/rest/v1/aym_org_members?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
@@ -654,3 +694,103 @@ adminGrantEmail = '';
 adminGrantPassword = '';
 adminMemberRows = [];
 console.log('PASS: admin-password-auth (mobile/email login, live snapshot priority, party/member guard, rate limit)');
+
+/* ---------------------------------------------------------------------------
+   ledger-purge — a delete in the app must leave nothing of a Party behind.
+   The live snapshot says which Parties were deleted (its delete marks); the
+   caller names nobody, so a caller cannot aim the purge at a Party that is
+   still in the ledger. ------------------------------------------------------ */
+h = await load('ledger-purge');
+authUsersOnDisk = [{ id: 'au-verify', email: 'old@example.com' }];
+/* ledger-purge reads the snapshot row itself (`data`), like PostgREST returns
+   it for `select=sync_key,updated_at,data`. */
+snapshotRows = [
+  {
+    organization_id: 'o1', sync_key: 'default',
+    data: {
+      parties: [{ id: 'p-live', name: 'Live', mobile: '+919016674770' }],
+      /* p-live carries a mark too, but a live snapshot still has it: the record
+         won over the mark, so its account must survive. */
+      deleted: { 'parties:p-old': 1796148755762, 'parties:p-live': 1700000000000, 'entries:e1': 1796148755762 },
+    },
+  },
+  { organization_id: 'o1', sync_key: 'default_presync_backup_20261130', data: { parties: [{ id: 'p-old', name: 'Old', mobile: '+919016674770' }] } },
+];
+adminMemberRows = [{ organization_id: 'o1', role: 'admin', is_active: true }];
+currentUser = { id: 'adm-u1', email: 'admin@example.com', email_confirmed_at: 'x' };
+purgeFixture = {
+  accounts: { 'p-old': [{ auth_user_id: 'au-old' }], 'p-live': [{ auth_user_id: 'au-live' }] },
+  links: { 'p-old': [{ auth_user_id: 'au-old' }, { auth_user_id: 'adm-u1' }] },
+  members: { 'p-old': [{ auth_user_id: 'au-old' }] },
+  portals: { 'p-old': [{ data: { parties: [{ id: 'p-old', email: 'old@example.com' }] } }] },
+  authUsers: {
+    'au-old': { id: 'au-old', email: 'party-old@login.aym.invalid', app_metadata: { aym_party_login: true }, user_metadata: { account_type: 'party' } },
+    'au-live': { id: 'au-live', email: 'party-live@login.aym.invalid', app_metadata: { aym_party_login: true }, user_metadata: { account_type: 'party' } },
+    'au-verify': { id: 'au-verify', email: 'old@example.com', app_metadata: {}, user_metadata: { account_purpose: 'party_email_verification' } },
+    'adm-u1': { id: 'adm-u1', email: 'admin@example.com', app_metadata: {}, user_metadata: {} },
+  },
+  userMembers: {},
+  deletedUsers: [], deletedSnapshots: [], deletedRows: [],
+};
+
+r = await post(h, {});
+assert.equal(r.status, 403, 'no session, no purge');
+assert.equal((await r.json()).error, 'admin_required');
+
+adminMemberRows = [];
+r = await post(h, {}, { authorization: 'Bearer party-token' });
+assert.equal(r.status, 403, 'a signed-in user without an active Admin membership cannot purge');
+adminMemberRows = [{ organization_id: 'o1', role: 'admin', is_active: true }];
+
+r = await post(h, {}, { authorization: 'Bearer adm-token' });
+assert.equal(r.status, 200, 'an Admin purges what the ledger says was deleted');
+assert.deepEqual(await r.json(), {
+  ok: true,
+  backup_rows_deleted: 1,
+  parties_purged: 1,
+  auth_users_deleted: 2,
+  account_rows_deleted: 3,
+  portal_rows_deleted: 1,
+  auth_users_left_alone: 1,
+});
+assert.deepEqual(purgeFixture.deletedUsers.slice().sort(), ['au-old', 'au-verify'], 'the Party login and its e-mail-OTP identity are gone');
+assert.ok(purgeFixture.authUsers['au-live'], 'a Party a live snapshot still carries keeps its account');
+assert.ok(purgeFixture.authUsers['adm-u1'], 'an Admin Auth user is never deleted by a purge');
+assert.deepEqual(purgeFixture.deletedSnapshots, ['default_presync_backup_20261130'], 'the backup copy of the deleted Party is gone');
+assert.deepEqual(
+  purgeFixture.deletedRows.slice().sort(),
+  ['aym_org_members:p-old', 'aym_party_auth_links:p-old', 'aym_party_password_accounts:p-old', 'aym_party_portal:p-old'],
+  'every mapping row of the deleted Party is removed',
+);
+
+/* A device that lost its ledger once marked everything as deleted. Purging a
+   large backlog needs the Admin to say so. */
+const manyMarks = {};
+for (let i = 0; i < 51; i++) manyMarks['parties:gone-' + i] = 1796148755762;
+snapshotRows = [{ organization_id: 'o1', sync_key: 'default', data: { parties: [], deleted: manyMarks } }];
+r = await post(h, {}, { authorization: 'Bearer adm-token' });
+assert.equal(r.status, 409, 'a large backlog is not purged on a silent call');
+assert.deepEqual(await r.json(), { ok: false, needs_confirm: true, parties: 51 });
+r = await post(h, { confirm: true }, { authorization: 'Bearer adm-token' });
+assert.equal(r.status, 200, 'confirming purges it');
+assert.equal((await r.json()).parties_purged, 51);
+
+/* A backup row is never rewritten in place (the write clock would make it look
+   like the newest ledger); it is removed, and nothing else in the ledger is
+   touched. */
+snapshotRows = [
+  { organization_id: 'o1', sync_key: 'default', data: { parties: [{ id: 'p-live', name: 'Live' }], deleted: {} } },
+  { organization_id: 'o1', sync_key: 'default_prezero_20261201', data: { parties: [] } },
+];
+r = await post(h, {}, { authorization: 'Bearer adm-token' });
+assert.equal(r.status, 200);
+assert.deepEqual(await r.json(), {
+  ok: true, backup_rows_deleted: 1, parties_purged: 0, auth_users_deleted: 0,
+  account_rows_deleted: 0, portal_rows_deleted: 0, auth_users_left_alone: 0,
+});
+assert.deepEqual(purgeFixture.deletedSnapshots, ['default_presync_backup_20261130', 'default_prezero_20261201']);
+
+purgeFixture = null;
+currentUser = { id: 'u1', email: 'a@b.in', email_confirmed_at: 'x' };
+adminMemberRows = [];
+console.log('PASS: ledger-purge (admin only, marked Parties only, backup rows removed, large backlog needs confirm)');
