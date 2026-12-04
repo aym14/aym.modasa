@@ -51886,6 +51886,30 @@ body.ns2026 .header-actions > * { flex: 0 0 auto !important; }
   body.ns2026 .header-actions .sync-status { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; }
 }
 
+/* Merged Smart Sync + Online Pill — final cascade override so flex:0 0 40px / width:40px never clips it */
+html body.ns2026 .header-actions #syncStatusBadge,
+html body .header-actions #syncStatusBadge {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  gap: 7px !important;
+  overflow: visible !important;
+}
+@media (max-width: 520px) {
+  html body.ns2026 .header-actions #syncStatusBadge,
+  html body .header-actions #syncStatusBadge {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    gap: 5px !important;
+  }
+}
+
 /* ---------- E. Desktop navigation: a single, aligned, scroll-safe line ---------- */
 @media (min-width: 1024px) {
   body.ns2026 .ns-nav-inner {
