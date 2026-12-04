@@ -51528,5 +51528,355 @@ body.ns2026 .login-footer{display:none!important}
   body.ns2026 .login-card .form-group{margin-bottom:10px!important}
 }
 </style>
+<style id="aym-responsive-tidy">
+/* ============================================================
+   AYM LEDGER — RESPONSIVE TIDY LAYER  (desktop + mobile)
+   Presentation-only layer loaded last. Goals:
+   · every group of small options / buttons sits on ONE line
+   · rows scroll safely on very narrow phones instead of wrapping
+     or clipping (no horizontal page overflow, ever)
+   · grouped "option" chips, tabs and languages read as one tidy bar
+   ============================================================ */
+
+/* ---------- A. One-line option rows (tabs / chips / seg / lang) ---------- */
+body.ns2026 .account-tabs,
+body.ns2026 .ws-tabs,
+body.ns2026 .aym-lang-row,
+body.ns2026 .evm-seg,
+body.ns2026 .login-tabs {
+  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+body.ns2026 .account-tabs::-webkit-scrollbar,
+body.ns2026 .ws-tabs::-webkit-scrollbar,
+body.ns2026 .aym-lang-row::-webkit-scrollbar,
+body.ns2026 .evm-seg::-webkit-scrollbar,
+body.ns2026 .login-tabs::-webkit-scrollbar { display: none; }
+body.ns2026 .account-tabs .account-tab,
+body.ns2026 .ws-tabs > button,
+body.ns2026 .aym-lang-row > .aym-lang-btn,
+body.ns2026 .evm-seg .evm-seg-btn,
+body.ns2026 .login-tabs .login-tab {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* ---------- B. One-line button toolbars (Excel / PDF / Share / mode…) ---------- */
+body.ns2026 .card-header .header-actions-right,
+body.ns2026 .report-inline-actions,
+body.ns2026 .ns-tool-actions,
+body.ns2026 .item-actions,
+body.ns2026 .evm-card-actions,
+body.ns2026 .view-entry-actions,
+body.ns2026 .qr-sticky-actions,
+body.ns2026 .aym-app-install-actions,
+body.ns2026 .modal-actions,
+body.ns2026 .pr-actions,
+body.ns2026 .acct-actions,
+body.ns2026 .form-actions,
+body.ns2026 .aym-pa-toolbar,
+body.ns2026 .ns-pagebar-actions {
+  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+body.ns2026 .card-header .header-actions-right::-webkit-scrollbar,
+body.ns2026 .report-inline-actions::-webkit-scrollbar,
+body.ns2026 .ns-tool-actions::-webkit-scrollbar,
+body.ns2026 .item-actions::-webkit-scrollbar,
+body.ns2026 .evm-card-actions::-webkit-scrollbar,
+body.ns2026 .view-entry-actions::-webkit-scrollbar,
+body.ns2026 .qr-sticky-actions::-webkit-scrollbar,
+body.ns2026 .aym-app-install-actions::-webkit-scrollbar,
+body.ns2026 .modal-actions::-webkit-scrollbar,
+body.ns2026 .pr-actions::-webkit-scrollbar,
+body.ns2026 .acct-actions::-webkit-scrollbar,
+body.ns2026 .form-actions::-webkit-scrollbar,
+body.ns2026 .aym-pa-toolbar::-webkit-scrollbar,
+body.ns2026 .ns-pagebar-actions::-webkit-scrollbar { display: none; }
+body.ns2026 .card-header .header-actions-right > *,
+body.ns2026 .report-inline-actions > *,
+body.ns2026 .ns-tool-actions > *,
+body.ns2026 .item-actions > *,
+body.ns2026 .evm-card-actions > *,
+body.ns2026 .view-entry-actions > *,
+body.ns2026 .qr-sticky-actions > *,
+body.ns2026 .aym-app-install-actions > *,
+body.ns2026 .modal-actions > *,
+body.ns2026 .pr-actions > *,
+body.ns2026 .acct-actions > *,
+body.ns2026 .form-actions > *,
+body.ns2026 .aym-pa-toolbar > *,
+body.ns2026 .ns-pagebar-actions > * { flex: 0 0 auto !important; }
+
+/* view-entry-actions was a 2-col grid on phones — make it the same one-line row */
+body.ns2026 .view-entry-actions {
+  display: flex !important;
+  grid-template-columns: none !important;
+  justify-items: stretch !important;
+}
+
+/* ---------- C. No horizontal page overflow anywhere ---------- */
+body.ns2026 { overflow-x: clip !important; }
+
+/* ---------- D. Top bar stays a tidy single row on every screen ---------- */
+body.ns2026 .header-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+body.ns2026 .header-actions > * { flex: 0 0 auto !important; }
+@media (max-width: 699.98px) {
+  body.ns2026 .header-actions { gap: 5px !important; }
+  body.ns2026 .header.ns-topbar { overflow: hidden !important; }
+}
+@media (max-width: 360px) {
+  body.ns2026 .header-actions .ws-launch,
+  body.ns2026 #headerLogoutBtn,
+  body.ns2026 .header-actions .sync-status { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; }
+}
+
+/* ---------- E. Desktop navigation: a single, aligned, scroll-safe line ---------- */
+@media (min-width: 1024px) {
+  body.ns2026 .ns-nav-inner {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+  }
+  body.ns2026 .ns-nav-inner::-webkit-scrollbar { display: none; }
+  body.ns2026 .ns-nav-btn { flex: 0 0 auto !important; }
+}
+
+/* ---------- F. Page head (title + tabs + date) ---------- */
+body.ns2026 .ws-pagebar { align-items: center !important; }
+body.ns2026 .ws-pagebar > div:first-child { min-width: 0 !important; }
+body.ns2026 .ws-pagebar h1 { min-width: 0 !important; overflow-wrap: anywhere !important; }
+body.ns2026 #accountTabsHome { align-self: center !important; }
+@media (max-width: 699.98px) {
+  body.ns2026 .ws-pagebar { row-gap: 10px !important; align-items: center !important; }
+  body.ns2026 #accountTabsHome { display: flex !important; width: 100% !important; justify-self: stretch !important; }
+  body.ns2026 #accountTabsHome .account-tab {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+}
+
+/* ---------- G. Card header (entries / module): title line + one-line actions ---------- */
+body.ns2026 .card-header .evm-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+@media (min-width: 1024px) {
+  body.ns2026 .card-header { flex-wrap: nowrap !important; }
+  body.ns2026 .card-header .header-actions-right { margin-left: auto !important; }
+}
+@media (max-width: 699.98px) {
+  body.ns2026 .card-header { flex-wrap: wrap !important; row-gap: 8px !important; align-items: center !important; }
+  body.ns2026 .card-header .header-actions-right {
+    margin-left: auto !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+  }
+  /* grouped / flat toggle keeps its labels until small phones */
+  body.ns2026 .evm-seg-btn { padding: 7px 11px !important; }
+}
+@media (max-width: 560px) {
+  /* icon-only seg keeps the title row on ONE line */
+  body.ns2026 .evm-seg-btn .evm-lbl { display: none !important; }
+  body.ns2026 .evm-seg-btn { padding: 8px 13px !important; }
+  body.ns2026 .card-header .header-actions-right .btn { min-width: 42px !important; min-height: 42px !important; }
+}
+
+/* ---------- H. Entries filter row: aligned, aligned, aligned ---------- */
+@media (min-width: 1024px) {
+  body.ns2026 .date-filter-row {
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
+    column-gap: 10px !important;
+    align-items: center !important;
+  }
+  body.ns2026 .date-filter-row #partySearchInput { flex: 1 1 150px !important; min-width: 140px !important; }
+  body.ns2026 .date-filter-row .date-preset-select { flex: 0 1 auto !important; }
+  body.ns2026 .date-filter-row .multi-select { flex: 0 1 auto !important; }
+  body.ns2026 .date-filter-row .btn-ghost { flex: 0 0 auto !important; }
+}
+@media (max-width: 699.98px) {
+  /* the 2-column label|control grid is good — just tidy its details */
+  body.ns2026 .date-filter-row { row-gap: 8px !important; }
+  body.ns2026 .date-filter-row .filter-section-label { align-self: center !important; }
+  body.ns2026 .date-filter-row .btn-ghost { justify-self: start !important; }
+}
+
+/* ---------- I. Reports generator: 2 tidy rows on desktop, one-line actions ---------- */
+@media (min-width: 1024px) {
+  body.ns2026 .ns-report-tools {
+    flex-wrap: wrap !important;
+    row-gap: 10px !important;
+    align-items: center !important;
+  }
+  body.ns2026 .ns-report-tools .ns-tool-input { flex: 1 1 150px !important; min-width: 120px !important; }
+  body.ns2026 .ns-report-tools .ns-tool-actions { margin-left: auto !important; }
+}
+body.ns2026 .report-inline-actions .btn { min-height: 38px !important; white-space: nowrap !important; }
+
+/* ---------- J. Modal action rows: ONE line, equal, comfortable ---------- */
+@media (min-width: 1024px) {
+  body.ns2026 .modal-actions { justify-content: flex-end !important; }
+}
+@media (max-width: 699.98px) {
+  body.ns2026 .modal-actions { gap: 8px !important; }
+  body.ns2026 .modal-actions .btn {
+    flex: 1 0 auto !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* ---------- K. Settings modal: tidy heading + scrollable one-line nav ---------- */
+body.ns2026 .settings-section-heading { align-items: center !important; gap: 8px !important; }
+body.ns2026 .settings-section-heading h2,
+body.ns2026 .settings-section-heading > span {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+body.ns2026 #settingsNav button {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+@media (max-width: 699.98px) {
+  body.ns2026 #settingsNav { max-height: 44dvh !important; overflow-y: auto !important; }
+  body.ns2026 .settings-section-heading h2 { white-space: normal !important; }
+}
+
+/* ---------- L. Accounts wizard: steps + chips live on one scrollable line ---------- */
+body.ns2026 .wiz-steps {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+  max-width: 100% !important;
+}
+body.ns2026 .wiz-steps::-webkit-scrollbar { display: none; }
+body.ns2026 .wiz-steps > li { flex: 0 0 auto !important; }
+@media (max-width: 699.98px) {
+  body.ns2026 .acct-bar { flex-wrap: wrap !important; gap: 6px !important; row-gap: 8px !important; }
+  body.ns2026 .acct-bar .acct-search { flex: 1 1 100% !important; order: -1 !important; min-height: 44px !important; }
+  body.ns2026 .acct-bar .acct-chip { flex: 0 0 auto !important; min-height: 38px !important; padding: 7px 13px !important; font-size: .72rem !important; }
+  body.ns2026 .acct-bar .acct-btn { flex: 1 1 auto !important; min-height: 42px !important; }
+}
+
+/* ---------- M. Bottom dock: one line, never crowded ---------- */
+body.ns2026 .ws-mobile-nav button { white-space: nowrap !important; }
+@media (max-width: 360px) {
+  body.ns2026 .ws-mobile-nav button { font-size: .55rem !important; letter-spacing: 0 !important; }
+  body.ns2026 .ws-mobile-nav button i { font-size: 1.05rem !important; }
+}
+
+/* ---------- N. Home tiles / hub: even, aligned, no clipped text ---------- */
+body.ns2026 .ns-home-grid .ns-task-tile,
+body.ns2026 .ws-tiles .ws-tile,
+body.ns2026 .home-actions .home-action-btn {
+  min-width: 0 !important;
+}
+body.ns2026 .ns-home-grid .ns-task-tile b,
+body.ns2026 .ws-tile strong {
+  overflow-wrap: anywhere !important;
+}
+
+/* ---------- O. Very small phones: compress, never wrap into chaos ---------- */
+@media (max-width: 344px) {
+  body.ns2026 .card-header .header-actions-right .btn { min-width: 40px !important; padding: 4px 6px !important; }
+  body.ns2026 .card-header .header-actions-right .btn .label { font-size: .5rem !important; }
+  body.ns2026 .report-inline-actions .btn { padding: 7px 9px !important; font-size: .58rem !important; }
+  body.ns2026 .dash-card.balance .dash-value,
+  body.ns2026 .dash-card .dash-value { overflow-wrap: anywhere !important; }
+}
+
+/* ---------- Q. REPAIRS: fullscreen sync pill, phone filter rows,
+   reports date pair, settings "Add party" bar ---------- */
+
+/* Q1. Fullscreen views hide the app chrome; the floating sync pill is a direct
+       child of <body>, so the old "#app .ns-online-pill" hide rule never matched
+       and it landed on top of the page-bar buttons. Park it bottom-right
+       (same treatment the mobile mpage layout already uses). */
+body.ns-fullscreen-view .ns-online-pill{ top:auto !important; bottom:16px !important; right:16px !important; }
+
+/* Q2. Entries filter row, small tablets / large phones (380–600px):
+       the old 2-up squeezed the date & category controls into clipped
+       slivers. Re-apply the full-width label|control rows there. */
+@media (min-width:380px) and (max-width:599.98px){
+  body.ns2026 .date-filter-row{ grid-template-columns:auto minmax(0,1fr) !important; column-gap:9px !important; row-gap:8px !important; }
+  body.ns2026 .date-filter-row .filter-section-label,
+  body.ns2026 .date-filter-row .filter-section-label:nth-of-type(1),
+  body.ns2026 .date-filter-row .filter-section-label:nth-of-type(2),
+  body.ns2026 .date-filter-row .filter-section-label:nth-of-type(3){ grid-column:1 !important; grid-row:auto !important; font-size:.63rem !important; }
+  body.ns2026 .date-filter-row .date-preset-select,
+  body.ns2026 .date-filter-row .multi-select,
+  body.ns2026 .date-filter-row #partySearchInput,
+  body.ns2026 .date-filter-row #customDateInputs,
+  body.ns2026 .date-filter-row .btn,
+  body.ns2026 .date-filter-row .btn-ghost,
+  body.ns2026 .date-filter-row .btn-select-all-dates,
+  body.ns2026 .date-filter-row button[onclick*="clearAllReportFilters"]{ grid-column:2 !important; grid-row:auto !important; width:100% !important; max-width:100% !important; justify-self:stretch !important; }
+  body.ns2026 .date-filter-row .btn-ghost{ width:auto !important; justify-self:start !important; }
+}
+/* The category multi-select was a fixed 135px sliver on tablets — give the
+   fr track a floor so "All Categories" never renders as "All Categori…". */
+@media (min-width:600px) and (max-width:1023.98px){
+  body.ns2026 .date-filter-row .multi-select{ width:100% !important; min-width:170px !important; }
+}
+
+/* Q3. Reports screen, custom date pair: the app toggles this row via an
+       inline display:none — so never force display in CSS. Instead the two
+       inputs stack full-width (no orphaned "→" between wrapped rows). */
+@media (max-width:1023.98px){
+  body.ns2026 .ns-report-tools .ns-tool-dates{ flex-wrap:wrap !important; gap:6px !important; }
+  body.ns2026 .ns-report-tools .ns-tool-dates input{ flex:1 1 100% !important; width:100% !important; min-width:0 !important; height:42px !important; }
+  body.ns2026 .ns-report-tools .ns-tool-dates .arrow{ display:none !important; }
+}
+
+/* Q4. Settings → Add New Party bar, phones (≤640px): the forced fixed
+       track widths (648px+) overflowed the screen. A clean 2-column grid
+       instead — name, category and the Add button get a full row. */
+@media (max-width:640px){
+  body #settingsModal #settingsParties .party-default-fields{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    min-width:0 !important; overflow-x:visible !important; width:100% !important;
+  }
+  body #settingsModal #settingsParties .party-default-fields > #newPartyName{ grid-column:1 / -1 !important; }
+  body #settingsModal #settingsParties .party-default-fields > .party-category-field{ grid-column:1 / -1 !important; }
+  body #settingsModal #settingsParties .party-default-fields > .party-category-field select{ width:100% !important; }
+  body #settingsModal #settingsParties .party-default-fields > .party-default-submit{ grid-column:1 / -1 !important; width:100% !important; justify-content:center !important; }
+}
+
+/* ---------- P. Reduced motion stays respected ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.ns2026 .account-tabs,
+  body.ns2026 .ws-tabs,
+  body.ns2026 .evm-seg { scroll-behavior: auto !important; }
+}
+</style>
 </body>
 </html>
