@@ -51914,7 +51914,7 @@ body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){
   background:#FFFFFF !important;
   border:1px solid #E3E8E4 !important;
   border-radius:12px !important;
-  overflow:hidden !important;
+  overflow:visible !important;
 }
 body #settingsModal .cloud-config .q4 > .field-row > label{
   display:block !important;
@@ -51961,23 +51961,31 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
   body #settingsModal .cloud-config .q4 > .field-row,
   body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){ padding:9px 4px 10px !important; }
 }
-/* ≤640px — ultra-compact: 6 કાર્ડ ફિટ, note છુપાય (toggle ને aria-label છે) */
+/* ≤640px — ultra-compact પણ notes સહિત: 6 કાર્ડ એ જ લાઇનમાં, કોઈ clip નહીં */
 @media (max-width:640px){
   body #settingsModal .cloud-config .q4{ gap:5px !important; }
   body #settingsModal .cloud-config .q4 > .field-row,
   body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){
-    min-height:92px !important;
-    gap:5px !important;
-    padding:8px 3px 9px !important;
+    min-height:96px !important;
+    gap:4px !important;
+    padding:8px 3px 8px !important;
     border-radius:10px !important;
+    overflow:visible !important;
   }
   body #settingsModal .cloud-config .q4 > .field-row > label{
-    font-size:.44rem !important;
-    letter-spacing:.02em !important;
-    line-height:1.35 !important;
+    font-size:.4rem !important;
+    letter-spacing:.01em !important;
+    line-height:1.3 !important;
   }
-  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ display:none !important; }
-  body #settingsModal .cloud-config .q4 .field-row > .auto-sync-toggle{ gap:5px !important; }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
+    display:block !important;
+    font-size:.31rem !important;
+    line-height:1.35 !important;
+    letter-spacing:0 !important;
+    overflow-wrap:anywhere !important;
+    margin:0 !important;
+  }
+  body #settingsModal .cloud-config .q4 .field-row > .auto-sync-toggle{ gap:4px !important; }
 }
 /* ≤400px — switch પોતે લઘુ કદ */
 @media (max-width:400px){
@@ -51991,7 +51999,8 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
     width:12px !important; height:12px !important; top:3px !important; left:3px !important;
   }
   body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]:checked::after{ left:17px !important; }
-  body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.4rem !important; }
+  body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.36rem !important; }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ font-size:.28rem !important; line-height:1.3 !important; }
 }
 
 /* ---------- P. Reduced motion stays respected ---------- */
