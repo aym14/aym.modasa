@@ -51981,9 +51981,11 @@ html body.ns2026 .header-actions #wsOpenSearch {
   justify-content: center !important;
 }
 
-/* Party Search Bar (.la-toolbar .la-grow / #laPartySearch) — unified single border (fixes double box-in-box) */
-html body #settingsModal .la-toolbar .la-grow,
-html body.ns2026 #settingsModal .la-toolbar .la-grow {
+/* Party Search Bar (.la-grow / .la-header-search / #laPartySearch) — unified single border (works anywhere in #settingsModal) */
+html body #settingsModal .la-grow,
+html body.ns2026 #settingsModal .la-grow,
+html body #settingsModal .la-header-search,
+html body.ns2026 #settingsModal .la-header-search {
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -51998,22 +52000,26 @@ html body.ns2026 #settingsModal .la-toolbar .la-grow {
   transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
-html body #settingsModal .la-toolbar .la-grow:focus-within,
-html body.ns2026 #settingsModal .la-toolbar .la-grow:focus-within {
+html body #settingsModal .la-grow:focus-within,
+html body.ns2026 #settingsModal .la-grow:focus-within,
+html body #settingsModal .la-header-search:focus-within,
+html body.ns2026 #settingsModal .la-header-search:focus-within {
   border-color: #0D4A3A !important;
   box-shadow: 0 0 0 3px rgba(13, 74, 58, 0.12) !important;
 }
 
-html body #settingsModal .la-toolbar .la-grow > i,
-html body.ns2026 #settingsModal .la-toolbar .la-grow > i {
+html body #settingsModal .la-grow > i,
+html body.ns2026 #settingsModal .la-grow > i,
+html body #settingsModal .la-header-search > i,
+html body.ns2026 #settingsModal .la-header-search > i {
   color: #0D4A3A !important;
   font-size: 0.92rem !important;
   flex: 0 0 auto !important;
   opacity: 0.85 !important;
 }
 
-html body #settingsModal .la-toolbar #laPartySearch,
-html body.ns2026 #settingsModal .la-toolbar #laPartySearch {
+html body #settingsModal #laPartySearch,
+html body.ns2026 #settingsModal #laPartySearch {
   flex: 1 1 auto !important;
   width: 100% !important;
   height: 100% !important;
@@ -52029,13 +52035,15 @@ html body.ns2026 #settingsModal .la-toolbar #laPartySearch {
   color: #0F172A !important;
 }
 
-html body #settingsModal .la-toolbar #laPartySearch::placeholder,
-html body.ns2026 #settingsModal .la-toolbar #laPartySearch::placeholder {
+html body #settingsModal #laPartySearch::placeholder,
+html body.ns2026 #settingsModal #laPartySearch::placeholder {
   color: #64748B !important;
 }
 
-html body #settingsModal .la-toolbar .la-grow > .la-clear,
-html body.ns2026 #settingsModal .la-toolbar .la-grow > .la-clear {
+html body #settingsModal .la-grow > .la-clear,
+html body.ns2026 #settingsModal .la-grow > .la-clear,
+html body #settingsModal .la-header-search > .la-clear,
+html body.ns2026 #settingsModal .la-header-search > .la-clear {
   width: 30px !important;
   height: 30px !important;
   min-width: 30px !important;
@@ -52054,20 +52062,24 @@ html body.ns2026 #settingsModal .la-toolbar .la-grow > .la-clear {
   cursor: pointer !important;
 }
 
-html body #settingsModal .la-toolbar .la-grow > .la-clear:hover,
-html body.ns2026 #settingsModal .la-toolbar .la-grow > .la-clear:hover {
+html body #settingsModal .la-grow > .la-clear:hover,
+html body.ns2026 #settingsModal .la-grow > .la-clear:hover,
+html body #settingsModal .la-header-search > .la-clear:hover,
+html body.ns2026 #settingsModal .la-header-search > .la-clear:hover {
   background: #F1F5F3 !important;
   color: #0F172A !important;
 }
 
-/* Settings File Upload Input — symmetric padding so Choose File button is dead-center */
+/* Settings File Upload Input — flex center Choose File button & filename */
 html body #settingsModal input[type="file"],
 html body.ns2026 #settingsModal input[type="file"] {
+  display: flex !important;
+  align-items: center !important;
   width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  padding: 7px 10px !important;
-  line-height: 1.2 !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 10px !important;
+  line-height: 44px !important;
   border: 1.5px solid #D6E2DC !important;
   border-radius: 12px !important;
   background: #FFFFFF !important;
