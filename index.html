@@ -46363,7 +46363,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     justify-content: flex-end !important;
   }
 
-  /* 3) Entry Form Modal (#entryFormModal) — ALWAYS FULL SCREEN ON DESKTOP & MOBILE */
+  /* 3) Entry Form Modal (#entryFormModal) — COMPACT CENTERED MODAL (NO BACKDROP BLUR) */
   html body.ns2026 #entryFormModal:not([style*="display: none"]):not([style*="display:none"]),
   html body #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) {
     position: fixed !important;
@@ -46371,29 +46371,102 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     width: 100vw !important;
     height: 100vh !important;
     height: 100dvh !important;
-    padding: 0 !important;
+    padding: 16px !important;
     margin: 0 !important;
     z-index: 99970 !important;
-    align-items: stretch !important;
-    justify-content: stretch !important;
-  }
-
-  html body #entryFormModal .entry-modal-header {
-    border-radius: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(15, 23, 42, 0.45) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
   }
 
   html body.ns2026 #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) > #entryModalInner,
   html body #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) > .entry-modal {
-    width: 100vw !important;
-    max-width: 100vw !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    min-height: 100dvh !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    border: 0 !important;
-    box-shadow: none !important;
+    width: min(660px, calc(100vw - 24px)) !important;
+    max-width: 660px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: min(90dvh, 780px) !important;
+    margin: auto !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(15, 23, 42, 0.12) !important;
+    box-shadow: 0 24px 60px rgba(7, 21, 34, 0.28) !important;
+    background: #FFFFFF !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  html body #entryFormModal .entry-modal-header {
+    border-radius: 18px 18px 0 0 !important;
+    padding: 14px 18px !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body #entryFormModal .entry-modal-body {
+    padding: 16px 20px 18px !important;
+    overflow-y: auto !important;
+    flex: 1 1 auto !important;
+    max-height: none !important;
+  }
+
+  html body #entryFormModal .live-clock {
+    margin: 0 0 12px !important;
+    padding: 6px 12px !important;
+    border-radius: 999px !important;
+    background: #F4F7F5 !important;
+    border: 1px solid #E2EAE5 !important;
+    font-size: 0.76rem !important;
+    color: #334155 !important;
+    justify-content: center !important;
+  }
+
+  html body #entryFormModal #categoryAmountTotal.category-total-badge {
+    margin-left: auto !important;
+    background: #EDF7F2 !important;
+    color: #0D4A3A !important;
+    border: 1px solid #C6E6D8 !important;
+    padding: 4px 10px !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+  }
+
+  html body #entryFormModal .form-actions {
+    margin-top: 14px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid #E5ECE9 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+  }
+
+  html body #entryFormModal .entry-modal-footer {
+    display: none !important;
+  }
+
+  @media (max-width: 640px) {
+    html body.ns2026 #entryFormModal:not([style*="display: none"]):not([style*="display:none"]),
+    html body #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) {
+      padding: 10px !important;
+    }
+    html body.ns2026 #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) > #entryModalInner,
+    html body #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) > .entry-modal {
+      width: calc(100vw - 20px) !important;
+      max-height: 92dvh !important;
+      border-radius: 16px !important;
+    }
+    html body #entryFormModal .entry-modal-header {
+      border-radius: 16px 16px 0 0 !important;
+      padding: 12px 14px !important;
+    }
+    html body #entryFormModal .entry-modal-body {
+      padding: 12px 14px 14px !important;
+    }
   }
 
   /* 4) Party Registration / OTP / Email & Password Change (#aympoOverlay) — ALWAYS FULL SCREEN */
