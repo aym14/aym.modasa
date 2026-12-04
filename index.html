@@ -11002,9 +11002,8 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 </style>
 <!-- ENTRY MODAL -->
 <div class="entry-modal-overlay" id="entryFormModal" role="dialog" aria-modal="true" aria-label="એન્ટ્રી ફોર્મ" style="display:none;"><div class="entry-modal" id="entryModalInner">
-<div class="entry-modal-header"><div class="em-title"><span class="dot"></span> <i class="fas fa-plus-circle"></i> <span id="entryModalTitle">નવી એન્ટ્રી</span></div><button type="button" class="em-close" data-aym-click="1b09d98c" aria-label="બંધ કરો" title="બંધ કરો"><i class="fas fa-times" aria-hidden="true"></i></button></div>
+<div class="entry-modal-header"><div class="em-title"><span class="dot"></span> <i class="fas fa-plus-circle"></i> <span id="entryModalTitle">નવી એન્ટ્રી</span></div><div class="live-clock"><i class="fas fa-clock"></i> <span id="liveClock"></span></div><button type="button" class="em-close" data-aym-click="1b09d98c" aria-label="બંધ કરો" title="બંધ કરો"><i class="fas fa-times" aria-hidden="true"></i></button></div>
 <div class="entry-modal-body">
-<div class="live-clock"><i class="fas fa-clock"></i> <span id="liveClock"></span></div>
 <form id="entryForm" autocomplete="off">
 <input type="hidden" id="editId">
 <input type="hidden" id="entryType" value="income">
@@ -46403,8 +46402,13 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 
   html body #entryFormModal .entry-modal-header {
     border-radius: 18px 18px 0 0 !important;
-    padding: 14px 18px !important;
+    padding: 12px 18px !important;
     flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    position: relative !important;
   }
 
   html body #entryFormModal .entry-modal-body {
@@ -46414,15 +46418,25 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     max-height: none !important;
   }
 
-  html body #entryFormModal .live-clock {
-    margin: 0 0 12px !important;
-    padding: 6px 12px !important;
+  html body #entryFormModal .entry-modal-header .live-clock {
+    margin: 0 auto !important;
+    padding: 4px 12px !important;
     border-radius: 999px !important;
-    background: #F4F7F5 !important;
-    border: 1px solid #E2EAE5 !important;
-    font-size: 0.76rem !important;
-    color: #334155 !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    color: #FFFFFF !important;
+    display: inline-flex !important;
+    align-items: center !important;
     justify-content: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+    width: auto !important;
+  }
+
+  html body #entryFormModal .entry-modal-header .live-clock i {
+    color: rgba(255, 255, 255, 0.85) !important;
   }
 
   html body #entryFormModal #categoryAmountTotal.category-total-badge {
@@ -46462,7 +46476,13 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     }
     html body #entryFormModal .entry-modal-header {
       border-radius: 16px 16px 0 0 !important;
-      padding: 12px 14px !important;
+      padding: 10px 12px !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+    }
+    html body #entryFormModal .entry-modal-header .live-clock {
+      font-size: 0.66rem !important;
+      padding: 3px 9px !important;
     }
     html body #entryFormModal .entry-modal-body {
       padding: 12px 14px 14px !important;
