@@ -51981,13 +51981,12 @@ html body.ns2026 .header-actions #wsOpenSearch {
   justify-content: center !important;
 }
 
-/* Party Search Bar (.aym-party-search) — unified single border (fixes double box-in-box) */
-html body .aym-party-search,
-html body.ns2026 .aym-party-search {
+/* Party Search Bar (.la-toolbar .la-grow / #laPartySearch) — unified single border (fixes double box-in-box) */
+html body #settingsModal .la-toolbar .la-grow,
+html body.ns2026 #settingsModal .la-toolbar .la-grow {
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
-  width: 100% !important;
   height: 44px !important;
   min-height: 44px !important;
   padding: 0 8px 0 14px !important;
@@ -51999,22 +51998,22 @@ html body.ns2026 .aym-party-search {
   transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
-html body .aym-party-search:focus-within,
-html body.ns2026 .aym-party-search:focus-within {
+html body #settingsModal .la-toolbar .la-grow:focus-within,
+html body.ns2026 #settingsModal .la-toolbar .la-grow:focus-within {
   border-color: #0D4A3A !important;
   box-shadow: 0 0 0 3px rgba(13, 74, 58, 0.12) !important;
 }
 
-html body .aym-party-search > i,
-html body.ns2026 .aym-party-search > i {
+html body #settingsModal .la-toolbar .la-grow > i,
+html body.ns2026 #settingsModal .la-toolbar .la-grow > i {
   color: #0D4A3A !important;
   font-size: 0.92rem !important;
   flex: 0 0 auto !important;
   opacity: 0.85 !important;
 }
 
-html body .aym-party-search #aymPartySearch,
-html body.ns2026 .aym-party-search #aymPartySearch {
+html body #settingsModal .la-toolbar #laPartySearch,
+html body.ns2026 #settingsModal .la-toolbar #laPartySearch {
   flex: 1 1 auto !important;
   width: 100% !important;
   height: 100% !important;
@@ -52030,13 +52029,13 @@ html body.ns2026 .aym-party-search #aymPartySearch {
   color: #0F172A !important;
 }
 
-html body .aym-party-search #aymPartySearch::placeholder,
-html body.ns2026 .aym-party-search #aymPartySearch::placeholder {
+html body #settingsModal .la-toolbar #laPartySearch::placeholder,
+html body.ns2026 #settingsModal .la-toolbar #laPartySearch::placeholder {
   color: #64748B !important;
 }
 
-html body .aym-party-search > button,
-html body.ns2026 .aym-party-search > button {
+html body #settingsModal .la-toolbar .la-grow > .la-clear,
+html body.ns2026 #settingsModal .la-toolbar .la-grow > .la-clear {
   width: 30px !important;
   height: 30px !important;
   min-width: 30px !important;
@@ -52055,20 +52054,20 @@ html body.ns2026 .aym-party-search > button {
   cursor: pointer !important;
 }
 
-html body .aym-party-search > button:hover,
-html body.ns2026 .aym-party-search > button:hover {
+html body #settingsModal .la-toolbar .la-grow > .la-clear:hover,
+html body.ns2026 #settingsModal .la-toolbar .la-grow > .la-clear:hover {
   background: #F1F5F3 !important;
   color: #0F172A !important;
 }
 
-/* Settings File Upload Input — vertically center Choose File button & filename */
+/* Settings File Upload Input — symmetric padding so Choose File button is dead-center */
 html body #settingsModal input[type="file"],
 html body.ns2026 #settingsModal input[type="file"] {
   width: 100% !important;
   height: auto !important;
-  min-height: 44px !important;
-  padding: 6px 10px !important;
-  line-height: 32px !important;
+  min-height: 0 !important;
+  padding: 7px 10px !important;
+  line-height: 1.2 !important;
   border: 1.5px solid #D6E2DC !important;
   border-radius: 12px !important;
   background: #FFFFFF !important;
@@ -52076,7 +52075,6 @@ html body.ns2026 #settingsModal input[type="file"] {
   font-size: 0.84rem !important;
   font-weight: 600 !important;
   box-sizing: border-box !important;
-  vertical-align: middle !important;
 }
 
 html body #settingsModal input[type="file"]::file-selector-button,
