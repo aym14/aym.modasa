@@ -46489,6 +46489,123 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     }
   }
 
+  /* 3b) Merged Smart Sync + Online Pill Button (hides separate floating Online pill) */
+  html body .ns-online-pill,
+  html body.ns2026 .ns-online-pill {
+    display: none !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge,
+  html body .header-actions #syncStatusBadge {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 36px !important;
+    padding: 0 13px !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    background: #EAF6F0 !important;
+    border: 1.5px solid #B7DEC9 !important;
+    color: #0D4A3A !important;
+    font-weight: 700 !important;
+    font-size: 0.78rem !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    box-shadow: 0 1px 3px rgba(6, 35, 31, 0.06) !important;
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge:hover,
+  html body .header-actions #syncStatusBadge:hover {
+    background: #DFF1E8 !important;
+    border-color: #8FCBB0 !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge.syncing,
+  html body .header-actions #syncStatusBadge.syncing {
+    background: #FEF9E7 !important;
+    border-color: #F3D27A !important;
+    color: #8A5A00 !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge.error,
+  html body .header-actions #syncStatusBadge.error {
+    background: #FEF2F2 !important;
+    border-color: #FECACA !important;
+    color: #B91C1C !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge .dot,
+  html body .header-actions #syncStatusBadge .dot {
+    display: inline-block !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    background: #94A3B8 !important;
+    order: 1 !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge.synced .dot,
+  html body .header-actions #syncStatusBadge.synced .dot {
+    background: #10B981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge.syncing .dot,
+  html body .header-actions #syncStatusBadge.syncing .dot {
+    background: #D9A62E !important;
+    box-shadow: 0 0 0 3px rgba(217, 166, 46, 0.22) !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge.error .dot,
+  html body .header-actions #syncStatusBadge.error .dot {
+    background: #DC2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2) !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge .sync-ico,
+  html body .header-actions #syncStatusBadge .sync-ico {
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 0.88rem !important;
+    color: inherit !important;
+    order: 2 !important;
+  }
+
+  html body.ns2026 .header-actions #syncStatusBadge #syncStatusText,
+  html body .header-actions #syncStatusBadge #syncStatusText {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    clip-path: none !important;
+    display: inline !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    color: inherit !important;
+    white-space: nowrap !important;
+    order: 3 !important;
+  }
+
+  @media (max-width: 520px) {
+    html body.ns2026 .header-actions #syncStatusBadge,
+    html body .header-actions #syncStatusBadge {
+      height: 32px !important;
+      padding: 0 9px !important;
+      gap: 5px !important;
+    }
+    html body.ns2026 .header-actions #syncStatusBadge #syncStatusText,
+    html body .header-actions #syncStatusBadge #syncStatusText {
+      font-size: 0.68rem !important;
+    }
+  }
+
   /* 4) Party Registration / OTP / Email & Password Change (#aympoOverlay) — ALWAYS FULL SCREEN */
   html body.ns2026 #aympoOverlay.on,
   html body #aympoOverlay.on {
