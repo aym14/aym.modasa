@@ -51312,6 +51312,9 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
 /* No scroll track is painted, but wheel, touch and keyboard scrolling stay intact. */
 html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+/* html level clip — stray absolute/fixed elements (QR, help strips) viewport ને
+   scroll કરાવી ન શકે; scrollbar દેખાવાના કોઈ ચાન્સ જ નથી, કોઈપણ viewport પર. */
+html,body{overflow-x:clip !important;overflow-y:hidden !important}
 
 /* Login: the organisation mark and name are deliberately prominent. */
 body.ns2026 .login-card .login-logo{
