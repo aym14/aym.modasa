@@ -1,0 +1,181 @@
+#!/usr/bin/env node
+/*
+ * tools/party-admin-chat.test.cjs — the Party and the Admin must share one conversation.
+ *
+ * A Cloud Party cannot write to the Admin's ledger, so their chat message is
+ * delivered as a secured request row (subject "📩 સંદેશ — <name>"). It used to
+ * land only in the Party-request inbox, which meant: the Party wrote, saw "✅
+ * એડમિનને સંદેશ મોકલાયો", and the Admin's Messages screen stayed empty. The
+ * conversation never happened — the one thing a Party and an Admin do together.
+ *
+ * The Admin's thread now folds those rows in (read-only, never written back into
+ * the ledger), a reply moves the Party's open requests to "ચાલુ", and the Party's
+ * Messages screen carries the button that opens the formal request form — so the
+ * tile opens the conversation instead of a form.
+ *
+ * Run: node tools/party-admin-chat.test.cjs
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+
+let failures = 0;
+function check(name, fn) {
+  try {
+    const detail = fn();
+    console.log('  ok    ' + name + (detail ? ' — ' + detail : ''));
+  } catch (error) {
+    failures += 1;
+    console.log('  FAIL  ' + name + ' — ' + error.message);
+  }
+}
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+const html = read('site/index.html');
+const rootHtml = read('index.html');
+const requests = read('site/party-requests.js');
+const loadBody = html.slice(html.indexOf('LedgerFeatures.messages.loadMessages = function () {'),
+  html.indexOf('LedgerFeatures.messages.sendMessage = async function () {'));
+
+function fnSource(name, nextName) {
+  const at = html.indexOf('function ' + name + '(');
+  assert(at > 0, name + ' is missing');
+  const end = nextName ? html.indexOf('function ' + nextName + '(', at) : html.length;
+  return html.slice(at, end < 0 ? at + 4000 : end);
+}
+
+console.log('Party ↔ Admin — one conversation');
+
+check('વિનંતી-સંદેશ સંદેશામાં ફેરવાય છે (partyId, નામ, સમય સાથે)', () => {
+  const sandbox = {
+    parties: [{ id: 'mxaays2g_dn3tig', name: 'મહિર જાબી' }],
+    console
+  };
+  vm.createContext(sandbox);
+  const source = fnSource('aymPartyRequestPartyId', 'aymMapPartyRequests') + fnSource('aymMapPartyRequests', 'aymSchedulePartyReqFeed');
+  vm.runInContext(source, sandbox);
+  const mapped = vm.runInContext(`aymMapPartyRequests([{
+    id: '11111111-1111-1111-1111-111111111111',
+    party_ref: 'mxaays2g_dn3tig',
+    party_name: 'મહિર જાબી',
+    subject: '📩 સંદેશ — મહિર જાબી',
+    message: 'નમસ્તે, મારો હિસાબ જોવો છે.',
+    status: 'new',
+    created_at: '2026-12-05T11:30:00Z'
+  }])`, sandbox);
+  assert(mapped.length === 1, 'one row must become one message');
+  const m = mapped[0];
+  assert(m.__requestId === '11111111-1111-1111-1111-111111111111', 'the request id must be kept');
+  assert(m.partyId === 'mxaays2g_dn3tig', 'the party_ref must resolve to the ledger party id, got ' + m.partyId);
+  assert(m.fromRole === 'party', 'the bubble must sit on the Party side');
+  assert(m.text === 'નમસ્તે, મારો હિસાબ જોવો છે.', 'a chat message must not be decorated, got ' + JSON.stringify(m.text));
+  assert(m.requestStatus === 'new', 'the status rides along so a reply can move it');
+  return 'mapped';
+});
+
+check('સાદી વિનંતી (📩 વગરની) વિષય સાથે દેખાય', () => {
+  const sandbox = { parties: [{ id: 'p1', name: 'A' }], console };
+  vm.createContext(sandbox);
+  vm.runInContext(fnSource('aymPartyRequestPartyId', 'aymMapPartyRequests') + fnSource('aymMapPartyRequests', 'aymSchedulePartyReqFeed'), sandbox);
+  const mapped = vm.runInContext(`aymMapPartyRequests([{ id: 'r2', party_ref: 'p1', party_name: 'A', subject: 'લોન વિશે', message: 'વિગત', status: 'new', created_at: '2026-12-05T10:00:00Z' }])`, sandbox);
+  assert(/લોન વિશે/.test(mapped[0].text) && /વિગત/.test(mapped[0].text), 'the subject must not be lost: ' + mapped[0].text);
+  return 'subject kept';
+});
+
+check('બંને બાજુની થ્રેડ વિનંતી પણ વાંચે — એડમિન અને પાર્ટી', () => {
+  assert(/isAdmin\(\) && Array\.isArray\(window\.__aymPartyReqMsgs\)/.test(loadBody),
+    'the Admin thread must merge the organisation requests');
+  assert(/Array\.isArray\(window\.__aymMyReqMsgs\)/.test(loadBody) && /__aymPartySent/.test(loadBody),
+    'the Party thread must merge its own requests instead of showing the local echo twice');
+  assert(/listMyPartyRequests/.test(fnSource('aymSchedulePartyReqFeed', 'LedgerFeatures')), 'the Party feed must be fetched from its own account');
+  ['const relevant = feed', 'const unreadOf = pid => feed', 'const thread = feed.filter'].forEach((needle) => {
+    assert(loadBody.includes(needle), 'the thread/roster must read the merged feed (' + needle + ')');
+  });
+  return 'admin thread merged';
+});
+
+check('વિનંતી-પંક્તિ લેજરમાં સચવાતી નથી', () => {
+  assert(/if \(m\.__requestId\) return;\s+\/\* a request row is not a ledger message \*\//.test(loadBody),
+    'marking a thread read must skip request rows, or the ledger would grow them');
+  assert(/!m\.__requestId/.test(loadBody), 'unread counts must ignore request rows');
+  return 'read-only';
+});
+
+check('જવાબ આપવો એ સ્વીકાર છે — સ્થિતિ “ચાલુ” થાય', () => {
+  const sendBody = html.slice(html.indexOf('LedgerFeatures.messages.sendMessage = async function () {'),
+    html.indexOf('LedgerFeatures.messages.updateUnreadBadge = function () {'));
+  assert(/AYMPO\.updateAdminPartyRequest\(m\.__requestId, 'reviewing'\)/.test(sendBody),
+    'a reply must move the open request to reviewing');
+  assert(/m\.requestStatus === 'new'/.test(sendBody), 'only the still-open rows move');
+  return 'reviewing';
+});
+
+check('પાર્ટીની સંદેશા સ્ક્રીનમાં વિનંતીનું બટન છે', () => {
+  assert(/window\.AYMPartyRequests\.showPartyForm = showPartyForm;/.test(requests),
+    'the request form must stay reachable from the module');
+  assert(/function ensurePartyChatRequest\(\)/.test(requests), 'the chat header button must exist');
+  assert(/msgConversationPanel \.msg-conversation-head/.test(requests), 'it must mount into the conversation header');
+  assert(/btn\.addEventListener\('click', function \(\) \{ showPartyForm\(\); \}\)/.test(requests),
+    'the button must open the request form');
+  assert(/ensurePartyChatRequest\(\);/.test(requests), 'the mount tick must keep it in place');
+  return 'header button';
+});
+
+check('પાર્ટી પોતાના સંદેશ સાથે સ્થિતિ જુએ — “મોકલ્યું / એડમિને જોયું / મંજૂર”', () => {
+  assert(/AYM_PARTY_REQ_STATUS = \{ new: 'મોકલ્યું', reviewing: 'એડમિને જોયું', approved: 'મંજૂર', rejected: 'નામંજૂર' \}/.test(html),
+    'the status words must exist');
+  assert(/const state = m\.__requestId \? \(AYM_PARTY_REQ_STATUS\[m\.requestStatus\]/.test(loadBody),
+    'a request bubble must show how far it has come');
+  return 'status shown';
+});
+
+check('પાર્ટીની ઓળખ મોડ્યુલોને મળે — નહીં તો લોન/જામીન ટાઇલ ચૂપચાપ બંધ', () => {
+  assert(/window\.CS = function \(\) \{ return currentSession \|\| null; \};/.test(html),
+    'the session accessor must be on window, or every Party task gate fails');
+  assert(/typeof window\.CS === 'function' \? window\.CS\(\)/.test(requests),
+    'the Party modules must read that accessor');
+  assert(/function openCloudTaskForm\(type\)/.test(requests) && /openCloudTaskForm\(type\);/.test(requests),
+    'the loan/guarantor tiles must open the real editor');
+  return 'party identity reaches the modules';
+});
+
+check('એડમિનની ટાઇલનો આંકડો જાતે અપડેટ થાય', () => {
+  assert(/function scheduleAdminInboxCount\(\)/.test(requests), 'the count needs a scheduler');
+  assert(/now - inboxCountAt < 30000/.test(requests), 'it must be throttled');
+  assert(/scheduleAdminInboxCount\(\);/.test(requests), 'the mount tick must call it, so a waiting Party is seen');
+  return 'badge refreshes';
+});
+
+check('સંદેશા ટાઇલ હવે ફોર્મ નહીં, વાતચીત ખોલે', () => {
+  assert(!/data-ns-task="messages"\]'\)/.test(requests) || !/showPartyForm\(\);\s*\},true\);/.test(requests),
+    'the tile must not be hijacked into the request form any more');
+  assert(!/event\.stopImmediatePropagation\(\);showPartyForm\(\);/.test(requests),
+    'the old click interception must be gone');
+  return 'conversation opens';
+});
+
+check('root અને site — બંને પાનાં/મોડ્યુલ એક જ', () => {
+  assert(rootHtml === html, 'index.html and site/index.html must stay identical');
+  assert(read('party-requests.js') === requests, 'party-requests.js and site/party-requests.js must stay identical');
+  return 'identical';
+});
+
+check('package.json આ ફાઇલ npm test માં ચલાવે છે', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert(String((pkg.scripts && pkg.scripts.test) || '').includes('party-admin-chat.test.cjs'),
+    'npm test does not run tools/party-admin-chat.test.cjs');
+  return 'wired into npm test';
+});
+
+if (failures) {
+  console.log('\nFAIL: ' + failures + ' Party↔Admin chat check(s) failed');
+  process.exit(1);
+}
+console.log('PASS: the Party writes, the Admin reads — in the same conversation');
