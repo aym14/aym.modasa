@@ -512,7 +512,14 @@
         invalid_code:'ઈમેલ OTP ખોટો છે અથવા સમય પૂરો થયો છે. “OTP ફરી મોકલો” દબાવી નવો કોડ નાખો.',
         party_email_taken:'આ ઈમેલ આઇડી બીજી પાર્ટીમાં વપરાયેલ છે.',
         party_already_registered:'આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયેલું છે.',
-        too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી પ્રયાસ કરો.'
+        party_mobile_not_found:'આ મોબાઇલ નંબર પાર્ટી રેકોર્ડમાં મળ્યો નથી. એડમિનને જાણ કરો.',
+        too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી પ્રયાસ કરો.',
+        invalid_request:'નાખેલી વિગતો અધૂરી છે. પાસવર્ડ 8 થી 64 અક્ષરનો અને OTP 6 થી 10 અંકનો હોવો જોઈએ — ફરી તપાસો.',
+        /* Both mean the server could not finish the save, not that the Party
+           typed something wrong: the OTP has already been used up, so the only
+           way forward is a fresh code. */
+        registration_save_failed:'સર્વર પર વિગતો સેવ થઈ શકી નથી. “OTP ફરી મોકલો” દબાવીને નવો કોડ લઈ ફરી પ્રયાસ કરો. વારંવાર થાય તો એડમિનને જાણ કરો.',
+        registration_service_failed:'સર્વરમાં આંતરિક ભૂલ આવી. થોડી વાર પછી “OTP ફરી મોકલો” દબાવીને ફરી પ્રયાસ કરો.'
       };
       showError(root,compErrMap[e&&e.code]||(e&&e.status?'રજિસ્ટ્રેશન પૂર્ણ કરવામાં ભૂલ ('+e.status+') આવી.':'સર્વર સાથે જોડાણ ન થયું. ફરી પ્રયાસ કરો.'));
       button.disabled=false;button.textContent='OTP ચકાસો અને પાસવર્ડ બનાવો';
