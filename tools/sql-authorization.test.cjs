@@ -317,7 +317,26 @@ check('the registration reply publishes the address it decided on', () => {
   return 'submitted address, else the stored one';
 });
 
-/* ------------------------------------------------------------------ 5. the structural test itself is registered */
+/* ------------------------------------------------------------------ 5. the birth date rides on the same guard */
+
+check('the registration asks for a birth date, and only a real one', () => {
+  const file = path.join(MIGRATIONS, '202612060001_aym_party_birth_date.sql');
+  const sql = fs.readFileSync(file, 'utf8');
+  assert(/drop function if exists public\.aym_register_party_by_invite\(text,text,text,text,text,text\)/.test(sql),
+    'the six-argument signature is gone, so a six-argument call cannot land on two functions');
+  assert(/p_birth_date date default null/.test(sql), 'the seventh argument is the birth date, defaulted for old pages');
+  assert(/p_birth_date > current_date or p_birth_date < date '1900-01-01'/.test(sql), 'a future or pre-1900 date is refused, not stored');
+  assert(/'birthDate', to_char\(p_birth_date,'YYYY-MM-DD'\)/.test(sql), 'the ledger party object carries it as birthDate');
+  assert(/grant execute on function public\.aym_register_party_by_invite\(text,text,text,text,text,text,date\) to authenticated/.test(sql),
+    'execute is granted to authenticated only');
+  const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+  assert(/id="aympoBirth"|'aympoBirth'/.test(html), 'the form asks for it');
+  assert(/function validBirth\(value\)/.test(html) && /if\(!validBirth\(birth\)\)return err/.test(html), 'and refuses a typo in Gujarati before sending');
+  assert(/p_birth_date:profile\.birthDate\|\|null/.test(html), 'the RPC body carries the field');
+  return 'asked once, validated twice, granted narrowly';
+});
+
+/* ------------------------------------------------------------------ 6. the structural test itself is registered */
 
 check('package.json runs this file as part of npm test', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
