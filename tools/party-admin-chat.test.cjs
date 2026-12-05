@@ -234,6 +234,24 @@ check('નવી પાર્ટીને લખવાનો હક પણ મ�
   return 'read and write';
 });
 
+check('મંજૂરી પડતાં જ લેજર ફોર્મ જાતે ખૂલે — બે મેનુમાં અરજી શોધવી ન પડે', () => {
+  assert(/\bopenLedgerAfterApproval\(r,select\.value\)/.test(requests), 'saving the status must hand over to the ledger');
+  const body = requests.slice(requests.indexOf('function openLedgerAfterApproval('), requests.indexOf('window.aymprLoanBooked'));
+  assert(/row\.form_type !== 'loan_application' \|\| status !== 'approved'/.test(body), 'only an approved loan application opens it');
+  assert(/openApplicationInLedger\(row\)/.test(body), 'and it opens the prefilled form, not an empty list');
+  return 'one approval, one form';
+});
+
+check('લોન લેજરમાં ઉમેરાય એટલે પાર્ટીની અરજી પોતે એ વાત કહે', () => {
+  assert(/window\.aymprLoanBooked\(partyId, \{ amount: amount, comNo: editingLoanForm\.comNo/.test(html),
+    'accepting the loan must reach the application the Party is watching');
+  const body = requests.slice(requests.indexOf('window.aymprLoanBooked = async function'), requests.indexOf('function openApplicationInLedger'));
+  assert(body.includes("f.status !== 'approved'"), 'only an approved application is closed');
+  assert(body.includes('લેજરમાં ઉમેરાઈ'), 'and it says so in Gujarati');
+  assert(body.includes('updateAdminPartyForm'), 'written through the guarded admin path');
+  return 'the Party is told';
+});
+
 check('સ્થિતિ “પૂર્ણ” પણ પાર્ટીને દેખાય', () => {
   assert(/resolved: 'પૂર્ણ'/.test(html), 'the Admin can close a request; the Party must see what that means');
   return 'resolved shown';
