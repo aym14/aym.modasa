@@ -1,6 +1,6 @@
-/* AYM Smart Ledger v1.2.147 — Party registration step 3 no longer answers HTTP 500, and a failure now names its cause; v1.2.146 — the clear-marks tool now covers every kind of delete mark; v1.2.145 — delete marks, cloud purge of deleted Parties, 30-day recycle bin */
+/* AYM Smart Ledger v1.2.148 — a Party header keeps only the sync dot; v1.2.147 — Party registration step 3 no longer answers HTTP 500, and a failure now names its cause; v1.2.146 — the clear-marks tool now covers every kind of delete mark; v1.2.145 — delete marks, cloud purge of deleted Parties, 30-day recycle bin */
 const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v1.2.147-registration-500-1';
+const CACHE_NAME = CACHE_PREFIX + 'v1.2.148-party-sync-dot-1';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 
 self.addEventListener('install', (event) => {
