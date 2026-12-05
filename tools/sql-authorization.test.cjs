@@ -277,6 +277,46 @@ check('a blank address never overwrites the stored one', () => {
   return 'keeps the stored address';
 });
 
+/* ------------------------------------------------------------------ 4c. the reply has its own scope */
+
+/*
+ * 202612010002 replaced the pair `'email', v_email,` everywhere it appeared in
+ * aym_complete_party_mobile_registration — including the
+ * `return jsonb_build_object(...)` at the end. That replacement named
+ * `item.value`, which is the alias of the FROM clause of the UPDATE above; the
+ * RETURN has no FROM clause, so PostgreSQL accepted the definition and then
+ * failed on every call with
+ *   42P01 missing FROM-clause entry for table "item"
+ * The whole registration rolled back and step 3 of Party self-registration
+ * answered HTTP 500 after the e-mail OTP had already been spent.
+ * 202612050001 resolves the address into v_result_email before the write. These
+ * checks fail if the reply ever reaches back into the UPDATE's alias again.
+ */
+
+const registration = definitionText(latestDefinition('aym_complete_party_mobile_registration'));
+
+check('the registration reply never names the UPDATE aggregate alias', () => {
+  assert(registration, 'aym_complete_party_mobile_registration is not defined');
+  const write = registration.indexOf('update public.aym_cloud_ledger_snapshots');
+  assert(write > 0, 'the ledger write is missing');
+  assert(
+    !/item\.value/.test(registration.slice(write)),
+    'the reply still names "item", which only exists inside the UPDATE'
+  );
+  return 'reply stays inside its own scope';
+});
+
+check('the registration reply publishes the address it decided on', () => {
+  assert(registration, 'aym_complete_party_mobile_registration is not defined');
+  const reply = registration.slice(registration.indexOf('return jsonb_build_object'));
+  assert(/v_result_email/.test(reply), 'the reply does not publish v_result_email');
+  assert(
+    /v_result_email\s*:=\s*case[\s\S]*?v_email = ''[\s\S]*?v_target_party/.test(registration),
+    'v_result_email is not resolved from the submitted address and the stored one'
+  );
+  return 'submitted address, else the stored one';
+});
+
 /* ------------------------------------------------------------------ 5. the structural test itself is registered */
 
 check('package.json runs this file as part of npm test', () => {
