@@ -185,7 +185,7 @@
         if (statusChanged && !silent) {
           /* a Party is not told about its own submission; an Admin's answer it is */
           if (Date.now() > Number(partySyncState.selfWriteUntil || 0)) {
-            if (typeof window.showToast === 'function') window.showToast('🔔 એડમિને તમારી અરજી / વિનંતીની સ્થિતિ અપડેટ કરી!');
+            if (typeof window.showToast === 'function') window.showToast('🔔 તમારી અરજી / વિનંતીની સ્થિતિ અપડેટ થઈ!');
             partyPushKnock('reply');
           }
         }
@@ -484,7 +484,7 @@
       var state=await partyToken(false),parts=String(current.userId||current.id||'').split(':');
       if(parts.length<4||parts[0]!=='cloud')return [];
       var orgId=parts[1],pRef=parts[parts.length-1];
-      var response=await fetch(state.cfg.url+'/rest/v1/aym_party_forms?select=id,form_type,payload,status,admin_note,created_at,updated_at&organization_id=eq.'+encodeURIComponent(orgId)+'&party_ref=eq.'+encodeURIComponent(pRef)+'&order=created_at.desc&limit=50',{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
+      var response=await fetch(state.cfg.url+'/rest/v1/aym_party_forms?select=id,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(orgId)+'&party_ref=eq.'+encodeURIComponent(pRef)+'&order=created_at.desc&limit=50',{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
       var result=await response.json().catch(function(){return [];});
       return response.ok&&Array.isArray(result)?result:[];
     };
@@ -513,7 +513,7 @@
     api.listReviewForms=async function(organizationId){
       var scope=await api.myReviewScope();if(!scope)throw new Error('Reviewer sign-in required.');
       var state=await partyToken(false),org=String(organizationId||scope.organization_id||'');
-      var url=state.cfg.url+'/rest/v1/aym_party_forms?select=id,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(org)+'&order=created_at.asc&limit=200';
+      var url=state.cfg.url+'/rest/v1/aym_party_forms?select=id,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(org)+'&form_type=in.(loan_application,guarantor_change)&order=created_at.asc&limit=200';
       var response=await fetch(url,{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
       var result=await response.json().catch(function(){return null;});
       if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load applications ('+response.status+').');
@@ -548,7 +548,7 @@
     api.listAdminPartyForms=async function(){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
-      var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?select=id,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,created_at,updated_at&organization_id=eq.'+encodeURIComponent(auth.organizationId)+'&order=created_at.desc&limit=100',{headers:window.supabaseHeaders(),cache:'no-store'});
+      var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?select=id,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(auth.organizationId)+'&order=created_at.desc&limit=100',{headers:window.supabaseHeaders(),cache:'no-store'});
       var result=await response.json().catch(function(){return null;});if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load Party forms ('+response.status+').');return result;
     };
     api.updateAdminPartyForm=async function(id,status,note){

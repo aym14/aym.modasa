@@ -251,6 +251,20 @@ check('એડમિને અરજી ખોલે ત્યારે ભરે
   return 'the form arrives filled';
 });
 
+check('પાર્ટી પોતાની મોકલેલી અરજી ડેસબોર્ડ પર જ જુએ, અને નિર્ણય કોણે કર્યો એ પણ', () => {
+  assert(/if \(window\.aymPartyReadOnlyCloud\) html \+= nsTaskTile\('myForms'/.test(html), 'the dashboard has a tile for his own applications');
+  assert(/act === 'myForms'.*showMyStatus/.test(html), 'and the tile opens that list');
+  const deliver = requests.slice(requests.indexOf('window.aymprDeliverPartyForm = function'), requests.indexOf('Never run the local Admin ledger save'));
+  assert(deliver.includes('showPartyMyStatus()'), 'a form just sent must land on the list, not on a silent home screen');
+  const cloud = read('site/party-cloud.js');
+  assert(/f\.reviewed_at \? '<div class="aympr-meta">નિર્ણય: '/.test(requests), 'the Party reads who decided and when');
+  assert(/reviewed_by_name,reviewed_at/.test(cloud), 'the name and time ride on his own rows too');
+  const reviewer = cloud.slice(cloud.indexOf('api.listReviewForms='), cloud.indexOf('api.decideReviewForm='));
+  assert(/form_type=in\.\(loan_application,guarantor_change\)/.test(reviewer), 'a reviewer sees applications, not every row of the form table');
+  assert(/છેલ્લો નિર્ણય: /.test(requests), 'the Admin sees a decision the reviewer already took');
+  return 'his own list, and who decided';
+});
+
 check('એડમિન પોતાના ભરોસાપાત્ર સભ્યને અરજી ચકાસવાની સત્તા આપી શકે', () => {
   const sql = read('supabase/migrations/202612050003_aym_party_form_reviewers.sql');
   assert(/add column if not exists can_review boolean not null default false/.test(sql), 'the flag lives on the membership');

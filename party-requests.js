@@ -115,7 +115,12 @@
         card.innerHTML = '<strong>' + esc(isLoan ? '💰 લોન અરજી' : '🔁 જામીનદાર ફેરફાર') + ' — ' + esc(fStatus[f.status] || f.status) + '</strong>' +
           '<div class="aympr-meta">તારીખ: ' + esc(new Date(f.created_at).toLocaleString('gu-IN')) + ' · અપડેટ: ' + esc(new Date(f.updated_at || f.created_at).toLocaleString('gu-IN')) + '</div>' +
           '<div class="aympr-message">' + esc(isLoan ? ('રકમ: ₹ ' + Number(d.amount || 0).toLocaleString('en-IN') + ' · હેતુ: ' + (d.purpose || '')) : ('લોન: ' + (d.loan_reference || '') + ' · નવા જામીનદાર: ' + (d.new_guarantor || ''))) + '</div>' +
-          (f.admin_note ? '<div class="aympr-message" style="background:#e8f6f3;padding:8px 10px;border-radius:8px;color:#0b5d51"><b>એડમિનની નોંધ:</b> ' + esc(f.admin_note) + '</div>' : '');
+          /* who decided: the Admin or the member he authorised — the trigger puts
+             the name on the row, so the Party reads a fact, not a claim */
+          (f.reviewed_at ? '<div class="aympr-meta">નિર્ણય: ' + esc(fStatus[f.status] || f.status) +
+            (f.reviewed_by_name ? ' — ' + esc(f.reviewed_by_name) : '') +
+            ' · ' + esc(new Date(f.reviewed_at).toLocaleString('gu-IN')) + '</div>' : '') +
+          (f.admin_note ? '<div class="aympr-message" style="background:#e8f6f3;padding:8px 10px;border-radius:8px;color:#0b5d51"><b>નિર્ણયની નોંધ:</b> ' + esc(f.admin_note) + '</div>' : '');
         content.appendChild(card);
       });
       reqs.forEach(function (r) {
@@ -356,12 +361,23 @@
     return Promise.resolve().then(send).then(function (result) {
       if (typeof window.showToast === 'function') window.showToast('✅ અરજી એડમિનની સમીક્ષા માટે મોકલાઈ.');
       try { if (typeof window.sidebarAction === 'function') window.sidebarAction('home'); } catch (_) {}
+      /* a Party who has just sent a form must land on that form, not on a home
+         screen that never mentions it: the counts refresh and his own list opens. */
+      try {
+        var live = window.AYMPartyCloud && typeof window.AYMPartyCloud.syncLive === 'function' ? window.AYMPartyCloud.syncLive(true, false) : null;
+        if (live && typeof live.then === 'function') live.then(paintPartyApplications, paintPartyApplications);
+      } catch (_) { paintPartyApplications(); }
+      setTimeout(function () { try { showPartyMyStatus(); } catch (_) {} }, 420);
       return result;
     }).catch(function (error) {
       if (typeof window.showToast === 'function') window.showToast((error && error.message) || 'અરજી મોકલી શકાઈ નથી.');
       throw error;
     });
   };
+
+  function paintPartyApplications() {
+    try { if (typeof window.aymSyncPartyTasks === 'function') window.aymSyncPartyTasks(); } catch (_) {}
+  }
 
   // Never run the local Admin ledger save/approval path for a Cloud Party.
   // Submit only the fields needed by the validated online application RPC.
@@ -432,7 +448,7 @@
       Object.keys(extraLabels).forEach(function(key){var value=extra[key];if(value!==undefined&&value!==null&&value!=='')lines.push([extraLabels[key],value]);});
       (loan?(extra.guarantors||[]):(extra.newGuarantors||[])).forEach(function(g,i){if(g&&g.name)lines.push(['જામીનદાર '+(i+1),[g.name,g.mobile,g.address].filter(Boolean).join(' · ')]);});
       if(!loan)(extra.oldGuarantors||[]).filter(function(g){return g&&g.replace;}).forEach(function(g,i){lines.push(['બદલવાના જૂના જામીનદાર',g.name]);});
-      var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ"><option value="pending">નવી</option><option value="reviewing">તપાસમાં</option><option value="approved">મંજૂર</option><option value="rejected">નામંજૂર</option></select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div><div class="aympr-meta">મંજૂર કર્યા પછી “લેજર ફોર્મમાં ખોલો” દબાવીને લોન સેવ કરો — ત્યારે જ પાર્ટીના ખાતામાં લોન ઊઠશે.</div>';
+      var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+(r.reviewed_at?'<div class="aympr-meta">છેલ્લો નિર્ણય: '+esc(r.reviewed_by_name||'એડમિન')+' · '+esc(new Date(r.reviewed_at).toLocaleString('gu-IN'))+'</div>':'')+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ"><option value="pending">નવી</option><option value="reviewing">તપાસમાં</option><option value="approved">મંજૂર</option><option value="rejected">નામંજૂર</option></select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div><div class="aympr-meta">મંજૂર કર્યા પછી “લેજર ફોર્મમાં ખોલો” દબાવીને લોન સેવ કરો — ત્યારે જ પાર્ટીના ખાતામાં લોન ઊઠશે.</div>';
       var select=card.querySelector('select'),note=card.querySelector('textarea'),error=card.querySelector('.aympr-error'),openLedger=card.querySelector('[data-open-ledger]'),save=card.querySelector('[data-save-status]');select.value=r.status;if(openLedger)openLedger.onclick=function(){closeModal();openApplicationInLedger(r);};
       save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value);error.style.color='#087f70';error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();openLedgerAfterApproval(r,select.value);}catch(e){error.style.color='';error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);}catch(rowError){/* one unreadable application must not empty the whole inbox: the Admin sees
    which one failed and can still decide the rest */var failed=document.createElement('article');failed.className='aympr-card-item';failed.textContent='આ અરજી વાંચી શકાઈ નહીં — '+(rowError&&rowError.message||'અજાણી ભૂલ')+' · '+(r&&r.form_type||'')+' · '+String((r&&r.id)||'').slice(0,8);content.appendChild(failed);}});
@@ -751,6 +767,19 @@
     window.__aymprOpenScreen = showReviewerInbox;
     try {
       var rows = await window.AYMPO.listReviewForms();
+      var actions = wrap.querySelector('.aympr-actions');
+      if (actions && !wrap.querySelector('#aymprReviewRefresh')) {
+        actions.insertAdjacentHTML('afterbegin', '<button type="button" class="aympr-secondary" id="aymprReviewRefresh">🔄 તાજું કરો</button>');
+        wrap.querySelector('#aymprReviewRefresh').onclick = function () {
+          this.disabled = true;
+          try { showReviewerInbox(); } catch (_) { this.disabled = false; }
+        };
+        /* an Admin may decide while the reviewer is reading: coming back to the
+           tab must not show him yesterday's list — but only while the screen is
+           still open, and the listener leaves with it. */
+        window.removeEventListener('focus', reviewerFocusRefresh);
+        window.addEventListener('focus', reviewerFocusRefresh);
+      }
       content.replaceChildren();
       var lead = document.createElement('p');
       lead.className = 'aympr-meta';
@@ -827,6 +856,9 @@
               await window.AYMPO.decideReviewForm(r.id, select.value, note.value);
               msg.style.color = '#087f70';
               msg.textContent = 'સેવ થયું · પાર્ટીને તરત દેખાશે';
+              /* the header of the card carries the status, so it is re-read rather
+                 than guessed: a second reviewer may have moved it meanwhile */
+              setTimeout(function () { try { showReviewerInbox(); } catch (_) {} }, 700);
             } catch (error) {
               msg.style.color = '';
               msg.textContent = (error && error.message) || 'નિર્ણય સેવ થયો નથી.';
@@ -838,6 +870,10 @@
     } catch (error) {
       content.textContent = (error && error.message) || 'અરજીઓ લાવી શકાઈ નથી.';
     }
+  }
+  function reviewerFocusRefresh() {
+    if (!document.getElementById(modalId)) { window.removeEventListener('focus', reviewerFocusRefresh); return; }
+    try { showReviewerInbox(); } catch (_) {}
   }
   window.aymReviewerOpen = showReviewerInbox;
 
