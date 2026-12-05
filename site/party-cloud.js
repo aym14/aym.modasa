@@ -621,6 +621,27 @@
       broadcastChange('admin_form_applied');
       return result||{ok:true};
     };
+    /* v1.2.171 — “સર્વર પર કેટલી બાકી છે?” એ પ્રશ્નનો એક જ નાનો જવાબ. યાદી ખાલી
+       દેખાય ત્યારે સ્ક્રીન પોતે કહી શકે કે સર્વર પર તો અરજી છે — અને કયા એકાઉન્ટથી
+       પૂછ્યું એ પણ સાથે આવે, એટલે ખોટા સાઇન-ઇનનો ભેદ પણ દેખાય. */
+    api.adminPartyFormState=async function(){
+      if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
+      var auth=await window.supabaseEnsureAdmin(),cfg=config();
+      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_admin_party_form_state',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok||!result||typeof result!=='object')throw new Error(friendly(result&&result.message||('Could not read the inbox state ('+response.status+').')));
+      return result;
+    };
+    /* the Party's mirror of the same question: "is one of mine still open?" — asked
+       before the form is filled, so a second application is never typed for nothing */
+    api.myOpenPartyForm=async function(formType){
+      var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)return null;
+      var state=await partyToken(false),parts=String(current.userId||current.id||'').split(':');
+      if(parts.length<4||parts[0]!=='cloud')return null;
+      var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_my_open_party_form',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_form_type:String(formType||'loan_application')})});
+      var result=await response.json().catch(function(){return null;});
+      return response.ok&&result&&typeof result==='object'?result:null;
+    };
     api.listAdminPartyRequests=async function(){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();

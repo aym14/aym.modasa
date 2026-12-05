@@ -278,6 +278,25 @@
     setTimeout(refreshPartyFormActions, 80);
     return true;
   }
+  /* the one line that saves a Party an afternoon: his application is still open,
+     so this form would be refused at the end. Said on the form itself, with its
+     number, and only when the server really has one. */
+  function paintOpenApplicationHint() {
+    if (!cloudPartySession() || !window.AYMPO || typeof window.AYMPO.myOpenPartyForm !== 'function') return;
+    var anchor = document.getElementById('btnLoanSubmit');
+    if (!anchor || document.getElementById('aymprOpenHint')) return;
+    Promise.resolve(window.AYMPO.myOpenPartyForm('loan_application')).then(function (open) {
+      if (!open) return;
+      var btn = document.getElementById('btnLoanSubmit');
+      if (!btn || document.getElementById('aymprOpenHint')) return;
+      var span = document.createElement('span');
+      span.id = 'aymprOpenHint';
+      span.className = 'aympr-meta';
+      span.style.color = '#b26a00';
+      span.textContent = 'ℹ️ તમારી અરજી ' + (open.form_number || '') + ' હજી નિર્ણય બાકી છે — નવી અરજી નિર્ણય પછી જ મોકલાશે.';
+      btn.insertAdjacentElement('beforebegin', span);
+    }).catch(function () {});
+  }
   function refreshPartyFormActions() {
     if (!cloudPartySession()) return;
     var draft = document.getElementById('btnLoanSaveDraft');
@@ -286,6 +305,9 @@
     if (loanSubmit) loanSubmit.innerHTML = '<i class="fas fa-paper-plane"></i> અરજી એડમિનને મોકલો';
     var gcSave = document.querySelector('#gcEditorView button[onclick*="saveGuarantorChangeForm"]');
     if (gcSave) gcSave.innerHTML = '<i class="fas fa-paper-plane"></i> અરજી એડમિનને મોકલો';
+    /* v1.2.171 — એક જ પ્રકારની અરજી પહેલેથી ખુલ્લી હોય તો નવી સર્વર પર જતી નથી.
+       એ વાત ફોર્મ ભરાયા પછી નહીં, ફોર્મ પર જ લખાય છે. */
+    try { paintOpenApplicationHint(); } catch (_) {}
     /* Deleting a projection row only confuses a read-only device: the next live
        sync brings it back, so the control is removed rather than faked. */
     var gcDelete = document.getElementById('btnGcDelete');
@@ -1282,10 +1304,141 @@
   var FORM_FLOW={pending:['reviewing','approved','rejected'],reviewing:['approved','rejected'],approved:[],rejected:[],withdrawn:[]};
   function formStatusOptions(status){var list=[status].concat(FORM_FLOW[status]||[]);return list.map(function(s){return '<option value="'+s+'">'+esc(statusLabels[s]||s)+'</option>';}).join('');}
   function formClosed(status){return status==='approved'||status==='rejected'||status==='withdrawn';}
+  /* ==================================================================
+     v1.2.171 — “અરજી આવી જ નથી” એ વાક્ય હવે ત્યારે જ કહેવાય જ્યારે સર્વર પણ એ જ
+     કહે. અગાઉ ખાલી યાદીનો મતલબ ફક્ત "આ સ્ક્રીન પર કંઈ નથી" હતો — સર્વર પર ત્રણ
+     અરજી પડી હોય તો પણ. હવે સ્ક્રીન પોતે ગણતરી માંગે છે, ખાલી યાદી સાથે કારણ
+     લખે છે, જાતે તાજી થાય છે, અને એડમિનના ફોન પર સૂચના ચાલુ છે કે નહીં એ પણ
+     બતાવે છે.
+     ================================================================== */
+  function formsStateText(state){
+    if(!state)return 'સર્વરનો જવાબ મળ્યો નહીં';
+    if(state.error)return 'સર્વરનો જવાબ મળ્યો નહીં — '+state.error;
+    return 'સર્વર પર: '+Number(state.awaiting||0)+' બાકી · '+Number(state.total||0)+' કુલ · '+esc(state.viewer||'');
+  }
+  async function adminFormsState(){
+    try{
+      if(!window.AYMPO||typeof window.AYMPO.adminPartyFormState!=='function')return {error:'આ વર્ઝનમાં ગણતરી ઉપલબ્ધ નથી'};
+      return await window.AYMPO.adminPartyFormState();
+    }catch(e){return {error:(e&&e.message)||'ગણતરી ન આવી'};}
+  }
+  function paintAdminFormsState(state){
+    var el=document.getElementById('aymprFormsState');
+    if(!el)return;
+    el.textContent=formsStateText(state);
+    el.style.color=(state&&!state.error)?'#0a5c53':'#a33131';
+  }
+  /* the Admin's own phone: a notice can only arrive if this device is registered.
+     The row says which of the three is missing — browser support, permission, or the
+     subscription itself — instead of leaving a silent switch behind. */
+  async function paintAdminPushRow(){
+    var box=document.getElementById('aymprFormsPushOn'),label=document.getElementById('aymprFormsPushState'),kit=pushKit();
+    if(!box||!label)return;
+    if(!kit||!kit.supports()){
+      box.disabled=true;box.checked=false;
+      label.textContent=/iPhone|iPad|iPod/i.test(String((window.navigator&&window.navigator.userAgent)||''))
+        ?'iPhone પર Safari → Share → “Add to Home Screen” પછી ખોલો'
+        :'આ બ્રાઉઝરમાં આધાર નથી';
+      return;
+    }
+    var st=null;
+    try{st=await kit.status();}catch(e){}
+    if(!st){label.textContent='તપાસી શકાયું નથી';return;}
+    box.disabled=!st.supported;
+    box.checked=!!(st.on&&st.subscribed);
+    if(!st.supported)label.textContent='આ બ્રાઉઝરમાં આધાર નથી';
+    else if(st.permission==='denied')label.textContent='બ્રાઉઝરે પરવાનગી અટકાવી છે — સેટિંગમાંથી આપો';
+    else if(st.on&&st.subscribed)label.textContent='ચાલુ · '+(Number(st.devices)||1)+' ડિવાઇસ';
+    else label.textContent='બંધ — ટિક કરો';
+  }
+  function adminFormsChrome(wrap){
+    var content=wrap.querySelector('.aympr-content');
+    if(!content)return;
+    var bar=document.createElement('div');
+    bar.className='aympr-meta';bar.id='aymprFormsBar';
+    bar.innerHTML='<span id="aymprFormsState">સર્વર તપાસાય છે…</span> '+
+      '<button type="button" id="aymprFormsRefresh" class="aympr-secondary">🔄 તાજું કરો</button> '+
+      '<button type="button" id="aymprFormsMenu" class="aympr-secondary">⬅️ બીજા વિકલ્પો</button> '+
+      '<label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="aymprFormsClosed"> રદ થયેલી પણ બતાવો</label>';
+    content.parentNode.insertBefore(bar,content);
+    var push=document.createElement('div');
+    push.className='aympr-meta';push.id='aymprFormsPush';
+    push.innerHTML='<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="aymprFormsPushOn"> 🔔 નવી અરજીની ફોન સૂચના <span id="aymprFormsPushState">…</span></label>';
+    bar.parentNode.insertBefore(push,bar.nextSibling);
+    wrap.querySelector('#aymprFormsRefresh').onclick=function(){this.disabled=true;try{showAdminForms();}catch(_){this.disabled=false;}};
+    wrap.querySelector('#aymprFormsMenu').onclick=function(){try{openAdminRequestInbox(false);}catch(_){}};
+    wrap.querySelector('#aymprFormsClosed').onchange=function(){try{showAdminForms();}catch(_){}};
+    var on=wrap.querySelector('#aymprFormsPushOn');
+    if(on)on.onchange=async function(){
+      var box=on,label=wrap.querySelector('#aymprFormsPushState'),kit=pushKit();
+      if(!kit)return;
+      if(box.checked){
+        box.disabled=true;if(label)label.textContent='પરવાનગી માંગવામાં આવે છે…';
+        var res=null;
+        try{res=await kit.enable();}catch(e){res={error:'unreachable'};}
+        box.disabled=false;
+        if(res&&res.error){
+          box.checked=false;
+          if(label)label.textContent=res.error==='denied'?'પરવાનગી આપવી પડશે':res.error==='realtime-off'?'પહેલાં તરત સિંક ચાલુ કરો':'ચાલુ થઈ શક્યું નથી';
+          if(typeof window.showToast==='function')window.showToast('🔕 ફોન સૂચના ચાલુ થઈ શકી નથી');
+          return;
+        }
+        if(typeof window.showToast==='function')window.showToast('🔔 આ ફોન પર સૂચના ચાલુ — પાર્ટી અરજી મોકલશે ત્યારે ખબર પડશે');
+      }else{
+        try{await kit.disable();}catch(e){}
+        if(typeof window.showToast==='function')window.showToast('🔕 ફોન સૂચના બંધ');
+      }
+      paintAdminPushRow();
+    };
+    paintAdminPushRow();
+    /* a list that is open while a form arrives must move on its own — but never
+       under the Admin's fingers: a half-typed note or an open picker holds it back */
+    if(window.__aymprFormsTimer){clearInterval(window.__aymprFormsTimer);window.__aymprFormsTimer=null;}
+    window.__aymprFormsTimer=setInterval(function(){
+      if(!document.getElementById('aymprFormsBar')){
+        clearInterval(window.__aymprFormsTimer);window.__aymprFormsTimer=null;return;
+      }
+      if(document.hidden||adminFormsBusy())return;
+      try{showAdminForms();}catch(_){}
+    },45000);
+  }
+  function adminFormsBusy(){
+    var active=document.activeElement;
+    if(active&&active.tagName&&/^(INPUT|TEXTAREA|SELECT)$/.test(String(active.tagName)))return true;
+    var notes=document.querySelectorAll('#aymPartyRequestModal textarea');
+    for(var i=0;i<notes.length;i++){if(String(notes[i].value||'').trim())return true;}
+    return false;
+  }
+  async function adminFormsEmpty(content,wrap,all,state){
+    content.replaceChildren();
+    var p=document.createElement('p');
+    var waiting=(state&&!state.error)?Number(state.awaiting||0):-1;
+    if(waiting>0){
+      p.style.color='#a33131';
+      p.textContent='⚠️ સર્વર પર '+waiting+' અરજી બાકી છે, પણ આ સ્ક્રીન તેને લાવી શકી નહીં. “🔄 તાજું કરો” દબાવો; ન આવે તો એડમિન ખાતાથી ફરી સાઇન-ઇન કરો.';
+    }else if(state&&state.error){
+      p.style.color='#a33131';
+      p.textContent='અરજીઓની યાદી ન આવી અને સર્વરનો જવાબ પણ નહીં — '+state.error;
+    }else if(all&&all.length){
+      p.textContent='બધી અરજી પર નિર્ણય થઈ ગયો છે — “રદ થયેલી પણ બતાવો” ટિક કરો.';
+    }else{
+      p.textContent='હજુ કોઈ અરજી આવી નથી. પાર્ટી ફોર્મ મોકલે એટલે અહીં તરત દેખાશે.';
+    }
+    content.appendChild(p);
+  }
   async function showAdminForms(){
     var wrap=shell('પાર્ટીની લોન અને જામીનદાર અરજીઓ'),content=wrap.querySelector('.aympr-content');content.textContent='લોડ થાય છે…';
     window.__aymprOpenScreen=showAdminForms;
-    try{var rows=await window.AYMPO.listAdminPartyForms();content.replaceChildren();if(!rows.length){content.textContent='હજુ કોઈ અરજી આવી નથી.';return;}
+    adminFormsChrome(wrap);
+    var state=await adminFormsState();
+    paintAdminFormsState(state);
+    try{var rows=await window.AYMPO.listAdminPartyForms();
+      /* a withdrawn application is history, not work: it stays one tick away */
+      var closedBox=wrap.querySelector('#aymprFormsClosed'),showClosed=!!(closedBox&&closedBox.checked);
+      var all=Array.isArray(rows)?rows:[];
+      rows=all.filter(function(r){return showClosed||r.status!=='withdrawn';});
+      content.replaceChildren();
+      if(!rows.length){await adminFormsEmpty(content,wrap,all,state);return;}
       rows.forEach(function(r){try{var details=r.payload||{},loan=r.form_type==='loan_application';var lines=loan?[
         ['માંગેલી રકમ','₹ '+Number(details.amount||0).toLocaleString('en-IN')],['હેતુ',details.purpose],['સરનામું',details.address],['મોબાઇલ',details.mobile],['જામીનદાર',Array.isArray(details.guarantors)?details.guarantors.join(', '):''],['નોંધ',details.note]
       ]:[['લોન/ખાતા',details.loan_reference],['હાલના જામીનદાર',details.old_guarantor],['નવા જામીનદાર',details.new_guarantor],['મોબાઇલ',details.new_guarantor_mobile],['સરનામું',details.new_guarantor_address],['કારણ',details.reason],['નોંધ',details.note]];
@@ -1629,7 +1782,7 @@
       }
     } catch (_) {}
   }
-  async function openAdminRequestInbox(){
+  async function openAdminRequestInbox(autoOpen){
     var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે રજિસ્ટ્રેશન લિંક બનાવો.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-open-invite>નવી Party રજિસ્ટ્રેશન લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button><button type="button" class="aympr-secondary" data-open-reviewers>અરજી ચકાસવાની સત્તા</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;wrap.querySelector('[data-open-reviewers]').onclick=showReviewerAdmin;
     /* a loan application waiting for a decision is the one thing an Admin must
        not miss: the count is written on both buttons the moment this opens */
@@ -1639,6 +1792,9 @@
         var formsBtn=wrap.querySelector('[data-open-forms]'),reqBtn=wrap.querySelector('[data-open-requests]');
         if(formsBtn&&counts.forms)formsBtn.textContent='લોન / જામીન ફોર્મ · '+counts.forms;
         if(reqBtn&&counts.requests)reqBtn.textContent='સામાન્ય વિનંતીઓ · '+counts.requests;
+        /* an application waiting for a decision is the reason this screen exists:
+           the Admin should land on it, not on a menu that asks him to find it */
+        if(autoOpen!==false&&Number(counts.forms)>0){try{showAdminForms();}catch(_){}}
       }
     }catch(_){}
   }
