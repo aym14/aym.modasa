@@ -43,8 +43,16 @@ console.log('Party chrome — no account tabs, dot-only sync, nothing clipped');
 
 check('એકાઉન્ટ ટૅબ એડમિનની છે — પાર્ટી પર છુપાય છે', () => {
   assert(html.includes('id="accountTabsHome"'), 'the Admin account tabs are missing');
-  assert(/tabs\.style\.display = admin \? '' : 'none'/.test(syncChrome),
-    'syncPartyChrome must hide the account tabs for anyone who is not an Admin');
+  assert(/tabs\.style\.setProperty\('display', 'none', 'important'\)/.test(syncChrome),
+    'the hide must be an inline !important — the phone layout says display:flex!important on the same id');
+  assert(/document\.body\.classList\.toggle\('aym-party-session', !admin\)/.test(syncChrome),
+    'the decision must also reach the stylesheet as a body class');
+  assert(html.includes('body.aym-party-session .ws-pagebar #accountTabsHome{display:none!important}'),
+    'a rule with enough specificity must hide the tabs');
+  assert(html.includes('body:has(#viewPartyDashboard.active) .ws-pagebar #accountTabsHome{display:none!important}'),
+    'the Party dashboard on screen must never carry the tabs, whatever the role says');
+  assert(/tabs\.style\.removeProperty\('display'\)/.test(syncChrome),
+    'the Admin must get its own tabs back untouched');
   assert(/const admin = isAdmin\(\)/.test(syncChrome), 'the decision must come from the role');
   return 'admin keeps them, Party does not';
 });
@@ -56,6 +64,14 @@ check('દરેક વ્યૂ બદલાવે એ ગોઠવણ ચા�
   assert(/LedgerFeatures\.shell\.syncPartyChrome\(\)/.test(body),
     'switchView must settle the Party chrome on every view change');
   return 'called from switchView';
+});
+
+check('પાર્ટી પાનું ખૂલે ત્યારે પણ ટૅબ ખસે', () => {
+  const at = html.indexOf('LedgerFeatures.settings.updatePartyDashboard = function () {');
+  const body = html.slice(at, at + 900);
+  assert(/LedgerFeatures\.shell\.syncPartyChrome\(\)/.test(body),
+    'updatePartyDashboard must settle the chrome too, so a boot without switchView still loses the tabs');
+  return 'second entry point';
 });
 
 check('સિંક બેજ પાર્ટી પર ફક્ત ટપકું છે', () => {
