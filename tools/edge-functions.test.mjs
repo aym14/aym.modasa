@@ -243,6 +243,7 @@ const otpChoose = await r.json();
 assert.equal(otpChoose.status, 'choose', 'a shared number asks which record it is');
 assert.deepEqual(otpChoose.candidates.map((c) => c.party_ref), ['p-a', 'p-b']);
 assert.equal(otpChoose.candidates[0].email, 'a***@example.com', 'only a masked address is shown');
+assert.deepEqual(otpChoose.candidates.map((c) => c.name), ['A B', 'C D'], 'the reset chooser names each record in full');
 assert.ok(!JSON.stringify(otpChoose).includes('9016674771'), 'the raw number never comes back');
 assert.ok(!JSON.stringify(otpChoose).includes('a@example.com'), 'no full address comes back');
 assert.equal(sentOtp, otpBeforeBackup, 'nothing is sent before the Party picks a record');
@@ -439,8 +440,8 @@ assert.equal(r.status, 200);
 const vmBody = await r.json();
 assert.equal(vmBody.status, 'eligible');
 assert.equal(vmBody.masked, true, 'the pre-OTP reply is flagged as masked');
-assert.equal(vmBody.party.name, 'Rameshbhai P.', 'name is reduced to first word + initial');
-assert.equal(vmBody.party.fatherName, 'Manibhai P.');
+assert.equal(vmBody.party.name, 'Rameshbhai Kumar Patel', 'the Party sees his own name in full, so he can recognise the record');
+assert.equal(vmBody.party.fatherName, 'Manibhai Patel');
 assert.equal(vmBody.party.email, 'r***@gmail.com', 'email keeps one letter and the domain');
 assert.equal(vmBody.party.address, '', 'address must not leak before verification');
 assert.equal(vmBody.party.occupation, '', 'occupation must not leak before verification');
@@ -454,7 +455,7 @@ assert.equal(r.status, 200);
 const vmNoMail = await r.json();
 assert.equal(vmNoMail.status, 'eligible');
 assert.equal(vmNoMail.party.email, '', 'a party without an email offers no prefill');
-assert.equal(vmNoMail.party.name, 'Rameshbhai P.');
+assert.equal(vmNoMail.party.name, 'Rameshbhai Patel', 'a name without an e-mail is shown in full too');
 
 // Duplicate email rejected -> 409 party_email_taken
 r = await post(h, {
@@ -592,7 +593,7 @@ r = await post(h, { action: 'verify_mobile', mobile: '9016674770' });
 assert.equal(r.status, 200, 'a backup copy of the same number is not a duplicate');
 const liveWinsBody = await r.json();
 assert.equal(liveWinsBody.status, 'eligible');
-assert.equal(liveWinsBody.party.name, 'Abbas A.', 'the live record is the one offered');
+assert.equal(liveWinsBody.party.name, 'Abbas Gulmohammed Ansari', 'the live record is the one offered, by its full name');
 
 /* The backup copy of the same address is that Party's history, so it must not
    turn the Party's own address into "already used by another Party". */
@@ -631,6 +632,7 @@ assert.equal(shared.status, 'choose');
 assert.equal(shared.candidates.length, 2, 'both records are offered');
 assert.deepEqual(shared.candidates.map((c) => c.party_ref).sort(), ['p-a', 'p-b']);
 assert.equal(shared.candidates[0].address, undefined, 'the chooser never publishes an address');
+assert.deepEqual(shared.candidates.map((c) => c.name).sort(), ['A B', 'C D'], 'each record carries its full name');
 assert.ok(!JSON.stringify(shared.candidates).includes('+919016674771'), 'and never the raw number');
 
 r = await post(h, { action: 'verify_mobile', mobile: '9016674771', party_ref: 'p-b' });
