@@ -246,8 +246,11 @@ assert.ok(partyUi.includes('window.AYMPartyRequests.paintInboxBadge = nsPaintAdm
   'the tile badge must be repaintable from the Cloud Sync peek');
 assert.match(partyUi, /window\.aymAdminInboxCount = pending \+ open;\s*\n\s*mount\(\);\s*\n\s*nsPaintAdminInboxBadge\(\);/,
   'a refreshed inbox count must repaint the tile badge');
-assert.ok(partyUi.includes("var buttonId = 'aymPartyRequestButton'"), 'the Party pill keeps its id so an old cached build can remove it cleanly');
-assert.ok(partyUi.includes("'{position:fixed;z-index:9990;right:20px;bottom:92px"), 'the Party pill still needs the fixed-pill CSS');
+assert.ok(partyUi.includes("var buttonId = 'aymPartyRequestButton'"), 'the pill id is kept so a pill left by a cached build can be removed by id');
+assert.ok(!partyUi.includes("'{position:fixed;z-index:9990;right:20px;bottom:92px"), 'the fixed-pill CSS must be gone with the pill');
+assert.match(partyUi, /var cachedPill = document\.getElementById\(buttonId\);\s*\n\s*if \(cachedPill\) cachedPill\.remove\(\);/,
+  'a Party mount must drop a pill left by a cached build instead of keeping it');
+assert.ok(!/partyButton\.textContent/.test(partyUi), 'no role may label a corner pill any more');
 assert.ok(html.includes("nsTaskTile('partyRequests', 'fa-inbox'"),
   'the Admin Home task menu must carry the Party-request inbox tile');
 assert.ok(html.includes("else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),

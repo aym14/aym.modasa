@@ -82,10 +82,18 @@ check('વર્ઝન ચિપ કપાય નહીં, બ્રાન્�
   return 'full chip · two-line brand';
 });
 
-check('તરતું “એડમિને વિનંતી” બટન ટાઇલ ઉપર ન આવે', () => {
-  assert(/#viewPartyDashboard\{padding-bottom:104px!important\}/.test(html),
-    'the Party page must end below the floating request pill');
-  return '104px of room';
+check('તરતું “એડમિને વિનંતી” બટન હવે નથી', () => {
+  const requests = fs.readFileSync(path.join(ROOT, 'site/party-requests.js'), 'utf8');
+  assert(!/position:fixed;z-index:9990/.test(requests), 'no corner pill may be created or styled any more');
+  assert(!/partyButton\.textContent/.test(requests), 'no role may write a label on a corner pill');
+  assert(/var cachedPill = document\.getElementById\(buttonId\);/.test(requests),
+    'a pill left by a cached build must still be removed');
+  assert(!/#viewPartyDashboard\{padding-bottom:104px/.test(html),
+    'the room the pill needed is no longer reserved on the Party page');
+  assert(/ensurePartyMessageActions\(\);/.test(requests) && /showPartyForm\(\);/.test(requests),
+    'the request form must stay reachable from the Party tiles');
+  assert(/aymPartyRequestModal/.test(requests), 'the request form itself must stay');
+  return 'gone, form still reachable';
 });
 
 check('root અને site — બંને પાનાં એક જ', () => {
