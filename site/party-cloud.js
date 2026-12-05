@@ -69,6 +69,7 @@
   var partySyncState = {
     busy: false,
     booted: false,
+    selfWriteUntil: 0,
     portalUpdatedAt: '',
     formsUpdatedAt: '',
     requestsUpdatedAt: '',
@@ -143,8 +144,16 @@
           requests: Number(meta.requests_count || 0)
         };
         if (statusChanged && !silent) {
-          if (typeof window.showToast === 'function') window.showToast('🔔 એડમિને તમારી અરજી / વિનંતીની સ્થિતિ અપડેટ કરી!');
-          partyPushKnock('reply');
+          /* a Party is not told about its own submission; an Admin's answer it is */
+          if (Date.now() > Number(partySyncState.selfWriteUntil || 0)) {
+            if (typeof window.showToast === 'function') window.showToast('🔔 એડમિને તમારી અરજી / વિનંતીની સ્થિતિ અપડેટ કરી!');
+            partyPushKnock('reply');
+          }
+        }
+        if (statusChanged) {
+          /* the screen the Party is looking at must move, not only a toast:
+             a bubble that still says "sent" is a lie the moment the Admin looks */
+          try { document.dispatchEvent(new CustomEvent('aym:party-status')); } catch (_e) {}
         }
       }
       partySyncState.booted = true;
@@ -412,6 +421,7 @@
       if(parts.length<4||parts[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
       var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_submit_party_request',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_subject:String(subject||''),p_message:String(message||'')})});
       var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(result&&result.message||'Request submit failed ('+response.status+').');
+      partySyncState.selfWriteUntil=Date.now()+8000;
       broadcastChange('party_request');
       partyPushSend('new_request');   /* the Admin's phone, not only an open tab */
       setTimeout(function(){syncLive(false,true);},200);
@@ -424,6 +434,7 @@
       if(parts.length<4||parts[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
       var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_submit_party_form',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_form_type:formType,p_payload:payload})});
       var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(result&&result.message||'Form submit failed ('+response.status+').');
+      partySyncState.selfWriteUntil=Date.now()+8000;
       broadcastChange('party_form');
       partyPushSend('new_request');
       setTimeout(function(){syncLive(false,true);},200);
@@ -468,6 +479,35 @@
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
       var response=await fetch(cfg.url+'/rest/v1/aym_party_requests?select=id,organization_id,sync_key,party_ref,party_name,party_email,subject,message,status,created_at,updated_at&organization_id=eq.'+encodeURIComponent(auth.organizationId)+'&order=created_at.desc&limit=100',{headers:window.supabaseHeaders(),cache:'no-store'});
       var result=await response.json().catch(function(){return null;});if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load Party requests ('+response.status+').');return result;
+    };
+    /* The one question the Admin's phone asks on a timer: "what is still waiting
+       for me?" A count, not a hundred rows - two requests of a few bytes each, and
+       the full lists are only read when the answer really changed. A chat request
+       counts while nobody has looked at it (new), a loan or guarantor application
+       while it is still on the desk (pending or reviewing). */
+    var adminCtx={at:0,org:'',headers:null};
+    async function adminContext(){
+      if(adminCtx.headers&&Date.now()-adminCtx.at<60000)return adminCtx;
+      var auth=await window.supabaseEnsureAdmin();
+      adminCtx={at:Date.now(),org:String(auth.organizationId||''),headers:window.supabaseHeaders()};
+      return adminCtx;
+    }
+    api.countAdminPartyInbox=async function(){
+      if(typeof window.isAdmin!=='function'||!window.isAdmin())return null;
+      var ctx=await adminContext(),cfg=config();
+      function count(table,statuses){
+        var url=cfg.url+'/rest/v1/'+table+'?select=id&organization_id=eq.'+encodeURIComponent(ctx.org)+'&status=in.('+statuses+')';
+        return fetch(url,{headers:Object.assign({},ctx.headers,{'Prefer':'count=exact','Range':'0-0','Range-Unit':'items'}),cache:'no-store'}).then(function(r){
+          if(!r.ok)return -1;
+          var cr=String(r.headers.get('content-range')||'');
+          var n=Number((cr.split('/')[1]||'').trim());
+          return isFinite(n)?n:-1;
+        },function(){return -1;});
+      }
+      var forms=await count('aym_party_forms','pending,reviewing');
+      var requests=await count('aym_party_requests','new');
+      if(forms<0&&requests<0)return null;
+      return {forms:Math.max(0,forms),requests:Math.max(0,requests)};
     };
     api.updateAdminPartyRequest=async function(id,status){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');

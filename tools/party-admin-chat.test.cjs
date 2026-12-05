@@ -101,11 +101,47 @@ check('બંને બાજુની થ્રેડ વિનંતી પણ
   return 'admin thread merged';
 });
 
-check('વિનંતી-પંક્તિ લેજરમાં સચવાતી નથી', () => {
-  assert(/if \(m\.__requestId\) return;\s+\/\* a request row is not a ledger message \*\//.test(loadBody),
-    'marking a thread read must skip request rows, or the ledger would grow them');
-  assert(/!m\.__requestId/.test(loadBody), 'unread counts must ignore request rows');
-  return 'read-only';
+check('વિનંતી-પંક્તિ લેજરમાં સચવાતી નથી, પણ વાંચવાથી “ચાલુ” થાય', () => {
+  const at = loadBody.indexOf('if (m.__requestId) {');
+  assert(at > 0, 'marking a thread read must branch on request rows');
+  const branch = loadBody.slice(at, loadBody.indexOf('}' , loadBody.indexOf('return;', at)));
+  assert(/updateAdminPartyRequest\(m\.__requestId, 'reviewing'\)/.test(branch),
+    'looking at it is the acknowledgement: the request itself moves to reviewing');
+  assert(!/save\(S\.messages/.test(branch) && !/messages\.push/.test(branch),
+    'a request row must never be written into the ledger');
+  assert(/readByAdmin: String\(r\.status \|\| 'new'\) !== 'new'/.test(html),
+    'a fresh request must count as unread for the Admin');
+  return 'read-only, acknowledged';
+});
+
+check('એડમિનને પાર્ટીની હિલચાલ ૪ સેકન્ડમાં ખબર પડે (અને realtime પર તરત)', () => {
+  assert(/api\.countAdminPartyInbox=async function/.test(read('site/party-cloud.js')),
+    'the Admin needs one cheap "what is still waiting?" read');
+  assert(!/rest\/v1\/aym_sync_beat/.test(read('site/party-cloud.js')),
+    'the beat table stays watched, never fetched');
+  assert(/function adminLiveTick\(force\)/.test(requests) && /now - adminLiveAt < 4000/.test(requests),
+    'the Admin half must tick every four seconds and only on a change');
+  assert(/window\.aymAdminPartyBeat = function \(force\)/.test(requests), 'the beat must reach it');
+  assert(/window\.aymAdminPartyBeat\(true\)/.test(html), 'a realtime ring must refresh immediately');
+  assert(/window\.aymRefreshPartyReqFeed = function \(force\)/.test(html), 'an open conversation must be redrawn');
+  return 'live for the Admin';
+});
+
+check('એડમિનનો આંકડો ગણતરીથી આવે — ૧૦૦ પંક્તિ નહીં', () => {
+  const cloud = read('site/party-cloud.js');
+  assert(/Prefer':'count=exact'/.test(cloud) || /Prefer:\s*'count=exact'/.test(cloud), 'the count must be a count');
+  assert(/function refreshAdminInboxCount/.test(requests) && /countAdminPartyInbox/.test(requests),
+    'the screen must use it instead of pulling every row');
+  return 'cheap count';
+});
+
+check('એડમિને સ્થિતિ બદલે તો પાર્ટીની સ્ક્રીન તરત બદલાય', () => {
+  const cloud = read('site/party-cloud.js');
+  assert(/dispatchEvent\(new CustomEvent\('aym:party-status'\)\)/.test(cloud),
+    'a status change must announce itself, not only toast');
+  assert(/addEventListener\('aym:party-status'/.test(html), 'the page must listen');
+  assert(/selfWriteUntil/.test(cloud), 'a Party must not be told about its own submission');
+  return 'party screen moves';
 });
 
 check('જવાબ આપવો એ સ્વીકાર છે — સ્થિતિ “ચાલુ” થાય', () => {

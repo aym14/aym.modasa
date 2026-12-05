@@ -9,7 +9,7 @@
     style.textContent = '.aympr-chat-request{display:inline-flex;align-items:center;gap:6px;margin-left:auto;border:1px solid #CBD8D1;background:#F2F7F4;color:#0A5C53;border-radius:999px;padding:7px 12px;font:inherit;font-size:.72rem;font-weight:800;cursor:pointer;white-space:nowrap}.aympr-chat-request:hover{background:#E3F2EE}@media (max-width:520px){.aympr-chat-request span{display:none}.aympr-chat-request{padding:8px 10px}}#'+modalId+'{position:fixed;inset:0;z-index:10020;background:#10201f99;display:grid;place-items:center;padding:16px;font:15px system-ui,sans-serif;color:#24332f}#'+modalId+' .aympr-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#f7faf8;border-radius:18px;padding:20px;box-shadow:0 14px 50px #0004}#'+modalId+' h2{margin:0 0 14px;font-size:1.25rem}#'+modalId+' label{display:block;font-weight:700;margin:12px 0 5px}#'+modalId+' input,#'+modalId+' textarea,#'+modalId+' select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:10px;background:white;font:inherit}#'+modalId+' textarea{min-height:125px;resize:vertical}#'+modalId+' .aympr-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}#'+modalId+' .aympr-actions button,#'+modalId+' .aympr-card-item button{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:#087f70;color:#fff}#'+modalId+' button.aympr-secondary{background:#e7eeea;color:#263b34}#'+modalId+' .aympr-error{color:#a33131;min-height:1.3em;margin-top:8px}#'+modalId+' .aympr-card-item{background:#fff;border:1px solid #dde7e1;border-radius:12px;padding:13px;margin:10px 0;overflow-wrap:anywhere}#'+modalId+' .aympr-meta{color:#5b6b64;font-size:.84rem;margin:5px 0}#'+modalId+' .aympr-message{white-space:pre-wrap;line-height:1.5;margin:8px 0}';
     document.head.appendChild(style);
   }
-  function closeModal() { var old = document.getElementById(modalId); if (old) old.remove(); }
+  function closeModal() { var old = document.getElementById(modalId); if (old) old.remove(); window.__aymprOpenScreen = null; }
   function shell(title) {
     closeModal(); addStyle();
     var wrap = document.createElement('div'); wrap.id = modalId; wrap.setAttribute('role','dialog'); wrap.setAttribute('aria-modal','true');
@@ -87,6 +87,7 @@
 
   async function showPartyMyStatus() {
     var wrap = shell('મારી મોકલેલી અરજીઓ અને સ્થિતિ'), content = wrap.querySelector('.aympr-content');
+    window.__aymprOpenScreen = showPartyMyStatus;   /* an Admin's answer lands in it as it happens */
     content.textContent = 'ક્લાઉડ પરથી લેટેસ્ટ સ્થિતિ લવાય છે…';
     wrap.querySelector('.aympr-actions').insertAdjacentHTML('afterbegin', '<button type="button" class="aympr-secondary" id="aymprNewReqBtn">✉️ નવી વિનંતી મોકલો</button><button type="button" id="aymprRefreshLive">🔄 તાજું કરો</button>');
     wrap.querySelector('#aymprNewReqBtn').onclick = showPartyForm;
@@ -353,6 +354,9 @@
   }
   async function showAdminInbox() {
     var wrap = shell('પાર્ટીની ઓનલાઇન વિનંતીઓ'), content = wrap.querySelector('.aympr-content'); content.textContent = 'લોડ થાય છે…';
+    /* while this card is on the screen a new Party request must appear in it,
+       not behind it: the live tick re-renders whatever is open */
+    window.__aymprOpenScreen = showAdminInbox;
     /* looking at them is the acknowledgement: the badge was a count of waiting rows, not a debt */
     try { if (window.aymPushNotify) window.aymPushNotify.badge(0); } catch (_) {}
     try {
@@ -370,6 +374,7 @@
   var formLabels={loan_application:'લોન અરજી',guarantor_change:'જામીનદાર ફેરફાર'},statusLabels={pending:'નવી',reviewing:'તપાસમાં',approved:'મંજૂર',rejected:'નામંજૂર'};
   async function showAdminForms(){
     var wrap=shell('પાર્ટીની લોન અને જામીનદાર અરજીઓ'),content=wrap.querySelector('.aympr-content');content.textContent='લોડ થાય છે…';
+    window.__aymprOpenScreen=showAdminForms;
     try{var rows=await window.AYMPO.listAdminPartyForms();content.replaceChildren();if(!rows.length){content.textContent='હજુ કોઈ અરજી આવી નથી.';return;}
       rows.forEach(function(r){var details=r.payload||{},loan=r.form_type==='loan_application';var lines=loan?[
         ['માંગેલી રકમ','₹ '+Number(details.amount||0).toLocaleString('en-IN')],['હેતુ',details.purpose],['સરનામું',details.address],['મોબાઇલ',details.mobile],['જામીનદાર',Array.isArray(details.guarantors)?details.guarantors.join(', '):''],['નોંધ',details.note]
@@ -399,11 +404,19 @@
   /* ---- Admin helpers: live inbox badge + one-click "open in ledger form" -- */
   async function refreshAdminInboxCount() {
     try {
-      if (!window.AYMPO || !window.AYMPO.listAdminPartyForms || !window.AYMPO.listAdminPartyRequests) return;
-      var forms = await window.AYMPO.listAdminPartyForms();
-      var reqs = await window.AYMPO.listAdminPartyRequests();
-      var pending = (forms || []).filter(function (r) { return r.status === 'pending' || r.status === 'reviewing'; }).length;
-      var open = (reqs || []).filter(function (r) { return r.status === 'new' || r.status === 'reviewing'; }).length;
+      if (!window.AYMPO) return;
+      var pending = 0, open = 0, measured = false;
+      if (typeof window.AYMPO.countAdminPartyInbox === 'function') {
+        var counts = await window.AYMPO.countAdminPartyInbox();
+        if (counts) { pending = Number(counts.forms || 0); open = Number(counts.requests || 0); measured = true; }
+      }
+      if (!measured) {
+        if (!window.AYMPO.listAdminPartyForms || !window.AYMPO.listAdminPartyRequests) return;
+        var forms = await window.AYMPO.listAdminPartyForms();
+        var reqs = await window.AYMPO.listAdminPartyRequests();
+        pending = (forms || []).filter(function (r) { return r.status === 'pending' || r.status === 'reviewing'; }).length;
+        open = (reqs || []).filter(function (r) { return r.status === 'new'; }).length;
+      }
       window.aymAdminInboxCount = pending + open;
       mount();
       nsPaintAdminInboxBadge();
@@ -425,6 +438,53 @@
     try { refreshAdminInboxCount().then(function () { inboxCountBusy = false; }, function () { inboxCountBusy = false; }); }
     catch (_) { inboxCountBusy = false; }
   }
+  /* ---- the Admin's half of "live" -------------------------------------------
+     A Party's message, request or loan application is not part of the ledger, so
+     the ledger's own 3.5s peek never notices it: the Admin stayed blind until the
+     requests card was opened. Two counts (a few bytes each) are asked every four
+     seconds, and immediately when the realtime channel rings. The badge and the
+     open screens only move when the answer really changed, so nothing is redrawn
+     on a quiet phone. */
+  var adminLiveSig = '', adminLiveAt = 0, adminLiveBusy = false;
+  function paintAdminWaiting(total) {
+    try {
+      window.aymAdminInboxCount = total;
+      mount();
+      nsPaintAdminInboxBadge();
+      if (window.aymPushNotify && typeof window.aymPushNotify.badge === 'function') window.aymPushNotify.badge(total);
+    } catch (_) {}
+  }
+  function refreshOpenAdminScreen() {
+    try {
+      if (typeof window.__aymprOpenScreen === 'function') window.__aymprOpenScreen();
+    } catch (_) {}
+  }
+  async function adminLiveTick(force) {
+    try {
+      if (!(window.isAdmin && window.isAdmin())) return false;
+      if (!window.AYMPO || typeof window.AYMPO.countAdminPartyInbox !== 'function') return false;
+      if (document.hidden && !force) return false;
+      if (adminLiveBusy) return false;
+      var now = Date.now();
+      if (!force && now - adminLiveAt < 4000) return false;
+      adminLiveAt = now; adminLiveBusy = true;
+      try {
+        var counts = await window.AYMPO.countAdminPartyInbox();
+        if (!counts) return false;
+        var total = Number(counts.forms || 0) + Number(counts.requests || 0);
+        if (total !== Number(window.aymAdminInboxCount || 0)) paintAdminWaiting(total);
+        var sig = String(counts.forms || 0) + ':' + String(counts.requests || 0);
+        if (sig === adminLiveSig) return false;
+        var first = !adminLiveSig;
+        adminLiveSig = sig;
+        if (first) return false;              /* the first read is the baseline */
+        refreshOpenAdminScreen();
+        try { if (window.aymRefreshPartyReqFeed) window.aymRefreshPartyReqFeed(true); } catch (_) {}
+        return true;
+      } finally { adminLiveBusy = false; }
+    } catch (_) { adminLiveBusy = false; return false; }
+  }
+  window.aymAdminPartyBeat = function (force) { return adminLiveTick(force !== false); };
   function firstText() {
     for (var i = 0; i < arguments.length; i++) {
       var v = arguments[i];
@@ -583,6 +643,7 @@
     if (button) button.remove();
     nsPaintAdminInboxBadge();
     scheduleAdminInboxCount();
+    adminLiveTick(false);
   }
   /* The Messages tile opens the Party's conversation, because a request is a
      message: the composer in that screen already delivers to the Admin (through
