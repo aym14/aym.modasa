@@ -324,8 +324,10 @@ check('મંજૂરી પડતાં જ લેજર ફોર્મ જ�
 });
 
 check('લોન લેજરમાં ઉમેરાય એટલે પાર્ટીની અરજી પોતે એ વાત કહે', () => {
-  assert(/window\.aymprLoanBooked\(partyId, \{ amount: amount, comNo: editingLoanForm\.comNo/.test(html),
+  assert(/window\.aymprLoanBooked\(partyId, \{ amount: amount, comNo: form\.comNo/.test(html),
     'accepting the loan must reach the application the Party is watching');
+  assert(/formId: form\.cloudFormId/.test(html),
+    'and it must name that one application, so a legacy duplicate is not rewritten');
   const body = requests.slice(requests.indexOf('window.aymprLoanBooked = async function'), requests.indexOf('function openApplicationInLedger'));
   assert(body.includes("f.status !== 'approved'"), 'only an approved application is closed');
   assert(body.includes('લેજરમાં ઉમેરાઈ'), 'and it says so in Gujarati');
