@@ -336,6 +336,33 @@ check('the registration asks for a birth date, and only a real one', () => {
   return 'asked once, validated twice, granted narrowly';
 });
 
+/* ------------------------------------------------------------------ 6. an English name is kept in capitals */
+
+check('a Party written in English is stored in capitals, and a Gujarati name is not touched', () => {
+  const sql = fs.readFileSync(path.join(MIGRATIONS, '202612060002_aym_party_name_capitals.sql'), 'utf8');
+  assert(/create or replace function public\.aym_party_name_capital\(p_name text\)/.test(sql), 'one function owns the rule');
+  assert(/\^\[\[:ascii:\]\]\+\$/.test(sql) && /\[A-Za-z\]/.test(sql), 'ASCII with a Latin letter is the whole of "English" here');
+  assert(/then upper\(btrim\(p_name\)\)/.test(sql), 'and it is upper-cased, while everything else falls through untouched');
+  assert(/uppercase|UPPER/.test(sql), 'the rule is stated in words as well as in code');
+  assert(/'name',public\.aym_party_name_capital\(p_name\)/.test(sql), 'registration writes the capital name');
+  assert(/left\(public\.aym_party_name_capital\(p_name\),160\)/.test(sql), 'so does a Party editing his own profile');
+  assert(/set data = jsonb_set\(s\.data,'\{parties\}'/.test(sql), 'the rows written before the rule are repaired');
+  assert(!/set data=jsonb_set\(s\.data,'\{parties\}'[\s\S]{0,400}updated_at=now\(\)[\s\S]{0,40}where jsonb_typeof/.test(sql.split('the rows written before the rule')[1] || ''),
+    'the repair never bumps updated_at, so it cannot win a sync race');
+  const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+  assert(/function aymCapitalName\(value\)/.test(html), 'the client speaks the same rule');
+  assert(/window\.aymCapitalName = aymCapitalName/.test(html), 'and it is reachable from every feature closure');
+  assert(/function aymCapitalizePartyNames\(\)/.test(html) && /try \{ aymCapitalizePartyNames\(\); \} catch/.test(html),
+    'an older ledger is repaired once, on load');
+  ['addPartyFromSettings', 'saveQuickParty'].forEach((fn) => {
+    const at = html.indexOf(fn + ' = function');
+    const body = html.slice(at, at + 700);
+    assert(/aymCapitalName\(/.test(body), fn + ' must store the capital name');
+  });
+  assert(/const name = window\.aymCapitalName\(val\('name'\)\)/.test(html), 'the Party profile save uses it');
+  return 'one rule, both sides, and no sync race';
+});
+
 /* ------------------------------------------------------------------ 6. the structural test itself is registered */
 
 check('package.json runs this file as part of npm test', () => {
