@@ -165,8 +165,8 @@ check('પાર્ટીની સંદેશા સ્ક્રીનમા�
 });
 
 check('પાર્ટી પોતાના સંદેશ સાથે સ્થિતિ જુએ — “મોકલ્યું / એડમિને જોયું / મંજૂર”', () => {
-  assert(/AYM_PARTY_REQ_STATUS = \{ new: 'મોકલ્યું', reviewing: 'એડમિને જોયું', approved: 'મંજૂર', rejected: 'નામંજૂર' \}/.test(html),
-    'the status words must exist');
+  assert(/AYM_PARTY_REQ_STATUS = \{ new: 'મોકલ્યું', reviewing: 'એડમિને જોયું', resolved: 'પૂર્ણ', approved: 'મંજૂર', rejected: 'નામંજૂર' \}/.test(html),
+    'the status words must exist, including the one the Admin closes a request with');
   assert(/const state = m\.__requestId \? \(AYM_PARTY_REQ_STATUS\[m\.requestStatus\]/.test(loadBody),
     'a request bubble must show how far it has come');
   return 'status shown';
@@ -195,6 +195,48 @@ check('સંદેશા ટાઇલ હવે ફોર્મ નહીં, �
   assert(!/event\.stopImmediatePropagation\(\);showPartyForm\(\);/.test(requests),
     'the old click interception must be gone');
   return 'conversation opens';
+});
+
+check('દરેક ના પાડવાનું કારણ ગુજરાતીમાં કહેવાય', () => {
+  const cloud = read('site/party-cloud.js');
+  assert(/var PARTY_ERRORS = \[/.test(cloud), 'the refusal table must exist');
+  assert(/window\.aymPartyErrorText = friendly;/.test(cloud), 'and be reachable by the page');
+  ['submitPartyRequest=', 'submitPartyForm=', 'updatePartyProfile='].forEach((fn) => {
+    const at = cloud.indexOf(fn);
+    const end = cloud.indexOf('\n    };', at);
+    assert(at > 0 && end > at, fn + ' must exist');
+    assert(cloud.slice(at, end).includes('friendly('), fn + ' must answer in Gujarati, not in the database\'s English');
+  });
+  assert(/aymPartyErrorText\(aymRegMsg\)/.test(html), 'registration refusals too');
+  return 'every refusal speaks Gujarati';
+});
+
+check('લોન/જામીન અરજી પહેલાં જ ચકાસાય — સર્વર સુધી ખોટી અરજી ન જાય', () => {
+  assert(/loanDigits\.length < 10 \|\| loanDigits\.length > 13/.test(requests), 'a 10 digit mobile, checked here');
+  assert(/loanGuarantors\.length < 1/.test(requests) && /loanGuarantors\.length > 2/.test(requests), 'one or two guarantors, checked here');
+  assert(/payload\.purpose\.length > 500/.test(requests), 'reason length is checked here too');
+  assert(/if \(text\.length < 2\)/.test(html), 'a one character message is refused before it leaves the phone');
+  return 'checked on the phone';
+});
+
+check('લોન અરજી ટાઇલ યાદી નહીં, સીધું ફોર્મ ખોલે', () => {
+  const body = requests.slice(requests.indexOf("if (type === 'loan_application') {"), requests.indexOf("} else if (type === 'guarantor_change')"));
+  assert(body.includes("window.startNewLoanForm"), 'the tile must open the editor, not the empty list');
+  return 'editor opens';
+});
+
+check('નવી પાર્ટીને લખવાનો હક પણ મળે', () => {
+  const sql = read('supabase/migrations/202612050002_aym_party_registration_membership.sql');
+  assert(/insert into public\.aym_org_members/.test(sql), 'registration must write the membership the write functions demand');
+  assert(/on conflict \(organization_id, auth_user_id\) do update/.test(sql), 'and be idempotent');
+  assert(/where m\.role = 'party'/.test(sql), 'an Admin row is never turned into a Party row');
+  assert(/join auth\.users u on lower\(btrim\(u\.email\)\) = lower\(btrim\(pp\.email\)\)/.test(sql), 'parties registered before the fix are repaired too');
+  return 'read and write';
+});
+
+check('સ્થિતિ “પૂર્ણ” પણ પાર્ટીને દેખાય', () => {
+  assert(/resolved: 'પૂર્ણ'/.test(html), 'the Admin can close a request; the Party must see what that means');
+  return 'resolved shown';
 });
 
 check('root અને site — બંને પાનાં/મોડ્યુલ એક જ', () => {

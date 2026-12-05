@@ -34,6 +34,45 @@
     return result;
   }
 
+  /* ---- one Gujarati voice for every refusal --------------------------------
+     The database refuses in English and with a reason: an invite that expired, a
+     loan that is not yours, a party account that was never linked to the ledger.
+     Shown as-is, a Party reads a sentence it cannot act on. Every refusal that has
+     a meaning in this product is said again in the language of the screen; the
+     rest keeps the server's text plus its code, so nothing is invented. */
+  var PARTY_ERRORS = [
+    [/not linked to this ledger/i, 'તમારું પાર્ટી ખાતું આ લેજર સાથે જોડાયેલું નથી — એડમિનને કહો કે ખાતું ફરી જોડે.'],
+    [/verified email/i, 'ઈમેલ ચકાસાયેલી સાઇન-ઇન જરૂરી છે — ફરી લોગિન કરો.'],
+    [/loan application has an invalid mobile/i, 'લોન અરજીમાં મોબાઇલ નંબર ખોટો છે — ૧૦ અંકનો નંબર લખો.'],
+    [/at least one guarantor/i, 'ઓછામાં ઓછો એક જામીનદાર જરૂરી છે.'],
+    [/invalid guarantor details/i, 'જામીનદારની વિગતો ખોટી છે — ૧ કે ૨ જામીનદાર, નામ ૨ થી ૧૬૦ અક્ષર.'],
+    [/loan application has missing or invalid/i, 'લોન અરજીની વિગતો અધૂરી કે ખોટી છે — રકમ, હેતુ, મોબાઇલ અને જામીનદાર તપાસો.'],
+    [/select a loan belonging/i, 'તમારા ખાતાની લોન પસંદ કરો — બીજાની લોન પર અરજી થઈ શકે નહીં.'],
+    [/guarantor change/i, 'જામીનદાર બદલીની અરજીની વિગતો અધૂરી કે ખોટી છે.'],
+    [/form is too large/i, 'અરજી ઘણી મોટી છે — વિગતો ટૂંકી કરો.'],
+    [/invalid form/i, 'અરજીનો પ્રકાર ખોટો છે.'],
+    [/subject must be/i, 'વિષય ૨ થી ૧૨૦ અક્ષરનો રાખો.'],
+    [/message must be/i, 'સંદેશ ૨ થી ૪૦૦૦ અક્ષરનો રાખો.'],
+    [/profile details are invalid/i, 'પ્રોફાઇલની વિગતો ખોટી છે — નામ જરૂરી, બાકીની માહિતી મર્યાદામાં રાખો.'],
+    [/party profile not found/i, 'લેજરમાં તમારી પાર્ટી મળી નહીં — એડમિનને કહો કે લેજર સિંક કરે.'],
+    [/ledger not found/i, 'લેજર મળ્યું નહીં — એડમિનને કહો કે લેજર સિંક કરે.'],
+    [/session missing|session expired|sign in again/i, 'તમારું સેશન સમાપ્ત થયું છે — ફરી લોગિન કરો.'],
+    [/party cloud sign-in required/i, 'પાર્ટી ક્લાઉડ સાઇન-ઇન જરૂરી છે — ફરી લોગિન કરો.'],
+    [/invalid registration invite/i, 'રજિસ્ટ્રેશન લિંક ખોટી છે — એડમિન પાસેથી નવી લિંક લો.'],
+    [/invite is invalid or expired/i, 'લિંકનો સમય પૂરો થઈ ગયો કે વપરાઈ ગઈ — એડમિન પાસેથી નવી લિંક લો.'],
+    [/valid 10 digit mobile/i, 'મોબાઇલ નંબર ૧૦ અંકનો હોવો જોઈએ.'],
+    [/party details are incomplete/i, 'વિગતો અધૂરી છે — નામ, પિતાનું નામ અને સરનામું ભરો.'],
+    [/already exists in this ledger/i, 'આ મોબાઇલ કે ઈમેલ આ લેજરમાં પહેલેથી છે.'],
+    [/already exists in a ledger/i, 'આ મોબાઇલ કે ઈમેલ પહેલેથી નોંધાયેલા છે.'],
+    [/password.*(short|8)/i, 'પાસવર્ડ ઓછામાં ઓછા ૮ અક્ષરનો રાખો.']
+  ];
+  function friendly(message){
+    var raw=String(message==null?'':message).trim();
+    if(!raw)return 'ફરી પ્રયાસ કરો.';
+    for(var i=0;i<PARTY_ERRORS.length;i++){if(PARTY_ERRORS[i][0].test(raw))return PARTY_ERRORS[i][1];}
+    return raw;
+  }
+  window.aymPartyErrorText = friendly;
   function session(){try{return (typeof window.CS==='function'&&window.CS())||window.currentSession||null;}catch(e){return null;}}
   function config(){
     var saved={};try{saved=JSON.parse(localStorage.getItem('aym_phone_auth_v1')||'{}')||{};}catch(e){}
@@ -403,7 +442,7 @@
       var state=await partyToken(true),parts=String(current.userId||current.id||'').split(':');
       if(parts.length<4||parts[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
       var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_update_my_party_profile',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_name:String(profile.name||''),p_father_name:String(profile.fatherName||''),p_address:String(profile.address||''),p_occupation:String(profile.occupation||'')})});
-      var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(result&&result.message||'Profile update failed ('+response.status+').');
+      var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(friendly(result&&result.message||'Profile update failed ('+response.status+').'));
       broadcastChange('party_profile');
       setTimeout(function(){syncLive(true,true);},150);
       return result;
@@ -413,14 +452,14 @@
       if(typeof password!=='string'||password.length<8)throw new Error('પાસવર્ડ ઓછામાં ઓછા 8 અક્ષરનો હોવો જોઈએ.');
       var state=await partyToken(true);
       var response=await fetch(state.cfg.url+'/auth/v1/user',{method:'PUT',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:password})});
-      var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(result&&result.msg||result&&result.message||'Password update failed ('+response.status+').');return result;
+      var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(friendly(result&&result.msg||result&&result.message||'Password update failed ('+response.status+').'));return result;
     };
     api.submitPartyRequest=async function(subject,message){
       var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)throw new Error('Party cloud sign-in required.');
       var state=await partyToken(false),parts=String(current.userId||current.id||'').split(':');
       if(parts.length<4||parts[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
       var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_submit_party_request',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_subject:String(subject||''),p_message:String(message||'')})});
-      var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(result&&result.message||'Request submit failed ('+response.status+').');
+      var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(friendly(result&&result.message||'Request submit failed ('+response.status+').'));
       partySyncState.selfWriteUntil=Date.now()+8000;
       broadcastChange('party_request');
       partyPushSend('new_request');   /* the Admin's phone, not only an open tab */
@@ -433,7 +472,7 @@
       var state=await partyToken(false),parts=String(current.userId||current.id||'').split(':');
       if(parts.length<4||parts[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
       var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_submit_party_form',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_form_type:formType,p_payload:payload})});
-      var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(result&&result.message||'Form submit failed ('+response.status+').');
+      var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(friendly(result&&result.message||'Form submit failed ('+response.status+').'));
       partySyncState.selfWriteUntil=Date.now()+8000;
       broadcastChange('party_form');
       partyPushSend('new_request');

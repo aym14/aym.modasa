@@ -177,6 +177,11 @@
     // are intercepted below and sent to the reviewed, server-side form inbox.
     if (type === 'loan_application') {
       if (typeof window.sidebarAction === 'function') window.sidebarAction('loanForm');
+      /* the tile promises a form, not a list: the editor opens straight away */
+      setTimeout(function () {
+        try { if (typeof window.startNewLoanForm === 'function') window.startNewLoanForm(); } catch (_) {}
+        try { refreshPartyFormActions(); } catch (_) {}
+      }, 120);
     } else if (type === 'guarantor_change') {
       if (typeof window.sidebarAction === 'function') window.sidebarAction('guarantorChange');
       if (typeof window.backToGcList === 'function') window.backToGcList();
@@ -291,7 +296,15 @@
           if (!form.guarantors[gi] || !String(form.guarantors[gi].name || '').trim()) throw new Error('જામીનદાર નં. ' + (gi + 1) + 'નું નામ લખો.');
         }
         if (payload.purpose.length < 2) throw new Error('લોન લેવાનું કારણ લખો.');
-        if (payload.mobile.replace(/\D/g,'').length < 7) throw new Error('માન્ય મોબાઇલ નંબર લખો.');
+        if (payload.purpose.length > 500) throw new Error('લોન લેવાનું કારણ ૫૦૦ અક્ષર સુધીનું રાખો.');
+        if (String(payload.address || '').length > 500) throw new Error('સરનામું ૫૦૦ અક્ષર સુધીનું રાખો.');
+        /* the database accepts 10 to 13 digits and one or two guarantors; saying so
+           here means the Party reads it in Gujarati instead of an English refusal */
+        var loanDigits = String(payload.mobile || '').replace(/\D/g, '');
+        if (loanDigits.length < 10 || loanDigits.length > 13) throw new Error('લોન અરજીમાં ૧૦ અંકનો મોબાઇલ નંબર લખો.');
+        var loanGuarantors = Array.isArray(payload.guarantors) ? payload.guarantors : [];
+        if (loanGuarantors.length < 1) throw new Error('ઓછામાં ઓછો એક જામીનદાર ઉમેરો.');
+        if (loanGuarantors.length > 2) throw new Error('વધુમાં વધુ બે જામીનદાર ઉમેરી શકાય.');
         kind = 'loan_application';
       } else {
         if (typeof window.collectGcFormFromUI !== 'function') throw new Error('જામીન ફોર્મ તૈયાર નથી. પેજ ફરી ખોલો.');
@@ -383,7 +396,7 @@
       Object.keys(extraLabels).forEach(function(key){var value=extra[key];if(value!==undefined&&value!==null&&value!=='')lines.push([extraLabels[key],value]);});
       (loan?(extra.guarantors||[]):(extra.newGuarantors||[])).forEach(function(g,i){if(g&&g.name)lines.push(['જામીનદાર '+(i+1),[g.name,g.mobile,g.address].filter(Boolean).join(' · ')]);});
       if(!loan)(extra.oldGuarantors||[]).filter(function(g){return g&&g.replace;}).forEach(function(g,i){lines.push(['બદલવાના જૂના જામીનદાર',g.name]);});
-      var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ"><option value="pending">નવી</option><option value="reviewing">તપાસમાં</option><option value="approved">મંજૂર</option><option value="rejected">નામંજૂર</option></select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div>';
+      var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ"><option value="pending">નવી</option><option value="reviewing">તપાસમાં</option><option value="approved">મંજૂર</option><option value="rejected">નામંજૂર</option></select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div><div class="aympr-meta">મંજૂર કર્યા પછી “લેજર ફોર્મમાં ખોલો” દબાવીને લોન સેવ કરો — ત્યારે જ પાર્ટીના ખાતામાં લોન ઊઠશે.</div>';
       var select=card.querySelector('select'),note=card.querySelector('textarea'),error=card.querySelector('.aympr-error'),openLedger=card.querySelector('[data-open-ledger]'),save=card.querySelector('[data-save-status]');select.value=r.status;if(openLedger)openLedger.onclick=function(){closeModal();openApplicationInLedger(r);};
       save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value);error.style.color='#087f70';error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();}catch(e){error.style.color='';error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);});
     }catch(e){content.textContent=e.message||'અરજીઓ લાવી શકાઈ નથી. Supabase migration અને Admin જોડાણ તપાસો.';}
