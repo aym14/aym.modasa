@@ -497,6 +497,54 @@
       var result=await response.json().catch(function(){return [];});
       return response.ok&&Array.isArray(result)?result:[];
     };
+    /* ---- a Party who was given the reviewing job -------------------------------
+       The Admin can hand the review of loan and guarantor applications to a member
+       without handing over the books. The membership carries the flag; the ledger
+       snapshot stays admin-only, so a reviewer sees applications and nothing else. */
+    api.myReviewScope=async function(){
+      var current=session();
+      if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)return null;
+      var state=await partyToken(false);
+      var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_my_review_scope',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+      if(!response.ok)return null;
+      var scope=await response.json().catch(function(){return null;});
+      return scope&&scope.can_review?scope:null;
+    };
+    api.listReviewForms=async function(organizationId){
+      var scope=await api.myReviewScope();if(!scope)throw new Error('Reviewer sign-in required.');
+      var state=await partyToken(false),org=String(organizationId||scope.organization_id||'');
+      var url=state.cfg.url+'/rest/v1/aym_party_forms?select=id,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(org)+'&order=created_at.asc&limit=200';
+      var response=await fetch(url,{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load applications ('+response.status+').');
+      return result;
+    };
+    api.decideReviewForm=async function(id,status,note){
+      var scope=await api.myReviewScope();if(!scope)throw new Error('Reviewer sign-in required.');
+      if(['pending','reviewing','approved','rejected'].indexOf(status)<0)throw new Error('Invalid form status.');
+      var state=await partyToken(false);
+      var url=state.cfg.url+'/rest/v1/aym_party_forms?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(scope.organization_id);
+      var response=await fetch(url,{method:'PATCH',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({status:status,admin_note:String(note||'').slice(0,2000)})});
+      if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(result&&result.message||'Could not save the decision ('+response.status+').');}
+      try{broadcastChange('review_decision');}catch(e){}
+      return true;
+    };
+    api.listReviewers=async function(){
+      if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
+      var auth=await window.supabaseEnsureAdmin(),cfg=config();
+      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_list_reviewers',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load reviewers ('+response.status+').');
+      return result;
+    };
+    api.setPartyReviewer=async function(contact,on){
+      if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
+      var auth=await window.supabaseEnsureAdmin(),cfg=config();
+      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_set_party_reviewer',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId,p_contact:String(contact||''),p_on:on!==false})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok)throw new Error(friendly(result&&result.message||('Could not change the reviewer ('+response.status+').')));
+      return result;
+    };
     api.listAdminPartyForms=async function(){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
