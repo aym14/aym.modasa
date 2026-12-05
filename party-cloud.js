@@ -496,13 +496,23 @@
       if(typeof window.isAdmin!=='function'||!window.isAdmin())return null;
       var ctx=await adminContext(),cfg=config();
       function count(table,statuses){
-        var url=cfg.url+'/rest/v1/'+table+'?select=id&organization_id=eq.'+encodeURIComponent(ctx.org)+'&status=in.('+statuses+')';
-        return fetch(url,{headers:Object.assign({},ctx.headers,{'Prefer':'count=exact','Range':'0-0','Range-Unit':'items'}),cache:'no-store'}).then(function(r){
+        var base=cfg.url+'/rest/v1/'+table+'?select=id&organization_id=eq.'+encodeURIComponent(ctx.org)+'&status=in.('+statuses+')';
+        /* A header count keeps the answer to a few bytes. If a proxy ever refuses
+           the preflight, the same question is asked with plain rows (id only) so a
+           refused header can never leave the Admin without a live badge again. */
+        return fetch(base,{headers:Object.assign({},ctx.headers,{'Prefer':'count=exact','Range':'0-0','Range-Unit':'items'}),cache:'no-store'}).then(function(r){
           if(!r.ok)return -1;
           var cr=String(r.headers.get('content-range')||'');
           var n=Number((cr.split('/')[1]||'').trim());
           return isFinite(n)?n:-1;
-        },function(){return -1;});
+        },function(){return -1;}).then(function(n){
+          if(n>=0)return n;
+          return fetch(base+'&limit=100',{headers:ctx.headers,cache:'no-store'}).then(function(r){
+            return r.ok?r.json():null;
+          },function(){return null;}).then(function(rows){
+            return Array.isArray(rows)?rows.length:-1;
+          });
+        });
       }
       var forms=await count('aym_party_forms','pending,reviewing');
       var requests=await count('aym_party_requests','new');
