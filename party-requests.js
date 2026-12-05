@@ -169,7 +169,7 @@
   function showPartyFormMenu(){var wrap=shell('ઓનલાઇન ફોર્મ પસંદ કરો'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>તમારી અરજી એડમિનની સમીક્ષા માટે મોકલાશે.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-form="loan_application">💰 લોન અરજી</button><button type="button" data-form="guarantor_change">🔁 જામીનદાર ફેરફાર</button></div><div class="aympr-error" aria-live="polite"></div>';content.querySelectorAll('[data-form]').forEach(function(b){b.onclick=function(){showApplicationForm(b.dataset.form);};});}
   // Cloud Party users use their task tiles for secured server-side forms.
   function openCloudTaskForm(type) {
-    if (!window.aymPartyReadOnlyCloud) return false;
+    if (!cloudPartySession()) return false;
     var current = null;
     try { current = typeof window.CS === 'function' ? window.CS() : window.currentSession; } catch (_) {}
     if (!current || current.role !== 'party') return false;
@@ -190,7 +190,7 @@
     return true;
   }
   function refreshPartyFormActions() {
-    if (!window.aymPartyReadOnlyCloud) return;
+    if (!cloudPartySession()) return;
     var draft = document.getElementById('btnLoanSaveDraft');
     var loanSubmit = document.getElementById('btnLoanSubmit');
     if (draft) draft.style.display = 'none';
@@ -209,7 +209,7 @@
      formal request to the Admin sits in that screen's header — one tap, no tab
      hunt, and it disappears again the moment the role changes. */
   function ensurePartyChatRequest() {
-    if (!window.aymPartyReadOnlyCloud) return;
+    if (!cloudPartySession()) return;
     var session = null;
     try { session = typeof window.CS === 'function' ? window.CS() : window.currentSession; } catch (_) {}
     if (!session || session.role !== 'party') return;
@@ -234,7 +234,7 @@
   window.AYMPartyRequests.mountNotifySwitch = mountPartyNotifySwitch;
   window.AYMPartyRequests.ensureMessageActions = ensurePartyMessageActions;
   document.addEventListener('click', function (event) {
-    if (!window.aymPartyReadOnlyCloud) return;
+    if (!cloudPartySession()) return;
     var target=event.target&&event.target.closest?event.target:null;
     if (!target) return;
     if (target.closest('#btnNewLoanForm') || target.closest('#gcListView button[onclick*="startNewGuarantorChangeForm"]')) {
@@ -242,7 +242,7 @@
     }
   }, true);
   document.addEventListener('click', function (event) {
-    if (!window.aymPartyReadOnlyCloud) return;
+    if (!cloudPartySession()) return;
     var tile = event.target && event.target.closest ? event.target.closest('#nsPartyTasks [data-ns-task]') : null;
     if (!tile) return;
     var action = tile.getAttribute('data-ns-task');
@@ -253,10 +253,120 @@
     if (event.stopImmediatePropagation) event.stopImmediatePropagation();
     openCloudTaskForm(type);
   }, true);
+  /* A Cloud Party's page is a projection of the Admin's ledger: a save that
+     stays on the phone is erased by the next pull, and the Admin never learns
+     that a loan was ever asked for. That is what used to happen whenever the
+     send button was reached by a path that skipped the interceptor below (a
+     keyboard Enter, a delegated handler that ran first, a session restored
+     before the portal arrived). So the sending itself lives here, in one place,
+     and both the button and the ledger's own save functions call it. */
+  function cloudPartySession() {
+    try {
+      var c = typeof window.CS === 'function' ? window.CS() : window.currentSession;
+      if (!c || c.role !== 'party') return false;
+      return !!(window.aymPartyReadOnlyCloud || String(c.id || '').indexOf('cloud:') === 0);
+    } catch (_) { return false; }
+  }
+  window.aymprIsCloudParty = cloudPartySession;
+
+  function loanApplicationPayload() {
+    if (typeof window.collectLoanFormFromUI !== 'function') throw new Error('લોન ફોર્મ તૈયાર નથી. પેજ ફરી ખોલો.');
+    var form = window.collectLoanFormFromUI();
+    var payload = {
+      amount: Number(form.amount || 0), purpose: String(form.reason || '').trim(),
+      address: String(form.address || '').trim(), mobile: String(form.borrowerMobile || '').trim(),
+      guarantors: (form.guarantors || []).map(function (g) { return String(g && g.name || '').trim(); }).filter(Boolean),
+      note: '', application_number: String(form.comNo || ''), date: String(form.date || ''),
+      guardian_name: String(form.guardianName || ''), occupation: String(form.occupation || ''),
+      guarantor_details: (form.guarantors || []).map(function (g) { return { name: g.name || '', mobile: g.mobile || '', address: g.address || '' }; }),
+      form_data: {
+        comNo: form.comNo || '', date: form.date || '', chequeNo: form.chequeNo || '',
+        guardianName: form.guardianName || '', guardianMobile: form.guardianMobile || '',
+        occupation: form.occupation || '', planIdx: form.planIdx, fileFee: Number(form.fileFee || 0),
+        installments: Number(form.installments || 0), installmentAmount: Number(form.installmentAmount || 0),
+        lastAmount: Number(form.lastAmount || 0), land: form.land || '',
+        termsAccepted: !!form.termsAccepted, guarantors: form.guarantors || []
+      }
+    };
+    if (!form.borrowerName || !String(form.borrowerName).trim()) throw new Error('લોન લેનારનું નામ લખો.');
+    if (!form.date) throw new Error('અરજીની તારીખ પસંદ કરો.');
+    if (Number(form.planIdx) < 0 || !payload.amount) throw new Error('લોન રકમનો સ્લેબ પસંદ કરો.');
+    if (!form.termsAccepted) throw new Error('લોનની શરતો વાંચીને સ્વીકારો.');
+    for (var gi = 0; gi < Number(form.guarantorsCount || 0); gi++) {
+      if (!form.guarantors[gi] || !String(form.guarantors[gi].name || '').trim()) throw new Error('જામીનદાર નં. ' + (gi + 1) + 'નું નામ લખો.');
+    }
+    if (payload.purpose.length < 2) throw new Error('લોન લેવાનું કારણ લખો.');
+    if (payload.purpose.length > 500) throw new Error('લોન લેવાનું કારણ ૫૦૦ અક્ષર સુધીનું રાખો.');
+    if (String(payload.address || '').length > 500) throw new Error('સરનામું ૫૦૦ અક્ષર સુધીનું રાખો.');
+    /* the database accepts 10 to 13 digits and one or two guarantors; saying so
+       here means the Party reads it in Gujarati instead of an English refusal */
+    var loanDigits = String(payload.mobile || '').replace(/\D/g, '');
+    if (loanDigits.length < 10 || loanDigits.length > 13) throw new Error('લોન અરજીમાં ૧૦ અંકનો મોબાઇલ નંબર લખો.');
+    var loanGuarantors = Array.isArray(payload.guarantors) ? payload.guarantors : [];
+    if (loanGuarantors.length < 1) throw new Error('ઓછામાં ઓછો એક જામીનદાર ઉમેરો.');
+    if (loanGuarantors.length > 2) throw new Error('વધુમાં વધુ બે જામીનદાર ઉમેરી શકાય.');
+    return { kind: 'loan_application', payload: payload };
+  }
+
+  function guarantorChangePayload() {
+    if (typeof window.collectGcFormFromUI !== 'function') throw new Error('જામીન ફોર્મ તૈયાર નથી. પેજ ફરી ખોલો.');
+    var form = window.collectGcFormFromUI();
+    var replacing = (form.oldGuarantors || []).filter(function (g) { return g && g.replace; });
+    var replacements = (form.newGuarantors || []).filter(function (g) { return g && String(g.name || '').trim(); });
+    var payload = {
+      loan_reference: String(form.comNo || form.applicantName || '').trim(),
+      old_guarantor: replacing.map(function (g) { return g.name; }).join(', ').trim(),
+      new_guarantor: replacements.map(function (g) { return g.name; }).join(', ').trim(),
+      new_guarantor_mobile: replacements.map(function (g) { return g.mobile || ''; }).join(', '),
+      new_guarantor_address: replacements.map(function (g) { return g.address || ''; }).join(' | '),
+      reason: String(form.reason || '').trim(), note: '',
+      loan_amount: Number(form.loanAmount || 0), outstanding: Number(form.outstanding || 0),
+      applicant_name: String(form.applicantName || ''), date: String(form.date || ''),
+      old_guarantors: form.oldGuarantors || [], new_guarantors: replacements,
+      form_data: {
+        comNo: form.comNo || '', date: form.date || '', loanDate: form.loanDate || '',
+        loanRecordId: form.loanRecordId || '', loanFormId: form.loanFormId || '',
+        partyId: form.partyId || '',
+        applicantName: form.applicantName || '', loanAmount: Number(form.loanAmount || 0),
+        paidInstallments: Number(form.paidInstallments || 0), paidAmount: Number(form.paidAmount || 0),
+        outstanding: Number(form.outstanding || 0), reason: form.reason || '',
+        oldGuarantors: form.oldGuarantors || [], newGuarantors: replacements
+      }
+    };
+    if (!payload.loan_reference) throw new Error('લોન પસંદ કરો.');
+    if (!payload.old_guarantor) throw new Error('બદલવાના હાલના જામીનદાર પસંદ કરો.');
+    if (!payload.new_guarantor) throw new Error('નવા જામીનદારની વિગતો ભરો.');
+    if (payload.reason.length < 2) throw new Error('બદલવાનું કારણ લખો.');
+    return { kind: 'guarantor_change', payload: payload };
+  }
+
+  function sendPartyForm(build) {
+    try {
+      var built = build();
+      if (!window.AYMPO || typeof window.AYMPO.submitPartyForm !== 'function') throw new Error('ઓનલાઇન અરજી તૈયાર નથી — પેજ ફરી ખોલો.');
+      return Promise.resolve(window.AYMPO.submitPartyForm(built.kind, built.payload));
+    } catch (error) { return Promise.reject(error); }
+  }
+  window.aymprSendLoanApplication = function () { return sendPartyForm(loanApplicationPayload); };
+  window.aymprSendGuarantorChange = function () { return sendPartyForm(guarantorChangePayload); };
+
+  /* one place that says what happened, so the button and the ledger's own save
+     speak with the same voice */
+  window.aymprDeliverPartyForm = function (send) {
+    return Promise.resolve().then(send).then(function (result) {
+      if (typeof window.showToast === 'function') window.showToast('✅ અરજી એડમિનની સમીક્ષા માટે મોકલાઈ.');
+      try { if (typeof window.sidebarAction === 'function') window.sidebarAction('home'); } catch (_) {}
+      return result;
+    }).catch(function (error) {
+      if (typeof window.showToast === 'function') window.showToast((error && error.message) || 'અરજી મોકલી શકાઈ નથી.');
+      throw error;
+    });
+  };
+
   // Never run the local Admin ledger save/approval path for a Cloud Party.
   // Submit only the fields needed by the validated online application RPC.
   document.addEventListener('click', function (event) {
-    if (!window.aymPartyReadOnlyCloud) return;
+    if (!cloudPartySession()) return;
     var target = event.target && event.target.closest ? event.target : null;
     var loanButton = target && target.closest('#btnLoanSubmit');
     var gcButton = target && target.closest('#gcEditorView button[onclick*="saveGuarantorChangeForm"]');
@@ -267,86 +377,12 @@
     var original = button.innerHTML;
     button.disabled = true;
     button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> મોકલાઈ રહ્યું છે…';
-    Promise.resolve().then(function () {
-      var payload, kind;
-      if (loanButton) {
-        if (typeof window.collectLoanFormFromUI !== 'function') throw new Error('લોન ફોર્મ તૈયાર નથી. પેજ ફરી ખોલો.');
-        var form = window.collectLoanFormFromUI();
-        payload = {
-          amount: Number(form.amount || 0), purpose: String(form.reason || '').trim(),
-          address: String(form.address || '').trim(), mobile: String(form.borrowerMobile || '').trim(),
-          guarantors: (form.guarantors || []).map(function (g) { return String(g && g.name || '').trim(); }).filter(Boolean),
-          note: '', application_number: String(form.comNo || ''), date: String(form.date || ''),
-          guardian_name: String(form.guardianName || ''), occupation: String(form.occupation || ''),
-          guarantor_details: (form.guarantors || []).map(function (g) { return {name:g.name||'',mobile:g.mobile||'',address:g.address||''}; }),
-          form_data: {
-            comNo: form.comNo || '', date: form.date || '', chequeNo: form.chequeNo || '',
-            guardianName: form.guardianName || '', guardianMobile: form.guardianMobile || '',
-            occupation: form.occupation || '', planIdx: form.planIdx, fileFee: Number(form.fileFee || 0),
-            installments: Number(form.installments || 0), installmentAmount: Number(form.installmentAmount || 0),
-            lastAmount: Number(form.lastAmount || 0), land: form.land || '',
-            termsAccepted: !!form.termsAccepted, guarantors: form.guarantors || []
-          }
-        };
-        if (!form.borrowerName || !String(form.borrowerName).trim()) throw new Error('લોન લેનારનું નામ લખો.');
-        if (!form.date) throw new Error('અરજીની તારીખ પસંદ કરો.');
-        if (Number(form.planIdx) < 0 || !payload.amount) throw new Error('લોન રકમનો સ્લેબ પસંદ કરો.');
-        if (!form.termsAccepted) throw new Error('લોનની શરતો વાંચીને સ્વીકારો.');
-        for (var gi = 0; gi < Number(form.guarantorsCount || 0); gi++) {
-          if (!form.guarantors[gi] || !String(form.guarantors[gi].name || '').trim()) throw new Error('જામીનદાર નં. ' + (gi + 1) + 'નું નામ લખો.');
-        }
-        if (payload.purpose.length < 2) throw new Error('લોન લેવાનું કારણ લખો.');
-        if (payload.purpose.length > 500) throw new Error('લોન લેવાનું કારણ ૫૦૦ અક્ષર સુધીનું રાખો.');
-        if (String(payload.address || '').length > 500) throw new Error('સરનામું ૫૦૦ અક્ષર સુધીનું રાખો.');
-        /* the database accepts 10 to 13 digits and one or two guarantors; saying so
-           here means the Party reads it in Gujarati instead of an English refusal */
-        var loanDigits = String(payload.mobile || '').replace(/\D/g, '');
-        if (loanDigits.length < 10 || loanDigits.length > 13) throw new Error('લોન અરજીમાં ૧૦ અંકનો મોબાઇલ નંબર લખો.');
-        var loanGuarantors = Array.isArray(payload.guarantors) ? payload.guarantors : [];
-        if (loanGuarantors.length < 1) throw new Error('ઓછામાં ઓછો એક જામીનદાર ઉમેરો.');
-        if (loanGuarantors.length > 2) throw new Error('વધુમાં વધુ બે જામીનદાર ઉમેરી શકાય.');
-        kind = 'loan_application';
-      } else {
-        if (typeof window.collectGcFormFromUI !== 'function') throw new Error('જામીન ફોર્મ તૈયાર નથી. પેજ ફરી ખોલો.');
-        var form = window.collectGcFormFromUI();
-        var replacing = (form.oldGuarantors || []).filter(function (g) { return g && g.replace; });
-        var replacements = (form.newGuarantors || []).filter(function (g) { return g && String(g.name || '').trim(); });
-        payload = {
-          loan_reference: String(form.comNo || form.applicantName || '').trim(),
-          old_guarantor: replacing.map(function (g) { return g.name; }).join(', ').trim(),
-          new_guarantor: replacements.map(function (g) { return g.name; }).join(', ').trim(),
-          new_guarantor_mobile: replacements.map(function (g) { return g.mobile || ''; }).join(', '),
-          new_guarantor_address: replacements.map(function (g) { return g.address || ''; }).join(' | '),
-          reason: String(form.reason || '').trim(), note: '',
-          loan_amount: Number(form.loanAmount || 0), outstanding: Number(form.outstanding || 0),
-          applicant_name: String(form.applicantName || ''), date: String(form.date || ''),
-          old_guarantors: form.oldGuarantors || [], new_guarantors: replacements,
-          form_data: {
-            comNo: form.comNo || '', date: form.date || '', loanDate: form.loanDate || '',
-            loanRecordId: form.loanRecordId || '', loanFormId: form.loanFormId || '',
-            partyId: form.partyId || '',
-            applicantName: form.applicantName || '', loanAmount: Number(form.loanAmount || 0),
-            paidInstallments: Number(form.paidInstallments || 0), paidAmount: Number(form.paidAmount || 0),
-            outstanding: Number(form.outstanding || 0), reason: form.reason || '',
-            oldGuarantors: form.oldGuarantors || [], newGuarantors: replacements
-          }
-        };
-        if (!payload.loan_reference) throw new Error('લોન પસંદ કરો.');
-        if (!payload.old_guarantor) throw new Error('બદલવાના હાલના જામીનદાર પસંદ કરો.');
-        if (!payload.new_guarantor) throw new Error('નવા જામીનદારની વિગતો ભરો.');
-        if (payload.reason.length < 2) throw new Error('બદલવાનું કારણ લખો.');
-        kind = 'guarantor_change';
-      }
-      return window.AYMPO.submitPartyForm(kind, payload);
-    }).then(function () {
-      if (typeof window.showToast === 'function') window.showToast('✅ અરજી એડમિનની સમીક્ષા માટે મોકલાઈ.');
-      if (typeof window.sidebarAction === 'function') window.sidebarAction('home');
-    }).catch(function (error) {
-      if (typeof window.showToast === 'function') window.showToast(error && error.message || 'અરજી મોકલી શકાઈ નથી.');
-    }).finally(function () { button.disabled = false; button.innerHTML = original; });
+    window.aymprDeliverPartyForm(loanButton ? window.aymprSendLoanApplication : window.aymprSendGuarantorChange)
+      .catch(function () {})
+      .finally(function () { button.disabled = false; button.innerHTML = original; });
   }, true);
   function restrictCloudPartyReportFilter() {
-    if (!window.aymPartyReadOnlyCloud) return;
+    if (!cloudPartySession()) return;
     var session = null;
     try { session = typeof window.CS === 'function' ? window.CS() : window.currentSession; } catch (_) {}
     if (!session || session.role !== 'party') return;
@@ -658,8 +694,18 @@
       }
     } catch (_) {}
   }
-  function openAdminRequestInbox(){
+  async function openAdminRequestInbox(){
     var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે રજિસ્ટ્રેશન લિંક બનાવો.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-open-invite>નવી Party રજિસ્ટ્રેશન લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;
+    /* a loan application waiting for a decision is the one thing an Admin must
+       not miss: the count is written on both buttons the moment this opens */
+    try{
+      var counts=window.AYMPO&&window.AYMPO.countAdminPartyInbox?await window.AYMPO.countAdminPartyInbox():null;
+      if(counts){
+        var formsBtn=wrap.querySelector('[data-open-forms]'),reqBtn=wrap.querySelector('[data-open-requests]');
+        if(formsBtn&&counts.forms)formsBtn.textContent='લોન / જામીન ફોર્મ · '+counts.forms;
+        if(reqBtn&&counts.requests)reqBtn.textContent='સામાન્ય વિનંતીઓ · '+counts.requests;
+      }
+    }catch(_){}
   }
 
   function mount() {

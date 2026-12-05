@@ -219,6 +219,29 @@ check('લોન/જામીન અરજી પહેલાં જ ચકા�
   return 'checked on the phone';
 });
 
+check('પાર્ટીનું ભરેલું લોન ફોર્મ ખરેખર એડમિન સુધી જાય', () => {
+  /* the interceptor read collectLoanFormFromUI off window, but the ledger never
+     put it there - so every Party application died on the phone with "લોન ફોર્મ
+     તૈયાર નથી" and the Admin's inbox stayed empty */
+  assert(/window\.collectLoanFormFromUI = LedgerFeatures\.loanForms\.collectLoanFormFromUI;/.test(html),
+    'the loan form must be readable by the Party module');
+  assert(/window\.collectGcFormFromUI = LedgerFeatures\.guarantors\.collectGcFormFromUI;/.test(html),
+    'and the guarantor form too');
+  assert(/window\.aymprSendLoanApplication = function/.test(requests), 'one place builds and sends a loan application');
+  const submit = html.slice(html.indexOf('LedgerFeatures.loanForms.submitLoanForm = function ()'), html.indexOf('LedgerFeatures.loanForms.submitLoanForm = function ()') + 700);
+  assert(submit.includes('aymprIsCloudParty'), 'and the ledger save itself refuses to keep a Party form on the phone');
+  const gc = html.slice(html.indexOf('LedgerFeatures.guarantors.saveGuarantorChangeForm = function ()'), html.indexOf('LedgerFeatures.guarantors.saveGuarantorChangeForm = function ()') + 700);
+  assert(gc.includes('aymprIsCloudParty'), 'same for a guarantor change');
+  return 'the Admin receives it';
+});
+
+check('એડમિનને ખબર પડે કે કેટલી અરજી બાકી છે', () => {
+  const menu = requests.slice(requests.indexOf('async function openAdminRequestInbox('), requests.indexOf('function mount()'));
+  assert(menu.includes('countAdminPartyInbox'), 'the inbox menu asks for the waiting counts');
+  assert(menu.includes("formsBtn.textContent='લોન / જામીન ફોર્મ · '"), 'and writes the number on the loan button');
+  return 'counted';
+});
+
 check('લોન અરજી ટાઇલ યાદી નહીં, સીધું ફોર્મ ખોલે', () => {
   const body = requests.slice(requests.indexOf("if (type === 'loan_application') {"), requests.indexOf("} else if (type === 'guarantor_change')"));
   assert(body.includes("window.startNewLoanForm"), 'the tile must open the editor, not the empty list');
