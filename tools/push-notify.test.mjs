@@ -348,8 +348,8 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   const party = fs.readFileSync(path.join(ROOT, 'site/party-cloud.js'), 'utf8');
   for (const [fn, needle, why] of [
     ['api.submitPartyRequest=', "partyPushSend('new_request')", 'a Party request must wake the Admin devices'],
-    ['api.submitPartyForm=', "partyPushSend('new_request')", 'a Party loan or guarantor form likewise'],
-    ['api.updateAdminPartyForm=', "partyPushSend('reply', id)", 'an Admin answer must wake that one Party member'],
+    ['api.submitPartyForm=', "partyPushSend('party_form_new', result)", 'a Party loan or guarantor form announces itself, with its row id'],
+    ['api.updateAdminPartyForm=', "partyPushSend('party_form_decision', id)", 'a decision wakes that one Party member, and says it is a decision'],
     ['api.updateAdminPartyRequest=', "partyPushSend('reply', id)", 'and so must a request status change'],
   ]) {
     const body = bodyOf(party, fn, '\n    };');

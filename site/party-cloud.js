@@ -50,6 +50,10 @@
     [/select a loan belonging/i, 'તમારા ખાતાની લોન પસંદ કરો — બીજાની લોન પર અરજી થઈ શકે નહીં.'],
     [/guarantor change/i, 'જામીનદાર બદલીની અરજીની વિગતો અધૂરી કે ખોટી છે.'],
     [/form is too large/i, 'અરજી ઘણી મોટી છે — વિગતો ટૂંકી કરો.'],
+    [/already waiting for a decision/i, 'આ પ્રકારની અરજી પહેલેથી બાકી છે — એનો નિર્ણય થાય પછી નવી મોકલો.'],
+    [/already closed/i, 'આ અરજી પર નિર્ણય થઈ ગયો છે — હવે બદલી શકાય નહીં.'],
+    [/status change is not allowed/i, 'આ સ્થિતિ બદલવાની પરવાનગી નથી.'],
+    [/application is not yours/i, 'આ અરજી તમારી નથી.'],
     [/invalid form/i, 'અરજીનો પ્રકાર ખોટો છે.'],
     [/subject must be/i, 'વિષય ૨ થી ૧૨૦ અક્ષરનો રાખો.'],
     [/message must be/i, 'સંદેશ ૨ થી ૪૦૦૦ અક્ષરનો રાખો.'],
@@ -487,16 +491,42 @@
       var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(friendly(result&&result.message||'Form submit failed ('+response.status+').'));
       partySyncState.selfWriteUntil=Date.now()+8000;
       broadcastChange('party_form');
-      partyPushSend('new_request');
+      /* the new application itself, not a generic request: the database checks the row
+         belongs to this Party and rings the Admin and the authorised reviewers */
+      partyPushSend('party_form_new', result);
       setTimeout(function(){syncLive(false,true);},200);
       return result;
+    };
+    /* v1.2.169 — the Party takes his own application back before a decision.
+       The server refuses if the application is already closed or is not his. */
+    api.withdrawPartyForm=async function(formId){
+      var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)throw new Error('Party cloud sign-in required.');
+      var state=await partyToken(false),parts=String(current.userId||current.id||'').split(':');
+      if(parts.length<4||parts[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
+      var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_withdraw_party_form',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_form_id:formId})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok)throw new Error(friendly(result&&result.message||('Could not withdraw the application ('+response.status+').')));
+      partySyncState.selfWriteUntil=Date.now()+8000;
+      broadcastChange('party_form');
+      setTimeout(function(){syncLive(false,true);},200);
+      return result;
+    };
+    /* the trail of the caller's own applications only — the events table itself
+       has no grants, so this function is the only door it has */
+    api.myFormTrail=async function(){
+      var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)return [];
+      var state=await partyToken(false),parts=String(current.userId||current.id||'').split(':');
+      if(parts.length<4||parts[0]!=='cloud')return [];
+      var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_my_party_form_trail',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1]})});
+      var result=await response.json().catch(function(){return null;});
+      return response.ok&&Array.isArray(result)?result:[];
     };
     api.listMyPartyForms=async function(){
       var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)return [];
       var state=await partyToken(false),parts=String(current.userId||current.id||'').split(':');
       if(parts.length<4||parts[0]!=='cloud')return [];
       var orgId=parts[1],pRef=parts[parts.length-1];
-      var response=await fetch(state.cfg.url+'/rest/v1/aym_party_forms?select=id,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(orgId)+'&party_ref=eq.'+encodeURIComponent(pRef)+'&order=created_at.desc&limit=50',{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
+      var response=await fetch(state.cfg.url+'/rest/v1/aym_party_forms?select=id,form_number,due_at,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,applied_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(orgId)+'&party_ref=eq.'+encodeURIComponent(pRef)+'&order=created_at.desc&limit=50',{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
       var result=await response.json().catch(function(){return [];});
       return response.ok&&Array.isArray(result)?result:[];
     };
@@ -525,7 +555,7 @@
     api.listReviewForms=async function(organizationId){
       var scope=await api.myReviewScope();if(!scope)throw new Error('Reviewer sign-in required.');
       var state=await partyToken(false),org=String(organizationId||scope.organization_id||'');
-      var url=state.cfg.url+'/rest/v1/aym_party_forms?select=id,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(org)+'&form_type=in.(loan_application,guarantor_change)&order=created_at.asc&limit=200';
+      var url=state.cfg.url+'/rest/v1/aym_party_forms?select=id,form_number,due_at,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,applied_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(org)+'&form_type=in.(loan_application,guarantor_change)&order=created_at.asc&limit=200';
       var response=await fetch(url,{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
       var result=await response.json().catch(function(){return null;});
       if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load applications ('+response.status+').');
@@ -537,8 +567,11 @@
       var state=await partyToken(false);
       var url=state.cfg.url+'/rest/v1/aym_party_forms?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(scope.organization_id);
       var response=await fetch(url,{method:'PATCH',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({status:status,admin_note:String(note||'').slice(0,2000)})});
-      if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(result&&result.message||'Could not save the decision ('+response.status+').');}
+      if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(friendly(result&&result.message||('Could not save the decision ('+response.status+').')));}
       try{broadcastChange('review_decision');}catch(e){}
+      /* the reviewer's token is enough for the database to prove the caller may decide,
+         so the Party's phone rings whether the Admin or a reviewer tapped save */
+      if(status==='approved'||status==='rejected')partyPushSend('party_form_decision',id);
       return true;
     };
     api.listReviewers=async function(){
@@ -560,7 +593,7 @@
     api.listAdminPartyForms=async function(){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
-      var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?select=id,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(auth.organizationId)+'&order=created_at.desc&limit=100',{headers:window.supabaseHeaders(),cache:'no-store'});
+      var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?select=id,form_number,due_at,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,applied_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(auth.organizationId)+'&order=created_at.desc&limit=100',{headers:window.supabaseHeaders(),cache:'no-store'});
       var result=await response.json().catch(function(){return null;});if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load Party forms ('+response.status+').');return result;
     };
     api.updateAdminPartyForm=async function(id,status,note){
@@ -568,10 +601,25 @@
       if(['pending','reviewing','approved','rejected'].indexOf(status)<0)throw new Error('Invalid form status.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
       var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(auth.organizationId),{method:'PATCH',headers:Object.assign({},window.supabaseHeaders(),{Prefer:'return=minimal'}),body:JSON.stringify({status:status,admin_note:String(note||'').slice(0,2000)})});
-      if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(result&&result.message||'Could not update form ('+response.status+').');}
+      if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(friendly(result&&result.message||('Could not update form ('+response.status+').')));}
       broadcastChange('admin_form_status');
-      partyPushSend('reply', id);
+      /* a decision is its own notice; a move back to "reviewing" is still a reply, so the
+         Party keeps hearing something either way */
+      if (status === 'approved' || status === 'rejected') partyPushSend('party_form_decision', id);
+      else partyPushSend('reply', id);
       return true;
+    };
+    /* After the Admin's ledger has accepted an approved application, one call says so.
+       Admin-only and idempotent on the server: the same application tapped twice, or a
+       retried request, reads the first mark back instead of posting a second loan. */
+    api.markPartyFormApplied=async function(formId,entryId){
+      if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
+      var auth=await window.supabaseEnsureAdmin(),cfg=config();
+      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_mark_party_form_applied',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId,p_form_id:String(formId||''),p_entry_id:String(entryId||'').slice(0,120)})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok)throw new Error(friendly(result&&result.message||('Could not mark the application as posted ('+response.status+').')));
+      broadcastChange('admin_form_applied');
+      return result||{ok:true};
     };
     api.listAdminPartyRequests=async function(){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');

@@ -121,6 +121,11 @@ assert.equal(r.status, 400);
 assert.equal((await r.json()).error, 'reply_needs_id', 'an answer without a row id cannot name a recipient');
 r = await post({ kind: 'reply', id: 'not-a-uuid' }, bearer);
 assert.equal((await r.json()).error, 'reply_needs_id', 'a row id has to look like one before it is passed on');
+r = await post({ kind: 'party_form_new' }, bearer);
+assert.equal(r.status, 400);
+assert.equal((await r.json()).error, 'form_needs_id', 'a submitted application cannot be announced without its row');
+r = await post({ kind: 'party_form_decision', id: 'not-a-uuid' }, bearer);
+assert.equal((await r.json()).error, 'form_needs_id', 'and a decision needs the same honest id');
 console.log('PASS: push-send refuses without a session, without a valid kind, and without a row id');
 
 /* ---------------------------------------------------------------- 2. an unset VAPID pair is a clear 501 */
@@ -277,6 +282,12 @@ assert.equal((await r.json()).sent, 2);
 assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'reply', p_id: 'cccc0000-0000-4000-8000-00000000000a' }, 'the row id is passed through so the database can find its owner');
 r = await post({ kind: 'ledger' }, bearer);
 assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'ledger', p_id: null });
+r = await post({ kind: 'party_form_new', id: 'dddd0000-0000-4000-8000-00000000000b' }, bearer);
+assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'party_form_new', p_id: 'dddd0000-0000-4000-8000-00000000000b' },
+  'the submitted application names its own row, so the database can find its owner');
+r = await post({ kind: 'party_form_decision', id: 'eeee0000-0000-4000-8000-00000000000c' }, bearer);
+assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'party_form_decision', p_id: 'eeee0000-0000-4000-8000-00000000000c' },
+  'and a decision does the same');
 
 // the database refusing a caller (wrong role, other organization) is surfaced, not swallowed
 rpcCalls.length = 0;

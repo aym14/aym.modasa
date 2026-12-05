@@ -340,10 +340,15 @@ Deno.serve(async (request: Request) => {
   let body: Dict = {};
   try { body = await request.json() as Dict; } catch (_) { return done({ error: 'bad_json' }, 400); }
   const kind = String(body.kind || '');
-  if (kind !== 'new_request' && kind !== 'reply' && kind !== 'ledger') return done({ error: 'bad_kind' }, 400);
+  /* every kind this app can ask for. A kind is an event, not a message: the copy and the
+     recipients both come from the database, so adding one here adds no text to the wire. */
+  const KINDS = ['new_request', 'reply', 'ledger', 'party_form_new', 'party_form_decision'];
+  if (!KINDS.includes(kind)) return done({ error: 'bad_kind' }, 400);
   const rawId = String(body.id || '');
   const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawId) ? rawId : null;
+  /* a kind that is about one row cannot name its recipients without that row */
   if (kind === 'reply' && !id) return done({ error: 'reply_needs_id' }, 400);
+  if ((kind === 'party_form_new' || kind === 'party_form_decision') && !id) return done({ error: 'form_needs_id' }, 400);
 
   // who is told is decided by the database, from the caller's own token - never from this body
   let rows: Dict[] = [];
@@ -353,12 +358,15 @@ Deno.serve(async (request: Request) => {
       headers: { apikey, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' },
       // only an answer is about a row; a submission report carries no identifier at all, so
       // there is nothing here for a caller to point at another member's data with
-      body: JSON.stringify({ p_kind: kind, p_id: kind === 'reply' ? id : null }),
+      body: JSON.stringify({
+        p_kind: kind,
+        p_id: (kind === 'reply' || kind === 'party_form_new' || kind === 'party_form_decision') ? id : null,
+      }),
       cache: 'no-store',
     });
     if (!lookup.ok) {
       const detail = await lookup.text().catch(() => '');
-      const message = /not an active|not signed in|not in your organization|no such request|unknown kind|needs the request/.test(detail) ? detail.slice(0, 200) : 'recipient_lookup_failed';
+      const message = /not an active|not signed in|not in your organization|no such request|no such application|unknown kind|needs the request|needs its application|only the Party who sent|only the Admin or a reviewer/.test(detail) ? detail.slice(0, 200) : 'recipient_lookup_failed';
       return done({ error: 'not_allowed', status: lookup.status, message }, lookup.status === 401 ? 403 : 400);
     }
     rows = await lookup.json() as Dict[];
