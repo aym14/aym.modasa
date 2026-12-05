@@ -235,6 +235,29 @@ check('પાર્ટીનું ભરેલું લોન ફોર્મ 
   return 'the Admin receives it';
 });
 
+check('એડમિને અરજી ખોલે ત્યારે ભરેલું ફોર્મ મળે — ભૂલ વગર', () => {
+  /* the prefill read window.loadLoanFormIntoUI, which the ledger never exported,
+     and it matched the slab against LOAN_PLANS, which the Party file cannot see:
+     the form opened empty and its own save answered "લોન સ્લેબ પસંદ કરો" */
+  assert(/window\.loadLoanFormIntoUI = LedgerFeatures\.loanForms\.loadLoanFormIntoUI;/.test(html),
+    'the ledger must lend its form filler');
+  assert(/window\.aymLoanPlanIndexForAmount = function/.test(html), 'and its slab lookup, which LOAN_PLANS cannot provide');
+  assert(/window\.aymLoanPlanIndexForAmount/.test(requests), 'the Party file must ask for it');
+  assert(/borrowerName: firstText\(d\.applicant_name, d\.borrower_name, row\.party_name\)/.test(requests),
+    'the applicant is the Party who applied, not a blank the Admin may fill with a new name');
+  assert(/fill\('gcApplicantName'/.test(requests), 'same for a guarantor change');
+  assert(!/typeof window\.loadLoanFormIntoUI === 'function'\) window\.loadLoanFormIntoUI/.test(requests) ||
+    /પેજ ફરી ખોલો/.test(requests), 'and a missing filler is said out loud, not swallowed');
+  return 'the form arrives filled';
+});
+
+check('એક અરજી બગડે તો આખું એડમિન ફોર્મ ખાલી ન થાય', () => {
+  const list = requests.slice(requests.indexOf('async function showAdminForms('), requests.indexOf('function makeInviteToken('));
+  assert(list.includes('catch(rowError)'), 'each application is read on its own');
+  assert(list.includes('આ અરજી વાંચી શકાઈ નહીં'), 'and the one that failed says so instead of vanishing');
+  return 'isolated';
+});
+
 check('એડમિનને ખબર પડે કે કેટલી અરજી બાકી છે', () => {
   const menu = requests.slice(requests.indexOf('async function openAdminRequestInbox('), requests.indexOf('function mount()'));
   assert(menu.includes('countAdminPartyInbox'), 'the inbox menu asks for the waiting counts');
