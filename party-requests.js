@@ -398,7 +398,7 @@
       if(!loan)(extra.oldGuarantors||[]).filter(function(g){return g&&g.replace;}).forEach(function(g,i){lines.push(['બદલવાના જૂના જામીનદાર',g.name]);});
       var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ"><option value="pending">નવી</option><option value="reviewing">તપાસમાં</option><option value="approved">મંજૂર</option><option value="rejected">નામંજૂર</option></select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div><div class="aympr-meta">મંજૂર કર્યા પછી “લેજર ફોર્મમાં ખોલો” દબાવીને લોન સેવ કરો — ત્યારે જ પાર્ટીના ખાતામાં લોન ઊઠશે.</div>';
       var select=card.querySelector('select'),note=card.querySelector('textarea'),error=card.querySelector('.aympr-error'),openLedger=card.querySelector('[data-open-ledger]'),save=card.querySelector('[data-save-status]');select.value=r.status;if(openLedger)openLedger.onclick=function(){closeModal();openApplicationInLedger(r);};
-      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value);error.style.color='#087f70';error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();}catch(e){error.style.color='';error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);});
+      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value);error.style.color='#087f70';error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();openLedgerAfterApproval(r,select.value);}catch(e){error.style.color='';error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);});
     }catch(e){content.textContent=e.message||'અરજીઓ લાવી શકાઈ નથી. Supabase migration અને Admin જોડાણ તપાસો.';}
   }
   function makeInviteToken(){var bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
@@ -521,6 +521,47 @@
     el.value = String(value);
     return true;
   }
+  /* Approving is half the job: the money reaches the Party's account only when the
+     ledger entry is accepted. So the approval itself opens the prefilled form —
+     the Admin never has to walk to a second menu and find the same application
+     again. */
+  function openLedgerAfterApproval(row, status) {
+    if (!row || row.form_type !== 'loan_application' || status !== 'approved') return;
+    setTimeout(function () {
+      try { closeModal(); } catch (_) {}
+      try { openApplicationInLedger(row); } catch (_) {}
+    }, 150);
+  }
+
+  /* The loan is in the books: the Party's own application now says so instead of
+     standing at "approved" for ever, so he never has to wonder whether the money
+     is in his account. */
+  window.aymprLoanBooked = async function (partyId, loan) {
+    try {
+      if (typeof window.isAdmin !== 'function' || !window.isAdmin()) return false;
+      if (!window.AYMPO || typeof window.AYMPO.listAdminPartyForms !== 'function') return false;
+      var rows = await window.AYMPO.listAdminPartyForms();
+      var name = String((loan && loan.name) || '').trim().toLowerCase();
+      var mine = (rows || []).filter(function (f) {
+        if (f.form_type !== 'loan_application' || f.status !== 'approved') return false;
+        if (String(f.party_ref || '') === String(partyId || '')) return true;
+        return !!name && String(f.party_name || '').trim().toLowerCase() === name;
+      });
+      if (!mine.length) return false;
+      var note = '✅ લોન લેજરમાં ઉમેરાઈ' +
+        (loan && loan.comNo ? ' · ફોર્મ ' + loan.comNo : '') +
+        (loan && loan.amount ? ' · ₹ ' + Number(loan.amount).toLocaleString('en-IN') : '') +
+        (loan && loan.date ? ' · ' + new Date(loan.date).toLocaleDateString('gu-IN') : '') +
+        '. હવે હપ્તા “લોન” વિભાગમાં દેખાશે.';
+      var done = 0;
+      for (var i = 0; i < mine.length; i++) {
+        try { await window.AYMPO.updateAdminPartyForm(mine[i].id, 'approved', note); done++; } catch (_) {}
+      }
+      if (done) { try { refreshAdminInboxCount(); } catch (_) {} }
+      return done > 0;
+    } catch (e) { return false; }
+  };
+
   function openApplicationInLedger(row) {
     if (typeof window.sidebarAction !== 'function') return showToast('⚠️ પહેલા મુખ્ય menu ખોલો');
     var d = row.payload || {}, fd = d.form_data || {};
