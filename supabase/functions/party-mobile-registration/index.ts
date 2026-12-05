@@ -41,8 +41,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
    a backup — the same mobile number stays behind in the backup under the old
    party id. Counting that copy as a second Party refused the real Party's
    registration with `party_mobile_ambiguous` and told them to ask the Admin to
-   fix a duplicate that does not exist in the live ledger. A mobile number that
-   two LIVE Parties really share is still ambiguous. */
+   fix a duplicate that does not exist in the live ledger.
+
+   Two LIVE Parties that really share a number are a different matter: a family
+   handset, or one person kept twice by the Admin, is ordinary data and not
+   something the Party can repair. Those calls are answered with a short masked
+   list to choose from (status: 'choose'), and the chosen record is bound to the
+   rest of the flow by `party_ref` — the e-mail OTP still has to arrive in the
+   record's own inbox before anything is written. */
 const BACKUP_KEY_RE = /_(presync|prezero)/i;
 
 /* email -> set of "org:party_ref", one map per kind of snapshot. */
@@ -287,6 +293,46 @@ async function restUpsert(url: string, serviceKey: string, path: string, body: u
   if (!response.ok) throw new Error('party_mapping_update_failed');
 }
 
+/**
+ * One number, several records.
+ *
+ * A family can share a mobile, and an Admin can keep the same person twice —
+ * one number in two Party records is normal data, not corruption. Refusing the
+ * Party with "ask the Admin to fix the duplicate" leaves him with no way in at
+ * all, so the reply is a short list he can recognise himself in: a masked name,
+ * a masked father's name (never the address or the occupation, exactly as the
+ * single-record reply is masked), a masked e-mail, and whether that record
+ * already has an account.
+ *
+ * The list is only a choice, never a claim: whatever he picks is proved by an
+ * OTP sent to that record's own e-mail (or, when the record publishes none, by
+ * a unique e-mail he can receive) before anything is written.
+ */
+type Candidate = { party_ref: string; name: string; fatherName: string; email: string; hasEmail: boolean; registered: boolean };
+
+async function candidateList(url: string, serviceKey: string, matches: SnapshotCandidate[]): Promise<Candidate[]> {
+  const out: Candidate[] = [];
+  for (const match of matches) {
+    const masked = maskRegistrationProfile(match);
+    out.push({
+      party_ref: match.party_ref,
+      name: masked.name,
+      fatherName: masked.fatherName,
+      email: masked.email,
+      hasEmail: !!match.email,
+      registered: await isAlreadyRegistered(url, serviceKey, match.organization_id, match.party_ref),
+    });
+  }
+  return out;
+}
+
+/** The record the caller chose, or the only one there is. */
+function pickTarget(matches: SnapshotCandidate[], partyRef: string): SnapshotCandidate | null {
+  if (!matches.length) return null;
+  if (partyRef) return matches.find((m) => m.party_ref === partyRef) || null;
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function validateFormFields(input: Record<string, unknown>) {
   const name = String(input.name || '').trim();
   const fatherName = String(input.fatherName || '').trim();
@@ -335,11 +381,17 @@ async function handle(request: Request): Promise<Response> {
         return json({ error: 'too_many_attempts' }, 429);
       }
 
+      const partyRef = String(input?.party_ref || '').trim();
       const { matches } = await findPartiesByMobile(url, serviceKey, mobile);
       if (matches.length === 0) return json({ error: 'party_mobile_not_found' }, 404);
-      if (matches.length > 1) return json({ error: 'party_mobile_ambiguous' }, 409);
 
-      const target = matches[0];
+      /* Several records, none chosen: hand back the list to choose from. The
+         refusals below only apply once there is one record in hand. */
+      if (matches.length > 1 && !partyRef) {
+        return json({ ok: true, status: 'choose', candidates: await candidateList(url, serviceKey, matches) });
+      }
+      const target = pickTarget(matches, partyRef);
+      if (!target) return json({ error: 'invalid_party_reference' }, 400);
       if (await isAlreadyRegistered(url, serviceKey, target.organization_id, target.party_ref)) {
         return json({ error: 'party_already_registered' }, 409);
       }
@@ -353,7 +405,8 @@ async function handle(request: Request): Promise<Response> {
         ok: true,
         status: 'eligible',
         masked: true,
-        party: maskRegistrationProfile(target),
+        party: Object.assign(maskRegistrationProfile(target), { ref: target.party_ref }),
+        party_ref: target.party_ref,
       });
     }
 
@@ -369,11 +422,13 @@ async function handle(request: Request): Promise<Response> {
         return json({ error: 'otp_rate_limited' }, 429);
       }
 
+      const partyRef = String(input?.party_ref || '').trim();
       const { matches, emailSet, fromBackup } = await findPartiesByMobile(url, serviceKey, mobile);
       if (matches.length === 0) return json({ error: 'party_mobile_not_found' }, 404);
-      if (matches.length > 1) return json({ error: 'party_mobile_ambiguous' }, 409);
+      if (matches.length > 1 && !partyRef) return json({ error: 'party_mobile_ambiguous' }, 409);
 
-      const target = matches[0];
+      const target = pickTarget(matches, partyRef);
+      if (!target) return json({ error: 'invalid_party_reference' }, 400);
       const ownIdentity = target.organization_id + ':' + target.party_ref;
       if (await isAlreadyRegistered(url, serviceKey, target.organization_id, target.party_ref)) {
         return json({ error: 'party_already_registered' }, 409);
@@ -383,13 +438,17 @@ async function handle(request: Request): Promise<Response> {
          identity. An admin can add an e-mail later from the ledger. */
       if (!fields.email) return json({ ok: true, email: '', skip_otp: true });
 
+      /* An address this record already publishes is this Party's own address,
+         even when another record copies it: he chose the record, and the OTP
+         still has to arrive in that inbox before anything is written. */
+      const ownAddress = String(target.email || '').trim().toLowerCase();
       const ownersInLedger = emailSet.get(fields.email);
-      if (ownersInLedger) {
+      if (ownersInLedger && fields.email !== ownAddress) {
         for (const id of ownersInLedger) {
           if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
         }
       }
-      if (await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
+      if (fields.email !== ownAddress && await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
         return json({ error: 'party_email_taken' }, 409);
       }
 
@@ -420,24 +479,27 @@ async function handle(request: Request): Promise<Response> {
       return json({ error: 'too_many_attempts' }, 429);
     }
 
+    const partyRef = String(input?.party_ref || '').trim();
     const { matches, emailSet, fromBackup } = await findPartiesByMobile(url, serviceKey, mobile);
     if (matches.length === 0) return json({ error: 'party_mobile_not_found' }, 404);
-    if (matches.length > 1) return json({ error: 'party_mobile_ambiguous' }, 409);
+    if (matches.length > 1 && !partyRef) return json({ error: 'party_mobile_ambiguous' }, 409);
 
-    const target = matches[0];
+    const target = pickTarget(matches, partyRef);
+    if (!target) return json({ error: 'invalid_party_reference' }, 400);
     const ownIdentity = target.organization_id + ':' + target.party_ref;
     if (await isAlreadyRegistered(url, serviceKey, target.organization_id, target.party_ref)) {
       return json({ error: 'party_already_registered' }, 409);
     }
 
     if (emailNeedsProof) {
+      const ownAddress = String(target.email || '').trim().toLowerCase();
       const ownersInLedger = emailSet.get(fields.email);
-      if (ownersInLedger) {
+      if (ownersInLedger && fields.email !== ownAddress) {
         for (const id of ownersInLedger) {
           if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
         }
       }
-      if (await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
+      if (fields.email !== ownAddress && await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
         return json({ error: 'party_email_taken' }, 409);
       }
 

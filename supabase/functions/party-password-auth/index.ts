@@ -121,23 +121,46 @@ async function rebindOrphanedPartyAccount(
   );
 }
 
-async function ownParty(url: string, serviceKey: string, identity: string): Promise<Target | null> {
+type OwnResult = { target: Target } | { ambiguous: true } | null;
+
+/* Which Party record does this verified identity own?
+   An e-mail address and a mobile number are no longer unique in this ledger: a
+   family shares a handset, the same person is kept under two refs, or several
+   records were registered from one address. So "exactly one row or nothing" is
+   gone. The typed mobile narrows the rows; the chosen `party_ref` picks one when
+   the Party picked one on the chooser screen. Two rows that still fit means the
+   caller has to choose — that is a question, not a data-repair job for the Admin. */
+async function ownParty(
+  url: string,
+  serviceKey: string,
+  identity: string,
+  partyRef: string,
+  mobile: string,
+): Promise<OwnResult> {
   if (!identity) return null;
-  const path = 'aym_party_portal?select=organization_id,sync_key,party_ref,parties:data->parties&email=eq.' + encodeURIComponent(identity) + '&limit=5';
+  const path = 'aym_party_portal?select=organization_id,sync_key,party_ref,parties:data->parties&email=eq.' + encodeURIComponent(identity) + '&limit=20';
   const response = await fetch(url + '/rest/v1/' + path, {
     headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey }, cache: 'no-store',
   });
   if (!response.ok) return null;
   const rows = await response.json().catch(() => null);
-  if (!Array.isArray(rows) || rows.length !== 1) return null;
-  const row = rows[0];
-  const parties = Array.isArray(row?.parties) ? row.parties : [];
-  const party = parties.find((p: { id?: string }) => String(p?.id || '') === String(row?.party_ref || ''));
-  if (!party) return null;
-  return {
-    organization_id: String(row.organization_id), party_ref: String(row.party_ref),
-    email: String(row.email), mobile: '+91' + mobile10(party?.mobile),
-  };
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const matches: Target[] = [];
+  for (const row of rows) {
+    const ref = String(row?.party_ref || '');
+    const parties = Array.isArray(row?.parties) ? row.parties : [];
+    const party = parties.find((p: { id?: string }) => String(p?.id || '') === ref);
+    if (!party) continue;
+    if (partyRef && ref !== partyRef) continue;
+    if (mobile && mobile10(party?.mobile) !== mobile) continue;
+    matches.push({
+      organization_id: String(row.organization_id), party_ref: ref,
+      email: String(row.email), mobile: '+91' + mobile10(party?.mobile),
+    });
+  }
+  if (matches.length === 1) return { target: matches[0] };
+  if (matches.length > 1) return { ambiguous: true };
+  return null;
 }
 
 async function partyAlias(target: Target): Promise<string> {
@@ -201,10 +224,11 @@ async function handle(request: Request): Promise<Response> {
   const accessToken = authorization.replace(/^Bearer\s+/i, '').trim();
   if (!url || !serviceKey || !publishable) return json({ error: 'function_not_configured' }, 500);
 
-  let input: { action?: string; mobile?: string; email?: string; password?: string };
+  let input: { action?: string; mobile?: string; email?: string; password?: string; party_ref?: string };
   try { input = await request.json(); } catch (_) { return json({ error: 'invalid_request' }, 400); }
   const mobile = mobile10(input.mobile);
   const email = String(input.email || '').trim().toLowerCase();
+  const partyRef = String(input.party_ref || '').trim();
   const password = String(input.password || '');
   const action = String(input.action || '');
   const validPasswordLength = action === 'set_password'
@@ -324,10 +348,11 @@ async function handle(request: Request): Promise<Response> {
     });
     const resolvedIdentity = identityResp.ok ? await identityResp.json().catch(() => null) : null;
     const identity = typeof resolvedIdentity === 'string' && resolvedIdentity ? resolvedIdentity : verifiedEmail;
-    const own = await ownParty(url, serviceKey, identity);
-    if (!own) return json({ error: 'party_email_mobile_mismatch' }, 409);
-    if (mobile && mobile10(own.mobile) !== mobile) return json({ error: 'party_email_mobile_mismatch' }, 409);
-    const target: Target = { organization_id: own.organization_id, party_ref: own.party_ref, email: own.email, mobile: own.mobile };
+    const own = await ownParty(url, serviceKey, identity, partyRef, mobile);
+    if (!own || ('ambiguous' in own)) {
+      return json({ error: own ? 'party_mobile_ambiguous' : 'party_email_mobile_mismatch' }, 409);
+    }
+    const target: Target = own.target;
     const accountPath = 'aym_party_password_accounts?select=auth_user_id,phone&organization_id=eq.' + encodeURIComponent(target.organization_id) + '&party_ref=eq.' + encodeURIComponent(target.party_ref);
     const accountResponse = await fetch(url + '/rest/v1/' + accountPath, {
       headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey }, cache: 'no-store',
