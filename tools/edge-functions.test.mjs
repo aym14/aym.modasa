@@ -225,8 +225,10 @@ assert.equal(sentOtp, otpBeforeBackup + 1, 'a backup copy of the same number mus
 r = await post(h, { action: 'verify', mobile: '9016674770', token: '123456' });
 assert.equal(r.status, 200, 'the reset code verifies against the live Party');
 
-/* Two LIVE Parties that really share a number are still ambiguous: no e-mail is
-   sent, and the generic reply does not say which Parties exist. */
+/* Two LIVE Parties that really share a number are no longer a dead end: the
+   reset answers with a short MASKED list and the Party picks his own record.
+   Nothing is sent until he has picked, and a code is only ever verified for a
+   record he named. */
 snapshotRows = [{
   organization_id: 'o1', sync_key: 'default',
   parties: [
@@ -237,11 +239,24 @@ snapshotRows = [{
 otpBeforeBackup = sentOtp;
 r = await post(h, { action: 'send', mobile: '9016674771' });
 assert.equal(r.status, 200);
-assert.deepEqual(await r.json(), { ok: true }, 'no phone-number enumeration');
-assert.equal(sentOtp, otpBeforeBackup, 'a number two live Parties share still sends nothing');
+const otpChoose = await r.json();
+assert.equal(otpChoose.status, 'choose', 'a shared number asks which record it is');
+assert.deepEqual(otpChoose.candidates.map((c) => c.party_ref), ['p-a', 'p-b']);
+assert.equal(otpChoose.candidates[0].email, 'a***@example.com', 'only a masked address is shown');
+assert.ok(!JSON.stringify(otpChoose).includes('9016674771'), 'the raw number never comes back');
+assert.ok(!JSON.stringify(otpChoose).includes('a@example.com'), 'no full address comes back');
+assert.equal(sentOtp, otpBeforeBackup, 'nothing is sent before the Party picks a record');
+r = await post(h, { action: 'send', mobile: '9016674771', party_ref: 'p-b' });
+assert.equal(r.status, 200);
+assert.equal(sentOtp, otpBeforeBackup + 1, 'the code goes to the record he picked');
 r = await post(h, { action: 'verify', mobile: '9016674771', token: '123456' });
 assert.equal(r.status, 409);
-assert.equal((await r.json()).error, 'party_mobile_ambiguous');
+assert.equal((await r.json()).error, 'party_mobile_ambiguous', 'a code is only accepted for a named record');
+r = await post(h, { action: 'verify', mobile: '9016674771', token: '123456', party_ref: 'p-b' });
+assert.equal(r.status, 200, 'the code verifies against the record he picked');
+r = await post(h, { action: 'send', mobile: '9016674771', party_ref: 'p-zzz' });
+assert.equal(r.status, 400);
+assert.equal((await r.json()).error, 'invalid_party_reference');
 
 /* An address the Admin adds to a Party AFTER its password account was created
    has no Auth user yet, and Auth will not send a one-time code to an address
@@ -278,7 +293,7 @@ assert.deepEqual(await r.json(), { ok: true });
 assert.equal(adminUsersCreated, 0, 'a portal key never becomes an Auth user');
 assert.equal(sentOtp, 0);
 otpPortalRows = null;
-console.log('PASS: party-mobile-email-otp (generic reply, rate limit, live snapshot wins over backup, late address, portal key)');
+console.log('PASS: party-mobile-email-otp (generic reply, rate limit, live snapshot wins over backup, shared number chooser, late address, portal key)');
 
 h = await load('party-password-auth');
 snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] }];
@@ -286,6 +301,26 @@ r = await post(h, { action: 'set_password', mobile: '9999999999', password: '123
 assert.equal(r.status, 200, 'set_password with 8 chars works');
 r = await post(h, { action: 'set_password', mobile: '9999999999', password: '123456' }, { authorization: 'Bearer t' });
 assert.equal(r.status, 400, 'new passwords shorter than 8 are refused');
+
+/* An e-mail address and a mobile number are not unique per Party any more: two
+   records may carry both. The verified mailbox still proves who is calling, but
+   when two records fit, the caller has to say which one, and that choice decides
+   where the password lands. */
+rows.push({
+  organization_id: 'o1', party_ref: 'p2', email: 'a@b.in',
+  parties: [{ id: 'p2', name: 'C D', mobile: '+919999999999', email: 'a@b.in' }],
+});
+r = await post(h, { action: 'set_password', mobile: '9999999999', password: '12345678' }, { authorization: 'Bearer t' });
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_mobile_ambiguous', 'two records that fit must ask, never guess');
+r = await post(h, { action: 'set_password', mobile: '9999999999', password: '12345678', party_ref: 'p2' }, { authorization: 'Bearer t' });
+assert.equal(r.status, 200, 'the chosen record is the one that gets the password');
+r = await post(h, { action: 'set_password', mobile: '9999999999', password: '12345678', party_ref: 'p-nope' }, { authorization: 'Bearer t' });
+assert.equal(r.status, 409);
+assert.equal((await r.json()).error, 'party_email_mobile_mismatch', 'an unknown ref cannot borrow a shared identity');
+r = await post(h, { action: 'set_password', mobile: '9000000000', password: '12345678', party_ref: 'p2' }, { authorization: 'Bearer t' });
+assert.equal(r.status, 409, 'the number typed must still belong to the chosen record');
+rows.pop();
 accountExists = true;
 snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999' }] }];
 r = await post(h, { action: 'login', mobile: '9999999999', password: '12345678' });
@@ -335,7 +370,7 @@ orphanPhoneRow = null;
 accountExists = true;
 for (let i = 0; i < 12; i++) r = await post(h, { action: 'login', mobile: '9999999999', password: 'wrong-pass' });
 assert.equal(r.status, 429, 'login is rate limited');
-console.log('PASS: party-password-auth (login, set_password, orphan rebind, enumeration, rate limit)');
+console.log('PASS: party-password-auth (login, set_password, shared e-mail chooser, orphan rebind, enumeration, rate limit)');
 
 h = await load('party-bootstrap');
 const preflight = await h(new Request('https://f/', { method: 'OPTIONS' }));
@@ -578,8 +613,9 @@ const liveWinsRpc = regRpcBodies[regRpcBodies.length - 1];
 assert.equal(liveWinsRpc.p_sync_key, 'default', 'the registration is written to the live snapshot, never the backup');
 assert.equal(liveWinsRpc.p_party_ref, 'p-live', 'and to the live party id');
 
-/* Two LIVE Parties that really share a number are still ambiguous: that is a
-   duplicate the admin has to fix. */
+/* Two LIVE Parties that really share a number: a family handset, or one person
+   kept twice. The Party is shown the records and picks his own — the old 409 told
+   him to go and fix a duplicate that only the Admin can see. */
 snapshotRows = [{
   organization_id: 'o1', sync_key: 'default',
   parties: [
@@ -587,9 +623,44 @@ snapshotRows = [{
     { id: 'p-b', name: 'C D', mobile: '+919016674771' },
   ],
 }];
+accountExists = false;
 r = await post(h, { action: 'verify_mobile', mobile: '9016674771' });
-assert.equal(r.status, 409);
-assert.equal((await r.json()).error, 'party_mobile_ambiguous', 'two live Parties sharing a number are still ambiguous');
+assert.equal(r.status, 200, 'a shared number is a choice, not a dead end');
+const shared = await r.json();
+assert.equal(shared.status, 'choose');
+assert.equal(shared.candidates.length, 2, 'both records are offered');
+assert.deepEqual(shared.candidates.map((c) => c.party_ref).sort(), ['p-a', 'p-b']);
+assert.equal(shared.candidates[0].address, undefined, 'the chooser never publishes an address');
+assert.ok(!JSON.stringify(shared.candidates).includes('+919016674771'), 'and never the raw number');
+
+r = await post(h, { action: 'verify_mobile', mobile: '9016674771', party_ref: 'p-b' });
+assert.equal(r.status, 200);
+assert.equal((await r.json()).party_ref, 'p-b', 'the chosen record is the one verified');
+
+r = await post(h, { action: 'verify_mobile', mobile: '9016674771', party_ref: 'p-zzz' });
+assert.equal(r.status, 400, 'a record that is not among them is refused');
+assert.equal((await r.json()).error, 'invalid_party_reference');
+
+/* A stale page that never learned to choose is still answered the old way. */
+r = await post(h, { action: 'submit_form', mobile: '9016674771', name: 'A B', fatherName: 'X Y', address: 'Modasa', email: '' });
+assert.equal(r.status, 409, 'without a choice the write is still ambiguous');
+assert.equal((await r.json()).error, 'party_mobile_ambiguous');
+
+/* ...and the chosen record is the one the registration writes, through every
+   step: no e-mail on either record, so no OTP is needed, but the ledger row must
+   carry p-b and nothing else. */
+const beforeChoice = regRpcBodies.length;
+r = await post(h, { action: 'submit_form', mobile: '9016674771', party_ref: 'p-b', name: 'C D', fatherName: 'X Y', address: 'Modasa', email: '' });
+assert.equal(r.status, 200, 'the chosen record submits');
+assert.equal((await r.json()).skip_otp, true);
+r = await post(h, {
+  action: 'complete_registration', mobile: '9016674771', party_ref: 'p-b',
+  name: 'C D', fatherName: 'X Y', address: 'Modasa', email: '', password: 'MyPartyPassword123',
+});
+assert.equal(r.status, 200, 'and completes against the chosen record');
+const chosenWrite = regRpcBodies[regRpcBodies.length - 1];
+assert.equal(chosenWrite.p_party_ref, 'p-b', 'never the record that happened to be first');
+assert.equal(regRpcBodies.length, beforeChoice + 1);
 
 /* A number only a backup carries is still reachable. An address only a backup
    publishes is history, not an owner, so a live Party may take it; but a Party
@@ -632,7 +703,7 @@ r = await post(h, {
 });
 assert.equal(r.status, 409);
 assert.equal((await r.json()).error, 'party_email_taken', 'and so does a live Party');
-console.log('PASS: party-mobile-registration (live snapshot wins over backup, real duplicates stay ambiguous)');
+console.log('PASS: party-mobile-registration (live snapshot wins over backup, a shared number is a choice)');
 
 // 6. admin-password-auth: any-device Admin login via mobile OR email + password.
 h = await load('admin-password-auth');

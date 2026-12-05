@@ -170,7 +170,10 @@ check('the Edge Function and the self-hosted server mask a profile identically',
 check('verify_mobile in both code paths returns a masked profile', () => {
   const edge = sources.get('party-mobile-registration');
   const server = fs.readFileSync(path.join(ROOT, 'server', 'index.mjs'), 'utf8');
-  assert(/party: maskRegistrationProfile\(target\)/.test(edge), 'the Edge Function must mask the prefill');
+  /* The chooser added the record's ref to that same masked object ("which
+     record is mine?" needs something stable to send back), so the masker has to
+     sit on either the plain or the Object.assign() form — never be absent. */
+  assert(/party: (?:Object\.assign\()?maskRegistrationProfile\(target\)/.test(edge), 'the Edge Function must mask the prefill');
   assert(/party: maskRegistrationProfile\(target\)/.test(server), 'the self-hosted server must mask the prefill');
   return 'both mask';
 });

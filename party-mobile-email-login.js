@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   var overlayId='aymMobileEmailOtpOverlay';
-  var state={mobile:'',email:'',config:null,emailSession:null,regForm:null};
+  var state={mobile:'',email:'',config:null,emailSession:null,regForm:null,partyRef:''};
 
   function cfg(){
     var saved={};try{saved=JSON.parse(localStorage.getItem('aym_license_config_v1')||'{}')||{};}catch(_){}
@@ -113,6 +113,12 @@
   async function regApi(body){
     var c=state.config||await cfg();state.config=c;
     return postJson(c.url+'/functions/v1/party-mobile-registration',{'apikey':c.key,'Content-Type':'application/json'},body);
+  }
+  function ensureChooserStyle(){
+    if(document.getElementById('aymPickListStyle'))return;
+    var style=document.createElement('style');style.id='aymPickListStyle';
+    style.textContent='.aym-pick-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}.aym-pick-list button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;width:100%;padding:11px 13px;border:1.5px solid #cbd8d1;border-radius:11px;background:#fff;color:#123;font:inherit;cursor:pointer}.aym-pick-list button:hover{border-color:#087f70;background:#f2faf7}.aym-pick-list button b{font-size:.95rem}.aym-pick-list button span{font-size:.78rem;color:#5b6b64}';
+    document.head.appendChild(style);
   }
   function showError(root,message,isSuccess){
     var el=root.querySelector('.error');
@@ -300,6 +306,7 @@
      NEW 3-STEP PARTY REGISTRATION FLOW (Mobile Verify -> Form -> Email OTP + Password)
      ====================================================================== */
   function startRegistrationFlow(root,prefillMobile){
+    state.partyRef='';
     showError(root,'');
     setStepBadge(root,'સ્ટેપ 1 / 3 — મોબાઇલ વેરિફિકેશન');
     root.querySelector('h2').textContent='નવું પાર્ટી રજિસ્ટ્રેશન';
@@ -317,15 +324,60 @@
     setTimeout(function(){var el=root.querySelector('#aymRegMobile');if(el)el.focus();},25);
   }
 
-  async function verifyRegistrationMobile(root,button){
+  /* One number, several Party records — a family sharing a handset, or the same
+     person kept twice in the ledger. Refusing him with "ask the Admin to fix the
+     duplicate" is a dead end, so the server answers with a short list and this
+     screen asks him which record is his. Nothing is claimed by the choice: the
+     OTP to that record's e-mail still has to arrive before anything is written. */
+  function renderPartyChooser(root,mobile,candidates,handlers){
+    showError(root,'');
+    setStepBadge(root,(handlers&&handlers.badge)||'સ્ટેપ 1 / 3 — તમારો રેકોર્ડ પસંદ કરો');
+    root.querySelector('h2').textContent='તમે કયા રેકોર્ડ છો?';
+    var rows=candidates.map(function(c,index){
+      return '<button type="button" data-pick="'+esc(String(c.party_ref||''))+'">'+
+        '<b>'+esc(String(c.name||'').trim()||('રેકોર્ડ '+(index+1)))+'</b>'+
+        (c.fatherName?'<span>પિતા: '+esc(String(c.fatherName))+'</span>':'')+
+        (c.email?'<span>'+esc(String(c.email))+'</span>':'')+
+        (c.registered?'<span>એકાઉન્ટ પહેલેથી બનેલું છે — પસંદ કરો તો લોગિન કરવાનું કહેશે</span>':'')+
+      '</button>';
+    }).join('');
+    ensureChooserStyle();
+    root.querySelector('.fields').innerHTML=
+      '<p class="note">+91 '+esc(mobile)+' આ નંબર એક કરતા વધુ પાર્ટી રેકોર્ડમાં છે. નીચેમાંથી તમારો પોતાનો રેકોર્ડ પસંદ કરો — પછી એ રેકોર્ડના ઈમેલ પર OTP જશે.</p>'+
+      '<div class="aym-pick-list">'+rows+'</div>';
+    root.querySelectorAll('[data-pick]').forEach(function(btn){
+      btn.onclick=function(){
+        var ref=btn.getAttribute('data-pick');
+        var main=root.querySelector('[data-main]');
+        state.partyRef=ref;
+        if(handlers&&typeof handlers.pick==='function'){handlers.pick(ref);return;}
+        verifyRegistrationMobile(root,main||btn,ref);
+      };
+    });
+    var back=(handlers&&typeof handlers.back==='function')?handlers.back:function(){startRegistrationFlow(root,mobile);};
+    var main=root.querySelector('[data-main]');
+    if(main){main.disabled=false;main.textContent='← મોબાઇલ બદલો';main.onclick=back;}
+    var setBtn=root.querySelector('[data-set]');
+    if(setBtn){setBtn.hidden=!!(handlers&&handlers.hideSetLink);setBtn.textContent='← મોબાઇલ બદલો';setBtn.onclick=back;}
+    var regBtn=root.querySelector('[data-reg]');if(regBtn)regBtn.hidden=true;
+  }
+
+  async function verifyRegistrationMobile(root,button,partyRef){
     var inputEl=root.querySelector('#aymRegMobile');
-    var mobile=norm(inputEl&&inputEl.value);
+    var mobile=norm(inputEl&&inputEl.value)||norm(state.mobile);
     showError(root,'');
     if(mobile.length!==10){showError(root,'યોગ્ય 10 અંકનો મોબાઇલ નંબર નાખો.');return;}
     state.mobile=mobile;
     button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';
     try{
-      var res=await regApi({action:'verify_mobile',mobile:mobile});
+      var chosen=String(partyRef||state.partyRef||'');
+      var res=await regApi({action:'verify_mobile',mobile:mobile,party_ref:chosen});
+      if(res&&res.status==='choose'&&Array.isArray(res.candidates)&&res.candidates.length){
+        button.disabled=false;button.textContent='મોબાઇલ વેરિફાઇ કરો';
+        renderPartyChooser(root,mobile,res.candidates);
+        return;
+      }
+      state.partyRef=String((res&&res.party_ref)||((res&&res.party&&res.party.ref)||'')||chosen||'');
       var p=(res&&res.party)||{};
       /* v1.2.129: the pre-OTP prefill is masked by the server ("Rameshbhai P.",
          "r***@gmail.com", no address) — anything it hands back is a hint, never the
@@ -351,6 +403,7 @@
         party_mobile_not_found:'આ મોબાઇલ નંબર મંડળના પાર્ટી રેકોર્ડમાં મળ્યો નથી. પહેલા એડમિન પાસે તમારી પાર્ટીમાં મોબાઇલ નંબર લખાવી Cloud Sync કરાવો.',
         party_already_registered:'આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયેલું છે. મોબાઇલ અને પાસવર્ડથી લૉગિન કરો, અથવા નીચે “પાસવર્ડ ભૂલાયો?” દબાવો.',
         party_mobile_ambiguous:'આ મોબાઇલ નંબર એકથી વધુ પાર્ટી રેકોર્ડમાં નોંધાયેલો છે. એડમિન પાસે duplicate નંબર સુધારાવો.',
+        invalid_party_reference:'તમે પસંદ કરેલો રેકોર્ડ હવે મળતો નથી. મોબાઇલ નંબર ફરી વેરિફાઇ કરો.',
         too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.'
       };
       showError(root,errMap[e&&e.code]||(e&&e.status?'મોબાઇલ ચકાસણીમાં ભૂલ ('+e.status+') આવી.':'સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસી ફરી પ્રયાસ કરો.'));
@@ -410,6 +463,7 @@
       var submitted=await regApi({
         action:'submit_form',
         mobile:state.mobile,
+        party_ref:state.partyRef||'',
         name:name,
         fatherName:fatherName,
         address:address,
@@ -489,6 +543,7 @@
       var result=await regApi({
         action:'complete_registration',
         mobile:f.mobile,
+        party_ref:state.partyRef||'',
         name:f.name,
         fatherName:f.fatherName,
         address:f.address,
@@ -529,35 +584,89 @@
   /* ======================================================================
      EXISTING PASSWORD RESET FLOW (For Already-Registered Parties)
      ====================================================================== */
-  async function sendOtp(root,button){
-    var mobile=norm(root.querySelector('#aymMobile').value);showError(root,'');
-    if(mobile.length!==10){showError(root,'યોગ્ય 10 અંકનો મોબાઇલ નંબર નાખો.');return;}
-    state.mobile=mobile;button.disabled=true;
-    try{
-      state.config=state.config||await cfg();
-      // First check if this mobile hasn't registered yet so we can guide them straight to Registration!
-      try{
-        var checkRes=await regApi({action:'verify_mobile',mobile:mobile});
-        if(checkRes&&checkRes.status==='eligible'&&!String((checkRes.party||{}).email||'').trim()){
-          button.disabled=false;
-          var p=checkRes.party||{};
-          /* Masked server reply: only the hint is shown, never stored as input. */
-          state.regForm={mobile:mobile,name:'',fatherName:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
-          renderRegistrationFormStep(root);
-          return;
-        }
-      }catch(_){}
-      await otp({action:'send',mobile:mobile});
+  /* The OTP screen itself: reached from a number with ONE record and from a
+     number several records share, once the Party has picked his own. */
+  function showEmailOtpStep(root,button){
       setStepBadge(root,'પાસવર્ડ રીસેટ — ઈમેલ OTP');
       root.querySelector('h2').textContent='ઈમેલ ચકાસો';
       root.querySelector('.fields').innerHTML='<p>જો આ મોબાઇલ નંબર નોંધાયેલો હશે અને તેના રેકોર્ડમાં ઈમેલ હશે તો તેના પર OTP મોકલાયો છે. જો ઈમેલ ન હોય તો કોડ નહીં આવે — એ સ્થિતિમાં એડમિન પાસે પોતાની Partyમાં ઈમેલ ઉમેરાવો, અથવા એડમિનને પાસવર્ડ રીસેટ કરવા કહો.  આવેલ OTP (6 થી 10 અંક) નાખો. OTP ચકાસ્યા પછી તરત નવો Party પાસવર્ડ બનાવવાનો વિકલ્પ આવશે.</p><label for="aymEmailOtp">ઈમેલ OTP</label><input id="aymEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="ઈમેલમાં આવેલ કોડ">';
       var main=root.querySelector('[data-main]');main.textContent='ઈમેલ ચકાસો';main.onclick=function(){verifyOtp(root,this);};
       var set=root.querySelector('[data-set]');set.hidden=true;
       var reg=root.querySelector('[data-reg]');if(reg)reg.hidden=true;
-      button.disabled=false;root.querySelector('#aymEmailOtp').focus();
+      if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
+      var otpEl=root.querySelector('#aymEmailOtp');if(otpEl)otpEl.focus();
+  }
+  var resetSendMessages={party_mobile_ambiguous:'આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. નીચેમાંથી તમારો રેકોર્ડ પસંદ કરો.',party_email_not_configured:'આ Partyમાં હજી ઈમેલ રજિસ્ટર થયો નથી. “નવું રજિસ્ટ્રેશન” પર ક્લિક કરો.',otp_rate_limited:'ઘણા OTP પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',otp_unavailable:'ઈમેલ OTP સેવા હાલ ઉપલબ્ધ નથી. Supabase Auth અને email template તપાસો.'};
+  function showResetError(root,e,button){
+    showError(root,resetSendMessages[e&&e.code]||(e&&e.status?'OTP મોકલી શકાયો નથી (સેવા ભૂલ '+e.status+').':'OTP મોકલી શકાયો નથી. નોંધાયેલ mobile અને ઈમેલ તપાસો.'));
+    if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
+  }
+  /* The Party picked his record on the chooser; verify THAT record, then either
+     finish an unfinished registration or send the reset code to its e-mail. */
+  async function resumeReset(root,mobile,partyRef,button){
+    state.mobile=mobile;state.partyRef=String(partyRef||'');showError(root,'');
+    if(button){button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';}
+    try{
+      var res=null,registered=false;
+      try{
+        res=await regApi({action:'verify_mobile',mobile:mobile,party_ref:state.partyRef});
+      }catch(e){
+        if(e&&e.code==='party_already_registered')registered=true;else throw e;
+      }
+      if(!registered&&res&&res.status==='eligible'&&!String((res.party||{}).email||'').trim()){
+        var p=res.party||{};
+        state.partyRef=String(res.party_ref||state.partyRef||'');
+        state.regForm={mobile:mobile,name:'',fatherName:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
+        if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
+        renderRegistrationFormStep(root);
+        return;
+      }
+      if(res&&res.party_ref)state.partyRef=String(res.party_ref);
+      var sent=await otp({action:'send',mobile:mobile,party_ref:state.partyRef});
+      if(sent&&sent.status==='choose'&&Array.isArray(sent.candidates)&&sent.candidates.length){
+        if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
+        renderPartyChooser(root,mobile,sent.candidates,resetChooserHandlers(root,mobile,button));
+        return;
+      }
+      showEmailOtpStep(root,button);
     }catch(e){
-      var sendMessages={party_mobile_ambiguous:'આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate Party રેકોર્ડ સુધારવા પડશે.',party_email_not_configured:'આ Partyમાં હજી ઈમેલ રજિસ્ટર થયો નથી. “નવું રજિસ્ટ્રેશન” પર ક્લિક કરો.',otp_rate_limited:'ઘણા OTP પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',otp_unavailable:'ઈમેલ OTP સેવા હાલ ઉપલબ્ધ નથી. Supabase Auth અને email template તપાસો.'};
-      showError(root,sendMessages[e&&e.code]||(e&&e.status?'OTP મોકલી શકાયો નથી (સેવા ભૂલ '+e.status+').':'OTP મોકલી શકાયો નથી. નોંધાયેલ mobile અને ઈમેલ તપાસો.'));button.disabled=false;
+      showResetError(root,e,button);
+    }
+  }
+  function resetChooserHandlers(root,mobile,button){
+    return {badge:'પાસવર્ડ રીસેટ — તમારો રેકોર્ડ પસંદ કરો',hideSetLink:true,
+      pick:function(ref){resumeReset(root,mobile,ref,button);},
+      back:function(){startOtpFlow(root,mobile);}};
+  }
+  async function sendOtp(root,button){
+    var mobile=norm(root.querySelector('#aymMobile').value);showError(root,'');
+    if(mobile.length!==10){showError(root,'યોગ્ય 10 અંકનો મોબાઇલ નંબર નાખો.');return;}
+    state.mobile=mobile;state.partyRef='';button.disabled=true;
+    try{
+      state.config=state.config||await cfg();
+      // First check if this mobile hasn't registered yet so we can guide them straight to Registration!
+      try{
+        var checkRes=await regApi({action:'verify_mobile',mobile:mobile});
+        if(checkRes&&checkRes.status==='choose'&&Array.isArray(checkRes.candidates)&&checkRes.candidates.length){
+          button.disabled=false;
+          renderPartyChooser(root,mobile,checkRes.candidates,resetChooserHandlers(root,mobile,button));
+          return;
+        }
+        if(checkRes&&checkRes.status==='eligible'&&!String((checkRes.party||{}).email||'').trim()){
+          button.disabled=false;
+          var p=checkRes.party||{};
+          state.partyRef=String(checkRes.party_ref||'');
+          /* Masked server reply: only the hint is shown, never stored as input. */
+          state.regForm={mobile:mobile,name:'',fatherName:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
+          renderRegistrationFormStep(root);
+          return;
+        }
+        if(checkRes&&checkRes.party_ref)state.partyRef=String(checkRes.party_ref);
+      }catch(_){}
+      await otp({action:'send',mobile:mobile,party_ref:state.partyRef});
+      showEmailOtpStep(root,button);
+    }catch(e){
+      showResetError(root,e,button);
     }
   }
   async function verifyOtp(root,button){
@@ -565,7 +674,7 @@
     if(token.length<6||token.length>10){showError(root,'ઈમેલમાં આવેલ 6 થી 10 અંકનો OTP નાખો.');return;}
     button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';
     try{
-      var result=await otp({action:'verify',mobile:state.mobile,token:token}),session=result.session||{},user=result.user||{};
+      var result=await otp({action:'verify',mobile:state.mobile,token:token,party_ref:state.partyRef||''}),session=result.session||{},user=result.user||{};
       if(!session.access_token||!session.refresh_token||!user.id||!user.email)throw new Error('invalid_code');
       state.emailSession=session;state.email=String(user.email||'').trim().toLowerCase();
       setStepBadge(root,'પાસવર્ડ રીસેટ — નવો પાસવર્ડ');
@@ -573,7 +682,7 @@
       root.querySelector('.fields').innerHTML='<p>હવે તમારો Party પાસવર્ડ બનાવો. આગળથી Party Loginમાં આ જ મોબાઇલ અને પાસવર્ડ વાપરો. આ પાસવર્ડ Admin loginથી અલગ છે.</p><label for="aymNewPartyPassword">નવો Party પાસવર્ડ</label><input id="aymNewPartyPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="ઓછામાં ઓછા 8 અક્ષર"><label for="aymConfirmPartyPassword">પાસવર્ડ ફરી લખો</label><input id="aymConfirmPartyPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="પાસવર્ડની પુષ્ટિ">';
       button.disabled=false;button.textContent='Party પાસવર્ડ સેટ કરો';button.onclick=function(){setPassword(root,this);};root.querySelector('#aymNewPartyPassword').focus();
     }catch(e){
-      var verifyMessages={party_mobile_ambiguous:'આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate Party રેકોર્ડ સુધારવા પડશે.',invalid_code:'OTP ખોટો છે અથવા તેની સમયમર્યાદા પૂરી થઈ છે. ફરીથી OTP મંગાવીને પ્રયાસ કરો.'};
+      var verifyMessages={party_mobile_ambiguous:'આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. મોબાઇલ ફરી નાખો — પછી તમારો રેકોર્ડ પસંદ કરવાની યાદી આવશે.',invalid_code:'OTP ખોટો છે અથવા તેની સમયમર્યાદા પૂરી થઈ છે. ફરીથી OTP મંગાવીને પ્રયાસ કરો.'};
       showError(root,verifyMessages[e&&e.code]||(e&&e.status?'ઈમેલ verification સેવા તરફથી ભૂલ ('+e.status+') આવી.':'OTP verify થઈ શક્યો નથી. ફરીથી OTP મંગાવો અને પ્રયાસ કરો.'));button.disabled=false;button.textContent='ઈમેલ ચકાસો';
     }
   }
@@ -586,14 +695,14 @@
     try{
       var c=state.config, result=await postJson(c.url+'/functions/v1/party-password-auth',{
         apikey:c.key,Authorization:'Bearer '+state.emailSession.access_token,'Content-Type':'application/json'
-      },{action:'set_password',mobile:state.mobile,password:password});
+      },{action:'set_password',mobile:state.mobile,password:password,party_ref:state.partyRef||''});
       if(!result||result.ok!==true)throw new Error('party_password_setup_failed');
       passwordSaved=true;
       await signIn(root,password);
     }catch(e){
       var setupMessages={
         party_email_mobile_mismatch:'આ મોબાઇલ અને verified ઈમેલ એક જ synchronized Party રેકોર્ડમાં મળતા નથી. Adminએ Partyનું મોબાઇલ/ઈમેલ સાચું કરીને Sync કરવું પડશે.',
-        party_mobile_ambiguous:'આ મોબાઇલ નંબર એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate રેકોર્ડ સુધારવા પડશે.',
+        party_mobile_ambiguous:'આ મોબાઇલ નંબર એકથી વધુ Party રેકોર્ડમાં છે. પસંદ કરેલો રેકોર્ડ મળ્યો નથી — ફરી “પાસવર્ડ ભૂલાયો?” થી શરૂ કરો.',
         email_verification_required:'ઈમેલ ચકાસણી પૂરી થઈ નથી. નોંધાયેલા ઈમેલનો OTP ફરીથી verify કરો.'
       };
       var detail=setupMessages[e&&e.code]||(e&&e.status?'પાસવર્ડ setup સેવા તરફથી ભૂલ ('+e.status+') આવી.':'પાસવર્ડ setup સેવા પૂર્ણ થઈ નથી. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.');
@@ -602,6 +711,7 @@
   }
   function currentMobile(){var input=document.getElementById('loginUsername');return input&&input.value||'';}
   function startOtpFlow(root,prefill){
+    state.partyRef='';
     showError(root,'');
     setStepBadge(root,'પાસવર્ડ સેટ / રીસેટ');
     root.querySelector('h2').textContent='પાસવર્ડ સેટ / રીસેટ';

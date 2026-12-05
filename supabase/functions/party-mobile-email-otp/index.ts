@@ -1,3 +1,4 @@
+import { maskRegistrationProfile } from '../_shared/mask.ts';
 import {
   clientIp,
   corsFor,
@@ -38,7 +39,7 @@ async function serviceGet(url: string, serviceKey: string, path: string): Promis
   return Array.isArray(body) ? body : null;
 }
 
-type LedgerCandidate = { organization_id: string; party_ref: string; email: string };
+type LedgerCandidate = { organization_id: string; party_ref: string; email: string; name: string; fatherName: string };
 
 /* A snapshot whose sync key marks it as a pre-sync / pre-zero copy is a
    historical backup, not the ledger the Admin is working with. Login
@@ -77,7 +78,15 @@ async function ledgerPartiesByMobile(url: string, serviceKey: string, mobile: st
         if (!ref || lastTen(party?.mobile) !== mobile) continue;
         const email = String(party?.email || '').trim().toLowerCase();
         const identity = orgId + ':' + ref;
-        if (!found.has(identity)) found.set(identity, { organization_id: orgId, party_ref: ref, email });
+        if (!found.has(identity)) {
+          found.set(identity, {
+            organization_id: orgId,
+            party_ref: ref,
+            email,
+            name: String(party?.name || '').trim(),
+            fatherName: String(party?.fatherName || party?.guardianName || '').trim(),
+          });
+        }
       }
     }
     if (rows.length < 500) break;
@@ -85,11 +94,11 @@ async function ledgerPartiesByMobile(url: string, serviceKey: string, mobile: st
   return Array.from((live.size ? live : backup).values());
 }
 
-async function findPartyIdentity(url: string, serviceKey: string, mobile: string): Promise<PartyLookup> {
-  const matches = await ledgerPartiesByMobile(url, serviceKey, mobile);
-  if (matches.length !== 1) return { identity: null, ambiguous: matches.length > 1, deliverable: false };
-  const match = matches[0];
-
+/* Which identity (readable e-mail, or the opaque portal key) belongs to ONE
+   Party record. Resolving the record is a separate step now: a number that
+   several records share is answered with a list to choose from, never with the
+   old "the Admin must repair this duplicate" dead end. */
+async function identityFor(url: string, serviceKey: string, match: LedgerCandidate): Promise<PartyLookup> {
   /* A real address in the ledger is a readable inbox, so it wins; a Party with
      no address still resets through its portal key (nothing is delivered, and
      the screen says so) instead of being told the account does not exist. */
@@ -120,13 +129,21 @@ async function findPartyIdentity(url: string, serviceKey: string, mobile: string
   return { identity: ledgerMail || null, ambiguous: false, deliverable: Boolean(ledgerMail) };
 }
 
-/* Auth only sends a one-time code to an address that already has a user, and a
-   Party who was given an address AFTER their password account was created has
-   none: the reset died with otp_unavailable and the Admin had no way to repair
-   it from the app. Register the address once — confirmed, no password, no
-   membership, exactly what party-mobile-registration does for a new Party —
-   and send again. Whoever reads that mailbox is who the ledger says the Party
-   is, which is the same trust the reset already relies on. */
+/* A masked hint ("Rameshbhai P.", "r***@gmail.com") is enough to recognise your
+   own record; the address, occupation and the raw number never leave here. */
+function chooseList(matches: LedgerCandidate[]) {
+  return matches.map((match) => {
+    const masked = maskRegistrationProfile(match);
+    return {
+      party_ref: match.party_ref,
+      name: masked.name,
+      fatherName: masked.fatherName,
+      email: masked.email,
+      hasEmail: Boolean(match.email),
+    };
+  });
+}
+
 async function sendOtp(url: string, serviceKey: string, publishable: string, identity: string): Promise<Response> {
   const request = () => fetch(url + '/auth/v1/otp', {
     method: 'POST',
@@ -153,9 +170,10 @@ async function handle(request: Request): Promise<Response> {
   const publishable = publishableKey();
   if (!url || !serviceKey || !publishable) return json({ error: 'function_not_configured' }, 500);
 
-  let input: { action?: string; mobile?: string; token?: string };
+  let input: { action?: string; mobile?: string; token?: string; party_ref?: string };
   try { input = await request.json(); } catch (_) { return json({ error: 'invalid_request' }, 400); }
   const mobile = lastTen(input.mobile);
+  const partyRef = String(input.party_ref || '').trim();
   if (!mobile) return json({ error: 'invalid_request' }, 400);
   if (input.action !== 'send' && input.action !== 'verify') return json({ error: 'invalid_request' }, 400);
 
@@ -164,12 +182,27 @@ async function handle(request: Request): Promise<Response> {
   if (input.action === 'verify' && (tooMany('otp-verify:' + mobile, 10, 15 * 60_000) || tooMany('otp-verify-ip:' + ipKey(ip), 60, 15 * 60_000))) return json({ error: 'otp_rate_limited' }, 429);
 
   try {
-    const lookup = await findPartyIdentity(url, serviceKey, mobile);
+    const matches = await ledgerPartiesByMobile(url, serviceKey, mobile);
+    let lookup: PartyLookup;
+    if (partyRef) {
+      const match = matches.find((candidate) => candidate.party_ref === partyRef);
+      if (!match) return json({ error: 'invalid_party_reference' }, 400);
+      lookup = await identityFor(url, serviceKey, match);
+    } else if (matches.length === 1) {
+      lookup = await identityFor(url, serviceKey, matches[0]);
+    } else if (matches.length > 1) {
+      /* One number, several Party records — a shared handset or the same person
+         kept twice. Ask which record is his instead of refusing the reset. */
+      if (input.action === 'send') return json({ ok: true, status: 'choose', candidates: chooseList(matches) });
+      return json({ error: 'party_mobile_ambiguous' }, 409);
+    } else {
+      lookup = { identity: null, ambiguous: false, deliverable: false };
+    }
     const identity = lookup.identity;
     if (input.action === 'send') {
       // Do not report success unless a unique Party identity was found and Auth
       // accepted the OTP. Same reply either way: no phone-number enumeration.
-      if (lookup.ambiguous || !identity) return json({ ok: true });
+      if (!identity) return json({ ok: true });
       const response = lookup.deliverable
         ? await sendOtp(url, serviceKey, publishable, identity)
         : await fetch(url + '/auth/v1/otp', {
@@ -190,7 +223,6 @@ async function handle(request: Request): Promise<Response> {
     }
 
     const token = String(input.token || '').replace(/\D/g, '');
-    if (lookup.ambiguous) return json({ error: 'party_mobile_ambiguous' }, 409);
     if (!identity || token.length < 6 || token.length > 10) return json({ error: 'invalid_code' }, 400);
     const response = await fetch(url + '/auth/v1/verify', {
       method: 'POST',
