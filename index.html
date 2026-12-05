@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JED43N5JfaNSmQT8nD8WDqA+C/yba59GhynUT662Dhk=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-KCXfMhoWf7jsgHDv3RmAq89odPaAmXEzFqDN0SiUtU0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-LvbOCL3sJ9ZePPuznUsoFalkWx+LeyhUa81iTXdtesc=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-ijM4raC33XgE+swisr4jI4v2vQEtYT2ReOc1TXqT8x8=' 'sha256-jfTLmG3NwAJbtNOAeXi1JnCC0Hys0tYBzkqbkWU1SWU=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-o0cBnqfBjIxoFhPg6cNptXU5eRRJHN85pu/6RAtJToo=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-x/n4fciTmFh4xAhJs2JopaI58IDRIkuHQZsp4dyJl04=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/bMDovGHYQgn/LLQybZdrbjYSZcpAczkVlEQDVCyHAY=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-KCXfMhoWf7jsgHDv3RmAq89odPaAmXEzFqDN0SiUtU0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-LvbOCL3sJ9ZePPuznUsoFalkWx+LeyhUa81iTXdtesc=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-MohDtiHjW7e+XJWBL8KnsBrOOUfunYMtFs38blohsB8=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-aEgz3vOmKRoTz8BTGka0fTmWzzd70ThitAVSwdM2+1Y=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-coWJAhEqa2943HbM9OXIRYiLNza0lR+/PqX8ZEBe2vI=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-jfTLmG3NwAJbtNOAeXi1JnCC0Hys0tYBzkqbkWU1SWU=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-x/n4fciTmFh4xAhJs2JopaI58IDRIkuHQZsp4dyJl04=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: viewport can never scroll and no scrollbar may paint —
    these apply before the first frame (the login splash would otherwise
@@ -10252,7 +10252,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.161</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.162</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -10360,7 +10360,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
 <span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.161</span></span>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.162</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -19785,6 +19785,7 @@ LedgerFeatures.qr = {
           <div style="font-weight:800;font-size:1.05rem;color:var(--navy);">${esc(p.name)}</div>
           <div><i class="fas fa-mobile-alt"></i> ${esc(p.mobile || 'મોબાઇલ નથી')}</div>
           ${p.fatherName || p.guardianName ? `<div>Father: ${esc(p.fatherName || p.guardianName)}</div>` : ''}
+          ${p.birthDate ? `<div>Birth date: ${esc(p.birthDate)}</div>` : ''}
           ${p.address ? `<div>Address: ${esc(p.address)}</div>` : ''}
           <div style="font-size:.66rem;color:var(--gray-500);word-break:break-all;">ID: ${esc(p.id)}</div>
         </div>
@@ -29196,7 +29197,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.161', code: 161 };
+var APP = { version: '1.2.162', code: 162 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -35289,11 +35290,11 @@ var APP = { version: '1.2.161', code: 161 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.161",
-  "code": 161,
+  "version": "1.2.162",
+  "code": 162,
   "date": "2026-12-05",
-  "notes": "પાર્ટી લોન કે જામીન ફોર્મ મોકલે એટલે સીધું તેની ‘મારી અરજીઓ’ યાદી ખૂલે — ડેસબોર્ડ પર કેટલી અરજી બાકી છે એ ગણતરી સાથે દેખાય, દરેક અરજી પર સ્થિતિ અને ‘કોણે નિર્ણય કર્યો’ નામ-તારીખ સાથે દેખાય; એડમિન અને તેની સત્તા ધરાવતો સમીક્ષક બંને નિર્ણય લઈ શકે, એકબીજાનો નિર્ણય પોતાની સ્ક્રીન પર જુએ, અને સમીક્ષકને ફક્ત લોન/જામીન અરજી જ દેખાય — લેજર નહીં.",
-  "versionCode": 161
+  "notes": "પાર્ટી રજીસ્ટ્રેશન ફોર્મમાં હવે ‘જન્મ તારીખ’ પણ પૂછાય છે — ભવિષ્યની કે 1900 પહેલાંની તારીખ ન ચાલે, અને સાચી તારીખ સીધી એડમિનના લેજરમાં પાર્ટીના રેકોર્ડ પર સેવ થાય; એડમિનની પાર્ટી વિગતમાં પણ દેખાય.",
+  "versionCode": 162
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
@@ -44751,6 +44752,16 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     if (on) { b._h = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="aympo-spin"></span>' + (label || 'રાહ જુઓ…'); }
     else { b.disabled = false; if (b._h) b.innerHTML = b._h; }
   }
+  /* A birth date that is empty, in the future, or before 1900 is a typo: the
+     form says so in Gujarati rather than letting the server refuse in English. */
+  function validBirth(value){
+    var v=String(value||'').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+    var d=new Date(v+'T00:00:00');
+    if(isNaN(d.getTime()))return false;
+    var today=new Date();today.setHours(0,0,0,0);
+    return d<=today && d>=new Date('1900-01-01T00:00:00');
+  }
   function field(label, id, attrs) {
     return '<div class="aympo-field"><label for="' + id + '">' + label + '</label>' +
       '<input id="' + id + '" ' + (attrs || '') + '></div>';
@@ -44792,6 +44803,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     b.innerHTML=field('પૂરું નામ <em>*</em>','aympoName','type="text" autocomplete="name" maxlength="160" placeholder="પાર્ટીનું પૂરું નામ"')+
       field('મોબાઇલ નંબર <em>*</em>','aympoMobile','type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10 અંકનો મોબાઇલ"')+
       field('પિતાનું નામ <em>*</em>','aympoFather','type="text" maxlength="160" placeholder="પિતાનું પૂરું નામ"')+
+      field('જન્મ તારીખ <em>*</em>','aympoBirth','type="date" min="1900-01-01" max="' + new Date().toISOString().slice(0,10) + '" autocomplete="bday"')+
       field('સરનામું <em>*</em>','aympoAddress','type="text" maxlength="300" placeholder="ગામ / શેરી / વિસ્તાર"')+
       field('વ્યવસાય','aympoOcc','type="text" maxlength="120" placeholder="વ્યવસાય (વૈકલ્પિક)"')+
       field('ઈમેલ આઈડી <em>*</em>','aympoEmail','type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com"')+
@@ -44800,14 +44812,15 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     setTimeout(function(){q('#aympoName').focus();},120);
   }
   function submitInviteRegistration(btn){
-    var name=(q('#aympoName').value||'').trim(),mobile=nMob(q('#aympoMobile').value),father=(q('#aympoFather').value||'').trim(),address=(q('#aympoAddress').value||'').trim(),occupation=(q('#aympoOcc').value||'').trim(),email=nMail(q('#aympoEmail').value);
+    var name=(q('#aympoName').value||'').trim(),mobile=nMob(q('#aympoMobile').value),father=(q('#aympoFather').value||'').trim(),address=(q('#aympoAddress').value||'').trim(),occupation=(q('#aympoOcc').value||'').trim(),email=nMail(q('#aympoEmail').value),birth=(q('#aympoBirth')?q('#aympoBirth').value:'').trim();
     err('');
     if(name.length<3)return err('પાર્ટીનું પૂરું નામ લખો.');
     if(!mobile)return err('યોગ્ય 10 અંકનો મોબાઇલ નંબર નાખો.');
     if(father.length<2)return err('પિતાનું નામ લખો.');
+    if(!validBirth(birth))return err('જન્મ તારીખ નાખો — ભવિષ્યની કે 1900 પહેલાંની તારીખ ન ચાલે.');
     if(address.length<2)return err('સરનામું લખો.');
     if(!isEmail(email))return err('યોગ્ય ઈમેલ આઈડી લખો.');
-    S.name=name;S.mobile=mobile;S.father=father;S.address=address;S.occupation=occupation;S.email=email;S.mode='register';S.channel='email';
+    S.name=name;S.mobile=mobile;S.father=father;S.address=address;S.occupation=occupation;S.email=email;S.birth=birth;S.mode='register';S.channel='email';
     sendOtp(btn);
   }
 
@@ -44834,6 +44847,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       '<div class="aympo-chip"><i class="fas fa-phone"></i> ' + esc(S.mobile) + ' <b>સભ્ય યાદીમાં છે</b></div>' +
       field('પૂરું નામ <em>*</em>', 'aympoName', 'type="text" autocomplete="name" value="' + esc(party.name || '') + '"') +
       field('પિતાનું નામ <em>*</em>', 'aympoFather', 'type="text" value="' + esc(party.fatherName || party.guardianName || '') + '"') +
+      field('જન્મ તારીખ <em>*</em>', 'aympoBirth', 'type="date" min="1900-01-01" max="' + new Date().toISOString().slice(0,10) + '" autocomplete="bday" value="' + esc(party.birthDate || '') + '"') +
       field('સરનામું <em>*</em>', 'aympoAddress', 'type="text" placeholder="ગામ / શેરી" value="' + esc(party.address || '') + '"') +
       field('વ્યવસાય', 'aympoOcc', 'type="text" value="' + esc(party.occupation || '') + '"') +
       '<div class="aympo-field aympo-hi"><label for="aympoEmail">ઇમેલ આઇડી <em>*</em> <span class="aympo-req">ફરજિયાત</span></label>' +
@@ -44853,14 +44867,16 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     var addr = (q('#aympoAddress').value || '').trim();
     var occ = (q('#aympoOcc').value || '').trim();
     var email = nMail(q('#aympoEmail').value);
+    var birth = (q('#aympoBirth').value || '').trim();
     err('');
     if (name.length < 3) return err('પૂરું નામ લખો.');
     if (father.length < 2) return err('પિતાનું નામ લખો.');
+    if (!validBirth(birth)) return err('જન્મ તારીખ નાખો — ભવિષ્યની કે 1900 પહેલાંની તારીખ ન ચાલે.');
     if (addr.length < 2) return err('સરનામું લખો.');
     if (!email) return err('ઇમેલ આઇડી ફરજિયાત છે — વગર ઇમેલ OTP મોકલી શકાય નહીં.');
     if (!isEmail(email)) return err('ઇમેલ સાચો નથી લાગતો (દા.ત. name@gmail.com).');
     if (userByEmail(email)) return err('આ ઇમેલ પહેલેથી બીજા એકાઉન્ટમાં વપરાયેલો છે.');
-    S.name = name; S.father = father; S.address = addr; S.occupation = occ; S.email = email;
+    S.name = name; S.father = father; S.address = addr; S.occupation = occ; S.email = email; S.birth = birth;
     S.mode = 'register';
     sendOtp(btn);
   }
@@ -45083,7 +45099,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     try{
       var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.registrationInvite));
       var tokenHash=Array.from(new Uint8Array(digest)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');
-      await window.AYMPO.registerPartyByInvite(tokenHash,{name:S.name,mobile:S.mobile,fatherName:S.father,address:S.address,occupation:S.occupation},S.emailAuth);
+      await window.AYMPO.registerPartyByInvite(tokenHash,{name:S.name,mobile:S.mobile,fatherName:S.father,address:S.address,occupation:S.occupation,birthDate:S.birth},S.emailAuth);
       var config=await phoneAuthConfig(),response=await fetch(config.url+'/functions/v1/party-password-auth',{method:'POST',headers:{apikey:config.key,Authorization:'Bearer '+S.emailAuth.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'set_password',mobile:S.mobile,password:password})});
       var result=await response.json().catch(function(){return null;});
       if(!response.ok||!result||result.ok!==true){var failure=new Error(result&&result.error||'party_password_setup_failed');failure.saved=true;throw failure;}
@@ -45096,7 +45112,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
   function stepInviteDone(){
     S.registrationInvite='';setSteps(['વિગતો','ઈમેલ OTP','પાસવર્ડ'],3);
     var b=open('Party રજિસ્ટ્રેશન પૂર્ણ થયું','તમારી વિગતો સીધી Admin ledgerમાં સેવ થઈ ગઈ');
-    b.innerHTML='<div class="aympo-tick"><i class="fas fa-circle-check"></i> Email verify અને Party password set થઈ ગયું.</div><div class="aympo-kv"><div><span>Party</span><b>'+esc(S.name)+'</b></div><div><span>મોબાઇલ</span><b>'+esc(S.mobile)+'</b></div><div><span>ઈમેલ</span><b>'+esc(S.email)+'</b></div></div><p class="aympo-note">Adminનું app online હોય તો Auto Sync ચાલુ હોવાથી નવી Party ટૂંક સમયમાં ત્યાં દેખાશે. Admin app બંધ હોય તો તે online થાય ત્યારે sync થશે.</p><button type="button" class="aympo-btn" id="aympoInviteLogin">Party Login પર જાઓ</button>';
+    b.innerHTML='<div class="aympo-tick"><i class="fas fa-circle-check"></i> Email verify અને Party password set થઈ ગયું.</div><div class="aympo-kv"><div><span>Party</span><b>'+esc(S.name)+'</b></div><div><span>મોબાઇલ</span><b>'+esc(S.mobile)+'</b></div><div><span>ઈમેલ</span><b>'+esc(S.email)+'</b></div>'+(S.birth?'<div><span>જન્મ તારીખ</span><b>'+esc(S.birth)+'</b></div>':'')+'</div><p class="aympo-note">Adminનું app online હોય તો Auto Sync ચાલુ હોવાથી નવી Party ટૂંક સમયમાં ત્યાં દેખાશે. Admin app બંધ હોય તો તે online થાય ત્યારે sync થશે.</p><button type="button" class="aympo-btn" id="aympoInviteLogin">Party Login પર જાઓ</button>';
     q('#aympoInviteLogin').onclick=function(){close();if(window.AYMPartyPasswordLogin)window.AYMPartyPasswordLogin.open(S.mobile);};
   }
 
@@ -45135,6 +45151,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       party.guardianName = S.father || party.guardianName || '';
       party.address = S.address || party.address || '';
       party.occupation = S.occupation || party.occupation || '';
+      party.birthDate = S.birth || party.birthDate || '';
       party.email = S.email;
       party.mobile = S.mobile;
       party.registeredAt = new Date().toISOString();
@@ -46196,7 +46213,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       var config=await phoneAuthConfig();
       var response=await fetch(config.url+'/rest/v1/rpc/aym_register_party_by_invite',{
         method:'POST',headers:{apikey:config.key,Authorization:'Bearer '+emailSession.access_token,'Content-Type':'application/json'},
-        body:JSON.stringify({p_token_hash:String(tokenHash||''),p_name:profile.name,p_mobile:profile.mobile,p_father_name:profile.fatherName,p_address:profile.address,p_occupation:profile.occupation||''})
+        body:JSON.stringify({p_token_hash:String(tokenHash||''),p_name:profile.name,p_mobile:profile.mobile,p_father_name:profile.fatherName,p_address:profile.address,p_occupation:profile.occupation||'',p_birth_date:profile.birthDate||null})
       });
       var result=await response.json().catch(function(){return null;});
       if(!response.ok){
