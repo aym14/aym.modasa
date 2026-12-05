@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+/*
+ * tools/party-chrome.test.cjs — a Party's page carries a Party's chrome.
+ *
+ * The Party's main page used to arrive with two pieces of Admin furniture:
+ * the "બધું / રોકડ / બેંક" account tabs above the KPI row, and the words
+ * "Live Sync" written next to the sync dot. Neither belongs there — the tabs
+ * filter the Admin ledger and a Party only ever reads their own rows, and the
+ * Party asked for the dot alone. Rounding that off, a squeezed header cut the
+ * version chip to "V1.2.14", and the floating "એડમિને વિનંતી" pill sat on top
+ * of the last row of task tiles.
+ *
+ * Run: node tools/party-chrome.test.cjs
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+
+let failures = 0;
+function check(name, fn) {
+  try {
+    const detail = fn();
+    console.log('  ok    ' + name + (detail ? ' — ' + detail : ''));
+  } catch (error) {
+    failures += 1;
+    console.log('  FAIL  ' + name + ' — ' + error.message);
+  }
+}
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+const html = read('site/index.html');
+const rootHtml = read('index.html');
+const syncChrome = html.slice(html.indexOf('LedgerFeatures.shell.syncPartyChrome = function'),
+  html.indexOf('LedgerFeatures.shell.switchView = function'));
+
+console.log('Party chrome — no account tabs, dot-only sync, nothing clipped');
+
+check('એકાઉન્ટ ટૅબ એડમિનની છે — પાર્ટી પર છુપાય છે', () => {
+  assert(html.includes('id="accountTabsHome"'), 'the Admin account tabs are missing');
+  assert(/tabs\.style\.display = admin \? '' : 'none'/.test(syncChrome),
+    'syncPartyChrome must hide the account tabs for anyone who is not an Admin');
+  assert(/const admin = isAdmin\(\)/.test(syncChrome), 'the decision must come from the role');
+  return 'admin keeps them, Party does not';
+});
+
+check('દરેક વ્યૂ બદલાવે એ ગોઠવણ ચાલે છે', () => {
+  const at = html.indexOf('LedgerFeatures.shell.switchView = function (viewName) {');
+  assert(at > 0, 'switchView is missing');
+  const body = html.slice(at, at + 4000);
+  assert(/LedgerFeatures\.shell\.syncPartyChrome\(\)/.test(body),
+    'switchView must settle the Party chrome on every view change');
+  return 'called from switchView';
+});
+
+check('સિંક બેજ પાર્ટી પર ફક્ત ટપકું છે', () => {
+  assert(/classList\.toggle\('is-dot-only', !admin\)/.test(syncChrome),
+    'the Party sync badge must carry is-dot-only from the role, not from a flag left by a page');
+  assert(html.includes('#syncStatusBadge.is-dot-only .sync-ico'), 'the dot-only rule is missing');
+  return 'dot only';
+});
+
+check('પાર્ટીના ત્રણ આંકડા એડમિન ફિલ્ટરથી સાંકડા ન થાય', () => {
+  const at = html.indexOf('LedgerFeatures.settings.updatePartyDashboard = function () {');
+  const body = html.slice(at, at + 1600);
+  assert(/if \(isAdmin\(\) && activeFilters\.accountType/.test(body),
+    'the account filter must be an Admin-only narrowing on the Party dashboard');
+  return 'whole account, always';
+});
+
+check('વર્ઝન ચિપ કપાય નહીં, બ્રાન્ડ બે લીટી લે', () => {
+  assert(/\.sub \.aym-ver-chip\{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important/.test(html),
+    'the version chip must keep its own width so "v1.2.x" is never cut');
+  assert(/\.brand \.sub\{display:flex!important/.test(html), 'the chip row must be allowed to overflow');
+  assert(/-webkit-line-clamp:2!important[^}]*white-space:normal!important/.test(html),
+    'on a phone the org name must be allowed two lines instead of being clipped');
+  return 'full chip · two-line brand';
+});
+
+check('તરતું “એડમિને વિનંતી” બટન ટાઇલ ઉપર ન આવે', () => {
+  assert(/#viewPartyDashboard\{padding-bottom:104px!important\}/.test(html),
+    'the Party page must end below the floating request pill');
+  return '104px of room';
+});
+
+check('root અને site — બંને પાનાં એક જ', () => {
+  assert(rootHtml === html, 'index.html and site/index.html must stay identical');
+  return 'identical';
+});
+
+check('package.json આ ફાઇલ npm test માં ચલાવે છે', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert(String((pkg.scripts && pkg.scripts.test) || '').includes('party-chrome.test.cjs'),
+    'npm test does not run tools/party-chrome.test.cjs');
+  return 'wired into npm test';
+});
+
+if (failures) {
+  console.log('\nFAIL: ' + failures + ' Party chrome check(s) failed');
+  process.exit(1);
+}
+console.log('PASS: a Party sees a Party page — three figures, one dot, nothing cut');
