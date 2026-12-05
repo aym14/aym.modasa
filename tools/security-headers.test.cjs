@@ -167,14 +167,17 @@ check('the Edge Function and the self-hosted server mask a profile identically',
   return samples.length + ' names + ' + emails.length + ' emails agree';
 });
 
-check('verify_mobile in both code paths returns a masked profile', () => {
+check('verify_mobile in both code paths returns the preview profile', () => {
   const edge = sources.get('party-mobile-registration');
   const server = fs.readFileSync(path.join(ROOT, 'server', 'index.mjs'), 'utf8');
-  /* The chooser added the record's ref to that same masked object ("which
-     record is mine?" needs something stable to send back), so the masker has to
-     sit on either the plain or the Object.assign() form — never be absent. */
-  assert(/party: (?:Object\.assign\()?maskRegistrationProfile\(target\)/.test(edge), 'the Edge Function must mask the prefill');
-  assert(/party: maskRegistrationProfile\(target\)/.test(server), 'the self-hosted server must mask the prefill');
+  /* The pre-OTP reply names the Party in full (he has to recognise his own
+     record), so the guard is now on previewProfile(): the same shape in both
+     code paths, and the address / occupation / full e-mail still withheld. */
+  assert(/party: (?:Object\.assign\()?previewProfile\(target\)/.test(edge), 'the Edge Function must use the preview profile');
+  assert(/party: previewProfile\(target\)/.test(server), 'the self-hosted server must use the preview profile');
+  for (const [name, source] of [['edge', edge], ['server', server]]) {
+    assert(/address: ''/.test(source) && /occupation: ''/.test(source), name + ' previewProfile must blank the address and occupation');
+  }
   return 'both mask';
 });
 

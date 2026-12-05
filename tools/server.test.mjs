@@ -187,11 +187,12 @@ try {
   });
   assert.equal(vmOk.status, 200);
   const vmJson = await vmOk.json();
-  // Pre-OTP prefill is masked: this endpoint answers before the caller proves it
-  // owns the number, so no address, occupation or full email may come back here.
+  // Pre-OTP prefill: the name is the Party's own and is shown in full so he can
+  // recognise his record, but this answers before the caller proves he owns the
+  // number, so no address, occupation or full e-mail may come back here.
   assert.equal(vmJson.status, 'eligible');
   assert.equal(vmJson.masked, true, 'the self-hosted prefill is flagged as masked');
-  assert.equal(vmJson.party.name, 'Sureshbhai S.');
+  assert.equal(vmJson.party.name, 'Sureshbhai Shah');
   assert.equal(vmJson.party.address, '', 'address must not leak before verification');
   assert.equal(vmJson.party.occupation, '', 'occupation must not leak before verification');
   assert.ok(!JSON.stringify(vmJson).includes('Modasa Bazaar'), 'no address anywhere in the reply');
@@ -332,7 +333,7 @@ try {
     body: JSON.stringify({ action: 'verify_mobile', mobile: '9988776656' }),
   });
   assert.equal(vmBackup.status, 200, 'a backup copy of the same number is not a duplicate');
-  assert.equal((await vmBackup.json()).party.name, 'Kiranbhai P.');
+  assert.equal((await vmBackup.json()).party.name, 'Kiranbhai Parmar', 'the full name is shown so the Party recognises the record');
 
   const sfBackup = await fetch(`${baseUrl}/api/party-registration`, {
     method: 'POST',

@@ -132,16 +132,16 @@ async function identityFor(url: string, serviceKey: string, match: LedgerCandida
 /* A masked hint ("Rameshbhai P.", "r***@gmail.com") is enough to recognise your
    own record; the address, occupation and the raw number never leave here. */
 function chooseList(matches: LedgerCandidate[]) {
-  return matches.map((match) => {
-    const masked = maskRegistrationProfile(match);
-    return {
-      party_ref: match.party_ref,
-      name: masked.name,
-      fatherName: masked.fatherName,
-      email: masked.email,
-      hasEmail: Boolean(match.email),
-    };
-  });
+  return matches.map((match) => ({
+    party_ref: match.party_ref,
+    /* The full name is what makes the list usable: two people in one family
+       often share a surname and a handset, and "ABBAS A." cannot tell them
+       apart. The address stays masked — it is never needed to choose. */
+    name: String(match.name || '').trim(),
+    fatherName: String(match.fatherName || '').trim(),
+    email: maskRegistrationProfile(match).email,
+    hasEmail: Boolean(match.email),
+  }));
 }
 
 async function sendOtp(url: string, serviceKey: string, publishable: string, identity: string): Promise<Response> {

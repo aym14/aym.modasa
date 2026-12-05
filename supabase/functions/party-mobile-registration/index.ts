@@ -308,17 +308,32 @@ async function restUpsert(url: string, serviceKey: string, path: string, body: u
  * OTP sent to that record's own e-mail (or, when the record publishes none, by
  * a unique e-mail he can receive) before anything is written.
  */
+/* What the caller may see before any OTP arrives: his own name in full, so he
+   can recognise his record in a list or in the form's placeholder, but never the
+   address, the occupation, or an address he could collect. The e-mail stays
+   masked — one letter and the domain is enough to say "yes, that is my inbox". */
+function previewProfile(party: { name?: string; fatherName?: string; email?: string }) {
+  const masked = maskRegistrationProfile(party);
+  return {
+    name: String(party?.name || '').trim(),
+    fatherName: String(party?.fatherName || '').trim(),
+    address: '',
+    occupation: '',
+    email: masked.email,
+  };
+}
+
 type Candidate = { party_ref: string; name: string; fatherName: string; email: string; hasEmail: boolean; registered: boolean };
 
 async function candidateList(url: string, serviceKey: string, matches: SnapshotCandidate[]): Promise<Candidate[]> {
   const out: Candidate[] = [];
   for (const match of matches) {
-    const masked = maskRegistrationProfile(match);
+    const shown = previewProfile(match);
     out.push({
       party_ref: match.party_ref,
-      name: masked.name,
-      fatherName: masked.fatherName,
-      email: masked.email,
+      name: shown.name,
+      fatherName: shown.fatherName,
+      email: shown.email,
       hasEmail: !!match.email,
       registered: await isAlreadyRegistered(url, serviceKey, match.organization_id, match.party_ref),
     });
@@ -405,7 +420,7 @@ async function handle(request: Request): Promise<Response> {
         ok: true,
         status: 'eligible',
         masked: true,
-        party: Object.assign(maskRegistrationProfile(target), { ref: target.party_ref }),
+        party: Object.assign(previewProfile(target), { ref: target.party_ref }),
         party_ref: target.party_ref,
       });
     }
