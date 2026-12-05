@@ -186,6 +186,7 @@
       setTimeout(function () {
         try { if (typeof window.startNewLoanForm === 'function') window.startNewLoanForm(); } catch (_) {}
         try { refreshPartyFormActions(); } catch (_) {}
+        setTimeout(function () { try { restoreLoanDraft(); } catch (_) {} }, 40);
       }, 120);
     } else if (type === 'guarantor_change') {
       if (typeof window.sidebarAction === 'function') window.sidebarAction('guarantorChange');
@@ -206,6 +207,311 @@
        sync brings it back, so the control is removed rather than faked. */
     var gcDelete = document.getElementById('btnGcDelete');
     if (gcDelete) gcDelete.style.display = 'none';
+    try { if (loanEditorOpen()) prepareLoanFormUx(); } catch (_) {}
+  }
+  /* ==================================================================
+     ઓનલાઇન ફોર્મ સરળતા (v1.2.166) — પાર્ટી ફોનમાં ફોર્મ ભરે એ માટે
+       ૧. અધૂરું ફોર્મ ફોનમાં જ સેવ થાય, ખોવાય નહીં
+       ૨. એડમિનની વિગતો (ફોર્મ નંબર, ફાઇલ ચાર્જ, ચેક, પાસ તારીખ) દેખાય નહીં
+       ૩. ચાર પગથિયાંની પટ્ટી — કઈ વિગત પૂરી થઈ એ તરત દેખાય
+       ૪. મોકલતાં પહેલાં "ઝલક" — ખાતરી કરીને મોકલો
+     ================================================================== */
+  var LOAN_DRAFT_KEY = 'aym_party_loan_draft_v1';
+
+  function uxStyle() {
+    if (document.getElementById('aymPartyFormUxStyle')) return;
+    var style = document.createElement('style');
+    style.id = 'aymPartyFormUxStyle';
+    style.textContent = [
+      '.lf-steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}',
+      '.lf-step{display:inline-flex;align-items:center;gap:6px;border:1px solid #D6DED9;background:#fff;color:#33463E;border-radius:999px;padding:6px 10px;font:inherit;font-size:.68rem;cursor:pointer}',
+      '.lf-step .n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#EDF1EE;font-size:.62rem;font-weight:700}',
+      '.lf-step.is-done{border-color:#9BD3B4;background:#EFFAF3;color:#14603C}',
+      '.lf-step.is-done .n{background:#1B7F4B;color:#fff}',
+      '.lf-draft-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#FFF8E5;border:1px solid #E3C56B;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:.68rem;color:#6B4E08;line-height:1.5}',
+      '.lf-draft-banner button{margin-left:auto;border:1px solid #E3C56B;background:#fff;border-radius:8px;padding:5px 9px;font:inherit;font-size:.66rem;color:#6B4E08;cursor:pointer}',
+      '.lf-problem{outline:2px solid #C2410C !important;outline-offset:1px;border-radius:6px}',
+      '#aymprReview{position:fixed;inset:0;z-index:100000;background:rgba(8,20,16,.62);display:flex;align-items:center;justify-content:center;padding:14px}',
+      '#aymprReview .rv-card{background:#fff;border-radius:14px;max-width:460px;width:100%;max-height:88vh;overflow:auto;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.28)}',
+      '#aymprReview h2{margin:0 0 4px;font-size:.98rem;color:#0E3B33}',
+      '#aymprReview .rv-sub{margin:0 0 10px;font-size:.68rem;color:#5B6B64;line-height:1.6}',
+      '#aymprReview dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:.72rem}',
+      '#aymprReview dt{color:#5B6B64;font-weight:600}',
+      '#aymprReview dd{margin:0;color:#12302A;font-weight:700;word-break:break-word}',
+      '#aymprReview .rv-note{margin:10px 0 0;font-size:.64rem;color:#7A6A2A;background:#FFF8E5;border:1px solid #E3C56B;border-radius:8px;padding:7px 9px;line-height:1.55}',
+      '#aymprReview .rv-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
+      '#aymprReview .rv-actions button{border-radius:9px;padding:9px 14px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;border:1px solid #CBD8D1;background:#fff;color:#33463E}',
+      '#aymprReview .rv-actions button[data-send]{background:#0E7569;border-color:#0E7569;color:#fff}'
+    ].join('');
+    document.head.appendChild(style);
+  }
+
+  function draftOwner() {
+    var session = null;
+    try { session = typeof window.CS === 'function' ? window.CS() : window.currentSession; } catch (_) {}
+    return String((session && (session.userId || session.id || session.name)) || 'party');
+  }
+  function loanEditorOpen() {
+    var host = document.getElementById('loanFormEditorView');
+    return !!(host && host.style.display !== 'none' && document.getElementById('loanFormPaper'));
+  }
+  function loanDraftClear() { try { localStorage.removeItem(LOAN_DRAFT_KEY); } catch (_) {} }
+  function loanDraftRead() {
+    try {
+      var raw = localStorage.getItem(LOAN_DRAFT_KEY);
+      if (!raw) return null;
+      var saved = JSON.parse(raw);
+      if (!saved || saved.owner !== draftOwner() || !saved.form) return null;
+      return saved;
+    } catch (_) { return null; }
+  }
+  function loanDraftWrite() {
+    if (!cloudPartySession() || !loanEditorOpen()) return;
+    if (typeof window.collectLoanFormFromUI !== 'function') return;
+    try {
+      var form = window.collectLoanFormFromUI();
+      var copy = JSON.parse(JSON.stringify(form || {}));
+      if (copy.photo && String(copy.photo).length > 1400000) delete copy.photo;
+      localStorage.setItem(LOAN_DRAFT_KEY, JSON.stringify({ owner: draftOwner(), at: new Date().toISOString(), form: copy }));
+      var mark = document.getElementById('lfDraftState');
+      if (mark) mark.textContent = 'આપોઆપ સેવ · ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    } catch (_) {}
+  }
+
+  function showDraftBanner(saved) {
+    var host = document.getElementById('loanFormPaper');
+    if (!host || document.getElementById('lfDraftBanner')) return;
+    var when = '';
+    try { when = saved && saved.at ? new Date(saved.at).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; } catch (_) {}
+    var bar = document.createElement('div');
+    bar.id = 'lfDraftBanner';
+    bar.className = 'lf-draft-banner';
+    bar.innerHTML = '<b>📝 તમારું અધૂરું ફોર્મ ફોનમાંથી પાછું આવ્યું' + (when ? ' (' + esc(when) + ')' : '') +
+      '</b><span id="lfDraftState">જ્યાં છોડ્યું ત્યાંથી ચાલુ છે</span>' +
+      '<button type="button" id="lfDraftStartOver">નવેસરથી શરૂ કરો</button>';
+    host.insertBefore(bar, host.firstChild);
+    var again = document.getElementById('lfDraftStartOver');
+    if (again) again.onclick = function () {
+      loanDraftClear();
+      bar.remove();
+      try { if (typeof window.startNewLoanForm === 'function') window.startNewLoanForm(); } catch (_) {}
+      setTimeout(function () { prepareLoanFormUx(); paintLoanSteps(); }, 80);
+    };
+  }
+
+  function restoreLoanDraft() {
+    if (!cloudPartySession() || !loanEditorOpen()) return;
+    var saved = loanDraftRead();
+    if (!saved) return;
+    var form = saved.form || {};
+    var touched = !!(
+      String(form.borrowerName || '').trim() &&
+      (String(form.reason || '').trim() ||
+        Number(form.planIdx) >= 0 ||
+        (form.guarantors || []).some(function (g) { return g && String(g.name || '').trim(); }))
+    );
+    if (!touched) return;
+    try { if (typeof window.loadLoanFormIntoUI === 'function') window.loadLoanFormIntoUI(form); } catch (_) { return; }
+    showDraftBanner(saved);
+    paintLoanSteps();
+  }
+
+  var LOAN_STEPS = [
+    { n: '૧', label: 'વિગત', target: '#lfApplicantSection' },
+    { n: '૨', label: 'લોન રકમ', target: '.loan-form-plan-selector' },
+    { n: '૩', label: 'જામીન', target: '#lfGuarantorsSection' },
+    { n: '૪', label: 'શરતો', target: '#lfTermsSection' }
+  ];
+  function buildLoanSteps() {
+    if (document.getElementById('lfPartySteps')) return;
+    var paper = document.getElementById('loanFormPaper');
+    if (!paper) return;
+    var host = paper.querySelector('.loan-form-body') || paper;
+    var bar = document.createElement('div');
+    bar.id = 'lfPartySteps';
+    bar.className = 'lf-steps';
+    bar.innerHTML = LOAN_STEPS.map(function (step, index) {
+      return '<button type="button" class="lf-step" data-lfstep="' + index + '">' +
+        '<span class="n">' + step.n + '</span><span class="t">' + step.label + '</span></button>';
+    }).join('');
+    host.insertBefore(bar, host.firstChild);
+    bar.querySelectorAll('[data-lfstep]').forEach(function (btn) {
+      btn.onclick = function () {
+        var step = LOAN_STEPS[Number(btn.getAttribute('data-lfstep'))];
+        var target = step ? paper.querySelector(step.target) : null;
+        if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    });
+  }
+
+  function paintLoanSteps() {
+    var bar = document.getElementById('lfPartySteps');
+    if (!bar) return;
+    var valueOf = function (id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+    var mobile = valueOf('lfBorrowerMobile').replace(/\D/g, '');
+    var detailDone = valueOf('lfBorrowerName').length >= 2 && mobile.length >= 10 && valueOf('lfReason').length >= 2;
+    var picker = document.getElementById('loanPlanMobileSelect');
+    var planDone = !!((picker && picker.value !== '') || document.querySelector('#loanPlansTbody tr.selected'));
+    var guarantorNames = Array.prototype.slice.call(document.querySelectorAll('#lfGuarantorSlots input[id$="Name"]'));
+    var guarantorsDone = guarantorNames.length > 0 && guarantorNames.every(function (el) { return String(el.value || '').trim().length >= 2; });
+    var terms = document.getElementById('lfTermsAccept');
+    var done = [detailDone, planDone, guarantorsDone, !!(terms && terms.checked)];
+    bar.querySelectorAll('[data-lfstep]').forEach(function (btn, index) {
+      var isDone = !!done[index];
+      btn.classList.toggle('is-done', isDone);
+      var mark = btn.querySelector('.n');
+      if (mark) mark.textContent = isDone ? '✓' : LOAN_STEPS[index].n;
+    });
+  }
+
+  /* The same paper form is the Admin's; the Party-facing extras must disappear the
+     moment this device is used by an Admin again, so visibility follows the role. */
+  function syncLoanUxRole() {
+    var party = cloudPartySession();
+    var details = document.getElementById('lfApplicationDetailsSection');
+    if (details) details.style.display = party ? 'none' : '';
+    var bar = document.getElementById('lfPartySteps');
+    if (bar) bar.style.display = party ? '' : 'none';
+    var banner = document.getElementById('lfDraftBanner');
+    if (banner && !party) banner.remove();
+  }
+  function prepareLoanFormUx() {
+    uxStyle();
+    syncLoanUxRole();
+    if (cloudPartySession()) {
+      buildLoanSteps();
+      paintLoanSteps();
+      wireLoanDraftAutosave();
+    }
+  }
+
+  function wireLoanDraftAutosave() {
+    if (window.__aymLoanDraftWired) return;
+    window.__aymLoanDraftWired = true;
+    /* the role can change on the same phone; the Party extras follow it */
+    setInterval(function () { if (loanEditorOpen()) { try { syncLoanUxRole(); } catch (_) {} } }, 1500);
+    var timer = null;
+    var queue = function () {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { timer = null; loanDraftWrite(); paintLoanSteps(); }, 700);
+    };
+    var insidePaper = function (target) {
+      return !!(target && target.closest && target.closest('#loanFormPaper'));
+    };
+    document.addEventListener('input', function (event) {
+      if (!cloudPartySession() || !insidePaper(event.target)) return;
+      queue();
+    }, true);
+    document.addEventListener('change', function (event) {
+      if (!cloudPartySession() || !insidePaper(event.target)) return;
+      queue();
+    }, true);
+    document.addEventListener('click', function (event) {
+      if (!cloudPartySession()) return;
+      var target = event.target && event.target.closest ? event.target : null;
+      if (!target) return;
+      if (target.closest('#loanPlansTbody tr') || target.closest('#lfPhotoBox') || target.closest('#lfTermsAccept')) queue();
+    }, true);
+  }
+
+  function scrollToLoanPart(selector) {
+    var paper = document.getElementById('loanFormPaper');
+    var target = paper && selector ? paper.querySelector(selector) : null;
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function flagProblem(el) {
+    if (!el) return;
+    try { el.classList.add('lf-problem'); } catch (_) {}
+    if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { if (el.focus) el.focus({ preventScroll: true }); } catch (_) {}
+    setTimeout(function () { try { el.classList.remove('lf-problem'); } catch (_) {} }, 2600);
+  }
+  /* "કઈ વિગત બાકી છે" — સંદેશ સાંભળીને સીધું એ જ ફીલ્ડ સુધી લઈ જાય */
+  function highlightLoanProblem(message) {
+    var text = String(message || '');
+    var guarantor = text.match(/જામીનદાર નં\.?\s*(\d)/);
+    if (guarantor) return flagProblem(document.getElementById('lfG' + guarantor[1] + 'Name'));
+    if (/શરતો/.test(text)) return flagProblem(document.getElementById('lfTermsAccept'));
+    if (/સ્લેબ|લોન રકમ/.test(text)) { flagProblem(document.getElementById('loanPlanMobileSelect')); return scrollToLoanPart('.loan-form-plan-selector'); }
+    if (/નામ/.test(text)) return flagProblem(document.getElementById('lfBorrowerName'));
+    if (/તારીખ/.test(text)) { var d = document.getElementById('lfDate'); if (d) { flagProblem(d); if (d.showPicker) { try { d.showPicker(); } catch (_) {} } } return; }
+    if (/મોબાઇલ|મોબાઈલ/.test(text)) return flagProblem(document.getElementById('lfBorrowerMobile'));
+    if (/કારણ|કારણો|હેતુ/.test(text)) return flagProblem(document.getElementById('lfReason'));
+    if (/સરનામ/.test(text)) return flagProblem(document.getElementById('lfAddress'));
+    if (/લોન પસંદ/.test(text)) return flagProblem(document.getElementById('gcLoanSelect'));
+  }
+
+  function money(value) {
+    var number = Number(value || 0);
+    return '₹' + (isFinite(number) ? number.toLocaleString('en-IN') : '0');
+  }
+  function reviewCard(title, subtitle, rows, note) {
+    uxStyle();
+    return new Promise(function (resolve) {
+      var old = document.getElementById('aymprReview');
+      if (old) old.remove();
+      var wrap = document.createElement('div');
+      wrap.id = 'aymprReview';
+      wrap.setAttribute('role', 'dialog');
+      wrap.setAttribute('aria-modal', 'true');
+      wrap.setAttribute('aria-label', title);
+      wrap.innerHTML = '<div class="rv-card"><h2>' + esc(title) + '</h2>' +
+        (subtitle ? '<p class="rv-sub">' + esc(subtitle) + '</p>' : '') +
+        '<dl>' + rows.map(function (row) {
+          return '<dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1] || '—') + '</dd>';
+        }).join('') + '</dl>' +
+        (note ? '<p class="rv-note">' + esc(note) + '</p>' : '') +
+        '<div class="rv-actions"><button type="button" data-back>✏️ સુધારો</button>' +
+        '<button type="button" data-send>✅ મોકલો</button></div></div>';
+      document.body.appendChild(wrap);
+      var finish = function (answer) {
+        var node = document.getElementById('aymprReview');
+        if (node) node.remove();
+        document.removeEventListener('keydown', onKey);
+        resolve(answer);
+      };
+      var onKey = function (event) { if (event.key === 'Escape') finish(false); };
+      document.addEventListener('keydown', onKey);
+      wrap.querySelector('[data-back]').onclick = function () { finish(false); };
+      wrap.querySelector('[data-send]').onclick = function () { finish(true); };
+      wrap.addEventListener('click', function (event) { if (event.target === wrap) finish(false); });
+      var sendBtn = wrap.querySelector('[data-send]');
+      if (sendBtn) { try { sendBtn.focus(); } catch (_) {} }
+    });
+  }
+
+  function loanReviewRows(payload) {
+    var valueOf = function (id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+    var data = payload.form_data || {};
+    var guarantors = (payload.guarantor_details || []).map(function (g) { return String(g && g.name || '').trim(); }).filter(Boolean);
+    /* the paper form is the source; the payload is the fallback, so a review
+       card never shows a dash where the Party did type something */
+    var name = valueOf('lfBorrowerName');
+    if (!name) { try { name = String((window.editingLoanForm && window.editingLoanForm.borrowerName) || '').trim(); } catch (_) {} }
+    var rows = [
+      ['અરજદાર', name],
+      ['મોબાઇલ', valueOf('lfBorrowerMobile') || String(payload.mobile || '')],
+      ['સરનામું', valueOf('lfAddress') || String(payload.address || '')],
+      ['લોન રકમ', money(payload.amount)]
+    ];
+    if (Number(data.installments) > 0) {
+      rows.push(['હપ્તા', data.installments + ' × ' + money(data.installmentAmount) +
+        (Number(data.lastAmount) > 0 && Number(data.lastAmount) !== Number(data.installmentAmount) ? ' (છેલ્લો ' + money(data.lastAmount) + ')' : '')]);
+    }
+    rows.push(['જામીનદાર', guarantors.join(', ')]);
+    rows.push(['કારણ', payload.purpose]);
+    if (payload.application_number) rows.push(['અરજી નંબર', payload.application_number]);
+    return rows;
+  }
+  function guarantorReviewRows(payload) {
+    var rows = [
+      ['લોન', payload.loan_reference],
+      ['હાલના જામીનદાર', payload.old_guarantor],
+      ['નવા જામીનદાર', payload.new_guarantor]
+    ];
+    if (payload.new_guarantor_mobile) rows.push(['નવા જામીનદારનો મોબાઇલ', payload.new_guarantor_mobile]);
+    rows.push(['કારણ', payload.reason]);
+    return rows;
   }
   window.AYMPartyRequests = window.AYMPartyRequests || {};
   window.AYMPartyRequests.openCloudTaskForm = openCloudTaskForm;
@@ -345,15 +651,39 @@
     return { kind: 'guarantor_change', payload: payload };
   }
 
-  function sendPartyForm(build) {
+  function sendPartyForm(build, review) {
+    var built;
     try {
-      var built = build();
+      built = build();
       if (!window.AYMPO || typeof window.AYMPO.submitPartyForm !== 'function') throw new Error('ઓનલાઇન અરજી તૈયાર નથી — પેજ ફરી ખોલો.');
-      return Promise.resolve(window.AYMPO.submitPartyForm(built.kind, built.payload));
     } catch (error) { return Promise.reject(error); }
+    var step = typeof review === 'function' ? Promise.resolve().then(function () { return review(built); }) : Promise.resolve(true);
+    return step.then(function (go) {
+      if (!go) {
+        var cancel = new Error('અરજી મોકલાઈ નથી — તમે સુધારવાનું પસંદ કર્યું.');
+        cancel.aymprCancelled = true;
+        throw cancel;
+      }
+      /* the draft stays on the phone until the server has really taken the
+         form, so a failed send does not cost the Party his typing */
+      return window.AYMPO.submitPartyForm(built.kind, built.payload).then(function (result) {
+        loanDraftClear();
+        return result;
+      });
+    });
   }
-  window.aymprSendLoanApplication = function () { return sendPartyForm(loanApplicationPayload); };
-  window.aymprSendGuarantorChange = function () { return sendPartyForm(guarantorChangePayload); };
+  window.aymprSendLoanApplication = function () {
+    return sendPartyForm(loanApplicationPayload, function (built) {
+      return reviewCard('અરજી મોકલતાં પહેલાં ઝલક', 'નીચેની વિગત એડમિને જશે. બરાબર હોય તો જ મોકલો.',
+        loanReviewRows(built.payload), 'મોકલ્યા પછી એડમિન સમીક્ષા કરશે અને નિર્ણય થતાં તમને ખબર પડશે.');
+    });
+  };
+  window.aymprSendGuarantorChange = function () {
+    return sendPartyForm(guarantorChangePayload, function (built) {
+      return reviewCard('જામીન ફેરફાર — ઝલક', 'આ અરજી એડમિનની મંજૂરી પછી જ અમલમાં આવશે.',
+        guarantorReviewRows(built.payload), 'મંજૂરી પહેલાં જૂના જામીનદાર જ જવાબદાર રહેશે.');
+    });
+  };
 
   /* one place that says what happened, so the button and the ledger's own save
      speak with the same voice */
@@ -370,6 +700,11 @@
       setTimeout(function () { try { showPartyMyStatus(); } catch (_) {} }, 420);
       return result;
     }).catch(function (error) {
+      if (error && error.aymprCancelled) {
+        if (typeof window.showToast === 'function') window.showToast('✏️ સુધારા માટે ફોર્મ ખુલ્લું છે');
+        throw error;
+      }
+      try { highlightLoanProblem(error && error.message); } catch (_) {}
       if (typeof window.showToast === 'function') window.showToast((error && error.message) || 'અરજી મોકલી શકાઈ નથી.');
       throw error;
     });
