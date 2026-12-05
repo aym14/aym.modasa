@@ -6,7 +6,7 @@
   function addStyle() {
     if (document.getElementById('aymPartyRequestStyle')) return;
     var style = document.createElement('style'); style.id = 'aymPartyRequestStyle';
-    style.textContent = '#'+modalId+'{position:fixed;inset:0;z-index:10020;background:#10201f99;display:grid;place-items:center;padding:16px;font:15px system-ui,sans-serif;color:#24332f}#'+modalId+' .aympr-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#f7faf8;border-radius:18px;padding:20px;box-shadow:0 14px 50px #0004}#'+modalId+' h2{margin:0 0 14px;font-size:1.25rem}#'+modalId+' label{display:block;font-weight:700;margin:12px 0 5px}#'+modalId+' input,#'+modalId+' textarea,#'+modalId+' select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:10px;background:white;font:inherit}#'+modalId+' textarea{min-height:125px;resize:vertical}#'+modalId+' .aympr-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}#'+modalId+' .aympr-actions button,#'+modalId+' .aympr-card-item button{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:#087f70;color:#fff}#'+modalId+' button.aympr-secondary{background:#e7eeea;color:#263b34}#'+modalId+' .aympr-error{color:#a33131;min-height:1.3em;margin-top:8px}#'+modalId+' .aympr-card-item{background:#fff;border:1px solid #dde7e1;border-radius:12px;padding:13px;margin:10px 0;overflow-wrap:anywhere}#'+modalId+' .aympr-meta{color:#5b6b64;font-size:.84rem;margin:5px 0}#'+modalId+' .aympr-message{white-space:pre-wrap;line-height:1.5;margin:8px 0}';
+    style.textContent = '.aympr-chat-request{display:inline-flex;align-items:center;gap:6px;margin-left:auto;border:1px solid #CBD8D1;background:#F2F7F4;color:#0A5C53;border-radius:999px;padding:7px 12px;font:inherit;font-size:.72rem;font-weight:800;cursor:pointer;white-space:nowrap}.aympr-chat-request:hover{background:#E3F2EE}@media (max-width:520px){.aympr-chat-request span{display:none}.aympr-chat-request{padding:8px 10px}}#'+modalId+'{position:fixed;inset:0;z-index:10020;background:#10201f99;display:grid;place-items:center;padding:16px;font:15px system-ui,sans-serif;color:#24332f}#'+modalId+' .aympr-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#f7faf8;border-radius:18px;padding:20px;box-shadow:0 14px 50px #0004}#'+modalId+' h2{margin:0 0 14px;font-size:1.25rem}#'+modalId+' label{display:block;font-weight:700;margin:12px 0 5px}#'+modalId+' input,#'+modalId+' textarea,#'+modalId+' select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:10px;background:white;font:inherit}#'+modalId+' textarea{min-height:125px;resize:vertical}#'+modalId+' .aympr-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}#'+modalId+' .aympr-actions button,#'+modalId+' .aympr-card-item button{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:#087f70;color:#fff}#'+modalId+' button.aympr-secondary{background:#e7eeea;color:#263b34}#'+modalId+' .aympr-error{color:#a33131;min-height:1.3em;margin-top:8px}#'+modalId+' .aympr-card-item{background:#fff;border:1px solid #dde7e1;border-radius:12px;padding:13px;margin:10px 0;overflow-wrap:anywhere}#'+modalId+' .aympr-meta{color:#5b6b64;font-size:.84rem;margin:5px 0}#'+modalId+' .aympr-message{white-space:pre-wrap;line-height:1.5;margin:8px 0}';
     document.head.appendChild(style);
   }
   function closeModal() { var old = document.getElementById(modalId); if (old) old.remove(); }
@@ -198,6 +198,26 @@
   }
   window.AYMPartyRequests = window.AYMPartyRequests || {};
   window.AYMPartyRequests.openCloudTaskForm = openCloudTaskForm;
+  window.AYMPartyRequests.showPartyForm = showPartyForm;
+  /* Where a Party goes to talk is the conversation screen, so the way to send a
+     formal request to the Admin sits in that screen's header — one tap, no tab
+     hunt, and it disappears again the moment the role changes. */
+  function ensurePartyChatRequest() {
+    if (!window.aymPartyReadOnlyCloud) return;
+    var session = null;
+    try { session = typeof window.CS === 'function' ? window.CS() : window.currentSession; } catch (_) {}
+    if (!session || session.role !== 'party') return;
+    var head = document.querySelector('#msgConversationPanel .msg-conversation-head');
+    if (!head) return;
+    if (!document.getElementById('aymprChatRequestBtn')) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'aymprChatRequestBtn'; btn.className = 'aympr-chat-request';
+      btn.innerHTML = '<i class="fas fa-envelope-open-text" aria-hidden="true"></i><span>એડમિને વિનંતી</span>';
+      btn.addEventListener('click', function () { showPartyForm(); });
+      head.appendChild(btn);
+    }
+  }
+  window.AYMPartyRequests.ensurePartyChatRequest = ensurePartyChatRequest;
   window.AYMPartyRequests.showMyStatus = showPartyMyStatus;
   window.AYMPartyRequests.showRequestForm = showPartyForm;
   window.AYMPartyRequests.showApplicationForm = showApplicationForm;
@@ -392,6 +412,19 @@
       try { if (window.aymPushNotify) window.aymPushNotify.badge(pending + open); } catch (_) {}
     } catch (_) {}
   }
+  /* The Admin's Home tile badge is the only signal that a Party is waiting, and it
+     used to move only when the inbox itself was opened — so a Party could send and
+     the Admin would never know. The count is now refreshed on the same mount tick
+     that paints it, at most every 30 seconds. */
+  var inboxCountAt = 0, inboxCountBusy = false;
+  function scheduleAdminInboxCount() {
+    if (!(window.isAdmin && window.isAdmin())) return;
+    var now = Date.now();
+    if (inboxCountBusy || now - inboxCountAt < 30000) return;
+    inboxCountAt = now; inboxCountBusy = true;
+    try { refreshAdminInboxCount().then(function () { inboxCountBusy = false; }, function () { inboxCountBusy = false; }); }
+    catch (_) { inboxCountBusy = false; }
+  }
   function firstText() {
     for (var i = 0; i < arguments.length; i++) {
       var v = arguments[i];
@@ -539,6 +572,7 @@
       /* The ledger re-renders loan/guarantor editors on its own schedule, so the
          Party-only action labels are re-applied on every mount tick. */
       refreshPartyFormActions();
+      ensurePartyChatRequest();
       return;
     }
     var button = document.getElementById(buttonId);
@@ -548,16 +582,11 @@
        (પાર્ટી અરજીઓ); only its unread count is painted on that tile. */
     if (button) button.remove();
     nsPaintAdminInboxBadge();
+    scheduleAdminInboxCount();
   }
-  /* The Party's own Messages thread is real now (it is hydrated from the cloud
-     projection and replies go through the request RPC), so #navMessages must
-     stay untouched. The task tile that only existed to fake an inbox is what
-     still opens the request form. */
-  document.addEventListener('click',function(event){
-    if(!window.aymPartyReadOnlyCloud)return;
-    var target=event.target&&event.target.closest?event.target.closest('#nsPartyTasks [data-ns-task="messages"]'):null;
-    if(!target)return;
-    event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();showPartyForm();
-  },true);
+  /* The Messages tile opens the Party's conversation, because a request is a
+     message: the composer in that screen already delivers to the Admin (through
+     the secured request RPC) and the Admin's reply arrives in the same thread.
+     The form keeps its own button inside that screen (ensurePartyChatRequest). */
   setInterval(mount, 1000); document.addEventListener('DOMContentLoaded', mount);
 })();
