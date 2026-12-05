@@ -259,12 +259,11 @@ check('refreshAdminInboxCount publishes the count and repaints the tile', async 
  * 4 — the Party role keeps its own pill                               *
  * ------------------------------------------------------------------ */
 
-check('Party still gets its ✉️ pill (only the Admin one was removed)', () => {
+check('Party gets no corner pill either, and its count stays off the Admin tile', () => {
   const env = makeEnv({ party: true, submissionCounts: { forms: 1, requests: 2 } });
   env.tick();
   const pill = env.doc.getElementById('aymPartyRequestButton');
-  assert(pill !== null, 'the Party request pill must still be mounted');
-  assert(/વિનંતી \/ સ્થિતિ \(3\)/.test(pill.textContent), 'Party pill label should carry its own count, got ' + JSON.stringify(pill.textContent));
+  assert(pill === null, 'the Party must not get a corner pill either — the request form opens from its own tiles');
   assert(env.badge.textContent !== '3', 'the Party count must not be painted on the Admin inbox tile');
 });
 

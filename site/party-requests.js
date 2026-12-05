@@ -6,7 +6,7 @@
   function addStyle() {
     if (document.getElementById('aymPartyRequestStyle')) return;
     var style = document.createElement('style'); style.id = 'aymPartyRequestStyle';
-    style.textContent = '#'+buttonId+'{position:fixed;z-index:9990;right:20px;bottom:92px;border:0;border-radius:999px;background:#087f70;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 5px 18px #15372d33;cursor:pointer}#'+modalId+'{position:fixed;inset:0;z-index:10020;background:#10201f99;display:grid;place-items:center;padding:16px;font:15px system-ui,sans-serif;color:#24332f}#'+modalId+' .aympr-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#f7faf8;border-radius:18px;padding:20px;box-shadow:0 14px 50px #0004}#'+modalId+' h2{margin:0 0 14px;font-size:1.25rem}#'+modalId+' label{display:block;font-weight:700;margin:12px 0 5px}#'+modalId+' input,#'+modalId+' textarea,#'+modalId+' select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:10px;background:white;font:inherit}#'+modalId+' textarea{min-height:125px;resize:vertical}#'+modalId+' .aympr-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}#'+modalId+' .aympr-actions button,#'+modalId+' .aympr-card-item button{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:#087f70;color:#fff}#'+modalId+' button.aympr-secondary{background:#e7eeea;color:#263b34}#'+modalId+' .aympr-error{color:#a33131;min-height:1.3em;margin-top:8px}#'+modalId+' .aympr-card-item{background:#fff;border:1px solid #dde7e1;border-radius:12px;padding:13px;margin:10px 0;overflow-wrap:anywhere}#'+modalId+' .aympr-meta{color:#5b6b64;font-size:.84rem;margin:5px 0}#'+modalId+' .aympr-message{white-space:pre-wrap;line-height:1.5;margin:8px 0}';
+    style.textContent = '#'+modalId+'{position:fixed;inset:0;z-index:10020;background:#10201f99;display:grid;place-items:center;padding:16px;font:15px system-ui,sans-serif;color:#24332f}#'+modalId+' .aympr-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#f7faf8;border-radius:18px;padding:20px;box-shadow:0 14px 50px #0004}#'+modalId+' h2{margin:0 0 14px;font-size:1.25rem}#'+modalId+' label{display:block;font-weight:700;margin:12px 0 5px}#'+modalId+' input,#'+modalId+' textarea,#'+modalId+' select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:10px;background:white;font:inherit}#'+modalId+' textarea{min-height:125px;resize:vertical}#'+modalId+' .aympr-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}#'+modalId+' .aympr-actions button,#'+modalId+' .aympr-card-item button{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:#087f70;color:#fff}#'+modalId+' button.aympr-secondary{background:#e7eeea;color:#263b34}#'+modalId+' .aympr-error{color:#a33131;min-height:1.3em;margin-top:8px}#'+modalId+' .aympr-card-item{background:#fff;border:1px solid #dde7e1;border-radius:12px;padding:13px;margin:10px 0;overflow-wrap:anywhere}#'+modalId+' .aympr-meta{color:#5b6b64;font-size:.84rem;margin:5px 0}#'+modalId+' .aympr-message{white-space:pre-wrap;line-height:1.5;margin:8px 0}';
     document.head.appendChild(style);
   }
   function closeModal() { var old = document.getElementById(modalId); if (old) old.remove(); }
@@ -529,12 +529,12 @@
     var isAdmin = false; try { isAdmin = !!(window.isAdmin && window.isAdmin()); } catch (_) {}
     restrictCloudPartyReportFilter();
     if (isParty) {
-      var partyButton = document.getElementById(buttonId);
-      if (!partyButton) { partyButton=document.createElement('button');partyButton.id=buttonId;partyButton.type='button';document.body.appendChild(partyButton); }
-      var subCounts = window.aymPartySubmissionCounts || {};
-      var totalOwn = Number(subCounts.forms || 0) + Number(subCounts.requests || 0);
-      partyButton.textContent = totalOwn > 0 ? ('✉️ વિનંતી / સ્થિતિ (' + totalOwn + ')') : '✉️ એડમિનને વિનંતી';
-      partyButton.onclick=showPartyForm;
+      /* No corner pill for a Party either. It floated over the task tiles and the
+         dock, and a Party asked for it to go. The request form itself is untouched:
+         it still opens from the સંદેશા tile and from the loan / guarantor forms, and
+         a pill left behind by a cached build is removed here. */
+      var cachedPill = document.getElementById(buttonId);
+      if (cachedPill) cachedPill.remove();
       ensurePartyMessageActions();
       /* The ledger re-renders loan/guarantor editors on its own schedule, so the
          Party-only action labels are re-applied on every mount tick. */
