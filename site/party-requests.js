@@ -85,6 +85,41 @@
     paintPartyNotifySwitch(wrap);
   }
 
+  /* a form that is still on the phone is shown as exactly that — not as a
+     failed one, and not hidden behind a "nothing here yet" */
+  function renderQueuedCards(content) {
+    var list = queueRead();
+    if (!list.length) return 0;
+    list.forEach(function (entry) {
+      var card = document.createElement('article');
+      card.className = 'aympr-card-item aympr-queued';
+      var kind = entry.kind === 'loan_application' ? '💰 લોન અરજી' : '🔁 જામીનદાર ફેરફાર';
+      card.innerHTML = '<strong>' + esc(kind) + ' — હજુ મોકલાયેલી નથી</strong>' +
+        '<div class="aympr-meta">' + esc(new Date(entry.at).toLocaleString('gu-IN')) +
+        ' · ઇન્ટરનેટ આવતાં જાતે મોકલાશે</div>' +
+        '<div class="aympr-actions"><button type="button" data-q-send>📤 હવે મોકલો</button>' +
+        '<button type="button" data-q-drop>🗑️ કાઢી નાખો</button></div>';
+      card.querySelector('[data-q-send]').onclick = function () {
+        var self = this;
+        self.disabled = true;
+        self.textContent = 'મોકલાઈ રહ્યું છે…';
+        queueFlush().then(function (count) {
+          if (typeof window.showToast === 'function') {
+            window.showToast(count ? '✅ મોકલાઈ' : '📴 હજી ઇન્ટરનેટ નથી — અરજી ફોનમાં જ સેવ છે');
+          }
+          try { showPartyMyStatus(); } catch (_) {}
+        });
+      };
+      card.querySelector('[data-q-drop]').onclick = function () {
+        queueDrop(entry.id);
+        if (typeof window.showToast === 'function') window.showToast('🗑️ ફોનમાંથી કાઢી નાખી');
+        try { showPartyMyStatus(); } catch (_) {}
+      };
+      content.appendChild(card);
+    });
+    return list.length;
+  }
+
   async function showPartyMyStatus() {
     var wrap = shell('મારી મોકલેલી અરજીઓ અને સ્થિતિ'), content = wrap.querySelector('.aympr-content');
     window.__aymprOpenScreen = showPartyMyStatus;   /* an Admin's answer lands in it as it happens */
@@ -103,7 +138,8 @@
       var forms = window.AYMPO.listMyPartyForms ? await window.AYMPO.listMyPartyForms() : [];
       var reqs = window.AYMPO.listMyPartyRequests ? await window.AYMPO.listMyPartyRequests() : [];
       content.replaceChildren();
-      if (!forms.length && !reqs.length) {
+      var waiting = renderQueuedCards(content);
+      if (!forms.length && !reqs.length && !waiting) {
         content.innerHTML = '<p>તમે હજુ સુધી કોઈ ઓનલાઇન અરજી કે વિનંતી મોકલી નથી. નવી વિનંતી મોકલવા નીચે “✉️ નવી વિનંતી મોકલો” દબાવો.</p>';
         return;
       }
@@ -120,7 +156,8 @@
           (f.reviewed_at ? '<div class="aympr-meta">નિર્ણય: ' + esc(fStatus[f.status] || f.status) +
             (f.reviewed_by_name ? ' — ' + esc(f.reviewed_by_name) : '') +
             ' · ' + esc(new Date(f.reviewed_at).toLocaleString('gu-IN')) + '</div>' : '') +
-          (f.admin_note ? '<div class="aympr-message" style="background:#e8f6f3;padding:8px 10px;border-radius:8px;color:#0b5d51"><b>નિર્ણયની નોંધ:</b> ' + esc(f.admin_note) + '</div>' : '');
+          (f.admin_note ? '<div class="aympr-message" style="background:#e8f6f3;padding:8px 10px;border-radius:8px;color:#0b5d51"><b>નિર્ણયની નોંધ:</b> ' + esc(f.admin_note) + '</div>' : '') +
+          trackHtml(f);
         content.appendChild(card);
       });
       reqs.forEach(function (r) {
@@ -241,7 +278,34 @@
       '#aymprReview .rv-note{margin:10px 0 0;font-size:.64rem;color:#7A6A2A;background:#FFF8E5;border:1px solid #E3C56B;border-radius:8px;padding:7px 9px;line-height:1.55}',
       '#aymprReview .rv-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}',
       '#aymprReview .rv-actions button{border-radius:9px;padding:9px 14px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;border:1px solid #CBD8D1;background:#fff;color:#33463E}',
-      '#aymprReview .rv-actions button[data-send]{background:#0E7569;border-color:#0E7569;color:#fff}'
+      '#aymprReview .rv-actions button[data-send]{background:#0E7569;border-color:#0E7569;color:#fff}',
+      /* v1.2.167 — the party's own trail, the waiting queue and the signature pad */
+      '.aympr-track{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:0}',
+      '.aympr-track li{position:relative;flex:1 1 86px;min-width:82px;padding-top:15px;font-size:.62rem;color:#7C8A83;line-height:1.45}',
+      '.aympr-track li:before{content:"";position:absolute;top:3px;left:0;width:9px;height:9px;border-radius:50%;background:#D6DED9}',
+      '.aympr-track li:after{content:"";position:absolute;top:7px;left:12px;right:3px;height:2px;background:#E3EAE6}',
+      '.aympr-track li:last-child:after{display:none}',
+      '.aympr-track li.done{color:#14603C;font-weight:700}',
+      '.aympr-track li.done:before{background:#1B7F4B}',
+      '.aympr-track li.now{color:#0E7569;font-weight:700}',
+      '.aympr-track li.now:before{background:#0E7569;box-shadow:0 0 0 3px rgba(14,117,105,.18)}',
+      '.aympr-card-item.aympr-queued{border:1px solid #E3C56B;background:#FFF8E5}',
+      '.aympr-card-item.aympr-queued .aympr-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}',
+      '.aympr-card-item.aympr-queued button{border-radius:8px;border:1px solid #E3C56B;background:#fff;color:#6B4E08;padding:6px 10px;font:inherit;font-size:.66rem;cursor:pointer}',
+      '.lf-sign-box .lf-sign-cap{display:block;font-size:.55rem;letter-spacing:.04em;text-transform:uppercase;color:#6B7A73;margin-bottom:2px}',
+      '.lf-sign-box .lf-sign-svg{display:block;width:100%;max-width:170px;height:40px;margin:0 auto}',
+      '.lf-sign-box .lf-sign-btn{margin-top:2px;border:1px dashed #9BB3A8;background:#fff;border-radius:8px;padding:4px 9px;font:inherit;font-size:.6rem;color:#0E7569;cursor:pointer}',
+      '#aymprSignPad{position:fixed;inset:0;z-index:100001;background:rgba(8,20,16,.66);display:flex;align-items:center;justify-content:center;padding:12px}',
+      '#aymprSignPad .sp-card{background:#fff;border-radius:14px;width:100%;max-width:420px;padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.3)}',
+      '#aymprSignPad h2{margin:0 0 4px;font-size:.94rem;color:#0E3B33}',
+      '#aymprSignPad .sp-sub{margin:0 0 8px;font-size:.66rem;color:#5B6B64;line-height:1.55}',
+      '#aymprSignPad canvas{display:block;width:100%;height:auto;background:#fff;border:1px solid #C6D5CE;border-radius:10px;touch-action:none}',
+      '#aymprSignPad .sp-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}',
+      '#aymprSignPad .sp-actions button{border-radius:9px;padding:8px 12px;font:inherit;font-size:.7rem;font-weight:700;cursor:pointer;border:1px solid #CBD8D1;background:#fff;color:#33463E}',
+      '#aymprSignPad .sp-actions button[data-save]{background:#0E7569;border-color:#0E7569;color:#fff}',
+      '#aymprReview .rv-sign-wrap{margin-top:10px;padding:8px 10px;border:1px dashed #C6D5CE;border-radius:9px;text-align:center}',
+      '#aymprReview .rv-sign-cap{display:block;font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;color:#6B7A73;margin-bottom:2px}',
+      '#aymprReview .rv-sign{display:block;width:100%;max-width:200px;height:48px;margin:0 auto}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -265,8 +329,8 @@
       return saved;
     } catch (_) { return null; }
   }
-  function loanDraftWrite() {
-    if (!cloudPartySession() || !loanEditorOpen()) return;
+  function loanDraftWrite(force) {
+    if (!cloudPartySession() || (!force && !loanEditorOpen())) return;
     if (typeof window.collectLoanFormFromUI !== 'function') return;
     try {
       var form = window.collectLoanFormFromUI();
@@ -382,6 +446,7 @@
       buildLoanSteps();
       paintLoanSteps();
       wireLoanDraftAutosave();
+      paintSignatureBox();
     }
   }
 
@@ -445,7 +510,7 @@
     var number = Number(value || 0);
     return '₹' + (isFinite(number) ? number.toLocaleString('en-IN') : '0');
   }
-  function reviewCard(title, subtitle, rows, note) {
+  function reviewCard(title, subtitle, rows, note, extraHtml) {
     uxStyle();
     return new Promise(function (resolve) {
       var old = document.getElementById('aymprReview');
@@ -460,6 +525,7 @@
         '<dl>' + rows.map(function (row) {
           return '<dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1] || '—') + '</dd>';
         }).join('') + '</dl>' +
+        (extraHtml || '') +
         (note ? '<p class="rv-note">' + esc(note) + '</p>' : '') +
         '<div class="rv-actions"><button type="button" data-back>✏️ સુધારો</button>' +
         '<button type="button" data-send>✅ મોકલો</button></div></div>';
@@ -501,6 +567,7 @@
     rows.push(['જામીનદાર', guarantors.join(', ')]);
     rows.push(['કારણ', payload.purpose]);
     if (payload.application_number) rows.push(['અરજી નંબર', payload.application_number]);
+    rows.push(['સહી', (data.signature && data.signature.s && data.signature.s.length) ? '✍️ કરેલી છે' : 'બાકી (વૈકલ્પિક)']);
     return rows;
   }
   function guarantorReviewRows(payload) {
@@ -596,7 +663,10 @@
         occupation: form.occupation || '', planIdx: form.planIdx, fileFee: Number(form.fileFee || 0),
         installments: Number(form.installments || 0), installmentAmount: Number(form.installmentAmount || 0),
         lastAmount: Number(form.lastAmount || 0), land: form.land || '',
-        termsAccepted: !!form.termsAccepted, guarantors: form.guarantors || []
+        termsAccepted: !!form.termsAccepted, guarantors: form.guarantors || [],
+        /* strokes, not a picture: the whole application still fits the server's limit */
+        signature: (form.signature && Array.isArray(form.signature.s) && form.signature.s.length)
+          ? { v: 1, w: Number(form.signature.w) || 100, h: Number(form.signature.h) || 40, s: form.signature.s } : null
       }
     };
     if (!form.borrowerName || !String(form.borrowerName).trim()) throw new Error('લોન લેનારનું નામ લખો.');
@@ -669,13 +739,27 @@
       return window.AYMPO.submitPartyForm(built.kind, built.payload).then(function (result) {
         loanDraftClear();
         return result;
+      }, function (error) {
+        /* no network is not a mistake the Party made: the finished form waits on
+           the phone and goes by itself the moment the signal comes back */
+        if (looksOffline(error)) {
+          queuePush(built.kind, built.payload);
+          loanDraftClear();
+          var waiting = new Error('📴 ઇન્ટરનેટ નથી — અરજી ફોનમાં સેવ થઈ છે. ઇન્ટરનેટ આવતાં જ જાતે મોકલાશે.');
+          waiting.aymprQueued = true;
+          throw waiting;
+        }
+        throw error;
       });
     });
   }
   window.aymprSendLoanApplication = function () {
     return sendPartyForm(loanApplicationPayload, function (built) {
+      var sig = built.payload && built.payload.form_data ? built.payload.form_data.signature : null;
+      var svg = signatureSvg(sig, 'rv-sign');
       return reviewCard('અરજી મોકલતાં પહેલાં ઝલક', 'નીચેની વિગત એડમિને જશે. બરાબર હોય તો જ મોકલો.',
-        loanReviewRows(built.payload), 'મોકલ્યા પછી એડમિન સમીક્ષા કરશે અને નિર્ણય થતાં તમને ખબર પડશે.');
+        loanReviewRows(built.payload), 'મોકલ્યા પછી એડમિન સમીક્ષા કરશે અને નિર્ણય થતાં તમને ખબર પડશે.',
+        svg ? '<div class="rv-sign-wrap"><span class="rv-sign-cap">લોન લેનારની સહી</span>' + svg + '</div>' : '');
     });
   };
   window.aymprSendGuarantorChange = function () {
@@ -704,11 +788,250 @@
         if (typeof window.showToast === 'function') window.showToast('✏️ સુધારા માટે ફોર્મ ખુલ્લું છે');
         throw error;
       }
+      if (error && error.aymprQueued) {
+        if (typeof window.showToast === 'function') window.showToast(error.message);
+        setTimeout(function () { try { showPartyMyStatus(); } catch (_) {} }, 320);
+        throw error;
+      }
       try { highlightLoanProblem(error && error.message); } catch (_) {}
       if (typeof window.showToast === 'function') window.showToast((error && error.message) || 'અરજી મોકલી શકાઈ નથી.');
       throw error;
     });
   };
+
+  /* ==================================================================
+     v1.2.167 — ત્રણ વસ્તુ જે ફોન પર જ થવી જોઈએ:
+       ૧. ઇન્ટરનેટ ન હોય તો અરજી ફોનમાં ઊભી રહે અને પાછું આવતાં જાતે જાય
+       ૨. મોકલ્યા પછી ક્યાં પહોંચી એ દાણા-દાણા દેખાય (મોકલાયું → જોયું → નિર્ણય)
+       ૩. સ્ક્રીન પર આંગળીથી સહી — જે ફોર્મ સાથે એડમિન સુધી પહોંચે
+     ================================================================== */
+
+  /* ---- ૧. the waiting queue: a form that could not go now goes later ---- */
+  var FORM_QUEUE_KEY = 'aym_party_form_queue_v1';
+  var FORM_QUEUE_MAX = 5;
+
+  function queueRead() {
+    try {
+      var raw = localStorage.getItem(FORM_QUEUE_KEY);
+      if (!raw) return [];
+      var all = JSON.parse(raw);
+      if (!Array.isArray(all)) return [];
+      var me = draftOwner();
+      return all.filter(function (entry) { return entry && entry.owner === me; });
+    } catch (_) { return []; }
+  }
+  function queueWrite(list) {
+    try {
+      var all = [];
+      try { all = JSON.parse(localStorage.getItem(FORM_QUEUE_KEY) || '[]') || []; } catch (_) { all = []; }
+      if (!Array.isArray(all)) all = [];
+      var me = draftOwner();
+      all = all.filter(function (entry) { return entry && entry.owner !== me; }).concat(list);
+      localStorage.setItem(FORM_QUEUE_KEY, JSON.stringify(all.slice(-20)));
+    } catch (_) {}
+  }
+  function queuePush(kind, payload) {
+    var list = queueRead();
+    list.push({ id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), owner: draftOwner(), kind: kind, payload: payload, at: new Date().toISOString(), tries: 0 });
+    while (list.length > FORM_QUEUE_MAX) list.shift();
+    queueWrite(list);
+    if (typeof window.showToast === 'function') window.showToast('📴 ઇન્ટરનેટ નથી — અરજી ફોનમાં સેવ થઈ છે. ઇન્ટરનેટ આવતાં જ જાતે મોકલાશે.');
+    return list.length;
+  }
+  function queueDrop(id) {
+    queueWrite(queueRead().filter(function (entry) { return entry.id !== id; }));
+  }
+  /* the difference between "the phone has no network" and "the server said no"
+     decides whether we keep the form waiting or tell the Party to fix it */
+  function looksOffline(error) {
+    try { if (typeof navigator !== 'undefined' && navigator && navigator.onLine === false) return true; } catch (_) {}
+    var text = String((error && (error.message || error.name)) || error || '');
+    if (!text) return false;
+    if (/ono value|permission denied|jwt|token|invalid|valid|required|too large|not linked|sign-in|sign in|already/i.test(text)) return false;
+    return /failed to fetch|networkerror|network request failed|load failed|err_internet|err_network|offline|timed? ?out|timeout|fetch failed|ઇન્ટરનેટ|નેટવર્ક|સર્વર સાથે જોડાણ/i.test(text);
+  }
+  function queueFlush() {
+    if (!cloudPartySession() || !window.AYMPO || typeof window.AYMPO.submitPartyForm !== 'function') return Promise.resolve(0);
+    var list = queueRead();
+    if (!list.length) return Promise.resolve(0);
+    var sent = 0, index = 0;
+    function step() {
+      if (index >= list.length) return Promise.resolve(sent);
+      var entry = list[index];
+      return Promise.resolve().then(function () { return window.AYMPO.submitPartyForm(entry.kind, entry.payload); }).then(function () {
+        sent += 1; queueDrop(entry.id); index += 1; return step();
+      }, function (error) {
+        if (looksOffline(error)) return sent;     /* still nowhere to go: keep it */
+        queueDrop(entry.id); index += 1;          /* the server refused it: it will never pass */
+        if (typeof window.showToast === 'function') window.showToast((error && error.message) || 'અરજી મોકલી શકાઈ નથી.');
+        return step();
+      });
+    }
+    return step().then(function (count) {
+      if (count > 0) {
+        if (typeof window.showToast === 'function') window.showToast('✅ બાકી રહેલી ' + count + ' અરજી મોકલાઈ.');
+        try { if (typeof window.aymSyncPartyTasks === 'function') window.aymSyncPartyTasks(); } catch (_) {}
+      }
+      return count;
+    }).catch(function () { return sent; });
+  }
+  window.aymprFlushFormQueue = queueFlush;
+  window.aymprQueuedCount = function () { try { return queueRead().length; } catch (_) { return 0; } };
+
+  /* ---- ૨. the trail: where the form has reached ---- */
+  function trackHtml(f) {
+    var decided = !!(f && f.reviewed_at);
+    var seen = decided || (f && f.status === 'reviewing');
+    var last = decided ? (f.status === 'approved' ? '✅ મંજૂર' : f.status === 'rejected' ? '❌ નામંજૂર' : 'નિર્ણય') : 'નિર્ણય બાકી';
+    return '<ol class="aympr-track">' +
+      '<li class="done">મોકલાયું</li>' +
+      '<li class="' + (seen ? (decided ? 'done' : 'now') : '') + '">એડમિને જોયું</li>' +
+      '<li class="' + (decided ? 'done' : '') + '">' + esc(last) + '</li>' +
+      '</ol>';
+  }
+
+  /* ---- ૩. the signature: strokes, not a picture — a few hundred bytes ---- */
+  var SIGN_W = 100, SIGN_H = 40, SIGN_MAX_POINTS = 300;
+
+  function signatureSvg(sig, cls) {
+    try {
+      if (!sig || !Array.isArray(sig.s)) return '';
+      var w = Number(sig.w) || SIGN_W, h = Number(sig.h) || SIGN_H;
+      var paths = '';
+      sig.s.forEach(function (stroke) {
+        if (!Array.isArray(stroke) || stroke.length < 4) return;
+        var d = 'M' + Math.round(stroke[0]) + ' ' + Math.round(stroke[1]);
+        for (var i = 2; i + 1 < stroke.length; i += 2) d += 'L' + Math.round(stroke[i]) + ' ' + Math.round(stroke[i + 1]);
+        paths += '<path d="' + d + '"/>';
+      });
+      if (!paths) return '';
+      return '<svg class="' + (cls || 'lf-sign-svg') + '" viewBox="0 0 ' + w + ' ' + h +
+        '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="સહી">' +
+        '<g fill="none" stroke="#12302A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths + '</g></svg>';
+    } catch (_) { return ''; }
+  }
+  /* the Admin's ledger form paints what the Party drew, from this one renderer */
+  window.aymprSignatureSvg = function (sig) { return signatureSvg(sig); };
+
+  function currentSignature() {
+    try { return (window.editingLoanForm && window.editingLoanForm.signature) || null; } catch (_) { return null; }
+  }
+  function paintSignatureBox() {
+    var box = document.querySelector('#lfApplicantDeclarationSection .loan-sign-box');
+    if (!box) return;
+    var svg = signatureSvg(currentSignature());
+    box.innerHTML = '<span class="lf-sign-cap">લોન લેનારની સહી</span>' + svg +
+      '<button type="button" class="lf-sign-btn" id="lfSignBtn">' + (svg ? '✍️ સહી ફરી કરો' : '✍️ સહી કરો') + '</button>';
+    var btn = box.querySelector('#lfSignBtn');
+    if (btn) btn.onclick = function (event) { if (event) event.preventDefault(); openSignaturePad(); };
+  }
+
+  function openSignaturePad() {
+    uxStyle();
+    var old = document.getElementById('aymprSignPad');
+    if (old) old.remove();
+    var wrap = document.createElement('div');
+    wrap.id = 'aymprSignPad';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML = '<div class="sp-card"><h2>✍️ તમારી સહી કરો</h2>' +
+      '<p class="sp-sub">આંગળીથી સહી કરો. સહી ફોર્મ સાથે એડમિન સુધી જશે.</p>' +
+      '<canvas id="aymprSignCanvas" width="600" height="240" aria-label="સહી કરવાની જગ્યા"></canvas>' +
+      '<div class="sp-actions"><button type="button" data-clear>ચોખ્ખું કરો</button>' +
+      '<button type="button" data-cancel>રદ કરો</button>' +
+      '<button type="button" data-save>સહી સેવ કરો</button></div></div>';
+    document.body.appendChild(wrap);
+
+    var canvas = wrap.querySelector('canvas');
+    var ctx = canvas.getContext ? canvas.getContext('2d') : null;
+    var strokes = [], points = 0, drawing = false, lastX = 0, lastY = 0;
+    var restoreExisting = function () {
+      var sig = currentSignature();
+      if (sig && Array.isArray(sig.s)) { strokes = JSON.parse(JSON.stringify(sig.s)); points = strokes.reduce(function (n, st) { return n + st.length / 2; }, 0); }
+    };
+    restoreExisting();
+    function repaint() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#12302A';
+      strokes.forEach(function (stroke) {
+        if (stroke.length < 4) return;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0] * canvas.width / SIGN_W, stroke[1] * canvas.height / SIGN_H);
+        for (var i = 2; i + 1 < stroke.length; i += 2) ctx.lineTo(stroke[i] * canvas.width / SIGN_W, stroke[i + 1] * canvas.height / SIGN_H);
+        ctx.stroke();
+      });
+    }
+    function pointOf(event) {
+      var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: canvas.width, height: canvas.height };
+      var cx = event.clientX, cy = event.clientY;
+      if (event.touches && event.touches[0]) { cx = event.touches[0].clientX; cy = event.touches[0].clientY; }
+      var x = (cx - rect.left) * SIGN_W / (rect.width || 1);
+      var y = (cy - rect.top) * SIGN_H / (rect.height || 1);
+      return [Math.max(0, Math.min(SIGN_W, Math.round(x))), Math.max(0, Math.min(SIGN_H, Math.round(y)))];
+    }
+    function start(event) {
+      if (event.cancelable) event.preventDefault();
+      drawing = true;
+      var p = pointOf(event); lastX = p[0]; lastY = p[1];
+      if (points < SIGN_MAX_POINTS) { strokes.push([p[0], p[1], p[0], p[1]]); points += 2; repaint(); }
+    }
+    function move(event) {
+      if (!drawing) return;
+      if (event.cancelable) event.preventDefault();
+      var p = pointOf(event);
+      var dx = p[0] - lastX, dy = p[1] - lastY;
+      if (dx * dx + dy * dy < 0.9) return;              /* a straight line, not a hairball */
+      var stroke = strokes[strokes.length - 1];
+      if (!stroke || points >= SIGN_MAX_POINTS) return;
+      stroke.push(p[0], p[1]); points += 2;
+      lastX = p[0]; lastY = p[1];
+      repaint();
+    }
+    function end() { drawing = false; }
+    if (canvas.addEventListener) {
+      canvas.addEventListener('pointerdown', start);
+      canvas.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+    }
+    repaint();
+
+    var close = function () { wrap.remove(); };
+    wrap.querySelector('[data-clear]').onclick = function () { strokes = []; points = 0; repaint(); };
+    wrap.querySelector('[data-cancel]').onclick = close;
+    wrap.addEventListener('click', function (event) { if (event.target === wrap) close(); });
+    document.addEventListener('keydown', function onEsc(event) {
+      if (event.key === 'Escape') { document.removeEventListener('keydown', onEsc); close(); }
+    });
+    wrap.querySelector('[data-save]').onclick = function () {
+      var drawn = strokes.filter(function (st) { return st.length >= 4; });
+      if (!drawn.length) { if (typeof window.showToast === 'function') window.showToast('પહેલા સહી કરો.'); return; }
+      try {
+        if (window.editingLoanForm) window.editingLoanForm.signature = { v: 1, w: SIGN_W, h: SIGN_H, s: drawn };
+      } catch (_) {}
+      loanDraftWrite(true);
+      paintSignatureBox();
+      close();
+      if (typeof window.showToast === 'function') window.showToast('✍️ સહી સેવ થઈ');
+    };
+  }
+  window.aymprSignLoanForm = function () { try { openSignaturePad(); return true; } catch (_) { return false; } };
+
+  /* the queue wakes up on its own: when the phone says it is online again, and
+     quietly every so often for the case where the signal came back unseen */
+  try {
+    window.addEventListener('online', function () { setTimeout(function () { try { queueFlush(); } catch (_) {} }, 1200); });
+    setInterval(function () {
+      try {
+        if (!cloudPartySession() || !queueRead().length) return;
+        if (typeof navigator !== 'undefined' && navigator && navigator.onLine === false) return;
+        queueFlush();
+      } catch (_) {}
+    }, 45000);
+  } catch (_) {}
 
   function paintPartyApplications() {
     try { if (typeof window.aymSyncPartyTasks === 'function') window.aymSyncPartyTasks(); } catch (_) {}
@@ -975,6 +1298,7 @@
           occupation: firstText(fd.occupation, d.occupation),
           reason: firstText(d.purpose),
           photo: null,
+          signature: fd.signature && Array.isArray(fd.signature.s) ? fd.signature : null,
           planIdx: (fd.planIdx === 0 || fd.planIdx) ? Number(fd.planIdx) : planIndexForAmount(fd.amount || d.amount),
           guarantors: guarantors.length ? guarantors.map(function (g) { return { name: firstText(g && g.name), mobile: firstText(g && g.mobile), address: firstText(g && g.address) }; }) : names.filter(Boolean).map(function (n) { return { name: String(n), mobile: '', address: '' }; }),
           land: firstText(fd.land)

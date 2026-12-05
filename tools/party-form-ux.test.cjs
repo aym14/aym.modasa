@@ -47,7 +47,7 @@ check('the site copy is the same file as the root copy', () => {
 
 check('an unfinished form survives on the phone', () => {
   assert(/aym_party_loan_draft_v1/.test(requests), 'the draft key is missing');
-  assert(/function loanDraftWrite\(\)/.test(requests), 'nothing writes the draft');
+  assert(/function loanDraftWrite\(\w*\)/.test(requests), 'nothing writes the draft');
   assert(/function loanDraftRead\(\)/.test(requests), 'nothing reads the draft');
   assert(/function restoreLoanDraft\(\)/.test(requests), 'the draft is never restored');
   assert(/localStorage\.setItem\(LOAN_DRAFT_KEY/.test(requests), 'the draft is not stored on the device');
