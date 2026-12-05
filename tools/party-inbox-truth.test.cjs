@@ -1,0 +1,202 @@
+#!/usr/bin/env node
+/*
+ * tools/party-inbox-truth.test.cjs — "અરજી સર્વર પર છે" એ સ્ક્રીન પર દેખાય (v1.2.171)
+ *
+ * The complaint that produced this file: a Party filled the loan form and the Admin
+ * "got nothing". The database proved otherwise — three applications were sitting in
+ * aym_party_forms, and the Admin's own membership could read all three. What could
+ * not be proved from the phone was the truth itself: an empty list and an empty
+ * server were the same sentence on the screen.
+ *
+ * So the screen now asks the server how many are waiting, says why an empty list is
+ * empty, moves on its own, and shows whether this phone can even receive a notice.
+ * This test pins that behaviour, plus the mirror and version rules every release
+ * carries:
+ *
+ *   1. the migration installs two read-only, definer-rights answers and grants them
+ *      to authenticated only
+ *   2. the client asks those two questions by their real names
+ *   3. an empty list is never claimed without asking the server first
+ *   4. the admin screen can refresh itself, and never under the Admin's fingers
+ *   5. the phone notice row explains itself (off, denied, unsupported, iPhone)
+ *   6. a Party with an open application is told before he fills a second one
+ *   7. the root copies stay byte-identical to site/
+ *   8. the version is the same everywhere, including the JSON the app reports
+ *
+ * Run: node tools/party-inbox-truth.test.cjs
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const MIGRATION = path.join(ROOT, 'supabase', 'migrations', '202612060006_aym_party_inbox_truth.sql');
+const CLOUD = path.join(ROOT, 'site', 'party-cloud.js');
+const REQUESTS = path.join(ROOT, 'site', 'party-requests.js');
+const SW = path.join(ROOT, 'site', 'sw.js');
+const HTML = path.join(ROOT, 'site', 'index.html');
+
+let passed = 0;
+const failures = [];
+
+function assert(condition, message) { if (!condition) throw new Error(message); }
+function check(name, fn) {
+  try { fn(); passed += 1; console.log('  \u2713 ' + name); }
+  catch (err) {
+    const msg = (err && err.message) || String(err);
+    failures.push(name + ' \u2192 ' + msg.split('\n')[0]);
+    console.log('  \u2717 ' + name + '\n      ' + msg);
+  }
+}
+
+const read = (file) => fs.readFileSync(file, 'utf8');
+const migration = fs.existsSync(MIGRATION) ? read(MIGRATION) : '';
+const cloud = read(CLOUD);
+const requests = read(REQUESTS);
+const sw = read(SW);
+const html = read(HTML);
+const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
+
+console.log('Party inbox truth (v1.2.171)');
+
+/* ------------------------------------------------------------------ 1. the server answers */
+
+check('migration 202612060006 exists', () => {
+  assert(migration, 'supabase/migrations/202612060006_aym_party_inbox_truth.sql is missing');
+  return 'aym_party_inbox_truth';
+});
+
+check('both answers are read-only and security definer', () => {
+  const body = (name) => {
+    const start = migration.indexOf('create or replace function public.' + name);
+    assert(start !== -1, name + ' is not defined');
+    const rest = migration.slice(start);
+    return rest.slice(0, rest.indexOf('$$;'));
+  };
+  const admin = body('aym_admin_party_form_state');
+  const party = body('aym_my_open_party_form');
+  for (const [name, text] of [['aym_admin_party_form_state', admin], ['aym_my_open_party_form', party]]) {
+    assert(/security definer/i.test(text), name + ' must be security definer');
+    assert(/stable/i.test(text), name + ' must be stable (a read, not a write)');
+    assert(/auth\.uid\(\)/.test(text), name + ' must read the caller from the token');
+    assert(!/insert into|update |delete from/i.test(text), name + ' must not write anything');
+  }
+  assert(/aym_org_members/.test(admin), 'the admin answer must check the membership');
+  assert(/\bawaiting\b/.test(admin), 'the admin answer must count what is waiting');
+  assert(/party_ref/.test(party), "the party answer must stay inside the caller's own rows");
+});
+
+check('only authenticated may call them', () => {
+  for (const name of ['aym_admin_party_form_state', 'aym_my_open_party_form']) {
+    const grant = new RegExp('grant\\s+execute\\s+on\\s+function\\s+public\\.' + name + '[\\s\\S]{0,80}?to\\s+authenticated', 'i');
+    assert(grant.test(migration), name + ' is not granted to authenticated');
+    const revoke = new RegExp('revoke\\s+all\\s+on\\s+function\\s+public\\.' + name + '[\\s\\S]{0,80}?from\\s+anon', 'i');
+    assert(revoke.test(migration), name + ' is not revoked from anon');
+  }
+});
+
+/* ------------------------------------------------------------------ 2. the phone asks */
+
+check('the client calls the two answers by name', () => {
+  assert(/api\.adminPartyFormState\s*=\s*async function/.test(cloud), 'adminPartyFormState is missing');
+  assert(/rpc\/aym_admin_party_form_state/.test(cloud), 'the admin answer is not fetched');
+  assert(/api\.myOpenPartyForm\s*=\s*async function/.test(cloud), 'myOpenPartyForm is missing');
+  assert(/rpc\/aym_my_open_party_form/.test(cloud), 'the party answer is not fetched');
+  assert(/Admin sign-in required/.test(cloud.slice(cloud.indexOf('api.adminPartyFormState'))), 'the admin answer must keep the admin gate');
+});
+
+/* ------------------------------------------------------------------ 3. an empty list says why */
+
+check('an empty list is never claimed without the server', () => {
+  assert(!/if\(!rows\.length\)\{content\.textContent='હજુ કોઈ અરજી આવી નથી\.'/.test(requests), 'the old unconditional empty sentence is still there');
+  assert(/adminFormsEmpty\s*\(/.test(requests), 'adminFormsEmpty is missing');
+  const fn = requests.slice(requests.indexOf('async function adminFormsEmpty'), requests.indexOf('async function showAdminForms'));
+  assert(/સર્વર પર '\+waiting\+' અરજી બાકી છે/.test(fn), 'the empty screen must say what the server holds');
+  assert(/હજુ કોઈ અરજી આવી નથી/.test(fn), 'the honest empty sentence must still exist for a truly empty ledger');
+  const show = requests.slice(requests.indexOf('async function showAdminForms'));
+  const stateAt = show.indexOf('await adminFormsState()');
+  const rowsAt = show.indexOf('await window.AYMPO.listAdminPartyForms()');
+  assert(stateAt !== -1, 'showAdminForms never asks the server');
+  assert(stateAt < rowsAt, 'the server must be asked before the rows decide the sentence');
+});
+
+check('the screen shows the count and who is asking', () => {
+  assert(/aymprFormsState/.test(requests), 'the state line is missing');
+  assert(/function formsStateText/.test(requests), 'formsStateText is missing');
+  assert(/state\.viewer/.test(requests), 'the account that asked must be visible');
+});
+
+/* ------------------------------------------------------------------ 4. the list moves on its own */
+
+check('the admin list has a refresh button and a timer', () => {
+  assert(/id=\\?"aymprFormsRefresh\\?"/.test(requests) || /'aymprFormsRefresh'/.test(requests), 'the refresh button is missing');
+  assert(/__aymprFormsTimer/.test(requests), 'the auto refresh timer is missing');
+  assert(/45000/.test(requests), 'the auto refresh interval is missing');
+  assert(/function adminFormsBusy/.test(requests), 'the busy guard is missing');
+  assert(/document\.hidden\|\|adminFormsBusy\(\)/.test(requests), 'the timer must not run under the Admin hands');
+  assert(/clearInterval\(window\.__aymprFormsTimer\)/.test(requests), 'the timer must be cleared when the screen goes');
+});
+
+check('a waiting application opens its list, not a menu', () => {
+  assert(/async function openAdminRequestInbox\(autoOpen\)/.test(requests), 'the inbox entry must know whether to auto open');
+  assert(/autoOpen!==false&&Number\(counts\.forms\)>0/.test(requests), 'the tile must open the list when something waits');
+});
+
+check('withdrawn applications stay one tick away', () => {
+  assert(/r\.status!=='withdrawn'/.test(requests), 'withdrawn rows must be filtered by default');
+  assert(/રદ થયેલી પણ બતાવો/.test(requests), 'the toggle must be labelled in Gujarati');
+});
+
+/* ------------------------------------------------------------------ 5. the phone notice says why */
+
+check('the notice row explains off / denied / unsupported / iPhone', () => {
+  assert(/aymprFormsPushOn/.test(requests), 'the notice switch is missing');
+  assert(/aymprFormsPushState/.test(requests), 'the notice state text is missing');
+  assert(/Add to Home Screen/.test(requests), 'the iPhone path must be said out loud');
+  assert(/બ્રાઉઝરે પરવાનગી અટકાવી છે/.test(requests), 'a denied permission must be named');
+  assert(/કેટલા ડિવાઇસ|ડિવાઇસ/.test(requests), 'the registered device count must be shown');
+  assert(/kit\.enable\(\)/.test(requests), 'the switch must really subscribe this device');
+});
+
+/* ------------------------------------------------------------------ 6. the Party is told early */
+
+check('a Party with an open application is told on the form', () => {
+  assert(/function paintOpenApplicationHint/.test(requests), 'paintOpenApplicationHint is missing');
+  assert(/myOpenPartyForm\('loan_application'\)/.test(requests), 'the open application is never asked for');
+  assert(/aymprOpenHint/.test(requests), 'the hint element is missing');
+  assert(/નિર્ણય પછી જ મોકલાશે/.test(requests), 'the hint must say when the next application may go');
+  assert(/paintOpenApplicationHint\(\)/.test(requests.slice(requests.indexOf('function refreshPartyFormActions')), ), 'the hint is not painted when the editor opens');
+});
+
+/* ------------------------------------------------------------------ 7. mirrors */
+
+check('root and site copies are byte-identical', () => {
+  for (const name of ['index.html', 'party-cloud.js', 'party-requests.js', 'sw.js', 'push-notify.js']) {
+    const a = fs.readFileSync(path.join(ROOT, name));
+    const b = fs.readFileSync(path.join(ROOT, 'site', name));
+    assert(a.equals(b), name + ' differs between the root and site/');
+  }
+});
+
+/* ------------------------------------------------------------------ 8. one version everywhere */
+
+check('the version is 1.2.171 in every mouth', () => {
+  assert(pkg.version === '1.2.171', 'package.json says ' + pkg.version);
+  assert(/var APP = \{ version: '1\.2\.171', code: 171 \};/.test(html), 'APP version/code not bumped');
+  const reported = JSON.parse(html.match(/<script type="application\/json" id="aymVersionJson">([\s\S]*?)<\/script>/)[1]);
+  assert(reported.version === pkg.version, 'aymVersionJson version does not match package.json');
+  assert(Number(reported.code) === Number(pkg.version.split('.')[2]), 'aymVersionJson code must equal the patch number');
+  assert(Number(reported.versionCode) === Number(reported.code), 'versionCode must equal code');
+  assert(/v1\.2\.171/.test(html), 'the version chip is not bumped');
+  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.171-inbox-truth-1'/.test(sw), 'the service worker cache is not bumped');
+  assert(/v1\.2\.171/.test(sw.slice(0, 400)), 'the service worker note is not updated');
+});
+
+/* ------------------------------------------------------------------ summary */
+
+console.log('\n' + passed + ' passed, ' + failures.length + ' failed');
+if (failures.length) {
+  for (const line of failures) console.log('  \u2717 ' + line);
+  process.exit(1);
+}
