@@ -425,7 +425,7 @@
     var wrap=shell('પાર્ટીની લોન અને જામીનદાર અરજીઓ'),content=wrap.querySelector('.aympr-content');content.textContent='લોડ થાય છે…';
     window.__aymprOpenScreen=showAdminForms;
     try{var rows=await window.AYMPO.listAdminPartyForms();content.replaceChildren();if(!rows.length){content.textContent='હજુ કોઈ અરજી આવી નથી.';return;}
-      rows.forEach(function(r){var details=r.payload||{},loan=r.form_type==='loan_application';var lines=loan?[
+      rows.forEach(function(r){try{var details=r.payload||{},loan=r.form_type==='loan_application';var lines=loan?[
         ['માંગેલી રકમ','₹ '+Number(details.amount||0).toLocaleString('en-IN')],['હેતુ',details.purpose],['સરનામું',details.address],['મોબાઇલ',details.mobile],['જામીનદાર',Array.isArray(details.guarantors)?details.guarantors.join(', '):''],['નોંધ',details.note]
       ]:[['લોન/ખાતા',details.loan_reference],['હાલના જામીનદાર',details.old_guarantor],['નવા જામીનદાર',details.new_guarantor],['મોબાઇલ',details.new_guarantor_mobile],['સરનામું',details.new_guarantor_address],['કારણ',details.reason],['નોંધ',details.note]];
       var extra=details.form_data||{},extraLabels={comNo:'ફોર્મ નંબર',date:'તારીખ',chequeNo:'ચેક નંબર',guardianName:'વાલીનું નામ',guardianMobile:'વાલીનો મોબાઇલ',occupation:'વ્યવસાય',fileFee:'ફાઇલ ચાર્જ',installments:'કુલ હપ્તા',installmentAmount:'હપ્તાની રકમ',lastAmount:'છેલ્લો હપ્તો',land:'જમીન',loanDate:'લોન પાસ તારીખ',applicantName:'અરજદાર',loanAmount:'લોન રકમ',paidInstallments:'ભરેલા હપ્તા',paidAmount:'ભરેલી રકમ',outstanding:'બાકી રકમ'};
@@ -434,7 +434,8 @@
       if(!loan)(extra.oldGuarantors||[]).filter(function(g){return g&&g.replace;}).forEach(function(g,i){lines.push(['બદલવાના જૂના જામીનદાર',g.name]);});
       var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ"><option value="pending">નવી</option><option value="reviewing">તપાસમાં</option><option value="approved">મંજૂર</option><option value="rejected">નામંજૂર</option></select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div><div class="aympr-meta">મંજૂર કર્યા પછી “લેજર ફોર્મમાં ખોલો” દબાવીને લોન સેવ કરો — ત્યારે જ પાર્ટીના ખાતામાં લોન ઊઠશે.</div>';
       var select=card.querySelector('select'),note=card.querySelector('textarea'),error=card.querySelector('.aympr-error'),openLedger=card.querySelector('[data-open-ledger]'),save=card.querySelector('[data-save-status]');select.value=r.status;if(openLedger)openLedger.onclick=function(){closeModal();openApplicationInLedger(r);};
-      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value);error.style.color='#087f70';error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();openLedgerAfterApproval(r,select.value);}catch(e){error.style.color='';error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);});
+      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value);error.style.color='#087f70';error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();openLedgerAfterApproval(r,select.value);}catch(e){error.style.color='';error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);}catch(rowError){/* one unreadable application must not empty the whole inbox: the Admin sees
+   which one failed and can still decide the rest */var failed=document.createElement('article');failed.className='aympr-card-item';failed.textContent='આ અરજી વાંચી શકાઈ નહીં — '+(rowError&&rowError.message||'અજાણી ભૂલ')+' · '+(r&&r.form_type||'')+' · '+String((r&&r.id)||'').slice(0,8);content.appendChild(failed);}});
     }catch(e){content.textContent=e.message||'અરજીઓ લાવી શકાઈ નથી. Supabase migration અને Admin જોડાણ તપાસો.';}
   }
   function makeInviteToken(){var bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
@@ -541,13 +542,16 @@
     }
     return '';
   }
+  /* LOAN_PLANS lives inside the ledger's own scope and never reaches this file, so
+     the ledger lends the lookup: without it every application opened with no slab
+     chosen and the form refused to save with "લોન સ્લેબ પસંદ કરો". */
   function planIndexForAmount(amount) {
     try {
+      if (typeof window.aymLoanPlanIndexForAmount === 'function') return window.aymLoanPlanIndexForAmount(amount);
       var plans = (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS : [];
       var want = Number(amount || 0);
       if (!want || !plans.length) return -1;
-      var hit = plans.findIndex(function (pl) { return Number(pl.amount) === want; });
-      return hit;
+      return plans.findIndex(function (pl) { return Number(pl.amount) === want; });
     } catch (_) { return -1; }
   }
   function fill(id, value) {
@@ -614,17 +618,22 @@
           chequeNo: firstText(fd.chequeNo),
           guardianName: firstText(fd.guardianName, d.guardian_name),
           guardianMobile: firstText(fd.guardianMobile),
+          borrowerName: firstText(d.applicant_name, d.borrower_name, row.party_name),
           address: firstText(d.address),
           borrowerMobile: firstText(d.mobile),
           occupation: firstText(fd.occupation, d.occupation),
           reason: firstText(d.purpose),
           photo: null,
-          planIdx: planIndexForAmount(fd.amount || d.amount),
+          planIdx: (fd.planIdx === 0 || fd.planIdx) ? Number(fd.planIdx) : planIndexForAmount(fd.amount || d.amount),
           guarantors: guarantors.length ? guarantors.map(function (g) { return { name: firstText(g && g.name), mobile: firstText(g && g.mobile), address: firstText(g && g.address) }; }) : names.filter(Boolean).map(function (n) { return { name: String(n), mobile: '', address: '' }; }),
           land: firstText(fd.land)
         };
-        if (typeof window.loadLoanFormIntoUI === 'function') window.loadLoanFormIntoUI(form);
-        if (typeof showToast === 'function') showToast('📄 અરજી લેજર ફોર્મમાં ખુલી — તપાસીને સેવ કરો');
+        if (typeof window.loadLoanFormIntoUI === 'function') {
+          window.loadLoanFormIntoUI(form);
+          if (typeof showToast === 'function') showToast('📄 અરજી લેજર ફોર્મમાં ખુલી — તપાસીને સેવ કરો');
+        } else if (typeof showToast === 'function') {
+          showToast('⚠️ ફોર્મ ભરાઈ શક્યું નહીં — પેજ ફરી ખોલો');
+        }
       }, 120);
       return;
     }
@@ -638,6 +647,9 @@
         if (typeof window.onGcLoanSelect === 'function') window.onGcLoanSelect();
       }
       fill('gcReason', firstText(d.reason, fd.reason));
+      /* the applicant is the Party who sent it, not a name to be typed again -
+         a blank one made the Admin's save create a second Party with the same name */
+      fill('gcApplicantName', firstText(d.applicant_name, fd.applicantName, row.party_name));
       var fresh = (Array.isArray(fd.newGuarantors) ? fd.newGuarantors : []).filter(function (g) { return g && g.name; });
       var fallback = fresh.length ? fresh : String(d.new_guarantor || '').split(',').map(function (n) { return { name: n.trim() }; }).filter(function (g) { return g.name; });
       var mobiles = String(d.new_guarantor_mobile || '').split(/[,\n]/).map(function (v) { return v.trim(); });
