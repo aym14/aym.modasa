@@ -466,6 +466,18 @@
       setTimeout(function(){syncLive(false,true);},200);
       return result;
     };
+    /* v1.2.168 — the names a Party may see: name, mobile and address of the
+       ledger's parties, through one narrow function. Used by the guarantor
+       picker so a Party stops typing three fields by hand. */
+    api.listPartyDirectory=async function(){
+      var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)throw new Error('Party cloud sign-in required.');
+      var state=await partyToken(false),parts=String(current.userId||current.id||'').split(':');
+      if(parts.length<4||parts[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
+      var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_party_directory',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':')})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok)throw new Error(friendly(result&&result.message||'Party list failed ('+response.status+').'));
+      return Array.isArray(result)?result:[];
+    };
     api.submitPartyForm=async function(formType,payload){
       var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)throw new Error('Party cloud sign-in required.');
       if(['loan_application','guarantor_change'].indexOf(formType)<0)throw new Error('Invalid form type.');

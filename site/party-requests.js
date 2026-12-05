@@ -447,6 +447,8 @@
       paintLoanSteps();
       wireLoanDraftAutosave();
       paintSignatureBox();
+      applyGuarantorDirectory();
+      if (!directoryFresh()) loadPartyDirectory().then(function () { applyGuarantorDirectory(); }).catch(function () {});
     }
   }
 
@@ -463,9 +465,15 @@
     var insidePaper = function (target) {
       return !!(target && target.closest && target.closest('#loanFormPaper'));
     };
+    var directoryTimer = null;
     document.addEventListener('input', function (event) {
       if (!cloudPartySession() || !insidePaper(event.target)) return;
       queue();
+      /* a name typed or picked from the list carries its mobile and address */
+      if (event.target && /Name$/.test(String(event.target.id || ''))) {
+        if (directoryTimer) clearTimeout(directoryTimer);
+        directoryTimer = setTimeout(function () { directoryTimer = null; applyGuarantorDirectory(); }, 350);
+      }
     }, true);
     document.addEventListener('change', function (event) {
       if (!cloudPartySession() || !insidePaper(event.target)) return;
@@ -1032,6 +1040,108 @@
       } catch (_) {}
     }, 45000);
   } catch (_) {}
+
+  /* ---- ૪. the ledger's names: name + mobile + address, and nothing else ----
+     A Party's phone holds a projection of its own record, so the guarantor
+     datalist was empty there and every guarantor had to be typed by hand. One
+     narrow server function (aym_party_directory) fills it; picking a name then
+     fills that guarantor's mobile and address. */
+  var DIRECTORY_KEY = 'aym_party_directory_v1';
+  var DIRECTORY_TTL = 6 * 60 * 60 * 1000;
+  var applyingDirectory = false;
+
+  function directoryCache() {
+    try {
+      var raw = localStorage.getItem(DIRECTORY_KEY);
+      if (!raw) return null;
+      var saved = JSON.parse(raw);
+      if (!saved || saved.owner !== draftOwner() || !Array.isArray(saved.list)) return null;
+      return saved;
+    } catch (_) { return null; }
+  }
+  function directoryList() {
+    var saved = directoryCache();
+    return saved ? saved.list : [];
+  }
+  function directoryFresh() {
+    var saved = directoryCache();
+    return !!(saved && (Date.now() - Number(saved.at || 0)) < DIRECTORY_TTL);
+  }
+  function directorySave(list) {
+    try { localStorage.setItem(DIRECTORY_KEY, JSON.stringify({ owner: draftOwner(), at: Date.now(), list: list })); } catch (_) {}
+  }
+  function loadPartyDirectory(force) {
+    if (!cloudPartySession()) return Promise.resolve([]);
+    if (!force && directoryFresh()) return Promise.resolve(directoryList());
+    if (!window.AYMPO || typeof window.AYMPO.listPartyDirectory !== 'function') return Promise.resolve(directoryList());
+    return Promise.resolve().then(function () { return window.AYMPO.listPartyDirectory(); }).then(function (rows) {
+      var clean = (Array.isArray(rows) ? rows : []).map(function (row) {
+        return {
+          name: String((row && row.name) || '').replace(/\s+/g, ' ').trim(),
+          mobile: String((row && row.mobile) || '').trim(),
+          address: String((row && row.address) || '').trim()
+        };
+      }).filter(function (row) { return !!row.name; });
+      directorySave(clean);
+      return clean;
+    }).catch(function () { return directoryList(); });
+  }
+  function directoryFind(name) {
+    var key = String(name || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!key) return null;
+    var list = directoryList();
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].name || '').replace(/\s+/g, ' ').trim().toLowerCase() === key) return list[i];
+    }
+    return null;
+  }
+  /* the ledger keeps a mobile as +91…; a Party's field wants the ten digits */
+  function tenDigits(value) {
+    var digits = String(value || '').replace(/\D/g, '');
+    if (digits.length === 12 && digits.indexOf('91') === 0) return digits.slice(2);
+    if (digits.length === 11 && digits.charAt(0) === '0') return digits.slice(1);
+    return digits || String(value || '').trim();
+  }
+  function fireField(el) {
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
+  }
+  function applyGuarantorDirectory() {
+    if (applyingDirectory) return 0;
+    var list = directoryList();
+    if (!list.length) return 0;
+    applyingDirectory = true;
+    try {
+      var dl = document.getElementById('loanFormGuarantorList');
+      if (!dl) { dl = document.createElement('datalist'); dl.id = 'loanFormGuarantorList'; document.body.appendChild(dl); }
+      var have = {};
+      Array.prototype.forEach.call(dl.options || [], function (option) { have[String(option.value || '').trim().toLowerCase()] = 1; });
+      list.forEach(function (row) {
+        var key = row.name.toLowerCase();
+        if (have[key]) return;
+        var option = document.createElement('option');
+        option.value = row.name;
+        option.label = row.mobile ? row.name + ' · ' + row.mobile : row.name;
+        dl.appendChild(option);
+        have[key] = 1;
+      });
+      /* a picked name carries its two fields with it — never overwriting typing */
+      for (var i = 1; i <= 6; i++) {
+        var nameEl = document.getElementById('lfG' + i + 'Name');
+        if (!nameEl) continue;
+        var match = directoryFind(nameEl.value);
+        if (!match) continue;
+        var mobileEl = document.getElementById('lfG' + i + 'Mobile');
+        var addressEl = document.getElementById('lfG' + i + 'Address');
+        if (mobileEl && !mobileEl.value.trim() && match.mobile) { mobileEl.value = tenDigits(match.mobile); fireField(mobileEl); }
+        if (addressEl && !addressEl.value.trim() && match.address) { addressEl.value = match.address; fireField(addressEl); }
+      }
+    } finally { applyingDirectory = false; }
+    return list.length;
+  }
+  window.aymprPartyDirectory = function () { return directoryList(); };
+  window.aymprRefreshPartyDirectory = function () {
+    return loadPartyDirectory(true).then(function (list) { applyGuarantorDirectory(); return list; });
+  };
 
   function paintPartyApplications() {
     try { if (typeof window.aymSyncPartyTasks === 'function') window.aymSyncPartyTasks(); } catch (_) {}
