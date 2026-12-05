@@ -67,7 +67,7 @@ assert.match(html, /if \(node\) node\.textContent = typeof window\.aymTranslate 
 assert.ok(html.includes('guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace('), 'English guarantor declaration must avoid a duplicated subject');
 assert.ok(html.includes("DICT.en['આથી'] = 'Hereby,';") && html.includes("DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';"), 'initial English translation must render the assembled guarantor declaration coherently');
 assert.ok(html.includes("nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors'") && html.includes("case 'availableGuarantors':"), 'Party dashboard must expose a working Available Guarantors task');
-assert.ok(html.includes("var sig = role + '|party-tasks-v4|' + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
+assert.ok(html.includes("var sig = role + '|party-tasks-v5|' + (window.aymPartyCanReview ? 'review|' : '') + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
 assert.ok(!fs.readFileSync('site/party-requests.js', 'utf8').includes("querySelectorAll('[data-ns-task=\"availableGuarantors\"]')"), 'Party request UI must not remove the Available Guarantors task');
 assert.ok(html.includes("['fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.style.display='none';});"), 'read-only Party portal must hide only the write path');
 assert.ok(!html.includes("'navMessages','navGuarantorChange','fabAddEntry'"), 'read-only Party portal must keep Messages, Guarantor Change and Available Guarantors reachable');

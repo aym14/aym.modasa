@@ -251,6 +251,27 @@ check('એડમિને અરજી ખોલે ત્યારે ભરે
   return 'the form arrives filled';
 });
 
+check('એડમિન પોતાના ભરોસાપાત્ર સભ્યને અરજી ચકાસવાની સત્તા આપી શકે', () => {
+  const sql = read('supabase/migrations/202612050003_aym_party_form_reviewers.sql');
+  assert(/add column if not exists can_review boolean not null default false/.test(sql), 'the flag lives on the membership');
+  assert(/create policy aym_party_forms_reviewer_read/.test(sql) && /create policy aym_party_forms_reviewer_decide/.test(sql),
+    'and it is what opens the applications');
+  assert(/create or replace function public\.aym_set_party_reviewer/.test(sql), 'the Admin appoints and withdraws');
+  assert(/new\.reviewed_by := \(select auth\.uid\(\)\)/.test(sql), 'the decision stamps who made it, from the token, not from the client');
+  assert(!/policy aym_cloud_ledger/.test(sql), 'the ledger is not touched: a reviewer still cannot read the books');
+  const cloud = read('site/party-cloud.js');
+  ['myReviewScope=', 'listReviewForms=', 'decideReviewForm=', 'listReviewers=', 'setPartyReviewer='].forEach((fn) => {
+    assert(cloud.includes('api.' + fn), fn + ' must exist');
+  });
+  assert(/window\.aymReviewerOpen = showReviewerInbox;/.test(requests), 'and the reviewer gets a screen');
+  assert(/if \(window\.aymPartyCanReview\) html \+= nsTaskTile\('reviewForms'/.test(html), 'the tile appears only when the server said so');
+  assert(/data-open-reviewers/.test(requests), 'the Admin has the appointment screen');
+  const screen = requests.slice(requests.indexOf('async function showReviewerInbox('), requests.indexOf('window.aymReviewerOpen = showReviewerInbox;'));
+  assert(!screen.includes('openApplicationInLedger'), 'a reviewer decides; the ledger entry stays the Admin\'s work');
+  assert(screen.includes('લોનની એન્ટ્રી એડમિન'), 'and the screen says exactly that');
+  return 'reviewer appointed and limited';
+});
+
 check('એક અરજી બગડે તો આખું એડમિન ફોર્મ ખાલી ન થાય', () => {
   const list = requests.slice(requests.indexOf('async function showAdminForms('), requests.indexOf('function makeInviteToken('));
   assert(list.includes('catch(rowError)'), 'each application is read on its own');
