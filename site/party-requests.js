@@ -1832,7 +1832,7 @@
     var d = row.payload || {}, fd = d.form_data || {};
     var guarantors = Array.isArray(fd.guarantors) ? fd.guarantors : (Array.isArray(d.guarantor_details) ? d.guarantor_details : []);
     var names = Array.isArray(d.guarantors) ? d.guarantors : [];
-    var amount = fd.amount || d.amount;
+    var amount = d.amount;
     return {
       comNo: firstText(fd.comNo, d.application_number),
       date: firstText(fd.date, d.date),
@@ -1840,15 +1840,15 @@
       chequeNo: firstText(fd.chequeNo),
       guardianName: firstText(fd.guardianName, d.guardian_name),
       guardianMobile: firstText(fd.guardianMobile),
-      borrowerName: firstText(d.applicant_name, d.borrower_name, row.party_name),
+      borrowerName: firstText(row.party_name, d.applicant_name, d.borrower_name),
       address: firstText(d.address),
       borrowerMobile: firstText(d.mobile),
       occupation: firstText(fd.occupation, d.occupation),
       reason: firstText(d.purpose),
       photo: null,
       signature: fd.signature && Array.isArray(fd.signature.s) ? fd.signature : null,
-      planIdx: (fd.planIdx === 0 || fd.planIdx) ? Number(fd.planIdx)
-        : (typeof planIndexForAmount === 'function' ? planIndexForAmount(amount) : -1),
+      // Saved indexes can change when the administrator reorders slabs. Resolve the requested amount again.
+      planIdx: typeof planIndexForAmount === 'function' ? planIndexForAmount(amount) : -1,
       guarantors: guarantors.length
         ? guarantors.map(function (g) { return { name: firstText(g && g.name), mobile: firstText(g && g.mobile), address: firstText(g && g.address) }; })
         : names.filter(Boolean).map(function (n) { return { name: String(n), mobile: '', address: '' }; }),
