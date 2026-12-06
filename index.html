@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-M7x6MSICUoCHK1jlY0inCl9OigMgKrfihYfQwLjrc4Q=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RYJ5p5wpiOTc2cxDMGxBZg3aBXCOZOm9dhKJ7m2Dk8E=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-h99xtvqNRn8fjjpAM0k3iTc0DiDdrTR1rGGifdV8sKU=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-uRiOpPWNzQ0J2p8uo3owXgQvcWgriPdrUTcdLCd13Bk=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RYJ5p5wpiOTc2cxDMGxBZg3aBXCOZOm9dhKJ7m2Dk8E=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-h99xtvqNRn8fjjpAM0k3iTc0DiDdrTR1rGGifdV8sKU=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-l6rJmBg7UHtKYimS/mS0Ro2bv8ipFoo74teeUOlVRPI=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-qw59G/zpgRNl054d59Bq3uX+buAJhUaPQotpKEEk6lM=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-uRiOpPWNzQ0J2p8uo3owXgQvcWgriPdrUTcdLCd13Bk=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -15584,6 +15584,7 @@ LedgerFeatures.identity.doLogout = function () {
     }
     if (typeof window.aymSetServerSessionToken === 'function') window.aymSetServerSessionToken('');
     closeEntryPenaltyPicker();
+    try { if (typeof clearGeneratedReport === 'function') clearGeneratedReport(false); window.__aymReportPrintEntries = null; } catch (_) {}
     document.querySelectorAll('.modal-overlay,.entry-modal-overlay').forEach(modal => modal.style.display = 'none');
     closeSidebar();
     currentSession = null;
@@ -17716,9 +17717,9 @@ LedgerFeatures.shell.resolvePreset = function (p) {
     case 'yesterday':
       return [d(-1), d(-1)];
     case 'last7':
-      return [d(-7), t];
+      return [d(-6), t];
     case 'last30':
-      return [d(-30), t];
+      return [d(-29), t];
     case 'thisWeek':
       {
         const n = new Date();
@@ -17881,7 +17882,7 @@ LedgerFeatures.shell.fmtDetail = function (e) {
   const partyName = (getParty(e.partyId) || {}).name || '—';
   /* Keep the member name present in expanded details even when an old or
      partial column preference object omitted the party flag. */
-  p.push('<strong class="report-detail-party">' + esc(partyName) + '</strong>');
+  p.push('<strong class="report-detail-party user-content">' + esc(partyName) + '</strong>');
   if (enabled('date')) p.push(esc(fmtDate(e.date)));
   if (enabled('category')) p.push(esc((getCat(e.categoryId) || {}).name || '—'));
   if (enabled('amount')) p.push('₹' + esc(fmtAmt(e.amount)));
@@ -19287,11 +19288,8 @@ LedgerFeatures.entries.sortEntries = function (arr, key, dir) {
 LedgerFeatures.entries.getFiltered = function (f) {
   const ff = f || activeFilters;
   let arr = [...entries];
-  if (isParty()) {
-    const pid = getCurrentPartyId();
-    arr = pid ? arr.filter(e => e.partyId === pid) : [];
-  } else if (isViewer() && !(window.aymCanViewAll && window.aymCanViewAll())) {
-    // Enforce the viewer's scope immediately, even before the later permission hooks install.
+  if (!isAdmin() && (isParty() || !(window.aymCanViewAll && window.aymCanViewAll()))) {
+    // Enforce every restricted role's scope even before permission hooks install.
     const pid = getCurrentPartyId();
     arr = pid ? arr.filter(e => e.partyId === pid) : [];
   }
@@ -19966,6 +19964,12 @@ LedgerFeatures.entries.autoSendEntrySMS = async function (partyId, rowsData, com
 // SOURCE: src/features/reports.js
 /** reports feature. State is supplied by the shared runtime; no startup side effects here. */
 LedgerFeatures.reports = Object.create(null);
+/* Quote all cells and neutralize spreadsheet formula prefixes in user text. */
+LedgerFeatures.reports.csvCell = function (value) {
+  let text = String(value == null ? '' : value).replace(/\r?\n/g, ' ');
+  if (typeof value !== 'number' && /^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g, '""') + '"';
+};
 LedgerFeatures.reports.downloadMyData = function () {
   if (!isParty() && !isViewer()) return showToast('આ ફક્ત સભ્ય માટે છે');
   const pid = getCurrentPartyId();
@@ -19975,7 +19979,7 @@ LedgerFeatures.reports.downloadMyData = function () {
   let csv = 'Date,Category,Type,Amount,Account,Payment Mode,Voucher No,Remarks\n';
   myEntries.forEach(e => {
     const cat = getCat(e.categoryId);
-    csv += [e.date, cat ? cat.name : '', e.type, e.amount, e.accountType || 'cash', e.paymentMode || '', e.voucherNo || '', e.remarks || ''].map(f => '"' + String(f).replace(/"/g, '""') + '"').join(',') + '\n';
+    csv += [e.date, cat ? cat.name : '', e.type, e.amount, e.accountType || 'cash', e.paymentMode || '', e.voucherNo || '', e.remarks || ''].map(LedgerFeatures.reports.csvCell).join(',') + '\n';
   });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], {
@@ -20093,19 +20097,24 @@ LedgerFeatures.reports.toggleReportCol = function (k, v) {
   persistAll();
   renderReportColSettings();
 };
+LedgerFeatures.reports.reportAccessKey = function () {
+  if (!currentSession || !currentSession.userId || isViewer()) return '';
+  const broad = isAdmin() || (!isParty() && typeof window.aymCanViewAll === 'function' && window.aymCanViewAll());
+  return JSON.stringify([currentSession.userId, currentSession.role, getCurrentPartyId() || '', currentSession.loggedAt || '', !!broad]);
+};
+LedgerFeatures.reports.canExportGeneratedReport = function () {
+  const key = LedgerFeatures.reports.reportAccessKey();
+  return !!key && key === window.__aymGeneratedReportAccessKey;
+};
 LedgerFeatures.reports.renderReportInline = function (html) {
   const out = document.getElementById('reportOutput');
   const actions = document.getElementById('reportInlineActions');
   if (!out) return;
-  if (!html || html.includes('No entries') || html.includes('No columns')) {
-    out.innerHTML = html || '<p class="no-data-msg">No entries.</p>';
-    if (actions) actions.style.display = 'none';
-    return;
-  }
-  out.innerHTML = html;
-  if (actions) actions.style.display = 'flex';
+  out.innerHTML = html || '<p class="no-data-msg">No entries.</p>';
+  if (actions) actions.style.display = out.querySelector('table') ? 'flex' : 'none';
 };
 LedgerFeatures.reports.downloadProtectedPDF = async function () {
+  if (!LedgerFeatures.reports.canExportGeneratedReport()) return showToast('🔒');
   const container = $('#reportOutput');
   const table = container?.querySelector('table');
   if (!table) return showToast('⚠️ ટેબલ મળ્યું નથી');
@@ -20122,6 +20131,7 @@ LedgerFeatures.reports.downloadProtectedPDF = async function () {
       logging: false,
       windowWidth: document.documentElement.scrollWidth
     });
+    if (!LedgerFeatures.reports.canExportGeneratedReport()) return showToast('🔒');
     const imgData = canvas.toDataURL('image/jpeg', 0.92);
     const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
     const doc = new window.jspdf.jsPDF({ orientation, unit: 'pt', format: 'a4' });
@@ -20148,7 +20158,7 @@ LedgerFeatures.reports.downloadProtectedPDF = async function () {
 };
 LedgerFeatures.reports.downloadReportExcel = function () {
   let csv;
-  const csvCell = value => '"' + String(value == null ? '' : value).replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
+  const csvCell = LedgerFeatures.reports.csvCell;
   if (isAdmin() || isViewer()) {
     const result = getFiltered();
     const f = (Array.isArray(result) ? result : []).filter(e => e && typeof e === 'object' && !Array.isArray(e));
@@ -20192,8 +20202,9 @@ LedgerFeatures.reports.downloadReportExcel = function () {
   showToast('📥 Excel ડાઉનલોડ થયું');
 };
 LedgerFeatures.reports.shareGeneratedReportPDF = async function () {
+  if (!LedgerFeatures.reports.canExportGeneratedReport()) return showToast('🔒');
   const content = $('#reportOutput').innerHTML;
-  if (!content || content.includes('No entries')) return showToast('⚠️ રિપોર્ટ નથી');
+  if (!content || !$('#reportOutput').querySelector('table')) return showToast('⚠️ રિપોર્ટ નથી');
   const title = logoSettings.title || 'Ansar Yuva Mandal - Modasa';
   const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Inter,sans-serif;margin:12px;background:#fff}table{width:100%;border-collapse:collapse}th{background:#E8EDF3;padding:3px 5px;border:1px solid #C8C4B8;font-size:.58rem}td{padding:2px 5px;border:1px solid #DCDDD5;font-size:.6rem;line-height:1.25}</style>
 <style id="aymKindFixStyles">
@@ -20249,6 +20260,7 @@ LedgerFeatures.reports.shareGeneratedReportPDF = async function () {
   }
 };
 LedgerFeatures.reports.downloadGeneratedReportExcel = function () {
+  if (!LedgerFeatures.reports.canExportGeneratedReport()) return showToast('🔒');
   const table = $('#reportOutput').querySelector('table');
   if (!table) return showToast('⚠️ ટેબલ મળ્યું નથી');
   const rows = [];
@@ -20260,13 +20272,12 @@ LedgerFeatures.reports.downloadGeneratedReportExcel = function () {
   const tbody = table.querySelector('tbody');
   if (tbody) {
     tbody.querySelectorAll('tr').forEach(tr => {
-      if (tr.classList.contains('report-detail-row')) return;
       const cells = tr.querySelectorAll('td');
       if (cells.length) rows.push(Array.from(cells).map(td => td.innerText.trim()));
     });
   }
   if (!rows.length) return showToast('⚠️ ડેટા નથી');
-  const csv = rows.map(r => r.map(c => '"' + c.replace(/"/g, '""') + '"').join(',')).join('\n');
+  const csv = rows.map(r => r.map(LedgerFeatures.reports.csvCell).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], {
     type: 'text/csv'
@@ -20276,7 +20287,8 @@ LedgerFeatures.reports.downloadGeneratedReportExcel = function () {
   showToast('📥 Excel ડાઉનલોડ થયું');
 };
 LedgerFeatures.reports.generateReport = function () {
-  if (isViewer()) return;
+  const accessKey = LedgerFeatures.reports.reportAccessKey();
+  if (!accessKey) { clearGeneratedReport(false); window.__aymReportPrintEntries = []; return; }
   const preset = $('#reportDatePreset').value;
   let start = '',
     end = '';
@@ -20284,6 +20296,8 @@ LedgerFeatures.reports.generateReport = function () {
     start = $('#reportStartDate').value;
     end = $('#reportEndDate').value;
     if (start && end && start > end) {
+      clearGeneratedReport(false);
+      window.__aymReportPrintEntries = [];
       showToast('⚠️ શરૂઆતની તારીખ અંતિમ તારીખથી આગળ ન હોઈ શકે');
       return;
     }
@@ -20294,9 +20308,9 @@ LedgerFeatures.reports.generateReport = function () {
   };
   const reportType = entry => entry && entry.type === 'income' ? 'income' : 'expense';
   let filtered = (Array.isArray(entries) ? entries : []).filter(e => e && typeof e === 'object' && !Array.isArray(e));
-  if (isParty()) {
+  if (!isAdmin() && (isParty() || !(window.aymCanViewAll && window.aymCanViewAll()))) {
     const pid = getCurrentPartyId();
-    /* Fail closed: a Party report must never fall back to the whole ledger. */
+    /* Unlinked or restricted roles never fall back to the whole ledger. */
     filtered = pid ? filtered.filter(e => String(e.partyId || '') === String(pid)) : [];
   }
   if (start) filtered = filtered.filter(e => e.date >= start);
@@ -20325,13 +20339,13 @@ LedgerFeatures.reports.generateReport = function () {
         html += '<tr>' + vc.map(c => {
           switch (c.k) {
             case 'date': return `<td>${esc(fmtDate(e.date))}</td>`;
-            case 'party': return `<td class="report-party-cell"><strong>${esc((getParty(e.partyId) || {}).name || '—')}</strong></td>`;
-            case 'category': return `<td>${esc((getCat(e.categoryId) || {}).name || '—')}</td>`;
+            case 'party': return `<td class="report-party-cell"><strong class="user-content">${esc((getParty(e.partyId) || {}).name || '—')}</strong></td>`;
+            case 'category': return `<td class="user-content">${esc((getCat(e.categoryId) || {}).name || '—')}</td>`;
             case 'type': return `<td>${reportType(e) === 'income' ? '<span class="badge badge-income">Income</span>' : '<span class="badge badge-expense">Expense</span>'}</td>`;
             case 'amount': return `<td class="${reportType(e) === 'income' ? 'amount-income' : 'amount-expense'}">₹${fmtAmt(reportAmount(e))}</td>`;
             case 'paymentMode': return `<td>${esc(e.paymentMode || '—')}</td>`;
             case 'voucherNo': return `<td>${esc(e.voucherNo || '—')}</td>`;
-            case 'remarks': return `<td>${esc(e.remarks || '—')}</td>`;
+            case 'remarks': return `<td class="user-content">${esc(e.remarks || '—')}</td>`;
             default: return '<td></td>';
           }
         }).join('') + '</tr>';
@@ -20346,29 +20360,21 @@ LedgerFeatures.reports.generateReport = function () {
     } else {
       const groups = Object.create(null);
       filtered.forEach(e => {
-        let label;
+        let label, key, groupType = 'expense';
         switch (gb) {
-          case 'category':
-            {
-              const cat = getCat(e.categoryId);
-              label = cat ? cat.name : 'Unknown';
-              if (!groups[label]) groups[label] = {
-                income: 0,
-                expense: 0,
-                entries: [],
-                type: cat ? cat.type : 'expense',
-                catId: e.categoryId
-              };
-              break;
-            }
+          case 'category': {
+            const cat = getCat(e.categoryId);
+            label = cat ? cat.name : 'Unknown';
+            key = 'category:' + String(e.categoryId || '');
+            groupType = cat ? cat.type : 'expense';
+            break;
+          }
           case 'party':
             label = (getParty(e.partyId) || {}).name || 'Unknown';
+            key = 'party:' + String(e.partyId || '');
             break;
           case 'month':
-            label = new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', {
-              month: 'long',
-              year: 'numeric'
-            });
+            label = new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', {month: 'long', year: 'numeric'});
             break;
           case 'year':
             label = new Date(e.date + 'T00:00:00').getFullYear().toString();
@@ -20379,15 +20385,10 @@ LedgerFeatures.reports.generateReport = function () {
           case 'type':
             label = reportType(e) === 'income' ? 'Income' : 'Expense';
         }
-        if (!groups[label]) groups[label] = {
-          income: 0,
-          expense: 0,
-          entries: [],
-          type: 'expense',
-          catId: null
-        };
-        if (!aymExcludedFromTotals(e)) { if (reportType(e) === 'income') groups[label].income += reportAmount(e);else groups[label].expense += reportAmount(e); }
-        groups[label].entries.push(e);
+        if (!key) key = 'label:' + label;
+        if (!groups[key]) groups[key] = {label, income: 0, expense: 0, entries: [], type: groupType};
+        if (!aymExcludedFromTotals(e)) { if (reportType(e) === 'income') groups[key].income += reportAmount(e);else groups[key].expense += reportAmount(e); }
+        groups[key].entries.push(e);
       });
       let sg;
       if (gb === 'category') {
@@ -20395,7 +20396,7 @@ LedgerFeatures.reports.generateReport = function () {
           const ta = groups[a].type || 'expense',
             tb = groups[b].type || 'expense';
           if (ta !== tb) return ta === 'income' ? -1 : 1;
-          return a.localeCompare(b);
+          return String(groups[a].label).localeCompare(String(groups[b].label)) || a.localeCompare(b);
         });
       } else if (gb === 'type') {
         sg = Object.keys(groups).sort((a, b) => {
@@ -20403,18 +20404,21 @@ LedgerFeatures.reports.generateReport = function () {
             Income: 1,
             Expense: 2
           };
-          return (order[a] || 3) - (order[b] || 3);
+          return (order[groups[a].label] || 3) - (order[groups[b].label] || 3);
         });
-      } else sg = Object.keys(groups).sort((a, b) => a.localeCompare(b));
+      } else sg = Object.keys(groups).sort((a, b) => String(groups[a].label).localeCompare(String(groups[b].label)) || a.localeCompare(b));
       html = '<table><thead><tr><th scope="col">' + gb.replace('_', ' ').toUpperCase() + '</th><th scope="col">Income</th><th scope="col">Expense</th><th scope="col">Net</th></tr></thead><tbody>';
       let ti = 0,
         te = 0;
-      sg.forEach(label => {
-        const g = groups[label];
+      const labelCounts = Object.create(null);
+      sg.forEach(key => { const name = String(groups[key].label || ''); labelCounts[name] = (labelCounts[name] || 0) + 1; });
+      sg.forEach(key => {
+        const g = groups[key], baseLabel = String(g.label || '');
+        const label = (gb === 'party' || gb === 'category') && labelCounts[baseLabel] > 1 ? baseLabel + ' · ' + key.slice(key.indexOf(':') + 1) : baseLabel;
         ti += g.income;
         te += g.expense;
         const net = g.income - g.expense;
-        html += `<tr class="report-group-row"><td>${esc(label)}</td><td class="amount-income">₹${fmtAmt(g.income)}</td><td class="amount-expense">₹${fmtAmt(g.expense)}</td><td style="font-weight:700;">₹${fmtAmt(net)}</td></tr>`;
+        html += `<tr class="report-group-row"><td class="user-content">${esc(label)}</td><td class="amount-income">₹${fmtAmt(g.income)}</td><td class="amount-expense">₹${fmtAmt(g.expense)}</td><td style="font-weight:700;">₹${fmtAmt(net)}</td></tr>`;
         if (sd) {
           const incEntries = g.entries.filter(e => reportType(e) === 'income'),
             expEntries = g.entries.filter(e => reportType(e) === 'expense');
@@ -20436,6 +20440,7 @@ LedgerFeatures.reports.generateReport = function () {
     }
   }
   if (currentView !== 'reports') switchView('reports');
+  window.__aymGeneratedReportAccessKey = accessKey;
   renderReportInline(html);
   if (!window.matchMedia('(min-width: 1024px)').matches) closeSidebar();
 };
@@ -20457,6 +20462,8 @@ LedgerFeatures.reports.hasActiveReport = function () {
   return html.indexOf('<table') !== -1;
 };
 LedgerFeatures.reports.clearGeneratedReport = function (switchHome) {
+  window.__aymGeneratedReportAccessKey = null;
+  window.__aymReportPrintEntries = null;
   const out = document.getElementById('reportOutput'),
     actions = document.getElementById('reportInlineActions');
   if (out) out.innerHTML = `<p class="no-data-msg" style="text-align:center;padding:60px 20px;color:var(--gray-500);font-family:var(--font);"><i class="fas fa-chart-bar" style="font-size:2.5rem;color:var(--gold);display:block;margin-bottom:14px;opacity:.5;"></i>Open <strong style="color:var(--gold);">Reports Generator</strong> in the sidebar.</p>`;
@@ -28700,14 +28707,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     } else if(kind==='report'){
       var report=document.getElementById('reportOutput');
       window.__aymReportPrintEntries=null;
-      try{ if(typeof generateReport==='function' && !(typeof isViewer==='function' && isViewer())) generateReport(); }catch(e){}
-      ledgerEntries=Array.isArray(window.__aymReportPrintEntries)?window.__aymReportPrintEntries.slice():(typeof getFiltered==='function'?getFiltered():[]);
+      try{ if(typeof generateReport==='function') generateReport(); }catch(e){ try{ clearGeneratedReport(false); }catch(_){} }
+      ledgerEntries=Array.isArray(window.__aymReportPrintEntries)?window.__aymReportPrintEntries.slice():[];
       title='રિપોર્ટ';
       suppressTitle=true;
       subtitle='તારીખ: '+guFilter(reportRangeText(),'બધી તારીખો')+'  | ગ્રુપ: '+guFilter(selectedText('reportGroupBy'),'—');
       var rp=(document.getElementById('reportPartySearch')||{}).value;if(rp)subtitle+='  | પાર્ટી: '+rp;
       var details=document.getElementById('reportShowDetails');subtitle+='  | વિગત: '+(details && details.checked?'હા':'ના');
-      if(report && textOf(report) && !isReportGeneratorPrompt(report)) sources.push(report);
+      if(report && report.querySelector('table') && LedgerFeatures.reports.canExportGeneratedReport()) sources.push(report);
     } else if(kind==='module'){
       title=textOf(document.getElementById('customModuleTitle')) || 'વિભાગનો હિસાબ';
       var moduleIdForPrint=typeof currentModuleId!=='undefined'?currentModuleId:null;
