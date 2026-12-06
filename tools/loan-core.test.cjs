@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+/*
+ * tools/loan-core.test.cjs — one loan, one vocabulary (v1.2.174).
+ *
+ * Before this release a single loan answered to three names. The cloud row said
+ * pending / reviewing / approved / rejected / withdrawn, the ledger form said
+ * draft / pending / accepted / rejected, and the Party's own screen said
+ * “મોકલ્યું / જોયું / નિર્ણય”. Nothing was wrong on its own, yet the same loan
+ * looked like three different things depending on who opened it — and the
+ * booking rule (“may this application become a loan?”) lived in four copies.
+ *
+ * AYMLoanCore now owns the ladder, the words, the final states, the allowed
+ * moves and the one booking door. This file evaluates the shipped core for real
+ * and pins the parts that must never drift again.
+ *
+ * Run: node tools/loan-core.test.cjs
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.resolve(__dirname, '..');
+const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+const html = read('site/index.html');
+const requests = read('site/party-requests.js');
+
+let failures = 0;
+function check(name, fn) {
+  try {
+    const detail = fn();
+    console.log('  ok    ' + name + (detail ? ' — ' + detail : ''));
+  } catch (error) {
+    failures += 1;
+    console.log('  FAIL  ' + name + ' — ' + error.message);
+  }
+}
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+/* ------------------------------------------------------------------ *
+ * Evaluate the shipped core, not a copy of it                         *
+ * ------------------------------------------------------------------ */
+
+function loadCore(overrides) {
+  const start = html.indexOf('window.AYMLoanCore = (function () {');
+  assert(start > 0, 'AYMLoanCore is gone from index.html');
+  const end = html.indexOf('})();', start) + 5;
+  const source = html.slice(start, end);
+
+  const booked = {};
+  const sandbox = {
+    console,
+    LOAN_PLANS: [{ amount: 5000 }, { amount: 15000 }, { amount: 25000 }],
+    loanForms: [],
+    moduleRecords: [],
+    getRecordOutstanding: (record) => Number(record.amount || 0) - Number(record.paid || 0),
+    LedgerFeatures: { loanForms: { isLoanFormCompleted: () => false } }
+  };
+  sandbox.window = sandbox;
+  sandbox.aymLoanPlanIndexForAmount = (amount) => {
+    const want = Number(amount || 0);
+    return sandbox.LOAN_PLANS.findIndex((plan) => Number(plan.amount) === want);
+  };
+  sandbox.aymprBookedLoanFor = (id) => booked[id] || null;
+  sandbox.__booked = booked;
+  Object.assign(sandbox, overrides || {});
+  vm.createContext(sandbox);
+  vm.runInContext(source, sandbox, { filename: 'loan-core.js' });
+  return sandbox;
+}
+
+const sb = loadCore();
+const core = sb.AYMLoanCore;
+
+/* ------------------------------------------------------------------ *
+ * Checks                                                              *
+ * ------------------------------------------------------------------ */
+
+check('the core ships and says which release it is', () => {
+  assert(core, 'window.AYMLoanCore was not created');
+  assert(core.version === '1.2.174', 'the core does not name its release: ' + core.version);
+  return core.version;
+});
+
+check('one ladder runs from draft to closed', () => {
+  assert(Array.isArray(core.STAGES) && core.STAGES.length === 9, 'the ladder changed shape');
+  const order = core.STAGES.join(' > ');
+  assert(order === 'draft > submitted > seen > approved > booked > repaying > closed > rejected > withdrawn',
+    'the ladder is not the one the screens describe: ' + order);
+  for (const stage of core.STAGES) {
+    assert(core.STAGE_LABEL[stage], 'the stage ' + stage + ' has no Gujarati name');
+  }
+  return order;
+});
+
+check('the cloud row lands on the right rung', () => {
+  const truth = {
+    pending: 'submitted', reviewing: 'seen', approved: 'approved', rejected: 'rejected', withdrawn: 'withdrawn'
+  };
+  for (const status of Object.keys(truth)) {
+    const got = core.stage({ form_type: 'loan_application', status });
+    assert(got === truth[status], 'a ' + status + ' application reads as ' + got + ', not ' + truth[status]);
+  }
+  assert(core.stage({ form_type: 'loan_application', status: 'approved', applied_at: '2026-12-06T09:00:00Z' }) === 'booked',
+    'an approved application that is already in the ledger does not say so');
+  return 'five statuses, five rungs';
+});
+
+check('the ledger form lands on the right rung', () => {
+  assert(core.stage({ status: 'draft' }) === 'draft', 'a draft reads as something else');
+  assert(core.stage({ status: 'pending' }) === 'submitted', 'a waiting form reads as something else');
+  assert(core.stage({ status: 'rejected' }) === 'rejected', 'a refused form reads as something else');
+  assert(core.stage({ status: 'accepted', moduleRecordId: 'r1' }) === 'booked',
+    'a fresh accepted loan with no payment reads as ' + core.stage({ status: 'accepted', moduleRecordId: 'r1' }));
+  return 'draft · waiting · accepted';
+});
+
+check('an accepted loan with payments reads as running, and a paid one as closed', () => {
+  const paying = loadCore({
+    moduleRecords: [{ id: 'r1', amount: 15000, paid: 3000 }]
+  });
+  assert(paying.AYMLoanCore.stage({ status: 'accepted', moduleRecordId: 'r1' }) === 'repaying',
+    'a loan with a payment behind it does not read as running');
+  const done = loadCore({
+    moduleRecords: [{ id: 'r2', amount: 15000, paid: 15000 }],
+    LedgerFeatures: { loanForms: { isLoanFormCompleted: (form) => form.moduleRecordId === 'r2' } }
+  });
+  assert(done.AYMLoanCore.stage({ status: 'accepted', moduleRecordId: 'r2' }) === 'closed',
+    'a finished loan does not read as closed');
+  return 'running · closed';
+});
+
+check('a final decision offers no further move', () => {
+  assert(core.movesFor('pending').join(',') === 'reviewing,approved,rejected', 'a new application lost a move');
+  assert(core.movesFor('reviewing').join(',') === 'approved,rejected', 'a reviewed application lost a move');
+  for (const status of ['approved', 'rejected', 'withdrawn']) {
+    assert(core.movesFor(status).length === 0, status + ' still offers a move');
+    assert(core.isFinal(status), status + ' is not named final');
+  }
+  assert(!core.isFinal('pending') && !core.isFinal('reviewing'), 'a live application is called final');
+  assert(core.FINAL.join(',') === 'approved,rejected,withdrawn', 'the final list changed');
+  return 'three final states, no way back';
+});
+
+check('one booking door refuses everything it should', () => {
+  assert(core.canBook({ form_type: 'guarantor_change', status: 'approved' }).error === 'not_loan',
+    'a guarantor change could be posted as a loan');
+  assert(core.canBook({ form_type: 'loan_application', status: 'pending' }).error === 'not_approved',
+    'an undecided application could be posted');
+  assert(core.canBook({ form_type: 'loan_application', status: 'approved', applied_at: 'x' }).error === 'already',
+    'the same application could be posted twice');
+  sb.__booked['row-9'] = { entryId: 'AYM-0011' };
+  const twice = core.canBook({ form_type: 'loan_application', status: 'approved', id: 'row-9' });
+  assert(twice.error === 'already' && twice.entryId === 'AYM-0011',
+    'a loan already in the ledger could be booked again when the cloud mark is missing');
+  const fine = core.canBook({ form_type: 'loan_application', status: 'approved', id: 'row-10' });
+  assert(fine.ok === true, 'a ready application was refused');
+  return 'four doors closed';
+});
+
+check('every refusal is a sentence a Party can read', () => {
+  const refusals = [
+    core.canBook(null), core.canBook({ form_type: 'guarantor_change' }),
+    core.canBook({ form_type: 'loan_application', status: 'pending' }),
+    core.canBook({ form_type: 'loan_application', status: 'approved', applied_at: 'x' })
+  ];
+  for (const refusal of refusals) {
+    assert(refusal.message && /[\u0A80-\u0AFF]/.test(refusal.message), 'a refusal speaks code, not Gujarati');
+  }
+  return refusals.length + ' refusals, all Gujarati';
+});
+
+check('the slab lookup has one home', () => {
+  assert(core.planIndexForAmount(15000) === 1, 'the core cannot find a slab that exists');
+  assert(core.planIndexForAmount(0) === -1 && core.planIndexForAmount(12345) === -1, 'a slab that does not exist was found');
+  const copies = (requests.match(/function planIndexForAmount/g) || []).length;
+  assert(copies === 1, 'the Party file keeps its own copy of the lookup');
+  const at = requests.indexOf('function planIndexForAmount(amount)');
+  const body = requests.slice(at, requests.indexOf('\n  }', at));
+  assert(/LOAN_CORE\.planIndexForAmount\(amount\)/.test(body), 'the Party lookup still decides on its own');
+  return 'core first, one fallback';
+});
+
+check('the Party screen no longer keeps its own vocabulary', () => {
+  assert(/var statusLabels=\(LOAN_CORE&&LOAN_CORE\.CLOUD_LABEL\)/.test(requests), 'the Party file keeps its own status words');
+  assert(/var FORM_FLOW=\(LOAN_CORE&&LOAN_CORE\.MOVES\)/.test(requests), 'the Party file keeps its own move table');
+  assert(/LOAN_CORE\.isFinal\(status\)/.test(requests), 'the Party file keeps its own closed list');
+  const words = requests.slice(requests.indexOf('var statusLabels='), requests.indexOf('var FORM_FLOW='));
+  assert(!/pending:'નવી'/.test(words), 'a second copy of the status words survived');
+  return 'words, moves and closed states come from the core';
+});
+
+check('the ledger list says who is looking at it', () => {
+  assert(/id="loanListTitle"/.test(html), 'the list title has no handle');
+  assert(/id="loanListHint"/.test(html), 'the list has no line explaining what it holds');
+  assert(/LedgerFeatures\.loanForms\.syncLoanListChrome = function/.test(html), 'the chrome is never re-written');
+  assert(/isAdmin\(\) \? 'લોન ખાતાં' : 'તમારી લોન'/.test(html), 'the Admin and the Party see the same name again');
+  const render = html.slice(html.indexOf('LedgerFeatures.loanForms.renderLoanFormsList = function'),
+    html.indexOf('LedgerFeatures.loanForms.renderLoanFormsList = function') + 900);
+  assert(/syncLoanListChrome\(\)/.test(render), 'the title is set once and then stale');
+  return 'લોન ખાતાં / તમારી લોન';
+});
+
+check('the audit answers what the app believes', () => {
+  const audit = core.audit();
+  assert(audit.cloudStatuses.length === 5, 'the cloud vocabulary changed shape');
+  assert(audit.ledgerStatuses.length === 4, 'the ledger vocabulary changed shape');
+  assert(audit.finalStatuses.length === 3, 'the final vocabulary changed shape');
+  assert(audit.plans === 3 && audit.forms === 0, 'the audit does not count what it was given');
+  return JSON.stringify(audit.cloudStatuses);
+});
+
+check('both copies of each file are one file', () => {
+  for (const name of ['index.html', 'party-requests.js']) {
+    const root = read(name);
+    const site = read('site/' + name);
+    assert(root === site, name + ' differs between the root and site/');
+  }
+  return 'root = site';
+});
+
+check('npm test runs this file', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert(/loan-core\.test\.cjs/.test(pkg.scripts.test), 'the new guard is not wired into npm test');
+  return 'wired in';
+});
+
+if (failures) {
+  console.log('\nFAIL: ' + failures + ' check(s) failed');
+  process.exit(1);
+}
+console.log('\nPASS: one loan speaks with one voice — one ladder, one vocabulary, one booking door');
