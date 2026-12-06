@@ -1311,6 +1311,106 @@
      લખે છે, જાતે તાજી થાય છે, અને એડમિનના ફોન પર સૂચના ચાલુ છે કે નહીં એ પણ
      બતાવે છે.
      ================================================================== */
+  /* ==================================================================
+     v1.2.172 — પાર્ટીની ઓનલાઇન અરજી હવે લેજરની “લોન અરજીઓ” યાદીમાં પણ દેખાય.
+     એ યાદી ફક્ત એડમિને પોતે બનાવેલા લોન ફોર્મ બતાવે છે; પાર્ટીની અરજી બીજા
+     લેજર દ્વારા (aym_party_forms) આવે છે, એટલે અરજી બાકી હોવા છતાં યાદી
+     “કોઈ લોન અરજી નથી” કહેતી. હવે એ જ યાદીની ઉપર એક કાર્ડ બતાવે છે કે
+     પાર્ટી તરફથી શું આવ્યું છે — અને એ જ જગ્યાએથી નિર્ણયની સ્ક્રીન ખૂલે.
+     ================================================================== */
+  function loanInboxHost(){
+    var list=document.getElementById('loanFormListView');
+    if(!list)return null;
+    var host=document.getElementById('aymprLoanInbox');
+    if(!host){
+      host=document.createElement('div');
+      host.id='aymprLoanInbox';
+      var card=list.querySelector('.card');
+      if(card&&card.parentNode===list)list.insertBefore(host,card);
+      else list.insertBefore(host,list.firstChild);
+    }
+    return host;
+  }
+  function loanInboxHide(host){
+    if(!host)return;
+    host.replaceChildren();
+    host.style.display='none';
+  }
+  async function paintPartyInboxCard(force){
+    var host=loanInboxHost();
+    if(!host)return false;
+    if(typeof window.isAdmin!=='function'||!window.isAdmin()){loanInboxHide(host);return false;}
+    if(!window.AYMPO||typeof window.AYMPO.listAdminPartyForms!=='function')return false;
+    /* the loan list is re-rendered on every view switch: one read per half minute is
+       enough, and a forced read is what the refresh button asks for */
+    if(!force&&window.__aymprLoanInboxAt&&Date.now()-window.__aymprLoanInboxAt<20000&&host.querySelector('table'))return true;
+    if(window.__aymprLoanInboxBusy)return false;
+    window.__aymprLoanInboxBusy=true;
+    try{
+      var rows=await window.AYMPO.listAdminPartyForms();
+      window.__aymprLoanInboxAt=Date.now();
+      /* a withdrawn or rejected application is not work, and one already posted to the
+         ledger is history: the card carries only what still needs the Admin */
+      var list=(Array.isArray(rows)?rows:[]).filter(function(r){return r&&r.status!=='withdrawn'&&r.status!=='rejected'&&!r.applied_at;});
+      var rank=function(s){return s==='pending'?0:s==='reviewing'?1:2;};
+      list.sort(function(a,b){
+        var d=rank(a.status)-rank(b.status);
+        if(d!==0)return d;
+        return String(b.created_at||'').localeCompare(String(a.created_at||''));
+      });
+      if(!list.length){loanInboxHide(host);return false;}
+      host.style.display='';
+      host.replaceChildren();
+      var card=document.createElement('div');card.className='card';
+      var head=document.createElement('div');head.className='card-header';
+      head.innerHTML='<span><span class="dot"></span> 🧾 પાર્ટી તરફથી આવેલી ઓનલાઇન અરજી<span id="aymprLoanInboxCount"></span></span>';
+      var right=document.createElement('div');right.className='header-actions-right';
+      var openBtn=document.createElement('button');openBtn.type='button';openBtn.className='btn';openBtn.textContent='નિર્ણય કરો';
+      openBtn.onclick=function(){try{showAdminForms();}catch(_){}};
+      var againBtn=document.createElement('button');againBtn.type='button';againBtn.className='btn';againBtn.textContent='🔄 તાજું કરો';
+      againBtn.onclick=function(){var b=againBtn;b.disabled=true;paintPartyInboxCard(true).then(function(){b.disabled=false;},function(){b.disabled=false;});};
+      right.appendChild(openBtn);right.appendChild(againBtn);head.appendChild(right);
+      card.appendChild(head);
+      var lead=document.createElement('div');lead.className='summary-line';
+      lead.innerHTML='<span class="summary-item" style="background:#FFF3E0;color:#E65100;border:1px solid #E65100;">બાકી: '+list.filter(function(r){return r.status==='pending'||r.status==='reviewing';}).length+'</span>';
+      card.appendChild(lead);
+      var wrap=document.createElement('div');wrap.className='table-wrapper';
+      var table=document.createElement('table');
+      table.innerHTML='<thead><tr><th scope="col">ફોર્મ નંબર</th><th scope="col">તારીખ</th><th scope="col">નામ</th><th scope="col">રકમ</th><th scope="col">સ્થિતિ</th></tr></thead>';
+      var tbody=document.createElement('tbody');
+      list.slice(0,12).forEach(function(r){
+        var p=r.payload||{};
+        var tr=document.createElement('tr');
+        var td1=document.createElement('td');td1.innerHTML='<strong>'+esc(r.form_number||'—')+'</strong>';
+        var td2=document.createElement('td');td2.textContent=new Date(r.created_at||Date.now()).toLocaleDateString('gu-IN');
+        var td3=document.createElement('td');td3.textContent=r.party_name||'—';
+        var td4=document.createElement('td');td4.className='amount-expense';td4.textContent='₹'+Number(p.amount||0).toLocaleString('en-IN');
+        var td5=document.createElement('td');td5.textContent=statusLabels[r.status]||r.status;
+        [td1,td2,td3,td4,td5].forEach(function(td){tr.appendChild(td);});
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);wrap.appendChild(table);card.appendChild(wrap);
+      var note=document.createElement('div');note.className='summary-line';note.style.fontSize='.72rem';
+      note.textContent='આ અરજી પાર્ટીએ ઓનલાઇન મોકલી છે — “નિર્ણય કરો” દબાવો, અને મંજૂરી પછી “⚡ એક ક્લિકમાં લેજરમાં નાખો” થી લોન લેજરમાં ઊઠશે.';
+      card.appendChild(note);
+      host.appendChild(card);
+      var count=host.querySelector('#aymprLoanInboxCount');
+      if(count)count.textContent=' ('+list.length+')';
+      return true;
+    }catch(e){
+      host.style.display='';
+      host.replaceChildren();
+      var fail=document.createElement('div');fail.className='summary-line';
+      fail.style.color='#a33131';
+      fail.textContent='અરજી લાવી શકાઈ નહીં — ફરી પ્રયત્ન કરો: '+((e&&e.message)||'');
+      host.appendChild(fail);
+      return false;
+    }finally{
+      window.__aymprLoanInboxBusy=false;
+    }
+  }
+  window.aymprPaintLoanInbox=paintPartyInboxCard;
+
   function formsStateText(state){
     if(!state)return 'સર્વરનો જવાબ મળ્યો નહીં';
     if(state.error)return 'સર્વરનો જવાબ મળ્યો નહીં — '+state.error;

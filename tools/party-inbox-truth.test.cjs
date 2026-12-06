@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * tools/party-inbox-truth.test.cjs — "અરજી સર્વર પર છે" એ સ્ક્રીન પર દેખાય (v1.2.171)
+ * tools/party-inbox-truth.test.cjs — "અરજી સર્વર પર છે" એ સ્ક્રીન પર દેખાય (v1.2.172)
  *
  * The complaint that produced this file: a Party filled the loan form and the Admin
  * "got nothing". The database proved otherwise — three applications were sitting in
@@ -58,7 +58,7 @@ const sw = read(SW);
 const html = read(HTML);
 const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
 
-console.log('Party inbox truth (v1.2.171)');
+console.log('Party inbox truth (v1.2.172)');
 
 /* ------------------------------------------------------------------ 1. the server answers */
 
@@ -169,7 +169,27 @@ check('a Party with an open application is told on the form', () => {
   assert(/paintOpenApplicationHint\(\)/.test(requests.slice(requests.indexOf('function refreshPartyFormActions')), ), 'the hint is not painted when the editor opens');
 });
 
-/* ------------------------------------------------------------------ 7. mirrors */
+/* ------------------------------------------------------------------ 7. the loan list too */
+
+check('the loan applications list shows what a Party sent online', () => {
+  assert(/async function paintPartyInboxCard/.test(requests), 'paintPartyInboxCard is missing');
+  assert(/window\.aymprPaintLoanInbox=paintPartyInboxCard/.test(requests), 'the loan list hook is not exported');
+  assert(/loanFormListView/.test(requests), 'the card does not find the ledger list');
+  assert(/aymprLoanInbox/.test(requests), 'the card host is missing');
+  assert(/નિર્ણય કરો/.test(requests), 'the decision button is missing');
+  assert(/r\.status!=='withdrawn'&&r\.status!=='rejected'/.test(requests), 'closed applications must leave the card');
+  assert(/aymprPaintLoanInbox/.test(html), 'the ledger loan list never asks for the card');
+  assert(/LedgerFeatures\.loanForms\.renderLoanFormsList[\s\S]{0,400}aymprPaintLoanInbox/.test(html), 'the hook must sit inside renderLoanFormsList');
+});
+
+check('the card is Admin-only and quiet when nothing waits', () => {
+  const fn = requests.slice(requests.indexOf('async function paintPartyInboxCard'), requests.indexOf('window.aymprPaintLoanInbox=paintPartyInboxCard'));
+  assert(/window\.isAdmin/.test(fn), 'the card must check the Admin session');
+  assert(/loanInboxHide\(host\);return false;/.test(fn), 'a non-admin or empty inbox must hide the card');
+  assert(/__aymprLoanInboxBusy/.test(fn), 'one read at a time, or a view switch storm refetches');
+});
+
+/* ------------------------------------------------------------------ 8. mirrors */
 
 check('root and site copies are byte-identical', () => {
   for (const name of ['index.html', 'party-cloud.js', 'party-requests.js', 'sw.js', 'push-notify.js']) {
@@ -179,18 +199,18 @@ check('root and site copies are byte-identical', () => {
   }
 });
 
-/* ------------------------------------------------------------------ 8. one version everywhere */
+/* ------------------------------------------------------------------ 9. one version everywhere */
 
-check('the version is 1.2.171 in every mouth', () => {
-  assert(pkg.version === '1.2.171', 'package.json says ' + pkg.version);
-  assert(/var APP = \{ version: '1\.2\.171', code: 171 \};/.test(html), 'APP version/code not bumped');
+check('the version is 1.2.172 in every mouth', () => {
+  assert(pkg.version === '1.2.172', 'package.json says ' + pkg.version);
+  assert(/var APP = \{ version: '1\.2\.172', code: 172 \};/.test(html), 'APP version/code not bumped');
   const reported = JSON.parse(html.match(/<script type="application\/json" id="aymVersionJson">([\s\S]*?)<\/script>/)[1]);
   assert(reported.version === pkg.version, 'aymVersionJson version does not match package.json');
   assert(Number(reported.code) === Number(pkg.version.split('.')[2]), 'aymVersionJson code must equal the patch number');
   assert(Number(reported.versionCode) === Number(reported.code), 'versionCode must equal code');
-  assert(/v1\.2\.171/.test(html), 'the version chip is not bumped');
-  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.171-inbox-truth-1'/.test(sw), 'the service worker cache is not bumped');
-  assert(/v1\.2\.171/.test(sw.slice(0, 400)), 'the service worker note is not updated');
+  assert(/v1\.2\.172/.test(html), 'the version chip is not bumped');
+  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.172-loan-inbox-1'/.test(sw), 'the service worker cache is not bumped');
+  assert(/v1\.2\.172/.test(sw.slice(0, 400)), 'the service worker note is not updated');
 });
 
 /* ------------------------------------------------------------------ summary */
