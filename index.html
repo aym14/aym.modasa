@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-8bVg9lN1gtftEpsj/9Qk4lNjU+j+qRe/m17Kuo4LQWY=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-h99xtvqNRn8fjjpAM0k3iTc0DiDdrTR1rGGifdV8sKU=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-l6rJmBg7UHtKYimS/mS0Ro2bv8ipFoo74teeUOlVRPI=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-uRiOpPWNzQ0J2p8uo3owXgQvcWgriPdrUTcdLCd13Bk=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-gNd/JiGOfOxTpbvMA8td+gwmCDq96qLPUDmEWJ084FU=' 'sha256-h6fpPclxNV+lf8hTaAKCK/Zh1yD0SEepIoxFy7Bjwnc=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-uRiOpPWNzQ0J2p8uo3owXgQvcWgriPdrUTcdLCd13Bk=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -15588,6 +15588,7 @@ LedgerFeatures.identity.doLogout = function () {
     ['msgList', 'msgPartyList', 'msgPartySelector'].forEach(id => { const el = document.getElementById(id); if (el) el.replaceChildren(); });
     const msgInput = document.getElementById('msgInput'); if (msgInput) msgInput.value = '';
     window.__aymPartyReqMsgs = []; window.__aymMyReqMsgs = [];
+    ['customModuleTableBody','customModuleSummaryLine','moduleDetailContent','aymCheckBody','aymCheckChips','aymDistReportBody'].forEach(id => { const el = document.getElementById(id); if (el) el.replaceChildren(); });
     document.querySelectorAll('.modal-overlay,.entry-modal-overlay').forEach(modal => modal.style.display = 'none');
     closeSidebar();
     currentSession = null;
@@ -18474,6 +18475,19 @@ LedgerFeatures.accounts.refreshEntryModulePanel = function () {
   }
   renderEntryPenaltyPicker();
 };
+LedgerFeatures.accounts.canViewModuleRecord = function (r) {
+  if (!currentSession || !r) return false;
+  if (isAdmin()) return true;
+  const m = getModule(r.moduleId);
+  const dist = m && !m.isLoanModule && (m.distBehaviour === true || m.distBehaviour === 1 || m.distBehaviour === '1' || m.kind === 'distribution' || (!m.kind && /વિતરણ|વિતરન|distribut/i.test(String(m.name || ''))));
+  if (!isParty() && !isViewer()) {
+    try { if (window.aymCanViewAll && window.aymCanViewAll()) return true;
+      if (dist && window.aymPerm && window.aymPerm('dist.view.all')) return true;
+    } catch (_) {}
+  }
+  const pid = getCurrentPartyId();
+  return !!pid && r.partyId === pid;
+};
 LedgerFeatures.accounts.renderCustomModuleTable = function () {
   if (!currentModuleId) return;
   const m = getModule(currentModuleId);
@@ -18496,10 +18510,7 @@ LedgerFeatures.accounts.renderCustomModuleTable = function () {
   if (!tbody) return;
   let list = moduleRecords.filter(r => r.moduleId === currentModuleId);
   list = list.filter(r => !isRecordComplete(r));
-  if (isParty() || isViewer()) {
-    const pid = getCurrentPartyId();
-    if (pid) list = list.filter(r => r.partyId === pid);else list = [];
-  }
+  list = list.filter(LedgerFeatures.accounts.canViewModuleRecord);
   if (sumEl) {
     const totalLoan = list.reduce((s, r) => s + getRecordTotalPayable(r), 0);
     const paid = list.reduce((s, r) => s + getRecordPaid(r), 0);
@@ -18889,7 +18900,7 @@ LedgerFeatures.accounts.renderInstallmentPenaltySchedule = function (rec, pen) {
 };
 LedgerFeatures.accounts.openModuleDetail = function (id) {
   const r = moduleRecords.find(x => x.id === id);
-  if (!r) return;
+  if (!LedgerFeatures.accounts.canViewModuleRecord(r)) return;
   const m = getModule(r.moduleId);
   if (!m) return;
   const detailTitle = document.getElementById('moduleDetailTitle');
@@ -28750,13 +28761,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       var details=document.getElementById('reportShowDetails');subtitle+='  | વિગત: '+(details && details.checked?'હા':'ના');
       if(report && report.querySelector('table') && LedgerFeatures.reports.canExportGeneratedReport()) sources.push(report);
     } else if(kind==='module'){
-      title=textOf(document.getElementById('customModuleTitle')) || 'વિભાગનો હિસાબ';
       var moduleIdForPrint=typeof currentModuleId!=='undefined'?currentModuleId:null;
-      var moduleRowsForPrint=Array.isArray(moduleRecords)?moduleRecords.filter(function(r){return r.moduleId===moduleIdForPrint && !isRecordComplete(r);}):[];
-      if(typeof isParty==='function' && (isParty() || (typeof isViewer==='function' && isViewer()))){
-        var printPartyId=typeof getCurrentPartyId==='function'?getCurrentPartyId():'';
-        moduleRowsForPrint=moduleRowsForPrint.filter(function(r){return r.partyId===printPartyId;});
-      }
+      ['customModuleSummaryLine','customModuleTableBody','customModuleNote'].forEach(function(id){var el=document.getElementById(id);if(el)el.replaceChildren();});
+      if (!currentSession || !moduleIdForPrint || !getModule(moduleIdForPrint)) return {title:'વિભાગનો હિસાબ',subtitle:'',sources:[],officialForm:false,suppressTitle:false,ledgerEntries:[]};
+      try { renderCustomModuleTable(); } catch(e) {}
+      title=textOf(document.getElementById('customModuleTitle')) || 'વિભાગનો હિસાબ';
+      var distRows=typeof window.aymDistPrintRows==='function'?window.aymDistPrintRows(moduleIdForPrint):null;
+      if (Array.isArray(distRows) && typeof window.aymDistPrintFilterText==='function') subtitle=window.aymDistPrintFilterText(moduleIdForPrint);
+      var moduleRowsForPrint=Array.isArray(distRows)?distRows:(Array.isArray(moduleRecords)?moduleRecords.filter(function(r){return r.moduleId===moduleIdForPrint && !isRecordComplete(r) && LedgerFeatures.accounts.canViewModuleRecord(r);}):[]);
       ledgerEntries=[];
       moduleRowsForPrint.forEach(function(r){
         if(Number(r.amount)>0) ledgerEntries.push({type:'expense',amount:Number(r.amount)});
@@ -34098,7 +34110,7 @@ var APP = { version: '1.2.176', code: 176 };
   function hasPerm(k) { try { return !!(window.aymPerm && window.aymPerm(k)); } catch (e) { return false; } }
   function canManage() { return isAdminRole() || hasPerm('dist.manage'); }
   function canCollect() { return isAdminRole() || hasPerm('dist.collect'); }
-  function canSeeAll() { return !isPartyRole() || hasPerm('dist.view.all') || hasPerm('view.all'); }
+  function canSeeAll() { return !!currentSession && (isAdminRole() || (!isPartyRole() && (hasPerm('dist.view.all') || hasPerm('view.all')))); }
 
   /* distribution detection — flag first, legacy name only as fallback */
   var DIST_RE = /વિતરણ|વિતરન|distribut/i;
@@ -34344,14 +34356,35 @@ var APP = { version: '1.2.176', code: 176 };
   function applyFilters(list, s) {
     return list.filter(function (r) {
       var d = String(r.date || r.loanDate || '');
-      if (s.from && d && d < s.from) return false;
-      if (s.to && d && d > s.to) return false;
+      if (s.from && (!d || d < s.from)) return false;
+      if (s.to && (!d || d > s.to)) return false;
       if (s.q) {
         var p = getPartyX(r.partyId), hay = ((p && p.name) || '') + ' ' + (r.remarks || '');
         if (hay.toLowerCase().indexOf(String(s.q).toLowerCase()) === -1) return false;
       }
       return true;
     }).sort(function (a, b) { return String(b.date || b.loanDate || '').localeCompare(String(a.date || a.loanDate || '')); });
+  }
+
+  function selectedDistRecords(mid) {
+    var s = uiOf(mid);
+    return applyFilters(visibleRecs(mid), s).filter(function (r) { return s.tab === 'closed' ? isClosed(r) : !isClosed(r); });
+  }
+  window.aymDistPrintRows = function (mid) {
+    var m = getMod(mid);
+    return currentSession && isDistModule(m) ? selectedDistRecords(mid) : null;
+  };
+  window.aymDistPrintFilterText = function (mid) {
+    if (!isDistModule(getMod(mid))) return '';
+    var s = uiOf(mid), parts = [s.tab === 'closed' ? 'પૂર્ણ' : 'ચાલુ'];
+    if (s.from) parts.push('થી: ' + s.from);
+    if (s.to) parts.push('સુધી: ' + s.to);
+    if (s.q) parts.push('શોધ: ' + s.q);
+    return parts.join(' | ');
+  };
+  function distReportAccessKey() {
+    if (!currentSession) return '';
+    return JSON.stringify([currentSession.userId || '', currentSession.role, myPid(), currentSession.loggedAt || '', canSeeAll()]);
   }
 
   function moduleStats(mid) {
@@ -34464,16 +34497,17 @@ var APP = { version: '1.2.176', code: 176 };
       if (lbl && lbl.textContent.trim() !== 'ઉમેરો') lbl.textContent = 'ઉમેરો';
     }
 
-    var s = uiOf(m.id), st = moduleStats(m.id);
+    var s = uiOf(m.id), st = moduleStats(m.id), selected = selectedDistRecords(m.id);
+    var shown = { n: selected.length, given: sumBy(selected, function(r) { return r.amount; }), paid: sumBy(selected, paidOf), out: sumBy(selected, outOf) };
     var sumEl = document.getElementById('customModuleSummaryLine');
     if (sumEl) {
       sumEl.style.display = '';
       sumEl.setAttribute('data-no-i18n', '');
       sumEl.innerHTML =
-        '<span class="summary-item exp">' + T('કુલ આપેલ') + ': ' + money(st.given) + '</span>' +
-        '<span class="summary-item inc">' + T('કુલ વસૂલ') + ': ' + money(st.paid) + '</span>' +
-        '<span class="summary-item total-net">' + T('કુલ બાકી') + ': ' + money(st.out) + '</span>' +
-        '<span class="summary-item">' + T('રેકોર્ડ') + ': ' + st.n + '</span>';
+        '<span class="summary-item exp">' + T('કુલ આપેલ') + ': ' + money(shown.given) + '</span>' +
+        '<span class="summary-item inc">' + T('કુલ વસૂલ') + ': ' + money(shown.paid) + '</span>' +
+        '<span class="summary-item total-net">' + T('કુલ બાકી') + ': ' + money(shown.out) + '</span>' +
+        '<span class="summary-item">' + T('રેકોર્ડ') + ': ' + shown.n + '</span>';
     }
     ensureBar(view, m);
 
@@ -34491,7 +34525,7 @@ var APP = { version: '1.2.176', code: 176 };
     var tbody = document.getElementById('customModuleTableBody');
     if (!tbody) return;
     var pool = visibleRecs(m.id);
-    var list = applyFilters(pool, s).filter(function (r) { return s.tab === 'closed' ? isClosed(r) : !isClosed(r); });
+    var list = selected;
     if (!list.length) {
       var noFilter = !s.from && !s.to && !s.q;
       var anyClosed = pool.some(function (r) { return isClosed(r); });
@@ -34520,9 +34554,7 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   function csvCell(v) {
-    var s = String(v == null ? '' : v);
-    if (/[",\n;]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
-    return s;
+    return LedgerFeatures.reports.csvCell(v);
   }
   function downloadCsv(filename, rows) {
     try {
@@ -34538,9 +34570,8 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   function exportDistCsv(m, currentTabOnly) {
-    var s = uiOf(m.id);
     var pool = visibleRecs(m.id);
-    var list = currentTabOnly ? applyFilters(pool, s).filter(function (r) { return s.tab === 'closed' ? isClosed(r) : !isClosed(r); }) : pool.slice();
+    var list = currentTabOnly ? selectedDistRecords(m.id) : pool.slice();
     var rows = [['કાર્યક્રમ', 'સભ્ય', 'મોબાઇલ', 'તારીખ', 'રકમ', 'ચૂકવેલ', 'બાકી', 'સ્થિતિ', 'નોંધ']];
     list.forEach(function (r) {
       var p = getPartyX(r.partyId);
@@ -34554,8 +34585,9 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   function openDistReport(m) {
-    var all = visibleRecs(m.id);
-    var by = {};
+    if (!currentSession) return;
+    var all = selectedDistRecords(m.id);
+    var by = Object.create(null);
     all.forEach(function (r) {
       var k = r.partyId || '—';
       if (!by[k]) by[k] = { pid: k, n: 0, given: 0, paid: 0, out: 0 };
@@ -34598,6 +34630,7 @@ var APP = { version: '1.2.176', code: 176 };
         var b = ev.target.closest('[data-a]');
         if (!b) return;
         var a = b.getAttribute('data-a');
+        if (!currentSession || modal.__session !== currentSession || modal.__accessKey !== distReportAccessKey()) { modal.style.display = 'none'; return; }
         if (a === 'print') {
           var conf = { title: modal.__title || 'વિતરણનો રિપોર્ટ', subtitle: modal.__sub || '', sources: [modal.querySelector('#aymDistReportBody')], officialForm: false };
           try { window.LedgerPrintCore ? window.LedgerPrintCore.runPrint(conf) : window.print(); } catch (e) { window.print(); }
@@ -34610,8 +34643,9 @@ var APP = { version: '1.2.176', code: 176 };
     bodyEl.innerHTML = '';
     bodyEl.appendChild(summary);
     bodyEl.appendChild(wrap);
+    modal.__session = currentSession; modal.__accessKey = distReportAccessKey();
     modal.__title = m.name + ' — વિતરણ રિપોર્ટ';
-    modal.__sub = T('તારીખ') + ': ' + fdate(today());
+    modal.__sub = T('તારીખ') + ': ' + fdate(today()) + ' | ' + window.aymDistPrintFilterText(m.id);
     modal.__csv = function () {
       var out = [['સભ્ય', 'રેકોર્ડ', 'કુલ આપેલ', 'કુલ વસૂલ', 'કુલ બાકી']];
       rows.forEach(function (x) { var p = getPartyX(x.pid); out.push([p ? p.name : '—', x.n, x.given.toFixed(2), x.paid.toFixed(2), x.out.toFixed(2)]); });
@@ -35210,6 +35244,7 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   function openDistDetail(r) {
+    if (!LedgerFeatures.accounts.canViewModuleRecord(r)) return;
     var m = getMod(r.moduleId);
     if (!m) return;
     try { if (reconcileOrphans()) persist(); } catch (e) {}
@@ -35274,7 +35309,7 @@ var APP = { version: '1.2.176', code: 176 };
 
   function printDistReceipt(recOrId) {
     var r = typeof recOrId === 'string' ? recs().find(function (x) { return x.id === recOrId; }) : recOrId;
-    if (!r) return;
+    if (!LedgerFeatures.accounts.canViewModuleRecord(r)) return;
     var m = getMod(r.moduleId);
     if (!m) return;
     var p = getPartyX(r.partyId);
@@ -36332,6 +36367,7 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   function dcRender() {
+    if (!canManage() || !canSeeAll()) return;
     var D = dcBuild(DC.scope);
     DC.data = D;
     var box = document.getElementById('aymCheckBody');
@@ -36378,6 +36414,7 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   function dcOpen(scope) {
+    if (!canManage() || !canSeeAll()) return toast('🔒 ફક્ત એડમિન');
     DC.scope = scope || '';
     var ov = dcModal();
     var sc = document.getElementById('aymCheckScope');
@@ -36509,8 +36546,9 @@ var APP = { version: '1.2.176', code: 176 };
     rows.push(['કુલ રેકોર્ડ', D.records, 'ચેક પાસ', D.passed, 'ધ્યાન આપો', D.attn]);
     return rows;
   }
-  function dcCsv() { downloadCsv('ડેટા_ચેક_' + today(), dcCsvRows()); }
+  function dcCsv() { if (!canManage() || !canSeeAll()) return; downloadCsv('ડેટા_ચેક_' + today(), dcCsvRows()); }
   function dcPrint() {
+    if (!canManage() || !canSeeAll()) return;
     var body = document.getElementById('aymCheckBody');
     if (!body) return;
     var clone = body.cloneNode(true);

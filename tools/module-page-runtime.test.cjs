@@ -1,0 +1,65 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {JSDOM,VirtualConsole}=require('jsdom');
+const resource=require('./local-resource-loader.cjs');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const dom=new JSDOM(fs.readFileSync('site/index.html','utf8'),{url:'https://example.invalid/aym.modasa/index.html',runScripts:'dangerously',resources:resource('site'),pretendToBeVisual:true,virtualConsole:new VirtualConsole(),beforeParse(w){w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});w.scrollTo=()=>{};w.confirm=()=>true;}});
+ const w=dom.window,d=w.document;
+ try {
+  await wait(4500);const rt=w.LedgerRuntime;
+  rt.write('parties',[{id:'p1',name:'Alice'},{id:'p2',name:'Bob'}]);
+  rt.write('customModules',[{id:'regular',name:'Loan test',kind:'loan',isLoanModule:true},{id:'dist',name:'Distribution test',kind:'distribution'}]);
+  rt.write('moduleRecords',[{id:'r1',moduleId:'regular',partyId:'p1',date:'2026-01-01',amount:100,payments:[]},{id:'r2',moduleId:'regular',partyId:'p2',date:'2026-01-01',amount:900,payments:[]},{id:'d1',moduleId:'dist',partyId:'p1',date:'2026-01-01',amount:100,payments:[]},{id:'d2',moduleId:'dist',partyId:'p2',date:'2026-01-01',amount:900,payments:[]}]);
+  const scope=rt.read('LedgerFeatures').accounts.canViewModuleRecord;
+  rt.write('currentSession',{role:'admin',userId:'a'});w.switchView('module:' + 'regular');
+  assert.match(d.getElementById('customModuleTableBody').textContent,/Bob/);
+  for(const role of ['party','viewer','cashier','president']){
+   rt.write('currentSession',{role,userId:role,partyId:'p1'});w.switchView('module:' + 'regular');
+   assert.match(d.getElementById('customModuleTableBody').textContent,/Alice/);
+   assert.doesNotMatch(d.getElementById('customModuleTableBody').textContent,/Bob/,role);
+   assert.equal(scope(rt.read('moduleRecords')[1]),false);
+   d.getElementById('moduleDetailModal').style.display='none';w.openModuleDetail('r2');assert.equal(d.getElementById('moduleDetailModal').style.display,'none');
+   w.switchView('module:' + 'dist');assert.match(d.getElementById('customModuleTableBody').textContent,/Alice/);assert.doesNotMatch(d.getElementById('customModuleTableBody').textContent,/Bob/);
+   w.openModuleDetail('d2');assert.equal(d.getElementById('moduleDetailModal').style.display,'none');
+  }
+  rt.write('currentSession',{role:'admin',userId:'a'});
+  rt.read('parties')[0].name='=DANGEROUS'; rt.read('moduleRecords')[2].remarks='@FORMULA';
+  w.switchView('module:' + 'dist');
+  let blob;w.URL.createObjectURL=b=>{blob=b;return 'blob:test';};w.HTMLAnchorElement.prototype.click=function(){};
+  d.querySelector('#aymDistBar [data-a="csv"]').click();
+  const csv=await new Promise((resolve,reject)=>{const reader=new w.FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsText(blob);});
+  assert.match(csv, /"'=DANGEROUS"/);assert.match(csv, /"'@FORMULA"/);
+  rt.read('parties')[0].name='Alice';
+  rt.read('moduleRecords').push({id:'d3',moduleId:'dist',partyId:'p1',date:'2025-01-01',amount:50,payments:[{id:'pay',amount:50,date:'2025-01-02'}]});
+  rt.read('moduleRecords').push({id:'d4',moduleId:'dist',partyId:'p1',date:'',amount:25,payments:[]});
+  w.switchView('module:' + 'dist');
+  let from=d.querySelector('#aymDistBar [data-f="from"]');from.value='2026-01-01';from.dispatchEvent(new w.Event('change',{bubbles:true}));
+  let table=d.getElementById('customModuleTableBody');let summary=d.getElementById('customModuleSummaryLine');
+  assert.equal(table.querySelectorAll('tr.party-group-row').length,2,'date excludes rows without a date');
+  assert.match(summary.textContent,/1,000/);assert.doesNotMatch(summary.textContent,/1,075/);
+  let cfg=w.LedgerPrintCore.printSources('module');assert.deepEqual(Array.from(cfg.ledgerEntries,x=>x.amount).sort((a,b)=>a-b),[100,900]);
+  d.querySelector('#aymDistBar [data-tab="closed"]').click();
+  assert.equal(table.querySelectorAll('tr.party-group-row').length,0,'closed tab follows date filter');
+  from=d.querySelector('#aymDistBar [data-f="from"]');from.value='2025-01-01';from.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.equal(table.querySelectorAll('tr.party-group-row').length,1);
+  assert.match(summary.textContent,/50/);assert.doesNotMatch(summary.textContent,/1,000/);
+  cfg=w.LedgerPrintCore.printSources('module');assert.deepEqual(Array.from(cfg.ledgerEntries,x=>x.amount),[50,50],'printed totals match closed tab');assert.match(cfg.subtitle,/2025-01-01/);
+  d.querySelector('#aymDistBar [data-a="csv"]').click();
+  const filtered=await new Promise((resolve,reject)=>{const r=new w.FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsText(blob);});
+  assert.match(filtered,/50.00/);assert.doesNotMatch(filtered,/900.00/);
+  d.querySelector('#aymDistBar [data-a="report"]').click();
+  const modal=d.getElementById('aymDistReportModal');assert.match(modal.textContent,/Alice/);assert.doesNotMatch(modal.textContent,/Bob/);
+  let printed=false;const origPrint=w.LedgerPrintCore.runPrint;w.LedgerPrintCore.runPrint=()=>{printed=true;};
+  rt.write('currentSession',{role:'party',userId:'p',partyId:'p1'});modal.querySelector('[data-a="print"]').click();assert.equal(printed,false,'old report cannot be printed by a new session');
+  w.LedgerPrintCore.runPrint=origPrint;
+  rt.write('currentSession',{role:'admin',userId:'a'});w.switchView('module:' + 'regular');
+  rt.write('currentSession',{role:'cashier',userId:'c',partyId:'p1'});
+  let print=w.LedgerPrintCore.printSources('module');assert.doesNotMatch(d.getElementById('customModuleTableBody').textContent,/Bob/);assert.equal(print.ledgerEntries.length,1);assert.equal(print.ledgerEntries[0].amount,100);
+  rt.write('currentSession',{role:'cashier',userId:'c'});w.switchView('module:' + 'regular');assert.doesNotMatch(d.getElementById('customModuleTableBody').textContent,/Alice|Bob/);
+  w.aymCanViewAll=()=>true;rt.write('currentSession',{role:'president',userId:'pr'});w.switchView('module:' + 'regular');assert.match(d.getElementById('customModuleTableBody').textContent,/Bob/);
+  rt.write('currentSession',{role:'party',userId:'p',partyId:'p1'});w.switchView('module:' + 'regular');assert.doesNotMatch(d.getElementById('customModuleTableBody').textContent,/Bob/);
+  w.doLogout();assert.equal(d.getElementById('customModuleTableBody').textContent,'');
+  console.log('PASS: module role scope, direct details and regenerated print');
+ }finally{w.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
