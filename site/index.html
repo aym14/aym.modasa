@@ -8,12 +8,12 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-9RaRrd2YMdh9EB0+N4eZYN8JaU5eciPrAyqSCj3tdNM=' 'sha256-BgRBVxGHlf5bCa0q1hPWOG6z1D/jJ4WS4ZZjDEATK/U=' 'sha256-CuHSjm8tk1PvmU0aNXBgS0VRqjNd6K8NNdcffEn5DSA=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-LvbOCL3sJ9ZePPuznUsoFalkWx+LeyhUa81iTXdtesc=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-MjfPmXE/JZm3rnJB5p0QONKlvX2KW7vOWRS495VmBW8=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RYJ5p5wpiOTc2cxDMGxBZg3aBXCOZOm9dhKJ7m2Dk8E=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-T4nHmNNDci9SSLJJY+kkEPF98BCqgyn9GgWsVomNC+w=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-ckq26PlsWMGkeLjP9TNzpJFWQXcrstccTdWc8SFaPO8=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-gedvtUReDGC5WqL0dyZyWuxumpg6oX1g/gdeRJS7+38=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-BgRBVxGHlf5bCa0q1hPWOG6z1D/jJ4WS4ZZjDEATK/U=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RYJ5p5wpiOTc2cxDMGxBZg3aBXCOZOm9dhKJ7m2Dk8E=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-h99xtvqNRn8fjjpAM0k3iTc0DiDdrTR1rGGifdV8sKU=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-uRiOpPWNzQ0J2p8uo3owXgQvcWgriPdrUTcdLCd13Bk=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-x1Mv13B3igROhsTAXzKlVZqQPEGOsFByU7ML/P+hMmA=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
-/* Early shell: viewport can never scroll and no scrollbar may paint —
-   these apply before the first frame (the login splash would otherwise
-   flash the boot-time scrollbar before the body-end styles parse). */
-html,body{overflow-x:clip!important;overflow-y:hidden!important;overscroll-behavior:none!important}
+/* Early shell: horizontal overflow clipped and no scrollbar track painted —
+   vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
+html{overflow-x:clip!important;overflow-y:auto;overscroll-behavior-x:none!important}
+body{overflow-x:clip!important;overscroll-behavior-x:none!important}
 html,body,.login-overlay,#loginOverlay{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 </style>
@@ -53,14 +53,12 @@ var AYM_HANDLERS = {
   "04a030ff": function (event) { testSupabaseCloud() },
   "05aa1f66": function (event) { addCategoryFromSettings() },
   "0872941c": function (event) { checkForgotUser() },
-  "08b8e0ed": function (event) { try{closeModuleForm()}catch(e){};openModuleDetail('' + esc2(e.linkedRecordId) + '') },
   "097353f9": function (event) { banLoanForm() },
   "09aa076e": function (event) { quickCatSetType('income') },
   "0a6177b2": function (event) { deleteGuarantorChangeForm() },
   "0a881037": function (event) { addGcTerm() },
   "0c6f25dc": function (event) { setAccountFilter('cash',this) },
   "0e70fe6c": function (event) { updatePartyCategoryOptions('settingsParty') },
-  "0feb303f": function (event) { aymKindDelete(' + q(id) + ') },
   "11c99c50": function (event) { updatePartyCategoryOptions('quickParty') },
   "12bf0629": function (event) { showSignupForm() },
   "12dab232": function (event) { switchSettingsTab('data') },
@@ -69,7 +67,6 @@ var AYM_HANDLERS = {
   "14683bc2": function (event) { resetLoanTermsToDefault() },
   "15db65e5": function (event) { printLedger('loan-list') },
   "161e5cc3": function (event) { try{closeModuleForm()}catch(e){};openSettings() },
-  "179b056c": function (event) { aymAccountDelete(' + q(id) + ') },
   "18c10901": function (event) { aymAccountFilter('all',this) },
   "1ac55dac": function (event) { switchSettingsTab('appearance') },
   "1b018c1a": function (event) { if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()} },
@@ -79,12 +76,9 @@ var AYM_HANDLERS = {
   "1d32e02b": function (event) { evmSaveDefaultView() },
   "1d46b04d": function (event) { switchSettingsTab('print') },
   "1d46fd3e": function (event) { filterSettingsNavigation(this.value) },
-  "1d9c716f": function (event) { deleteModuleRecord('' + esc2(r.id) + '') },
   "1e41223b": function (event) { recalcModuleInstallment() },
   "21ddf905": function (event) { aymDistCheck() },
-  "222896db": function (event) { evmSortFlat('' + c.k + '') },
   "225e0f93": function (event) { closeLoginHistory() },
-  "22ac01b7": function (event) { closeModuleDetail();editModuleRecord('' + esc2(r.id) + '') },
   "241a03a8": function (event) { aymKindAdd('new') },
   "241ad259": function (event) { toggleLoanTerms() },
   "247f3f5e": function (event) { openReportsGenerator() },
@@ -104,7 +98,6 @@ var AYM_HANDLERS = {
   "2e3f300b": function (event) { renderSettingsParties() },
   "2f4c5817": function (event) { checkVerifyMobile() },
   "2fceb3fe": function (event) { renderSettingsModules() },
-  "310d29ec": function (event) { openModuleDetail('' + esc2(r.id) + '') },
   "323387a1": function (event) { evmMarkDefault(this.value) },
   "32b5951f": function (event) { toggleCategoryDropdown() },
   "33cd7fd5": function (event) { window.AYMPartyPasswordLogin?window.AYMPartyPasswordLogin.register(document.getElementById('loginUsername').value):showToast('Party registration is unavailable. Reload the page and try again.') },
@@ -128,7 +121,6 @@ var AYM_HANDLERS = {
   "4769c8c4": function (event) { aymClearMessages('chat') },
   "488f187e": function (event) { aymFilterParties(this.value) },
   "4a194b8f": function (event) { saveCloudSettings() },
-  "4a42c626": function (event) { closeModuleDetail();openModulePaymentForm('' + esc2(r.id) + '') },
   "4c9cb285": function (event) { aymDistCheckCsv() },
   "4d066202": function (event) { if(this.value !== '') selectLoanPlan(Number(this.value)) },
   "4d875b05": function (event) { saveDisplayPreferences() },
@@ -143,7 +135,6 @@ var AYM_HANDLERS = {
   "5226feba": function (event) { aymDistCheckPrint() },
   "526af2a7": function (event) { cloudRestore() },
   "548585c9": function (event) { closeQuickCategory() },
-  "5523b576": function (event) { window.aymDistReceipt('' + esc2(r.id) + '') },
   "552aca21": function (event) { loadMessagesForParty() },
   "55896392": function (event) { aymAccountDownload() },
   "5644e5f5": function (event) { aymClearMessages('all') },
@@ -158,7 +149,6 @@ var AYM_HANDLERS = {
   "6196dd2d": function (event) { printLedger('gc-list') },
   "61a62a1e": function (event) { aymDownloadDiag() },
   "61cdab89": function (event) { saveModulePayment() },
-  "62feca16": function (event) { aymAccountSave(' + q(id) + ') },
   "6305b61e": function (event) { aymUpdateCheck() },
   "636d7c42": function (event) { if(event.target===this)closeMemberPassbook() },
   "63c8dfba": function (event) { aymWizType('income') },
@@ -205,7 +195,6 @@ var AYM_HANDLERS = {
   "894212ac": function (event) { downloadGeneratedReportExcel() },
   "89527693": function (event) { aymAccountClearForm() },
   "898dea40": function (event) { switchSettingsTab('appInstall') },
-  "89ce1075": function (event) { partyAccountsSelect('' + p.id + '') },
   "8acdf1cb": function (event) { aymExcelImport() },
   "8d24acb9": function (event) { closeModuleDetail() },
   "8d71faba": function (event) { closePartyAccounts() },
@@ -231,7 +220,6 @@ var AYM_HANDLERS = {
   "a1dd2106": function (event) { aymWizGo(1);document.getElementById('acctName').focus() },
   "a2e98462": function (event) { toggleAutoSMS(this) },
   "a36828c2": function (event) { switchSettingsTab('users') },
-  "a38552d6": function (event) { aymAccountRepair(' + q(sectionId) + ',' + q(key) + ') },
   "a404a714": function (event) { onGcLoanSelect(); updateGcAvailablePartyDatalist(); },
   "a6a56e64": function (event) { aymKindReset('new') },
   "a770fe77": function (event) { renderSettingsCategories() },
@@ -239,7 +227,6 @@ var AYM_HANDLERS = {
   "a84071c9": function (event) { sendMessage() },
   "a93ecf18": function (event) { if(event.key==='Enter'){event.preventDefault();aymWizNext()} },
   "aa59c7af": function (event) { aymExcelReset() },
-  "aaf84105": function (event) { aymAccountEdit(' + q(id) + ') },
   "ab30d06b": function (event) { quickAddPartyCategory('settingsParty') },
   "ab414c45": function (event) { selectCloudProvider('jsonbin') },
   "ab9fce6a": function (event) { openEntryForm() },
@@ -263,7 +250,6 @@ var AYM_HANDLERS = {
   "bb8c484e": function (event) { sidebarAction('logout') },
   "bbd6089f": function (event) { clearByDateRange() },
   "bc80fba0": function (event) { saveQuickCategory() },
-  "bd01b09b": function (event) { window.aymDistReconnect('' + esc2(r.id) + '') },
   "be233311": function (event) { aymFilterParties('',true) },
   "bf1d9a1c": function (event) { togglePrintCol('remarks') },
   "c128b9ec": function (event) { aymOpenUpdate() },
@@ -275,7 +261,6 @@ var AYM_HANDLERS = {
   "c8579b1a": function (event) { acceptLoanForm() },
   "c86064d3": function (event) { handlePartyGroupSort('expense') },
   "c8e5c20c": function (event) { renderGcTermsSettings() },
-  "ca2eb527": function (event) { aymKindAdd(' + q(id) + ') },
   "cba49056": function (event) { confirmLoanAccept() },
   "cb8ccd0b": function (event) { aymRecycleEmpty() },
   "cbca59a0": function (event) { sidebarAction('push') },
@@ -283,7 +268,6 @@ var AYM_HANDLERS = {
   "ccec52cf": function (event) { addCategoryAmountRow() },
   "cd0447d4": function (event) { aymWizRestart() },
   "cf00cc23": function (event) { sidebarAction('pull') },
-  "d039079d": function (event) { ' + b.call + ' },
   "d30e1922": function (event) { closeModuleForm() },
   "d38ca25f": function (event) { aymAccountSearch(this.value) },
   "d395ebca": function (event) { completeVerifyMobile() },
@@ -293,9 +277,7 @@ var AYM_HANDLERS = {
   "d68ee9af": function (event) { aymJoinQrShare() },
   "d908c1e2": function (event) { clearSyncLog() },
   "d976d0e8": function (event) { shareJoinQr() },
-  "dae0acb5": function (event) { event.stopPropagation();deleteModulePayment('' + esc2(r.id) + '','' + esc2(pay.id) + '') },
   "db1c0043": function (event) { toggleDetailedView() },
-  "dcfaded0": function (event) { switchSettingsTab(''+it.k+'') },
   "dd58e167": function (event) { closeProfile() },
   "defbca53": function (event) { quickCatSetType('expense') },
   "df896b07": function (event) { renderJoinQr() },
@@ -335,6 +317,7 @@ var AYM_HANDLERS = {
   "05859fb5": function (event, a0) { return startEditUser(a0); },
   "0706a0c1": function (event, a0) { return deleteGcById(a0); },
   "07c80813": function (event, a0) { return openEntryPenaltyPicker(a0); },
+  "0ed24556": function (event, a0) { return window.aymDistReconnect(a0); },
   "14e7faa2": function (event, a0) { return startEditGcTerm(a0); },
   "1543b796": function (event, a0) { return deletePartySettings(a0); },
   "167bff25": function (event, a0) { return printMemberCard(a0); },
@@ -344,6 +327,7 @@ var AYM_HANDLERS = {
   "1d942391": function (event, a0) { return selectLoanPlan(a0); },
   "2b12f5c1": function (event, a0) { return saveEditModule(a0); },
   "2ee46a51": function (event, a0) { return saveEditGcTerm(a0); },
+  "34306362": function (event, a0) { return switchSettingsTab(a0); },
   "37d7cfd2": function (event, a0) { return deleteModuleRecord(a0); },
   "3b2e439b": function (event, a0) { return deleteLoanTerm(a0); },
   "3cacccce": function (event, a0) { return toggleCategoryFilter(a0, this); },
@@ -351,24 +335,33 @@ var AYM_HANDLERS = {
   "3fc7b22a": function (event, a0) { return startEditModule(a0); },
   "4439c351": function (event, a0) { return deleteUserSettings(a0); },
   "4bea5159": function (event, a0) { return saveEditLoanTerm(a0); },
+  "511e18a8": function (event, a0) { return aymAccountEdit(a0); },
+  "54a062fa": function (event, a0) { return aymKindDelete(a0); },
   "55558f8c": function (event, a0) { return startEditLoanSlab(a0); },
   "559377fd": function (event, a0) { return shareEntryReceipt(a0); },
+  "5bb41f55": function (event, a0, a1, a2) { return aymDistCheckFix(a0, a1, a2); },
   "5f4e90ef": function (event, a0) { return deleteLoanForm(a0); },
   "604ded67": function (event, a0) { return saveEditLoanSlab(a0); },
   "63c5edfd": function (event, a0) { return deleteLoanSlab(a0); },
   "6871c883": function (event, a0) { return togglePartyGroupExpand(a0, this); },
+  "6b4b2c95": function (event, a0) { return aymAccountSave(a0); },
+  "7030d558": function (event, a0, a1) { return aymAccountRepair(a0, a1); },
   "7150b8f6": function (event, a0) { return deleteCatSettings(a0); },
+  "718957a9": function (event, a0) { try{closeModuleForm()}catch(e){}; return openModuleDetail(a0); },
   "732f78b1": function (event, a0) { return openGuarantorChangeForm(a0); },
   "7474955d": function (event, a0) { return onGcReplaceToggle(a0); },
   "79173d35": function (event, a0) { return saveEditCategory(a0); },
   "81085a2a": function (event, a0) { return openMemberPassbook(a0); },
-  "86cb9ee2": function (event, a0) { return closeViewEntry();deleteEntry(a0); },
+  "86cb9ee2": function (event, a0) { closeViewEntry(); return deleteEntry(a0); },
   "8834844f": function (event, a0, a1) { return toggleReportCol(a0, a1); },
-  "9a40b4cb": function (event, a0) { return closeModuleDetail();openModulePaymentForm(a0); },
+  "938f90e7": function (event, a0) { return aymAccountDelete(a0); },
+  "9a40b4cb": function (event, a0) { closeModuleDetail(); return openModulePaymentForm(a0); },
   "a41c27f5": function (event, a0) { return toggleEditUserPartyField(a0); },
+  "a6c36186": function (event, a0) { return aymKindAdd(a0); },
   "b0799ed7": function (event, a0) { return removeLoanFormGuarantorSlot(a0); },
   "b3d58d65": function (event, a0) { return openModuleDetail(a0); },
   "b74019aa": function (event, a0) { return saveEditUser(a0); },
+  "b82161a3": function (event, a0) { return window.aymDistReceipt(a0); },
   "bee619c4": function (event, a0) { return viewEntryDetail(a0); },
   "c236c08c": function (event, a0) { return openLoanFormById(a0); },
   "c273c17b": function (event, a0) { return resetUserPassword(a0); },
@@ -376,13 +369,15 @@ var AYM_HANDLERS = {
   "a1220ac3": function (event) { supabasePasswordSignIn() },
   "fd6a7e28": function (event) { supabasePasswordSave() },
   "cb490c74": function (event, a0) { return shareMemberQr(a0); },
-  "cfa142e8": function (event, a0) { return event.stopPropagation();viewEntryDetail(a0); },
-  "db175c9b": function (event, a0) { return closeViewEntry();editEntry(a0); },
+  "cfa142e8": function (event, a0) { event.stopPropagation(); return viewEntryDetail(a0); },
+  "db175c9b": function (event, a0) { closeViewEntry(); return editEntry(a0); },
+  "dd540bd2": function (event, a0) { return partyAccountsSelect(a0); },
   "e12f07d4": function (event, a0) { return selectEntryLoanPenalty(a0,this.value); },
-  "e200991e": function (event, a0) { return closeModuleDetail();editModuleRecord(a0); },
+  "e200991e": function (event, a0) { closeModuleDetail(); return editModuleRecord(a0); },
   "e2672bd1": function (event, a0) { return saveEditParty(a0); },
+  "ed02f2c7": function (event, a0) { return evmSortFlat(a0); },
   "f2bb8904": function (event, a0) { return startEditParty(a0); },
-  "f725c08c": function (event, a0, a1) { return event.stopPropagation();deleteModulePayment(a0,a1); },
+  "f725c08c": function (event, a0, a1) { event.stopPropagation(); return deleteModulePayment(a0,a1); },
   "f837fc3e": function (event, a0) { return startEditLoanTerm(a0); },
   "f8e83236": function (event, a0) { return startEditCategory(a0); },
   "fb28a4c4": function (event, a0) { return deleteCustomModule(a0); }
@@ -8684,7 +8679,8 @@ body.ns-party #aymBackupAdminOnlyNote{display:block!important}
 }
 body.ns-party .ns-fee-hint, body.ns-viewer .ns-fee-hint{display:none!important}
 /* Party dashboard — all party tasks in one place */
-#viewPartyDashboard>.ns-party-tasks{grid-column:1/-1}
+#viewPartyDashboard>.ns-party-tasks,
+#viewPartyDashboard>#aymPartyPortalFeeCard{grid-column:1/-1}
 #viewPartyDashboard>.party-recent-card{grid-area:auto!important;grid-column:1/-1!important}
 .ns-party-tasks{background:#fff;border:1px solid #E3E9DF;border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:0 10px 26px rgba(11,46,40,.06)}
 .ns-party-tasks-head{display:flex;align-items:center;gap:8px;font-weight:800;color:#17352F;font-size:.95rem;margin-bottom:12px}
@@ -9028,7 +9024,7 @@ body.ns2026 #wsDock button{position:relative}
     body.ns2026 .date-filter-row .multi-select{grid-column:4!important;grid-row:1!important}
     body.ns2026 .date-filter-row .filter-section-label:nth-of-type(3){grid-column:1!important;grid-row:2!important}
     body.ns2026 .date-filter-row #partySearchInput{grid-column:2 / 4!important;grid-row:2!important}
-    body.ns2026 .date-filter-row button[onclick*="clearAllReportFilters"]{grid-column:4!important;grid-row:2!important;justify-self:stretch!important;width:100%!important}
+    body.ns2026 .date-filter-row button[data-aym-click="71104281"]{grid-column:4!important;grid-row:2!important;justify-self:stretch!important;width:100%!important}
     body.ns2026 .date-filter-row #customDateInputs{grid-column:2 / 5!important;grid-row:2!important}
     body.ns2026 .date-filter-row .filter-section-label{font-size:.58rem!important}
     body.ns2026 .date-filter-row .date-preset-select,
@@ -9756,7 +9752,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 /* મોબાઇલ એન્ટ્રી કાર્ડ */
 #aymMobileCards{display:none}
 @media (max-width:640px){
-  #aymMobileCards{display:block;padding:2px 0 8px}
+  #viewEntries.aym-cards-on #aymMobileCards{display:block;padding:2px 0 8px}
   #viewEntries.aym-cards-on .table-wrapper{display:none}
   .aym-card{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;
     background:#fff;border:1px solid #e2ebe9;border-left:4px solid #2f9c63;border-radius:14px;
@@ -10322,7 +10318,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <summary><i class="fas fa-qrcode" aria-hidden="true"></i> <span data-aym-login-copy="partyQrButton">Party App QR</span></summary>
 <div class="ns-party-common-qr">
   <div class="ns-party-qr-code"><img id="aymLoginPartyCommonQr" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Common AYM Smart Ledger app QR for all parties" loading="eager" hidden></div>
-  <div class="ns-party-qr-copy"><strong data-aym-login-copy="partyQrHeading">One QR for every Party</strong><p data-aym-login-copy="partyQrText">Scan the shared code to open the app. Sign in with your registered email and Party password.</p><small class="ns-party-qr-public-label" data-aym-login-copy="partyQrPublicLabel">APP LINK ONLY · NO ACCOUNT DATA</small><button type="button" id="aymLoginPartyQrDownload" hidden><i class="fas fa-download" aria-hidden="true"></i> <span data-aym-login-copy="downloadPartyQr">Download QR image</span></button></div>
+  <div class="ns-party-qr-copy"><strong data-aym-login-copy="partyQrHeading">One QR for every Party</strong><p data-aym-login-copy="partyQrText">Scan the shared code to open the app. Sign in with your registered mobile or email and Party password.</p><small class="ns-party-qr-public-label" data-aym-login-copy="partyQrPublicLabel">APP LINK ONLY · NO ACCOUNT DATA</small><button type="button" id="aymLoginPartyQrDownload" hidden><i class="fas fa-download" aria-hidden="true"></i> <span data-aym-login-copy="downloadPartyQr">Download QR image</span></button></div>
 </div>
 </details>
 </div><div id="signupFormBlock" style="display:none;">
@@ -10428,6 +10424,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
       <div class="ns-drop-panel" data-drop-panel>
         <button type="button" id="navLoanForm" data-aym-click="b9dfef98"><i class="fas fa-file-invoice-dollar"></i> લોન અરજી ફોર્મ</button>
         <button type="button" id="navGuarantorChange" data-aym-click="c1d91ed9"><i class="fas fa-user-shield"></i> જામીનદાર બદલી ફોર્મ</button>
+        <button type="button" id="navPartyRequests" data-ns-task="partyRequests"><i class="fas fa-inbox"></i> પાર્ટી અરજીઓ <span class="msg-badge" data-ns-task-badge style="display:none"></span></button>
       </div>
     </div>
     <button type="button" id="navMessages" class="ns-nav-btn" data-aym-click="40118f18"><i class="fas fa-comments"></i><span>સંદેશા</span> <span id="sidebarUnreadBadge" class="msg-badge" style="display:none;">0</span></button>
@@ -10455,11 +10452,11 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <main class="main-area">
 <div class="container">
 
-<div class="ws-pagebar"><div><div class="ws-breadcrumb"><span>Smart Ledger</span><span aria-hidden="true">/</span><span id="wsSectionName">હિસાબ</span></div><h1 id="wsPageTitle">મુખ્ય પાનું</h1></div>
+<div class="ws-pagebar"><div><div class="ws-breadcrumb"><span data-no-i18n="true">Smart Ledger</span><span aria-hidden="true">/</span><span id="wsSectionName">હિસાબ</span></div><h1 id="wsPageTitle">મુખ્ય પાનું</h1></div>
 <div class="account-tabs" id="accountTabsHome">
-<button type="button" class="account-tab active" data-acc="all" data-aym-click="9fd9f762"><i class="fas fa-list"></i> બધું</button>
-<button type="button" class="account-tab" data-acc="cash" data-aym-click="0c6f25dc"><i class="fas fa-money-bill-wave"></i> રોકડ</button>
-<button type="button" class="account-tab" data-acc="bank" data-aym-click="2d0aa30b"><i class="fas fa-university"></i> બેંક</button>
+<button type="button" class="account-tab active" aria-pressed="true" data-acc="all" data-aym-click="9fd9f762"><i class="fas fa-list"></i> બધું</button>
+<button type="button" class="account-tab" aria-pressed="false" data-acc="cash" data-aym-click="0c6f25dc"><i class="fas fa-money-bill-wave"></i> રોકડ</button>
+<button type="button" class="account-tab" aria-pressed="false" data-acc="bank" data-aym-click="2d0aa30b"><i class="fas fa-university"></i> બેંક</button>
 </div>
 <div class="studio-page-actions"><time class="ws-date" id="wsToday"></time></div></div>
 
@@ -10471,7 +10468,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="dash-card expense"><div class="dash-icon"><i class="fas fa-arrow-trend-down"></i></div><div class="dash-label">ખર્ચ</div><div class="dash-value" id="totalExpense">₹0.00</div></div>
 <div class="dash-card balance"><div class="dash-icon"><i class="fas fa-scale-balanced"></i></div><div class="dash-label">કુલ બાકી</div><div class="dash-value" id="netBalance">₹0.00</div></div>
 </div>
-<section id="studioActivity" class="studio-activity" aria-labelledby="studioRecentTitle"><div class="studio-section-head"><div><span class="studio-eyebrow">ACTIVITY / તાજેતરનો હિસાબ</span><h2 id="studioRecentTitle">તાજેતરની નોંધ</h2></div><button type="button" id="studioAllEntries">બધી એન્ટ્રી <span aria-hidden="true">↗</span></button></div><ul id="studioRecentList"></ul><div id="studioRecentEmpty" class="studio-empty"><span aria-hidden="true">↗</span><h3>હિસાબની શરૂઆત અહીંથી</h3><p>નવી એન્ટ્રી કરશો ત્યારે તાજેતરની નોંધ અહીં દેખાશે.</p></div><div class="studio-activity-foot">તારીખ પ્રમાણે છેલ્લી પાંચ નોંધ</div></section>
+<section id="studioActivity" class="studio-activity" aria-labelledby="studioRecentTitle"><div class="studio-section-head"><div><span class="studio-eyebrow">તાજેતરનો હિસાબ</span><h2 id="studioRecentTitle">તાજેતરની નોંધ</h2></div><button type="button" id="studioAllEntries">બધી એન્ટ્રી <span aria-hidden="true">↗</span></button></div><ul id="studioRecentList"></ul><div id="studioRecentEmpty" class="studio-empty"><span aria-hidden="true">↗</span><h3>હિસાબની શરૂઆત અહીંથી</h3><p>નવી એન્ટ્રી કરશો ત્યારે તાજેતરની નોંધ અહીં દેખાશે.</p></div><div class="studio-activity-foot">તારીખ પ્રમાણે છેલ્લી પાંચ નોંધ</div></section>
 
 </div>
 
@@ -10506,10 +10503,10 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="date-filter-row">
 <span class="filter-section-label"><i class="fas fa-calendar-alt"></i> Date:</span>
 <select id="datePresetSelect" class="date-preset-select" aria-label="તારીખ પ્રમાણે ગાળો પસંદ કરો" data-aym-change="2e3a48e6"><option value="all">All Dates</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="last7">Last 7 Days</option><option value="last30">Last 30 Days</option><option value="thisWeek">This Week</option><option value="thisMonth">This Month</option><option value="thisQuarter">This Quarter</option><option value="thisYear">This Year</option><option value="lastMonth">Last Month</option><option value="lastQuarter">Last Quarter</option><option value="lastYear">Last Year</option><option value="thisFinancialYear">This Financial Year</option><option value="lastFinancialYear">Last Financial Year</option><option value="custom">Custom</option></select>
-<div id="customDateInputs" class="date-range-inputs" style="display:none;"><input type="date" id="startDate" data-aym-change="4467a652"><span>to</span><input type="date" id="endDate" data-aym-change="4467a652"><button type="button" class="btn-select-all-dates" data-aym-click="88548b1e"><i class="fas fa-calendar-check"></i> All</button><button type="button" class="btn-clear-date" data-aym-click="2746fe7b"><i class="fas fa-times"></i></button></div>
+<div id="customDateInputs" class="date-range-inputs" style="display:none;"><input type="date" id="startDate" data-aym-change="4467a652"><span>to</span><input type="date" id="endDate" data-aym-change="4467a652"><button type="button" class="btn-select-all-dates" data-aym-click="88548b1e"><i class="fas fa-calendar-check"></i> All</button><button type="button" class="btn-clear-date" aria-label="તારીખ ફિલ્ટર સાફ કરો" title="તારીખ ફિલ્ટર સાફ કરો" data-aym-click="2746fe7b"><i class="fas fa-times"></i></button></div>
 <span class="filter-section-label"><i class="fas fa-tags"></i> Cat:</span>
 <div class="multi-select" id="categoryMultiSelect">
-<div class="multi-select-btn" id="categoryMultiBtn" data-aym-click="32b5951f"><span id="catSelectedText">બધી કેટેગરી</span> <span style="font-size:.6rem;"><i class="fas fa-chevron-down"></i></span></div>
+<div class="multi-select-btn" id="categoryMultiBtn" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-controls="categoryDropdown" data-aym-click="32b5951f"><span id="catSelectedText">બધી કેટેગરી</span> <span style="font-size:.6rem;"><i class="fas fa-chevron-down"></i></span></div>
 <div class="multi-select-dropdown" id="categoryDropdown" style="display:none;"></div>
 </div>
 <span class="filter-section-label"><i class="fas fa-user"></i> Party:</span>
@@ -11011,10 +11008,10 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 </div>
 
 <!-- VIEW ENTRY MODAL -->
-<div class="modal-overlay" id="viewEntryModal" style="display:none;">
+<div class="modal-overlay" id="viewEntryModal" role="dialog" aria-modal="true" aria-label="એન્ટ્રીની વિગત" style="display:none;">
 <div class="modal view-entry-modal">
 <button type="button" class="btn btn-sm" data-aym-click="a776112c" title="રસીદ પ્રિન્ટ કરો" style="position:absolute;top:12px;right:48px;z-index:2;color:var(--navy);border:1px solid var(--gray-300);background:#fff;"><i class="fas fa-print"></i> પ્રિન્ટ</button>
-<button type="button" class="modal-close" data-aym-click="5be8cd99"><i class="fas fa-times"></i></button>
+<button type="button" class="modal-close" aria-label="બંધ કરો" title="બંધ કરો" data-aym-click="5be8cd99"><i class="fas fa-times"></i></button>
 <h3><i class="fas fa-eye"></i> એન્ટ્રીની વિગત</h3>
 <div id="viewEntryContent"></div>
 </div>
@@ -11093,7 +11090,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div id="wsSettingsHome" class="ws-settings-home" hidden></div>
 <div id="settingsAppInstall" class="settings-panel-section" style="display:none;"><div class="settings-panel-scroll">
 <div class="preference-card aym-app-install-card">
-  <div class="aym-app-install-heading"><span class="aym-app-install-icon"><i class="fas fa-mobile-alt" aria-hidden="true"></i></span><div><h3 data-aym-login-copy="partyQrHeading">One app QR for every party</h3><p data-aym-login-copy="partyQrText">Scan the shared code to open the app. Sign in with your registered email and Party password.</p></div></div>
+  <div class="aym-app-install-heading"><span class="aym-app-install-icon"><i class="fas fa-mobile-alt" aria-hidden="true"></i></span><div><h3 data-aym-login-copy="partyQrHeading">One app QR for every party</h3><p data-aym-login-copy="partyQrText">Scan the shared code to open the app. Sign in with your registered mobile or email and Party password.</p></div></div>
   <div class="aym-app-install-body"><div class="aym-app-install-qr"><img id="aymSettingsAppDownloadQr" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="QR code to open AYM Smart Ledger" loading="eager"></div><div class="aym-app-install-actions"><a id="aymSettingsAppDownloadLink" class="btn btn-primary" href="https://aym14.github.io/aym.modasa/" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i> <span data-aym-login-copy="openApp">Open app</span></a><a id="aymSettingsAppDownloadSave" class="btn" href="#" download="AYM-Smart-Ledger-Party-App-QR.png" hidden><i class="fas fa-download" aria-hidden="true"></i> <span data-aym-login-copy="downloadPartyQr">Download QR image</span></a><small data-aym-login-copy="appInstallNote">Android: browser menu &gt; Install app. iPhone: Share &gt; Add to Home Screen.</small></div></div><div class="aym-party-app-qr-note"><i class="fas fa-users" aria-hidden="true"></i> <span data-aym-login-copy="partyQrPrivacy">This is one public app link for all parties. It contains no account password or Cloud Sync key.</span></div>
   <div class="aym-app-install-separate"><i class="fas fa-circle-info" aria-hidden="true"></i> <span data-aym-login-copy="appSettingsSeparate">This QR opens the app only. To connect a trusted admin device to shared data, use the separate Join QR under Settings → Cloud Sync.</span></div>
 </div>
@@ -15104,6 +15101,8 @@ LedgerFeatures.identity.applyViewerMode = function () {
   }
   const navSettings = document.getElementById('navSettings');
   if (navSettings) navSettings.style.display = 'none';
+  const navPr = document.getElementById('navPartyRequests');
+  if (navPr) navPr.style.display = 'none';
   const newLoanBtn = document.getElementById('btnNewLoanForm');
   if (newLoanBtn) newLoanBtn.style.display = '';
   const fab = document.getElementById('fabAddEntry');
@@ -15531,7 +15530,7 @@ LedgerFeatures.identity.doLogin = async function () {
   updateUserBadge();
   try { if (typeof aymApplyBootHash === 'function') aymApplyBootHash(); } catch (e) {}
   try { if (typeof isAdmin === 'function' && isAdmin() && typeof aymSeedDefaultCategories === 'function') aymSeedDefaultCategories(); } catch (e) {}
-  if (isParty() || isViewer() && getCurrentPartyId()) {
+  if (isParty() || (isViewer() && getCurrentPartyId() && !(window.aymCanViewAll && window.aymCanViewAll()))) {
     const pid = getCurrentPartyId();
     if (pid) {
       const p = getParty(pid);
@@ -15615,13 +15614,15 @@ LedgerFeatures.identity.updateUserBadge = function () {
     navLoanForm.style.display = showLoan ? 'flex' : 'none';
     if (!showLoan && typeof currentView !== 'undefined' && currentView === 'loanForm') switchView('home');
   }
-  const navGc = document.getElementById('navGuarantorChange');
+    const navGc = document.getElementById('navGuarantorChange');
   if (navGc) {
     let showGc = false;
     if (isAdmin()) showGc = true;else if (isViewer()) showGc = true;else if (isParty()) showGc = partyHasVisibleLoanForms(getCurrentPartyId());
     navGc.style.display = showGc ? 'flex' : 'none';
     if (!showGc && typeof currentView !== 'undefined' && currentView === 'guarantorChange') switchView('home');
   }
+  const navPr = document.getElementById('navPartyRequests');
+  if (navPr) navPr.style.display = isAdm ? 'flex' : 'none';
   const navAvailGc = document.getElementById('navAvailableGuarantors');
   if (navAvailGc) {
     let showAvailGc = isAdmin() || isViewer() || isParty();
@@ -15943,7 +15944,7 @@ LedgerFeatures.identity.persistSession = function () {
 LedgerFeatures.settings = Object.create(null);
 LedgerFeatures.settings.updatePartyFilterInfo = function () {
   const el = $('#partyFilterInfo');
-  if (el) el.textContent = activeFilters.partyName ? 'Party Filter: ' + activeFilters.partyName : '';
+  if (el) { el.textContent = ''; if (activeFilters.partyName) { el.appendChild(document.createTextNode('સભ્ય ફિલ્ટર: ')); const name = document.createElement('span'); name.className = 'user-content'; name.textContent = activeFilters.partyName; el.appendChild(name); } }
   if (window.AYM_MEMBER_FEE && typeof window.AYM_MEMBER_FEE.renderLedgerDueCard === 'function') {
     window.AYM_MEMBER_FEE.renderLedgerDueCard();
   }
@@ -16070,7 +16071,7 @@ LedgerFeatures.settings.getFilteredPartyOptions = function () {
 
 /* ===== પાર્ટીના જામીનદાર રોલ શોધો ===== */;
 LedgerFeatures.settings.renderPartyTableHead = function () {
-  $('#mainTableHead').innerHTML = `<tr><th><i class="fas fa-tags"></i> Category</th><th><i class="fas fa-arrow-trend-up"></i> Income</th><th><i class="fas fa-arrow-trend-down"></i> Expense</th><th><i class="fas fa-scale-balanced"></i> Net</th></tr>`;
+  $('#mainTableHead').innerHTML = `<tr><th scope="col"><i class="fas fa-tags"></i> Category</th><th scope="col"><i class="fas fa-arrow-trend-up"></i> Income</th><th scope="col"><i class="fas fa-arrow-trend-down"></i> Expense</th><th scope="col"><i class="fas fa-scale-balanced"></i> Net</th></tr>`;
 };
 LedgerFeatures.settings.updatePartyGroupSortIndicators = function () {
   ['party', 'count', 'income', 'expense', 'net'].forEach(k => {
@@ -16171,7 +16172,7 @@ LedgerFeatures.settings.renderPartyGroupsTable = function () {
     let badges = '';
     if (outTotal > 0.005) badges += ` <span class="badge badge-expense" style="font-size:.5rem;margin-left:4px;">🏦 ₹${fmtAmt(outTotal)}</span>`;
     if (penalty > 0.005) badges += ` <span class="badge" style="font-size:.5rem;margin-left:4px;background:#FFF3E0;color:#E65100;border:1px solid #E65100;">⚠️ ₹${fmtAmt(penalty)}</span>`;
-    return `<tr class="party-group-row${isExpanded ?' expanded' : ''}" data-party-id="${g.partyId}" data-aym-click="6871c883" data-aym-args="${encodeURIComponent(JSON.stringify([g.partyId]))}"><td><i class="fas fa-chevron-right party-chevron"></i><strong>${esc(g.party.name)}</strong>${badges}</td><td style="text-align:center;"><span class="party-count-badge">${g.entries.length}</span></td><td class="amount-income">₹${fmtAmt(g.income)}</td><td class="amount-expense">₹${fmtAmt(g.expense)}</td><td class="${netClass}" style="font-weight:700;">₹${fmtAmt(net)}</td></tr>`;
+    return `<tr tabindex="0" class="party-group-row${isExpanded ?' expanded' : ''}" data-party-id="${esc(g.partyId)}" data-aym-click="6871c883" data-aym-args="${encodeURIComponent(JSON.stringify([g.partyId]))}"><td><i class="fas fa-chevron-right party-chevron"></i><strong class="user-content">${esc(g.party.name)}</strong>${badges}</td><td style="text-align:center;"><span class="party-count-badge">${g.entries.length}</span></td><td class="amount-income">₹${fmtAmt(g.income)}</td><td class="amount-expense">₹${fmtAmt(g.expense)}</td><td class="${netClass}" style="font-weight:700;">₹${fmtAmt(net)}</td></tr>`;
   }).join('');
   const visiblePids = new Set(arr.map(g => g.partyId));
   Array.from(expandedPartyGroups).forEach(pid => {
@@ -16233,10 +16234,10 @@ LedgerFeatures.settings.insertPartyDetailRow = function (partyId, row, silent) {
   catArr.forEach(cg => {
     const isInc = cg.cat.type === 'income';
     const catAmount = isInc ? cg.income : cg.expense;
-    html += `<tr class="party-detail-row party-cat-row" data-party-id="${partyId}"><td class="pc-cat-cell"><i class="fas fa-tag"></i>${esc(cg.cat.name)} <span class="badge ${isInc ?'badge-income' : 'badge-expense'}">${isInc ? 'Income' : 'Expense'}</span> <span class="party-count-badge">${cg.entries.length}</span></td><td></td><td class="amount-income">${isInc ? '₹' + fmtAmt(catAmount) : ''}</td><td class="amount-expense">${isInc ? '' : '₹' + fmtAmt(catAmount)}</td><td></td></tr>`;
+    html += `<tr class="party-detail-row party-cat-row" data-party-id="${esc(partyId)}"><td class="pc-cat-cell"><i class="fas fa-tag"></i><span class="user-content">${esc(cg.cat.name)}</span> <span class="badge ${isInc ?'badge-income' : 'badge-expense'}">${isInc ? 'Income' : 'Expense'}</span> <span class="party-count-badge">${cg.entries.length}</span></td><td></td><td class="amount-income">${isInc ? '₹' + fmtAmt(catAmount) : ''}</td><td class="amount-expense">${isInc ? '' : '₹' + fmtAmt(catAmount)}</td><td></td></tr>`;
     cg.entries.forEach(e => {
       const eIsInc = e.type === 'income';
-      html += `<tr class="party-detail-row party-entry-row" data-party-id="${partyId}" data-aym-click="cfa142e8" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}"><td colspan="5"><div class="pe-inner"><span class="pe-date"><i class="fas fa-calendar-alt"></i> ${fmtDate(e.date)} <i class="fas fa-chevron-right pe-chevron"></i></span>${aymPendingBadge(e)}<span class="pe-remarks">${e.remarks ? `<i class="fas fa-comment"></i>${esc(e.remarks)}` : ''}</span><span class="pe-amount ${eIsInc ?'amount-income' : 'amount-expense'}">₹${fmtAmt(e.amount)}</span><span class="pe-mode">${esc(e.paymentMode || '—')}</span>${e.voucherNo ? `<span class="pe-doc">#${esc(e.voucherNo)}</span>` : ''}</div></td></tr>`;
+      html += `<tr tabindex="0" class="party-detail-row party-entry-row" data-party-id="${esc(partyId)}" data-aym-click="cfa142e8" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}"><td colspan="5"><div class="pe-inner"><span class="pe-date"><i class="fas fa-calendar-alt"></i> ${fmtDate(e.date)} <i class="fas fa-chevron-right pe-chevron"></i></span>${aymPendingBadge(e)}<span class="pe-remarks user-content">${e.remarks ? `<i class="fas fa-comment"></i>${esc(e.remarks)}` : ''}</span><span class="pe-amount ${eIsInc ?'amount-income' : 'amount-expense'}">₹${fmtAmt(e.amount)}</span><span class="pe-mode user-content">${esc(e.paymentMode || '—')}</span>${e.voucherNo ? `<span class="pe-doc user-content">#${esc(e.voucherNo)}</span>` : ''}</div></td></tr>`;
     });
   });
   row.insertAdjacentHTML('afterend', html);
@@ -16347,7 +16348,7 @@ LedgerFeatures.settings.updateCategorySummary = function () {
   if (summary) summary.innerHTML = buildSummaryHTML(f);
 };
 LedgerFeatures.settings.onPartySearchInput = function () {
-  if (isParty() || isViewer()) return;
+  if (isParty()) return;
   activeFilters.partyName = $('#partySearchInput').value.trim();
   updatePartyFilterInfo();
   applyFilters();
@@ -16362,6 +16363,7 @@ LedgerFeatures.settings.toggleCategoryDropdown = function () {
     dd.style.display = 'block';
     btn.classList.add('active');
   }
+  btn.setAttribute('aria-expanded', dd.style.display === 'block' ? 'true' : 'false');
 };
 LedgerFeatures.settings.renderCategoryMultiDropdown = function () {
   const dd = $('#categoryDropdown');
@@ -16369,7 +16371,7 @@ LedgerFeatures.settings.renderCategoryMultiDropdown = function () {
   let html = `<label class="multi-select-item multi-select-select-all" data-aym-click="7dcf9793"><span class="checkmark">${activeFilters.categories.size === categories.length ? '✓' : ''}</span><strong>Select All</strong></label>`;
   html += categories.map(c => {
     const checked = activeFilters.categories.has(c.id) ? 'selected' : '';
-    return `<label class="multi-select-item ${checked}" data-cat-id="${c.id}" data-aym-click="3cacccce" data-aym-args="${encodeURIComponent(JSON.stringify([c.id]))}"><span class="checkmark"></span>${esc(c.name)}</label>`;
+    return `<label class="multi-select-item ${checked}" data-cat-id="${c.id}" data-aym-click="3cacccce" data-aym-args="${encodeURIComponent(JSON.stringify([c.id]))}"><span class="checkmark"></span><span class="user-content">${esc(c.name)}</span></label>`;
   }).join('');
   dd.innerHTML = html;
   updateCatSelectedText();
@@ -17427,7 +17429,7 @@ LedgerFeatures.shell.buildSummaryHTML = function (f) {
     overallTotal += net;
     const cls = net >= 0 ? 'inc' : 'exp',
       sign = net < 0 ? '−' : '';
-    items.push(`<span class="summary-item ${cls}">${esc(cat.name)}: ${sign}₹${fmtAmt(Math.abs(net))}</span>`);
+    items.push(`<span class="summary-item ${cls}"><span class="user-content">${esc(cat.name)}</span>: ${sign}₹${fmtAmt(Math.abs(net))}</span>`);
   });
   const totalSign = overallTotal < 0 ? '−' : '';
   const totalItem = `<span class="summary-item total-net">Total: ${totalSign}₹${fmtAmt(Math.abs(overallTotal))}</span>`;
@@ -17444,9 +17446,10 @@ LedgerFeatures.shell.updateCatSelectedText = function () {
   const c = activeFilters.categories.size,
     t = categories.length,
     text = $('#catSelectedText');
+  text.classList.toggle('user-content', c === 1 && c !== t);
   if (c === 0 || c === t) text.textContent = 'All';else if (c === 1) {
     const cat = categories.find(cat => cat.id === Array.from(activeFilters.categories)[0]);
-    text.textContent = cat ? esc(cat.name) : '1';
+    text.textContent = cat ? cat.name : '1';
   } else text.textContent = `${c}`;
 };
 LedgerFeatures.shell.showToast = function (msg, type, ms) {
@@ -18149,7 +18152,7 @@ LedgerFeatures.accounts.getModuleIcon = function (id) {
 LedgerFeatures.accounts.renderSidebarModules = function () {
   const wrap = document.getElementById('sidebarCustomModules');
   if (!wrap) return;
-  wrap.innerHTML = customModules.map(m => `<button data-aym-click="3dcca727" data-aym-args="${encodeURIComponent(JSON.stringify([esc(JSON.stringify(m.id))]))}" id="navModule_${esc(m.id)}"><i class="fas ${esc(m.icon ||'fa-layer-group')}"></i> ${esc(m.name)}</button>`).join('');
+  wrap.innerHTML = customModules.map(m => `<button data-aym-click="3dcca727" data-aym-args="${encodeURIComponent(JSON.stringify([m.id]))}" id="navModule_${esc(m.id)}"><i class="fas ${esc(m.icon ||'fa-layer-group')}"></i> ${esc(m.name)}</button>`).join('');
 };
 LedgerFeatures.accounts.getPartyModuleRecords = function (partyId, moduleId) {
   return moduleRecords.filter(r => r.partyId === partyId && (moduleId ? r.moduleId === moduleId : true));
@@ -18176,7 +18179,7 @@ LedgerFeatures.accounts.renderSettingsModules = function () {
     const isLoan = !!m.isLoanModule;
     return `<li id="module-item-${esc(m.id)}"${isLoan ? ' style="background:#FDF9EE;border-left:3px solid var(--gold);"' : ''}>
             <div class="item-info"><strong><i class="fas ${esc(m.icon ||'fa-layer-group')}" style="color:var(--gold);margin-right:5px;"></i>${esc(m.name)}${isLoan ? ' <span class="badge" style="background:#E8EEF5;color:#28658F;border:1px solid #28658F;font-size:.5rem;"><i class="fas fa-box" style="margin-right:3px;"></i>લોન વિભાગ</span>' : ''}</strong><span class="mobile"><span>આપવાનું:</span> <b style="color:#A83A40;">${gCat ? esc(gCat.name) : '—'}</b><span> | વસૂલાત:</span> <b style="color:#0B6B33;">${rCat ? esc(rCat.name) : '—'}</b><span> | રેકોર્ડ:</span> ${recCount}</span></div>
-            <div class="item-actions" style="display:flex;gap:3px;"><button class="btn btn-edit btn-xs" data-aym-click="3fc7b22a" data-aym-args="${encodeURIComponent(JSON.stringify([esc(JSON.stringify(m.id))]))}" title="Edit"><i class="fas fa-pen-to-square"></i></button><button class="btn btn-danger btn-xs" data-aym-click="fb28a4c4" data-aym-args="${encodeURIComponent(JSON.stringify([esc(JSON.stringify(m.id))]))}" title="Delete"><i class="fas fa-trash-alt"></i></button></div>
+            <div class="item-actions" style="display:flex;gap:3px;"><button class="btn btn-edit btn-xs" data-aym-click="3fc7b22a" data-aym-args="${encodeURIComponent(JSON.stringify([m.id]))}" title="Edit"><i class="fas fa-pen-to-square"></i></button><button class="btn btn-danger btn-xs" data-aym-click="fb28a4c4" data-aym-args="${encodeURIComponent(JSON.stringify([m.id]))}" title="Delete"><i class="fas fa-trash-alt"></i></button></div>
         </li>`;
   }).join('');
   const givenSel = document.getElementById('newModuleGivenCat');
@@ -19265,14 +19268,14 @@ LedgerFeatures.entries.getFiltered = function (f) {
   let arr = [...entries];
   if (isParty()) {
     const pid = getCurrentPartyId();
-    if (pid) arr = arr.filter(e => e.partyId === pid);
+    arr = pid ? arr.filter(e => e.partyId === pid) : [];
   } else if (isViewer()) {
     /* v1.2.3 — ઓડિટર બધા સભ્યોનો હિસાબ જુએ (ફેરફાર ફક્ત એડમિન) */
   }
   if (ff.categories.size > 0) arr = arr.filter(e => ff.categories.has(e.categoryId));
   if (ff.startDate) arr = arr.filter(e => e.date >= ff.startDate);
   if (ff.endDate) arr = arr.filter(e => e.date <= ff.endDate);
-  if (ff.partyName && !isParty() && !isViewer()) {
+  if (ff.partyName && !isParty()) {
     const pn = ff.partyName.toLowerCase();
     arr = arr.filter(e => {
       const p = getParty(e.partyId);
@@ -19284,7 +19287,7 @@ LedgerFeatures.entries.getFiltered = function (f) {
   return arr;
 };
 LedgerFeatures.entries.renderAdminTableHead = function () {
-  $('#mainTableHead').innerHTML = `<tr><th data-aym-click="5b7e9653"><i class="fas fa-user"></i> Party <span class="sort-indicator" id="pgs-party">▽</span></th><th data-aym-click="e5e29ba8" style="text-align:center;"><i class="fas fa-list-ol"></i> Entries <span class="sort-indicator" id="pgs-count">▽</span></th><th data-aym-click="b89d92ee"><i class="fas fa-arrow-trend-up"></i> Income <span class="sort-indicator" id="pgs-income">▽</span></th><th data-aym-click="c86064d3"><i class="fas fa-arrow-trend-down"></i> Expense <span class="sort-indicator" id="pgs-expense">▽</span></th><th data-aym-click="a1b99924"><i class="fas fa-scale-balanced"></i> Net <span class="sort-indicator" id="pgs-net">▽</span></th></tr>`;
+  $('#mainTableHead').innerHTML = `<tr><th scope="col" tabindex="0" data-aym-click="5b7e9653"><i class="fas fa-user"></i> Party <span class="sort-indicator" id="pgs-party">▽</span></th><th scope="col" tabindex="0" data-aym-click="e5e29ba8" style="text-align:center;"><i class="fas fa-list-ol"></i> Entries <span class="sort-indicator" id="pgs-count">▽</span></th><th scope="col" tabindex="0" data-aym-click="b89d92ee"><i class="fas fa-arrow-trend-up"></i> Income <span class="sort-indicator" id="pgs-income">▽</span></th><th scope="col" tabindex="0" data-aym-click="c86064d3"><i class="fas fa-arrow-trend-down"></i> Expense <span class="sort-indicator" id="pgs-expense">▽</span></th><th scope="col" tabindex="0" data-aym-click="a1b99924"><i class="fas fa-scale-balanced"></i> Net <span class="sort-indicator" id="pgs-net">▽</span></th></tr>`;
   updatePartyGroupSortIndicators();
 };
 LedgerFeatures.entries.renderTable = function () {
@@ -19319,8 +19322,13 @@ LedgerFeatures.entries.refreshEntryViews = function () {
 };
 LedgerFeatures.entries.setAccountFilter = function (acc, btn) {
   activeFilters.accountType = acc;
-  document.querySelectorAll('.account-tab').forEach(b => b.classList.toggle('active', b.dataset.acc === acc));
+  document.querySelectorAll('.account-tab').forEach(b => {
+    const on = b.dataset.acc === acc;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
   if (isParty() || isViewer()) updatePartyDashboard();else updateDashboard();
+  try { if (window.ledgerWorkspace && typeof window.ledgerWorkspace.refreshActivity === 'function') window.ledgerWorkspace.refreshActivity(); } catch (_) {}
   if (currentView === 'entries') applyFilters();
 };
 LedgerFeatures.entries.updateRowBadge = function (sel) {
@@ -19433,10 +19441,6 @@ LedgerFeatures.entries.openEntryForm = function () {
       if (aymSeedDefaultCategories()) showToast('ℹ️ સામાન્ય કેટેગરી ઉમેરી — સેટિંગમાં બદલી શકાય');
     }
   } catch (_) {}
-  if (!isAdmin() && !(window.aymPerm && aymPerm('entry.add'))) {
-    showToast('🔒');
-    return;
-  }
   const modal = $('#entryFormModal');
   if (modal.style.display === 'flex') return;
   if ($('#settingsModal').style.display === 'flex') closeSettings();
@@ -19484,6 +19488,7 @@ LedgerFeatures.entries.clearDateFilter = function () {
 };
 LedgerFeatures.entries.viewEntryDetail = function (id) {
   const e = entries.find(x => x.id === id);
+  if ((isParty() || (isViewer() && window.aymCanViewAll && !window.aymCanViewAll())) && (!getCurrentPartyId() || !e || e.partyId !== getCurrentPartyId())) { showToast('🔒 અધિકાર નથી'); return; }
   if (!e) {
     showToast('⚠️ એન્ટ્રી મળી નથી');
     return;
@@ -19496,14 +19501,15 @@ LedgerFeatures.entries.viewEntryDetail = function (id) {
   const accIcon = e.accountType === 'bank' ? 'fa-university' : 'fa-money-bill-wave';
   const content = document.getElementById('viewEntryContent');
   if (!content) return;
-  const detailRow = (icon, label, value, mono) => `<div class="view-entry-row"><span class="vr-label"><i class="fas ${icon}"></i>${esc(label)}</span><span class="vr-value${mono ?' mono' : ''}">${value}</span></div>`;
+  const detailRow = (icon, label, value, mono, userData) => `<div class="view-entry-row"><span class="vr-label"><i class="fas ${icon}"></i>${esc(label)}</span><span class="vr-value${mono ?' mono' : ''}${userData ? ' user-content' : ''}">${value}</span></div>`;
   const canEdit = isAdmin();
-  const html = `<div class="view-entry-header-card"><span class="ve-type-badge ${isInc ?'inc' : 'exp'}">${isInc ? '📈 આવક' : '📉 ખર્ચ'}</span><div class="ve-amount ${isInc ?'inc' : 'exp'}">₹ ${fmtAmt(e.amount)}</div><div class="ve-cat">${c ? esc(c.name) : '—'}</div></div><div class="view-entry-rows">${e.linkedRecordId || e.loanFormId ? `<div style="text-align:center;margin:6px 0 10px;"><span class="badge badge-income" style="font-size:.55rem;"><i class="fas fa-layer-group"></i> ${e.loanFormId ? 'લોન ફોર્મ' : 'વિભાગ'}</span></div>` : ''}${detailRow('fa-calendar-alt', 'તારીખ', esc(fmtDate(e.date)))}${detailRow('fa-user', 'સભ્ય', esc(p ? p.name : '—'))}${p && p.mobile ? detailRow('fa-mobile-alt', 'મોબાઇલ', esc(p.mobile), true) : ''}${detailRow('fa-tag', 'કેટેગરી', esc(c ? c.name : '—'))}${detailRow('fa-exchange-alt', 'પ્રકાર', isInc ? 'આવક' : 'ખર્ચ')}${detailRow('fa-rupee-sign', 'રકમ', '₹ ' + fmtAmt(e.amount), true)}${(window.aymWords?detailRow('fa-font','શબ્દોમાં',esc(window.aymWords(e.amount))):'')}${detailRow(accIcon, 'ખાતું', accLabel)}${detailRow('fa-credit-card', 'ચુકવણી', esc(e.paymentMode || '—'))}${e.voucherNo ? detailRow('fa-file-alt', 'દસ્તાવેજ નં.', esc(e.voucherNo), true) : ''}${e.remarks ? detailRow('fa-comment', 'નોંધ', esc(e.remarks)) : ''}</div>${canEdit ? `<div class="view-entry-actions"><button class="btn btn-sm" data-aym-click="559377fd" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}" style="background:#25D366;color:#fff;border-color:#25D366;"><i class="fab fa-whatsapp"></i> રસીદ શેર</button><button class="btn btn-edit btn-sm" data-aym-click="db175c9b" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}"><i class="fas fa-pen-to-square"></i> Edit</button><button class="btn btn-danger btn-sm" data-aym-click="86cb9ee2" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}"><i class="fas fa-trash-alt"></i> Delete</button><button class="btn btn-ghost btn-sm" data-aym-click="5be8cd99" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-times"></i> Close</button></div>` : `<div class="view-entry-actions"><button class="btn btn-sm" data-aym-click="559377fd" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}" style="background:#25D366;color:#fff;border-color:#25D366;"><i class="fab fa-whatsapp"></i> રસીદ શેર</button><button class="btn btn-primary btn-sm" data-aym-click="5be8cd99"><i class="fas fa-check"></i> Close</button></div>`}`;
+  const html = `<div class="view-entry-header-card"><span class="ve-type-badge ${isInc ?'inc' : 'exp'}">${isInc ? '📈 આવક' : '📉 ખર્ચ'}</span><div class="ve-amount ${isInc ?'inc' : 'exp'}">₹ ${fmtAmt(e.amount)}</div><div class="ve-cat user-content">${c ? esc(c.name) : '—'}</div></div><div class="view-entry-rows">${e.linkedRecordId || e.loanFormId ? `<div style="text-align:center;margin:6px 0 10px;"><span class="badge badge-income" style="font-size:.55rem;"><i class="fas fa-layer-group"></i> ${e.loanFormId ? 'લોન ફોર્મ' : 'વિભાગ'}</span></div>` : ''}${detailRow('fa-calendar-alt', 'તારીખ', esc(fmtDate(e.date)))}${detailRow('fa-user', 'સભ્ય', esc(p ? p.name : '—'), false, true)}${p && p.mobile ? detailRow('fa-mobile-alt', 'મોબાઇલ', esc(p.mobile), true) : ''}${detailRow('fa-tag', 'કેટેગરી', esc(c ? c.name : '—'), false, true)}${detailRow('fa-exchange-alt', 'પ્રકાર', isInc ? 'આવક' : 'ખર્ચ')}${detailRow('fa-rupee-sign', 'રકમ', '₹ ' + fmtAmt(e.amount), true)}${(window.aymWords?detailRow('fa-font','શબ્દોમાં',esc(window.aymWords(e.amount))):'')}${detailRow(accIcon, 'ખાતું', accLabel)}${detailRow('fa-credit-card', 'ચુકવણી', esc(e.paymentMode || '—'), false, true)}${e.voucherNo ? detailRow('fa-file-alt', 'દસ્તાવેજ નં.', esc(e.voucherNo), true, true) : ''}${e.remarks ? detailRow('fa-comment', 'નોંધ', esc(e.remarks), false, true) : ''}</div>${canEdit ? `<div class="view-entry-actions"><button type="button" class="btn btn-sm" data-aym-click="559377fd" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}" style="background:#25D366;color:#fff;border-color:#25D366;"><i class="fab fa-whatsapp"></i> રસીદ શેર</button><button type="button" class="btn btn-edit btn-sm" data-aym-click="db175c9b" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}"><i class="fas fa-pen-to-square"></i> સુધારો</button><button type="button" class="btn btn-danger btn-sm" data-aym-click="86cb9ee2" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}"><i class="fas fa-trash-alt"></i> ડિલીટ</button><button type="button" class="btn btn-ghost btn-sm" data-aym-click="5be8cd99" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-times"></i> બંધ કરો</button></div>` : `<div class="view-entry-actions"><button type="button" class="btn btn-sm" data-aym-click="559377fd" data-aym-args="${encodeURIComponent(JSON.stringify([e.id]))}" style="background:#25D366;color:#fff;border-color:#25D366;"><i class="fab fa-whatsapp"></i> રસીદ શેર</button><button type="button" class="btn btn-primary btn-sm" data-aym-click="5be8cd99"><i class="fas fa-check"></i> બંધ કરો</button></div>`}`;
   content.innerHTML = html;
   $('#viewEntryModal').style.display = 'flex';
 };
 LedgerFeatures.entries.shareEntryReceipt = function (id) {
   const e = entries.find(x => x.id === id);
+  if ((isParty() || (isViewer() && window.aymCanViewAll && !window.aymCanViewAll())) && (!getCurrentPartyId() || !e || e.partyId !== getCurrentPartyId())) { showToast('🔒 અધિકાર નથી'); return; }
   if (!e) return showToast('⚠️ એન્ટ્રી મળી નથી');
   const p = getParty(e.partyId),
     c = getCat(e.categoryId);
@@ -19601,8 +19607,8 @@ LedgerFeatures.qr = {
         <table><thead><tr><th scope="col">તારીખ</th><th scope="col">કેટેગરી</th><th scope="col">પ્રકાર</th><th scope="col" style="text-align:right;">રકમ</th><th scope="col">મોડ</th></tr></thead><tbody>${tableRows}</tbody></table>
       </div>
       <div class="modal-actions qr-sticky-actions" style="justify-content:center;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-primary btn-sm" data-aym-click="167bff25" data-aym-args="${encodeURIComponent(JSON.stringify([esc(p.id)]))}" ${qrUrl ? '' : 'disabled'}><i class="fas fa-print"></i> QR કાર્ડ પ્રિન્ટ</button>
-        <button class="btn btn-sm" style="background:#25D366;color:#fff;border-color:#25D366;" data-aym-click="cb490c74" data-aym-args="${encodeURIComponent(JSON.stringify([esc(p.id)]))}" ${qrUrl ? '' : 'disabled'}><i class="fab fa-whatsapp"></i> QR શેર</button>
+        <button class="btn btn-primary btn-sm" data-aym-click="167bff25" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}" ${qrUrl ? '' : 'disabled'}><i class="fas fa-print"></i> QR કાર્ડ પ્રિન્ટ</button>
+        <button class="btn btn-sm" style="background:#25D366;color:#fff;border-color:#25D366;" data-aym-click="cb490c74" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}" ${qrUrl ? '' : 'disabled'}><i class="fab fa-whatsapp"></i> QR શેર</button>
         <button class="btn btn-sm" style="color:var(--navy);border-color:var(--gray-300);" data-aym-click="af1b4d16"><i class="fas fa-times"></i> બંધ કરો</button>
       </div>`;
     document.getElementById('memberPassbookModal').style.display = 'flex';
@@ -19991,7 +19997,7 @@ LedgerFeatures.reports.renderPartyCategoryReport = function () {
     totalInc += g.income;
     totalExp += g.expense;
     const net = g.income - g.expense;
-    return `<tr class="category-row" data-cat-id="${esc(catId)}"><td>${esc(g.catName)}</td><td class="amount-income">₹${fmtAmt(g.income)}</td><td class="amount-expense">₹${fmtAmt(g.expense)}</td><td style="font-weight:700;">₹${fmtAmt(net)}</td></tr>`;
+    return `<tr tabindex="0" class="category-row" data-cat-id="${esc(catId)}"><td class="user-content">${esc(g.catName)}</td><td class="amount-income">₹${fmtAmt(g.income)}</td><td class="amount-expense">₹${fmtAmt(g.expense)}</td><td style="font-weight:700;">₹${fmtAmt(net)}</td></tr>`;
   }).join('');
   tbodyHtml += `<tr style="font-weight:700;background:#E8EDF3;border-top:2px solid #C9A84C;"><td>TOTAL</td><td class="amount-income">₹${fmtAmt(totalInc)}</td><td class="amount-expense">₹${fmtAmt(totalExp)}</td><td>₹${fmtAmt(totalInc - totalExp)}</td></tr>`;
   const tableBody = $('#tableBody');
@@ -22633,7 +22639,9 @@ const uid = () => Date.now().toString(36) + '_' + Math.random().toString(36).sub
     if (d == null || d === '') return '—';
     const date = d instanceof Date ? new Date(d.getTime()) : typeof d === 'number' ? new Date(d) : /^\d{4}-\d{2}-\d{2}$/.test(String(d).trim()) ? new Date(String(d).trim() + 'T00:00:00') : new Date(d);
     if (!Number.isFinite(date.getTime())) return '—';
-    return date.toLocaleDateString('en-IN', {
+    const l = (typeof window.aymGetLang === 'function' ? window.aymGetLang() : '') || (function () { try { return localStorage.getItem('aym_lang_v1'); } catch (_) { return ''; } })() || 'en';
+    const loc = l === 'gu' ? 'gu-IN' : (l === 'hi' ? 'hi-IN' : 'en-IN');
+    return date.toLocaleDateString(loc, {
       day: '2-digit',
       month: 'short',
       year: 'numeric'
@@ -23226,8 +23234,20 @@ document.addEventListener('click', e => {
     const dd = $('#categoryDropdown'),
       btn = $('#categoryMultiBtn');
     if (dd) dd.style.display = 'none';
-    if (btn) btn.classList.remove('active');
+    if (btn) { btn.classList.remove('active'); btn.setAttribute('aria-expanded', 'false'); }
   }
+});
+document.addEventListener('keydown', e => {
+  const btn = document.getElementById('categoryMultiBtn'), dd = document.getElementById('categoryDropdown');
+  if (!btn || !dd) return;
+  if (e.target === btn && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleCategoryDropdown(); }
+  else if (e.key === 'Escape' && dd.style.display === 'block') { dd.style.display = 'none'; btn.classList.remove('active'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); e.stopPropagation(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target;
+  if (!el || !el.matches || !el.matches('#mainTableHead th[tabindex], #tableBody tr.party-group-row, #tableBody tr.party-entry-row, #tableBody tr.evm-row, #tableBody tr.category-row')) return;
+  e.preventDefault(); el.click();
 });
 window.addCategoryAmountRow = LedgerFeatures.settings.addCategoryAmountRow;
 let liveClockInterval = null,
@@ -23699,6 +23719,19 @@ window.reportPresetChanged = LedgerFeatures.reports.reportPresetChanged;
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (document.body.classList.contains('ns-fullscreen-menu-open')) {
+      e.preventDefault();
+      if (typeof window.aymCloseFullscreenMenu === 'function') window.aymCloseFullscreenMenu();
+      return;
+    }
+    const modSheet = document.getElementById('nsModuleSheet');
+    if (modSheet && modSheet.classList.contains('open')) {
+      e.preventDefault();
+      modSheet.classList.remove('open');
+      document.getElementById('nsSheetBackdrop')?.classList.remove('open');
+      document.body.classList.remove('ns-fullscreen-module-sheet');
+      return;
+    }
     if (document.getElementById('entryPenaltyPicker').style.display === 'flex') {
       e.preventDefault();
       closeEntryPenaltyPicker();
@@ -23708,7 +23741,7 @@ document.addEventListener('keydown', e => {
       closeSidebar();
       return;
     }
-    const overlays = [['joinQrModal', () => closeJoinQr()], ['memberPassbookModal', () => closeMemberPassbook()], ['qrScannerModal', () => closeQrScanner()], ['quickPartyModal', () => closeQuickParty()], ['quickCategoryModal', () => closeQuickCategory()], ['viewEntryModal', () => closeViewEntry()], ['entryFormModal', () => closeEntryForm()], ['settingsModal', () => closeSettings()], ['profileModal', () => closeProfile()], ['loginHistoryModal', () => closeLoginHistory()], ['moduleDetailModal', () => closeModuleDetail()], ['moduleFormModal', () => closeModuleForm()], ['modulePayModal', () => closeModulePaymentForm()], ['loanAcceptModal', () => closeLoanAcceptModal()]];
+    const overlays = [['joinQrModal', () => closeJoinQr()], ['memberPassbookModal', () => closeMemberPassbook()], ['qrScannerModal', () => closeQrScanner()], ['quickPartyModal', () => closeQuickParty()], ['quickCategoryModal', () => closeQuickCategory()], ['viewEntryModal', () => closeViewEntry()], ['entryFormModal', () => closeEntryForm()], ['settingsModal', () => closeSettings()], ['profileModal', () => closeProfile()], ['loginHistoryModal', () => closeLoginHistory()], ['moduleDetailModal', () => closeModuleDetail()], ['moduleFormModal', () => closeModuleForm()], ['modulePayModal', () => closeModulePaymentForm()], ['loanAcceptModal', () => closeLoanAcceptModal()], ['aymCheckModal', () => window.aymDistCheckClose && window.aymDistCheckClose()], ['partyAccountsModal', () => typeof closePartyAccounts === 'function' && closePartyAccounts()]];
     for (const [id, fn] of overlays) {
       const el = document.getElementById(id);
       if (el && el.style.display === 'flex') {
@@ -23835,6 +23868,37 @@ window.completeVerifyMobile = completeVerifyMobile;
 let forgotTargetUser = null;
 window.checkForgotUser = LedgerFeatures.identity.checkForgotUser;
 window.doResetPassword = LedgerFeatures.identity.doResetPassword;
+document.getElementById('loginOverlay')?.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return;
+  const t = e.target;
+  if (!t || (t.tagName !== 'INPUT' && t.tagName !== 'SELECT')) return;
+  const block = t.closest('#loginFormBlock, #signupFormBlock, #verifyStep1, #verifyStep2, #forgotFormBlock, #adminRecoveryBlock');
+  if (!block) return;
+  if (block.id === 'loginFormBlock') {
+    if (t.id === 'loginUsername') {
+      const pw = document.getElementById('loginPassword');
+      if (pw && !pw.value && getComputedStyle(pw).display !== 'none') {
+        e.preventDefault();
+        pw.focus();
+        return;
+      }
+    }
+    const submit = document.getElementById('loginSubmitBtn');
+    if (submit && !submit.disabled) { e.preventDefault(); submit.click(); }
+    return;
+  }
+  if (block.id === 'adminRecoveryBlock') {
+    const verify = document.getElementById('aymAdminRecoveryVerify');
+    const send = document.getElementById('aymAdminRecoverySend');
+    const active = (t.id === 'aymAdminRecoveryOtp' && verify && !verify.hidden && !verify.disabled)
+      ? verify
+      : ((verify && !verify.hidden && !verify.disabled) ? verify : send);
+    if (active && !active.hidden && !active.disabled) { e.preventDefault(); active.click(); }
+    return;
+  }
+  const btn = Array.from(block.querySelectorAll('button.btn-login')).find(b => !b.hidden && !b.disabled && getComputedStyle(b).display !== 'none' && (!b.parentElement || getComputedStyle(b.parentElement).display !== 'none'));
+  if (btn) { e.preventDefault(); btn.click(); }
+});
 if (currentSession && currentSession.userId && users.find(u => u.id === currentSession.userId)) {
   if (isLocalFileMode() || (typeof nsServerApiOn === 'function' && !nsServerApiOn())) {
     smsServerSessionPromise = Promise.resolve(false);
@@ -23864,7 +23928,7 @@ if (currentSession && currentSession.userId && users.find(u => u.id === currentS
   updateUserBadge();
   try { if (typeof aymApplyBootHash === 'function') aymApplyBootHash(); } catch (e) {}
   try { if (typeof isAdmin === 'function' && isAdmin() && typeof aymSeedDefaultCategories === 'function') aymSeedDefaultCategories(); } catch (e) {}
-  if (isParty() || isViewer() && getCurrentPartyId()) {
+  if (isParty() || (isViewer() && getCurrentPartyId() && !(window.aymCanViewAll && window.aymCanViewAll()))) {
     const pid = getCurrentPartyId();
     if (pid) {
       const p = getParty(pid);
@@ -24040,7 +24104,7 @@ try { window.LedgerRuntime = LedgerRuntime; } catch (_) {}
    registration (it only produced a 404); updates use version.json instead. */
 window.__AYM_SINGLE_FILE_NO_SW = true;
 </script>
-<dialog class="ws-search-dialog" id="wsSearchDialog" aria-label="વિકલ્પ શોધો"><div class="ws-search-head"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="wsSearchInput" aria-label="વિકલ્પનું નામ" placeholder="લોન, જામીન, એન્ટ્રી…" autocomplete="off"><button id="wsSearchClose" type="button" aria-label="શોધ બંધ કરો">✕</button></div><div id="wsSearchResults" class="ws-search-results"></div><div class="ws-search-footer"><span id="wsSearchCount" role="status" aria-live="polite"></span> · ↑ ↓ પસંદ કરો · Enter ખોલો · Esc બંધ કરો</div></dialog>
+<dialog class="ws-search-dialog" id="wsSearchDialog" aria-label="વિકલ્પ શોધો"><div class="ws-search-head"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="wsSearchInput" aria-label="વિકલ્પનું નામ" placeholder="લોન, જામીન, એન્ટ્રી…" autocomplete="off"><button id="wsSearchClose" type="button" aria-label="શોધ બંધ કરો">✕</button></div><div id="wsSearchResults" class="ws-search-results"></div><div class="ws-search-footer"><span id="wsSearchCount" role="status" aria-live="polite"></span> · <span data-no-i18n="true">↑ ↓</span> <span>પસંદ કરો</span> · <kbd>Enter</kbd> <span>ખોલો</span> · <kbd>Esc</kbd> <span>બંધ કરો</span></div></dialog>
 <script>
 // Presentation and navigation only. The supplied ledger's data and form handlers remain authoritative.
 (() => {
@@ -24161,6 +24225,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       nav,
       run: () => sidebarAction(key)
     }));
+    if (isAdmin()) result.push({
+      key: 'partyRequests',
+      group: 'forms',
+      label: 'પાર્ટી અરજીઓ',
+      detail: 'પાર્ટીની ઓનલાઇન અરજીઓ અને રજિસ્ટ્રેશન લિંક',
+      icon: 'inbox',
+      run: () => { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showAdminInbox === 'function') window.AYMPartyRequests.showAdminInbox(); }
+    });
     result.push({
       key: 'availableGuarantors',
       group: 'manage',
@@ -24225,14 +24297,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       key: 'loginHistory',
       group: 'manage',
       label: 'લોગિન ઇતિહાસ',
-      detail: 'તાજેતરના sign-in જુઓ',
+      detail: 'તાજેતરના લોગિન જુઓ',
       icon: 'clock-rotate-left',
       run: () => openLoginHistory()
     }, {
       key: 'logout',
       group: 'manage',
       label: 'લોગઆઉટ',
-      detail: 'આ account માંથી બહાર નીકળો',
+      detail: 'આ ખાતામાંથી બહાર નીકળો',
       icon: 'right-from-bracket',
       run: () => doLogout()
     });
@@ -24321,25 +24393,48 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     el('studioActivity').hidden = !isAdmin();
     const _sce = el('studioCreateEntry'); if (_sce) _sce.hidden = !isAdmin();
     if (!isAdmin()) return;
+    const accFilter = (typeof activeFilters !== 'undefined' && activeFilters && activeFilters.accountType) || 'all';
     const recent = entries.map((entry, index) => ({
       entry,
       index
-    })).sort((a, b) => String(b.entry.date || '').localeCompare(String(a.entry.date || '')) || b.index - a.index).slice(0, 5);
+    })).filter(({ entry }) => accFilter === 'all' || (entry.accountType || 'cash') === accFilter)
+      .sort((a, b) => String(b.entry.date || '').localeCompare(String(a.entry.date || '')) || b.index - a.index).slice(0, 5);
     el('studioRecentEmpty').hidden = recent.length > 0;
     for (const {
       entry
     } of recent) {
       const row = document.createElement('li');
       row.className = 'studio-recent-row';
+      row.style.cursor = 'pointer';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      const openRow = () => {
+        if (typeof viewEntryDetail === 'function') viewEntryDetail(entry.id);
+      };
+      row.addEventListener('click', openRow);
+      row.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openRow();
+        }
+      });
       const icon = document.createElement('span');
       icon.className = 'studio-transaction-icon ' + (entry.type === 'income' ? 'is-income' : 'is-expense');
       icon.textContent = entry.type === 'income' ? '↙' : '↗';
       const text = document.createElement('span');
       text.className = 'studio-transaction-text';
       const name = document.createElement('strong');
+      name.className = 'party-name';
       name.textContent = getParty(entry.partyId)?.name || '—';
       const meta = document.createElement('small');
-      meta.textContent = fmtDate(entry.date) + ' · ' + (getCat(entry.categoryId)?.name || '—');
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = fmtDate(entry.date);
+      const sepSpan = document.createElement('span');
+      sepSpan.textContent = ' · ';
+      const catSpan = document.createElement('span');
+      catSpan.className = 'user-content';
+      catSpan.textContent = getCat(entry.categoryId)?.name || '—';
+      meta.append(dateSpan, sepSpan, catSpan);
       text.append(name, meta);
       const amount = document.createElement('strong');
       amount.className = entry.type === 'income' ? 'amount-income' : 'amount-expense';
@@ -24362,7 +24457,9 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     const [name, section] = module ? [module.name, 'હિસાબના વિભાગો'] : names[currentView] || ['મુખ્ય પાનું', 'Smart Ledger'];
     el('wsPageTitle').textContent = name;
     el('wsSectionName').textContent = section;
-    el('wsToday').textContent = new Date().toLocaleDateString('gu-IN', {
+    const activeLang = (typeof window.aymGetLang === 'function' ? window.aymGetLang() : '') || (function () { try { return localStorage.getItem('aym_lang_v1'); } catch (_) { return ''; } })() || 'en';
+    const dateLocale = activeLang === 'gu' ? 'gu-IN' : (activeLang === 'hi' ? 'hi-IN' : 'en-IN');
+    el('wsToday').textContent = new Date().toLocaleDateString(dateLocale, {
       day: 'numeric',
       month: 'short',
       year: 'numeric'
@@ -24394,6 +24491,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       entries: 'payments ચુકવણી',
       loanForm: 'loan application અરજી',
       guarantorChange: 'guarantor change જામીન',
+      partyRequests: 'party requests inbox invite link અરજી વિનંતી',
       availableGuarantors: 'available guarantors જામીન',
       settings: 'સેટિંગ settings'
     };
@@ -24586,6 +24684,10 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   const _sceBoot = el('studioCreateEntry'); if (_sceBoot) _sceBoot.addEventListener('click', () => runAction('add'));
   el('studioAllEntries').addEventListener('click', () => runAction('entries'));
   LedgerEvents.on('data:changed', refreshActivity);
+  document.addEventListener('aym:languagechange', () => {
+    try { updateShell(); } catch (_) {}
+    try { if (el('wsSearchDialog')?.open) renderSearch(); } catch (_) {}
+  });
   const originalSwitch = window.switchView;
   window.switchView = function (...args) {
     const result = originalSwitch.apply(this, args);
@@ -24687,6 +24789,12 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     if(!e.target.closest || !e.target.closest('[data-drop]')) closeAll(null);
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(null); });
+  var navPrBtn = document.getElementById('navPartyRequests');
+  if (navPrBtn) {
+    navPrBtn.addEventListener('click', function(){
+      try { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showAdminInbox === 'function') window.AYMPartyRequests.showAdminInbox(); } catch(e) {}
+    });
+  }
   /* All/Cash/Bank tabs live in the page bar — show them only on the admin home */
   var accTabs = document.getElementById('accountTabsHome');
   function syncAccTabs(){
@@ -24745,11 +24853,13 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       if (!mod) return;
       if (btn.style.display === 'none') btn.style.display = '';
       var label = String(mod.name || '').trim();
-      if (label && btn.textContent.trim() !== label) {
+      var displayLabel = label;
+      try { if (label && typeof window.aymTranslate === 'function') displayLabel = window.aymTranslate(label); } catch(e) {}
+      if (displayLabel && btn.textContent.trim() !== displayLabel) {
         var icon = btn.querySelector('i');
         btn.textContent = '';
         if (icon) btn.appendChild(icon);
-        btn.appendChild(document.createTextNode(' ' + label));
+        btn.appendChild(document.createTextNode(' ' + displayLabel));
       }
     });
   }
@@ -24793,6 +24903,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     window.renderCustomModuleTable = nsWrappedTable;
   }
   nsRelabelModules();
+  document.addEventListener('aym:languagechange', function(){ nsRelabelModules(); });
   var nsModuleBox = document.getElementById('sidebarCustomModules');
   if (window.MutationObserver && nsModuleBox)
     new MutationObserver(function(){ nsRelabelModules(); }).observe(nsModuleBox, { childList: true, subtree: true, characterData: true });
@@ -27788,7 +27899,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       /* એડમિનનું પાર્ટી-અરજી ઇન્બૉક્સ પહેલાં જમણા નીચેના ખૂણામાં floating pill હતું — એ
  લેજરના કાર્ડ અને dock ઉપર આવી જતું. હવે એ આ મેનુની ટાઇલ છે; રાહ જોતી અરજીઓનો
  આંકડો એ ટાઇલના badge તરીકે દેખાય છે. */
-      html += nsTaskTile('partyRequests', 'fa-inbox', 'પાર્ટી અરજીઓ', 'અરજીઓ અને Party રજિસ્ટ્રેશન લિંક');
+      html += nsTaskTile('partyRequests', 'fa-inbox', 'પાર્ટી અરજીઓ', 'અરજીઓ અને રજિસ્ટ્રેશન લિંક');
       html += nsTaskTile('guarantorChange', 'fa-user-shield', 'જામીનદાર બદલી', 'બદલીના ફોર્મ');
       html += nsTaskTile('availableGuarantors', 'fa-users', 'ઉપલબ્ધ જામીનદાર', 'જામીનદાર યાદી');
       html += nsTaskTile('messages', 'fa-comments', 'સંદેશા', 'પાર્ટીના સંદેશા');
@@ -27933,6 +28044,16 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       back.addEventListener('click', function(){
         var modal = nsOpenModalEl();
         if (modal) { nsCloseModalEl(modal); return; }
+        var loanEd = document.getElementById('loanFormEditorView');
+        if (view.id === 'viewLoanForm' && loanEd && getComputedStyle(loanEd).display !== 'none' && typeof backToLoanFormList === 'function') {
+          backToLoanFormList();
+          return;
+        }
+        var gcEd = document.getElementById('gcEditorView');
+        if (view.id === 'viewGuarantorChange' && gcEd && getComputedStyle(gcEd).display !== 'none' && typeof backToGcList === 'function') {
+          backToGcList();
+          return;
+        }
         if (nsNavStack.length > 1) { try { history.back(); return; } catch(e) {} }
         try { if (typeof sidebarAction === 'function') sidebarAction('home'); } catch(e) {}
       });
@@ -27952,6 +28073,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     window.addEventListener('popstate', function(){
       if (document.body.classList.contains('ns-fullscreen-menu-open')) {
         try { if (typeof window.aymCloseFullscreenMenu === 'function') window.aymCloseFullscreenMenu(); } catch(e) {}
+        try { history.pushState({ nsNav: 'menu' }, '', location.href); } catch(e) {}
         return;
       }
       var sheet = document.getElementById('nsModuleSheet');
@@ -27965,6 +28087,23 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
         nsCloseModalEl(modal);
         try { history.pushState({ nsNav: 'modal' }, '', location.href); } catch(e) {}
         return;
+      }
+      var activeView = document.querySelector('.view-section.active');
+      if (activeView && activeView.id === 'viewLoanForm') {
+        var loanEd = document.getElementById('loanFormEditorView');
+        if (loanEd && getComputedStyle(loanEd).display !== 'none' && typeof backToLoanFormList === 'function') {
+          backToLoanFormList();
+          try { history.pushState({ nsNav: 'viewLoanForm' }, '', location.href); } catch(e) {}
+          return;
+        }
+      }
+      if (activeView && activeView.id === 'viewGuarantorChange') {
+        var gcEd = document.getElementById('gcEditorView');
+        if (gcEd && getComputedStyle(gcEd).display !== 'none' && typeof backToGcList === 'function') {
+          backToGcList();
+          try { history.pushState({ nsNav: 'viewGuarantorChange' }, '', location.href); } catch(e) {}
+          return;
+        }
       }
       nsNavStack.pop();
       var prev = nsNavStack[nsNavStack.length - 1];
@@ -30676,6 +30815,22 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   window.aymOpenUpdate = function () {
+    var loggedIn = false, adminRole = false;
+    try { loggedIn = !!(typeof currentSession !== 'undefined' && currentSession && currentSession.userId); } catch (e) {}
+    try { adminRole = !!(typeof isAdmin === 'function' && isAdmin()); } catch (e) {}
+    if (!loggedIn || !adminRole) {
+      var v = name();
+      try { if (typeof window.aymUpdateCheck === 'function') window.aymUpdateCheck(); } catch (e) {}
+      try {
+        var info = (typeof window.aymUpdateInfo === 'function') ? window.aymUpdateInfo() : null;
+        var has = !!(info && info.remote && info.remote.code > info.code);
+        var msg = has
+          ? ('🔄 નવું વર્ઝન v' + info.remote.version + ' ઉપલબ્ધ છે')
+          : ('✅ AYM Smart Ledger v' + (v || '') + ' — એપ તાજી છે');
+        if (typeof window.showToast === 'function') window.showToast(msg);
+      } catch (e) {}
+      return;
+    }
     try { if (typeof window.openSettings === 'function') window.openSettings(); } catch (e) {}
     try { if (typeof window.switchSettingsTab === 'function') window.switchSettingsTab('update'); } catch (e) {}
   };
@@ -30703,6 +30858,8 @@ var APP = { version: '1.2.176', code: 176 };
       (function (el) {
         if (!el) return;
         el.style.cursor = 'pointer';
+        if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+        if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
         el.addEventListener('click', window.aymOpenUpdate);
         el.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.aymOpenUpdate(); }
@@ -31551,7 +31708,7 @@ var APP = { version: '1.2.176', code: 176 };
       });
       if(mods.length){
         var m=mods[mods.length-1];
-        var x=m.querySelector('.modal-close,button[onclick*="close"],button[onclick*="Close"]');
+        var x=m.querySelector('.modal-close,[data-aym-click="5be8cd99"],[data-aym-click="1b09d98c"],[data-aym-click="85fa6109"],[data-aym-click="dd58e167"],[data-aym-click="225e0f93"],[data-aym-click="8d24acb9"],[data-aym-click="d30e1922"],[data-aym-click="28a17556"],[data-aym-click="2d370d09"],[data-aym-click="8457ada1"],[data-aym-click="8d71faba"],[data-aym-click="94f84b7d"],[data-aym-click="548585c9"],[data-aym-click="af1b4d16"],[data-aym-click="c6d3b25d"],[data-aym-click="f7af4807"],[data-aym-click="443a0c8f"]');
         if(x){ x.click(); return true; }
         m.style.display='none'; return true;
       }
@@ -31645,6 +31802,8 @@ var APP = { version: '1.2.176', code: 176 };
     if(!wrap) return;
     var box=document.getElementById('aymMobileCards');
     if(!box){ box=document.createElement('div'); box.id='aymMobileCards'; wrap.parentNode.insertBefore(box,wrap); }
+    // Staff use the real table so grouped, flat and passbook views retain their semantics.
+    if (typeof isParty !== 'function' || !isParty()) { view.classList.remove('aym-cards-on'); box.innerHTML=''; return; }
     var arr=[]; try{ arr=(typeof getFiltered==='function')?getFiltered():[]; }catch(e){ arr=[]; }
     arr=arr.slice().sort(function(a,b){ return (a.date<b.date)?1:((a.date>b.date)?-1:0); });
     view.classList.add('aym-cards-on');
@@ -31655,27 +31814,23 @@ var APP = { version: '1.2.176', code: 176 };
       try{ c=getCat(e.categoryId); }catch(x){}
       var inc=e.type==='income';
       var nm=(p&&p.name)?p.name:(inc?'આવક':'ખર્ચ');
-      var _mp=((typeof aymIsPendingLoanEntry==='function') && aymIsPendingLoanEntry(e)) ? ' · ⏳Pending' : '';
+      var _mp=((typeof aymIsPendingLoanEntry==='function') && aymIsPendingLoanEntry(e)) ? ' · ⏳બાકી' : '';
       var sub=[c?c.name:'', dstr(e.date), e.paymentMode||''].filter(Boolean).join(' · ')+_mp;
-      return '<div class="aym-card '+(inc?'':'exp')+'" data-id="'+e.id+'" role="button" tabindex="0">'+
-        '<div class="aym-card-main"><strong>'+nm+'</strong><small>'+sub+'</small></div>'+
-        '<div class="aym-card-amt '+(inc?'inc':'exp')+'">'+(inc?'+':'−')+money(e.amount)+'</div></div>';
+      return '<div class="aym-card '+(inc?'':'exp')+'" data-id="'+esc(e.id)+'" role="button" tabindex="0">'+
+        '<div class="aym-card-main"><strong class="user-content">'+esc(nm)+'</strong><small class="user-content">'+esc(sub)+'</small></div>'+
+        '<div class="aym-card-amt '+(inc?'inc':'exp')+'">'+(inc?'+':'−')+esc(money(e.amount))+'</div></div>';
     }).join('');
     box.innerHTML=html;
     box.querySelectorAll('.aym-card').forEach(function(el){
       var open=function(){ try{ viewEntryDetail(el.dataset.id); }catch(e){} };
       el.addEventListener('click', open);
-      el.addEventListener('keydown', function(ev){ if(ev.key==='Enter'||ev.key===' ') open(); });
+      el.addEventListener('keydown', function(ev){ if(ev.key==='Enter'||ev.key===' ') { ev.preventDefault(); open(); } });
     });
   }
   var cardTimer=0;
   function scheduleCards(){ clearTimeout(cardTimer); cardTimer=setTimeout(renderCards,180); }
 
   function boot(){
-    try{ if(typeof isViewer==='function' && isViewer()){
-      if(typeof activeFilters==='object' && activeFilters){ activeFilters.partyName=''; }
-      var _pi=document.getElementById('searchParty'); if(_pi) _pi.value='';
-    } }catch(e){}
     buildSignFields();
     renderCards();
     var tb=document.getElementById('tableBody');
@@ -32074,8 +32229,7 @@ var APP = { version: '1.2.176', code: 176 };
       if(!items.length) return;
       html+='<details class="settings-group" data-group="aymg'+gi+'" open><summary>'+g.name+'</summary>';
       items.forEach(function(it){
-        html+='<button data-search="'+it.t+' '+it.s+' '+it.k+'" id="tab'+it.k.charAt(0).toUpperCase()+it.k.slice(1)+
-              '" data-aym-click="dcfaded0"><i class="fas '+it.i+'"></i> '+it.t+'</button>';
+        html+=`<button data-search="${it.t} ${it.s} ${it.k}" id="tab${it.k.charAt(0).toUpperCase()+it.k.slice(1)}" data-aym-click="34306362" data-aym-args="${encodeURIComponent(JSON.stringify([it.k]))}"><i class="fas ${it.i}"></i> ${it.t}</button>`;
       });
       html+='</details>';
     });
@@ -34271,7 +34425,7 @@ var APP = { version: '1.2.176', code: 176 };
     }
     tbody.innerHTML = list.map(function (r) {
       var p = getPartyX(r.partyId), closed = isClosed(r);
-      return '<tr class="party-group-row" data-aym-click="310d29ec" style="cursor:pointer;">' +
+      return `<tr class="party-group-row" data-aym-click="b3d58d65" data-aym-args="${encodeURIComponent(JSON.stringify([r.id]))}" style="cursor:pointer;">` +
         '<td><i class="fas fa-chevron-right party-chevron"></i><strong>' + esc2(p ? p.name : '—') + '</strong>' +
         (r.orphaned ? ' <span class="aym-badge warn" title="લેજર એન્ટ્રી સાથે જોડાયેલી નથી">⚠ ' + T('ઓર્ફન') + '</span>' : '') + '</td>' +
         '<td>' + fdate(r.date || r.loanDate) + '</td>' +
@@ -34589,7 +34743,7 @@ var APP = { version: '1.2.176', code: 176 };
         note.innerHTML = '<span style="color:#0B6B33;"><i class="fas fa-link"></i> <b>બાકી એન્ટ્રી</b> પરથી ભર્યું — સેવ કરતાં નવી એન્ટ્રી નહીં બને; <b>એ જ એન્ટ્રી રેકોર્ડ સાથે જોડાશે</b> (બમણી ગણતરી નહીં).</span>';
       } else {
         note.innerHTML = '<span style="color:#8A6D1F;"><i class="fas fa-circle-check"></i> આ એન્ટ્રીનો રેકોર્ડ <b>પહેલેથી બની ગયો છે</b> — સેવ કરશો તો બીજો બનશે. ' +
-          '<button type="button" class="aym-dbtn" style="margin-inline-start:6px;padding:2px 8px;font-size:.68rem;" data-aym-click="08b8e0ed"><i class="fas fa-up-right-from-square"></i> જૂનો રેકોર્ડ ખોલો</button></span>';
+          `<button type="button" class="aym-dbtn" style="margin-inline-start:6px;padding:2px 8px;font-size:.68rem;" data-aym-click="718957a9" data-aym-args="${encodeURIComponent(JSON.stringify([e.linkedRecordId]))}"><i class="fas fa-up-right-from-square"></i> જૂનો રેકોર્ડ ખોલો</button></span>`;
       }
     }
     try { recalcModuleInstallment(); } catch (err) {}
@@ -34990,7 +35144,7 @@ var APP = { version: '1.2.176', code: 176 };
     var payRows = payments.map(function (pay) {
       return '<tr><td>' + fdate(pay.date) + '</td><td class="amount-income" style="text-align:right">' + money(pay.amount) + '</td>' +
         '<td>' + esc2(pay.paymentMode || '—') + '</td><td>' + esc2(pay.remarks || '') + '</td>' +
-        (canManage() ? '<td style="text-align:right"><button class="btn btn-danger btn-xs" data-aym-click="dae0acb5"><i class="fas fa-times"></i></button></td>' : '') + '</tr>';
+        (canManage() ? `<td style="text-align:right"><button class="btn btn-danger btn-xs" data-aym-click="f725c08c" data-aym-args="${encodeURIComponent(JSON.stringify([r.id, pay.id]))}"><i class="fas fa-times"></i></button></td>` : '') + '</tr>';
     }).join('');
     var payHtml = payments.length
       ? '<div style="max-height:220px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:8px;"><table style="min-width:auto;width:100%;font-size:.72rem;"><thead><tr><th scope="col">' + T('તારીખ') + '</th><th scope="col" style="text-align:right">' + T('રકમ') + '</th><th scope="col">' + T('ચુકવણીની રીત') + '</th><th scope="col">' + T('નોંધ') + '</th>' + (canManage() ? '<th scope="col"></th>' : '') + '</tr></thead><tbody>' + payRows + '</tbody></table></div>'
@@ -35017,7 +35171,7 @@ var APP = { version: '1.2.176', code: 176 };
       '<span class="ve-type-badge ' + (closed ? 'inc' : 'exp') + '">' + (closed ? '✅ ' + T('પૂર્ણ') : '👐 ' + T('ચાલુ')) + '</span>' +
       '<div class="ve-amount ' + (closed ? 'inc' : 'exp') + '">₹ ' + num(r.amount) + '</div>' +
       '<div class="ve-cat">' + esc2(p ? p.name : '—') + (p && p.mobile ? ' · ' + esc2(p.mobile) : '') + '</div></div>' +
-      (r.orphaned ? '<div style="background:#FDECEC;border:1px solid #E6A8A4;color:#B3261E;border-radius:8px;padding:8px 10px;font-size:.74rem;margin:10px 0;"><b>⚠ ' + T('ઓર્ફન') + ':</b> આ રેકોર્ડની લેજર એન્ટ્રી નથી. ' + (canManage() ? '<button class="btn btn-xs btn-primary" style="margin-inline-start:6px" data-aym-click="bd01b09b">એન્ટ્રી ફરી જોડો</button>' : '') + '</div>' : '') +
+      (r.orphaned ? '<div style="background:#FDECEC;border:1px solid #E6A8A4;color:#B3261E;border-radius:8px;padding:8px 10px;font-size:.74rem;margin:10px 0;"><b>⚠ ' + T('ઓર્ફન') + ':</b> આ રેકોર્ડની લેજર એન્ટ્રી નથી. ' + (canManage() ? `<button class="btn btn-xs btn-primary" style="margin-inline-start:6px" data-aym-click="0ed24556" data-aym-args="${encodeURIComponent(JSON.stringify([r.id]))}">એન્ટ્રી ફરી જોડો</button>` : '') + '</div>' : '') +
       '<div class="view-entry-rows">' +
       (inst ? rowHtml('પહેલી હપ્તાની તારીખ', fdate(r.date || r.loanDate)) : rowHtml(T('તારીખ'), fdate(r.date || r.loanDate))) +
       rowHtml(T('રકમ'), money(r.amount)) +
@@ -35030,10 +35184,10 @@ var APP = { version: '1.2.176', code: 176 };
       '<div style="margin-top:14px;"><div style="font-weight:700;color:var(--navy);font-size:.82rem;margin-bottom:6px;"><i class="fas fa-list"></i> ' + T('ચુકવણી') + ' (' + payments.length + ')</div>' + payHtml + '</div>' +
       histHtml +
       '<div class="view-entry-actions">' +
-      (canCollect() && !closed ? '<button class="btn btn-success btn-sm" data-aym-click="4a42c626"><i class="fas fa-plus"></i> ' + T('ચુકવણી ઉમેરો') + '</button>' : '') +
-      '<button class="btn btn-primary btn-sm" data-aym-click="5523b576"><i class="fas fa-receipt"></i> ' + T('રસીદ') + '</button>' +
-      (canManage() ? '<button class="btn btn-edit btn-sm" data-aym-click="22ac01b7"><i class="fas fa-pen"></i> ' + T('સંપાદિત કરો') + '</button>' : '') +
-      (canManage() ? '<button class="btn btn-danger btn-sm" data-aym-click="1d9c716f"><i class="fas fa-trash"></i> ' + T('ડિલીટ કરો') + '</button>' : '') +
+      (canCollect() && !closed ? `<button class="btn btn-success btn-sm" data-aym-click="9a40b4cb" data-aym-args="${encodeURIComponent(JSON.stringify([r.id]))}"><i class="fas fa-plus"></i> ` + T('ચુકવણી ઉમેરો') + '</button>' : '') +
+      `<button class="btn btn-primary btn-sm" data-aym-click="b82161a3" data-aym-args="${encodeURIComponent(JSON.stringify([r.id]))}"><i class="fas fa-receipt"></i> ` + T('રસીદ') + '</button>' +
+      (canManage() ? `<button class="btn btn-edit btn-sm" data-aym-click="e200991e" data-aym-args="${encodeURIComponent(JSON.stringify([r.id]))}"><i class="fas fa-pen"></i> ` + T('સંપાદિત કરો') + '</button>' : '') +
+      (canManage() ? `<button class="btn btn-danger btn-sm" data-aym-click="37d7cfd2" data-aym-args="${encodeURIComponent(JSON.stringify([r.id]))}"><i class="fas fa-trash"></i> ` + T('ડિલીટ કરો') + '</button>' : '') +
       '<button class="btn btn-ghost btn-sm" data-aym-click="8d24acb9" style="color:var(--gray-600);border-color:var(--gray-300);"><i class="fas fa-times"></i> ' + T('બંધ કરો') + '</button>' +
       '</div>';
     document.getElementById('moduleDetailModal').dataset.recordId = r.id;
@@ -35902,8 +36056,8 @@ var APP = { version: '1.2.176', code: 176 };
           id: r.id, party: (getPartyX(r.partyId) || {}).name || '—', date: r.date || r.loanDate, amount: Number(r.amount) || 0,
           mod: (getMod(r.moduleId) || {}).name || '',
           btns: [
-            { label: 'એન્ટ્રી ફરી જોડો', icon: 'fa-link', cls: 'pri', call: 'aymDistCheckFix(\'orphan\',\'' + esc2(r.id) + '\')' },
-            { label: 'ડિલીટ કરો', icon: 'fa-trash', call: 'aymDistCheckFix(\'delrec\',\'' + esc2(r.id) + '\')' }
+            { label: 'એન્ટ્રી ફરી જોડો', icon: 'fa-link', cls: 'pri', fix: ['orphan', r.id, ''] },
+            { label: 'ડિલીટ કરો', icon: 'fa-trash', fix: ['delrec', r.id, ''] }
           ]
         };
       })
@@ -35925,8 +36079,8 @@ var APP = { version: '1.2.176', code: 176 };
           id: r.id, party: (getPartyX(r.partyId) || {}).name || '—', date: r.date || r.loanDate, amount: Number(r.amount) || 0,
           extra: [pct ? 'દંડ ' + pct + '%' : '', penPays ? penPays + ' દંડ ચુકવણી' : '', Number(r.fileCharge || 0) > 0 ? 'ફાઇલ ચાર્જ ' + money(r.fileCharge) : ''].filter(Boolean).join(' · '),
           btns: [
-            { label: 'દંડ/ફી 0 કરો', icon: 'fa-broom', cls: 'pri', call: 'aymDistCheckFix(\'nopenalty\',\'' + esc2(r.id) + '\')' },
-            { label: 'વિગત', icon: 'fa-eye', call: 'aymDistCheckFix(\'open\',\'' + esc2(r.id) + '\')' }
+            { label: 'દંડ/ફી 0 કરો', icon: 'fa-broom', cls: 'pri', fix: ['nopenalty', r.id, ''] },
+            { label: 'વિગત', icon: 'fa-eye', fix: ['open', r.id, ''] }
           ]
         };
       })
@@ -35956,8 +36110,8 @@ var APP = { version: '1.2.176', code: 176 };
           id: x.e.id, recId: x.r.id, party: (getPartyX(x.e.partyId) || {}).name || '—', date: x.e.date, amount: Number(x.e.amount) || 0,
           extra: x.m.name,
           btns: [
-            { label: 'રેકોર્ડ સાથે જોડો', icon: 'fa-link', cls: 'pri', call: 'aymDistCheckFix(\'relink\',\'' + esc2(x.e.id) + '\',\'' + esc2(x.r.id) + '\')' },
-            { label: 'એન્ટ્રી ડિલીટ કરો', icon: 'fa-trash', call: 'aymDistCheckFix(\'delentry\',\'' + esc2(x.e.id) + '\')' }
+            { label: 'રેકોર્ડ સાથે જોડો', icon: 'fa-link', cls: 'pri', fix: ['relink', x.e.id, x.r.id] },
+            { label: 'એન્ટ્રી ડિલીટ કરો', icon: 'fa-trash', fix: ['delentry', x.e.id, ''] }
           ]
         };
       })
@@ -35978,8 +36132,8 @@ var APP = { version: '1.2.176', code: 176 };
         return {
           id: x.m.id, kind: x.kind, party: x.m.name, extra: (x.kind === 'given' ? 'આપવાની' : 'વસૂલાતની') + ' કેટેગરી મળતી નથી',
           btns: [
-            { label: 'કેટેગરી ફરી બનાવો', icon: 'fa-wand-magic-sparkles', cls: 'pri', call: 'aymDistCheckFix(\'mkat\',\'' + esc2(x.m.id) + '\',\'' + x.kind + '\')' },
-            { label: 'વિભાગ બદલો', icon: 'fa-sliders', call: 'aymDistCheckFix(\'settings\')' }
+            { label: 'કેટેગરી ફરી બનાવો', icon: 'fa-wand-magic-sparkles', cls: 'pri', fix: ['mkat', x.m.id, x.kind] },
+            { label: 'વિભાગ બદલો', icon: 'fa-sliders', fix: ['settings', '', ''] }
           ]
         };
       })
@@ -36004,8 +36158,8 @@ var APP = { version: '1.2.176', code: 176 };
           id: r.id, id2: r2.id, party: (getPartyX(r.partyId) || {}).name || '—', date: r.date || r.loanDate, amount: Number(r.amount) || 0,
           extra: '×2',
           btns: [
-            { label: 'તપાસો', icon: 'fa-eye', cls: 'pri', call: 'aymDistCheckFix(\'open\',\'' + esc2(r.id) + '\')' },
-            { label: 'બીજો ડિલીટ કરો', icon: 'fa-trash', call: 'aymDistCheckFix(\'delrec\',\'' + esc2(r2.id) + '\')' }
+            { label: 'તપાસો', icon: 'fa-eye', cls: 'pri', fix: ['open', r.id, ''] },
+            { label: 'બીજો ડિલીટ કરો', icon: 'fa-trash', fix: ['delrec', r2.id, ''] }
           ]
         };
       })
@@ -36022,7 +36176,7 @@ var APP = { version: '1.2.176', code: 176 };
       items: badAmt.map(function (r) {
         return {
           id: r.id, party: (getPartyX(r.partyId) || {}).name || '—', date: r.date || r.loanDate, amount: Number(r.amount) || 0,
-          btns: [{ label: 'તપાસો', icon: 'fa-eye', cls: 'pri', call: 'aymDistCheckFix(\'open\',\'' + esc2(r.id) + '\')' }]
+          btns: [{ label: 'તપાસો', icon: 'fa-eye', cls: 'pri', fix: ['open', r.id, ''] }]
         };
       })
     });
@@ -36037,7 +36191,7 @@ var APP = { version: '1.2.176', code: 176 };
         return {
           id: r.id, party: (getPartyX(r.partyId) || {}).name || '—', date: r.date || r.loanDate, amount: Number(r.amount) || 0,
           extra: 'ચૂકવેલ ' + money(paidOf(r)),
-          btns: [{ label: 'તપાસો', icon: 'fa-eye', cls: 'pri', call: 'aymDistCheckFix(\'open\',\'' + esc2(r.id) + '\')' }]
+          btns: [{ label: 'તપાસો', icon: 'fa-eye', cls: 'pri', fix: ['open', r.id, ''] }]
         };
       })
     });
@@ -36057,8 +36211,8 @@ var APP = { version: '1.2.176', code: 176 };
         return {
           id: x.r.id, pid: x.p.id, party: (getPartyX(x.r.partyId) || {}).name || '—', date: x.p.date || x.r.date, amount: Number(x.p.amount) || 0,
           btns: [
-            { label: 'આવક એન્ટ્રી બનાવો', icon: 'fa-file-invoice', cls: 'pri', call: 'aymDistCheckFix(\'mkreceipt\',\'' + esc2(x.r.id) + '\',\'' + esc2(x.p.id) + '\')' },
-            { label: 'જુઓ', icon: 'fa-eye', call: 'aymDistCheckFix(\'open\',\'' + esc2(x.r.id) + '\')' }
+            { label: 'આવક એન્ટ્રી બનાવો', icon: 'fa-file-invoice', cls: 'pri', fix: ['mkreceipt', x.r.id, x.p.id] },
+            { label: 'જુઓ', icon: 'fa-eye', fix: ['open', x.r.id, ''] }
           ]
         };
       })
@@ -36083,7 +36237,8 @@ var APP = { version: '1.2.176', code: 176 };
       if (it.amount) bits += ' · ' + money(it.amount);
       if (it.extra) bits += ' · ' + esc2(it.extra);
       var btns = (it.btns || []).map(function (b) {
-        return '<button type="button" class="aym-dbtn' + (b.cls === 'pri' ? ' pri' : '') + '" data-aym-click="d039079d"><i class="fas ' + b.icon + '"></i> ' + b.label + '</button>';
+        var f = b.fix || ['', '', ''];
+        return `<button type="button" class="aym-dbtn${b.cls === 'pri' ? ' pri' : ''}" data-aym-click="5bb41f55" data-aym-args="${encodeURIComponent(JSON.stringify([f[0], f[1], f[2]]))}"><i class="fas ${b.icon}"></i> ${b.label}</button>`;
       }).join('');
       return '<div style="border:1px solid #E3EAE6;border-radius:8px;padding:7px 9px;margin:5px 0;background:#FBFCFB;">' +
         '<div style="font-size:.72rem;color:#31443B;">' + bits + '</div>' +
@@ -36803,8 +36958,7 @@ var APP = { version: '1.2.176', code: 176 };
     return ents().filter(function (e) { return e.categoryId === id; }).length;
   }
   function acts(id) {
-    return '<span class="acct-actions"><button type="button" data-aym-click="aaf84105" title="બદલો">✎</button>' +
-      '<button type="button" class="del" data-aym-click="179b056c" title="ડિલીટ">🗑</button></span>';
+    return `<span class="acct-actions"><button type="button" data-aym-click="511e18a8" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}" title="બદલો">✎</button><button type="button" class="del" data-aym-click="938f90e7" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}" title="ડિલીટ">🗑</button></span>`;
   }
   function rowSection(a) {
     var n = usage(a.id, true);
@@ -36832,7 +36986,7 @@ var APP = { version: '1.2.176', code: 176 };
     return '<div class="acct-row child"><span class="acct-ic">⚠</span>' +
       '<span class="acct-name">આ પ્રકારની કેટેગરી મળી નહીં (' + esc(label) + ')</span>' +
       '<span class="acct-use">—</span><span class="acct-actions">' +
-      '<button type="button" data-aym-click="a38552d6">ફરી બનાવો</button></span></div>';
+      `<button type="button" data-aym-click="7030d558" data-aym-args="${encodeURIComponent(JSON.stringify([sectionId, key]))}">ફરી બનાવો</button></span></div>`;
   }
   function render() {
     var host = $('accountsList'); if (!host) return;
@@ -37129,13 +37283,13 @@ var APP = { version: '1.2.176', code: 176 };
       (isSec
         ? '<label>આઇકન<input type="text" id="ae_icon_' + esc(id) + '" value="' + esc(a.icon || 'fa-layer-group') + '"></label>' +
           '<label>વિભાગનો પ્રકાર<div class="acct-kindrow"><select id="ae_kind_' + esc(id) + '">' + kindOptions(a.kind || 'general') + '</select>' +
-            '<button type="button" class="acct-mini" title="નવો પ્રકાર ઉમેરો" data-aym-click="ca2eb527">➕</button>' +
-            '<button type="button" class="acct-mini del" title="પ્રકાર ડિલીટ" data-aym-click="0feb303f">🗑</button></div></label>' + opts
+            `<button type="button" class="acct-mini" title="નવો પ્રકાર ઉમેરો" data-aym-click="a6c36186" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}">➕</button>` +
+            `<button type="button" class="acct-mini del" title="પ્રકાર ડિલીટ" data-aym-click="54a062fa" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}">🗑</button></div></label>` + opts
         : '<label>પ્રકાર<select id="ae_type_' + esc(id) + '"><option value="income"' + (a.type === 'income' ? ' selected' : '') + '>આવક</option><option value="expense"' + (a.type === 'expense' ? ' selected' : '') + '>જાવક</option></select></label>') +
       (isSec ? '<label style="display:flex;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="ae_dist_' + esc(id) + '"' + (a.distBehaviour ? ' checked' : '') + ' style="min-width:18px;min-height:18px"> વિતરણ ગણતરી</label>' : '') +
       '<label>નોંધ (optional)<input type="text" id="ae_note_' + esc(id) + '" value="' + esc(a.note || '') + '" placeholder="દા.ત. 2026 થી ચાલુ"></label>' +
       '</div><div style="display:flex;gap:6px;flex-wrap:wrap">' +
-      '<button type="button" class="acct-btn" data-aym-click="62feca16">💾 સેવ</button>' +
+      `<button type="button" class="acct-btn" data-aym-click="6b4b2c95" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}">💾 સેવ</button>` +
       '<button type="button" class="acct-btn gray" data-aym-click="975f9084">રદ</button></div></div>';
   };
   window.aymAccountCancel = function () { render(); };
@@ -37652,7 +37806,7 @@ body.ns2026 .ws-pagebar #accountTabsHome{order:3!important;flex:0 0 auto!importa
     return '<tr>' + COLS.map(function (c) {
       var on = (k === c.k);
       var arrow = on ? (dir === 'asc' ? '▲' : '▼') : '▽';
-      return '<th data-aym-click="222896db" title="આ કૉલમથી સૉર્ટ કરો">' +
+      return `<th scope="col" tabindex="0" data-aym-click="ed02f2c7" data-aym-args="${encodeURIComponent(JSON.stringify([c.k]))}" title="આ કૉલમથી સૉર્ટ કરો">` +
         '<i class="fas ' + c.i + '"></i> ' + c.l +
         ' <span class="evm-sort-ind' + (on ? ' on' : '') + '">' + arrow + '</span></th>';
     }).join('') + '</tr>';
@@ -37661,15 +37815,15 @@ body.ns2026 .ws-pagebar #accountTabsHome{order:3!important;flex:0 0 auto!importa
   function rowHtml(e) {
     var p = P(e.partyId), c = C(e.categoryId);
     var inc = (e.type === 'income');
-    return '<tr class="evm-row" data-entry-id="' + E(e.id) + '">' +
+    return '<tr tabindex="0" class="evm-row" data-entry-id="' + E(e.id) + '">' +
       '<td>' + D(e.date) + '</td>' +
-      '<td class="evm-strong">' + E(p && p.name ? p.name : '—') + '</td>' +
-      '<td>' + E(c && c.name ? c.name : '—') + '</td>' +
+      '<td class="evm-strong user-content">' + E(p && p.name ? p.name : '—') + '</td>' +
+      '<td class="user-content">' + E(c && c.name ? c.name : '—') + '</td>' +
       '<td><span class="evm-type ' + (inc ? 'evm-inc' : 'evm-exp') + '">' + (inc ? 'આવક' : 'ખર્ચ') + '</span></td>' +
       '<td class="' + (inc ? 'amount-income' : 'amount-expense') + '" style="text-align:right;font-weight:800">₹' + A(e.amount) + '</td>' +
-      '<td>' + E(e.paymentMode || '—') + '</td>' +
-      '<td>' + (e.voucherNo ? '#' + E(e.voucherNo) : '—') + '</td>' +
-      '<td class="evm-remarks">' + E(e.remarks || '—') + pend(e) + '</td>' +
+      '<td class="user-content">' + E(e.paymentMode || '—') + '</td>' +
+      '<td class="user-content">' + (e.voucherNo ? '#' + E(e.voucherNo) : '—') + '</td>' +
+      '<td class="evm-remarks"><span class="user-content">' + E(e.remarks || '—') + '</span>' + pend(e) + '</td>' +
       '</tr>';
   }
 
@@ -37695,7 +37849,7 @@ body.ns2026 .ws-pagebar #accountTabsHome{order:3!important;flex:0 0 auto!importa
     wrap.style.display = 'flex';
     wrap.innerHTML =
       '<button type="button" class="evm-bc-back" data-aym-click="3da453c0"><i class="fas fa-arrow-left"></i> પાછળ</button>' +
-      '<span>સભ્ય પાસબુક · <b>' + E(p && p.name ? p.name : '—') + '</b></span>' +
+      '<span>સભ્ય પાસબુક · <b class="user-content">' + E(p && p.name ? p.name : '—') + '</b></span>' +
       '<span class="evm-bc-metrics"><span>' + arr.length + ' એન્ટ્રી</span>' +
       '<span style="color:#0F7B3A">આવક ₹' + A(inc) + '</span>' +
       '<span style="color:#B13E3E">ખર્ચ ₹' + A(exp) + '</span>' +
@@ -37848,7 +38002,7 @@ body.ns2026 .ws-pagebar #accountTabsHome{order:3!important;flex:0 0 auto!importa
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest('#tabReports') || t.closest('[onclick*="switchSettingsTab(\'reports\')"]')) {
+      if (t.closest('#tabReports') || t.closest('[data-aym-click="4de2e5f1"]') || t.closest('[data-aym-click="34306362"]')) {
         setTimeout(syncRadios, 60);
         setTimeout(syncRadios, 300);
       }
@@ -37926,7 +38080,7 @@ body.ns2026 .ws-pagebar #accountTabsHome{order:3!important;flex:0 0 auto!importa
   window.evmShowPartyMenu = function (pid, ev) {
     var p = P(pid), m = menuEl();
     menuPid = pid;
-    m.innerHTML = '<div class="evm-menu-head"><i class="fas fa-user"></i> ' + E(p && p.name ? p.name : '—') + '</div>' +
+    m.innerHTML = '<div class="evm-menu-head"><i class="fas fa-user"></i> <span class="user-content">' + E(p && p.name ? p.name : '—') + '</span></div>' +
       '<button type="button" data-act="expand"><i class="fas fa-angle-right"></i> કેટેગરી મુજબ expand</button>' +
       '<button type="button" data-act="flat"><i class="fas fa-table-list"></i> બધી એન્ટ્રી (ફ્લેટ)</button>' +
       '<button type="button" data-act="passbook"><i class="fas fa-book-open"></i> સભ્યની પાસબુક</button>' +
@@ -38098,7 +38252,7 @@ body.ns2026 .ws-pagebar #accountTabsHome{order:3!important;flex:0 0 auto!importa
       var head = id('mainTableHead');
       if (!head) return;
       var needFlat = (state.view === 'flat' || !!state.passbookPid);
-      var hasFlat = !!head.querySelector('th[onclick^="evmSortFlat"]');
+      var hasFlat = !!head.querySelector('th[data-aym-click="ed02f2c7"]');
       if (needFlat !== hasFlat || state.passbookPid) render();
       else applyHint();
     } catch (e) {}
@@ -40407,7 +40561,9 @@ body #settingsModal #settingsNoResults[hidden]{
     ['joinQrModal', 'Join QR', function () { window.closeJoinQr && window.closeJoinQr(); }],
     ['memberPassbookModal', 'સભ્યની પાસબુક', function () { window.closeMemberPassbook && window.closeMemberPassbook(); }],
     ['qrScannerModal', 'QR સ્કેનર', function () { window.closeQrScanner && window.closeQrScanner(); }],
-    ['partyAccountsModal', 'સભ્યનાં ખાતાં', function () { window.closePartyAccounts && window.closePartyAccounts(); }]
+    ['partyAccountsModal', 'સભ્યનાં ખાતાં', function () { window.closePartyAccounts && window.closePartyAccounts(); }],
+    ['aymPartyRequestModal', 'પાર્ટી અરજીઓ', function () { var m = el('aymPartyRequestModal'); if (m) m.remove(); window.__aymprOpenScreen = null; }],
+    ['aymCheckModal', 'ડેટા ચેક', function () { window.aymDistCheckClose && window.aymDistCheckClose(); }]
   ];
 
   /* ફોર્મ ખૂલે ત્યારે જે મૂલ્યો હોય એ “શરૂઆતની” નકલ — પછી લખ્યું હોય તો જ પૂછીએ */
@@ -40468,6 +40624,7 @@ body #settingsModal #settingsNoResults[hidden]{
       if (typeof window.nsCloseModuleSheet === 'function') { try { window.nsCloseModuleSheet(); } catch (e) {} }
       else sh.classList.remove('open');
       var bd = el('nsSheetBackdrop'); if (bd) bd.classList.remove('open');
+      document.body.classList.remove('ns-fullscreen-module-sheet');
       return 'વિભાગોની શીટ બંધ કરી';
     }
     return null;
@@ -40477,6 +40634,10 @@ body #settingsModal #settingsNoResults[hidden]{
      4. મોબાઇલ ડ્રોઅર / ડ્રોપડાઉન / મેનુ
      ================================================================== */
   function stepDrawer() {
+    if (document.body.classList.contains('ns-fullscreen-menu-open')) {
+      try { if (typeof window.aymCloseFullscreenMenu === 'function') window.aymCloseFullscreenMenu(); else document.body.classList.remove('ns-fullscreen-menu-open'); } catch (e) {}
+      return 'મેનુ બંધ કર્યું';
+    }
     if (document.body.classList.contains('sidebar-open')) {
       try { if (typeof window.closeSidebar === 'function') window.closeSidebar(); else document.body.classList.remove('sidebar-open'); } catch (e) {}
       return 'બાજુનું મેનુ બંધ કર્યું';
@@ -40488,9 +40649,13 @@ body #settingsModal #settingsNoResults[hidden]{
       menu.classList.remove('open');
       return 'સભ્યનું મેનુ બંધ કર્યું';
     }
-    var openDrop = document.querySelector('[data-drop][aria-expanded="true"], .ns-drop.open');
+    var openDrop = document.querySelector('[data-drop][aria-expanded="true"], [data-drop-btn][aria-expanded="true"], .ns-drop.open');
     if (openDrop) {
-      try { openDrop.click(); } catch (e) {}
+      if (typeof window.aymCloseFullscreenMenu === 'function' && document.body.classList.contains('ns-fullscreen-menu-open')) {
+        try { window.aymCloseFullscreenMenu(); } catch (e) {}
+      } else {
+        try { openDrop.click(); } catch (e) {}
+      }
       return 'ડ્રોપડાઉન બંધ કર્યું';
     }
     return null;
@@ -40512,6 +40677,41 @@ body #settingsModal #settingsNoResults[hidden]{
   }
 
   /* ==================================================================
+     0. લોગિન પાનાના ઓવરલે / સબ-પેનલ (લોગિન પહેલાં પણ Esc ચાલે)
+     ================================================================== */
+  function blockOpen(node) {
+    if (!node) return false;
+    try { return getComputedStyle(node).display !== 'none' && getComputedStyle(node).visibility !== 'hidden'; }
+    catch (e) { return node.style.display !== 'none'; }
+  }
+  function stepLogin() {
+    var otpOv = el('aymMobileEmailOtpOverlay');
+    if (otpOv) { otpOv.remove(); return 'ડાયલોગ બંધ કર્યો'; }
+    var poOv = el('aympoOverlay');
+    if (poOv && poOv.classList.contains('on')) {
+      var x = el('aympoClose');
+      if (x) { try { x.click(); } catch (e) { poOv.classList.remove('on'); } }
+      else poOv.classList.remove('on');
+      return 'ડાયલોગ બંધ કર્યો';
+    }
+    var loginOv = el('loginOverlay');
+    if (!blockOpen(loginOv)) return null;
+    if (blockOpen(el('verifyMobileBlock')) && blockOpen(el('verifyStep2'))) {
+      try { if (typeof window.showVerifyMobileForm === 'function') { window.showVerifyMobileForm(); return 'મોબાઇલ ચકાસણી પર પાછા'; } } catch (e) {}
+    }
+    var subIds = ['signupFormBlock', 'forgotFormBlock', 'verifyMobileBlock', 'adminRecoveryBlock'];
+    for (var i = 0; i < subIds.length; i++) {
+      if (blockOpen(el(subIds[i]))) {
+        try { if (typeof window.showLoginForm === 'function') window.showLoginForm(); } catch (e) {}
+        return 'લોગિન પર પાછા';
+      }
+    }
+    var qrDet = loginOv.querySelector('details.ns-party-qr-details[open]');
+    if (qrDet) { qrDet.open = false; return 'Party QR બંધ કર્યો'; }
+    return null;
+  }
+
+  /* ==================================================================
  મુખ્ય Esc
      ================================================================== */
   document.addEventListener('keydown', function (e) {
@@ -40520,8 +40720,8 @@ body #settingsModal #settingsNoResults[hidden]{
     var pal = el('wsSearchDialog');
     if (pal && pal.open) return;
 
-    var label = null;
-    if (settingsOpen()) label = settingsStep();          /* સેટિંગ પહેલું */
+    var label = stepLogin();
+    if (!label && settingsOpen()) label = settingsStep(); /* સેટિંગ પહેલું */
     if (!label) label = layerStep();                     /* પછી ફોર્મ/પોપઅપ */
     if (!label) label = stepSheet();                      /* પછી શીટ */
     if (!label) label = stepDrawer();                     /* પછી ડ્રોઅર/મેનુ */
@@ -40536,8 +40736,8 @@ body #settingsModal #settingsNoResults[hidden]{
 
   /* બહારથી ચકાસવા/વાપરવા માટે */
   window.aymEscStep = function () {
-    var label = null;
-    if (settingsOpen()) label = settingsStep();
+    var label = stepLogin();
+    if (!label && settingsOpen()) label = settingsStep();
     if (!label) label = layerStep();
     if (!label) label = stepSheet();
     if (!label) label = stepDrawer();
@@ -43279,6 +43479,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       if (!sms) {
         sms = document.createElement('a');
         sms.id = 'aympoLinkPhoneOtp';
+        sms.setAttribute('data-no-i18n', '');
         sms.addEventListener('click', function (e) {
           e.preventDefault();
           var username = q('#loginUsername');
@@ -43292,7 +43493,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       var emailOtp = q('#aympoLinkOtp');
       if (emailOtp) emailOtp.style.display = 'none';
       sms.style.display = 'none';
-      var oldForgot = box.querySelector('a[onclick*="showForgotForm"]');
+      var oldForgot = box.querySelector('#loginForgotLink, a[data-aym-click="1cfc381a"]');
       if (oldForgot) oldForgot.style.display = partyMode ? 'none' : '';
     } catch (e) {}
   }
@@ -43308,6 +43509,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
         newMode.__aympoLinks = true;
         idn.setLoginFormMode = newMode;
       }
+      document.addEventListener('aym:languagechange', injectLinks);
 
       if (idn && typeof idn.showVerifyMobileForm === 'function' && !idn.showVerifyMobileForm.__aympo) {
         var orig = idn.showVerifyMobileForm;
@@ -47826,9 +48028,19 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
       copy.removeAttribute('data-drop-panel');
       items.appendChild(copy);
     });
+    var srcBtns=Array.prototype.slice.call(source.querySelectorAll('button'));
+    var cloneBtns=Array.prototype.slice.call(items.querySelectorAll('button'));
     items.querySelectorAll('[id]').forEach(function(el){el.removeAttribute('id');});
-    items.querySelectorAll('button').forEach(function(item){
-      item.addEventListener('click',function(){closeMenu(false);});
+    cloneBtns.forEach(function(item,idx){
+      var orig=srcBtns[idx];
+      if(orig && !orig.hasAttribute('data-aym-click')){
+        item.addEventListener('click',function(){
+          closeMenu(false);
+          try{orig.click();}catch(e){}
+        });
+      }else{
+        item.addEventListener('click',function(){closeMenu(false);});
+      }
     });
     content.appendChild(items);
     menuEl.appendChild(head);
@@ -47848,8 +48060,8 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     },true);
   });
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape' && menuEl){e.preventDefault();closeMenu(true);}
-  });
+    if(e.key==='Escape' && menuEl){e.preventDefault();e.stopImmediatePropagation();closeMenu(true);}
+  },true);
   window.aymCloseFullscreenMenu=function(){closeMenu(false);};
 })();
 </script>
@@ -48543,9 +48755,9 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   COPY.en.partyQrHeading='One QR for every Party';
   COPY.gu.partyQrHeading='બધી પાર્ટી માટે એક જ QR';
   COPY.hi.partyQrHeading='हर पार्टी के लिए एक QR';
-  COPY.en.partyQrText='Scan the shared code to open the app. Sign in with your registered email and Party password.';
-  COPY.gu.partyQrText='શેર કરેલો QR સ્કેન કરીને એપ ખોલો. નોંધાયેલા ઈમેલ અને Party પાસવર્ડથી લોગિન કરો.';
-  COPY.hi.partyQrText='ऐप खोलने के लिए साझा QR स्कैन करें। पंजीकृत ईमेल और Party पासवर्ड से लॉगिन करें।';
+  COPY.en.partyQrText='Scan the shared code to open the app. Sign in with your registered mobile or email and Party password.';
+  COPY.gu.partyQrText='શેર કરેલો QR સ્કેન કરીને એપ ખોલો. નોંધાયેલા મોબાઇલ કે ઈમેલ અને Party પાસવર્ડથી લોગિન કરો.';
+  COPY.hi.partyQrText='ऐप खोलने के लिए साझा QR स्कैन करें। पंजीकृत मोबाइल या ईमेल और Party पासवर्ड से लॉगिन करें।';
   COPY.en.partyQrPublicLabel='APP LINK ONLY · NO ACCOUNT DATA'; COPY.gu.partyQrPublicLabel='માત્ર એપ લિંક · એકાઉન્ટ ડેટા નહીં'; COPY.hi.partyQrPublicLabel='केवल ऐप लिंक · खाता डेटा नहीं';
   COPY.en.partyQrPrivacy='This is one public app link for all parties. It contains no account password or Cloud Sync key.';
   COPY.gu.partyQrPrivacy='આ બધી પાર્ટી માટેની જાહેર એપ લિંક છે. તેમાં એકાઉન્ટનો પાસવર્ડ કે Cloud Sync key નથી.';
@@ -48661,7 +48873,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   function renderAppDownloadQr(){
     var link=document.getElementById('aymSettingsAppDownloadLink'),img=document.getElementById('aymSettingsAppDownloadQr'),save=document.getElementById('aymSettingsAppDownloadSave');
     var loginImg=document.getElementById('aymLoginPartyCommonQr'),loginSave=document.getElementById('aymLoginPartyQrDownload'),loginQrCard=document.querySelector('.ns-party-common-qr');
-    if(!link||!img)return;
+    if(!img&&!loginImg)return;
     if(loginSave&&!loginSave.dataset.bound){
       loginSave.dataset.bound='1';
       loginSave.addEventListener('click',function(){
@@ -48672,18 +48884,19 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
         document.body.appendChild(a);a.click();a.remove();
       });
     }
-    var url=appDownloadUrl();link.href=url;
+    var url=appDownloadUrl();if(link)link.href=url;
     var alt=window.aymLoginCopy?window.aymLoginCopy('appQrAlt'):'QR code to open AYM Smart Ledger';
-    img.alt=alt;if(loginImg)loginImg.alt=alt;
-    if(typeof window.qrcode!=='function'){img.hidden=true;if(save)save.hidden=true;if(loginImg)loginImg.hidden=true;if(loginSave)loginSave.hidden=true;if(loginQrCard)loginQrCard.hidden=true;return;}
+    if(img)img.alt=alt;if(loginImg)loginImg.alt=alt;
+    if(typeof window.qrcode!=='function'){if(img)img.hidden=true;if(save)save.hidden=true;if(loginImg)loginImg.hidden=true;if(loginSave)loginSave.hidden=true;if(loginQrCard)loginQrCard.hidden=true;return;}
     try{
       var qr=window.qrcode(0,'M');qr.addData(url);qr.make();
-      var dataUrl=qr.createDataURL(6,4);img.src=dataUrl;img.hidden=false;
+      var dataUrl=qr.createDataURL(6,4);
+      if(img){img.src=dataUrl;img.hidden=false;}
       if(save){save.href=dataUrl;save.hidden=false;}
       if(loginImg){loginImg.src=dataUrl;loginImg.hidden=false;}
       if(loginSave){loginSave.dataset.downloadUrl=dataUrl;loginSave.hidden=false;}
       if(loginQrCard)loginQrCard.hidden=false;
-    }catch(e){img.hidden=true;if(save)save.hidden=true;if(loginImg)loginImg.hidden=true;if(loginSave)loginSave.hidden=true;if(loginQrCard)loginQrCard.hidden=true;}
+    }catch(e){if(img)img.hidden=true;if(save)save.hidden=true;if(loginImg)loginImg.hidden=true;if(loginSave)loginSave.hidden=true;if(loginQrCard)loginQrCard.hidden=true;}
   }
   function init(){
     paintLoginCopy(currentLang());
@@ -49349,12 +49562,13 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
 </style>
 <!-- AYM-SYNC-STATUS-POLISH-END -->
 <style id="aym-brand-scale-scrollbar-v1">
-/* No scroll track is painted, but wheel, touch and keyboard scrolling stay intact. */
+/* No scroll track is painted, while wheel, touch and keyboard scrolling stay intact. */
 html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
-/* html level clip — stray absolute/fixed elements (QR, help strips) viewport ને
-   scroll કરાવી ન શકે; scrollbar દેખાવાના કોઈ ચાન્સ જ નથી, કોઈપણ viewport પર. */
-html,body{overflow-x:clip !important;overflow-y:hidden !important}
+/* html level horizontal clip — stray absolute/fixed elements cannot cause horizontal scroll,
+   while vertical root scrolling works normally whenever modals/fullscreen views are closed. */
+html{overflow-x:clip !important;overflow-y:auto}
+body{overflow-x:clip !important}
 
 /* Login: the organisation mark and name are deliberately prominent. */
 body.ns2026 .login-card .login-logo{
@@ -49480,16 +49694,30 @@ body.ns2026 .login-card .form-group label{
   font-family:var(--font-mono,ui-monospace,monospace)!important;
   font-size:.64rem!important;font-weight:700!important;letter-spacing:.075em!important;
 }
-body.ns2026 .login-card input:not([type=checkbox]):not([type=radio]){
-  width:100%!important;min-height:50px!important;padding:11px 13px!important;
+body.ns2026 .login-card input:not([type=checkbox]):not([type=radio]),
+body.ns2026 .login-card select:not(#aymLoginLanguageSelect),
+body.ns2026 .login-card textarea{
+  box-sizing:border-box!important;width:100%!important;min-height:50px!important;padding:11px 13px!important;
   border:1px solid var(--cn-line)!important;border-radius:10px!important;
   background:#fff!important;color:var(--cn-ink)!important;box-shadow:none!important;
-  font-size:.88rem!important;line-height:1.4!important;
+  font-size:.88rem!important;line-height:1.4!important;font-family:var(--font,system-ui,sans-serif)!important;
 }
-body.ns2026 .login-card input::placeholder{color:#96A39D!important;opacity:1!important}
-body.ns2026 .login-card input:focus{
+body.ns2026 .login-card textarea{min-height:72px!important;resize:vertical!important}
+body.ns2026 .login-card input::placeholder,
+body.ns2026 .login-card textarea::placeholder{color:#96A39D!important;opacity:1!important}
+body.ns2026 .login-card input:focus,
+body.ns2026 .login-card select:not(#aymLoginLanguageSelect):focus,
+body.ns2026 .login-card textarea:focus{
   border-color:var(--cn-teal)!important;outline:none!important;
   box-shadow:0 0 0 3px rgba(11,86,82,.10)!important;
+}
+body.ns2026 .login-card .aym-ar-lead{
+  margin:0 0 12px!important;color:var(--cn-muted)!important;
+  font-size:.78rem!important;line-height:1.55!important;text-align:left!important;
+}
+body.ns2026 .login-card #aymAdminRecoveryStatus:not(:empty){
+  margin:0 0 12px!important;padding:9px 11px!important;border-radius:9px!important;
+  background:var(--cn-soft)!important;font-size:.76rem!important;line-height:1.5!important;text-align:left!important;
 }
 body.ns2026 .login-card .btn-login{
   width:100%!important;min-height:50px!important;margin-top:2px!important;
@@ -49556,6 +49784,13 @@ body.ns2026 .ns-party-qr-copy button{padding:0!important;border:0!important;back
 body.ns2026 .ns-party-qr-public-label{color:var(--cn-teal)!important;font-size:9px!important}
 body.ns2026 .login-footer{display:none!important}
 
+@media (max-width:560px){
+  body.ns2026 #loginCard .aym-login-language{
+    position:static!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+    margin:12px 0 15px!important;text-align:left!important;
+  }
+  body.ns2026 #loginCard .aym-login-language select{min-width:110px!important}
+}
 @media (max-width:480px){
   body.ns2026 #loginOverlay.login-overlay{padding:14px 10px!important}
   body.ns2026 .login-card{width:100%!important;padding:24px 20px 22px!important;border-radius:16px!important}
@@ -49564,11 +49799,6 @@ body.ns2026 .login-footer{display:none!important}
     margin-bottom:13px!important;border-radius:20px!important;font-size:2.1rem!important;
   }
   body.ns2026 #loginOrgTitle{font-size:1.3rem!important}
-  body.ns2026 #loginCard .aym-login-language{
-    position:static!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
-    margin:12px 0 15px!important;text-align:left!important;
-  }
-  body.ns2026 #loginCard .aym-login-language select{min-width:110px!important}
 }
 @media (max-height:720px){
   body.ns2026 .login-card{padding-top:22px!important;padding-bottom:20px!important}
@@ -50107,7 +50337,7 @@ body.ns-fullscreen-view .ns-online-pill{ top:auto !important; bottom:16px !impor
   body.ns2026 .date-filter-row .btn,
   body.ns2026 .date-filter-row .btn-ghost,
   body.ns2026 .date-filter-row .btn-select-all-dates,
-  body.ns2026 .date-filter-row button[onclick*="clearAllReportFilters"]{ grid-column:2 !important; grid-row:auto !important; width:100% !important; max-width:100% !important; justify-self:stretch !important; }
+  body.ns2026 .date-filter-row button[data-aym-click="71104281"]{ grid-column:2 !important; grid-row:auto !important; width:100% !important; max-width:100% !important; justify-self:stretch !important; }
   body.ns2026 .date-filter-row .btn-ghost{ width:auto !important; justify-self:start !important; }
 }
 /* The category multi-select was a fixed 135px sliver on tablets — give the
@@ -50216,53 +50446,56 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
   max-width:100% !important;
   overflow-wrap:anywhere !important;
 }
-/* 700–1199px — નાની પણ વાંચી શકાય એવી card */
+/* 700–1199px — 3×2 responsive grid on tablets so labels stay legible */
 @media (max-width:1199px){
-  body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.54rem !important; }
-  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ font-size:.52rem !important; }
+  body #settingsModal .cloud-config .q4,
+  body #settingsModal .cloud-config .q4.aymui-syncgrid{ grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
+  body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.66rem !important; }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ font-size:.63rem !important; }
   body #settingsModal .cloud-config .q4 > .field-row,
-  body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){ padding:9px 4px 10px !important; }
+  body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){ padding:9px 6px 10px !important; }
 }
-/* ≤640px — ultra-compact પણ notes સહિત: 6 કાર્ડ એ જ લાઇનમાં, કોઈ clip નહીં */
+/* ≤640px — 2×3 clean mobile grid with readable labels & notes, zero horizontal scroll */
 @media (max-width:640px){
-  body #settingsModal .cloud-config .q4{ gap:5px !important; }
+  body #settingsModal .cloud-config .q4,
+  body #settingsModal .cloud-config .q4.aymui-syncgrid{ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:8px !important; }
   body #settingsModal .cloud-config .q4 > .field-row,
   body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){
     min-height:96px !important;
-    gap:4px !important;
-    padding:8px 3px 8px !important;
+    gap:6px !important;
+    padding:10px 8px !important;
     border-radius:10px !important;
     overflow:visible !important;
   }
   body #settingsModal .cloud-config .q4 > .field-row > label{
-    font-size:.4rem !important;
-    letter-spacing:.01em !important;
-    line-height:1.3 !important;
+    font-size:.68rem !important;
+    letter-spacing:.02em !important;
+    line-height:1.35 !important;
   }
   body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
     display:block !important;
-    font-size:.31rem !important;
-    line-height:1.35 !important;
+    font-size:.63rem !important;
+    line-height:1.4 !important;
     letter-spacing:0 !important;
     overflow-wrap:anywhere !important;
     margin:0 !important;
   }
-  body #settingsModal .cloud-config .q4 .field-row > .auto-sync-toggle{ gap:4px !important; }
+  body #settingsModal .cloud-config .q4 .field-row > .auto-sync-toggle{ gap:6px !important; }
 }
-/* ≤400px — switch પોતે લઘુ કદ */
+/* ≤400px — compact switch thumb while preserving ≥10px readable text */
 @media (max-width:400px){
   body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]{
-    width:32px !important; height:18px !important;
-    min-width:32px !important; max-width:32px !important;
-    min-height:18px !important; max-height:18px !important;
-    flex:0 0 32px !important; border-radius:9px !important;
+    width:36px !important; height:20px !important;
+    min-width:36px !important; max-width:36px !important;
+    min-height:20px !important; max-height:20px !important;
+    flex:0 0 36px !important; border-radius:10px !important;
   }
   body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]::after{
-    width:12px !important; height:12px !important; top:3px !important; left:3px !important;
+    width:14px !important; height:14px !important; top:3px !important; left:3px !important;
   }
-  body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]:checked::after{ left:17px !important; }
-  body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.36rem !important; }
-  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ font-size:.28rem !important; line-height:1.3 !important; }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]:checked::after{ left:19px !important; }
+  body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.66rem !important; }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ font-size:.63rem !important; line-height:1.35 !important; }
 }
 
 /* ---------- P. Reduced motion stays respected ---------- */
@@ -50822,7 +51055,7 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
       : '';
 
     return '<div class="aym-mf-card-head">' +
-        '<div class="aym-mf-card-title"><i class="fas fa-calendar-alt" style="color:#0E7569;"></i> ' + escHtml(opts.title || 'માસિક સભ્ય ફી સ્થિતિ') + '</div>' +
+        '<div class="aym-mf-card-title"><i class="fas fa-calendar-alt" style="color:#0E7569;"></i> ' + (opts.titleHtml || escHtml(opts.title || 'માસિક સભ્ય ફી સ્થિતિ')) + '</div>' +
         '<span class="aym-mf-due-pill ' + (ledger.totalDue > 0 ? 'has-due' : 'all-clear') + '">' +
           (ledger.totalDue > 0 ? ('કુલ બાકી: ' + fmtAmtLocal(ledger.totalDue) + ' (' + ledger.dueMonths.length + ' મહિના)') : 'બધી ફી જમા ✓') +
         '</span>' +
@@ -50865,7 +51098,7 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
     var ledger = computePartyFeeLedger(party.id);
     var isAdm = typeof isAdmin === 'function' ? isAdmin() : false;
     host.innerHTML = buildPartyFeeCardHtml(ledger, uiState.ledgerYear, {
-      title: party.name + ' — માસિક સભ્ય ફી સ્થિતિ',
+      titleHtml: '<span class="user-content">' + escHtml(party.name) + '</span> — માસિક સભ્ય ફી સ્થિતિ',
       scope: 'ledger',
       allowEdit: isAdm
     });
@@ -51066,8 +51299,5 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
   };
 })();
 </script>
-</body>
-</html>
->
 </body>
 </html>

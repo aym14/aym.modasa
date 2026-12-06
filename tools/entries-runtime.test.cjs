@@ -1,0 +1,62 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {JSDOM, VirtualConsole} = require('jsdom');
+const resource = require('./local-resource-loader.cjs');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const vc = new VirtualConsole();
+  vc.on('jsdomError', e => { if (!/getContext|scrollTo/.test(e.message)) console.error('JSDOM', e.message); });
+  const dom = new JSDOM(fs.readFileSync('site/index.html','utf8'), {url:'https://example.invalid/aym.modasa/index.html', runScripts:'dangerously', resources:resource('site'), pretendToBeVisual:true, virtualConsole:vc, beforeParse(w) { w.matchMedia = () => ({matches:false, addListener(){}, removeListener(){}, addEventListener(){}, removeEventListener(){}}); }});
+  const w = dom.window, d = w.document;
+  try {
+    await wait(1500);
+    const rt = w.LedgerRuntime;
+    assert.ok(rt);
+    rt.write('parties', [{id:'p1',name:'આવક',mobile:''},{id:'p2',name:'Other',mobile:''}]);
+    rt.write('categories', [{id:'c1',name:'ખર્ચ',type:'income'}]);
+    rt.write('entries', [{id:'e1',partyId:'p1',categoryId:'c1',date:'2026-01-01',type:'income',amount:20,remarks:'આવક',paymentMode:'Cash',voucherNo:'આવક'}, {id:'e2',partyId:'p2',categoryId:'c1',date:'2026-01-02',type:'income',amount:30}]);
+    rt.write('currentSession',{role:'admin'});
+    assert.equal(w.getFiltered().length,2);
+    w.viewEntryDetail('e2'); assert.equal(d.getElementById('viewEntryModal').style.display,'flex'); w.closeViewEntry();
+    w.localStorage.setItem('fm_role_perms_v2', JSON.stringify({viewer:{'view.all':1}}));
+    rt.write('currentSession', {role:'viewer'});
+    d.getElementById('partySearchInput').value='Other'; w.onPartySearchInput();
+    assert.deepEqual(Array.from(w.getFiltered(), x=>x.id), ['e2']);
+    d.getElementById('partySearchInput').value=''; w.onPartySearchInput();
+    w.evmSetView('flat');
+    assert.equal(d.querySelectorAll('#tableBody tr.evm-row').length, 2);
+    w.evmOpenPassbook('p1');
+    assert.equal(d.querySelectorAll('#tableBody tr.evm-row').length, 1);
+    assert.equal(d.querySelector('#tableBody tr.evm-row').dataset.entryId, 'e1');
+    w.evmClosePassbook(); w.evmSetView('grouped');
+    assert.equal(d.querySelectorAll('#tableBody tr.party-group-row').length, 2);
+    w.localStorage.setItem('fm_role_perms_v2', JSON.stringify({viewer:{'view.all':0}}));
+    rt.write('currentSession',{role:'viewer',partyId:'p1'});
+    assert.deepEqual(Array.from(w.getFiltered(),x=>x.id),['e1']);
+    w.viewEntryDetail('e2'); assert.notEqual(d.getElementById('viewEntryModal').style.display,'flex');
+    rt.write('currentSession',{role:'party',partyId:'p1'});
+    assert.deepEqual(Array.from(w.getFiltered(),x=>x.id),['e1']);
+    w.viewEntryDetail('e2'); assert.notEqual(d.getElementById('viewEntryModal').style.display,'flex');
+    w.viewEntryDetail('e1'); assert.equal(d.getElementById('viewEntryModal').style.display,'flex');
+    for (const lang of ['gu','en','hi']) {
+      w.aymSetLang(lang); await wait(200);
+      assert.equal(d.querySelector('.ve-cat').textContent, 'ખર્ચ');
+      assert.ok(d.getElementById('viewEntryContent').textContent.includes('આવક'));
+    }
+    rt.write('parties', [{id:'p1',name:'<img src=x onerror=alert(1)>',mobile:''},{id:'p2',name:'Other',mobile:''}]);
+    w.renderTable(); await wait(350);
+    const cards=d.getElementById('aymMobileCards');
+    assert.ok(cards && cards.textContent.includes('<img src=x onerror=alert(1)>'));
+    assert.equal(cards.querySelector('img'), null);
+    rt.write('currentSession',{role:'party'});
+    assert.equal(w.getFiltered().length, 0);
+    w.closeViewEntry();
+    const button=d.getElementById('categoryMultiBtn');
+    button.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+    assert.equal(button.getAttribute('aria-expanded'),'true');
+    button.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    assert.equal(button.getAttribute('aria-expanded'),'false');
+    console.log('PASS: entry roles, search, grouped/flat/passbook, user text and keyboard controls');
+  } finally { w.close(); }
+})().catch(e=>{console.error(e); process.exitCode=1;});

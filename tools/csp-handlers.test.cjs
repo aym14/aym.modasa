@@ -120,15 +120,41 @@ check('દલીલવાળા handler: દરેક data-aym-args માન્
     if (quotes % 2 !== 0) bad.push(m[1] + ': કોટ બાકી');
     /* કોડ નહીં: `${}; …` જેવું કંઈ ન હોવું જોઈએ — દલીલ ફક્ત મૂલ્ય છે. */
     if (/[;}]/.test(args.replace(/\{[^}]*\}/g, ''))) bad.push(m[1] + ': દલીલમાં કોડ જેવું');
+    /* બેવડું escape નહીં: JSON પહેલેથી કિંમત છે, એમાં esc(...) કે JSON.stringify(...) લખવાથી આઈડી બગડે. */
+    if (/\b(?:esc|esc2)\s*\(|\bJSON\.stringify\s*\(/.test(args)) bad.push(m[1] + ': દલીલમાં બેવડું escape');
   }
   if (bad.length) throw new Error(bad.slice(0, 4).join(', '));
   if (count < 50) throw new Error('દલીલવાળા handler ઓછા મળ્યા: ' + count + ' (60 હોવા જોઈએ)');
-  /* એ જ કી માટે એક જ કૉલ-સાઇટ હોવી જોઈએ. */
+  /* ટેબલમાં દલીલવાળા દરેક handler ની કૉલ-સાઇટ પર ખરેખર data-aym-args હોવું જોઈએ. */
+  const t = table();
+  for (const [key, fn] of Object.entries(t)) {
+    const src = fn.toString();
+    if (/^function \(event,\s*a0/.test(src)) {
+      const bare = new RegExp('(?:\\s|<[^>]*?)data-aym-(?:click|change|input|keydown|keyup|error|submit|focus|blur)="' + key + '"(?![^>]*\\bdata-aym-args=)', 'g');
+      let bm;
+      while ((bm = bare.exec(appSource))) {
+        const ctx = appSource.slice(Math.max(0, bm.index - 20), bm.index + bm[0].length + 10);
+        if (!/\['data-aym-|\bclosest\(|\bquerySelector/.test(ctx)) {
+          throw new Error('દલીલવાળો handler ' + key + ' data-aym-args વગર વપરાયો છે');
+        }
+      }
+      if (/^function \([^)]*\) \{ return [^;]+;\s*[^}\s]/.test(src)) {
+        throw new Error('handler ' + key + ' માં પહેલી જ લીટીએ return છે — બીજું વિધાન ચાલશે નહીં');
+      }
+    } else {
+      if (/\+\s*(?:esc|esc2|q)\s*\(|'\s*\+\s*[a-zA-Z_$]/.test(src)) {
+        throw new Error('સ્થિર handler ' + key + ' માં તૂટેલું string-concat બાકી છે');
+      }
+    }
+  }
+  /* એ જ કી માટે અસંગત દલીલ-સંખ્યા ન હોવી જોઈએ. */
   const byKey = new Map();
   for (const mm of appSource.matchAll(/data-aym-(?:click|change|input|keydown|keyup|error)="([0-9a-f]{8})"\s+data-aym-args="([^"]*)"/g)) {
+    const inner = shape.exec(mm[2]);
+    const arity = inner ? inner[1].split(',').length : 0;
     const prev = byKey.get(mm[1]);
-    if (prev !== undefined && prev !== mm[2]) throw new Error('એક જ આઈડી બે અલગ કૉલ-સાઇટ સાથે: ' + mm[1]);
-    byKey.set(mm[1], mm[2]);
+    if (prev !== undefined && prev !== arity) throw new Error('એક જ આઈડી બે અલગ દલીલ-સંખ્યા સાથે: ' + mm[1]);
+    byKey.set(mm[1], arity);
   }
 });
 
