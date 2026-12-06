@@ -1,0 +1,10 @@
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const sql = fs.readFileSync('supabase/migrations/202612060008_guard_guarantor_apply_mark.sql', 'utf8');
+assert.match(sql, /new\.form_type\s*=\s*'guarantor_change'/i);
+assert.match(sql, /new\.applied_at is distinct from old\.applied_at/i);
+assert.match(sql, /new\.applied_entry_id is distinct from old\.applied_entry_id/i);
+assert.match(sql, /raise exception/i);
+assert.match(sql, /before update of applied_at, applied_entry_id/i);
+console.log('PASS: migration fails closed on unverifiable guarantor applied marks');

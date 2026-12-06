@@ -611,18 +611,21 @@
       var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?select=id,form_number,due_at,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,applied_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(auth.organizationId)+'&order=created_at.desc&limit=100',{headers:window.supabaseHeaders(),cache:'no-store'});
       var result=await response.json().catch(function(){return null;});if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load Party forms ('+response.status+').');return result;
     };
-    api.updateAdminPartyForm=async function(id,status,note){
+    api.updateAdminPartyForm=async function(id,status,note,expectedUpdatedAt){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       if(['pending','reviewing','approved','rejected'].indexOf(status)<0)throw new Error('Invalid form status.');
+      if(!expectedUpdatedAt)throw new Error('આ અરજી બદલાઈ ગઈ છે — યાદી તાજી કરીને ફરી તપાસો.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
-      var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(auth.organizationId),{method:'PATCH',headers:Object.assign({},window.supabaseHeaders(),{Prefer:'return=minimal'}),body:JSON.stringify({status:status,admin_note:String(note||'').slice(0,2000)})});
-      if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(friendly(result&&result.message||('Could not update form ('+response.status+').')));}
+      var filter='?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(auth.organizationId);
+      filter+='&updated_at=eq.'+encodeURIComponent(expectedUpdatedAt);
+      var response=await fetch(cfg.url+'/rest/v1/aym_party_forms'+filter,{method:'PATCH',headers:Object.assign({},window.supabaseHeaders(),{Prefer:'return=representation'}),body:JSON.stringify({status:status,admin_note:String(note||'').slice(0,2000)})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok)throw new Error(friendly(result&&result.message||('Could not update form ('+response.status+').')));
+      if(!Array.isArray(result)||result.length!==1)throw new Error('આ અરજી બદલાઈ ગઈ છે — યાદી તાજી કરીને ફરી તપાસો.');
       broadcastChange('admin_form_status');
-      /* a decision is its own notice; a move back to "reviewing" is still a reply, so the
-         Party keeps hearing something either way */
       if (status === 'approved' || status === 'rejected') partyPushSend('party_form_decision', id);
       else partyPushSend('reply', id);
-      return true;
+      return result[0];
     };
     /* After the Admin's ledger has accepted an approved application, one call says so.
        Admin-only and idempotent on the server: the same application tapped twice, or a

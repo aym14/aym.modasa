@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const files = [
   'index.html', 'sw.js', 'manifest.json', 'licensing-config.json',
   'admin-account-recovery.js', 'party-cloud.js', 'party-mobile-email-login.js',
-  'party-requests.js', 'push-notify.js', 'vendor/js/jspdf.umd.min.js', 'modules/aym-v113.js',
+  'party-requests.js', 'push-notify.js', 'vendor/js/jspdf.umd.min.js', 'modules/aym-v113.js', 'modules/guarantor-atomic-core.js',
   'icons/app-icon-192.png', 'icons/app-icon-512.png', 'icons/app-icon-maskable-512.png',
 ];
 for (const rel of files) {

@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-BgRBVxGHlf5bCa0q1hPWOG6z1D/jJ4WS4ZZjDEATK/U=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RYJ5p5wpiOTc2cxDMGxBZg3aBXCOZOm9dhKJ7m2Dk8E=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-d85Xi/BNOEsliPoBEqx/fqKZW9Y5VVEQUkoB4Ml4lhc=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-h99xtvqNRn8fjjpAM0k3iTc0DiDdrTR1rGGifdV8sKU=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-uRiOpPWNzQ0J2p8uo3owXgQvcWgriPdrUTcdLCd13Bk=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-M7x6MSICUoCHK1jlY0inCl9OigMgKrfihYfQwLjrc4Q=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RYJ5p5wpiOTc2cxDMGxBZg3aBXCOZOm9dhKJ7m2Dk8E=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-h99xtvqNRn8fjjpAM0k3iTc0DiDdrTR1rGGifdV8sKU=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-uRiOpPWNzQ0J2p8uo3owXgQvcWgriPdrUTcdLCd13Bk=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -20770,10 +20770,10 @@ LedgerFeatures.guarantors.renderGcLoanOptions = function (selectedId) {
   sel.innerHTML = '<option value="">-- લોન પસંદ કરો --</option>' + loans.map(r => {
     const p = getParty(r.partyId);
     if (!p || !isValidPartyName(p.name)) return '';
-    return `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${esc(p.name)} · ${fmtDate(getRecordLoanDate(r))}</option>`;
+    return `<option value="${esc(r.id)}" ${r.id === selectedId ? 'selected' : ''}>${esc(p.name)} · ${fmtDate(getRecordLoanDate(r))}</option>`;
   }).filter(Boolean).join('');
 };
-LedgerFeatures.guarantors.isPartyAvailableAsGuarantor = function (partyId, excludeRecordId, excludeSlotIdx, borrowerPartyId) {
+LedgerFeatures.guarantors.isPartyAvailableAsGuarantor = function (partyId, excludeRecordId, excludeSlotIdx, borrowerPartyId, selectedOverride) {
   if (!partyId) return {
     available: false,
     reason: 'Party not selected',
@@ -20790,7 +20790,7 @@ LedgerFeatures.guarantors.isPartyAvailableAsGuarantor = function (partyId, exclu
     partial: false,
     reason: '🏦 Loan borrower (self)'
   };
-  const inGcForm = document.getElementById('gcEditorView')?.style.display === '';
+  const inGcForm = !selectedOverride && document.getElementById('gcEditorView')?.style.display === '';
   const applicantName = inGcForm ? (document.getElementById('gcApplicantName')?.value || '').trim().toLowerCase() : '';
   if (applicantName && party.name.trim().toLowerCase() === applicantName) {
     return {
@@ -20837,7 +20837,7 @@ LedgerFeatures.guarantors.isPartyAvailableAsGuarantor = function (partyId, exclu
     });
   }
   if (activeRoles.length === 0) {
-    const selectedIds = getSelectedNewGuarantorIds(excludeSlotIdx);
+    const selectedIds = selectedOverride || getSelectedNewGuarantorIds(excludeSlotIdx);
     if (selectedIds.has(partyId)) return {
       available: false,
       partial: false,
@@ -20855,7 +20855,7 @@ LedgerFeatures.guarantors.isPartyAvailableAsGuarantor = function (partyId, exclu
     partial: false,
     reason: '❌ Guarantor on active loan (<50% paid)'
   };
-  const selectedIds = getSelectedNewGuarantorIds(excludeSlotIdx);
+  const selectedIds = selectedOverride || getSelectedNewGuarantorIds(excludeSlotIdx);
   for (const ar of activeRoles) {
     const coNames = (ar.role.loanForm.guarantors || []).map(g => g && g.name).filter(Boolean);
     for (const cn of coNames) {
@@ -21193,14 +21193,14 @@ LedgerFeatures.guarantors.renderAvailableGuarantorsView = function () {
     results.innerHTML = toolbar + emptyAny;
   } else {
     results.innerHTML = toolbar + `
-    <div style="background:linear-gradient(135deg,#F0F9F4,#E8F5EE);border:1.5px solid var(--income);border-radius:12px;padding:14px 16px;margin-bottom:14px;">
+    ${mode === 'all' || mode === 'avail' ? `<div style="background:linear-gradient(135deg,#F0F9F4,#E8F5EE);border:1.5px solid var(--income);border-radius:12px;padding:14px 16px;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--income);font-size:.92rem;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--income);">
         <i class="fas fa-user-check"></i> ✅ Available Guarantors (${counts.avail})
       </div>
       <div style="max-height:400px;overflow-y:auto;">
         ${avail.length ? avail.map(availRow).join('') : emptyNote}
       </div>
-    </div>
+    </div>` : ''}
 
     ${(counts.partial ? mode === 'all' || mode === 'partial' : false) ? `
     <div style="background:linear-gradient(135deg,#FFF9E8,#FDF3D4);border:1.5px solid var(--gold);border-radius:12px;padding:14px 16px;margin-bottom:14px;">
@@ -21211,14 +21211,14 @@ LedgerFeatures.guarantors.renderAvailableGuarantorsView = function () {
       <div style="max-height:300px;overflow-y:auto;">${partial.map(availRow).join('')}</div>
     </div>` : ''}
 
-    <div style="background:#FAFAFA;border:1.5px solid var(--gray-300);border-radius:12px;padding:14px 16px;">
+    ${mode === 'all' || mode === 'unavail' ? `<div style="background:#FAFAFA;border:1.5px solid var(--gray-300);border-radius:12px;padding:14px 16px;">
       <div style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--expense);font-size:.92rem;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--expense);">
         <i class="fas fa-user-times"></i> 🚫 Not Available (${counts.unavail})
       </div>
       <div style="max-height:400px;overflow-y:auto;">
         ${unavail.length ? unavail.map(unavailRow).join('') : '<p style="color:var(--gray-500);font-size:.78rem;font-style:italic;padding:14px;text-align:center;">All parties available</p>'}
       </div>
-    </div>`;
+    </div>` : ''}`;
   }
   if (!results.dataset.availBound) {
     results.dataset.availBound = '1';
@@ -21256,7 +21256,7 @@ LedgerFeatures.guarantors.onGcLoanSelect = function () {
     return;
   }
   const rec = moduleRecords.find(r => r.id === recId);
-  if (!rec) return;
+  if (!rec || (!isAdmin() && (!getCurrentPartyId() || rec.partyId !== getCurrentPartyId()))) return;
   const p = getParty(rec.partyId);
   const profile = LedgerFeatures.loanForms.getPartyLoanProfile(p);
   const loanDate = getRecordLoanDate(rec);
@@ -21445,15 +21445,13 @@ LedgerFeatures.guarantors.loadGcFormIntoUI = function (f) {
 };
 LedgerFeatures.guarantors.collectGcFormFromUI = function () {
   const get = id => document.getElementById(id)?.value || '';
-  const f = editingGcForm || {
-    id: uid()
-  };
+  collectGcGuarantorsFromUI();
+  const f = editingGcForm ? JSON.parse(JSON.stringify(editingGcForm)) : { id: uid() };
   f.comNo = get('gcComNo');
   f.date = get('gcDate');
   f.reason = get('gcReason').trim();
   f.loanRecordId = document.getElementById('gcLoanSelect')?.value || '';
   f.applicantName = get('gcApplicantName');
-  collectGcGuarantorsFromUI();
   if (f.loanRecordId) {
     const rec = moduleRecords.find(r => r.id === f.loanRecordId);
     if (rec) {
@@ -21520,9 +21518,19 @@ LedgerFeatures.guarantors.startNewGuarantorChangeForm = function () {
     behavior: 'smooth'
   });
 };
+// Names are not identities: compare the linked record or the authenticated submitter.
+function aymCanViewGcForm(f) {
+  if (!currentSession || !f) return false;
+  if (isAdmin() || (window.aymPerm && (aymPerm('loan.view.all') || aymPerm('loan.approve')))) return true;
+  const pid = getCurrentPartyId();
+  const rec = f.loanRecordId ? moduleRecords.find(r => r.id === f.loanRecordId) : null;
+  if (rec) return !!pid && rec.partyId === pid;
+  return !!(currentSession.userId && f.submittedBy && f.submittedBy === currentSession.userId);
+}
 LedgerFeatures.guarantors.openGuarantorChangeForm = function (id) {
   const f = guarantorChangeForms.find(x => x.id === id);
   if (!f) return;
+  if (!aymCanViewGcForm(f)) return showToast('🔒 આ ફોર્મ જોવાની પરવાનગી નથી');
   editingGcForm = JSON.parse(JSON.stringify(f));
   if (!Array.isArray(editingGcForm.oldGuarantors)) editingGcForm.oldGuarantors = [];
   editingGcForm.oldGuarantors = editingGcForm.oldGuarantors.map(g => ({
@@ -21542,7 +21550,7 @@ LedgerFeatures.guarantors.openGuarantorChangeForm = function (id) {
   document.getElementById('gcListView').style.display = 'none';
   document.getElementById('gcEditorView').style.display = '';
   document.getElementById('gcEditorTitle').textContent = 'જામીન ફોર્મ · ' + (f.comNo || '');
-  const canEdit = isAdmin() || canFillLoanForm() && f.submittedBy === currentSession.userId;
+  const canEdit = isAdmin() || !!(currentSession.userId && canFillLoanForm() && f.submittedBy === currentSession.userId && aymCanViewGcForm(f));
   setGcFormReadonly(!canEdit);
   loadGcFormIntoUI(editingGcForm);
   renderGcTermsList();
@@ -21563,9 +21571,15 @@ LedgerFeatures.guarantors.saveGuarantorChangeForm = function () {
     window.aymprDeliverPartyForm(window.aymprSendGuarantorChange).catch(function () {});
     return;
   }
-  if (!canFillLoanForm()) return showToast('🔒');
+  if (!canFillLoanForm() || !editingGcForm) return showToast('🔒');
+  const saved = guarantorChangeForms.find(x => x.id === editingGcForm.id);
+  if (saved && !isAdmin() && (!aymCanViewGcForm(saved) || !currentSession.userId || saved.submittedBy !== currentSession.userId || saved.status === 'approved')) return showToast('🔒');
   const f = collectGcFormFromUI();
   if (!f.loanRecordId) return showToast('⚠️ લોન પસંદ કરો');
+  const loan = moduleRecords.find(r => r.id === f.loanRecordId);
+  if (!loan || (!isAdmin() && (!getCurrentPartyId() || loan.partyId !== getCurrentPartyId()))) return showToast('🔒 લોન જોવાની પરવાનગી નથી');
+  const borrower = getParty(loan.partyId);
+  if (!borrower || String(f.applicantName || '').trim().toLowerCase() !== String(borrower.name || '').trim().toLowerCase()) return showToast('⚠️ અરજદારનું નામ પસંદ કરેલી લોન સાથે મેળ ખાતું નથી');
   if (!f.applicantName.trim()) return showToast('⚠️ અરજદારનું નામ જરૂરી');
   const replaceCount = (f.oldGuarantors || []).filter(g => g.replace).length;
   if (replaceCount === 0) return showToast('⚠️ ઓછામાં ઓછા 1 જામીન "આ જામીન બદલવાના" તરીકે પસંદ કરો');
@@ -21598,17 +21612,18 @@ LedgerFeatures.guarantors.saveGuarantorChangeForm = function () {
   }
   const idx = guarantorChangeForms.findIndex(x => x.id === f.id);
   if (idx >= 0) guarantorChangeForms[idx] = f;else guarantorChangeForms.push(f);
-  editingGcForm = f;
+  editingGcForm = JSON.parse(JSON.stringify(f));
   persistAll();
   document.getElementById('btnGcDelete').style.display = '';
   renderGcFormList();
   showToast('✅ ફોર્મ સેવ થયું');
+  return true;
 };
 LedgerFeatures.guarantors.deleteGuarantorChangeForm = function () {
   if (!editingGcForm) return;
   const f = guarantorChangeForms.find(x => x.id === editingGcForm.id);
   if (!f) return;
-  if (!isAdmin() && f.submittedBy !== currentSession.userId) return showToast('🔒');
+  if (!isAdmin() && (!currentSession || !currentSession.userId || f.submittedBy !== currentSession.userId || !aymCanViewGcForm(f) || f.status === 'approved')) return showToast('🔒');
   if (!confirm('આ ફોર્મ ડિલીટ કરવું?')) return;
   guarantorChangeForms = guarantorChangeForms.filter(x => x.id !== f.id);
   persistAll();
@@ -21619,11 +21634,7 @@ LedgerFeatures.guarantors.deleteGuarantorChangeForm = function () {
 LedgerFeatures.guarantors.renderGcFormList = function () {
   const tb = document.getElementById('gcTbody');
   if (!tb) return;
-  let list = [...guarantorChangeForms];
-  if (isParty() || isViewer()) {
-    const pid = getCurrentPartyId();
-    list = list.filter(f => f.submittedBy === currentSession.userId || pid && f.applicantName === (getParty(pid) || {}).name);
-  }
+  let list = guarantorChangeForms.filter(aymCanViewGcForm);
   list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   const sum = document.getElementById('gcSummaryLine');
   if (sum) {
@@ -21637,15 +21648,15 @@ LedgerFeatures.guarantors.renderGcFormList = function () {
   tb.innerHTML = list.map(f => {
     const newNames = (f.newGuarantors || []).filter(g => g.name).map(g => esc(g.name)).join(', ') || '—';
     const replaceNums = (f.oldGuarantors || []).map((g, i) => g.replace ? i + 1 : '').filter(Boolean).join(', ') || '—';
-    return `<tr>
-      <td><strong>${esc(f.comNo || '—')}</strong></td>
+    return `<tr data-gc-form-id="${esc(f.id)}">
+      <td><strong class="user-content">${esc(f.comNo || '—')}</strong></td>
       <td>${fmtDate(f.date)}</td>
-      <td>${esc(f.applicantName || '—')}<div style="font-size:.55rem;color:var(--gray-500);margin-top:2px;">નવા: ${newNames}</div><div style="font-size:.55rem;color:#E65100;margin-top:1px;">🔄 બદલેલ: નં. ${replaceNums}</div></td>
+      <td><span class="user-content">${esc(f.applicantName || '—')}</span><div style="font-size:.55rem;color:var(--gray-500);margin-top:2px;">નવા: <span class="user-content">${newNames}</span></div><div style="font-size:.55rem;color:#E65100;margin-top:1px;">🔄 બદલેલ: નં. ${replaceNums}</div></td>
       <td class="amount-expense">₹${fmtAmt(f.loanAmount || 0)}</td>
       <td>${f.paidInstallments || 0} હપ્તા · ₹${fmtAmt(f.paidAmount || 0)}</td>
       <td style="text-align:right;white-space:nowrap;">
-        <button class="btn btn-primary btn-xs" data-aym-click="732f78b1" data-aym-args="${encodeURIComponent(JSON.stringify([f.id]))}"><i class="fas fa-eye"></i> જુઓ</button>
-        ${isAdmin() || f.submittedBy === currentSession.userId ? `<button class="btn btn-danger btn-xs" data-aym-click="0706a0c1" data-aym-args="${encodeURIComponent(JSON.stringify([f.id]))}" style="margin-left:3px;"><i class="fas fa-trash"></i></button>` : ''}
+        <button type="button" class="btn btn-primary btn-xs" data-aym-click="732f78b1" data-aym-args="${encodeURIComponent(JSON.stringify([f.id]))}"><i class="fas fa-eye"></i> જુઓ</button>
+        ${isAdmin() || currentSession && currentSession.userId && f.submittedBy === currentSession.userId ? `<button type="button" aria-label="જામીન ફોર્મ ડિલીટ કરો" class="btn btn-danger btn-xs" data-aym-click="0706a0c1" data-aym-args="${encodeURIComponent(JSON.stringify([f.id]))}" style="margin-left:3px;"><i class="fas fa-trash"></i></button>` : ''}
       </td>
     </tr>`;
   }).join('');
@@ -21653,7 +21664,7 @@ LedgerFeatures.guarantors.renderGcFormList = function () {
 LedgerFeatures.guarantors.deleteGcById = function (id) {
   const f = guarantorChangeForms.find(x => x.id === id);
   if (!f) return;
-  if (!isAdmin() && f.submittedBy !== currentSession.userId) return showToast('🔒');
+  if (!isAdmin() && (!currentSession || !currentSession.userId || f.submittedBy !== currentSession.userId || !aymCanViewGcForm(f))) return showToast('🔒');
   if (!confirm('આ ફોર્મ ડિલીટ કરવું?')) return;
   guarantorChangeForms = guarantorChangeForms.filter(x => x.id !== id);
   persistAll();
@@ -32906,6 +32917,7 @@ var APP = { version: '1.2.176', code: 176 };
 })();
 </script>
 
+<script src="./modules/guarantor-atomic-core.js"></script>
 <script id="aym-loan-fixpack">
 /* =====================================================================
    AYM LOAN FIXPACK — P0…P3 (loaded last, after every other script)
@@ -33470,7 +33482,8 @@ var APP = { version: '1.2.176', code: 176 };
         set('gcApplicantMobile', p ? (p.mobile || '') : '');
         set('gcApplicantAddress', p ? (p.address || '') : '');
       } catch (e) {}
-    }, function () {
+    }, function (result) {
+      if (result !== true) return;
       var current = (typeof editingGcForm !== 'undefined') ? editingGcForm : null;
       if (!current) return;
       var saved = null;
@@ -33495,26 +33508,18 @@ var APP = { version: '1.2.176', code: 176 };
       var lf = (forms() || []).find(function (x) { return x.moduleRecordId === gf.loanRecordId; });
       var rec = (recs() || []).find(function (x) { return x.id === gf.loanRecordId; });
       if (!lf || !rec || !Array.isArray(lf.guarantors)) return toast('⚠️ જોડાયેલ લોન/જામીન રેકોર્ડ મળ્યો નથી');
-      var replacements = gf.newGuarantors || [];
-      var replaceCount = (gf.oldGuarantors || []).filter(function (g) { return g && g.replace; }).length;
-      if (!replaceCount || replacements.length !== replaceCount || replacements.some(function (g) { return !g || !String(g.name || '').trim(); })) return toast('⚠️ અરજીમાં જામીનની વિગતો અધૂરી છે');
-      for (var vi = 0; vi < replacements.length; vi++) {
-        var candidate = null;
-        try { candidate = findParty(replacements[vi].name); } catch (e) {}
-        if (!candidate) continue;
-        var availability = isPartyAvailableAsGuarantor(candidate.id, gf.loanRecordId, vi, rec.partyId);
-        if (!availability.available) return toast('⚠️ જામીન નં.' + (vi + 1) + ': ' + availability.reason);
-      }
-      if (!confirm('આ જામીન બદલવાની અરજી મંજૂર કરીને લોનમાં લાગુ કરવી?')) return;
-      var ri = 0;
-      lf.guarantors = lf.guarantors.map(function (g, i) {
-        var old = (gf.oldGuarantors || [])[i];
-        if (old && old.replace) {
-          var ng = replacements[ri++];
-          return { name: String(ng.name || '').trim(), mobile: ng.mobile || '', address: ng.address || '', partyId: partyIdOf(ng.name) };
+      if (!window.AYMGuarantorAtomicCore) return toast('⚠️ જામીન ચકાસણી ઉપલબ્ધ નથી — પેજ ફરી ખોલો');
+      var prepared = window.AYMGuarantorAtomicCore.prepare(
+        {parties: parties, moduleRecords: recs(), loanForms: forms()},
+        {id: gf.id, form_type: 'guarantor_change', status: gf.status || 'pending', party_ref: rec.partyId,
+          payload: {form_data: {loanRecordId: gf.loanRecordId, oldGuarantors: gf.oldGuarantors, newGuarantors: gf.newGuarantors}}},
+        function (_, candidate, loan, otherIds) {
+          return isPartyAvailableAsGuarantor(candidate.id, loan.id, null, loan.partyId, new Set(otherIds));
         }
-        return g;
-      });
+      );
+      if (!prepared.ok) return toast('⚠️ જામીન વિગતો બદલાઈ છે અથવા પાત્ર નથી — ફરી તપાસો (' + prepared.error + ')');
+      if (!confirm('આ જામીન બદલવાની અરજી મંજૂર કરીને લોનમાં લાગુ કરવી?')) return;
+      lf.guarantors = prepared.guarantors;
       lf.updatedAt = nowISO();
       pushHistory(lf, 'guarantor-change', gf.comNo || '');
       rec.guarantors = lf.guarantors.map(function (g) { return Object.assign({}, g); });
@@ -33543,8 +33548,8 @@ var APP = { version: '1.2.176', code: 176 };
         var body = document.getElementById('gcTbody');
         if (!body) return result;
         body.querySelectorAll('tr').forEach(function (row) {
-          var no = row.cells && row.cells[0] ? row.cells[0].innerText.trim() : '';
-          var f = (typeof guarantorChangeForms !== 'undefined' ? guarantorChangeForms : []).find(function (x) { return String(x.comNo || '') === no; });
+          var rowId = row.getAttribute('data-gc-form-id');
+          var f = (typeof guarantorChangeForms !== 'undefined' ? guarantorChangeForms : []).find(function (x) { return String(x.id) === rowId; });
           if (!f || !row.cells || !row.cells.length) return;
           var cell = row.cells[row.cells.length - 1];
           var status = document.createElement('span');

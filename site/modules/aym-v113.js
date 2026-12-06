@@ -2446,6 +2446,46 @@
   });
   Object.assign(DICT.en, { "સભ્ય ફિલ્ટર:": "Member filter:", "તારીખ ફિલ્ટર સાફ કરો": "Clear date filter" });
   Object.assign(DICT.hi, { "તારીખ ફિલ્ટર સાફ કરો": "तारीख फ़िल्टर साफ करें" });
+  Object.assign(DICT.en, {
+    "🔒 લોન જોવાની પરવાનગી નથી": "🔒 You do not have permission to view this loan",
+    "🔒 આ ફોર્મ જોવાની પરવાનગી નથી": "🔒 You do not have permission to view this form",
+    "⚠️ અરજદારનું નામ પસંદ કરેલી લોન સાથે મેળ ખાતું નથી": "⚠️ The applicant does not match the selected loan",
+    "જામીન ફોર્મ ડિલીટ કરો": "Delete guarantor form"
+  });
+  Object.assign(DICT.hi, {
+    "🔒 લોન જોવાની પરવાનગી નથી": "🔒 आपको यह ऋण देखने की अनुमति नहीं है",
+    "🔒 આ ફોર્મ જોવાની પરવાનગી નથી": "🔒 आपको यह फॉर्म देखने की अनुमति नहीं है",
+    "⚠️ અરજદારનું નામ પસંદ કરેલી લોન સાથે મેળ ખાતું નથી": "⚠️ आवेदक चयनित ऋण से मेल नहीं खाता",
+    "જામીન ફોર્મ ડિલીટ કરો": "जमानत फॉर्म हटाएँ"
+  });
+  Object.assign(DICT.en, {
+    "પસંદ કરેલા દરેક જૂના જામીનદાર માટે એક નવો જામીનદાર ભરો.": "Enter one replacement for each selected guarantor.",
+    "અરજદારનું નામ લોન સાથે મેળ ખાતું નથી.": "The applicant does not match the loan.",
+    "એક જ નવા જામીનદારનું નામ બે વાર ન લખો.": "Do not enter the same new guarantor twice.",
+    "લોન લેનાર પોતે જામીનદાર ન બની શકે.": "The borrower cannot be a guarantor.",
+    "બદલવાનું કારણ ૨ થી ૧૦૦૦ અક્ષરમાં લખો.": "Enter a reason between 2 and 1000 characters."
+  });
+  Object.assign(DICT.hi, {
+    "પસંદ કરેલા દરેક જૂના જામીનદાર માટે એક નવો જામીનદાર ભરો.": "हर चयनित पुराने जमानतदार के लिए एक नया जमानतदार भरें।",
+    "અરજદારનું નામ લોન સાથે મેળ ખાતું નથી.": "आवेदक का नाम ऋण से मेल नहीं खाता।",
+    "એક જ નવા જામીનદારનું નામ બે વાર ન લખો.": "एक ही नए जमानतदार का नाम दो बार न लिखें।",
+    "લોન લેનાર પોતે જામીનદાર ન બની શકે.": "ऋण लेने वाला स्वयं जमानतदार नहीं हो सकता।",
+    "બદલવાનું કારણ ૨ થી ૧૦૦૦ અક્ષરમાં લખો.": "बदलाव का कारण २ से १००० अक्षरों में लिखें।"
+  });
+  Object.assign(DICT.en, {
+    "એડમિન લેજરમાં નાખે એટલે હપ્તા દેખાશે": "Installments appear once the administrator posts the loan.",
+    "જામીન ફેરફાર લેજરમાં લાગુ થવાની ખાતરી બાકી છે": "The guarantor change has not yet been confirmed in the ledger.",
+    "⚠️ નવા જામીનદારની ઓળખ સ્પષ્ટ નથી — સભ્ય યાદી તપાસો": "⚠️ The new guarantor's identity is ambiguous — check the member list.",
+    "⚠️ અરજીની પાર્ટી અને લોન મેળ ખાતાં નથી — સિંક કરીને તપાસો": "⚠️ The applicant and loan do not match — sync and check."
+  });
+  Object.assign(DICT.hi, {
+    "એડમિન લેજરમાં નાખે એટલે હપ્તા દેખાશે": "व्यवस्थापक के ऋण दर्ज करने पर किस्तें दिखेंगी।",
+    "જામીન ફેરફાર લેજરમાં લાગુ થવાની ખાતરી બાકી છે": "जमानतदार बदलाव के बही में लागू होने की पुष्टि बाकी है।",
+    "⚠️ નવા જામીનદારની ઓળખ સ્પષ્ટ નથી — સભ્ય યાદી તપાસો": "⚠️ नए जमानतदार की पहचान स्पष्ट नहीं है — सदस्य सूची जाँचें।",
+    "⚠️ અરજીની પાર્ટી અને લોન મેળ ખાતાં નથી — સિંક કરીને તપાસો": "⚠️ आवेदन की पार्टी और ऋण मेल नहीं खाते — सिंक करके जाँचें।"
+  });
+  Object.assign(DICT.en, { "આ અરજી બદલાઈ ગઈ છે — યાદી તાજી કરીને ફરી તપાસો.": "This application has changed — refresh the list and review it again." });
+  Object.assign(DICT.hi, { "આ અરજી બદલાઈ ગઈ છે — યાદી તાજી કરીને ફરી તપાસો.": "यह आवेदन बदल गया है — सूची ताज़ा करके फिर जाँचें।" });
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
     var english = DICT.en[sourceKey];
