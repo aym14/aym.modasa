@@ -80,7 +80,7 @@
          Built here once; a later language switch repaints it through `aymApplyLang` below. */
       var label = document.createElement('span');
       label.className = 'aym-recovery-label';
-      label.textContent = 'Admin login મળતું નથી? Email OTPથી account restore કરો';
+      label.textContent = 'Admin ખાતું પાછું લાવવું છે? ઈમેલ OTPથી રિસ્ટોર કરો';
       button.appendChild(document.createElement('i')).className = 'fas fa-key';
       button.lastChild.setAttribute('aria-hidden', 'true');
       button.appendChild(label);
@@ -144,7 +144,9 @@
   function setStatus(message, isError) {
     var status = document.getElementById('aymAdminRecoveryStatus');
     if (!status) return;
-    if (status.textContent !== message) status.textContent = message;
+    var out = message || '';
+    try { if (out && typeof window.aymTranslate === 'function') out = window.aymTranslate(out) || out; } catch (_) {}
+    if (status.textContent !== out) status.textContent = out;
     /* the card's error look is a class, and this module's own observer watches class — so the class
        is written only when the state actually changes, the same rule that stopped the boot loop */
     if (status.classList.contains('login-error') !== isError) status.classList.toggle('login-error', isError);

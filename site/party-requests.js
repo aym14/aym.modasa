@@ -303,7 +303,7 @@
     var loanSubmit = document.getElementById('btnLoanSubmit');
     if (draft) draft.style.display = 'none';
     if (loanSubmit) loanSubmit.innerHTML = '<i class="fas fa-paper-plane"></i> અરજી એડમિનને મોકલો';
-    var gcSave = document.querySelector('#gcEditorView button[onclick*="saveGuarantorChangeForm"]');
+    var gcSave = document.querySelector('#gcEditorView button[data-aym-click="7ba76288"]');
     if (gcSave) gcSave.innerHTML = '<i class="fas fa-paper-plane"></i> અરજી એડમિનને મોકલો';
     /* v1.2.171 — એક જ પ્રકારની અરજી પહેલેથી ખુલ્લી હોય તો નવી સર્વર પર જતી નથી.
        એ વાત ફોર્મ ભરાયા પછી નહીં, ફોર્મ પર જ લખાય છે. */
@@ -718,7 +718,7 @@
     if (!cloudPartySession()) return;
     var target=event.target&&event.target.closest?event.target:null;
     if (!target) return;
-    if (target.closest('#btnNewLoanForm') || target.closest('#gcListView button[onclick*="startNewGuarantorChangeForm"]')) {
+    if (target.closest('#btnNewLoanForm') || target.closest('#gcListView button[data-aym-click="4dcbaac9"]')) {
       setTimeout(refreshPartyFormActions, 80);
     }
   }, true);
@@ -1273,7 +1273,7 @@
     if (!cloudPartySession()) return;
     var target = event.target && event.target.closest ? event.target : null;
     var loanButton = target && target.closest('#btnLoanSubmit');
-    var gcButton = target && target.closest('#gcEditorView button[onclick*="saveGuarantorChangeForm"]');
+    var gcButton = target && target.closest('#gcEditorView button[data-aym-click="7ba76288"]');
     if (!loanButton && !gcButton) return;
     event.preventDefault(); event.stopPropagation();
     if (event.stopImmediatePropagation) event.stopImmediatePropagation();

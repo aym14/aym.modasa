@@ -759,7 +759,7 @@
           '<td style="text-align:right" class="in">' + money(f) + '</td>' +
           '<td style="text-align:right" class="out">' + money(d) + '</td>' +
           '<td style="text-align:right">' + money(l) + '</td>' +
-          '<td style="text-align:right"><button class="btn btn-primary btn-xs" data-aym-click="89ce1075"><i class="fas fa-eye"></i> જુઓ</button></td></tr>');
+          `<td style="text-align:right"><button type="button" class="btn btn-primary btn-xs" data-aym-click="dd540bd2" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}"><i class="fas fa-eye"></i> જુઓ</button></td></tr>`);
       });
       if (!rows.length) return '<div class="pa-empty" style="padding:18px;">હજુ કોઈ સભ્યનો હિસાબ નથી.</div>';
       return '<div class="table-wrapper"><table class="pa-table"><thead><tr><th scope="col">સભ્ય</th><th scope="col" style="text-align:right">સભ્ય ફી</th><th scope="col" style="text-align:right">વિતરણ</th><th scope="col" style="text-align:right">લોન</th><th scope="col"></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
@@ -1872,7 +1872,29 @@
   Object.assign(DICT.en, {
     'Supabase સાથે જોડાઈ શકાતું નથી. ઇન્ટરનેટ તપાસો.': 'Cannot reach Supabase. Check the internet connection.',
     'Admin account restore થઈ શક્યું નહીં.': 'The Admin account could not be restored.',
+    'Admin ખાતું પાછું લાવવું છે? ઈમેલ OTPથી રિસ્ટોર કરો': 'Cannot find the Admin login? Restore the account with an email OTP',
     'Admin login મળતું નથી? Email OTPથી account restore કરો': 'Cannot find the Admin login? Restore the account with an email OTP',
+    'મોબાઇલથી Party Login': 'Party Login with Mobile',
+    'ઈમેલથી Party Login': 'Party Login with Email',
+    'ઈમેલથી લોગિન કરવું છે?': 'Sign in with email instead?',
+    '← મોબાઇલથી લોગિન': '← Sign in with mobile',
+    'જૂના ખાતામાં ઈમેલ નોંધાયેલો હોય તો એ ઈમેલ અને Party પાસવર્ડ લખો. Admin loginથી આ પાસવર્ડ અલગ છે.': 'If your account has a registered email, enter that email and your Party password. This password is separate from the Admin login.',
+    'તમારો નોંધાયેલ ઈમેલ': 'Your registered email',
+    'પાસવર્ડ બનાવો': 'Create password',
+    'SMS OTPથી લોગિન': 'Sign in with SMS OTP',
+    'Admin ખાતું પાછું લાવવા તમારો નોંધાયેલ ઈમેલ નાખો — OTP કોડ એ ઈમેલ પર આવશે.': 'Enter your registered Admin email to restore the account — an OTP code will be sent to that email.',
+    'Admin ઈમેલ': 'Admin email',
+    'તમારો Admin ઈમેલ લખો': 'Enter your Admin email',
+    'ઈમેલ OTP': 'Email OTP',
+    'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'Enter the code sent to your email',
+    'OTP ચકાસીને ખાતું લાવો': 'Verify OTP and restore account',
+    'લોગિન પર પાછા': 'Back to login',
+    'ડાયલોગ બંધ કર્યો': 'Dialog closed',
+    'મોબાઇલ ચકાસણી પર પાછા': 'Back to mobile verification',
+    'Party QR બંધ કર્યો': 'Party QR closed',
+    '🔄 નવું વર્ઝન v': '🔄 New version v',
+    ' ઉપલબ્ધ છે': ' is available',
+    ' — એપ તાજી છે': ' — app is up to date',
     'Email OTP મોકલી શકાયો નહીં (': 'The email OTP could not be sent (',
     'OTP ચકાસણી નિષ્ફળ. ફરી પ્રયાસ કરો.': 'The OTP check failed. Try again.',
     'Supabase Admin membership ચકાસાઈ, પરંતુ આ organizationની “main” sync key માટે cloud Ledger snapshot નથી. જૂના Admin deviceમાં સેટિંગ → Cloud ખોલી Auto Sync ચાલુ કરો અને Sync Now સફળ થાય તેની ખાતરી કરો. ત્યારબાદ અહીં OTPથી ફરી account restore કરો.':
@@ -1881,7 +1903,29 @@
   Object.assign(DICT.hi, {
     'Supabase સાથે જોડાઈ શકાતું નથી. ઇન્ટરનેટ તપાસો.': 'Supabase से जुड़ा नहीं जा सकता. इंटरनेट जाँचें.',
     'Admin account restore થઈ શક્યું નહીં.': 'Admin खाता restore नहीं हो सका.',
+    'Admin ખાતું પાછું લાવવું છે? ઈમેલ OTPથી રિસ્ટોર કરો': 'Admin लॉगिन नहीं मिल रहा? ईमेल OTP से खाता रीस्टोर करें',
     'Admin login મળતું નથી? Email OTPથી account restore કરો': 'Admin लॉगिन नहीं मिल रहा? Email OTP से खाता restore करें',
+    'મોબાઇલથી Party Login': 'मोबाइल से Party लॉगिन',
+    'ઈમેલથી Party Login': 'ईमेल से Party लॉगिन',
+    'ઈમેલથી લોગિન કરવું છે?': 'ईमेल से लॉगिन करना है?',
+    '← મોબાઇલથી લોગિન': '← मोबाइल से लॉगिन',
+    'જૂના ખાતામાં ઈમેલ નોંધાયેલો હોય તો એ ઈમેલ અને Party પાસવર્ડ લખો. Admin loginથી આ પાસવર્ડ અલગ છે.': 'पुराने खाते में ईमेल पंजीकृत हो तो वह ईमेल और Party पासवर्ड लिखें। यह पासवर्ड Admin लॉगिन से अलग है।',
+    'તમારો નોંધાયેલ ઈમેલ': 'आपका पंजीकृत ईमेल',
+    'પાસવર્ડ બનાવો': 'पासवर्ड बनाएँ',
+    'SMS OTPથી લોગિન': 'SMS OTP से लॉगिन',
+    'Admin ખાતું પાછું લાવવા તમારો નોંધાયેલ ઈમેલ નાખો — OTP કોડ એ ઈમેલ પર આવશે.': 'Admin खाता वापस लाने के लिए अपना पंजीकृत ईमेल डालें — OTP कोड उसी ईमेल पर आएगा।',
+    'Admin ઈમેલ': 'Admin ईमेल',
+    'તમારો Admin ઈમેલ લખો': 'अपना Admin ईमेल लिखें',
+    'ઈમેલ OTP': 'ईमेल OTP',
+    'ઈમેલમાં આવેલો કોડ દાખલ કરો': 'ईमेल में आया कोड दर्ज करें',
+    'OTP ચકાસીને ખાતું લાવો': 'OTP जाँचकर खाता वापस लाएँ',
+    'લોગિન પર પાછા': 'लॉगिन पर वापस',
+    'ડાયલોગ બંધ કર્યો': 'डायलॉग बंद किया',
+    'મોબાઇલ ચકાસણી પર પાછા': 'मोबाइल सत्यापन पर वापस',
+    'Party QR બંધ કર્યો': 'Party QR बंद किया',
+    '🔄 નવું વર્ઝન v': '🔄 नया वर्ज़न v',
+    ' ઉપલબ્ધ છે': ' उपलब्ध है',
+    ' — એપ તાજી છે': ' — ऐप ताज़ा है',
     'Email OTP મોકલી શકાયો નહીં (': 'Email OTP नहीं भेजा जा सका (',
     'OTP ચકાસણી નિષ્ફળ. ફરી પ્રયાસ કરો.': 'OTP जाँच विफल रही. दोबारा प्रयास करें.',
     'Supabase Admin membership ચકાસાઈ, પરંતુ આ organizationની “main” sync key માટે cloud Ledger snapshot નથી. જૂના Admin deviceમાં સેટિંગ → Cloud ખોલી Auto Sync ચાલુ કરો અને Sync Now સફળ થાય તેની ખાતરી કરો. ત્યારબાદ અહીં OTPથી ફરી account restore કરો.':
@@ -2323,7 +2367,23 @@
     "વિનંતી": "request",
     "હજુ": "yet",
     "વસૂલ": "recovered",
-    "ચોખ્ખું": "net"
+    "ચોખ્ખું": "net",
+    "ડેટા પુનઃસ્થાપિત કરો": "Restore Data",
+    "પુનઃસ્થાપિત કરો": "Restore",
+    "પુનઃસ્થાપિત": "Restore",
+    "કુલ સભ્ય ફી": "Total Member Fee",
+    "પાર્ટીના સંદેશા": "Party messages",
+    "સંદેશા": "Messages",
+    "સેવ કરેલી નકલમાંથી ડેટા પાછો લાવો": "Restore data from a saved backup",
+    "પાછો": "back",
+    "તાજેતરનો હિસાબ": "RECENT ACTIVITY",
+    "તાજેતરના લોગિન જુઓ": "See recent sign-ins",
+    "આ ખાતામાંથી બહાર નીકળો": "Sign out of this account",
+    "અરજીઓ અને રજિસ્ટ્રેશન લિંક": "Applications and registration link",
+    "પાર્ટીની ઓનલાઇન અરજીઓ અને રજિસ્ટ્રેશન લિંક": "Online Party applications and registration link",
+    "Smart Ledger": "Smart Ledger",
+    "પસંદ કરો": "Select",
+    "ખોલો": "Open"
   });
   Object.assign(DICT.hi, {
     "લેજર પસંદ કરો": "लेज़र चुनें",
@@ -2355,8 +2415,37 @@
     "વિનંતી": "विनंती",
     "હજુ": "अभी",
     "વસૂલ": "वसूल",
-    "ચોખ્ખું": "शुद्ध"
+    "ચોખ્ખું": "शुद्ध",
+    "ડેટા પુનઃસ્થાપિત કરો": "डेटा पुनर्स्थापित करें",
+    "પુનઃસ્થાપિત કરો": "पुनर्स्थापित करें",
+    "પુનઃસ્થાપિત": "पुनर्स्थापित",
+    "કુલ સભ્ય ફી": "कुल सदस्य शुल्क",
+    "પાર્ટીના સંદેશા": "पार्टी संदेश",
+    "સંદેશા": "संदेश",
+    "સેવ કરેલી નકલમાંથી ડેટા પાછો લાવો": "सहेजी गई नकल से डेटा वापस लाएँ",
+    "પાછો": "वापस",
+    "તાજેતરનો હિસાબ": "हाल का हिसाब",
+    "તાજેતરના લોગિન જુઓ": "हाल के लॉगिन देखें",
+    "આ ખાતામાંથી બહાર નીકળો": "इस खाते से बाहर निकलें",
+    "અરજીઓ અને રજિસ્ટ્રેશન લિંક": "आवेदन और रजिस्ट्रेशन लिंक",
+    "પાર્ટીની ઓનલાઇન અરજીઓ અને રજિસ્ટ્રેશન લિંક": "पार्टी के ऑनलाइन आवेदन और रजिस्ट्रेशन लिंक",
+    "Smart Ledger": "Smart Ledger",
+    "પસંદ કરો": "चुनें",
+    "ખોલો": "खोलें"
   });
+  Object.assign(DICT.gu, {
+    "Smart Ledger": "Smart Ledger"
+  });
+  // Entry screens: keep these phrases complete rather than mixing languages.
+  Object.assign(DICT.gu, {
+    "Entries": "એન્ટ્રીઓ", "Date:": "તારીખ:", "Cat:": "કેટેગરી:", "Party:": "સભ્ય:",
+    "All Dates": "બધી તારીખો", "Today": "આજે", "Yesterday": "ગઈકાલે", "Last 7 Days": "છેલ્લા ૭ દિવસ", "Last 30 Days": "છેલ્લા ૩૦ દિવસ", "This Week": "આ અઠવાડિયું", "This Month": "આ મહિનો", "This Quarter": "આ ત્રિમાસિક", "This Year": "આ વર્ષ", "Last Month": "ગયા મહિને", "Last Quarter": "ગયા ત્રિમાસિક", "Last Year": "ગયા વર્ષે", "This Financial Year": "આ નાણાકીય વર્ષ", "Last Financial Year": "ગયા નાણાકીય વર્ષે", "Custom": "પસંદગીનો ગાળો", "Select All": "બધું પસંદ કરો", "No entries.": "કોઈ એન્ટ્રી નથી.", "No data.": "કોઈ માહિતી નથી.", "No categories in view": "કોઈ કેટેગરી નથી", "Doc. Number": "દસ્તાવેજ નંબર", "Bill / Receipt / Voucher No.": "બિલ / રસીદ / વાઉચર નંબર", "Category & Type": "કેટેગરી અને પ્રકાર", "(Multiple lines = split entries)": "(વધુ લાઇન એટલે અલગ એન્ટ્રીઓ)", "Add Line": "લાઇન ઉમેરો", "+Cat": "+કેટેગરી", "Module Info / મોડ્યુલ માહિતી": "વિભાગની માહિતી", "Account · Payment mode · Remarks": "ખાતું · ચુકવણી રીત · નોંધ", "Optional remarks…": "નોંધ (વૈકલ્પિક)…", "Payment Mode": "ચુકવણીની રીત", "Add Entry": "એન્ટ્રી ઉમેરો", "Cancel Edit": "સુધારો રદ કરો", "Fill all fields & submit": "બધી વિગતો ભરીને સેવ કરો", "Tip: Press": "સૂચન: દબાવો", "to close": "બંધ કરવા", "-- Select or type party --": "-- સભ્ય પસંદ કરો અથવા લખો --", "સભ્ય ફિલ્ટર:": "સભ્ય ફિલ્ટર:"
+  });
+  Object.assign(DICT.hi, {
+    "Date:": "तारीख:", "Cat:": "श्रेणी:", "Party:": "सदस्य:", "This Financial Year": "यह वित्त वर्ष", "Last Financial Year": "पिछला वित्त वर्ष", "No entries.": "कोई प्रविष्टि नहीं।", "No data.": "कोई जानकारी नहीं।", "No categories in view": "कोई श्रेणी नहीं", "Doc. Number": "दस्तावेज़ संख्या", "Bill / Receipt / Voucher No.": "बिल / रसीद / वाउचर संख्या", "Category & Type": "श्रेणी और प्रकार", "(Multiple lines = split entries)": "(अलग पंक्तियाँ अलग प्रविष्टियाँ हैं)", "Add Line": "पंक्ति जोड़ें", "+Cat": "+श्रेणी", "Module Info / મોડ્યુલ માહિતી": "विभाग की जानकारी", "Account · Payment mode · Remarks": "खाता · भुगतान का तरीका · टिप्पणी", "Optional remarks…": "टिप्पणी (वैकल्पिक)…", "Payment Mode": "भुगतान का तरीका", "Add Entry": "प्रविष्टि जोड़ें", "Cancel Edit": "संपादन रद्द करें", "Fill all fields & submit": "सभी विवरण भरकर सहेजें", "Tip: Press": "सुझाव: दबाएँ", "to close": "बंद करने के लिए", "-- Select or type party --": "-- सदस्य चुनें या लिखें --", "સભ્ય ફિલ્ટર:": "सदस्य फ़िल्टर:"
+  });
+  Object.assign(DICT.en, { "સભ્ય ફિલ્ટર:": "Member filter:", "તારીખ ફિલ્ટર સાફ કરો": "Clear date filter" });
+  Object.assign(DICT.hi, { "તારીખ ફિલ્ટર સાફ કરો": "तारीख फ़िल्टर साफ करें" });
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
     var english = DICT.en[sourceKey];
@@ -2513,7 +2602,9 @@
       /* side-car module (e.g. the Admin restore link) પોતાનું લખાણ જાતે રંગે છે — એના પર
          શબ્દ-જોડાણનો ફોલબેક ચલાવીએ તો અડધું-અડધું વાક્ય બને, એટલે એ લખાણ અમે છોડી દઈએ. */
       if (el.hasAttribute('data-aym-source')) return true;
-      if (el.classList && (el.classList.contains('aym-ver-chip') || el.classList.contains('aym-lang-btn'))) return true;
+      if (el.tagName === 'KBD') return true;
+      if (el.classList && (el.classList.contains('aym-ver-chip') || el.classList.contains('aym-lang-btn') || el.classList.contains('aym-sub-text'))) return true;
+      if (el.id === 'logoTitle') return true;
       if (el.classList) {
         for (var className in USER_TEXT_CLASSES) if (USER_TEXT_CLASSES[className] && el.classList.contains(className)) return true;
       }
