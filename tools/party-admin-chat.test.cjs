@@ -246,7 +246,7 @@ check('એડમિને અરજી ખોલે ત્યારે ભરે
     'the ledger must lend its form filler');
   assert(/window\.aymLoanPlanIndexForAmount = function/.test(html), 'and its slab lookup, which LOAN_PLANS cannot provide');
   assert(/window\.aymLoanPlanIndexForAmount/.test(requests), 'the Party file must ask for it');
-  assert(/borrowerName: firstText\(d\.applicant_name, d\.borrower_name, row\.party_name\)/.test(requests),
+  assert(/borrowerName: firstText\(row\.party_name, d\.applicant_name, d\.borrower_name\)/.test(requests),
     'the applicant is the Party who applied, not a blank the Admin may fill with a new name');
   assert(/editor\.applicantName = firstText\(d\.applicant_name, fd\.applicantName, row\.party_name\)/.test(requests),
     'same for a guarantor change');
