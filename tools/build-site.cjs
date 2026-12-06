@@ -1,0 +1,20 @@
+#!/usr/bin/env node
+'use strict';
+/* Root runtime files are the canonical source. Keep the GitHub Pages tree generated
+   and deterministic so the root/site copies cannot drift during a deployment. */
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const files = [
+  'index.html', 'sw.js', 'manifest.json', 'licensing-config.json',
+  'admin-account-recovery.js', 'party-cloud.js', 'party-mobile-email-login.js',
+  'party-requests.js', 'push-notify.js', 'vendor/js/jspdf.umd.min.js', 'modules/aym-v113.js',
+  'icons/app-icon-192.png', 'icons/app-icon-512.png', 'icons/app-icon-maskable-512.png',
+];
+for (const rel of files) {
+  const source = path.join(root, rel);
+  const target = path.join(root, 'site', rel);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(source, target);
+}
+console.log(`Built site mirrors from root (${files.length} files).`);

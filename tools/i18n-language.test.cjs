@@ -30,6 +30,7 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
+const appCode = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
 /* CSP પછી markup પર `onclick=` નહીં — કોડ ટોચના AYM_HANDLERS ટેબલમાં છે. એટલે
    "આ બટન શું કરે છે" પૂછવા આ સાધન વાપરીએ (જૂનું સ્વરૂપ પણ સમજે છે). */
 const handlers = require('./html-handlers.cjs');
@@ -42,7 +43,7 @@ let passed = 0;
 const failures = [];
 
 function assert(condition, message) { if (!condition) throw new Error(message); }
-function assertMatch(re, message) { if (!re.test(html)) throw new Error(message); }
+function assertMatch(re, message) { if (!re.test(appCode)) throw new Error(message); }
 function check(name, fn) {
   try { fn(); passed += 1; console.log('  \u2713 ' + name); }
   catch (err) {
@@ -57,11 +58,11 @@ function check(name, fn) {
  * ------------------------------------------------------------------ */
 
 function extractCore() {
-  const start = html.indexOf('  var DICT = {');
+  const start = appCode.indexOf('  var DICT = {');
   if (start < 0) throw new Error('dictionary anchor "var DICT = {" not found');
-  const end = html.indexOf('  function bootI18n(', start);
+  const end = appCode.indexOf('  function bootI18n(', start);
   if (end < 0) throw new Error('i18n core end anchor "function bootI18n(" not found');
-  return html.slice(start, end);
+  return appCode.slice(start, end);
 }
 
 function loadI18n() {
@@ -415,31 +416,31 @@ check('the login screen picker is wired to aymSetLang', () => {
 });
 
 check('every module reads the same storage key', () => {
-  const uses = (html.match(/aym_lang_v1/g) || []).length;
+  const uses = (appCode.match(/aym_lang_v1/g) || []).length;
   assert(uses >= 3, 'the core, the login copy and the phone-auth module must share aym_lang_v1, found ' + uses);
-  assert(!/localStorage\.(?:getItem|setItem)\(\s*['"]aym_(?:language|lang)['"]/.test(html),
+  assert(!/localStorage\.(?:getItem|setItem)\(\s*['"]aym_(?:language|lang)['"]/.test(appCode),
     'a second language storage key appeared; the selector must use one key');
 });
 
 check('changing the language re-paints login copy, panels and re-renders', () => {
-  const at = html.indexOf('window.aymSetLang = function');
-  const block = html.slice(at, html.indexOf('function bootI18n', at));
+  const at = appCode.indexOf('window.aymSetLang = function');
+  const block = appCode.slice(at, appCode.indexOf('function bootI18n', at));
   assert(block.length > 200, 'could not read the aymSetLang body');
   [/localStorage\.setItem\(KEY, lang\)/, /applyLang\(\);/, /aymRefreshLoginCopy/, /aym:languagechange/,
     /scheduleApply\(\)/, /\}, 260\)/].forEach((re) => assert(re.test(block), 'aymSetLang must contain ' + re));
 });
 
 check('the boot pass paints the login screen in the saved language', () => {
-  const at = html.indexOf('function bootI18n');
-  const block = html.slice(at, at + 600);
+  const at = appCode.indexOf('function bootI18n');
+  const block = appCode.slice(at, at + 600);
   assert(/aymRefreshLoginCopy/.test(block), 'bootI18n must refresh the login copy on load');
   assert(/applyLang\(\)/.test(block), 'bootI18n must apply the language on load');
 });
 
 check('the distribution module falls back to the app dictionary', () => {
-  const at = html.indexOf('  function T(s) {\n    var l = lang();');
+  const at = appCode.indexOf('  function T(s) {\n    var l = lang();');
   assert(at > 0, 'the module-local translator was renamed — update this test');
-  const block = html.slice(at, at + 900);
+  const block = appCode.slice(at, at + 900);
   assert(/window\.aymTranslate/.test(block), 'the module table must fall back to window.aymTranslate');
   assert(/data-no-i18n/.test(html), 'those containers are marked data-no-i18n, so the fallback is required');
 });

@@ -33,6 +33,7 @@ const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
 const policy = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'csp-policy.json'), 'utf8'));
 const { inlineBlocks, hashList } = require('./csp-hashes.cjs');
+const LocalResourceLoader = require('./local-resource-loader.cjs');
 
 const checks = [];
 const check = (name, fn) => checks.push({ name, fn });
@@ -84,6 +85,7 @@ async function boot() {
   });
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',
+    resources: LocalResourceLoader(path.join(ROOT, 'site')),
     virtualConsole: vc,
     url: 'https://aym14.github.io/aym.modasa/',
     beforeParse(w) {

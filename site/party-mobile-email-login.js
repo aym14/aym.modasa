@@ -3,6 +3,17 @@
   'use strict';
   var overlayId='aymMobileEmailOtpOverlay';
   var state={mobile:'',email:'',config:null,emailSession:null,regForm:null,partyRef:''};
+  function partyAuthRead(){
+    try{if(typeof window.aymPartyAuthRead==='function')return window.aymPartyAuthRead();}catch(e){}
+    var value=null;try{value=JSON.parse(sessionStorage.getItem('aym_phone_auth_v1')||'null');}catch(e){}
+    if(value){try{localStorage.removeItem('aym_phone_auth_v1');}catch(e){}return value;}
+    try{value=JSON.parse(localStorage.getItem('aym_phone_auth_v1')||'null');if(value){sessionStorage.setItem('aym_phone_auth_v1',JSON.stringify(value));localStorage.removeItem('aym_phone_auth_v1');return value;}}catch(e){}
+    return null;
+  }
+  function partyAuthWrite(value){
+    try{if(typeof window.aymPartyAuthWrite==='function')return window.aymPartyAuthWrite(value);}catch(e){}
+    try{sessionStorage.setItem('aym_phone_auth_v1',JSON.stringify(value));localStorage.removeItem('aym_phone_auth_v1');return true;}catch(e){return false;}
+  }
 
   function cfg(){
     var saved={};try{saved=JSON.parse(localStorage.getItem('aym_license_config_v1')||'{}')||{};}catch(_){}
@@ -161,7 +172,7 @@
     var partyEmail=String(party.email||partyRow.email||'').trim().toLowerCase();
     try{if(typeof window.supabaseClearSession==='function')window.supabaseClearSession();}catch(_){}
     clearLocalLedgerSession();
-    localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:mobile10Digits?'+91'+mobile10Digits:'',email:partyEmail,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
+    partyAuthWrite({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:mobile10Digits?'+91'+mobile10Digits:'',email:partyEmail,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key});
     try{localStorage.setItem('aym_login_door_v1','party');}catch(_){}
     if(root)showError(root,'✅ સફળ! Party ખાતું ખોલી રહ્યા છીએ…',true);
     if(window.AYMPO&&typeof window.AYMPO.adoptPartyRow==='function'){
@@ -240,7 +251,7 @@
     if(!chosen){authLogout(c,auth.access_token);var mappingError=new Error('Party record mapping failed.');mappingError.code='party_record_not_synced';throw mappingError;}
     var partyMobile='';(chosen.data&&chosen.data.parties||[]).forEach(function(p){if(String(p.id||'')===String(chosen.party_ref||''))partyMobile=norm(p.mobile);});
     clearLocalLedgerSession();
-    localStorage.setItem('aym_phone_auth_v1',JSON.stringify({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:partyMobile?'+91'+partyMobile:'',email:state.email,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key}));
+    partyAuthWrite({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:partyMobile?'+91'+partyMobile:'',email:state.email,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key});
     try{localStorage.setItem('aym_login_door_v1','party');}catch(_){}
     showError(root,'Party ખાતું ખોલી રહ્યા છીએ…',true);
     setTimeout(function(){location.reload();},250);
@@ -740,7 +751,7 @@
     var setup=document.getElementById('loginCreatePartyLink');
     if(setup){setup.onclick=function(){setupEntry(currentMobile());};}
     if(!window.__aymPartyPasswordRestoreStarted){
-      var saved={};try{saved=JSON.parse(localStorage.getItem('aym_phone_auth_v1')||'{}')||{};}catch(_){}
+      var saved={};try{saved=partyAuthRead()||{};}catch(_){}
       if(saved.portal&&typeof api.restorePartyCloud==='function'){
         window.__aymPartyPasswordRestoreStarted=true;
         api.restorePartyCloud();

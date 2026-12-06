@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync('site/index.html', 'utf8');
+
 /* CSP પછી markup પર handler નહીં, ફક્ત `data-aym-*` આઈડી છે — એટલે "આ element શું કરે છે"
    પૂછવા માટે એક જ સાધન (બંને સ્વરૂપ સમજે છે, જૂનું `onclick=` પણ). */
 const handlers = require('./html-handlers.cjs');
@@ -30,7 +31,6 @@ assert.ok(!/login\.insertBefore\(button, submit\)/.test(recoverySource), 'the re
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /Object\.assign\(cloudCfg, value\)/, 'Admin recovery must update the live cloud config as well as persisted settings');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /cfg\.autoSync = previousAutoSync/, 'Failed Admin recovery must restore the prior Auto Sync setting');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /main” sync key[\s\S]*?Sync Now/, 'Missing snapshot error must provide concrete recovery instructions');
-assert.match(html, /aym_org_members\?select=organization_id,role,is_active[\s\S]*?role=eq\.admin/, 'Admin authorization must require active organization Admin membership');
 assert.match(fs.readFileSync('site/sw.js', 'utf8'), /'\.\/admin-account-recovery\.js'/, 'Admin recovery must be included in the offline app shell');
 assert.match(html, /party_invite/, 'invite registration entry point is required');
 assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
@@ -39,10 +39,11 @@ assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js
 assert.match(html, /party-cloud\.js\?v=party-beat-push-3/, 'the Party side-car carries the phone notices too now, so a browser must not reuse a stale copy of it');
 assert.match(html, /push-notify\.js\?v=push-notify-1/, 'a second script tag is not the whole job: it needs its own explicit version, or an updated deploy stays invisible to a cached page');
 assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
+assert.match(html, /aym_org_members\?select=organization_id,role,is_active[\s\S]*?role=eq\.admin/, 'Admin authorization must require active organization Admin membership');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /function clearLocalLedgerSession\(\)\{try\{localStorage\.removeItem\('fm_session_v1'\)/, 'successful Party login must clear stale local ledger sessions');
-assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /clearLocalLedgerSession\(\);\s*localStorage\.setItem\('aym_phone_auth_v1'/, 'Party login must restore from the authenticated cloud snapshot after reload');
-assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /localStorage\.setItem\('aym_phone_auth_v1'[\s\S]{0,700}localStorage\.setItem\('aym_login_door_v1','party'\)/, 'a Party login must also say which door this browser is behind, or the Admin page will adopt the Party session again');
+assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /clearLocalLedgerSession\(\);\s*partyAuthWrite\(\{access_token:auth\.access_token/, 'Party login must save its cloud session for reload');
+assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /partyAuthWrite\(\{[\s\S]{0,700}localStorage\.setItem\('aym_login_door_v1','party'\)/, 'a Party login must also say which door this browser is behind, or the Admin page will adopt the Party session again');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /cache:'no-store'/, 'Party ledger projection must be fetched fresh from the network');
 assert.ok(html.indexOf("usernameField.type = 'text'") > 0, 'the single identity field stays a text box, so a username or a mobile number both fit');
 assert.match(html, /window\.AYMPartyPasswordLogin\.login\(mobile, pw/, 'Party login must submit inline without opening a login dialog');
@@ -65,7 +66,9 @@ assert.match(html, /if \(editor && ownerIsEditor\) continue;/, 'full-screen Part
 assert.match(html, /ફોટો અહીં અપલોડ કરો/, 'loan photo upload instructions must use the correct Gujarati label');
 assert.match(html, /if \(node\) node\.textContent = typeof window\.aymTranslate === 'function' \? window\.aymTranslate\(value\) : value;/, 'dynamic guarantor declaration text must follow the selected language');
 assert.ok(html.includes('guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace('), 'English guarantor declaration must avoid a duplicated subject');
-assert.ok(html.includes("DICT.en['આથી'] = 'Hereby,';") && html.includes("DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';"), 'initial English translation must render the assembled guarantor declaration coherently');
+const v113Source = fs.readFileSync('site/modules/aym-v113.js', 'utf8');
+const appSource = `${html}\n${v113Source}`;
+assert.ok(v113Source.includes("DICT.en['આથી'] = 'Hereby,';") && v113Source.includes("DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';"), 'initial English translation must render the assembled guarantor declaration coherently');
 assert.ok(html.includes("nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors'") && html.includes("case 'availableGuarantors':"), 'Party dashboard must expose a working Available Guarantors task');
 assert.ok(html.includes("var sig = role + '|party-tasks-v5|' + (window.aymPartyCanReview ? 'review|' : '') + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
 assert.ok(!fs.readFileSync('site/party-requests.js', 'utf8').includes("querySelectorAll('[data-ns-task=\"availableGuarantors\"]')"), 'Party request UI must not remove the Available Guarantors task');
@@ -77,7 +80,7 @@ assert.match(html, /window\.aymGuarantorDirectory/, 'Cloud Party guarantor direc
 assert.match(html, /function applyPartyProjection\(data\)\{/, 'Party projection must hydrate in one place');
 assert.match(html, /__aymPartySent/, 'unsent Party replies must survive a live pull');
 assert.match(html, /deliveredVia: 'party-request'/, 'Cloud Party message replies must use the secured request RPC');
-assert.match(html, /window\.aymStampUpdatedScan = function/, 'updatedAt must be stamped on every local write');
+assert.match(v113Source, /window\.aymStampUpdatedScan = function/, 'updatedAt must be stamped on every local write');
 assert.match(html, /if \(!nsInCloudPersist && typeof window\.aymStampUpdatedScan === 'function'\)/, 'cloud-applied data must not be re-stamped as a local edit');
 assert.match(html, /const source = \$\('#profileModal'\)\?\.style\.display === 'flex' \? 'profile'/, 'profile save must read only the visible editor');
 assert.match(html, /window\.AYMPO\.changePartyPassword\(newPw\)/, 'Party profile save must be able to change the cloud password');
@@ -429,7 +432,7 @@ assert.ok(/if \(pulled && nsFreshBefore && nsFreshAfter && nsFreshBefore !== nsF
 const bootToasts = [...bootFn.matchAll(/showToast\('([^']+)'\)/g)].map(m => m[1]);
 assert.ok(bootToasts.length === 2, 'the boot pull reports twice: the merged ledger, then the accounts on a fresh device');
 for (const msg of bootToasts) {
-  const parts = html.split('"' + msg + '": "');
+  const parts = appSource.split('"' + msg + '": "');
   assert.ok(parts.length === 3, 'each boot-pull report needs exactly a DICT.en and a DICT.hi line: ' + msg);
   assert.ok(parts[1].split('"')[0] !== msg && parts[2].split('"')[0] !== msg,
     'and they must be translations, not the Gujarati copied through: ' + msg);

@@ -30,6 +30,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const APP_CODE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
 const handlers = require('./html-handlers.cjs');
 const table = handlers.handlersTable(HTML);
 
@@ -288,7 +289,7 @@ check('the lock copy has English and Hindi dictionary entries', () => {
   for (const pair of pairs) {
     const src = pair[0];
     const key = '"' + src + '":';
-    const parts = HTML.split(key);
+    const parts = APP_CODE.split(key);
     assert(parts.length === 3, 'expected exactly one DICT.en and one DICT.hi entry for ' + src.slice(0, 40) +
       ', found ' + (parts.length - 1));
     const values = parts.slice(1).map((chunk) => {
@@ -305,7 +306,7 @@ check('the lock copy has English and Hindi dictionary entries', () => {
     if (src.charCodeAt(0) > 0xD800) assert(hi.indexOf(src.slice(0, 2)) === 0, 'the Hindi value keeps the leading symbol');
   }
   /* the sentence is built once in code and keyed twice — no copy floating around unmapped */
-  assert(HTML.split(LOCK).length - 1 === 3, 'the lock sentence should be built once and keyed twice');
+  assert(APP_CODE.split(LOCK).length - 1 === 3, 'the lock sentence should be built once and keyed twice');
 });
 
 (async function run() {

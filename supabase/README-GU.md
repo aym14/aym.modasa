@@ -6,7 +6,7 @@ Supabaseમાં organization-scoped ledger snapshot રાખવામાં �
 
 ## Supabase project તૈયાર કરો
 
-1. `migrations/`ની બધી SQL ફાઇલો નામના ક્રમમાં લાગુ કરો. Supabase CLIથી `supabase db push` અથવા Dashboard → SQL Editor વાપરો. છેલ્લી migration Party માટે અલગ password account mapping અને scoped RLS બનાવે છે.
+1. `migrations/`ની બધી SQL ફાઇલો નામના ક્રમમાં લાગુ કરો. Supabase CLIથી `supabase db push` અથવા Dashboard → SQL Editor વાપરો. નવી migrationમાં inviteની અવધિ 7 દિવસ છે; પહેલેથી વહેંચાયેલી invite links migrationથી આપમેળે રદ થતી નથી.
 2. Dashboard → Authentication → Usersમાં Admin માટે email user બનાવો/પસંદ કરો. આ app password sign-in નથી કરતી; OTP મોકલવા પહેલાં Auth user હોવો જરૂરી છે. Project signup બંધ હોય તો Dashboardમાંથી user બનાવો, public signup ચાલુ ન કરો.
 3. Admin membership ગોઠવવા માટે `setup_admin_cloud_sync.sql` વાપરો. તેમાં screenshotના Admin email અને organization name આપેલા છે; તમારી ગોઠવણી અલગ હોય તો ચલાવતા પહેલાં બંને બદલો. Query confirmed Auth user ચકાસે છે, organization ન હોય તો બનાવે છે, Admin membership idempotently upsert કરે છે અને અંતે પરિણામ બતાવે છે. `seed.example.sql` ફક્ત placeholder template છે; placeholder values ચલાવશો નહીં. `role` `admin` અને `is_active` true હોવું જોઈએ. OTP email એ જ Auth userના email સાથે મેળ ખાતું હોવું જોઈએ.
 4. `site/licensing-config.json`માં project URL અને Publishable key જ રાખો. આ key browserમાં વાપરવા માટે છે; database policies સક્રિય રાખો.
@@ -20,6 +20,10 @@ Supabaseમાં organization-scoped ledger snapshot રાખવામાં �
 5. અન્ય વિશ્વાસપાત્ર Admin device પર પણ તેની પોતાની Supabase Auth sessionથી Sign in કરો. Join QR config આપી શકે છે, પરંતુ તેમાં Supabase password/session નથી.
 
 દરેક sync પહેલાં local અને cloud records merge થાય છે. Supabase policy full Ledger snapshotને Admin role સુધી મર્યાદિત રાખે છે; Party accountને આ table access મળતો નથી. Party નોંધાયેલા ઈમેલ અને Party passwordથી sign-in કરે છે. પહેલી વાર password બનાવવા અથવા ભૂલેલો password બદલવા નોંધાયેલ mobileથી Party record ઓળખીને તેના email પર આવેલ OTP verify કરવો પડે છે. આ Party Auth user માટે અલગ internal identity બને છે; Adminનું email/password અસ્પર્શિત રહે છે. આઠ Edge Functions deploy કરેલા હોવા જરૂરી છે: `supabase functions deploy party-bootstrap party-mobile-email-otp party-mobile-registration party-password-auth admin-password-auth ledger-purge entry-sms push-send` (`push-send` ફક્ત ફોન સૂચના માટે જોઈએ; `ledger-purge` ફક્ત ડિલીટ કરેલી પાર્ટીની સફાઈ માટે; બંને ન હોય તો બાકીનું બધું પહેલાની જેમ ચાલે). Function OTP setup માટે mobile પરથી Party record શોધે છે; login પછી browserને ફક્ત scoped Party data મળે છે. Party portalમાં “ઓનલાઇન ફોર્મ”થી લોન અરજી અને જામીનદાર ફેરફાર મોકલી શકાય છે. Admin loginના “પાર્ટી અરજીઓ” inboxમાં ફોર્મ જોઈને નવી/તપાસમાં/મંજૂર/નામંજૂર સ્થિતિ તથા નોંધ સાચવી શકાય છે. સામાન્ય વિનંતીઓ માટેનું inbox પણ ઉપલબ્ધ છે.
+
+## Edge Function CORS ગોઠવણી
+
+Productionમાં Dashboard → Edge Functions → Secretsમાં `AYM_ALLOWED_ORIGINS` મૂકો (comma-separated exact origins, ઉદાહરણ `https://aym14.github.io`). તે unset હોય તો જૂની ગોઠવણી જાળવવા `*` CORS ચાલુ રહે છે, પરંતુ દરેક Edge Function responseમાં `X-AYM-CORS-Warning: AYM_ALLOWED_ORIGINS_unset` આવે છે. CORS authorizationનો વિકલ્પ નથી; functionની Auth/membership તપાસ યથાવત્ રહેવી જોઈએ.
 
 ## તરત સિંક — Realtime `beat` channel
 

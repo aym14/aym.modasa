@@ -6,8 +6,9 @@
 
 - `GET /` અને સ્ટેટિક ફાઇલો — `site/` માંથી આખી Smart Ledger PWA સર્વ કરે છે.
 - `GET /api/health` — સર્વર સ્થિતિ અને `X-Access-Key` ટોકન ચકાસણી.
-- `GET /api/data/:key` અને `PUT /api/data/:key` — લેજર ક્લાઉડ સિંક (`X-Access-Key` સુરક્ષા + `expectedUpdatedAt` conflict protection સાથે).
-- `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/session`, `POST /api/auth/logout` — સર્વર-સાઇડ એડમિન સેશન ઓથેન્ટિકેશન (`scrypt` પાસવર્ડ હેશિંગ સાથે).
+- `GET /api/data/:key` અને `PUT /api/data/:key` — લેજર ક્લાઉડ સિંક (`X-Access-Key` સુરક્ષા + એક Node.js processમાં પ્રતિ-key serialized `expectedUpdatedAt` conflict protection સાથે; shared files પર અનેક server processes ચલાવશો તો database lock જરૂરી છે).
+- `POST /api/events-ticket/:key` અને `GET /api/events/:key?ticket=…` — SSE wake-up; લાંબો `ACCESS_TOKEN` URLમાં મૂકવાને બદલે એક-વખત વપરાતી 60-સેકન્ડ ticket વપરાય છે.
+- `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/session`, `POST /api/auth/logout` — સર્વર-સાઇડ એડમિન સેશન ઓથેન્ટિકેશન (`scrypt` પાસવર્ડ હેશિંગ સાથે); cookie `HttpOnly` છે અને cross-origin fallback bearer ફક્ત tabની memoryમાં રહે છે.
 - `POST /api/party-registration` અને `POST /api/party-auth/login` — એડમિને પાર્ટીમાં લખેલા મોબાઇલ નંબરથી પાર્ટી વેરિફિકેશન, રજિસ્ટ્રેશન ફોર્મ, Email OTP ચકાસણી અને પાર્ટી પાસવર્ડ લૉગિન.
 - `POST /api/sms/send` — ફક્ત લૉગિન થયેલા એડમિન સેશન માટે Fast2SMS / MSG91 / Webhook મારફતે ઓટોમેટિક એન્ટ્રી SMS મોકલવાની સુવિધા.
 
@@ -17,7 +18,7 @@
    ```bash
    cp server/.env.example server/.env
    ```
-2. `server/.env` માં મજબૂત `ACCESS_TOKEN` (અને જરૂર હોય તો `FAST2SMS_API_KEY` / `MSG91_AUTH_KEY`) મૂકો.
+2. `server/.env` માં મજબૂત `ACCESS_TOKEN` (અને જરૂર હોય તો `FAST2SMS_API_KEY` / `MSG91_AUTH_KEY`) મૂકો. ફક્ત વિશ્વસનીય reverse proxy પાછળ હોય ત્યારે `TRUST_PROXY=true` કરો; સીધા ખુલ્લા server પર તેને false જ રાખો. Custom SMS webhook માટે HTTPS જરૂરી છે.
 3. સર્વર ચાલુ કરો:
    ```bash
    npm start

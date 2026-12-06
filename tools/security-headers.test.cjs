@@ -93,6 +93,13 @@ check('no function reads the first x-forwarded-for hop', () => {
   return 'the leaf hop is the only one trusted';
 });
 
+check('unset Edge Function CORS is explicitly visible to browser clients', () => {
+  const shared = fs.readFileSync(path.join(FUNCTIONS, '_shared', 'http.ts'), 'utf8');
+  assert(/X-AYM-CORS-Warning.*AYM_ALLOWED_ORIGINS_unset/.test(shared), 'wildcard CORS must carry its warning header');
+  assert(/Access-Control-Expose-Headers.*X-AYM-CORS-Warning/.test(shared), 'browser JavaScript must be able to read the warning');
+  return 'wildcard mode remains backward compatible but visible';
+});
+
 check('clientIp() takes the LAST hop and never invents "unknown"', () => {
   const shared = fs.readFileSync(path.join(FUNCTIONS, '_shared', 'http.ts'), 'utf8');
   assert(/hops\[hops\.length - 1\]/.test(shared), 'clientIp must read the last forwarded hop');

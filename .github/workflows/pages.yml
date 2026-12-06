@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Build GitHub Pages tree from canonical root files
+        run: npm run build:site
       # One entry point, so CI cannot drift behind package.json again: the suite used to be
       # spelled out here tool-by-tool and quietly missed tools/push-send.test.mjs and
       # tools/push-notify.test.mjs (14 tools in `npm test`, 12 listed).
@@ -28,7 +30,7 @@ jobs:
       # package.json so its version lives in one place.  A hang prints nothing, hence `timeout`.
       - name: Browser probes (boot + asset fallback)
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           timeout 180 npm run test:boot
       - uses: actions/upload-pages-artifact@v5
         with:

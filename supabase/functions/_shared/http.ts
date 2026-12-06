@@ -30,19 +30,20 @@ export function json(body: unknown, status = 200): Response {
 
 /**
  * Set AYM_ALLOWED_ORIGINS (comma separated, e.g. https://aym14.github.io) to lock
- * CORS. Unset keeps the historical "*" so existing deployments keep working, but
- * deploy_time_guard() below warns in the response header so it is visible.
+ * CORS. Unset keeps the historical "*" for existing deployments, but marks every
+ * response with an explicit warning header so the permissive setting is observable.
  */
 export function corsFor(request: Request, env: (name: string) => string = envKey): Record<string, string> {
   const base: Record<string, string> = {
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Expose-Headers': 'X-AYM-CORS-Warning',
   };
   const allowed = env('AYM_ALLOWED_ORIGINS')
     .split(',')
     .map((value) => trimTrailing(value.trim(), '/'))
     .filter(Boolean);
-  if (!allowed.length) return { ...base, 'Access-Control-Allow-Origin': '*' };
+  if (!allowed.length) return { ...base, 'Access-Control-Allow-Origin': '*', 'X-AYM-CORS-Warning': 'AYM_ALLOWED_ORIGINS_unset' };
   const origin = trimTrailing(String(request.headers.get('Origin') || ''), '/');
   return allowed.includes(origin)
     ? { ...base, 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }

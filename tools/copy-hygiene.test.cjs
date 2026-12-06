@@ -32,6 +32,8 @@ const FILES = ['site/index.html', 'site/party-requests.js', 'site/party-cloud.js
   'site/party-mobile-email-login.js', 'site/admin-account-recovery.js'].map((f) => path.join(ROOT, f));
 const read = (f) => fs.readFileSync(f, 'utf8');
 const SRC = read(path.join(ROOT, 'site/index.html'));
+const MODULE_SRC = read(path.join(ROOT, 'site/modules/aym-v113.js'));
+const DICT_SRC = SRC + '\n' + MODULE_SRC;
 const failures = [];
 const passed = [];
 function check(name, fn) {
@@ -195,7 +197,7 @@ check('one word per idea: device and save use a single term', () => {
     stray += (line.split('\u0ab8\u0abe\u0a9a\u0ab5').length - 1);
   }
   if (stray) throw new Error(stray + ' visible string(s) still use the older save word');
-  for (const k of LEGACY) if (!SRC.includes(k)) throw new Error('legacy word map ' + k + ' must stay: copy saved before the rename relies on it');
+  for (const k of LEGACY) if (!DICT_SRC.includes(k)) throw new Error('legacy word map ' + k + ' must stay: copy saved before the rename relies on it');
   for (const gone of ['\u0aa8\u0acb\u0a82\u0aa7\u0aa3\u0ac0', '\u0aae\u0ac7\u0ab8\u0ac7\u0a9c']) {   // નોંધણી, મેસેજ
     for (const f of FILES) if (read(f).includes(gone)) throw new Error(gone + ' is back: the picked term is ' + (gone === '\u0aa8\u0acb\u0a82\u0aa7\u0aa3\u0ac0' ? 'રજિસ્ટ્રેશન' : 'સંદેશ') + ' in every copy');
   }
@@ -230,7 +232,7 @@ check('one word per entity: a party key never says member', () => {
   const MEMBER_HI = '\u0938\u0926\u0938\u094d\u092f', PARTY_HI = '\u092a\u093e\u0930\u094d\u091f\u0940';
   const HI = /[\u0900-\u097F]/, GU = /[\u0A80-\u0AFF]/;
   const rows = [];
-  for (const m of SRC.matchAll(ENTRY)) rows.push([m[1], m[2]]);
+  for (const m of DICT_SRC.matchAll(ENTRY)) rows.push([m[1], m[2]]);
 
   // (a) a Gujarati key naming the party entity may not be rendered with the member word.
   // A key that names both ideas (the wrong-password hint does) is left to the proofreader.

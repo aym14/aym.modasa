@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
+const LocalResourceLoader = require('./local-resource-loader.cjs');
 
 const dir = path.resolve(__dirname, '..', 'site');
 const problems = [];
@@ -22,6 +23,7 @@ vc.on('jsdomError', (e) => {
 
 const dom = new JSDOM(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), {
   runScripts: 'dangerously',
+  resources: LocalResourceLoader(dir),
   pretendToBeVisual: true,
   virtualConsole: vc,
   url: 'https://example.invalid/aym.modasa/index.html',
