@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-gNd/JiGOfOxTpbvMA8td+gwmCDq96qLPUDmEWJ084FU=' 'sha256-h6fpPclxNV+lf8hTaAKCK/Zh1yD0SEepIoxFy7Bjwnc=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-uRiOpPWNzQ0J2p8uo3owXgQvcWgriPdrUTcdLCd13Bk=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-KA240cZENkT24jxgcUj3EPpoi2/DptDEe1gLdEccJTY=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-Ln0mVxDZHVwc1FuOSphjMUcnc9zLkLVuTdDZx1MllHU=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-h6fpPclxNV+lf8hTaAKCK/Zh1yD0SEepIoxFy7Bjwnc=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-oJSq5MRUags3E5RLzA8EhDApQ9+jVPaoZeZP8JRP7Ko=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wZzlpAClOnIl7UozdbXQprWH03la3qaC/RaQNh43nQo=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -411,6 +411,23 @@ var AYM_HANDLERS = {
     }
   }
   for (var i = 0; i < EVENTS.length; i++) document.addEventListener(EVENTS[i], onAny, true);
+})();
+</script>
+<script>
+/* Block other copies of this app from modifying the shared ledger while a
+   restore journal exists. A tab that observes it must reload after recovery. */
+(function () {
+  var key = 'fm_restore_rollback_v1', proto = window.Storage && window.Storage.prototype;
+  if (!proto) return;
+  ['setItem', 'removeItem', 'clear'].forEach(function (name) {
+    var original = proto[name];
+    proto[name] = function () {
+      if (this === window.localStorage && !window.__aymRestoreOwnJournal && this.getItem(key) !== null) {
+        throw new Error('Restore in progress or recovery pending');
+      }
+      return original.apply(this, arguments);
+    };
+  });
 })();
 </script>
 <script>
@@ -13098,11 +13115,11 @@ window.aymSyncBeforeBackup = async function () {
   try {
     if (typeof isAdmin === 'function' && isAdmin()) {
       if (typeof window.aymPushMessageNow === 'function' && window.aymMessageSyncReady && window.aymMessageSyncReady()) {
-        await window.aymPushMessageNow();
+        return (await window.aymPushMessageNow()) === true;
       } else if (typeof window.aymPullNow === 'function') {
         await window.aymPullNow();
       }
-      return true;
+      return false; // Pull may be skipped or fail; do not claim it was verified.
     }
     if (window.aymPartyReadOnlyCloud && window.AYMPartyCloud && typeof window.AYMPartyCloud.syncLive === 'function') {
       await window.AYMPartyCloud.syncLive(true, true);
@@ -13116,16 +13133,21 @@ window.aymSyncBeforeBackup = async function () {
 };
 
 window.aymBuildLatestBackupObject = async function (opts) {
-  var options = opts || {};
+  var backupSession = currentSession;
+  if (!backupSession) return null;
+  var backupRole = backupSession.role, backupUser = backupSession.userId, backupParty = backupSession.partyId;
+  var options = opts || {}, syncVerified = null;
   if (options.syncFirst !== false) {
-    await window.aymSyncBeforeBackup();
+    syncVerified = (await window.aymSyncBeforeBackup()) === true;
   }
+  if (currentSession !== backupSession || !currentSession || currentSession.role !== backupRole || currentSession.userId !== backupUser || currentSession.partyId !== backupParty) return null;
   var nowIso = new Date().toISOString();
   var adminMode = typeof isAdmin === 'function' && isAdmin();
   if (adminMode) {
     var adminPayload = {
       version: 21,
       backupRole: 'admin',
+      syncVerified: syncVerified,
       lastCloudSyncAt: (cloudCfg && cloudCfg.lastSync) || '',
       entries: entries,
       parties: parties,
@@ -13153,16 +13175,18 @@ window.aymBuildLatestBackupObject = async function (opts) {
   // Party-scoped latest backup: strictly contains ONLY this Party's own data!
   var myPid = '';
   try { myPid = (typeof getCurrentPartyId === 'function' && getCurrentPartyId()) || (currentSession && currentSession.partyId) || ''; } catch (_) {}
-  var ownParties = (parties || []).filter(function (p) { return p && (!myPid || String(p.id) === String(myPid)); });
-  var ownEntries = (entries || []).filter(function (e) { return e && (!myPid || String(e.partyId) === String(myPid)); });
-  var ownLoans = (loanForms || []).filter(function (f) { return f && (!myPid || String(f.partyId) === String(myPid)); });
-  var ownModRecords = (moduleRecords || []).filter(function (m) { return m && (!myPid || String(m.partyId) === String(myPid)); });
+  if (!myPid) return null;
+  var ownParties = (parties || []).filter(function (p) { return p && String(p.id) === String(myPid); });
+  var ownEntries = (entries || []).filter(function (e) { return e && String(e.partyId) === String(myPid); });
+  var ownLoans = (loanForms || []).filter(function (f) { return f && String(f.partyId) === String(myPid); });
+  var ownModRecords = (moduleRecords || []).filter(function (m) { return m && String(m.partyId) === String(myPid); });
   var onlineForms = [];
   var onlineRequests = [];
   if (options.syncFirst !== false && window.aymPartyReadOnlyCloud && window.AYMPO) {
     try { if (window.AYMPO.listMyPartyForms) onlineForms = await window.AYMPO.listMyPartyForms(); } catch (_) {}
     try { if (window.AYMPO.listMyPartyRequests) onlineRequests = await window.AYMPO.listMyPartyRequests(); } catch (_) {}
   }
+  if (currentSession !== backupSession || !currentSession || String(getCurrentPartyId() || '') !== String(myPid)) return null;
   var ownerName = (ownParties[0] && ownParties[0].name) || (currentSession && currentSession.name) || 'Party';
   var partyPayload = {
     version: 21,
@@ -13191,8 +13215,8 @@ window.aymPartyBackupBlocked = function () {
     if (window.aymPartyReadOnlyCloud) return true;
     var role = '';
     try { role = String((typeof currentSession !== 'undefined' && currentSession && currentSession.role) || ''); } catch (eRole) {}
-    return role === 'party';
-  } catch (e) { return false; }
+    return !!role && role !== 'admin';
+  } catch (e) { return true; }
 };
 window.aymPartyBackupLockMessage = function () {
   return '🔒 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ડિવાઇસમાં એ બંધ છે.';
@@ -13200,8 +13224,10 @@ window.aymPartyBackupLockMessage = function () {
 LedgerFeatures.cloud.cloudBackup = async function () {
   if (!currentSession) return showToast('🔒 પહેલા લૉગિન કરો');
   if (window.aymPartyBackupBlocked()) return showToast(window.aymPartyBackupLockMessage());
+  const backupSession = currentSession;
   showToast('🔄 ક્લાઉડ પરથી લેટેસ્ટ વિગતો ચકાસી બેકઅપ તૈયાર થાય છે…');
   const data = await window.aymBuildLatestBackupObject({ syncFirst: true });
+  if (!data || currentSession !== backupSession || !isAdmin() || window.aymPartyBackupBlocked()) return;
   const summary = data._backupSummary || aymSummarizeBackupPayload(data);
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: 'application/json'
@@ -13228,7 +13254,8 @@ LedgerFeatures.cloud.cloudBackup = async function () {
   } catch (_) {}
   try { if (typeof aymMarkBackupDone === 'function') aymMarkBackupDone(); } catch (e) {}
   try { if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus(); } catch (e) {}
-  showToast('💾 લેટેસ્ટ બેકઅપ ડાઉનલોડ થયો (કુલ ' + summary.entryCount + ' એન્ટ્રી)');
+  if (data.syncVerified === true) showToast('💾 લેટેસ્ટ બેકઅપ ડાઉનલોડ થયો (કુલ ' + summary.entryCount + ' એન્ટ્રી)');
+  else showToast('⚠️ બેકઅપ ડાઉનલોડ થયો, પણ ક્લાઉડ સિંક ચકાસી શકાયો નથી.');
   return data;
 };
 
@@ -13266,9 +13293,11 @@ window.aymUpdateSimpleBackupStatus = function () {
 };
 
 window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFileName) {
-  if (!currentSession && !inspectedPayload) return showToast('🔒 પહેલા લૉગિન કરો');
+  if (!currentSession) return showToast('🔒 પહેલા લૉગિન કરો');
   /* પાર્ટી પાસે બેકઅપની વિગત/ડાઉનલોડ પણ નહીં — એ વાંચવું એ નકલ બનાવવાનું જ કામ છે. */
-  if (window.aymPartyBackupBlocked()) return showToast(window.aymPartyBackupLockMessage());
+  if (window.aymPartyBackupBlocked() || !isAdmin()) return showToast(window.aymPartyBackupLockMessage());
+  var modalSession = currentSession, modalUser = currentSession.userId;
+  var modalAuthorized = function () { return currentSession === modalSession && isAdmin() && currentSession.userId === modalUser; };
   var modalId = 'aymLatestBackupModal';
   var old = document.getElementById(modalId);
   if (old) old.remove();
@@ -13302,6 +13331,7 @@ window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFi
 
   var bodyEl = wrap.querySelector('#aymBkpModalBody');
   function renderSummary(payload) {
+    if (!modalAuthorized() || !payload) { wrap.remove(); return; }
     var s = (payload && payload._backupSummary) || aymSummarizeBackupPayload(payload || {});
     var lastSavedStamp = Number(localStorage.getItem('fm_last_backup_v1') || 0);
     var roleBadge = s.backupRole === 'party'
@@ -13319,6 +13349,7 @@ window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFi
       : '<tr><td colspan="4" style="padding:12px;text-align:center;color:#6b7e78;">હજુ કોઈ એન્ટ્રી નથી.</td></tr>';
 
     bodyEl.innerHTML =
+      (payload.syncVerified !== true ? '<div style="color:#a14800;font-weight:700;margin-bottom:10px;">⚠️ ક્લાઉડ સિંક ચકાસી શકાયો નથી.</div>' : '') +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">' +
         '<span style="background:#dff3ee;color:#085d50;font-weight:800;font-size:12.5px;padding:5px 11px;border-radius:999px;">' + roleBadge + '</span>' +
         (s.lastCloudSyncAt ? '<span style="background:#eef5f2;color:#33524a;font-size:12px;padding:5px 10px;border-radius:999px;">☁️ લેટેસ્ટ સિંક: ' + escH(new Date(s.lastCloudSyncAt).toLocaleString('gu-IN')) + '</span>' : '') +
@@ -13344,6 +13375,7 @@ window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFi
   var inspectBtn = wrap.querySelector('[data-bkp-inspect]');
   if (inspectBtn) {
     inspectBtn.onclick = function () {
+      if (!modalAuthorized()) { wrap.remove(); return; }
       var fi = document.createElement('input');
       fi.type = 'file';
       fi.accept = '.json,application/json';
@@ -13352,6 +13384,7 @@ window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFi
         if (!f) return;
         var rd = new FileReader();
         rd.onload = function (re) {
+          if (!modalAuthorized()) { wrap.remove(); return; }
           try {
             var parsed = JSON.parse(String(re.target.result || '{}'));
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('bad');
@@ -13371,14 +13404,16 @@ window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFi
   var refreshBtn = wrap.querySelector('[data-bkp-refresh]');
   if (refreshBtn) {
     refreshBtn.onclick = async function () {
+      if (!modalAuthorized()) { wrap.remove(); return; }
       refreshBtn.disabled = true;
       refreshBtn.textContent = '🔄 તાજું થાય છે…';
       var fresh = await window.aymBuildLatestBackupObject({ syncFirst: true });
+      if (!modalAuthorized() || !fresh) { wrap.remove(); return; }
       renderSummary(fresh);
       if (window.aymUpdateSimpleBackupStatus) window.aymUpdateSimpleBackupStatus();
       refreshBtn.disabled = false;
       refreshBtn.textContent = '🔄 અત્યારે તાજું કરો';
-      showToast('✅ ક્લાઉડ પરથી લેટેસ્ટ વિગતો અપડેટ થઈ');
+      showToast(fresh.syncVerified === true ? '✅ ક્લાઉડ પરથી લેટેસ્ટ વિગતો અપડેટ થઈ' : '⚠️ ક્લાઉડ સિંક ચકાસી શકાયો નથી.');
     };
   }
   var dlBtn = wrap.querySelector('[data-bkp-download]');
@@ -13401,7 +13436,11 @@ window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFi
 };
 LedgerFeatures.cloud.validateBackup = function (data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
-  const objectArrays = ['entries', 'parties', 'categories', 'users', 'messages', 'moduleRecords', 'customModules', 'loanForms', 'guarantorChangeForms', 'loanPlans'];
+  // Never treat a partial or Party-scoped file as a full replacement backup.
+  const required = ['entries', 'parties', 'categories', 'users', 'messages', 'moduleRecords', 'customModules', 'loanForms', 'guarantorChangeForms'];
+  if (data.backupRole && data.backupRole !== 'admin') return false;
+  if (required.some(key => !Object.prototype.hasOwnProperty.call(data, key))) return false;
+  const objectArrays = required.concat(['loanPlans', 'accounts', 'sectionKinds']);
   if (objectArrays.some(key => key in data && (!Array.isArray(data[key]) || data[key].some(item => !item || typeof item !== 'object' || Array.isArray(item))))) return false;
   const stringArrays = ['loanTerms', 'guarantorTerms'];
   if (stringArrays.some(key => key in data && (!Array.isArray(data[key]) || data[key].some(item => typeof item !== 'string')))) return false;
@@ -13411,18 +13450,38 @@ LedgerFeatures.cloud.validateBackup = function (data) {
 };
 LedgerFeatures.cloud.cloudRestore = function () {
   if (!isAdmin()) return showToast(window.aymPartyBackupLockMessage ? window.aymPartyBackupLockMessage() : '🔒');
+  const restoreSession = currentSession;
+  const restoreUserId = currentSession && currentSession.userId;
+  const stillAuthorized = () => currentSession === restoreSession && isAdmin() && currentSession.userId === restoreUserId;
   const input = document.createElement('input');
   input.type = 'file';
   input.accept = '.json';
   input.onchange = function (e) {
+    if (!stillAuthorized()) return;
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function (ev) {
+    reader.onload = async function (ev) {
+      if (!stillAuthorized()) return;
       try {
         const obj = JSON.parse(ev.target.result);
         if (!LedgerFeatures.cloud.validateBackup(obj)) throw new Error('Invalid backup format');
         if (!confirm('આ બેકઅપ ફાઇલમાંથી ડેટા પાછો લાવવો?\n\nહાલનો ડેટા બદલાઈ જશે.')) return;
+        if (!navigator.locks || typeof navigator.locks.request !== 'function') return showToast('⚠️ આ બ્રાઉઝરમાં સુરક્ષિત રીસ્ટોર ઉપલબ્ધ નથી.');
+        await navigator.locks.request('aym-restore-transaction-v1', { ifAvailable: true }, async function (lock) {
+        if (!lock) { showToast('⚠️ બીજા ટૅબમાં રીસ્ટોર ચાલી રહ્યો છે.'); return; }
+        if (!stillAuthorized()) return;
+        const previous = { entries, parties, categories, logoSettings, reportColSettings, users, messages,
+          moduleRecords, customModules, loanForms, guarantorChangeForms, LOAN_PLANS, LOAN_TERMS, GC_TERMS,
+          accounts: window.aymAccounts, kinds: window.aymSectionKinds,
+          entryView: typeof window.evmGetDefaultView === 'function' ? window.evmGetDefaultView() : null };
+        window.__aymRestoreOwnJournal = true;
+        try { aymRestoreJournalBegin(); } catch (_) {
+          window.__aymRestoreOwnJournal = false;
+          showToast('❌ રીસ્ટોર સંપૂર્ણ સચવાયો નથી — સ્ટોરેજ તપાસો; ડેટા ફરી ચકાસો.'); return;
+        }
+        window.__aymRestoreInProgress = true;
+        try {
         entries = obj.entries || [];
         parties = obj.parties || [];
         categories = obj.categories || [];
@@ -13432,7 +13491,9 @@ LedgerFeatures.cloud.cloudRestore = function () {
         messages = obj.messages || [];
         moduleRecords = obj.moduleRecords || [];
         customModules = obj.customModules || [];
-        if (Array.isArray(obj.accounts) && obj.accounts.length && typeof window.aymAccountsRestore === 'function') window.aymAccountsRestore(obj.accounts);
+        // The full backup's categories and modules are authoritative. Account
+        // metadata is adopted by ID, never used to replace those structures.
+        if (Array.isArray(obj.accounts) && obj.accounts.length && typeof window.aymAccountsAdopt === 'function') window.aymAccountsAdopt(obj.accounts);
         if (Array.isArray(obj.sectionKinds) && typeof window.aymKindsRestore === 'function') window.aymKindsRestore(obj.sectionKinds);
         if (obj.entryViewDefault && typeof window.evmRestoreDefault === 'function') window.evmRestoreDefault(obj.entryViewDefault);
         loanForms = obj.loanForms || [];
@@ -13440,7 +13501,29 @@ LedgerFeatures.cloud.cloudRestore = function () {
         if (obj.loanPlans && Array.isArray(obj.loanPlans) && obj.loanPlans.length) LOAN_PLANS = obj.loanPlans;
         if (obj.loanTerms && Array.isArray(obj.loanTerms)) LOAN_TERMS = normalizeLoanTerms(obj.loanTerms);
         if (obj.guarantorTerms && Array.isArray(obj.guarantorTerms)) GC_TERMS = obj.guarantorTerms;
-        persistAll();
+          if (persistAll() === false) throw new Error('Restore storage write failed');
+          // The account/kind adapters swallow storage errors; verify their writes.
+          if (Array.isArray(obj.accounts) && obj.accounts.length && localStorage.getItem(S.accounts) !== JSON.stringify(window.aymAccounts)) throw new Error('Accounts storage write failed');
+          if (Array.isArray(obj.sectionKinds) && localStorage.getItem('fm_section_kinds_v1') !== JSON.stringify(window.aymSectionKinds)) throw new Error('Kinds storage write failed');
+          if (obj.entryViewDefault && typeof window.evmGetDefaultView === 'function' && (window.evmGetDefaultView() !== obj.entryViewDefault || localStorage.getItem('fm_entry_view_default_v1') !== obj.entryViewDefault)) throw new Error('Entry view write failed');
+          localStorage.removeItem(AYM_RESTORE_JOURNAL);
+        } catch (_) {
+          entries = previous.entries; parties = previous.parties; categories = previous.categories;
+          logoSettings = previous.logoSettings; reportColSettings = previous.reportColSettings;
+          users = previous.users; messages = previous.messages; moduleRecords = previous.moduleRecords;
+          customModules = previous.customModules; loanForms = previous.loanForms; guarantorChangeForms = previous.guarantorChangeForms;
+          LOAN_PLANS = previous.LOAN_PLANS; LOAN_TERMS = previous.LOAN_TERMS; GC_TERMS = previous.GC_TERMS;
+          window.aymAccounts = previous.accounts; window.aymSectionKinds = previous.kinds;
+          try { if (previous.entryView && typeof window.evmRestoreDefault === 'function') window.evmRestoreDefault(previous.entryView); } catch (_) {}
+          try { aymRestoreJournalRollback(); } catch (_) {
+            window.__aymRestoreRecoveryBlocked = true; currentSession = null;
+            const app = document.getElementById('app'), login = document.getElementById('loginOverlay');
+            if (app) app.style.display = 'none'; if (login) login.style.display = 'flex';
+          }
+          showToast('❌ રીસ્ટોર સંપૂર્ણ સચવાયો નથી — સ્ટોરેજ તપાસો; ડેટા ફરી ચકાસો.');
+          return;
+        } finally { window.__aymRestoreInProgress = false; window.__aymRestoreOwnJournal = false; }
+        LedgerEvents.emit('data:changed');
         applyLogo();
         populatePartyList();
         refreshAllSelects();
@@ -13457,6 +13540,7 @@ LedgerFeatures.cloud.cloudRestore = function () {
         if (typeof renderGcFormList === 'function') renderGcFormList();
         if (typeof renderGcTermsList === 'function') renderGcTermsList();
         showToast('✅ રિસ્ટોર થયું');
+        });
       } catch (ex) {
         showToast('❌ ફાઇલ ખોટી છે');
       }
@@ -15451,6 +15535,7 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
    a role for the copy painter and the login-screen pull gate, and it follows the account that was
    found — never the other way round. */
 LedgerFeatures.identity.doLogin = async function () {
+  if (window.__aymRestoreRecoveryBlocked) return showToast('❌ રીસ્ટોર સંપૂર્ણ સચવાયો નથી — સ્ટોરેજ તપાસો; ડેટા ફરી ચકાસો.');
   const unEl = $('#loginUsername'), pwEl = $('#loginPassword');
   const usernameInput = (unEl && unEl.value || '').trim();
   const pw = pwEl && pwEl.value || '';
@@ -15588,6 +15673,7 @@ LedgerFeatures.identity.doLogout = function () {
     ['msgList', 'msgPartyList', 'msgPartySelector'].forEach(id => { const el = document.getElementById(id); if (el) el.replaceChildren(); });
     const msgInput = document.getElementById('msgInput'); if (msgInput) msgInput.value = '';
     window.__aymPartyReqMsgs = []; window.__aymMyReqMsgs = [];
+    const backupModal = document.getElementById('aymLatestBackupModal'); if (backupModal) backupModal.remove();
     ['customModuleTableBody','customModuleSummaryLine','moduleDetailContent','aymCheckBody','aymCheckChips','aymDistReportBody'].forEach(id => { const el = document.getElementById(id); if (el) el.replaceChildren(); });
     document.querySelectorAll('.modal-overlay,.entry-modal-overlay').forEach(modal => modal.style.display = 'none');
     closeSidebar();
@@ -22267,7 +22353,7 @@ LedgerFeatures.storage.persistAll = function () {
     save(S.guarantorTerms, GC_TERMS)
   ];
   const ok = results.every(r => r !== false);
-  LedgerEvents.emit("data:changed");
+  if (!window.__aymRestoreInProgress) LedgerEvents.emit("data:changed");
   if (ok) {
     try { if (window.__aymSaveFailCount) aymStorageWarnClear(); } catch (_) {}
   }
@@ -22530,6 +22616,72 @@ const S = {
   guarantorChangeForms: 'fm_guarantor_change_forms_v1',
   guarantorTerms: 'fm_guarantor_terms_v1'
 };
+// A write-ahead copy lets an interrupted restore be rolled back before data loads.
+const AYM_RESTORE_JOURNAL = 'fm_restore_rollback_v1';
+const AYM_RESTORE_KEYS = [S.entries, S.parties, S.categories, S.logo, S.reportCols, S.users, S.messages,
+  S.moduleRecords, S.customModules, S.accounts, S.loanForms, S.loanPlans, S.loanTerms,
+  S.guarantorChangeForms, S.guarantorTerms, 'fm_section_kinds_v1', 'fm_entry_view_default_v1'];
+function aymRestoreJournalRollback() {
+  if (!window.__aymRestoreOwnJournal) throw new Error('Restore journal is not owned by this tab');
+  const raw = localStorage.getItem(AYM_RESTORE_JOURNAL);
+  if (raw === null) return true;
+  const old = JSON.parse(raw);
+  if (!old || !Array.isArray(old.values) || old.values.length !== AYM_RESTORE_KEYS.length ||
+      old.values.some((row, i) => !Array.isArray(row) || row[0] !== AYM_RESTORE_KEYS[i] || (row[1] !== null && typeof row[1] !== 'string'))) throw new Error('Invalid restore journal');
+  // Remove only changed keys first to make space even after a quota error.
+  old.values.forEach(([key, value]) => { if (localStorage.getItem(key) !== value) localStorage.removeItem(key); });
+  old.values.forEach(([key, value]) => { if (value !== null && localStorage.getItem(key) !== value) localStorage.setItem(key, value); });
+  localStorage.removeItem(AYM_RESTORE_JOURNAL);
+  return true;
+}
+function aymRestoreJournalBegin() {
+  if (localStorage.getItem(AYM_RESTORE_JOURNAL) !== null) throw new Error('Restore recovery pending');
+  const values = AYM_RESTORE_KEYS.map(key => [key, localStorage.getItem(key)]);
+  localStorage.setItem(AYM_RESTORE_JOURNAL, JSON.stringify({ values }));
+}
+try { window.__aymRestoreRecoveryBlocked = localStorage.getItem(AYM_RESTORE_JOURNAL) !== null; }
+catch (_) { window.__aymRestoreRecoveryBlocked = true; }
+// A newly opened tab must never roll back a journal owned by another live tab.
+// Recovery requires the user to close all other app tabs first.
+window.aymRecoverInterruptedRestore = async function () {
+  if (!window.__aymRestoreRecoveryBlocked) return false;
+  if (!confirm('પહેલાં આ એપના બીજા બધા ટૅબ અને વિન્ડો બંધ કરો. પછી અધૂરા રીસ્ટોરને પાછું ફેરવવું છે?')) return false;
+  if (!navigator.locks || typeof navigator.locks.request !== 'function') return false;
+  try {
+    return await navigator.locks.request('aym-restore-transaction-v1', { ifAvailable: true }, async function (lock) {
+      if (!lock) return false;
+      try {
+        window.__aymRestoreOwnJournal = true;
+        aymRestoreJournalRollback();
+        window.__aymRestoreRecoveryBlocked = false;
+        return true;
+      } finally { window.__aymRestoreOwnJournal = false; }
+    });
+  } catch (_) { return false; }
+};
+document.addEventListener('DOMContentLoaded', function () {
+  if (!window.__aymRestoreRecoveryBlocked) return;
+  const root = document.getElementById('loginOverlay'); if (!root) return;
+  const notice = document.createElement('div');
+  notice.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;display:grid;place-content:center;padding:24px;text-align:center;gap:16px';
+  const message = document.createElement('p');
+  message.textContent = 'અધૂરો રીસ્ટોર મળ્યો છે. આ એપના બીજા બધા ટૅબ અને વિન્ડો બંધ કર્યા પછી જ ડેટા પાછો લાવો.';
+  const button = document.createElement('button'); button.type = 'button'; button.textContent = 'અધૂરો રીસ્ટોર પાછો ફેરવો';
+  button.addEventListener('click', async function () {
+    if (await window.aymRecoverInterruptedRestore()) location.reload();
+    else { message.textContent = 'રીસ્ટોર હજી પાછો ફરી શક્યો નથી. બીજા ટૅબ બંધ કરો અને સ્ટોરેજ તપાસો.'; }
+  });
+  notice.append(message, button); document.body.appendChild(notice);
+});
+window.addEventListener('storage', function (event) {
+  if (event.key !== AYM_RESTORE_JOURNAL || event.newValue === null || window.__aymRestoreOwnJournal) return;
+  window.__aymRestoreRecoveryBlocked = true;
+  try { currentSession = null; } catch (_) {}
+  const app = document.getElementById('app'), login = document.getElementById('loginOverlay');
+  if (app) app.style.display = 'none'; if (login) login.style.display = 'flex';
+  showToast('અન્ય ટૅબમાં રીસ્ટોર થઈ રહ્યો છે. આ પાનું ફરી ખોલો.');
+});
+
 const D = {
   parties: [],
   categories: [],
@@ -22574,6 +22726,7 @@ const load = (k, d) => {
   }
 };
 const save = (k, d) => {
+  if (window.__aymRestoreRecoveryBlocked) return false;
   try {
     localStorage.setItem(k, JSON.stringify(d));
     return true;
@@ -22624,7 +22777,7 @@ let entries = load(S.entries, []),
   // A shared Party QR must never resume this browser's cached Admin session.
   // The normal boot path below clears the saved session and keeps the login
   // screen visible until the Party signs in and receives their cloud snapshot.
-  currentSession = new URLSearchParams(location.search).get('login') === 'party' ? null : load(S.session, null),
+  currentSession = window.__aymRestoreRecoveryBlocked || new URLSearchParams(location.search).get('login') === 'party' ? null : load(S.session, null),
   messages = load(S.messages, []),
   loginHistory = load(S.loginHistory, []),
   moduleRecords = load(S.moduleRecords, []),
@@ -25338,7 +25491,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     var rec = JSON.parse(nsB64Decode(j.content));
     return { record: rec, sha: j.sha || '' };
   }
-  function nsSessionOn(){ try { return typeof currentSession !== 'undefined' && !!currentSession; } catch(e) { return false; } }
+  function nsSessionOn(){ try { return !window.__aymRestoreRecoveryBlocked && typeof currentSession !== 'undefined' && !!currentSession; } catch(e) { return false; } }
   function nsCloudConfigured(){
     try {
       if (typeof cloudCfg === 'undefined' || !cloudCfg) return false;
@@ -25351,6 +25504,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   }
   function nsCloudReady(){
     try {
+      if (window.__aymRestoreRecoveryBlocked) return false;
       if (typeof cloudCfg === 'undefined' || !cloudCfg) return false;
       if (!cloudCfg.autoSync) return false;
       /* Full two-way sync: any logged-in role (admin/party/viewer) may
@@ -41523,7 +41677,8 @@ body #settingsModal #settingsNoResults[hidden]{
     });
 
     qa('[data-merge]', root).forEach(function (b) {
-      b.addEventListener('click', function () {
+      b.addEventListener('click', async function () {
+        if (b.disabled) return;
         var key = b.dataset.merge;
         var sel = q('select[data-keep="' + key + '"]', root);
         if (!sel) return;
@@ -41531,12 +41686,18 @@ body #settingsModal #settingsNoResults[hidden]{
         var victims = sameMobile(key, keep).map(pid);
         if (!victims.length) return;
         if (!confirm('મર્જ કરવું છે? બેકઅપ ડાઉનલોડ થશે, પછી બધી એન્ટ્રી પસંદ કરેલા ખાતામાં આવી જશે.')) return;
-        backup();
-        victims.forEach(function (v) { mergeParties(v, keep); });
-        persist();
-        toast('✅ મર્જ થયું — ' + victims.length + ' ખાતું ભેગું કર્યું');
-        openManager();
-        refreshSwitcher();
+        var sessionBefore = G('currentSession');
+        b.disabled = true;
+        try {
+          if (!await backup() || G('currentSession') !== sessionBefore || call('isAdmin') !== true) return;
+          var nowVictims = sameMobile(key, keep).map(pid);
+          if (!partyById(keep) || JSON.stringify(nowVictims.slice().sort()) !== JSON.stringify(victims.slice().sort())) return;
+          victims.forEach(function (v) { mergeParties(v, keep); });
+          persist();
+          toast('✅ મર્જ થયું — ' + victims.length + ' ખાતું ભેગું કર્યું');
+          openManager();
+          refreshSwitcher();
+        } finally { b.disabled = false; }
       });
     });
 
@@ -41580,6 +41741,7 @@ body #settingsModal #settingsNoResults[hidden]{
 
   /* બે ખાતાં એકમાં — બધો સંદર્ભ નવા ખાતા પર ખસેડો */
   function mergeParties(fromId, intoId) {
+    if (!G('isAdmin') || call('isAdmin') !== true) { toast('🔒 ફક્ત એડમિન'); return; }
     if (!fromId || !intoId || fromId === intoId) return;
     try {
       E().forEach(function (e) { if (e && e.partyId === fromId) e.partyId = intoId; });
@@ -41597,22 +41759,22 @@ body #settingsModal #settingsNoResults[hidden]{
     } catch (e) {}
   }
 
-  function backup() {
+  async function backup() {
+    if (!G('isAdmin') || call('isAdmin') !== true) { toast('🔒 ફક્ત એડમિન'); return false; }
+    var sessionBefore = G('currentSession');
     try {
-      var data = {
-        when: new Date().toISOString(),
-        app: 'Smart Ledger',
-        parties: P(), entries: E(), users: U(),
-        loanForms: G('loanForms', []),
-        moduleRecords: G('moduleRecords', [])
-      };
+      if (typeof window.aymBuildLatestBackupObject !== 'function') return false;
+      // Snapshot the local state before mutation; do not sync after a merge starts.
+      var data = await window.aymBuildLatestBackupObject({ syncFirst: false });
+      if (G('currentSession') !== sessionBefore || call('isAdmin') !== true || !data || !LF().cloud.validateBackup(data)) return false;
       var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'ledger-backup-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    } catch (e) {}
+      return true;
+    } catch (e) { return false; }
   }
 
   /* =================================================================
