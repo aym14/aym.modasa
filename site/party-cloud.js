@@ -705,20 +705,25 @@
       if(forms<0&&requests<0)return null;
       return {forms:Math.max(0,forms),requests:Math.max(0,requests)};
     };
-    api.updateAdminPartyRequest=async function(id,status){
+    api.updateAdminPartyRequest=async function(id,status,version,expectedStatus){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       if(['new','reviewing','resolved'].indexOf(status)<0)throw new Error('Invalid request status.');
+      if(!version || typeof version !== 'string')throw new Error('વિનંતી બદલાઈ હોઈ શકે છે. ફરી લોડ કરો.');
+      if(expectedStatus != null && ['new','reviewing','resolved'].indexOf(expectedStatus)<0)throw new Error('Invalid expected request status.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
-      var response=await fetch(cfg.url+'/rest/v1/aym_party_requests?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(auth.organizationId),{method:'PATCH',headers:Object.assign({},window.supabaseHeaders(),{Prefer:'return=minimal'}),body:JSON.stringify({status:status})});
+      var filter='&updated_at=eq.'+encodeURIComponent(version)+(expectedStatus == null ? '' : '&status=eq.'+encodeURIComponent(expectedStatus));
+      var response=await fetch(cfg.url+'/rest/v1/aym_party_requests?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(auth.organizationId)+filter,{method:'PATCH',headers:Object.assign({},window.supabaseHeaders(),{Prefer:'return=representation'}),body:JSON.stringify({status:status})});
       if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(result&&result.message||'Could not update request ('+response.status+').');}
+      var rows=await response.json().catch(function(){return null;});
+      if(!Array.isArray(rows)||rows.length!==1)return false;
       broadcastChange('admin_request_status');
       partyPushSend('reply', id);
-      return true;
+      return rows[0];
     };
   }
   function loadRequestUi(){
     if(document.querySelector('script[data-aym-party-requests]'))return;
-    var script=document.createElement('script');script.src='./party-requests.js?v=party-request-live-7';script.async=true;script.dataset.aymPartyRequests='1';document.head.appendChild(script);
+    var script=document.createElement('script');script.src='./party-requests.js?v=party-request-live-8';script.async=true;script.dataset.aymPartyRequests='1';document.head.appendChild(script);
   }
   function loadMobileEmailLogin(){
     if(document.querySelector('script[data-aym-mobile-email-login]'))return;
