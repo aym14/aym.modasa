@@ -21,6 +21,8 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const MODULE_SOURCE = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
+const CODE = HTML + '\n' + MODULE_SOURCE;
 const handlers = require('./html-handlers.cjs');
 const HANDLERS = handlers.handlersTable(HTML);
 
@@ -31,20 +33,20 @@ function check(name, fn) { checks.push({ name, fn }); }
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 function between(startMark, endMark) {
-  const i = HTML.indexOf(startMark);
+  const i = CODE.indexOf(startMark);
   assert(i >= 0, 'start anchor missing: ' + startMark.slice(0, 70));
-  const j = HTML.indexOf(endMark, i);
+  const j = CODE.indexOf(endMark, i);
   assert(j > i, 'end anchor missing after ' + startMark.slice(0, 50));
-  return HTML.slice(i, j + endMark.length);
+  return CODE.slice(i, j + endMark.length);
 }
 
 /* શિપ થયેલો કોડ કાપો: start થી end સુધી, પણ end પોતે ન આવે */
 function slice(startMark, endMark) {
-  const i = HTML.indexOf(startMark);
+  const i = CODE.indexOf(startMark);
   assert(i >= 0, 'start anchor missing: ' + startMark.slice(0, 70));
-  const j = HTML.indexOf(endMark, i);
+  const j = CODE.indexOf(endMark, i);
   assert(j > i, 'end anchor missing after ' + startMark.slice(0, 50));
-  return HTML.slice(i, j);
+  return CODE.slice(i, j);
 }
 
 /* શિપ થયેલો કોડ, જેમ છે તેમ */
@@ -256,11 +258,11 @@ check('ટાઇલ markup માં છે અને handler ટેબલમા
 });
 
 check('કાર્ડ ફક્ત એડમિનને દેખાય (પાર્ટીને નહીં)', () => {
-  const from = HTML.indexOf('window.aymPromoteStatusRefresh = function () {');
+  const from = CODE.indexOf('window.aymPromoteStatusRefresh = function () {');
   assert(from >= 0, 'status-refresh anchor missing');
-  const to = HTML.indexOf('\n};', from);
+  const to = CODE.indexOf('\n};', from);
   assert(to > from, 'status-refresh end missing');
-  const fnSrc = HTML.slice(from, to + 3);
+  const fnSrc = CODE.slice(from, to + 3);
   const card = { style: {} };
   const sb = {
     console, JSON, Math, Date, Array, Object, String, Number,
@@ -279,8 +281,8 @@ check('કાર્ડ ફક્ત એડમિનને દેખાય (પ�
 check('ખાલી / ડિલીટ થયેલું ડિવાઇસ તરફ કોઈ રસ્તો નથી (કોઈ auto-promote નહીં)', () => {
   assert(!/nsFullPush\(\s*true\s*\);\s*\/\* auto/.test(HTML), 'sanity');
   /* પુશ હજી પણ એક જ જગ્યાએથી જાય — બીજી કોઈ લખાણ-જગ્યા ઉમેરાઈ નથી */
-  const defs = (HTML.match(/function nsPutCloudRecord\(/g) || []).length;
-  const uses = (HTML.match(/await nsPutCloudRecord\(/g) || []).length;
+  const defs = (CODE.match(/function nsPutCloudRecord\(/g) || []).length;
+  const uses = (CODE.match(/await nsPutCloudRecord\(/g) || []).length;
   assert(defs === 1 && uses === 1, 'cloud write must stay defined once and called from one place, got ' + defs + '/' + uses);
 });
 

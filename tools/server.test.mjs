@@ -33,6 +33,10 @@ try {
   assert.equal(homeResp.status, 200);
   const homeHtml = await homeResp.text();
   assert.ok(homeHtml.includes('Smart Ledger'), 'root serves site/index.html');
+  assert.ok(!homeHtml.includes('aym_srv_session_token_v1') && !homeHtml.includes('aymGetServerSessionToken'), 'the self-hosted Admin bearer token must not persist in web storage or have a public getter');
+  assert.ok(homeHtml.includes('window.aymServerFetch=(function(){var sessionToken=\"\"'), 'the fallback bearer token is page-memory-only for cross-origin servers without cookie access');
+  assert.ok(homeHtml.includes('/api/events-ticket/') && homeHtml.includes('?ticket='), 'the browser uses short-lived event tickets');
+  assert.ok(!homeHtml.includes('access_key='), 'the browser never places the long-lived server key in the SSE URL');
 
   // 2. Health check + token verification
   const badHealth = await fetch(`${baseUrl}/api/health`, { headers: { 'X-Access-Key': 'wrong' } });
@@ -84,6 +88,19 @@ try {
   assert.equal(get2.status, 200);
   const data2 = await get2.json();
   assert.equal(data2.record.entries.length, 2);
+
+  const casSeed = await fetch(`${baseUrl}/api/data/cas-race`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({ record: { winner: 'seed' }, expectedUpdatedAt: null }),
+  });
+  const { updatedAt: casTs } = await casSeed.json();
+  const raceWrites = await Promise.all(['first', 'second'].map((winner) => fetch(`${baseUrl}/api/data/cas-race`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'super-secret-sync-token' },
+    body: JSON.stringify({ record: { winner }, expectedUpdatedAt: casTs }),
+  })));
+  assert.deepEqual(raceWrites.map((r) => r.status).sort(), [200, 409], 'only one concurrent compare-and-swap may win');
 
   // 4. Admin Auth (/api/auth/signup, /api/auth/login, /api/auth/session, /api/auth/logout) & SMS (/api/sms/send)
   const loginBeforeSignup = await fetch(`${baseUrl}/api/auth/login`, {
@@ -284,8 +301,20 @@ try {
   assert.equal(metaJson.partyCount, 1);
   assert.ok(metaJson.updatedAt);
 
+  const legacySse = await fetch(`${baseUrl}/api/events/main?access_key=super-secret-sync-token`);
+  assert.equal(legacySse.status, 401, 'the long-lived access key is no longer accepted in the event URL');
+
+  const ticketResp = await fetch(`${baseUrl}/api/events-ticket/main`, {
+    method: 'POST',
+    headers: { 'X-Access-Key': 'super-secret-sync-token' },
+  });
+  assert.equal(ticketResp.status, 200);
+  const { ticket, expiresIn } = await ticketResp.json();
+  assert.equal(expiresIn, 60);
+  assert.ok(ticket && !ticket.includes('super-secret-sync-token'));
+
   const sseAbort = new AbortController();
-  const sseResp = await fetch(`${baseUrl}/api/events/main?access_key=super-secret-sync-token`, {
+  const sseResp = await fetch(`${baseUrl}/api/events/main?ticket=${encodeURIComponent(ticket)}`, {
     signal: sseAbort.signal,
   });
   assert.equal(sseResp.status, 200);
@@ -294,6 +323,8 @@ try {
   const firstChunk = new TextDecoder().decode((await reader.read()).value);
   assert.match(firstChunk, /event: connected/);
   sseAbort.abort();
+  const replayedTicket = await fetch(`${baseUrl}/api/events/main?ticket=${encodeURIComponent(ticket)}`);
+  assert.equal(replayedTicket.status, 401, 'event tickets are one-use');
 
   /* A Party the Admin deleted and re-added: the live file carries the new id,
      a pre-sync backup still carries the old one under the same mobile number
@@ -428,3 +459,87 @@ try {
   await new Promise((resolve) => server.close(resolve));
   await fs.rm(tmpDataDir, { recursive: true, force: true });
 }
+
+// Rate-limit IPs come from the socket unless a trusted proxy is explicitly enabled.
+async function proxyRateLimitProbe(trustProxy, expectIpRotation) {
+  const probeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aym-proxy-test-'));
+  const probe = createAppServer({ dataDir: probeDir, accessToken: 'probe-secret', trustProxy });
+  await new Promise((resolve) => probe.listen(0, '127.0.0.1', resolve));
+  const address = `http://127.0.0.1:${probe.address().port}`;
+  try {
+    const statuses = [];
+    for (let i = 1; i <= 31; i++) {
+      const response = await fetch(`${address}/api/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Forwarded-For': `198.51.100.${i}`,
+        },
+        body: JSON.stringify({ username: `invalid-${i}`, password: 'not-a-password' }),
+      });
+      statuses.push(response.status);
+    }
+    if (expectIpRotation) {
+      assert.ok(statuses.every((status) => status === 401), 'trusted proxy mode must use validated forwarded leaf IPs');
+    } else {
+      assert.equal(statuses[30], 429, 'untrusted forwarded IPs must not bypass the socket-IP limit');
+    }
+  } finally {
+    await new Promise((resolve) => probe.close(resolve));
+    await fs.rm(probeDir, { recursive: true, force: true });
+  }
+}
+await proxyRateLimitProbe(false, false);
+await proxyRateLimitProbe(true, true);
+console.log('PASS: X-Forwarded-For is ignored by default and used only with explicit TRUST_PROXY');
+
+async function unsafeWebhookProbe() {
+  const probeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'aym-webhook-test-'));
+  const outbound = [];
+  const settings = {
+    dataDir: probeDir,
+    accessToken: 'webhook-setup-secret',
+    smsProvider: 'webhook',
+    smsWebhookUrl: 'http://127.0.0.1:9/collect',
+    fetchImpl: async (url, options) => { outbound.push({ url, options }); return new Response('ok'); },
+  };
+  const probe = createAppServer(settings);
+  await new Promise((resolve) => probe.listen(0, '127.0.0.1', resolve));
+  const address = `http://127.0.0.1:${probe.address().port}`;
+  try {
+    const signup = await fetch(`${address}/api/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Access-Key': 'webhook-setup-secret' },
+      body: JSON.stringify({ username: 'hookadmin', password: 'StrongPassword123', name: 'Hook Admin', securityQuestion: 'City?', securityAnswer: 'Modasa' }),
+    });
+    assert.equal(signup.status, 201);
+    const login = await fetch(`${address}/api/auth/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'hookadmin', password: 'StrongPassword123' }),
+    });
+    const { sessionToken } = await login.json();
+    const response = await fetch(`${address}/api/sms/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken}` },
+      body: JSON.stringify({ to: '+919876543210', message: 'probe' }),
+    });
+    assert.equal(response.status, 503, 'plain HTTP webhook must be refused');
+    assert.equal(outbound.length, 0, 'the server must not dial the HTTP destination');
+
+    settings.smsWebhookUrl = 'https://sms.example.test/collect';
+    const secureResponse = await fetch(`${address}/api/sms/send`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken}` },
+      body: JSON.stringify({ to: '+919876543210', message: 'probe' }),
+    });
+    assert.equal(secureResponse.status, 200);
+    assert.equal(outbound.length, 1);
+    assert.equal(outbound[0].options.redirect, 'error', 'webhook redirects must fail instead of forwarding message data');
+    assert.ok(outbound[0].options.signal instanceof AbortSignal, 'webhook delivery must have a timeout signal');
+  } finally {
+    await new Promise((resolve) => probe.close(resolve));
+    await fs.rm(probeDir, { recursive: true, force: true });
+  }
+}
+await unsafeWebhookProbe();
+console.log('PASS: self-hosted SMS refuses HTTP webhooks and protects HTTPS delivery from redirects/timeouts');

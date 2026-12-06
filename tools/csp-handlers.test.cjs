@@ -25,6 +25,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const appSource = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
 const { keyOf, callKeyOf } = require('./csp-handlers-migrate.cjs');
 
 const checks = [];
@@ -65,7 +66,7 @@ check('ફાઇલમાં હાજર દરેક data-aym આઈડી ટ
   for (const ev of EVENT_ATTRS) {
     const re = new RegExp('data-aym-' + ev + '="([0-9a-f]{8})"', 'g');
     let m;
-    while ((m = re.exec(html))) if (!t[m[1]]) missing.push(ev + ':' + m[1]);
+    while ((m = re.exec(appSource))) if (!t[m[1]]) missing.push(ev + ':' + m[1]);
   }
   if (missing.length) throw new Error(missing.length + ' આઈડી ટેબલમાં નથી: ' + missing.slice(0, 4).join(', '));
 });
@@ -76,7 +77,7 @@ check('ટેબલમાં દરેક આઈડી ફાઇલમાં ક
   for (const ev of EVENT_ATTRS) {
     const re = new RegExp('data-aym-' + ev + '="([0-9a-f]{8})"', 'g');
     let m;
-    while ((m = re.exec(html))) used.add(m[1]);
+    while ((m = re.exec(appSource))) used.add(m[1]);
   }
   const orphans = Object.keys(t).filter((k) => !used.has(k));
   if (orphans.length) throw new Error(orphans.length + ' એન્ટ્રી ક્યાંય વપરાતી નથી: ' + orphans.slice(0, 4).join(', '));
@@ -89,7 +90,7 @@ check('દરેક આઈડી એના event+લખાણ સાથે મ�
   for (const ev of EVENT_ATTRS) {
     const re = new RegExp('data-aym-' + ev + '="([0-9a-f]{8})"', 'g');
     let m;
-    while ((m = re.exec(html))) {
+    while ((m = re.exec(appSource))) {
       const fn = t[m[1]];
       if (!fn) continue;
       /* function (event) { BODY } → BODY. દલીલવાળા function અલગ રીતે ચકાસાય છે. */
@@ -107,7 +108,7 @@ check('દલીલવાળા handler: દરેક data-aym-args માન્
   const re = /data-aym-(?:click|change|input|keydown|keyup|error)="([0-9a-f]{8})"\s+data-aym-args="([^"]*)"/g;
   const shape = /^\$\{encodeURIComponent\(JSON\.stringify\(\[([^]*?)\]\)\)\}$/;
   let m; let count = 0; const bad = [];
-  while ((m = re.exec(html))) {
+  while ((m = re.exec(appSource))) {
     count++;
     const inner = shape.exec(m[2]);
     if (!inner) { bad.push(m[1] + ': રૂપ ખોટું'); continue; }
@@ -124,7 +125,7 @@ check('દલીલવાળા handler: દરેક data-aym-args માન્
   if (count < 50) throw new Error('દલીલવાળા handler ઓછા મળ્યા: ' + count + ' (60 હોવા જોઈએ)');
   /* એ જ કી માટે એક જ કૉલ-સાઇટ હોવી જોઈએ. */
   const byKey = new Map();
-  for (const mm of html.matchAll(/data-aym-(?:click|change|input|keydown|keyup|error)="([0-9a-f]{8})"\s+data-aym-args="([^"]*)"/g)) {
+  for (const mm of appSource.matchAll(/data-aym-(?:click|change|input|keydown|keyup|error)="([0-9a-f]{8})"\s+data-aym-args="([^"]*)"/g)) {
     const prev = byKey.get(mm[1]);
     if (prev !== undefined && prev !== mm[2]) throw new Error('એક જ આઈડી બે અલગ કૉલ-સાઇટ સાથે: ' + mm[1]);
     byKey.set(mm[1], mm[2]);

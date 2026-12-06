@@ -355,7 +355,7 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
     const body = bodyOf(party, fn, '\n    };');
     assert.ok(body.includes(needle), why + ' — ' + fn);
   }
-  assert.match(party, /window\.aymPushPartyCreds = function \(\)[\s\S]{0,700}aym_phone_auth_v1/, 'the Party half lends the portal session, and only that');
+  assert.match(party, /window\.aymPushPartyCreds = function \(\)[\s\S]{0,500}partyAuthRead\(\)/, 'the Party half lends the tab-scoped portal session, and only that');
   assert.match(party, /notifyCreds: window\.aymPushPartyCreds/, 'exported for the console, so a quiet phone can be diagnosed');
   assert.ok(bodyOf(party, 'if (statusChanged && !silent)', '}').includes("partyPushKnock('reply')"), 'an answer heard in this tab still chimes');
 

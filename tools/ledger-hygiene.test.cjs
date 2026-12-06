@@ -18,6 +18,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const CODE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
 
 let passed = 0;
 const failures = [];
@@ -26,18 +27,18 @@ function check(name, fn) { checks.push({ name, fn }); }
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 function between(startMark, endMark) {
-  const i = HTML.indexOf(startMark);
+  const i = CODE.indexOf(startMark);
   assert(i >= 0, 'start anchor missing: ' + startMark.slice(0, 70));
-  const j = HTML.indexOf(endMark, i);
+  const j = CODE.indexOf(endMark, i);
   assert(j > i, 'end anchor missing after ' + startMark.slice(0, 50));
-  return HTML.slice(i, j + endMark.length);
+  return CODE.slice(i, j + endMark.length);
 }
 function slice(startMark, endMark) {
-  const i = HTML.indexOf(startMark);
+  const i = CODE.indexOf(startMark);
   assert(i >= 0, 'start anchor missing: ' + startMark.slice(0, 70));
-  const j = HTML.indexOf(endMark, i);
+  const j = CODE.indexOf(endMark, i);
   assert(j > i, 'end anchor missing after ' + startMark.slice(0, 50));
-  return HTML.slice(i, j);
+  return CODE.slice(i, j);
 }
 
 const SRC = {

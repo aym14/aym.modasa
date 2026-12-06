@@ -77,9 +77,25 @@
     return raw;
   }
   window.aymPartyErrorText = friendly;
+  var PARTY_AUTH_KEY='aym_phone_auth_v1';
+  function partyAuthRead(){
+    var value=null;
+    try{value=JSON.parse(sessionStorage.getItem(PARTY_AUTH_KEY)||'null');}catch(e){}
+    if(value){try{localStorage.removeItem(PARTY_AUTH_KEY);}catch(e){}return value;}
+    /* One-time compatibility migration for sessions created by older releases.
+       The refresh token is removed from persistent storage as soon as it is read. */
+    try{
+      var legacy=JSON.parse(localStorage.getItem(PARTY_AUTH_KEY)||'null');
+      if(legacy){sessionStorage.setItem(PARTY_AUTH_KEY,JSON.stringify(legacy));localStorage.removeItem(PARTY_AUTH_KEY);return legacy;}
+    }catch(e){}
+    return null;
+  }
+  function partyAuthWrite(value){try{sessionStorage.setItem(PARTY_AUTH_KEY,JSON.stringify(value));localStorage.removeItem(PARTY_AUTH_KEY);return true;}catch(e){return false;}}
+  function partyAuthRemove(){try{sessionStorage.removeItem(PARTY_AUTH_KEY);}catch(e){}try{localStorage.removeItem(PARTY_AUTH_KEY);}catch(e){}}
+  window.aymPartyAuthRead=partyAuthRead;window.aymPartyAuthWrite=partyAuthWrite;window.aymPartyAuthRemove=partyAuthRemove;
   function session(){try{return (typeof window.CS==='function'&&window.CS())||window.currentSession||null;}catch(e){return null;}}
   function config(){
-    var saved={};try{saved=JSON.parse(localStorage.getItem('aym_phone_auth_v1')||'{}')||{};}catch(e){}
+    var saved=partyAuthRead()||{};
     var url='';try{url=typeof window.supabaseBaseUrl==='function'?window.supabaseBaseUrl():'';}catch(e){}
     return {url:String(saved.supabaseUrl||url||'https://ixpigzyecddpzxkedlso.supabase.co').replace(/\/+$/,''),key:String(saved.publishableKey||'')};
   }
@@ -87,7 +103,7 @@
   var verifiedCache = { token: '', user: null, verifiedAt: 0 };
 
   async function partyToken(forceVerify){
-    var saved={};try{saved=JSON.parse(localStorage.getItem('aym_phone_auth_v1')||'{}')||{};}catch(e){}
+    var saved=partyAuthRead()||{};
     var cfg=config();if(!saved.portal||!saved.refresh_token||saved.supabaseUrl!==cfg.url||saved.publishableKey!==cfg.key)throw new Error('Party cloud session missing. Sign in again.');
     var auth={access_token:saved.access_token,refresh_token:saved.refresh_token,expires_in:Math.max(1,Math.floor(((saved.expires_at||0)-Date.now())/1000))};
     var refreshed=false;
@@ -95,7 +111,7 @@
       var tokenResponse=await fetch(cfg.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:saved.refresh_token})});
       auth=await tokenResponse.json().catch(function(){return null;});if(!tokenResponse.ok||!auth||!auth.access_token)throw new Error('Party cloud session expired. Sign in again.');
       saved.access_token=auth.access_token;saved.refresh_token=auth.refresh_token||saved.refresh_token;saved.expires_at=Date.now()+Number(auth.expires_in||3600)*1000;
-      try{localStorage.setItem('aym_phone_auth_v1',JSON.stringify(saved));}catch(e){}
+      partyAuthWrite(saved);
       refreshed=true;
     }
     if (!forceVerify && !refreshed && verifiedCache.token === auth.access_token && verifiedCache.user && Date.now() - verifiedCache.verifiedAt < 5 * 60 * 1000) {
@@ -237,8 +253,7 @@
       var pushCfg = null;
       try { pushCfg = JSON.parse(localStorage.getItem('fm_cloud_config_v1') || 'null'); } catch (ce) { pushCfg = null; }
       if (pushCfg && pushCfg.provider === 'supabase' && pushCfg.realtime === false) return null;
-      var saved = {};
-      try { saved = JSON.parse(localStorage.getItem('aym_phone_auth_v1') || '{}') || {}; } catch (e) { return null; }
+      var saved = partyAuthRead() || {};
       if (!saved.portal || !saved.access_token || !saved.publishableKey) return null;
       if (saved.expires_at && Number(saved.expires_at) < Date.now()) return null;
       var cfg = config();
@@ -403,7 +418,7 @@
      answers that from aym_org_members and the row's own owner. */
   window.aymPushPartyCreds = function () {
     try {
-      var saved = JSON.parse(localStorage.getItem('aym_phone_auth_v1') || '{}') || {};
+      var saved = partyAuthRead() || {};
       if (!saved.portal || !saved.access_token) return null;
       if (saved.expires_at && Number(saved.expires_at) < Date.now()) return null;
       var cfg = config();

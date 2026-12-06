@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -145,7 +146,7 @@ const VALID_DATA_KEY = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/;
    a header is strictly stronger than meta (it cannot be edited by anything already on the page).
    Kept in step with site/index.html by tools/csp-policy.test.cjs. */
 export const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; " + "script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2GdYdwCZ1EL3xZrjJoUO/hfLl/HuY+XMJFWOobvD5Nc=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-KHanj9+FLuHUmJ0Av5uwlIaiIC3/Elx/wFopj5fhhG0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-LvbOCL3sJ9ZePPuznUsoFalkWx+LeyhUa81iTXdtesc=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-SxAHUHg1/CqkTSpZKSOS52IMBv8Gi88yhcnDPByaK8Y=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cmYRua16KPp0ys4/z75qT14hDCPuIYQhdaI1SyvRuNw=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-jIPcrSZW3m6PQgtN/R/YjrYNIl1R4lqFWU10yM1U+JM=' 'sha256-jfTLmG3NwAJbtNOAeXi1JnCC0Hys0tYBzkqbkWU1SWU=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-q064CdQ2estKIDbT2/h7J/mtybTH5xOsquQVVHDcBJ4=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-y7wqkjGEmiN2q04AD/CPR4/fNb3XI2n9IkfHXIC2UcE=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; " +
+  "default-src 'self'; " + "script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-9RaRrd2YMdh9EB0+N4eZYN8JaU5eciPrAyqSCj3tdNM=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-B/xMaqK7/nJXbTTPFc5LCC6mP8oJlpuDIzGQFguCiIA=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-LvbOCL3sJ9ZePPuznUsoFalkWx+LeyhUa81iTXdtesc=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-jfTLmG3NwAJbtNOAeXi1JnCC0Hys0tYBzkqbkWU1SWU=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-l8pd2Q+j9MFqopcRDG4WBEiUtDFKDd94IjCFBERuWe8=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; " +
   "style-src 'self' 'unsafe-inline'; " + "img-src 'self' data: blob:; " +
   "font-src 'self' data:; " + "connect-src 'self' https: wss:; " +
   "object-src 'none'; " + "base-uri 'self'; " +
@@ -163,9 +164,26 @@ export function createAppServer(options = {}) {
       .map((s) => s.trim().replace(/\/+$/, ''))
       .filter(Boolean);
   const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const trustProxy = options.trustProxy === true || String(options.trustProxy ?? process.env.TRUST_PROXY ?? '').trim().toLowerCase() === 'true';
 
   const sessions = new Map(); // tokenHashHex -> { username, name, expiresAt }
   const rateLimits = new Map(); // key -> { count, resetAt }
+  const dataWriteTails = new Map(); // syncKey -> promise tail; serializes CAS + atomic rename
+  const sseTickets = new Map(); // sha256(ticket) -> { syncKey, expiresAt }; one-use, 60 seconds
+
+  async function withDataWriteLock(syncKey, work) {
+    const previous = dataWriteTails.get(syncKey) || Promise.resolve();
+    let release;
+    const tail = new Promise((resolve) => { release = resolve; });
+    dataWriteTails.set(syncKey, tail);
+    await previous.catch(() => {});
+    try {
+      return await work();
+    } finally {
+      release();
+      if (dataWriteTails.get(syncKey) === tail) dataWriteTails.delete(syncKey);
+    }
+  }
 
   function tooMany(key, limit, windowMs) {
     const now = Date.now();
@@ -181,17 +199,18 @@ export function createAppServer(options = {}) {
     return cur.count > limit;
   }
 
-  /* The LAST x-forwarded-for hop is the one our own reverse proxy appended; every
-     hop before it is whatever the caller wrote. Reading the first hop (the old
-     behaviour) let any client mint a fresh rate-limit bucket per request, so
-     every IP-keyed limit was advisory only. Falls back to the socket peer, which
-     a caller cannot forge. */
+  /* Forwarded client addresses are only trusted behind an explicitly configured
+     reverse proxy. Otherwise every request can supply its own X-Forwarded-For.
+     When enabled, validate the leaf hop (the address appended by our proxy). */
   function clientIp(req) {
-    const hops = String(req.headers['x-forwarded-for'] || '')
-      .split(',')
-      .map((value) => value.trim())
-      .filter(Boolean);
-    if (hops.length) return hops[hops.length - 1];
+    if (trustProxy) {
+      const hops = String(req.headers['x-forwarded-for'] || '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean);
+      const leaf = hops[hops.length - 1] || '';
+      if (isIP(leaf)) return leaf;
+    }
     return String(req.socket?.remoteAddress || '').trim() || 'unknown';
   }
 
@@ -551,11 +570,15 @@ export function createAppServer(options = {}) {
     if (!cfg.provider) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
 
     if (cfg.provider === 'webhook') {
-      if (!/^https?:\/\//i.test(cfg.webhookUrl)) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
+      let webhook;
+      try { webhook = new URL(cfg.webhookUrl); } catch (_) { return { ok: false, status: 503, error: 'sms_provider_not_configured' }; }
+      if (webhook.protocol !== 'https:' || webhook.username || webhook.password) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
       const headers = { 'Content-Type': 'application/json' };
       if (cfg.webhookSecret) headers['X-Webhook-Secret'] = cfg.webhookSecret;
-      const resp = await fetchImpl(cfg.webhookUrl, {
+      const resp = await fetchImpl(webhook.toString(), {
         method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(10_000),
         headers,
         body: JSON.stringify({
           to: '+' + (to.digits.length === 10 ? '91' + to.mobile10 : to.digits),
@@ -689,7 +712,7 @@ export function createAppServer(options = {}) {
           return sendJson(req, res, 400, { error: 'invalid_record' });
         }
 
-        if ('expectedUpdatedAt' in body) {
+        return await withDataWriteLock(syncKey, async () => {
           let currentUpdatedAt = null;
           try {
             const raw = await fs.readFile(filePath, 'utf8');
@@ -698,28 +721,53 @@ export function createAppServer(options = {}) {
           } catch (err) {
             if (!err || err.code !== 'ENOENT') return sendJson(req, res, 500, { error: 'storage_read_failed' });
           }
-          const expected = body.expectedUpdatedAt || null;
-          if (currentUpdatedAt !== expected) {
-            return sendJson(req, res, 409, { error: 'conflict', updatedAt: currentUpdatedAt });
+          if ('expectedUpdatedAt' in body) {
+            const expected = body.expectedUpdatedAt || null;
+            if (currentUpdatedAt !== expected) {
+              return sendJson(req, res, 409, { error: 'conflict', updatedAt: currentUpdatedAt });
+            }
           }
-        }
 
-        const updatedAt = new Date().toISOString();
-        await writeJsonAtomic(filePath, { record: body.record, updatedAt });
-        updateMetaAndNotify(syncKey, body.record, updatedAt);
-        return sendJson(req, res, 200, { ok: true, updatedAt });
+          const priorMs = currentUpdatedAt ? Date.parse(currentUpdatedAt) : 0;
+          const updatedAt = new Date(Math.max(Date.now(), Number.isFinite(priorMs) ? priorMs + 1 : 0)).toISOString();
+          await writeJsonAtomic(filePath, { record: body.record, updatedAt });
+          updateMetaAndNotify(syncKey, body.record, updatedAt);
+          return sendJson(req, res, 200, { ok: true, updatedAt });
+        });
       }
 
       return sendJson(req, res, 405, { error: 'method_not_allowed' });
     }
 
-    if (pathname.startsWith('/api/events/') && req.method === 'GET') {
+    if (pathname.startsWith('/api/events-ticket/') && req.method === 'POST') {
       const configuredToken = getAccessToken();
       if (!configuredToken) return sendJson(req, res, 503, { error: 'server_access_token_not_configured' });
-      const suppliedToken = String(req.headers['x-access-key'] || (searchParams && searchParams.get('access_key')) || '').trim();
+      const suppliedToken = String(req.headers['x-access-key'] || '').trim();
       if (!safeTokenEquals(configuredToken, suppliedToken)) {
         return sendJson(req, res, 401, { error: 'invalid_access_token' });
       }
+      let syncKey = '';
+      try {
+        syncKey = decodeURIComponent(pathname.slice('/api/events-ticket/'.length));
+      } catch (_) {
+        return sendJson(req, res, 400, { error: 'invalid_sync_key' });
+      }
+      if (!VALID_DATA_KEY.test(syncKey)) {
+        return sendJson(req, res, 400, { error: 'invalid_sync_key' });
+      }
+      if (tooMany(`sse-ticket:${clientIp(req)}`, 60, 60_000)) {
+        return sendJson(req, res, 429, { error: 'too_many_attempts' });
+      }
+      const now = Date.now();
+      if (sseTickets.size > 1000) {
+        for (const [hash, item] of sseTickets) if (item.expiresAt <= now) sseTickets.delete(hash);
+      }
+      const ticket = crypto.randomBytes(32).toString('base64url');
+      sseTickets.set(sha256Buffer(ticket).toString('hex'), { syncKey, expiresAt: now + 60_000 });
+      return sendJson(req, res, 200, { ticket, expiresIn: 60 });
+    }
+
+    if (pathname.startsWith('/api/events/') && req.method === 'GET') {
       let syncKey = '';
       try {
         syncKey = decodeURIComponent(pathname.slice('/api/events/'.length));
@@ -729,6 +777,14 @@ export function createAppServer(options = {}) {
       if (!VALID_DATA_KEY.test(syncKey)) {
         return sendJson(req, res, 400, { error: 'invalid_sync_key' });
       }
+      const rawTicket = String((searchParams && searchParams.get('ticket')) || '');
+      const ticketHash = rawTicket ? sha256Buffer(rawTicket).toString('hex') : '';
+      const ticket = ticketHash ? sseTickets.get(ticketHash) : null;
+      if (!ticket || ticket.syncKey !== syncKey || ticket.expiresAt <= Date.now()) {
+        if (ticketHash) sseTickets.delete(ticketHash);
+        return sendJson(req, res, 401, { error: 'invalid_or_expired_event_ticket' });
+      }
+      sseTickets.delete(ticketHash);
       res.writeHead(200, {
         ...corsHeaders(req),
         'Content-Type': 'text/event-stream; charset=utf-8',

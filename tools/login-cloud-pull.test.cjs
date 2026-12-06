@@ -505,6 +505,7 @@ const partyBeatBlock = (() => {
 
 function partySandbox(flags) {
   const f = flags || {};
+  const tabStore = new Map();
   const sb = {
     console, Date, JSON, Math, Promise, String, Number, encodeURIComponent,
     setTimeout: (fn, ms) => { sb.__timers.push({ fn, ms }); return sb.__timers.length; },
@@ -517,7 +518,12 @@ function partySandbox(flags) {
         supabaseUrl: 'https://acme.supabase.co', publishableKey: 'pk-anon', portal: ORG,
         access_token: 'tok-party', expires_at: f.expired ? Date.now() - 1 : Date.now() + 3600000
       }, f.saved || {})) : null,
-      setItem: () => {},
+      setItem: () => {}, removeItem: () => {},
+    },
+    sessionStorage: {
+      getItem: (k) => tabStore.has(k) ? tabStore.get(k) : null,
+      setItem: (k, v) => tabStore.set(k, String(v)),
+      removeItem: (k) => tabStore.delete(k),
     },
     WebSocket: function (url) {
       const s = this;
@@ -531,6 +537,7 @@ function partySandbox(flags) {
       ? { role: 'party', id: PARTY_REF, userId: f.userId === undefined ? ('cloud:' + ORG + ':default:' + PARTY_REF) : f.userId }
       : (f.role === null ? null : { role: f.role, id: PARTY_REF, userId: 'cloud:' + ORG + ':default:' + PARTY_REF })),
     config: () => ({ url: 'https://acme.supabase.co', key: 'pk-anon' }),
+    partyAuthRead: () => { try { return JSON.parse(tabStore.get('aym_phone_auth_v1') || sb.localStorage.getItem('aym_phone_auth_v1') || 'null'); } catch (_) { return null; } },
     partyToken: async () => { sb.__tokens.push(1); return f.tokenFail ? (() => { throw new Error('gone'); })() : { auth: { access_token: 'tok-rotated' } }; },
     broadcastChange: (tag) => { sb.__bc.push(String(tag)); },
     syncLive: (force, silent, wake) => { sb.__live.push({ force, silent, wake }); return Promise.resolve(false); },
@@ -880,7 +887,7 @@ function oneDoorChecks() {
   check('a successful login records which door this browser is behind',
     /localStorage\.setItem\('aym_login_door_v1', u\.role === 'admin' \? 'admin' : 'party'\)/.test(html));
   check('an Admin login clears the Party session it would otherwise inherit',
-    /window\.aymPartyReadOnlyCloud = false;[\s\S]{0,90}localStorage\.removeItem\('aym_phone_auth_v1'\)/.test(html));
+    /window\.aymPartyReadOnlyCloud = false;[\s\S]{0,180}window\.aymPhoneAuthRemove/.test(html));
   check('a Party restore refuses to run while the Admin door is the last one used',
     /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return;/.test(html));
   check('log-out follows the session role, not a page flag left behind by an adoption',
