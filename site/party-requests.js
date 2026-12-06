@@ -664,25 +664,47 @@
   window.AYMPartyRequests = window.AYMPartyRequests || {};
   window.AYMPartyRequests.openCloudTaskForm = openCloudTaskForm;
   window.AYMPartyRequests.showPartyForm = showPartyForm;
-  /* Where a Party goes to talk is the conversation screen, so the way to send a
-     formal request to the Admin sits in that screen's header — one tap, no tab
-     hunt, and it disappears again the moment the role changes. */
-  function ensurePartyChatRequest() {
-    if (!cloudPartySession()) return;
-    var session = null;
-    try { session = typeof window.CS === 'function' ? window.CS() : window.currentSession; } catch (_) {}
-    if (!session || session.role !== 'party') return;
-    var head = document.querySelector('#msgConversationPanel .msg-conversation-head');
-    if (!head) return;
-    if (!document.getElementById('aymprChatRequestBtn')) {
-      var btn = document.createElement('button');
-      btn.type = 'button'; btn.id = 'aymprChatRequestBtn'; btn.className = 'aympr-chat-request';
-      btn.innerHTML = '<i class="fas fa-envelope-open-text" aria-hidden="true"></i><span>એડમિને વિનંતી</span>';
-      btn.addEventListener('click', function () { showPartyForm(); });
-      head.appendChild(btn);
-    }
+  /* Messages stays strictly for chat messages; formal requests and form status
+     live in the Form section (#loanFormListView, #gcListView, and Party form tiles). */
+  function ensurePartyFormActions() {
+    var legacyChatBtn = document.getElementById('aymprChatRequestBtn');
+    if (legacyChatBtn) legacyChatBtn.remove();
+    var legacyMsgBar = document.getElementById('aymprMessageActions');
+    if (legacyMsgBar) legacyMsgBar.remove();
+    if (!window.aymPartyReadOnlyCloud) return;
+    var counts = window.aymPartySubmissionCounts || {};
+    var total = Number(counts.forms || 0) + Number(counts.requests || 0);
+    var html = '<button type="button" class="btn btn-sm" data-party-request-new style="background:#087f70;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-weight:750;cursor:pointer;">✉️ એડમિનને નવી વિનંતી</button>' +
+      '<button type="button" class="btn btn-sm" data-party-my-status style="background:#fff;color:#087f70;border:1.5px solid #087f70;border-radius:9px;padding:8px 12px;font-weight:750;cursor:pointer;">📋 મારી અરજીઓની સ્થિતિ' + (total ? ' (' + total + ')' : '') + '</button>';
+    ['loanFormListView', 'gcListView'].forEach(function (hostId) {
+      var host = document.getElementById(hostId);
+      if (!host) return;
+      var card = host.querySelector('.card');
+      if (!card) return;
+      var barId = 'aymprFormActions_' + hostId;
+      var bar = document.getElementById(barId);
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = barId;
+        bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--gray-200,#e2e2e2);background:#F4FAF8;';
+        var header = card.querySelector('.card-header');
+        if (header && header.parentNode === card) header.insertAdjacentElement('afterend', bar);
+        else card.insertBefore(bar, card.firstChild);
+      }
+      if (bar.dataset.bound !== '1') {
+        bar.dataset.bound = '1';
+        bar.addEventListener('click', function (event) {
+          var btn = event.target && event.target.closest ? event.target.closest('[data-party-request-new],[data-party-my-status]') : null;
+          if (!btn) return;
+          if (btn.hasAttribute('data-party-request-new')) showPartyForm(); else showPartyMyStatus();
+        });
+      }
+      if (bar.dataset.sig === html) return;
+      bar.dataset.sig = html;
+      bar.innerHTML = html;
+    });
   }
-  window.AYMPartyRequests.ensurePartyChatRequest = ensurePartyChatRequest;
+  window.AYMPartyRequests.ensurePartyFormActions = ensurePartyFormActions;
   window.AYMPartyRequests.showMyStatus = showPartyMyStatus;
   window.AYMPartyRequests.showRequestForm = showPartyForm;
   window.AYMPartyRequests.showApplicationForm = showApplicationForm;
@@ -691,7 +713,7 @@
   window.AYMPartyRequests.showAdminInbox = openAdminRequestInbox;
   window.AYMPartyRequests.paintInboxBadge = nsPaintAdminInboxBadge;
   window.AYMPartyRequests.mountNotifySwitch = mountPartyNotifySwitch;
-  window.AYMPartyRequests.ensureMessageActions = ensurePartyMessageActions;
+  window.AYMPartyRequests.ensureMessageActions = ensurePartyFormActions;
   document.addEventListener('click', function (event) {
     if (!cloudPartySession()) return;
     var target=event.target&&event.target.closest?event.target:null;
@@ -1905,38 +1927,6 @@
       if (window.editingGcForm) paint(); else setTimeout(paint, 260);
     }, 160);
   }
-  /* The Party's Messages screen doubles as their service desk: the two online
-     flows sit right above the thread so nothing is hidden behind a floating
-     button that the mobile layout can cover. */
-  function ensurePartyMessageActions() {
-    var view = document.getElementById('viewMessages');
-    if (!view || !window.aymPartyReadOnlyCloud) return;
-    var card = view.querySelector('.card');
-    if (!card) return;
-    var bar = document.getElementById('aymprMessageActions');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'aymprMessageActions';
-      bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--gray-200,#e2e2e2);background:#F4FAF8;';
-      var header = card.querySelector('.card-header');
-      if (header && header.parentNode === card) header.insertAdjacentElement('afterend', bar); else card.insertBefore(bar, card.firstChild);
-    }
-    var counts = window.aymPartySubmissionCounts || {};
-    var total = Number(counts.forms || 0) + Number(counts.requests || 0);
-    var html = '<button type="button" class="btn btn-sm" data-party-request-new style="background:#087f70;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-weight:750;cursor:pointer;">✉️ એડમિનને નવી વિનંતી</button>' +
-      '<button type="button" class="btn btn-sm" data-party-my-status style="background:#fff;color:#087f70;border:1.5px solid #087f70;border-radius:9px;padding:8px 12px;font-weight:750;cursor:pointer;">📋 મારી અરજીઓની સ્થિતિ' + (total ? ' (' + total + ')' : '') + '</button>';
-    if (bar.dataset.bound !== '1') {
-      bar.dataset.bound = '1';
-      bar.addEventListener('click', function (event) {
-        var btn = event.target && event.target.closest ? event.target.closest('[data-party-request-new],[data-party-my-status]') : null;
-        if (!btn) return;
-        if (btn.hasAttribute('data-party-request-new')) showPartyForm(); else showPartyMyStatus();
-      });
-    }
-    if (bar.dataset.sig === html) return;
-    bar.dataset.sig = html;
-    bar.innerHTML = html;
-  }
   function nsPaintAdminInboxBadge(){
     try {
       var count = Number(window.aymAdminInboxCount || 0);
@@ -2195,11 +2185,10 @@
          a pill left behind by a cached build is removed here. */
       var cachedPill = document.getElementById(buttonId);
       if (cachedPill) cachedPill.remove();
-      ensurePartyMessageActions();
+      ensurePartyFormActions();
       /* The ledger re-renders loan/guarantor editors on its own schedule, so the
          Party-only action labels are re-applied on every mount tick. */
       refreshPartyFormActions();
-      ensurePartyChatRequest();
       /* the reviewing flag is the server's answer, asked once and remembered */
       if (!window.aymPartyReviewChecked && window.AYMPO && typeof window.AYMPO.myReviewScope === 'function') {
         window.aymPartyReviewChecked = true;
@@ -2223,9 +2212,7 @@
     scheduleAdminInboxCount();
     adminLiveTick(false);
   }
-  /* The Messages tile opens the Party's conversation, because a request is a
-     message: the composer in that screen already delivers to the Admin (through
-     the secured request RPC) and the Admin's reply arrives in the same thread.
-     The form keeps its own button inside that screen (ensurePartyChatRequest). */
+  /* Messages stays strictly for chat messages; forms and formal requests live in
+     the Form section (ensurePartyFormActions + Party form tiles). */
   setInterval(mount, 1000); document.addEventListener('DOMContentLoaded', mount);
 })();

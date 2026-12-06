@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-9RaRrd2YMdh9EB0+N4eZYN8JaU5eciPrAyqSCj3tdNM=' 'sha256-A7Axx1XgaeAWsQLBcqVgy54sQ7NBGnaULe2A4WBVlNk=' 'sha256-B/xMaqK7/nJXbTTPFc5LCC6mP8oJlpuDIzGQFguCiIA=' 'sha256-C2N1ZSMg4/mr0J0PODtjY8Hr00tmQWCWlEVDD84JE+I=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-JIvlWrHNvcI62jSAkGppv19EjhjQzJDarfDszUYSzeo=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-LvbOCL3sJ9ZePPuznUsoFalkWx+LeyhUa81iTXdtesc=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PNcF6AWbigD08rvAn40uMWm5/WdayqT3g/ssaHjWDtg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-jfTLmG3NwAJbtNOAeXi1JnCC0Hys0tYBzkqbkWU1SWU=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-l8pd2Q+j9MFqopcRDG4WBEiUtDFKDd94IjCFBERuWe8=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+qgf6UctoJOgtLcp0SWRQt7faDb2zNDWIWaKFdQ+Beg=' 'sha256-+xFqywTY8iRc2WKMTjyPsHiZsRPyCBb5Wd1akN8OvdU=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0MPO4nqnRZxF87ZH49JSIhp1N8Y9q6zFHPO4erip4js=' 'sha256-0ag1Kp82j6xsrxdj3qbdCOUTfWKLuMbgttOz4cGyHQQ=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-8VIVvuv8HYe6mmZHcui+WJL2dBwBn2YT024etpq/G88=' 'sha256-9RaRrd2YMdh9EB0+N4eZYN8JaU5eciPrAyqSCj3tdNM=' 'sha256-BgRBVxGHlf5bCa0q1hPWOG6z1D/jJ4WS4ZZjDEATK/U=' 'sha256-CuHSjm8tk1PvmU0aNXBgS0VRqjNd6K8NNdcffEn5DSA=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-LvbOCL3sJ9ZePPuznUsoFalkWx+LeyhUa81iTXdtesc=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-MjfPmXE/JZm3rnJB5p0QONKlvX2KW7vOWRS495VmBW8=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-OwqoD7VWQMVzK6lvBgtZV7tDPYU1Y+48LYIzniD0/xM=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RYJ5p5wpiOTc2cxDMGxBZg3aBXCOZOm9dhKJ7m2Dk8E=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-T4nHmNNDci9SSLJJY+kkEPF98BCqgyn9GgWsVomNC+w=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-UsW/TbKBJKdbyEY7XjtZgiBrM/Q6xw8dFHnqrOghZtU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-VYt9TLZFWosrYdsIaMRYxJOPPtLT0duzphYZDzfklkg=' 'sha256-YzClTYFct1ee+m4CHPHlmWZHoQ6CbzSH8jKNuzBnJOI=' 'sha256-ZFiBpRb7znQm1yECryrAKs29ISFuADgwsaYMCUCNh14=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-ckq26PlsWMGkeLjP9TNzpJFWQXcrstccTdWc8SFaPO8=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-gedvtUReDGC5WqL0dyZyWuxumpg6oX1g/gdeRJS7+38=' 'sha256-jx+6SsGCcjuaREIyxBzmau4TeYagL9DHQfUeQ4J1N5o=' 'sha256-pWgbkZEyep3TlXjn3e11vk9F9ig92Xtw7fJir+HRfuU=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: viewport can never scroll and no scrollbar may paint —
    these apply before the first frame (the login splash would otherwise
@@ -118,7 +118,6 @@ var AYM_HANDLERS = {
   "3c0312ae": function (event) { showVerifyMobileForm() },
   "3c837407": function (event) { syncPushToCloud() },
   "3da453c0": function (event) { evmClosePassbook() },
-  "3ddb428c": function (event) { try{' + fn + '}catch(x){} },
   "40118f18": function (event) { sidebarAction('messages') },
   "414728e7": function (event) { switchSettingsTab('update') },
   "42af84bf": function (event) { addLoanTerm() },
@@ -182,7 +181,6 @@ var AYM_HANDLERS = {
   "74aea287": function (event) { aymExcelPick() },
   "7522474f": function (event) { printLedger('gc-form') },
   "76e3ec54": function (event) { sidebarAction('entries') },
-  "77641e81": function (event) { partyAccountsSelect('' + esc2(p.id) + '') },
   "7811a281": function (event) { openModuleRecordForm() },
   "7978b406": function (event) { aymRunDataCheck() },
   "79ae9487": function (event) { resetLoanPlansToDefault() },
@@ -215,7 +213,6 @@ var AYM_HANDLERS = {
   "8e03b173": function (event) { verifySupabaseCloudOtp() },
   "9030ecf5": function (event) { doLogout() },
   "93af157a": function (event) { saveProfile() },
-  "93fcb0e6": function (event) { try{sidebarAction('loanForm')}catch(e){} },
   "94f84b7d": function (event) { closeQuickParty() },
   "95ce816a": function (event) { addLoanFormGuarantorSlot() },
   "975f9084": function (event) { aymAccountCancel() },
@@ -224,13 +221,11 @@ var AYM_HANDLERS = {
   "9b25fa64": function (event) { selectCloudProvider('supabase') },
   "9b47d157": function (event) { partyAccountsSelect(this.value) },
   "9d40ccb5": function (event) { sidebarAction('availableGuarantors') },
-  "9d6b0749": function (event) { try{' + fn + '}catch(e){} },
   "9dd9e58c": function (event) { resetLogoToDefault() },
   "9eee1b41": function (event) { recalcModuleInstallment() },
   "9fbf8a1b": function (event) { if(event.key==='Enter'){event.preventDefault();aymKindConfirm()} },
   "9fd9f762": function (event) { setAccountFilter('all',this) },
   "9fec85b4": function (event) { backToLoanFormList() },
-  "a1084677": function (event) { try{viewEntryDetail('' + esc2(e.id) + '')}catch(x){} },
   "a188e0b0": function (event) { aymUpdateSaveUrl() },
   "a1b99924": function (event) { handlePartyGroupSort('net') },
   "a1dd2106": function (event) { aymWizGo(1);document.getElementById('acctName').focus() },
@@ -10424,15 +10419,14 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
     <div class="ns-drop" data-drop>
       <button type="button" class="ns-nav-btn" data-drop-btn aria-expanded="false" aria-haspopup="true"><i class="fas fa-layer-group"></i><span>હિસાબના વિભાગ</span><i class="fas fa-chevron-down ns-chev"></i></button>
       <div class="ns-drop-panel" data-drop-panel>
-        <p class="ns-drop-title">મોડ્યુલ પસંદ કરો</p>
+        <p class="ns-drop-title">લેજર પસંદ કરો</p>
         <div id="sidebarCustomModules" class="ns-modules"></div>
       </div>
     </div>
     <div class="ns-drop" data-drop>
       <button type="button" class="ns-nav-btn" data-drop-btn aria-expanded="false" aria-haspopup="true"><i class="fas fa-file-alt"></i><span>ફોર્મ</span><i class="fas fa-chevron-down ns-chev"></i></button>
       <div class="ns-drop-panel" data-drop-panel>
-        <button type="button" id="navAvailableGuarantors" data-aym-click="9d40ccb5"><i class="fas fa-user-check"></i> ઉપલબ્ધ જામીનદાર</button>
-        <button type="button" id="navLoanForm" data-aym-click="b9dfef98"><i class="fas fa-file-invoice-dollar"></i> લોન ખાતાં</button>
+        <button type="button" id="navLoanForm" data-aym-click="b9dfef98"><i class="fas fa-file-invoice-dollar"></i> લોન અરજી ફોર્મ</button>
         <button type="button" id="navGuarantorChange" data-aym-click="c1d91ed9"><i class="fas fa-user-shield"></i> જામીનદાર બદલી ફોર્મ</button>
       </div>
     </div>
@@ -10441,6 +10435,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
     <div class="ns-drop ns-drop-end" data-drop>
       <button type="button" class="ns-nav-btn" data-drop-btn aria-expanded="false" aria-haspopup="true"><i class="fas fa-ellipsis"></i><span>વધુ</span><i class="fas fa-chevron-down ns-chev"></i></button>
       <div class="ns-drop-panel" data-drop-panel>
+        <button type="button" id="navAvailableGuarantors" data-aym-click="9d40ccb5"><i class="fas fa-user-check"></i> ઉપલબ્ધ જામીનદાર</button>
         <button type="button" id="navSettings" data-aym-click="1b5e7485"><i class="fas fa-gear"></i> Settings</button>
         <button type="button" id="navBackup" data-aym-click="72b3dc76"><i class="fas fa-download"></i> Backup Data</button>
         <button type="button" id="navRestore" data-aym-click="ee440372"><i class="fas fa-upload"></i> Restore Data</button>
@@ -10660,7 +10655,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
     <div class="card">
       <div class="card-header loan-editor-header">
         <button type="button" class="btn loan-editor-back" data-aym-click="9fec85b4"><i class="fas fa-arrow-left"></i> <span class="label">Back</span></button>
-        <span><span class="dot"></span> <i class="fas fa-file-invoice-dollar"></i> <span id="loanFormEditorTitle">લોન ખાતું</span></span>
+        <span><span class="dot"></span> <i class="fas fa-file-invoice-dollar"></i> <span id="loanFormEditorTitle">લોન અરજી ફોર્મ</span></span>
         <div class="header-actions-right">
           <button type="button" class="btn" id="btnLoanPrint" data-aym-click="f47d0987" title="આ લોન અરજી પ્રિન્ટ કરો"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button>
           
@@ -14086,7 +14081,7 @@ LedgerFeatures.loanForms.startNewLoanForm = function () {
   } catch (e) {}
   document.getElementById('loanFormListView').style.display = 'none';
   document.getElementById('loanFormEditorView').style.display = '';
-  document.getElementById('loanFormEditorTitle').textContent = 'નવું લોન ખાતું';
+  document.getElementById('loanFormEditorTitle').textContent = 'નવું લોન અરજી ફોર્મ';
   document.getElementById('btnLoanSaveDraft').style.display = '';
   document.getElementById('btnLoanSubmit').style.display = '';
   document.getElementById('btnLoanDelete').style.display = 'none';
@@ -14690,7 +14685,7 @@ LedgerFeatures.loanForms.openLoanFormById = function (id) {
   editingLoanForm = JSON.parse(JSON.stringify(f));
   document.getElementById('loanFormListView').style.display = 'none';
   document.getElementById('loanFormEditorView').style.display = '';
-  document.getElementById('loanFormEditorTitle').textContent = 'લોન ખાતું · ' + f.comNo;
+  document.getElementById('loanFormEditorTitle').textContent = 'લોન અરજી ફોર્મ · ' + f.comNo;
   renderLoanPlansTable();
   editingLoanForm.planIdx = sanitizePlanIdx(editingLoanForm.planIdx);
   loadLoanFormIntoUI(editingLoanForm);
@@ -14814,11 +14809,11 @@ LedgerFeatures.loanForms.renderLoanStageStrip = function (form) {
 LedgerFeatures.loanForms.syncLoanListChrome = function () {
   const say = function (text) { try { return typeof window.aymTranslate === 'function' ? window.aymTranslate(text) : text; } catch (_) { return text; } };
   const title = document.getElementById('loanListTitle');
-  if (title) title.textContent = say(isAdmin() ? 'લોન ખાતાં' : 'તમારી લોન');
+  if (title) title.textContent = say(isAdmin() ? 'લોન અરજી ફોર્મ' : 'મારા લોન ફોર્મ');
   const hint = document.getElementById('loanListHint');
   if (hint) hint.textContent = say(isAdmin()
-    ? 'આ લેજરની લોન છે. પાર્ટીની ઓનલાઇન અરજી ઉપરના કાર્ડમાં દેખાય છે — નિર્ણય અને લેજરમાં નાખવાનું કામ ત્યાંથી જ થાય.'
-    : 'તમારી લોન, હપ્તા અને બાકી — બધું એક જ જગ્યાએ.');
+    ? 'આ ફક્ત લોન અરજી ફોર્મની યાદી છે. પાર્ટીની ઓનલાઇન અરજી ઉપરના કાર્ડમાં દેખાય છે — લોનના લેજર હિસાબ “હિસાબ વિભાગ” માં જુઓ.'
+    : 'તમારા મોકલેલા લોન અરજી ફોર્મ અને તેની સ્થિતિ અહીં દેખાય છે.');
 };
 LedgerFeatures.loanForms.renderLoanFormsList = function () {
   const tb = document.getElementById('loanFormsTbody');
@@ -14828,16 +14823,10 @@ LedgerFeatures.loanForms.renderLoanFormsList = function () {
      the ledger's own forms), so the screen used to say "કોઈ લોન અરજી નથી" while an
      application waited in the cloud. The card above the table is that missing row. */
   try { if (typeof window.aymprPaintLoanInbox === 'function') window.aymprPaintLoanInbox(); } catch (_) {}
-  if (editingLoanForm && isLoanFormCompleted(editingLoanForm)) {
-    editingLoanForm = null;
-    document.getElementById('loanFormEditorView').style.display = 'none';
-    document.getElementById('loanFormListView').style.display = '';
-  }
   let list = [...loanForms];
-  list = list.filter(f => !isLoanFormCompleted(f));
   if (isParty() && !(typeof window.aymPerm === 'function' && window.aymPerm('loan.approve'))) {
     const pid = getCurrentPartyId();
-    list = getPartyLoanForms(pid).filter(f => !isLoanFormCompleted(f));
+    list = getPartyLoanForms(pid);
   }
   if (isViewer()) {
     list = list.filter(f => f.status !== 'accepted' || f.submittedBy === currentSession.userId);
@@ -21733,7 +21722,9 @@ function aymMapPartyRequests(rows) {
   (Array.isArray(rows) ? rows : []).forEach(r => {
     if (!r || !r.message) return;
     const subject = String(r.subject || '');
-    const isChat = subject.indexOf('📩') === 0;
+    const isChat = subject.indexOf('📩') === 0 || String(r.request_type || '') === 'message';
+    /* Messages માં ફક્ત સંદેશ જ બતાવે: ફોર્મ / સામાન્ય અરજીઓ (📌) “પાર્ટી અરજીઓ” અને “મારી અરજીઓ” માં રહે */
+    if (!isChat) return;
     out.push({
       id: 'req:' + r.id,
       __requestId: r.id,
@@ -21742,7 +21733,7 @@ function aymMapPartyRequests(rows) {
       partyName: r.party_name || 'Party',
       fromRole: 'party',
       fromName: r.party_name || 'Party',
-      text: isChat ? String(r.message) : ('📌 ' + subject + '\n' + String(r.message)),
+      text: String(r.message),
       timestamp: r.created_at,
       /* a row the Admin has not looked at yet is unread for the Admin, so the
          Messages badge says a Party is waiting instead of staying silent */
@@ -21823,16 +21814,17 @@ LedgerFeatures.messages.loadMessages = function () {
   /* Request rows ride along in both threads (never persisted to the ledger). On
      the Party side the cloud copy wins over the local echo once it arrives, so a
      message is never shown twice and always carries its real status. */
-  let feed = messages;
+  const isChatMessage = m => !!(m && !m.loanRef && !m.notificationKey);
+  let feed = messages.filter(isChatMessage);
   if (isPartySide) {
     const mine = Array.isArray(window.__aymMyReqMsgs) ? window.__aymMyReqMsgs : [];
     if (mine.length) {
       const key = m => String(m.partyId) + '|' + String(m.text || '').trim();
       const seen = new Set(mine.map(key));
-      feed = messages.filter(m => !(m && m.__aymPartySent && seen.has(key(m)))).concat(mine);
+      feed = feed.filter(m => !(m && m.__aymPartySent && seen.has(key(m)))).concat(mine);
     }
   } else if (isAdmin() && Array.isArray(window.__aymPartyReqMsgs)) {
-    feed = messages.concat(window.__aymPartyReqMsgs);
+    feed = feed.concat(window.__aymPartyReqMsgs);
   }
   if (pickerWrap) pickerWrap.style.display = 'none';
   if (inbox) inbox.classList.toggle('party-mode', isPartySide);
@@ -22122,13 +22114,14 @@ LedgerFeatures.messages.sendMessage = async function () {
 LedgerFeatures.messages.updateUnreadBadge = function () {
   if (!currentSession) return;
   if (!Array.isArray(messages)) messages = [];
+  const isChatMessage = m => !!(m && !m.loanRef && !m.notificationKey);
   let unread = 0;
   if (currentSession.role === 'party' || currentSession.role === 'viewer') {
     const pid = getCurrentPartyId();
-    if (pid) unread = messages.filter(m => m && m.partyId === pid && m.fromRole === 'admin' && !m.readByParty).length;
+    if (pid) unread = messages.filter(m => isChatMessage(m) && m.partyId === pid && m.fromRole === 'admin' && !m.readByParty).length;
   } else {
-    unread = messages.filter(m => m && m.fromRole !== 'admin' && !m.readByAdmin).length;
-    /* A Party's request rides outside the ledger and stays unread until the Admin
+    unread = messages.filter(m => isChatMessage(m) && m.fromRole !== 'admin' && !m.readByAdmin).length;
+    /* A Party's chat message rides outside the ledger and stays unread until the Admin
        opens that conversation: the badge has to say so, or nothing announces it. */
     unread += (Array.isArray(window.__aymPartyReqMsgs) ? window.__aymPartyReqMsgs : []).filter(m => m && m.requestStatus === 'new').length;
   }
@@ -24131,30 +24124,26 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       const id = btn.id;
       if (!id || !id.startsWith('navModule_')) return;
       const module = customModules.find(item => item.id === id.slice('navModule_'.length));
-      const isDistribution = module && /વિતરણ|distribution/i.test(module.name);
+      const isDistribution = module && (module.kind === 'distribution' || /વિતરણ|distribution/i.test(module.name));
       moduleActions.push({
         key: id,
         group: 'finance',
-        label: module?.isLoanModule ? 'લોનનો હિસાબ' : isDistribution ? 'વિતરણનો હિસાબ' : btn.textContent.trim(),
-        detail: isDistribution ? 'વિતરણનો હિસાબ અને ચુકવણી' : 'બાકી રકમ, હપ્તા અને ચુકવણી',
+        label: module ? module.name : btn.textContent.trim(),
+        detail: isDistribution ? 'વિતરણનો હિસાબ અને ચુકવણી' : 'લેજર પ્રમાણે હિસાબ, હપ્તા અને ચુકવણી',
         icon: 'wallet',
         nav: id,
         run: () => btn.click()
       });
     });
-    moduleActions.sort((a, b) => {
-      const priority = item => item.label === 'વિતરણનો હિસાબ' ? 0 : item.label === 'લોનનો હિસાબ' ? 1 : 2;
-      return priority(a) - priority(b);
+    result.push({
+      key: 'partyAccounts',
+      group: 'finance',
+      label: 'હિસાબ વિભાગ',
+      detail: 'લેજર પ્રમાણે હિસાબો',
+      icon: 'wallet',
+      run: () => { if (typeof openPartyAccounts === 'function') openPartyAccounts(); }
     });
-    const standardModules = moduleActions.filter(item => item.label === 'વિતરણનો હિસાબ' || item.label === 'લોનનો હિસાબ');
-    const otherModules = moduleActions.filter(item => item.label !== 'વિતરણનો હિસાબ' && item.label !== 'લોનનો હિસાબ');
-    const canonicalModules = new Set();
-    result.push(...standardModules.filter(item => {
-      if (item.label !== 'વિતરણનો હિસાબ' && item.label !== 'લોનનો હિસાબ') return true;
-      if (canonicalModules.has(item.label)) return false;
-      canonicalModules.add(item.label);
-      return true;
-    }));
+    result.push(...moduleActions);
     if (isParty() || isViewer()) result.push({
       key: 'partyDownload',
       group: 'finance',
@@ -24163,8 +24152,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       icon: 'download',
       run: () => downloadMyData()
     });
-    result.push(...otherModules);
-    [['availableGuarantors', 'ઉપલબ્ધ જામીનદાર', 'પાર્ટી અને જામીનની માહિતી', 'users', 'navAvailableGuarantors'], ['loanForm', 'લોન અરજી', 'અરજી, વિગતો અને સ્થિતિ', 'file-invoice-dollar', 'navLoanForm'], ['guarantorChange', 'જામીન બદલવાનું ફોર્મ', 'ફોર્મ, જામીનદારની માહિતી', 'user-shield', 'navGuarantorChange']].forEach(([key, label, detail, icon, nav]) => result.push({
+    [['loanForm', 'લોન અરજી ફોર્મ', 'લોન અરજી ફોર્મ અને સ્થિતિ', 'file-invoice-dollar', 'navLoanForm'], ['guarantorChange', 'જામીન બદલવાનું ફોર્મ', 'ફોર્મ, જામીનદારની માહિતી', 'user-shield', 'navGuarantorChange']].forEach(([key, label, detail, icon, nav]) => result.push({
       key,
       group: 'forms',
       label,
@@ -24174,6 +24162,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       run: () => sidebarAction(key)
     }));
     result.push({
+      key: 'availableGuarantors',
+      group: 'manage',
+      label: 'ઉપલબ્ધ જામીનદાર',
+      detail: 'પાર્ટી અને જામીનની માહિતી',
+      icon: 'users',
+      nav: 'navAvailableGuarantors',
+      run: () => sidebarAction('availableGuarantors')
+    }, {
       key: 'messages',
       group: 'manage',
       label: 'સંદેશા',
@@ -24719,10 +24715,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   var NS_MODULE_ORDER = ['કુલ સભ્ય ફી', 'વિતરણનો હિસાબ', 'લોનનો હિસાબ'];
   function nsModuleLabel(name, mod){
     var n = (name || '').trim();
-    if (mod && mod.isLoanModule) return 'લોનનો હિસાબ';
-    if (n === 'લોન હિસાબ') return 'કુલ સભ્ય ફી';
-    if (n.indexOf('લોન') !== -1) return 'લોનનો હિસાબ';
-    if (n.indexOf('વિતરણ') !== -1) return 'વિતરણનો હિસાબ';
+    if (mod && mod.name) return String(mod.name).trim();
     return n;
   }
   function nsModuleById(id){
@@ -24735,33 +24728,30 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   function nsRelabelModules(){
     var box = document.getElementById('sidebarCustomModules');
     if(!box) return;
-    var seen = {}, items = [];
+    if (!document.getElementById('navPartyAccountsOverview')) {
+      var paBtn = document.createElement('button');
+      paBtn.type = 'button';
+      paBtn.id = 'navPartyAccountsOverview';
+      paBtn.innerHTML = '<i class="fas fa-wallet"></i> લેજર પ્રમાણે હિસાબો';
+      paBtn.addEventListener('click', function(){
+        try { if (typeof openPartyAccounts === 'function') openPartyAccounts(); } catch(e) {}
+      });
+      box.insertBefore(paBtn, box.firstChild);
+    }
     Array.prototype.forEach.call(box.querySelectorAll('button'), function(btn){
+      if (btn.id === 'navPartyAccountsOverview') return;
       var id = (btn.id || '').replace('navModule_', '');
       var mod = id ? nsModuleById(id) : null;
-      /* વિતરણ વિભાગ: નામ જેમ છે તેમ રહે, કોઈ ડુપ્લિકેટ છુપાવવાની નહીં (distribution fixpack) */
-      if (mod && mod.kind === 'distribution') { items.push({ btn: btn, label: mod.name, hide: false, rank: 2 }); return; }
-      var label = mod ? nsModuleLabel(mod.name, mod) : nsModuleLabel(btn.textContent);
-      var canonical = NS_MODULE_ORDER.indexOf(label) !== -1;
-      var hide = canonical && seen[label];
-      if (canonical) seen[label] = true;
-      items.push({ btn: btn, label: label, hide: hide, rank: canonical ? NS_MODULE_ORDER.indexOf(label) : 3 });
-    });
-    items.forEach(function(it){
-      var wantDisplay = it.hide ? 'none' : '';
-      if (it.btn.style.display !== wantDisplay) it.btn.style.display = wantDisplay;
-      if (!it.hide && it.btn.textContent.trim() !== it.label) {
-        var icon = it.btn.querySelector('i');
-        it.btn.textContent = '';
-        if (icon) it.btn.appendChild(icon);
-        it.btn.appendChild(document.createTextNode(' ' + it.label));
+      if (!mod) return;
+      if (btn.style.display === 'none') btn.style.display = '';
+      var label = String(mod.name || '').trim();
+      if (label && btn.textContent.trim() !== label) {
+        var icon = btn.querySelector('i');
+        btn.textContent = '';
+        if (icon) btn.appendChild(icon);
+        btn.appendChild(document.createTextNode(' ' + label));
       }
     });
-    var visible = items.filter(function(it){ return !it.hide; });
-    var sorted = visible.slice().sort(function(a,b){ return a.rank - b.rank; });
-    var current = Array.prototype.filter.call(box.children, function(c){ return c.tagName === 'BUTTON' && c.style.display !== 'none'; });
-    var sameOrder = current.length === sorted.length && current.every(function(c, i){ return c === sorted[i].btn; });
-    if (!sameOrder) sorted.forEach(function(it){ box.appendChild(it.btn); });
   }
   if (typeof window.renderSidebarModules === 'function' && !window.renderSidebarModules.__nsWrapped) {
     var nsOrigRender = window.renderSidebarModules;
@@ -24816,7 +24806,11 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
   function nsFindFeeModuleId(){
     try {
       if (typeof customModules !== 'undefined' && Array.isArray(customModules)) {
-        var m = customModules.find(function(x){ return !x.isLoanModule && nsModuleLabel(x.name, x) === 'કુલ સભ્ય ફી'; });
+        var m = customModules.find(function(x){
+          if (!x || x.isLoanModule) return false;
+          var n = String(x.name || '').replace(/\s+/g, '');
+          return n.indexOf('સભ્યફી') !== -1;
+        });
         return m ? m.id : null;
       }
     } catch(e) {}
@@ -27521,39 +27515,55 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
     var sh = document.getElementById('nsModuleSheet');
     if (!bd || !sh) return;
     var list = document.getElementById('nsSheetList');
-    var seen = {}, items = [];
+    var items = [];
     try {
       if (typeof customModules !== 'undefined' && Array.isArray(customModules)) {
         customModules.forEach(function(m){
-          var lab = nsModuleLabel(m.name);
-          if (seen[lab]) return;
-          seen[lab] = 1;
-          items.push({ id: m.id, label: lab });
+          if (!m || !m.id) return;
+          items.push({ id: m.id, label: String(m.name || '').trim() || 'લેજર', icon: m.icon || 'fa-layer-group' });
         });
       }
     } catch(e) {}
-    items.sort(function(a, b){
-      var x = NS_MODULE_ORDER.indexOf(a.label), y = NS_MODULE_ORDER.indexOf(b.label);
-      return (x < 0 ? 9 : x) - (y < 0 ? 9 : y);
-    });
-    var html = items.map(function(it){
-      return '<button type="button" class="ns-sheet-item" data-ns-module="' + nsEsc(it.id) + '"><i class="fas fa-layer-group"></i>' + nsEsc(it.label) + '</button>';
+    var html = '<button type="button" class="ns-sheet-item" data-ns-act="accounts"><i class="fas fa-wallet"></i>હિસાબ વિભાગ — લેજર પ્રમાણે હિસાબો</button>';
+    html += items.map(function(it){
+      return '<button type="button" class="ns-sheet-item" data-ns-module="' + nsEsc(it.id) + '"><i class="fas ' + nsEsc(it.icon) + '"></i>' + nsEsc(it.label) + '</button>';
     }).join('');
-    html += '<button type="button" class="ns-sheet-item" data-ns-act="loanForm"><i class="fas fa-file-alt"></i>લોન અરજી ફોર્મ</button>';
-    html += '<button type="button" class="ns-sheet-item" data-ns-act="reports"><i class="fas fa-chart-bar"></i>રિપોર્ટ</button>';
-    list.innerHTML = html || '<div class="fc-hint">કોઈ વિભાગ ઉપલબ્ધ નથી.</div>';
+    try {
+      if (typeof categories !== 'undefined' && Array.isArray(categories)) {
+        var usedCats = {};
+        if (typeof customModules !== 'undefined' && Array.isArray(customModules)) {
+          customModules.forEach(function(m){
+            if (!m) return;
+            if (m.givenCatId) usedCats[m.givenCatId] = 1;
+            if (m.recoveryCatId) usedCats[m.recoveryCatId] = 1;
+            if (m.penaltyCatId) usedCats[m.penaltyCatId] = 1;
+          });
+        }
+        categories.forEach(function(c){
+          if (!c || !c.id || usedCats[c.id]) return;
+          html += '<button type="button" class="ns-sheet-item" data-ns-cat="' + nsEsc(c.id) + '"><i class="fas ' + (c.type === 'income' ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down') + '"></i>' + nsEsc(c.name) + '</button>';
+        });
+      }
+    } catch(e) {}
+    list.innerHTML = html || '<div class="fc-hint">કોઈ લેજર ઉપલબ્ધ નથી.</div>';
     list.querySelectorAll('[data-ns-module]').forEach(function(b){
       b.addEventListener('click', function(){
         nsCloseModuleSheet();
         try { sidebarAction('module:' + b.getAttribute('data-ns-module')); } catch(e) {}
       });
     });
+    list.querySelectorAll('[data-ns-cat]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var cid = b.getAttribute('data-ns-cat');
+        nsCloseModuleSheet();
+        try { if (typeof openPartyAccounts === 'function') openPartyAccounts('', 'cat:' + cid); } catch(e) {}
+      });
+    });
     list.querySelectorAll('[data-ns-act]').forEach(function(b){
       b.addEventListener('click', function(){
         nsCloseModuleSheet();
         try {
-          if (b.getAttribute('data-ns-act') === 'loanForm') sidebarAction('loanForm');
-          else if (typeof openReportsGenerator === 'function') openReportsGenerator();
+          if (b.getAttribute('data-ns-act') === 'accounts' && typeof openPartyAccounts === 'function') openPartyAccounts();
         } catch(e) {}
       });
     });
@@ -27636,21 +27646,15 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
      routes through the app's own sidebarAction handlers. */
   var nsTasksSig = '';
   function nsPartyModuleItems(){
-    var seen = {}, items = [];
+    var items = [];
     try {
       if (typeof customModules !== 'undefined' && Array.isArray(customModules)) {
         customModules.forEach(function(m){
-          var lab = nsModuleLabel(m.name);
-          if (seen[lab]) return;
-          seen[lab] = 1;
-          items.push({ id: m.id, label: lab });
+          if (!m || !m.id) return;
+          items.push({ id: m.id, label: String(m.name || '').trim() || 'લેજર', icon: m.icon || '' });
         });
       }
     } catch(e) {}
-    items.sort(function(a, b){
-      var x = NS_MODULE_ORDER.indexOf(a.label), y = NS_MODULE_ORDER.indexOf(b.label);
-      return (x < 0 ? 9 : x) - (y < 0 ? 9 : y);
-    });
     return items;
   }
   function nsTaskTile(act, icon, label, sub, modId){
@@ -27708,14 +27712,14 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       var icons = { 'કુલ સભ્ય ફી': 'fa-ticket-alt', 'વિતરણનો હિસાબ': 'fa-gift', 'લોનનો હિસાબ': 'fa-landmark' };
       var subs = { 'કુલ સભ્ય ફી': 'મારી સભ્ય ફીની નોંધો', 'વિતરણનો હિસાબ': 'વિતરણની વિગત', 'લોનનો હિસાબ': 'મારી લોન અને હપ્તા' };
       var html = '<div class="ns-party-tasks-head"><i class="fas fa-th-large"></i>મારા કાર્યો</div><div class="ns-party-tasks-grid">';
-      html += nsTaskTile('accounts', 'fa-wallet', 'હિસાબ વિભાગ', 'સભ્ય ફી · વિતરણ · લોન');
+      html += nsTaskTile('accounts', 'fa-wallet', 'હિસાબ વિભાગ', 'લેજર પ્રમાણે હિસાબો');
       html += nsTaskTile('entries', 'fa-list-ul', 'મારો હિસાબ', 'બધી એન્ટ્રી અને વિગત');
       items.forEach(function(it){
-        if (it.label === 'કુલ સભ્ય ફી') return; /* હિસાબ વિભાગમાં આવી ગયું */
-        html += nsTaskTile('module', icons[it.label] || 'fa-layer-group', it.label, subs[it.label] || 'વિભાગનો હિસાબ', it.id);
+        html += nsTaskTile('module', it.icon || icons[it.label] || 'fa-layer-group', it.label, subs[it.label] || 'લેજરનો હિસાબ', it.id);
       });
       html += nsTaskTile('loanForm', 'fa-file-alt', 'લોન અરજી ફોર્મ', 'નવી લોન અરજી કરો');
       html += nsTaskTile('guarantorChange', 'fa-user-shield', 'જામીનદાર બદલી ફોર્મ', 'જામીનદાર બદલવાની અરજી');
+      if (window.aymPartyReadOnlyCloud) html += nsTaskTile('partyRequestForm', 'fa-envelope-open-text', 'વિનંતી ફોર્મ', 'એડમિનને નવી વિનંતી મોકલો');
       html += nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors', 'જામીનદારની યાદી');
       html += nsTaskTile('messages', 'fa-comments', 'સંદેશા', 'Admin સાથે વાત');
       /* what the Party sent, and where each application stands: a form that
@@ -27736,6 +27740,7 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
           try {
             if (act === 'module') sidebarAction('module:' + b.getAttribute('data-ns-task-module'));
             else if (act === 'accounts') { if (typeof openPartyAccounts === 'function') openPartyAccounts(); }
+            else if (act === 'partyRequestForm') { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showPartyForm === 'function') window.AYMPartyRequests.showPartyForm(); }
             else if (act === 'reports') { if (typeof openReportsGenerator === 'function') openReportsGenerator(); }
             else if (act === 'reviewForms') { if (typeof window.aymReviewerOpen === 'function') window.aymReviewerOpen(); }
             else if (act === 'myForms') { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showMyStatus === 'function') window.AYMPartyRequests.showMyStatus(); }
@@ -27775,10 +27780,9 @@ window.__AYM_SINGLE_FILE_NO_SW = true;
       var html = '<div class="ns-party-tasks-head"><i class="fas fa-th-large"></i>મેનુ — બધા ફંક્શન</div><div class="ns-home-grid">';
       html += nsTaskTile('entries', 'fa-list-ul', 'એન્ટ્રી — હિસાબ', 'બધી એન્ટ્રી જુઓ');
       html += nsTaskTile('add', 'fa-plus-circle', 'નવી એન્ટ્રી', 'આવક / ખર્ચ નોંધો');
-      html += nsTaskTile('accounts', 'fa-wallet', 'હિસાબ વિભાગ', 'દરેક સભ્યનું ફી · વિતરણ · લોન');
+      html += nsTaskTile('accounts', 'fa-wallet', 'હિસાબ વિભાગ', 'લેજર પ્રમાણે હિસાબો');
       items.forEach(function(it){
-        if (it.label === 'કુલ સભ્ય ફી') return; /* હિસાબ વિભાગમાં આવી ગયું */
-        html += nsTaskTile('module', icons[it.label] || 'fa-layer-group', it.label, 'વિભાગનો હિસાબ', it.id);
+        html += nsTaskTile('module', it.icon || icons[it.label] || 'fa-layer-group', it.label, 'લેજરનો હિસાબ', it.id);
       });
       html += nsTaskTile('loanForm', 'fa-file-alt', 'લોન ખાતાં', 'લોન ચઢાવો કે જુઓ');
       /* એડમિનનું પાર્ટી-અરજી ઇન્બૉક્સ પહેલાં જમણા નીચેના ખૂણામાં floating pill હતું — એ
@@ -32254,49 +32258,51 @@ var APP = { version: '1.2.176', code: 176 };
     try{ if(typeof messages!=='undefined'){ if(!Array.isArray(messages)) messages=[]; return messages; } }catch(e){}
     try{ if(!Array.isArray(window.messages)) window.messages=[]; return window.messages; }catch(e){ return []; }
   }
-  function FORMS(){
-    try{ if(typeof loanForms!=='undefined'){ if(!Array.isArray(loanForms)) loanForms=[]; return loanForms; } }catch(e){}
-    try{ if(!Array.isArray(window.loanForms)) window.loanForms=[]; return window.loanForms; }catch(e){ return []; }
-  }
+  function isChatMsg(m){ return !!(m && !m.loanRef && !m.notificationKey); }
   function isAdminRole(){ return role()==='admin'; }
   function partySide(){ return role()==='party' || role()==='viewer'; }
   function myPid(){ try{ return (typeof getCurrentPartyId==='function' && getCurrentPartyId()) || (currentSession&&currentSession.partyId) || ''; }catch(e){ return ''; } }
-  function canApprove(){ try{ return isAdminRole() || !!(window.aymPerm && aymPerm('loan.approve')); }catch(e){ return isAdminRole(); } }
-  function fmtAmt(v){ try{ if(typeof window.fmtAmt==='function'){ var r=window.fmtAmt(v); if(r) return r; } }catch(e){}
-    try{ return Number(v||0).toLocaleString('en-IN'); }catch(e){ return String(v||0); } }
-  function pendingLoans(){
-    return FORMS().filter(function(f){
-      if(!f) return false;
-      var st=String(f.status||'').toLowerCase();
-      if(st==='pending'||st==='submitted') return true;
-      if(st) return false;
-      try{ return !!f.entryId||(Array.isArray(f.statusHistory)&&f.statusHistory.some(function(h){return h&&String(h.action||'').toLowerCase()==='submitted';})); }catch(e){ return false; }
-    });
-  }
   function unreadMsgs(){
     if(!role()) return 0;
     if(partySide()){
       var p=myPid(); if(!p) return 0;
-      return MSG().filter(function(m){ return m && m.partyId===p && m.fromRole==='admin' && !m.readByParty; }).length;
+      return MSG().filter(function(m){ return isChatMsg(m) && m.partyId===p && m.fromRole==='admin' && !m.readByParty; }).length;
     }
-    return MSG().filter(function(m){ return m && m.fromRole!=='admin' && !m.readByAdmin; }).length;
+    var n = MSG().filter(function(m){ return isChatMsg(m) && m.fromRole!=='admin' && !m.readByAdmin; }).length;
+    try {
+      if (Array.isArray(window.__aymPartyReqMsgs)) {
+        n += window.__aymPartyReqMsgs.filter(function(m){ return m && m.requestStatus === 'new'; }).length;
+      }
+    } catch (_) {}
+    return n;
   }
   function saveMsgs(){ try{ if(typeof save==='function' && typeof S!=='undefined') save(S.messages, MSG()); }catch(e){} }
   function persist(){ try{ if(typeof persistAll==='function') persistAll(); }catch(e){} }
 
-  /* ---------- બેજ: ન વાંચેલા સંદેશા + બાકી લોન અરજી ---------- */
+  function cleanLegacyLoanMsgs(){
+    var msgs=MSG(), removed=false;
+    for(var i=msgs.length-1;i>=0;i--){
+      if(msgs[i] && (msgs[i].loanRef || msgs[i].notificationKey)){
+        msgs.splice(i,1);
+        removed=true;
+      }
+    }
+    if(removed){ saveMsgs(); }
+    var oldNotice=document.getElementById('aymNotice');
+    if(oldNotice) oldNotice.remove();
+  }
+
+  /* ---------- બેજ: ફક્ત ન વાંચેલા સંદેશા ---------- */
   function refreshBadge(){
     if(!role()) return;
     var u=unreadMsgs();
-    var p=canApprove()? pendingLoans().length : 0;
-    var total=u+p;
     ['sidebarUnreadBadge','unreadMsgBadge'].forEach(function(id){
       var el=document.getElementById(id);
       if(!el) return;
-      if(total>0){
-        el.textContent=String(total);
+      if(u>0){
+        el.textContent=String(u);
         el.style.display='inline-block';
-        el.title=(u?u+' નવા સંદેશા · ':'')+(p?p+' લોન અરજી બાકી':'');
+        el.title=u+' નવા સંદેશા';
       }else el.style.display='none';
     });
   }
@@ -32344,137 +32350,28 @@ var APP = { version: '1.2.176', code: 176 };
     try{ if(typeof loadMessages==='function') loadMessages(); }catch(e){}
     try{ if(typeof updateUnreadBadge==='function') updateUnreadBadge(); }catch(e){}
     try{ if(window.aymAudit) aymAudit('સંદેશા ખાલી કર્યા', who+' · '+n); }catch(e){}
-    refreshBadge(); paintNotice();
+    refreshBadge();
     toast('🗑 '+n+' સંદેશા ખાલી કર્યા');
   };
 
-  /* ---------- સંદેશ સ્ક્રીન પર લોન અરજીની પટ્ટી ---------- */
-  function noticePartyId(){
-    if(partySide()) return String(myPid()||'').trim();
-    var sel=document.getElementById('msgPartySelector');
-    return sel?String(sel.value||'').trim():'';
-  }
-  function pendingForNotice(pid){
-    pid=String(pid||'').trim();
-    if(!pid) return [];
-    var party=null;
-    try{ party=getParty(pid); }catch(e){}
-    var partyName=String(party&&party.name||'').trim().toLowerCase();
-    return pendingLoans().filter(function(f){
-      if(!f) return false;
-      var linkedPid=String(f.partyId||f.borrowerPartyId||'').trim();
-      if(linkedPid) return linkedPid===pid;
-      var borrower=String(f.borrowerName||f.partyName||'').trim().toLowerCase();
-      return !!partyName && borrower===partyName;
-    });
-  }
-  function paintNotice(){
-    var view=document.getElementById('viewMessages');
-    if(!view) return;
-    var box=document.getElementById('aymNotice');
-    var pid=canApprove()?noticePartyId():'';
-    var p=pid?pendingForNotice(pid).length:0;
-    if(!p){ if(box) box.remove(); return; }
-    if(!box){
-      box=document.createElement('div'); box.id='aymNotice'; box.className='aym-notice';
-      var tools=document.getElementById('aymMsgTools') || view.querySelector('#msgList');
-      if(tools && tools.parentNode) tools.parentNode.insertBefore(box, tools.nextSibling);
-      else view.querySelector('.card').prepend(box);
-    }
-    var html='<span>🏦 <b>'+p+'</b> લોન અરજી મંજૂરી બાકી છે</span>'+
-             '<button type="button" data-aym-click="93fcb0e6">લોન અરજી જુઓ</button>';
-    if(box.dataset.sig!==html){ box.dataset.sig=html; box.innerHTML=html; }
-  }
-  function bindNoticeRefresh(){
-    var list=document.getElementById('msgPartyList');
-    if(list && !list.dataset.loanNoticeBound){
-      list.dataset.loanNoticeBound='1';
-      list.addEventListener('click',function(event){
-        if(event.target && event.target.closest('button[data-party-id]')) setTimeout(paintNotice,0);
-      });
-    }
-    var selector=document.getElementById('msgPartySelector');
-    if(selector && !selector.dataset.loanNoticeBound){
-      selector.dataset.loanNoticeBound='1';
-      selector.addEventListener('change',function(){ setTimeout(paintNotice,0); });
-    }
-  }
-
-  /* ---------- નવી લોન અરજી → સંદેશામાં નોંધ ---------- */
-  var SEEN_KEY='fm_loan_seen_v1', scanPrimed=false;
-  function seenIds(){ try{ return JSON.parse(localStorage.getItem(SEEN_KEY)||'[]'); }catch(e){ return []; } }
-  function saveSeen(a){ try{ localStorage.setItem(SEEN_KEY, JSON.stringify(a)); }catch(e){} }
-  function scanNewLoans(){
-    var forms=FORMS(), seen=seenIds(), set={}, seenChanged=false, messagesChanged=false, created=0, msgs=MSG();
-    seen.forEach(function(i){ set[i]=1; });
-    forms.forEach(function(f){
-      if(!f||!f.id) return;
-      var st=String(f.status||'').toLowerCase();
-      var submitted=st==='pending'||st==='submitted'||st==='accepted'||st==='rejected'||st==='banned'||st==='cancelled';
-      if(!submitted&&!st){
-        try{ submitted=!!f.entryId||(Array.isArray(f.statusHistory)&&f.statusHistory.some(function(h){return h&&String(h.action||'').toLowerCase()==='submitted';})); }catch(e){}
-      }
-      if(!submitted){
-        if(set[f.id]){ delete set[f.id]; seenChanged=true; }
-        for(var j=msgs.length-1;j>=0;j--){
-          if(msgs[j]&&msgs[j].loanRef==='loan:'+f.id){ msgs.splice(j,1); messagesChanged=true; }
-        }
-        return;
-      }
-      if(st!=='pending'&&st!=='submitted'){
-        if(!set[f.id]){ set[f.id]=1; seenChanged=true; }
-        return;
-      }
-      if(set[f.id]||!canApprove()) return;
-      set[f.id]=1; seenChanged=true;
-      if(!scanPrimed) return;
-      var ref='loan:'+f.id;
-      if(msgs.some(function(m){ return m&&m.loanRef===ref; })) return;
-      var byRole='party';
-      try{ var u=(users||[]).find(function(x){ return x.id===f.submittedBy; }); if(u) byRole=u.role; }catch(e){}
-      if(byRole==='admin') return;
-      var pid=f.partyId||f.borrowerPartyId||'';
-      var pn=''; try{ var p=getParty(pid); pn=p?p.name:(f.borrowerName||''); }catch(e){}
-      msgs.push({
-        id:(typeof uid==='function'?uid():('m'+Date.now())),
-        partyId:pid, partyName:pn,
-        fromRole:'party',
-        fromName:(f.submittedByName||pn||'સભ્ય'),
-        text:'🏦 નવી લોન અરજી — '+(f.comNo||'')+' · ₹'+fmtAmt(f.amount||0)+(f.borrowerName?(' · '+f.borrowerName):''),
-        loanRef:ref,
-        timestamp:new Date().toISOString(),
-        readByAdmin:false, readByParty:true
-      });
-      created++;
-    });
-    if(seenChanged) saveSeen(Object.keys(set));
-    if(created||messagesChanged){
-      saveMsgs(); persist();
-      try{ if(typeof loadMessages==='function') loadMessages(); }catch(e){}
-    }
-    scanPrimed=true;
-  }
-
-  /* ---------- નવું આવે તો ખબર પડે ---------- */
+  /* ---------- નવો સંદેશ આવે તો ખબર પડે ---------- */
   var last=null;
   function poll(){
     if(!role()){ last=null; return; }
-    msgTools(); paintNotice(); refreshBadge();
-    var cur=unreadMsgs()+'/'+(canApprove()?pendingLoans().length:0);
+    cleanLegacyLoanMsgs();
+    msgTools(); refreshBadge();
+    var cur=unreadMsgs();
     if(last===null){ last=cur; return; }
     if(cur!==last){
-      var a=last.split('/').map(Number), b=cur.split('/').map(Number);
-      if(b[0]>a[0]) toast('📩 નવો સંદેશ આવ્યો');
-      if(b[1]>a[1]) toast('🏦 નવી લોન અરજી આવી — મંજૂરી બાકી');
-      last=cur; refreshBadge(); paintNotice();
+      if(cur>last) toast('📩 નવો સંદેશ આવ્યો');
+      last=cur; refreshBadge();
     }
   }
 
   function boot(){
-    try{ bindNoticeRefresh(); }catch(e){}
-    try{ scanNewLoans(); }catch(e){}
+    try{ cleanLegacyLoanMsgs(); }catch(e){}
     try{ msgTools(); }catch(e){}
-    try{ paintNotice(); refreshBadge(); }catch(e){}
+    try{ refreshBadge(); }catch(e){}
   }
   try{
     var ob=window.updateUnreadBadge;
@@ -33617,38 +33514,8 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   function notifyApplicant(f, status, note) {
-    try {
-      if (!Array.isArray(messages)) messages = [];
-      var notificationKey = 'loan-status:' + f.id + ':' + status;
-      if (messages.some(function (m) { return m && m.notificationKey === notificationKey; })) return;
-      var txt = status === 'accepted'
-        ? '✅ તમારી લોન અરજી ' + (f.comNo || '') + ' મંજૂર થઈ — ' + money(f.amount)
-        : '❌ તમારી લોન અરજી ' + (f.comNo || '') + ' નામંજૂર થઈ' + (note ? ' — ' + note : '');
-      var notification = {
-        id: uid2(), partyId: f.partyId || '', partyName: f.borrowerName || '',
-        fromRole: 'admin', fromName: who() || 'એડમિન', text: txt,
-        timestamp: nowISO(), readByAdmin: true, readByParty: false,
-        loanRef: 'loan:' + f.id, notificationKey: notificationKey
-      };
-      messages.push(notification);
-      if (save(S.messages, messages) === false) {
-        messages.splice(messages.indexOf(notification), 1);
-        toast('❌ નિર્ણયની સંદેશ સૂચના સચવાઈ નથી — સ્ટોરેજ તપાસો');
-        return;
-      }
-      persist();
-      try { if (typeof loadMessages === 'function') loadMessages(); } catch (e) {}
-      try { if (typeof updateUnreadBadge === 'function') updateUnreadBadge(); } catch (e) {}
-      if (typeof window.aymMessageSyncReady !== 'function' || !window.aymMessageSyncReady() || typeof window.aymPushMessageNow !== 'function') {
-        toast('⚠️ નિર્ણયની સૂચના ક્લાઉડ સુધી મોકલાઈ નથી — Cloud Sync ગોઠવો');
-        return;
-      }
-      Promise.resolve(window.aymPushMessageNow()).then(function (ok) {
-        if (!ok) toast('⚠️ નિર્ણયની સૂચના ક્લાઉડ સુધી મોકલાઈ નથી — Cloud Sync તપાસો');
-      }).catch(function () {
-        toast('⚠️ નિર્ણયની સૂચના ક્લાઉડ સુધી મોકલાઈ નથી — Cloud Sync તપાસો');
-      });
-    } catch (e) {}
+    /* લોન ફોર્મની મંજૂરી/નામંજૂરી હવે ફોર્મ સ્ટેટસમાં જ રહે છે — Messages માં નહીં */
+    return;
   }
 
   /* =================================================================
@@ -33688,7 +33555,7 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   /* =================================================================
-     8) Loan list tools: filters + archive + shortcuts
+     8) Loan list tools: form-only filters + search
      ================================================================= */
   function buildLoanListTools() {
     var card = document.querySelector('#loanFormListView .card');
@@ -33698,25 +33565,11 @@ var APP = { version: '1.2.176', code: 176 };
     div.id = 'aymLoanListTools';
     div.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px';
     div.innerHTML =
-      '<select id="aymLoanStatusFilter" style="min-height:30px;font-size:.7rem;min-width:120px"><option value="">બધી સ્થિતિ</option><option value="pending">બાકી / Pending</option><option value="accepted">મંજૂર</option><option value="rejected">નામંજૂર</option><option value="draft">ડ્રાફ્ટ</option></select>' +
-      '<input id="aymLoanSearch" type="search" placeholder="નામ / ફોર્મ નં શોધો" style="min-height:30px;font-size:.7rem;flex:1 1 140px">' +
-      '<button class="btn btn-sm" id="aymLoanArchiveBtn"><i class="fas fa-archive"></i> આર્કાઇવ</button>' +
-      '<button class="btn btn-sm" id="aymLoanToolsReport"><i class="fas fa-chart-pie"></i> રિપોર્ટ</button>' +
-      '<button class="btn btn-sm" id="aymLoanToolsExport"><i class="fas fa-file-excel"></i> Excel</button>';
+      '<select id="aymLoanStatusFilter" style="min-height:30px;font-size:.7rem;min-width:120px"><option value="">બધી સ્થિતિ</option><option value="pending">બાકી</option><option value="accepted">મંજૂર</option><option value="rejected">નામંજૂર</option><option value="draft">ડ્રાફ્ટ</option></select>' +
+      '<input id="aymLoanSearch" type="search" placeholder="નામ / ફોર્મ નં શોધો" style="min-height:30px;font-size:.7rem;flex:1 1 140px">';
     if (tw) card.insertBefore(div, tw); else card.appendChild(div);
-    var box = document.createElement('div');
-    box.id = 'aymLoanArchiveBox'; box.style.display = 'none'; box.style.marginTop = '10px';
-    card.appendChild(box);
     document.getElementById('aymLoanStatusFilter').onchange = applyLoanFilter;
     document.getElementById('aymLoanSearch').oninput = applyLoanFilter;
-    document.getElementById('aymLoanToolsReport').onclick = openLoanReport;
-    document.getElementById('aymLoanToolsExport').onclick = exportLoanCSV;
-    document.getElementById('aymLoanArchiveBtn').onclick = function () {
-      var b = document.getElementById('aymLoanArchiveBox');
-      var show = b.style.display === 'none';
-      b.style.display = show ? '' : 'none';
-      if (show) renderArchive();
-    };
   }
   function applyLoanFilter() {
     var sel = document.getElementById('aymLoanStatusFilter');
@@ -33724,27 +33577,20 @@ var APP = { version: '1.2.176', code: 176 };
     var tb = document.getElementById('loanFormsTbody');
     if (!tb) return;
     var st = sel ? sel.value : '', needle = q ? String(q.value || '').trim().toLowerCase() : '';
+    var matchMap = {
+      pending: ['બાકી', 'pending', 'લંબિત', 'तपास', 'તપાસ', 'waiting', 'review'],
+      accepted: ['મંજૂર', 'લેજરમાં', 'હપ્તા', 'પૂરી', 'accepted', 'approved', 'booked', 'repaying', 'closed', 'स्वीकृत'],
+      rejected: ['નામંજૂર', 'પાછી', 'rejected', 'withdrawn', 'अस्वीकृत'],
+      draft: ['ડ્રાફ્ટ', 'draft', 'ड्राफ्ट']
+    };
     Array.prototype.forEach.call(tb.querySelectorAll('tr'), function (tr) {
       if (tr.classList.contains('no-data')) return;
       var cells = tr.querySelectorAll('td');
       var status = cells[4] ? String(cells[4].textContent || '').toLowerCase() : '';
-      var okS = !st || status.indexOf(st) >= 0;
+      var okS = !st || (matchMap[st] ? matchMap[st].some(function (w) { return status.indexOf(w) >= 0; }) : status.indexOf(st) >= 0);
       var okQ = !needle || String(tr.textContent || '').toLowerCase().indexOf(needle) >= 0;
       tr.style.display = (okS && okQ) ? '' : 'none';
     });
-  }
-  function renderArchive() {
-    var box = document.getElementById('aymLoanArchiveBox'); if (!box) return;
-    var done = (forms() || []).filter(function (f) {
-      if (!f || !f.moduleRecordId) return false;
-      try { return isLoanFormCompleted(f); } catch (e) { return false; }
-    });
-    if (!done.length) { box.innerHTML = '<p style="font-size:.72rem;color:var(--gray-500);padding:10px">કોઈ પૂર્ણ થયેલી લોન નથી.</p>'; return; }
-    box.innerHTML = '<div style="font-weight:700;font-size:.75rem;margin-bottom:6px">📦 પૂર્ણ થયેલી લોન (' + done.length + ')</div>' +
-      '<div class="table-wrapper"><table style="font-size:.68rem"><thead><tr><th scope="col">ફોર્મ</th><th scope="col">તારીખ</th><th scope="col">નામ</th><th scope="col">રકમ</th><th scope="col">સ્થિતિ</th></tr></thead><tbody>' +
-      done.map(function (f) {
-        return '<tr><td>' + esc2(f.comNo || '—') + '</td><td>' + esc2(dstr(f.date)) + '</td><td>' + esc2(f.borrowerName || '—') + '</td><td>' + esc2(money(f.amount)) + '</td><td>✅ પૂર્ણ</td></tr>';
-      }).join('') + '</tbody></table></div>';
   }
 
   /* =================================================================
@@ -34055,6 +33901,10 @@ var APP = { version: '1.2.176', code: 176 };
     en: {
       'વિતરણ': 'Distribution', 'વિતરણનો હિસાબ': 'Distribution Ledger',
       'સારાંશ': 'Summary', 'સભ્ય ફી': 'Member fee', 'લોન': 'Loan',
+      'બધા લેજર': 'All ledgers', 'લેજર': 'Ledger', 'પ્રકાર': 'Type',
+      'વિભાગ લેજર': 'Section ledger', 'જમા લેજર': 'Income ledger', 'જાવક લેજર': 'Expense ledger',
+      'જમા / વસૂલ': 'Income / Recovered', 'જાવક / આપેલ': 'Expense / Given', 'બાકી / ચોખ્ખું': 'Outstanding / Net',
+      'ખોલો': 'Open', 'બધું જુઓ': 'View all', 'ટૂંકાવો': 'Collapse',
       'ચાલુ': 'Active', 'પૂર્ણ': 'Completed', 'બંધ': 'Close', 'બધા સભ્યો': 'All members',
       'પ્રિન્ટ': 'Print', 'Excel': 'Excel', 'રિપોર્ટ': 'Report', 'સાફ': 'Clear',
       'સભ્ય શોધો': 'Search member', 'તારીખ': 'Date', 'સભ્ય': 'Member', 'કાર્યક્રમ': 'Programme',
@@ -34075,6 +33925,10 @@ var APP = { version: '1.2.176', code: 176 };
     hi: {
       'વિતરણ': 'वितरण', 'વિતરણનો હિસાબ': 'वितरण का हिसाब',
       'સારાંશ': 'सारांश', 'સભ્ય ફી': 'सदस्य फीस', 'લોન': 'लोन',
+      'બધા લેજર': 'सभी लेज़र', 'લેજર': 'लेज़र', 'પ્રકાર': 'प्रकार',
+      'વિભાગ લેજર': 'विभाग लेज़र', 'જમા લેજર': 'जमा लेज़र', 'જાવક લેજર': 'जावक लेज़र',
+      'જમા / વસૂલ': 'जमा / वसूल', 'જાવક / આપેલ': 'जावक / दिया', 'બાકી / ચોખ્ખું': 'बाकी / शुद्ध',
+      'ખોલો': 'खोलें', 'બધું જુઓ': 'सभी देखें', 'ટૂંકાવો': 'संक्षिप्त करें',
       'ચાલુ': 'चालू', 'પૂર્ણ': 'पूर्ण', 'બંધ': 'बंद', 'બધા સભ્યો': 'सभी सदस्य',
       'પ્રિન્ટ': 'प्रिंट', 'Excel': 'एक्सेल', 'રિપોર્ટ': 'रिपोर्ट', 'સાફ': 'साफ',
       'સભ્ય શોધો': 'सदस्य खोजें', 'તારીખ': 'तारीख', 'સભ્ય': 'सदस्य', 'કાર્યક્રમ': 'कार्यक्रम',
@@ -35547,56 +35401,124 @@ var APP = { version: '1.2.176', code: 176 };
   }
 
   /* ================================================================ *
-   * 12) હિસાબ વિભાગ — સારાંશ / સભ્ય ફી / વિતરણ / લોન  (ભાગ ૩)
+   * 12) હિસાબ વિભાગ — લેજર પ્રમાણે હિસાબો (ફક્ત લેજર અને એન્ટ્રીઓ)
    * ================================================================ */
   var PA = { pid: '', tab: 'summary', from: '', to: '', q: '', all: false };
-  var PA_TABS = ['summary', 'fee', 'dist', 'loan'];
 
-  function feeCatMap() {
-    var o = {};
+  function paExcluded(e) {
+    try { if (typeof aymExcludedFromTotals === 'function' && aymExcludedFromTotals(e)) return true; } catch (_) {}
+    return false;
+  }
+  function paLedgers() {
+    var list = [], childCatIds = {};
+    mods().forEach(function (m) {
+      if (!m || !m.id) return;
+      if (m.givenCatId) childCatIds[m.givenCatId] = m.id;
+      if (m.recoveryCatId) childCatIds[m.recoveryCatId] = m.id;
+      if (m.penaltyCatId) childCatIds[m.penaltyCatId] = m.id;
+      list.push({
+        key: 'mod:' + m.id,
+        kind: 'module',
+        id: m.id,
+        name: String(m.name || 'લેજર').trim(),
+        icon: m.icon || (m.isLoanModule ? 'fa-landmark' : isDistModule(m) ? 'fa-gift' : 'fa-layer-group'),
+        mod: m
+      });
+    });
     cats().forEach(function (c) {
-      if (!c || c.type !== 'income') return;
-      if (String(c.name || '').replace(/\s+/g, '').indexOf('સભ્યફી') !== -1) o[c.id] = 1;
+      if (!c || !c.id || childCatIds[c.id]) return;
+      list.push({
+        key: 'cat:' + c.id,
+        kind: 'category',
+        id: c.id,
+        name: String(c.name || 'લેજર').trim(),
+        type: c.type || 'income',
+        icon: c.type === 'income' ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down',
+        cat: c
+      });
     });
-    return o;
+    return list;
   }
-  function paFees(pid) {
-    var m = feeCatMap();
-    return ents().filter(function (e) { return e && e.type === 'income' && m[e.categoryId] && (!pid || e.partyId === pid); })
-      .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  function paLedgerByKey(key) {
+    var all = paLedgers();
+    if (!key || key === 'summary') return null;
+    if (key === 'fee') return all.find(function (l) { return l.kind === 'category' && String(l.name || '').replace(/\s+/g, '').indexOf('સભ્યફી') !== -1; }) || null;
+    if (key === 'dist') return all.find(function (l) { return l.kind === 'module' && isDistModule(l.mod); }) || null;
+    if (key === 'loan') return all.find(function (l) { return l.kind === 'module' && l.mod && l.mod.isLoanModule; }) || null;
+    return all.find(function (l) { return l.key === key; }) || null;
   }
-  function paDistRows(pid) {
-    var byId = {}, byCat = {}, out = [];
-    distModules().forEach(function (m) { byId[m.id] = m; if (m.givenCatId) byCat[m.givenCatId] = m; if (m.recoveryCatId) byCat[m.recoveryCatId] = m; });
-    recs().forEach(function (r) {
-      if (!byId[r.moduleId]) return;
-      if (pid && r.partyId !== pid) return;
-      out.push({ kind: 'record', rec: r, date: r.date || r.loanDate || '', partyId: r.partyId, amount: Number(r.amount) || 0, paid: paidOf(r), out: outOf(r), mod: byId[r.moduleId], remarks: r.remarks || '' });
-    });
-    /* legacy / manual entries in a distribution category that are NOT linked to a record */
-    ents().forEach(function (e) {
-      if (!e || e.linkedRecordId) return;
-      var m = byCat[e.categoryId];
-      if (!m) return;
-      if (pid && e.partyId !== pid) return;
-      var given = e.categoryId === m.givenCatId;
-      out.push({ kind: 'entry', entry: e, date: e.date || '', partyId: e.partyId, amount: given ? (Number(e.amount) || 0) : 0, paid: given ? 0 : (Number(e.amount) || 0), out: 0, mod: m, remarks: e.remarks || '' });
-    });
-    return out.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  function paNormalizeTab(tab) {
+    if (!tab || tab === 'summary') return 'summary';
+    var l = paLedgerByKey(tab);
+    return l ? l.key : 'summary';
   }
-  function paLoanRows(pid) {
+  function paModuleRows(mod, pid) {
+    if (!mod) return [];
     var out = [];
-    loanFormsArr().forEach(function (f) {
-      if (!f || (pid && f.partyId !== pid)) return;
-      out.push({ kind: 'form', form: f, date: f.date || f.submittedAt || '', partyId: f.partyId, amount: Number(f.amount) || 0, paid: 0, out: 0, status: f.status || '', label: (f.comNo ? '#' + f.comNo : '') || 'અરજી' });
-    });
     recs().forEach(function (r) {
-      var m = getMod(r.moduleId);
-      if (!m || !m.isLoanModule) return;
+      if (!r || r.moduleId !== mod.id) return;
       if (pid && r.partyId !== pid) return;
-      out.push({ kind: 'record', rec: r, date: r.loanDate || r.date || '', partyId: r.partyId, amount: Number(r.amount) || 0, paid: paidOf(r), out: outOf(r), status: '', label: 'ચાલુ લોન' });
+      var pen = 0;
+      if (!isDistModule(mod)) { try { pen = Number((calcRecordPenalty(r) || {}).total) || 0; } catch (_) { pen = 0; } }
+      out.push({
+        kind: 'record',
+        rec: r,
+        date: r.loanDate || r.date || '',
+        partyId: r.partyId,
+        amount: Number(r.amount) || 0,
+        paid: paidOf(r),
+        out: outOf(r),
+        penalty: pen,
+        mod: mod,
+        remarks: r.remarks || '',
+        label: r.remarks || mod.name || ''
+      });
+    });
+    ents().forEach(function (e) {
+      if (!e || e.linkedRecordId || paExcluded(e)) return;
+      if (e.categoryId !== mod.givenCatId && e.categoryId !== mod.recoveryCatId && e.categoryId !== mod.penaltyCatId) return;
+      if (pid && e.partyId !== pid) return;
+      var given = e.categoryId === mod.givenCatId;
+      out.push({
+        kind: 'entry',
+        entry: e,
+        date: e.date || '',
+        partyId: e.partyId,
+        amount: given ? (Number(e.amount) || 0) : 0,
+        paid: given ? 0 : (Number(e.amount) || 0),
+        out: 0,
+        penalty: 0,
+        mod: mod,
+        remarks: e.remarks || '',
+        label: e.remarks || mod.name || ''
+      });
     });
     return out.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  }
+  function paCategoryRows(cat, pid) {
+    if (!cat) return [];
+    return ents().filter(function (e) {
+      if (!e || paExcluded(e)) return false;
+      if (e.categoryId !== cat.id) return false;
+      if (pid && e.partyId !== pid) return false;
+      return true;
+    }).map(function (e) {
+      return {
+        kind: 'entry',
+        entry: e,
+        date: e.date || '',
+        partyId: e.partyId,
+        type: e.type || cat.type || 'income',
+        amount: Number(e.amount) || 0,
+        paymentMode: e.paymentMode || '',
+        remarks: e.remarks || '',
+        label: e.remarks || cat.name || ''
+      };
+    }).sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+  }
+  function paRowsForLedger(ledger, pid) {
+    if (!ledger) return [];
+    return ledger.kind === 'module' ? paModuleRows(ledger.mod, pid) : paCategoryRows(ledger.cat, pid);
   }
   function paFilterByDate(list, getD) {
     return list.filter(function (x) {
@@ -35634,103 +35556,118 @@ var APP = { version: '1.2.176', code: 176 };
   function paChev() { return '<td style="text-align:right;color:#A9B6AF;"><i class="fas fa-chevron-right"></i></td>'; }
 
   function paSummaryHtml(pid) {
+    var ledgers = paLedgers();
+    if (!ledgers.length) return '<div class="aym-pa-empty">હજુ કોઈ લેજર નથી.</div>';
     if (!pid) {
-      var rows = [], tot = { f: 0, d: 0, l: 0 };
-      partiesArr().forEach(function (p) {
-        var f = sumBy(paFees(p.id), function (e) { return e.amount; });
-        var d = sumBy(paDistRows(p.id), function (x) { return x.amount; });
-        var l = sumBy(paLoanRows(p.id), function (x) { return x.amount; });
-        if (!f && !d && !l) return;
-        tot.f += f; tot.d += d; tot.l += l;
-        rows.push('<tr><td><strong>' + esc2(p.name) + '</strong><br><small style="color:#7E8F88">' + esc2(p.mobile || '') + '</small></td>' +
-          paMoneyCell(f, '#0B6B33') + paMoneyCell(d, '#B3261E') + paMoneyCell(l) +
-          '<td style="text-align:right"><button type="button" class="btn btn-primary btn-xs" data-aym-click="77641e81"><i class="fas fa-eye"></i> ' + T('જુઓ') + '</button></td></tr>');
+      var ledgerRows = [], totIn = 0, totOut = 0, totBal = 0;
+      ledgers.forEach(function (l) {
+        var rows = paRowsForLedger(l, '');
+        if (!rows.length) {
+          ledgerRows.push('<tr style="cursor:pointer" data-pa="tab" data-tab="' + esc2(l.key) + '"><td><strong><i class="fas ' + esc2(l.icon) + '" style="color:#0F6B45;margin-right:5px"></i>' + esc2(l.name) + '</strong></td>' +
+            '<td><span class="aym-badge">' + (l.kind === 'module' ? T('વિભાગ લેજર') : (l.type === 'income' ? T('જમા લેજર') : T('જાવક લેજર'))) + '</span></td>' +
+            '<td style="text-align:right">0</td>' + paMoneyCell(0, '#0B6B33') + paMoneyCell(0, '#B3261E') + paMoneyCell(0) +
+            '<td style="text-align:right"><button type="button" class="btn btn-primary btn-xs" data-pa="tab" data-tab="' + esc2(l.key) + '"><i class="fas fa-eye"></i> ' + T('જુઓ') + '</button></td></tr>');
+          return;
+        }
+        var inc = 0, exp = 0, bal = 0;
+        if (l.kind === 'module') {
+          exp = sumBy(rows, function (x) { return x.amount; });
+          inc = sumBy(rows, function (x) { return x.paid; });
+          bal = sumBy(rows, function (x) { return x.out; });
+        } else {
+          inc = sumBy(rows, function (x) { return x.type === 'income' ? x.amount : 0; });
+          exp = sumBy(rows, function (x) { return x.type !== 'income' ? x.amount : 0; });
+          bal = Math.abs(inc - exp);
+        }
+        totIn += inc; totOut += exp; totBal += (l.kind === 'module' ? bal : 0);
+        ledgerRows.push('<tr style="cursor:pointer" data-pa="tab" data-tab="' + esc2(l.key) + '"><td><strong><i class="fas ' + esc2(l.icon) + '" style="color:#0F6B45;margin-right:5px"></i>' + esc2(l.name) + '</strong></td>' +
+          '<td><span class="aym-badge ' + (l.kind === 'module' ? 'act' : 'ok') + '">' + (l.kind === 'module' ? T('વિભાગ લેજર') : (l.type === 'income' ? T('જમા લેજર') : T('જાવક લેજર'))) + '</span></td>' +
+          '<td style="text-align:right">' + rows.length + '</td>' +
+          paMoneyCell(inc, '#0B6B33') + paMoneyCell(exp, '#B3261E') + paMoneyCell(l.kind === 'module' ? bal : (inc - exp)) +
+          '<td style="text-align:right"><button type="button" class="btn btn-primary btn-xs" data-pa="tab" data-tab="' + esc2(l.key) + '"><i class="fas fa-eye"></i> ' + T('જુઓ') + '</button></td></tr>');
       });
-      if (!rows.length) return '<div class="aym-pa-empty">હજુ કોઈ સભ્યનો હિસાબ નથી.</div>';
-      return paTable([{ t: T('સભ્ય') }, { t: T('કુલ સભ્ય ફી'), align: 1 }, { t: T('વિતરણની વિગત'), align: 1 }, { t: T('લોનની વિગત'), align: 1 }, { t: '' }], rows,
-        '<td>' + T('કુલ') + '</td>' + paMoneyCell(tot.f) + paMoneyCell(tot.d) + paMoneyCell(tot.l) + '<td></td>');
-    }
-    var fees = paFees(pid), dist = paDistRows(pid), loans = paLoanRows(pid);
-    var fRows = fees.slice(0, 30).map(function (e) {
-      return '<div class="aym-pa-row" style="cursor:pointer" data-aym-click="a1084677"><span>' + fdate(e.date) + '</span><span class="m">' + esc2(e.remarks || 'સભ્ય ફી') + '</span><span>' + money(e.amount) + '</span></div>';
-    });
-    var dRows = dist.slice(0, 30).map(function (x) {
-      var fn = x.rec ? 'openModuleDetail(\'' + esc2(x.rec.id) + '\')' : (x.entry ? 'viewEntryDetail(\'' + esc2(x.entry.id) + '\')' : '');
-      return '<div class="aym-pa-row" style="cursor:pointer" data-aym-click="3ddb428c"><span>' + fdate(x.date) + '</span><span class="m">' + esc2(x.mod ? x.mod.name : '') + '</span><span>' + money(x.amount) + '</span></div>';
-    });
-    var lRows = loans.slice(0, 30).map(function (x) {
-      var fn = x.rec ? 'openModuleDetail(\'' + esc2(x.rec.id) + '\')' : (x.form ? 'openLoanFormById(\'' + esc2(x.form.id) + '\')' : '');
-      return '<div class="aym-pa-row" style="cursor:pointer" data-aym-click="3ddb428c"><span>' + fdate(x.date) + '</span><span class="m">' + esc2(x.label || '') + '</span><span>' + money(x.amount) + '</span></div>';
-    });
-    function card(title, total, rows, empty, tab, n) {
-      return '<div class="aym-pa-card"><h4><span>' + esc2(title) + '</span><b>' + money(total) + '</b></h4>' +
-        (rows.length ? rows.join('') : '<div class="aym-pa-empty" style="padding:8px">' + esc2(empty) + '</div>') +
-        (n > 0 ? '<div style="text-align:right;margin-top:6px;"><button type="button" data-pa="tab" data-tab="' + tab + '" style="background:none;border:0;color:#0F6B45;font-weight:700;font-size:.72rem;cursor:pointer;padding:2px 0;">બધું જુઓ (' + n + ') <i class="fas fa-arrow-right"></i></button></div>' : '') +
-        '</div>';
+      return paTable(
+        [{ t: T('લેજર') }, { t: T('પ્રકાર') }, { t: T('નોંધ'), align: 1 }, { t: T('જમા / વસૂલ'), align: 1 }, { t: T('જાવક / આપેલ'), align: 1 }, { t: T('બાકી / ચોખ્ખું'), align: 1 }, { t: '' }],
+        ledgerRows,
+        '<td colspan="3">' + T('કુલ') + '</td>' + paMoneyCell(totIn, '#0B6B33') + paMoneyCell(totOut, '#B3261E') + paMoneyCell(totBal) + '<td></td>'
+      );
     }
     var p = getPartyX(pid) || {};
+    var cards = ledgers.map(function (l) {
+      var rows = paRowsForLedger(l, pid);
+      if (!rows.length) return '';
+      var total = l.kind === 'module'
+        ? sumBy(rows, function (x) { return x.amount; })
+        : sumBy(rows, function (x) { return x.amount; });
+      var subTotal = l.kind === 'module'
+        ? (' · ' + T('બાકી') + ' ' + money(sumBy(rows, function (x) { return x.out; })))
+        : '';
+      var rHtml = rows.slice(0, 20).map(function (x) {
+        var openAttr = x.rec ? ('data-pa="openrec" data-id="' + esc2(x.rec.id) + '"') : (x.entry ? ('data-pa="openent" data-id="' + esc2(x.entry.id) + '"') : '');
+        var midText = l.kind === 'module'
+          ? (x.kind === 'record' ? (T('ચૂકવેલ') + ' ' + money(x.paid) + ' · ' + T('બાકી') + ' ' + money(x.out)) : esc2(x.remarks || l.name))
+          : esc2(x.remarks || l.name);
+        return '<div class="aym-pa-row" style="cursor:pointer" ' + openAttr + '><span>' + fdate(x.date) + '</span><span class="m">' + midText + '</span><span>' + money(x.amount) + '</span></div>';
+      });
+      return '<div class="aym-pa-card"><h4><span><i class="fas ' + esc2(l.icon) + '" style="color:#0F6B45;margin-right:5px"></i>' + esc2(l.name) + '</span><b>' + money(total) + esc2(subTotal) + '</b></h4>' +
+        rHtml.join('') +
+        '<div style="text-align:right;margin-top:6px;"><button type="button" data-pa="tab" data-tab="' + esc2(l.key) + '" style="background:none;border:0;color:#0F6B45;font-weight:700;font-size:.72rem;cursor:pointer;padding:2px 0;">બધું જુઓ (' + rows.length + ') <i class="fas fa-arrow-right"></i></button></div>' +
+        '</div>';
+    }).filter(Boolean);
     return '<div class="pa-head" style="margin-bottom:8px"><div class="pa-name" style="font-size:1rem;font-weight:800">' + esc2(p.name || '—') + '</div>' +
       '<div class="pa-sub" style="font-size:.7rem;color:#7E8F88">' + esc2([p.mobile, p.fatherName || p.guardianName, p.occupation].filter(Boolean).join(' · ')) + '</div></div>' +
-      card(T('કુલ સભ્ય ફી'), sumBy(fees, function (e) { return e.amount; }), fRows, 'હજુ સભ્ય ફીની કોઈ નોંધ નથી.', 'fee', fees.length) +
-      card(T('વિતરણની વિગત'), sumBy(dist, function (x) { return x.amount; }), dRows, 'વિતરણની કોઈ નોંધ નથી.', 'dist', dist.length) +
-      card(T('લોનની વિગત'), sumBy(loans, function (x) { return x.amount; }), lRows, 'કોઈ લોન અરજી નથી.', 'loan', loans.length);
+      (cards.length ? cards.join('') : '<div class="aym-pa-empty">આ સભ્યનો હજુ કોઈ લેજર હિસાબ નથી.</div>');
   }
 
-  function paFeeHtml(pid) {
-    var list = paFilterByDate(paFees(pid), function (e) { return e.date; });
+  function paLedgerDetailHtml(ledger, pid) {
+    if (!ledger) return paSummaryHtml(pid);
+    var raw = paRowsForLedger(ledger, pid);
+    var list = paFilterByDate(raw, function (x) { return x.date; });
     var shown = paSlice(list);
-    var rows = shown.map(function (e) {
-      return '<tr style="cursor:pointer" data-aym-click="a1084677"><td>' + fdate(e.date) + '</td>' +
-        (pid ? '' : '<td>' + esc2(paPartyName(e.partyId)) + '</td>') +
-        '<td>' + esc2(e.remarks || 'સભ્ય ફી') + '</td>' + paMoneyCell(e.amount, '#0B6B33') + paChev() + '</tr>';
-    });
-    var heads = [{ t: T('તારીખ') }].concat(pid ? [] : [{ t: T('સભ્ય') }], [{ t: T('વિગત') }, { t: T('રકમ'), align: 1 }, { t: '' }]);
-    var total = sumBy(list, function (e) { return e.amount; });
-    return paTable(heads, rows.length ? rows : ['<tr class="no-data"><td colspan="' + heads.length + '" style="text-align:center;padding:16px">કોઈ સભ્ય ફીની નોંધ નથી.</td></tr>'],
-      '<td colspan="' + (heads.length - 1) + '">' + T('કુલ') + ' (' + list.length + ')</td>' + paMoneyCell(total)) +
-      paPager(list, shown.length);
-  }
-  function paDistHtml(pid) {
-    var list = paFilterByDate(paDistRows(pid), function (x) { return x.date; });
-    var shown = paSlice(list);
-    var rows = shown.map(function (x) {
-      var fn = x.rec ? 'openModuleDetail(\'' + esc2(x.rec.id) + '\')' : (x.entry ? 'viewEntryDetail(\'' + esc2(x.entry.id) + '\')' : '');
-      return '<tr style="cursor:pointer" data-aym-click="9d6b0749">' +
-        '<td>' + esc2(x.mod ? x.mod.name : '—') + '</td><td>' + fdate(x.date) + '</td>' +
+    var openModBtn = ledger.kind === 'module'
+      ? '<div data-noprint style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button type="button" class="aym-dbtn pri" data-pa="openmod" data-id="' + esc2(ledger.id) + '"><i class="fas fa-arrow-up-right-from-square"></i> ' + esc2(ledger.name) + ' ' + T('ખોલો') + '</button></div>'
+      : '';
+    if (ledger.kind === 'module') {
+      var rows = shown.map(function (x) {
+        var openAttr = x.rec ? ('data-pa="openrec" data-id="' + esc2(x.rec.id) + '"') : (x.entry ? ('data-pa="openent" data-id="' + esc2(x.entry.id) + '"') : '');
+        var st = x.kind === 'entry'
+          ? '<span class="aym-badge act">એન્ટ્રી</span>'
+          : (x.out <= 0.005 ? '<span class="aym-badge ok">' + T('પૂર્ણ') + '</span>' : '<span class="aym-badge act">' + T('ચાલુ') + '</span>');
+        return '<tr style="cursor:pointer" ' + openAttr + '><td>' + fdate(x.date) + '</td>' +
+          (pid ? '' : '<td>' + esc2(paPartyName(x.partyId)) + '</td>') +
+          '<td>' + esc2(x.remarks || ledger.name) + '</td>' +
+          paMoneyCell(x.amount, '#B3261E') + paMoneyCell(x.paid, '#0B6B33') + paMoneyCell(x.out) +
+          '<td>' + st + '</td>' + paChev() + '</tr>';
+      });
+      var heads = [{ t: T('તારીખ') }].concat(pid ? [] : [{ t: T('સભ્ય') }], [{ t: T('વિગત') }, { t: T('રકમ'), align: 1 }, { t: T('ચૂકવેલ'), align: 1 }, { t: T('બાકી'), align: 1 }, { t: T('સ્થિતિ') }, { t: '' }]);
+      var tg = sumBy(list, function (x) { return x.amount; }), tp = sumBy(list, function (x) { return x.paid; }), to = sumBy(list, function (x) { return x.out; });
+      return openModBtn + paTable(heads, rows.length ? rows : ['<tr class="no-data"><td colspan="' + heads.length + '" style="text-align:center;padding:16px">આ લેજરમાં કોઈ નોંધ નથી.</td></tr>'],
+        '<td colspan="' + (heads.length - 5) + '">' + T('કુલ') + ' (' + list.length + ')</td>' + paMoneyCell(tg) + paMoneyCell(tp) + paMoneyCell(to) + '<td></td><td></td>') +
+        paPager(list, shown.length);
+    }
+    var cRows = shown.map(function (x) {
+      var col = x.type === 'income' ? '#0B6B33' : '#B3261E';
+      return '<tr style="cursor:pointer" data-pa="openent" data-id="' + esc2(x.entry ? x.entry.id : '') + '"><td>' + fdate(x.date) + '</td>' +
         (pid ? '' : '<td>' + esc2(paPartyName(x.partyId)) + '</td>') +
-        paMoneyCell(x.amount, '#B3261E') + paMoneyCell(x.paid, '#0B6B33') + paMoneyCell(x.out) +
-        '<td>' + (x.kind === 'entry' ? '<span class="aym-badge act">જૂની એન્ટ્રી</span>' : (x.out <= 0.005 ? '<span class="aym-badge ok">' + T('પૂર્ણ') + '</span>' : '<span class="aym-badge act">' + T('ચાલુ') + '</span>')) + '</td>' + paChev() + '</tr>';
+        '<td>' + esc2(x.remarks || ledger.name) + '</td>' +
+        '<td>' + esc2(x.paymentMode || '—') + '</td>' +
+        paMoneyCell(x.amount, col) + paChev() + '</tr>';
     });
-    var heads = [{ t: T('કાર્યક્રમ') }, { t: T('તારીખ') }].concat(pid ? [] : [{ t: T('સભ્ય') }], [{ t: T('રકમ'), align: 1 }, { t: T('ચૂકવેલ'), align: 1 }, { t: T('બાકી'), align: 1 }, { t: T('સ્થિતિ') }, { t: '' }]);
-    var tg = sumBy(list, function (x) { return x.amount; }), tp = sumBy(list, function (x) { return x.paid; }), to = sumBy(list, function (x) { return x.out; });
-    return paTable(heads, rows.length ? rows : ['<tr class="no-data"><td colspan="' + heads.length + '" style="text-align:center;padding:16px">વિતરણની કોઈ નોંધ નથી.</td></tr>'],
-      '<td colspan="' + (heads.length - 5) + '">' + T('કુલ') + '</td>' + paMoneyCell(tg) + paMoneyCell(tp) + paMoneyCell(to) + '<td></td><td></td>') +
-      paPager(list, shown.length);
-  }
-  function paLoanHtml(pid) {
-    var list = paFilterByDate(paLoanRows(pid), function (x) { return x.date; });
-    var shown = paSlice(list);
-    var rows = shown.map(function (x) {
-      var st = x.kind === 'form'
-        ? ({ accepted: '<span class="aym-badge ok">મંજૂર</span>', pending: '<span class="aym-badge act">વિચારણામાં</span>', rejected: '<span class="aym-badge warn">નામંજૂર</span>' }[x.status] || '<span class="aym-badge">ડ્રાફ્ટ</span>')
-        : (x.out <= 0.005 ? '<span class="aym-badge ok">' + T('પૂર્ણ') + '</span>' : '<span class="aym-badge act">' + T('ચાલુ') + '</span>');
-      var fn = x.rec ? 'openModuleDetail(\'' + esc2(x.rec.id) + '\')' : (x.form ? 'openLoanFormById(\'' + esc2(x.form.id) + '\')' : '');
-      return '<tr style="cursor:pointer" data-aym-click="9d6b0749"><td>' + fdate(x.date) + '</td>' +
-        (pid ? '' : '<td>' + esc2(paPartyName(x.partyId)) + '</td>') +
-        '<td>' + esc2(x.label || '') + '</td>' + paMoneyCell(x.amount) + paMoneyCell(x.paid, '#0B6B33') + paMoneyCell(x.out, '#B3261E') + '<td>' + st + '</td>' + paChev() + '</tr>';
-    });
-    var heads = [{ t: T('તારીખ') }].concat(pid ? [] : [{ t: T('સભ્ય') }], [{ t: T('વિગત') }, { t: T('રકમ'), align: 1 }, { t: T('ચૂકવેલ'), align: 1 }, { t: T('બાકી'), align: 1 }, { t: T('સ્થિતિ') }, { t: '' }]);
-    var ta = sumBy(list, function (x) { return x.amount; }), tp = sumBy(list, function (x) { return x.paid; }), to = sumBy(list, function (x) { return x.out; });
-    return paTable(heads, rows.length ? rows : ['<tr class="no-data"><td colspan="' + heads.length + '" style="text-align:center;padding:16px">કોઈ લોન નોંધ નથી.</td></tr>'],
-      '<td colspan="' + (heads.length - 5) + '">' + T('કુલ') + '</td>' + paMoneyCell(ta) + paMoneyCell(tp) + paMoneyCell(to) + '<td></td><td></td>') +
+    var cHeads = [{ t: T('તારીખ') }].concat(pid ? [] : [{ t: T('સભ્ય') }], [{ t: T('વિગત') }, { t: T('ચુકવણી') }, { t: T('રકમ'), align: 1 }, { t: '' }]);
+    var cTotal = sumBy(list, function (x) { return x.amount; });
+    return paTable(cHeads, cRows.length ? cRows : ['<tr class="no-data"><td colspan="' + cHeads.length + '" style="text-align:center;padding:16px">આ લેજરમાં કોઈ નોંધ નથી.</td></tr>'],
+      '<td colspan="' + (cHeads.length - 2) + '">' + T('કુલ') + ' (' + list.length + ')</td>' + paMoneyCell(cTotal) + '<td></td>') +
       paPager(list, shown.length);
   }
 
   function paTabLabel(tab) {
-    return tab === 'summary' ? T('સારાંશ') : tab === 'fee' ? T('સભ્ય ફી') : tab === 'dist' ? T('વિતરણ') : T('લોન');
+    if (!tab || tab === 'summary') return T('બધા લેજર');
+    var l = paLedgerByKey(tab);
+    return l ? esc2(l.name) : T('લેજર');
   }
   function paTitle() {
-    return 'હિસાબ વિભાગ — ' + paTabLabel(PA.tab);
+    var l = paLedgerByKey(PA.tab);
+    return 'હિસાબ વિભાગ — ' + (l ? l.name : T('બધા લેજર'));
   }
   function paSubtitle() {
     var pid = paPid();
@@ -35750,6 +35687,7 @@ var APP = { version: '1.2.176', code: 176 };
 
   function paRender() {
     if (!paMount()) return;
+    PA.tab = paNormalizeTab(PA.tab);
     var admin = !isPartyRole();
     var pickWrap = document.getElementById('paPartyPickWrap');
     var pick = document.getElementById('paPartyPick');
@@ -35768,19 +35706,18 @@ var APP = { version: '1.2.176', code: 176 };
       if (pickWrap) pickWrap.style.display = 'none';
       if (allBtn) allBtn.style.display = 'none';
     }
-    var counts = {
-      summary: '',
-      fee: paFees(pid).length,
-      dist: paDistRows(pid).length,
-      loan: paLoanRows(pid).length
-    };
+    var ledgers = paLedgers();
     var bar = document.getElementById('paTabBar');
     if (bar) {
       bar.setAttribute('data-no-i18n', '');
-      bar.innerHTML = PA_TABS.map(function (t) {
-        return '<button type="button" class="aym-pa-tab' + (PA.tab === t ? ' active' : '') + '" data-tab="' + t + '">' + paTabLabel(t) +
-          (counts[t] !== '' ? '<span class="c">' + counts[t] + '</span>' : '') + '</button>';
+      var tabsHtml = '<button type="button" class="aym-pa-tab' + (PA.tab === 'summary' ? ' active' : '') + '" data-tab="summary">' + T('બધા લેજર') +
+        '<span class="c">' + ledgers.length + '</span></button>';
+      tabsHtml += ledgers.map(function (l) {
+        var n = paRowsForLedger(l, pid).length;
+        return '<button type="button" class="aym-pa-tab' + (PA.tab === l.key ? ' active' : '') + '" data-tab="' + esc2(l.key) + '">' +
+          esc2(l.name) + '<span class="c">' + n + '</span></button>';
       }).join('');
+      bar.innerHTML = tabsHtml;
     }
     var body = document.getElementById('paTabBody');
     if (!body) return;
@@ -35790,10 +35727,7 @@ var APP = { version: '1.2.176', code: 176 };
       return;
     }
     if (PA.tab === 'summary') body.innerHTML = paSummaryHtml(pid);
-    else {
-      body.innerHTML = paToolbarHtml() +
-        (PA.tab === 'fee' ? paFeeHtml(pid) : PA.tab === 'dist' ? paDistHtml(pid) : paLoanHtml(pid));
-    }
+    else body.innerHTML = paToolbarHtml() + paLedgerDetailHtml(paLedgerByKey(PA.tab), pid);
   }
 
   function paMount() {
@@ -35847,6 +35781,21 @@ var APP = { version: '1.2.176', code: 176 };
       if (a === 'csv') paCsv();
       if (a === 'all') { PA.all = !PA.all; paRender(); }
       if (a === 'tab') { PA.tab = b.getAttribute('data-tab') || 'summary'; PA.all = false; paRender(); }
+      if (a === 'openrec') {
+        var rid = b.getAttribute('data-id');
+        if (rid && typeof openModuleDetail === 'function') { try { openModuleDetail(rid); } catch (_) {} }
+      }
+      if (a === 'openent') {
+        var eid = b.getAttribute('data-id');
+        if (eid && typeof viewEntryDetail === 'function') { try { viewEntryDetail(eid); } catch (_) {} }
+      }
+      if (a === 'openmod') {
+        var mid = b.getAttribute('data-id');
+        if (mid) {
+          try { if (typeof closePartyAccounts === 'function') closePartyAccounts(); } catch (_) {}
+          try { if (typeof sidebarAction === 'function') sidebarAction('module:' + mid); } catch (_) {}
+        }
+      }
     });
     body.addEventListener('change', function (ev) {
       var f = ev.target.getAttribute && ev.target.getAttribute('data-pa');
@@ -35885,38 +35834,41 @@ var APP = { version: '1.2.176', code: 176 };
     var pid = paPid();
     var rows = [];
     if (PA.tab === 'summary') {
-      rows.push(['સભ્ય', 'મોબાઇલ', 'સભ્ય ફી', 'વિતરણ', 'લોન']);
-      partiesArr().forEach(function (p) {
-        var f = sumBy(paFees(p.id), function (e) { return e.amount; });
-        var d = sumBy(paDistRows(p.id), function (x) { return x.amount; });
-        var l = sumBy(paLoanRows(p.id), function (x) { return x.amount; });
-        if (!f && !d && !l) return;
-        rows.push([p.name, p.mobile || '', f.toFixed(2), d.toFixed(2), l.toFixed(2)]);
+      rows.push(['લેજર', 'પ્રકાર', 'નોંધ', 'જમા / વસૂલ', 'જાવક / આપેલ', 'બાકી']);
+      paLedgers().forEach(function (l) {
+        var list = paRowsForLedger(l, pid);
+        if (!list.length) return;
+        var inc = l.kind === 'module'
+          ? sumBy(list, function (x) { return x.paid; })
+          : sumBy(list, function (x) { return x.type === 'income' ? x.amount : 0; });
+        var exp = l.kind === 'module'
+          ? sumBy(list, function (x) { return x.amount; })
+          : sumBy(list, function (x) { return x.type !== 'income' ? x.amount : 0; });
+        var bal = l.kind === 'module' ? sumBy(list, function (x) { return x.out; }) : (inc - exp);
+        rows.push([l.name, l.kind === 'module' ? 'વિભાગ લેજર' : (l.type === 'income' ? 'જમા લેજર' : 'જાવક લેજર'), String(list.length), inc.toFixed(2), exp.toFixed(2), bal.toFixed(2)]);
       });
-      downloadCsv('હિસાબ_સારાંશ_' + today(), rows);
+      downloadCsv('હિસાબ_લેજર_સારાંશ_' + today(), rows);
       return;
     }
-    if (PA.tab === 'fee') {
-      rows.push(['તારીખ', 'સભ્ય', 'વિગત', 'રકમ']);
-      var fl = paFilterByDate(paFees(pid), function (e) { return e.date; });
-      fl.forEach(function (e) { rows.push([e.date || '', paPartyName(e.partyId), e.remarks || 'સભ્ય ફી', Number(e.amount).toFixed(2)]); });
-      rows.push([]); rows.push(['કુલ', '', '', sumBy(fl, function (e) { return e.amount; }).toFixed(2)]);
-      downloadCsv('હિસાબ_સભ્યફી_' + today(), rows);
-      return;
+    var ledger = paLedgerByKey(PA.tab);
+    if (!ledger) return;
+    var filtered = paFilterByDate(paRowsForLedger(ledger, pid), function (x) { return x.date; });
+    if (ledger.kind === 'module') {
+      rows.push(['તારીખ', 'સભ્ય', 'વિગત', 'રકમ', 'ચૂકવેલ', 'બાકી', 'સ્થિતિ']);
+      filtered.forEach(function (x) {
+        rows.push([x.date || '', paPartyName(x.partyId), x.remarks || ledger.name, x.amount.toFixed(2), x.paid.toFixed(2), x.out.toFixed(2), x.out <= 0.005 ? 'પૂર્ણ' : 'ચાલુ']);
+      });
+      rows.push([]);
+      rows.push(['કુલ', '', '', sumBy(filtered, function (x) { return x.amount; }).toFixed(2), sumBy(filtered, function (x) { return x.paid; }).toFixed(2), sumBy(filtered, function (x) { return x.out; }).toFixed(2), '']);
+    } else {
+      rows.push(['તારીખ', 'સભ્ય', 'વિગત', 'ચુકવણી', 'રકમ']);
+      filtered.forEach(function (x) {
+        rows.push([x.date || '', paPartyName(x.partyId), x.remarks || ledger.name, x.paymentMode || '', x.amount.toFixed(2)]);
+      });
+      rows.push([]);
+      rows.push(['કુલ', '', '', '', sumBy(filtered, function (x) { return x.amount; }).toFixed(2)]);
     }
-    if (PA.tab === 'dist') {
-      rows.push(['કાર્યક્રમ', 'તારીખ', 'સભ્ય', 'રકમ', 'ચૂકવેલ', 'બાકી', 'સ્થિતિ']);
-      var dl = paFilterByDate(paDistRows(pid), function (x) { return x.date; });
-      dl.forEach(function (x) { rows.push([x.mod ? x.mod.name : '', x.date || '', paPartyName(x.partyId), x.amount.toFixed(2), x.paid.toFixed(2), x.out.toFixed(2), x.out <= 0.005 ? 'પૂર્ણ' : 'ચાલુ']); });
-      rows.push([]); rows.push(['કુલ', '', '', sumBy(dl, function (x) { return x.amount; }).toFixed(2), sumBy(dl, function (x) { return x.paid; }).toFixed(2), sumBy(dl, function (x) { return x.out; }).toFixed(2), '']);
-      downloadCsv('હિસાબ_વિતરણ_' + today(), rows);
-      return;
-    }
-    rows.push(['તારીખ', 'સભ્ય', 'વિગત', 'રકમ', 'ચૂકવેલ', 'બાકી', 'સ્થિતિ']);
-    var ll = paFilterByDate(paLoanRows(pid), function (x) { return x.date; });
-    ll.forEach(function (x) { rows.push([x.date || '', paPartyName(x.partyId), x.label || '', x.amount.toFixed(2), x.paid.toFixed(2), x.out.toFixed(2), x.status || (x.out <= 0.005 ? 'પૂર્ણ' : 'ચાલુ')]); });
-    rows.push([]); rows.push(['કુલ', '', '', sumBy(ll, function (x) { return x.amount; }).toFixed(2), sumBy(ll, function (x) { return x.paid; }).toFixed(2), sumBy(ll, function (x) { return x.out; }).toFixed(2), '']);
-    downloadCsv('હિસાબ_લોન_' + today(), rows);
+    downloadCsv('હિસાબ_' + String(ledger.name || 'લેજર').replace(/\s+/g, '_') + '_' + today(), rows);
   }
 
   /* ---------------------------------------------------------------- *
@@ -36522,14 +36474,14 @@ var APP = { version: '1.2.176', code: 176 };
     window.partyAccountsSelect = function (pid, tab) {
       PA.pid = pid || '';
       PA.all = false;
-      if (tab && PA_TABS.indexOf(tab) >= 0) PA.tab = tab;
+      if (tab) PA.tab = paNormalizeTab(tab);
       paRender();
     };
     window.openPartyAccounts = function (pid, tab) {
       try {
         PA.pid = pid || '';
         PA.all = false;
-        if (tab && PA_TABS.indexOf(tab) >= 0) PA.tab = tab;
+        PA.tab = tab ? paNormalizeTab(tab) : 'summary';
         var m = document.getElementById('partyAccountsModal');
         if (m) m.style.display = 'flex';
         paRender();
@@ -51114,5 +51066,8 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
   };
 })();
 </script>
+</body>
+</html>
+>
 </body>
 </html>

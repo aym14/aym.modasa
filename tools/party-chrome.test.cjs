@@ -106,8 +106,8 @@ check('તરતું “એડમિને વિનંતી” બટન હ
     'a pill left by a cached build must still be removed');
   assert(!/#viewPartyDashboard\{padding-bottom:104px/.test(html),
     'the room the pill needed is no longer reserved on the Party page');
-  assert(/ensurePartyMessageActions\(\);/.test(requests) && /showPartyForm\(\);/.test(requests),
-    'the request form must stay reachable from the Party tiles');
+  assert(/ensurePartyFormActions\(\);/.test(requests) && /showPartyForm\(\);/.test(requests),
+    'the request form must stay reachable from the Party Form section and tiles');
   assert(/aymPartyRequestModal/.test(requests), 'the request form itself must stay');
   return 'gone, form still reachable';
 });

@@ -197,11 +197,11 @@ check('the ledger list says who is looking at it', () => {
   assert(/id="loanListTitle"/.test(html), 'the list title has no handle');
   assert(/id="loanListHint"/.test(html), 'the list has no line explaining what it holds');
   assert(/LedgerFeatures\.loanForms\.syncLoanListChrome = function/.test(html), 'the chrome is never re-written');
-  assert(/isAdmin\(\) \? 'લોન ખાતાં' : 'તમારી લોન'/.test(html), 'the Admin and the Party see the same name again');
+  assert(/isAdmin\(\) \? 'લોન અરજી ફોર્મ' : 'મારા લોન ફોર્મ'/.test(html), 'the Admin and the Party see distinct form titles');
   const render = html.slice(html.indexOf('LedgerFeatures.loanForms.renderLoanFormsList = function'),
     html.indexOf('LedgerFeatures.loanForms.renderLoanFormsList = function') + 900);
   assert(/syncLoanListChrome\(\)/.test(render), 'the title is set once and then stale');
-  return 'લોન ખાતાં / તમારી લોન';
+  return 'લોન અરજી ફોર્મ / મારા લોન ફોર્મ';
 });
 
 check('the ladder on the screen matches the ladder in the code', () => {
