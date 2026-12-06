@@ -179,7 +179,7 @@ check('the loan applications list shows what a Party sent online', () => {
   assert(/નિર્ણય કરો/.test(requests), 'the decision button is missing');
   assert(/r\.status!=='withdrawn'&&r\.status!=='rejected'/.test(requests), 'closed applications must leave the card');
   assert(/aymprPaintLoanInbox/.test(html), 'the ledger loan list never asks for the card');
-  assert(/LedgerFeatures\.loanForms\.renderLoanFormsList[\s\S]{0,400}aymprPaintLoanInbox/.test(html), 'the hook must sit inside renderLoanFormsList');
+  assert(/LedgerFeatures\.loanForms\.renderLoanFormsList[\s\S]{0,900}aymprPaintLoanInbox/.test(html), 'the hook must sit inside renderLoanFormsList');
 });
 
 check('the card is Admin-only and quiet when nothing waits', () => {
@@ -201,16 +201,16 @@ check('root and site copies are byte-identical', () => {
 
 /* ------------------------------------------------------------------ 9. one version everywhere */
 
-check('the version is 1.2.173 in every mouth', () => {
-  assert(pkg.version === '1.2.173', 'package.json says ' + pkg.version);
-  assert(/var APP = \{ version: '1\.2\.173', code: 173 \};/.test(html), 'APP version/code not bumped');
+check('the version is 1.2.174 in every mouth', () => {
+  assert(pkg.version === '1.2.174', 'package.json says ' + pkg.version);
+  assert(/var APP = \{ version: '1\.2\.174', code: 174 \};/.test(html), 'APP version/code not bumped');
   const reported = JSON.parse(html.match(/<script type="application\/json" id="aymVersionJson">([\s\S]*?)<\/script>/)[1]);
   assert(reported.version === pkg.version, 'aymVersionJson version does not match package.json');
   assert(Number(reported.code) === Number(pkg.version.split('.')[2]), 'aymVersionJson code must equal the patch number');
   assert(Number(reported.versionCode) === Number(reported.code), 'versionCode must equal code');
-  assert(/v1\.2\.173/.test(html), 'the version chip is not bumped');
-  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.173-ledger-bridge-1'/.test(sw), 'the service worker cache is not bumped');
-  assert(/v1\.2\.173/.test(sw.slice(0, 400)), 'the service worker note is not updated');
+  assert(/v1\.2\.174/.test(html), 'the version chip is not bumped');
+  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.174-one-loan-voice-1'/.test(sw), 'the service worker cache is not bumped');
+  assert(/v1\.2\.174/.test(sw.slice(0, 400)), 'the service worker note is not updated');
 });
 
 /* ------------------------------------------------------------------ summary */

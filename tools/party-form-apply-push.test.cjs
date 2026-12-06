@@ -178,11 +178,17 @@ check('the one-tap path refuses everything it should', () => {
   assert(at > 0, 'the one-tap entry point is missing');
   const body = html.slice(at, html.indexOf('window.aymApplyPartyForm', at));
   assert(/if \(!isAdmin\(\)\)/.test(body), 'a non-admin could post a loan');
-  assert(/row\.status !== 'approved'/.test(body), 'an undecided application could be posted');
-  assert(/row\.applied_at/.test(body), 'the same application could be posted twice');
+  /* v1.2.174 — the three refusals moved into AYMLoanCore.canBook, so the ledger,
+     the Party screen and the Admin card read one door instead of three copies */
+  assert(/window\.AYMLoanCore\.canBook\(row\)/.test(body), 'the one-tap path does not ask the shared guard');
+  assert(/if \(!guard\.ok\) return guard/.test(body), 'a refused application could still be posted');
+  const core = html.slice(html.indexOf('function canBook(row)'), html.indexOf('function planIndexForAmount(amount)', html.indexOf('function canBook(row)')));
+  assert(/row\.status !== 'approved'/.test(core), 'an undecided application could be posted');
+  assert(/row\.applied_at/.test(core), 'the same application could be posted twice');
+  assert(/aymprBookedLoanFor\(row\.id\)/.test(core), 'the ledger copy is not checked before a second loan is made');
   assert(/sanitizePlanIdx\(built\.planIdx\)/.test(body), 'the slab is not validated');
   assert(/bookLoanForm\(form, startDate\)/.test(body), 'it does not go through the shared writer');
-  return 'four doors closed';
+  return 'four doors closed, one door kept';
 });
 
 check('the cloud row is marked after the ledger has taken the loan', () => {

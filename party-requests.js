@@ -1302,12 +1302,18 @@
       });
     } catch (e) { content.textContent = e.message || 'વિનંતીઓ લાવી શકાઈ નથી. Supabaseમાં migration લાગુ છે અને Admin જોડાયેલ છે તે તપાસો.'; }
   }
-  var formLabels={loan_application:'લોન અરજી',guarantor_change:'જામીનદાર ફેરફાર'},statusLabels={pending:'નવી',reviewing:'તપાસમાં',approved:'મંજૂર',rejected:'નામંજૂર',withdrawn:'પાછી ખેંચેલી'};
+  /* v1.2.174 — શબ્દો, ચાલો અને અંતિમ સ્થિતિ હવે આ ફાઇલમાં નથી: બધું
+     window.AYMLoanCore માંથી આવે છે (index.html). એટલે એક જ લોનને એડમિનની
+     સ્ક્રીન, પાર્ટીની સ્ક્રીન અને લેજર — ત્રણે એક જ નામ આપે. */
+  var LOAN_CORE = window.AYMLoanCore || null;
+  var formLabels={loan_application:'લોન અરજી',guarantor_change:'જામીનદાર ફેરફાર'};
+  var statusLabels=(LOAN_CORE&&LOAN_CORE.CLOUD_LABEL)||{};
   /* v1.2.169 — a decision is final. The screen offers only the moves the server
      allows, so a stale card cannot walk an approved application back to pending. */
-  var FORM_FLOW={pending:['reviewing','approved','rejected'],reviewing:['approved','rejected'],approved:[],rejected:[],withdrawn:[]};
+  var FORM_FLOW=(LOAN_CORE&&LOAN_CORE.MOVES)||{};
   function formStatusOptions(status){var list=[status].concat(FORM_FLOW[status]||[]);return list.map(function(s){return '<option value="'+s+'">'+esc(statusLabels[s]||s)+'</option>';}).join('');}
-  function formClosed(status){return status==='approved'||status==='rejected'||status==='withdrawn';}
+  function formClosed(status){return LOAN_CORE?LOAN_CORE.isFinal(status):(status==='approved'||status==='rejected'||status==='withdrawn');}
+  function loanStageLabel(row){try{return LOAN_CORE&&LOAN_CORE.stageLabel?LOAN_CORE.stageLabel(row):(statusLabels[row&&row.status]||row&&row.status||'');}catch(_){return '';}}
   /* ==================================================================
      v1.2.171 — “અરજી આવી જ નથી” એ વાક્ય હવે ત્યારે જ કહેવાય જ્યારે સર્વર પણ એ જ
      કહે. અગાઉ ખાલી યાદીનો મતલબ ફક્ત "આ સ્ક્રીન પર કંઈ નથી" હતો — સર્વર પર ત્રણ
@@ -1670,6 +1676,7 @@
      chosen and the form refused to save with "લોન સ્લેબ પસંદ કરો". */
   function planIndexForAmount(amount) {
     try {
+      if (LOAN_CORE && LOAN_CORE.planIndexForAmount) return LOAN_CORE.planIndexForAmount(amount);
       if (typeof window.aymLoanPlanIndexForAmount === 'function') return window.aymLoanPlanIndexForAmount(amount);
       var plans = (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS : [];
       var want = Number(amount || 0);

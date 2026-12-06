@@ -69,8 +69,12 @@ check('approving an application books the loan it just accepted', () => {
 /* ---- 6. one application, one loan ---- */
 check('the same application can never become two loans', () => {
   assert(/window\.aymprBookedLoanFor = function/.test(html), 'the booked loan must be findable by cloud id');
-  assert(/const booked = window\.aymprBookedLoanFor\(row\.id\);/.test(html),
-    'applyPartyForm must consult the ledger, not only the cloud row');
+  /* v1.2.174 — the ledger check moved into AYMLoanCore.canBook, which
+     applyPartyForm now asks before it writes anything */
+  assert(/const guard = window\.AYMLoanCore\.canBook\(row\);/.test(html),
+    'applyPartyForm must consult the one guard, not only the cloud row');
+  assert(/aymprBookedLoanFor\(row\.id\)/.test(html),
+    'the guard must consult the ledger, not only the cloud row');
   assert(/booked\.error === 'already'/.test(requests), 'a repair path must exist for a failed cloud mark');
 });
 

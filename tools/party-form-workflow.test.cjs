@@ -43,6 +43,7 @@ const workflowFile = sqlFiles.filter((f) => /_aym_party_form_workflow\.sql$/.tes
 const sql = workflowFile.length ? read('supabase/migrations/' + workflowFile[0]) : '';
 const cloud = read('site/party-cloud.js');
 const requests = read('site/party-requests.js');
+const html = read('site/index.html');
 const pkg = JSON.parse(read('package.json'));
 
 console.log('Party application workflow — a number, a trail, a closed door');
@@ -163,14 +164,21 @@ check('the Party can withdraw and can send a refused application again', () => {
 });
 
 check('a decision cannot be walked back from a stale card', () => {
-  assert(/var FORM_FLOW=\{pending:/.test(requests), 'the allowed moves are not declared');
+  /* v1.2.174 — the moves are no longer copied into the Party file. One table in
+   * index.html (AYMLoanCore) owns them and both screens read it, so the Admin's
+   * card and the Party's card can never disagree about what is still allowed. */
+  assert(/var FORM_FLOW=\(LOAN_CORE&&LOAN_CORE\.MOVES\)/.test(requests),
+    'the allowed moves are not read from the one table');
+  const core = html.slice(html.indexOf('var MOVES = {'), html.indexOf('var FINAL ='));
+  assert(/pending:\s*\['reviewing',\s*'approved',\s*'rejected'\]/.test(core), 'a new application offers no first move');
+  assert(/reviewing:\s*\['approved',\s*'rejected'\]/.test(core), 'a reviewed application cannot be approved');
+  assert(/approved:\s*\[\]/.test(core), 'an approved application must offer no further move');
+  assert(/var FINAL = \['approved', 'rejected', 'withdrawn'\]/.test(html), 'the closed states are not named');
   assert(/function formStatusOptions\(status\)/.test(requests), 'the select is not built from them');
-  assert(/function formClosed\(status\)/.test(requests), 'the closed states are not named');
+  assert(/function formClosed\(status\)/.test(requests), 'the closed test is gone');
   assert(/if\(formClosed\(r\.status\)\)\{select\.disabled=true;/.test(requests), 'the Admin card is not locked');
   assert(/save\.textContent = formClosed\(r\.status\)/.test(requests), 'the reviewer card is not locked');
-  const flow = requests.slice(requests.indexOf('var FORM_FLOW='), requests.indexOf('function formClosed'));
-  assert(!/'approved'\s*:\s*\['/.test(flow), 'an approved application must offer no further move');
-  return 'terminal states have no options';
+  return 'terminal states have no options, one table owns them';
 });
 
 check('every new refusal speaks Gujarati, not the database', () => {
