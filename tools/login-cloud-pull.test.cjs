@@ -784,7 +784,7 @@ check('the Party side never gains a write path from the signal',
       !/rest\/v1\/aym_sync_beat/.test(PCL_SRC);
   })());
 check('the side-car carries a fresh cache tag, and the service worker still precaches it unversioned',
-  /party-cloud\.js\?v=party-beat-push-3/.test(html) && /'\.\/party-cloud\.js'/.test(fs.readFileSync(path.join(__dirname, '..', 'site', 'sw.js'), 'utf8')));
+  /party-cloud\.js\?v=party-chat-cas-1/.test(html) && /'\.\/party-cloud\.js'/.test(fs.readFileSync(path.join(__dirname, '..', 'site', 'sw.js'), 'utf8')));
 
 /* ---- static pins: the poll paths and the DB contract ---- */
 check('the polling wake-ups stay in place beside the channel - 3.5s peek and 60s idle check',

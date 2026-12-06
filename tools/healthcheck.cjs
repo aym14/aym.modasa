@@ -35,8 +35,8 @@ assert.match(fs.readFileSync('site/sw.js', 'utf8'), /'\.\/admin-account-recovery
 assert.match(html, /party_invite/, 'invite registration entry point is required');
 assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
 assert.match(html, /completeInviteRegistration/, 'verified Party password setup is required');
-assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-7/, 'request UI cache version must be explicit for the Admin inbox-tile build');
-assert.match(html, /party-cloud\.js\?v=party-beat-push-3/, 'the Party side-car carries the phone notices too now, so a browser must not reuse a stale copy of it');
+assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-8/, 'request UI cache version must be explicit for the Admin inbox-tile build');
+assert.match(html, /party-cloud\.js\?v=party-chat-cas-1/, 'the Party side-car carries the phone notices too now, so a browser must not reuse a stale copy of it');
 assert.match(html, /push-notify\.js\?v=push-notify-1/, 'a second script tag is not the whole job: it needs its own explicit version, or an updated deploy stays invisible to a cached page');
 assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
 assert.match(html, /aym_org_members\?select=organization_id,role,is_active[\s\S]*?role=eq\.admin/, 'Admin authorization must require active organization Admin membership');

@@ -108,7 +108,7 @@ check('વિનંતી-પંક્તિ લેજરમાં સચવા�
   const at = loadBody.indexOf('if (m.__requestId) {');
   assert(at > 0, 'marking a thread read must branch on request rows');
   const branch = loadBody.slice(at, loadBody.indexOf('}' , loadBody.indexOf('return;', at)));
-  assert(/updateAdminPartyRequest\(m\.__requestId, 'reviewing'\)/.test(branch),
+  assert(/aymMarkChatRequestRead\(m\)/.test(branch) && /updateAdminPartyRequest\(m\.__requestId, 'reviewing', m\.requestUpdatedAt, 'new'\)/.test(html),
     'looking at it is the acknowledgement: the request itself moves to reviewing');
   assert(!/save\(S\.messages/.test(branch) && !/messages\.push/.test(branch),
     'a request row must never be written into the ledger');
@@ -150,7 +150,7 @@ check('એડમિને સ્થિતિ બદલે તો પાર્ટ
 check('જવાબ આપવો એ સ્વીકાર છે — સ્થિતિ “ચાલુ” થાય', () => {
   const sendBody = html.slice(html.indexOf('LedgerFeatures.messages.sendMessage = async function () {'),
     html.indexOf('LedgerFeatures.messages.updateUnreadBadge = function () {'));
-  assert(/AYMPO\.updateAdminPartyRequest\(m\.__requestId, 'reviewing'\)/.test(sendBody),
+  assert(/open\.forEach\(aymMarkChatRequestRead\)/.test(sendBody) && /updateAdminPartyRequest\(m\.__requestId, 'reviewing', m\.requestUpdatedAt, 'new'\)/.test(html),
     'a reply must move the open request to reviewing');
   assert(/m\.requestStatus === 'new'/.test(sendBody), 'only the still-open rows move');
   return 'reviewing';
