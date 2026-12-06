@@ -707,16 +707,6 @@
       });
       return out.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
     }
-    function loanFormsOf(pid) {
-      var out = [];
-      (loanForms || []).forEach(function (f) {
-        if (!f) return;
-        if (pid && f.partyId !== pid) return;
-        out.push(f);
-      });
-      out.sort(function (a, b) { return String(b.submittedAt || b.date || '').localeCompare(String(a.submittedAt || a.date || '')); });
-      return out;
-    }
     function loanRecords(pid) {
       var out = [];
       (moduleRecords || []).forEach(function (r) {
@@ -731,11 +721,6 @@
     function dueOf(rec) { try { return typeof getRecordOutstanding === 'function' ? getRecordOutstanding(rec) : 0; } catch (e) { return 0; } }
     function sum(arr, k) { return arr.reduce(function (s, x) { return s + Number((k ? x[k] : x) || 0); }, 0); }
 
-    function statusBadge(st) {
-      var m = { accepted: ['accepted', '✅ મંજૂર'], pending: ['pending', '⏳ વિચારણામાં'], rejected: ['rejected', '❌ નામંજૂર'], draft: ['', '📝 ડ્રાફ્ટ'] };
-      var x = m[st] || ['', esc2(st || '—')];
-      return '<span class="loan-status-badge ' + x[0] + '">' + x[1] + '</span>';
-    }
     function card(title, icon, total, rows, emptyMsg) {
       return '<div class="pa-card"><div class="pa-card-head"><span><i class="fas ' + icon + '"></i> ' + title + '</span>' +
         '<b class="pa-total">' + total + '</b></div>' +
@@ -747,15 +732,13 @@
 
     function detailHtml(pid) {
       var p = (parties || []).find(function (x) { return x.id === pid; }) || {};
-      var fees = feeList(pid), dist = distRecords(pid), dEnt = distEntries(pid), lfs = loanFormsOf(pid), lrecs = loanRecords(pid);
+      var fees = feeList(pid), dist = distRecords(pid), dEnt = distEntries(pid), lrecs = loanRecords(pid);
       var feeRows = fees.slice(0, 40).map(function (e) { return row3(dt(e.date), esc2(e.remarks || e.note || 'સભ્ય ફી'), money(e.amount), 'in'); });
       var distRows = (dist.concat(dEnt)).slice(0, 40).map(function (r) {
         var t = moduleNameOf(r.moduleId) || (r.remarks || r.note || 'વિતરણ');
         return row3(dt(r.date || r.createdAt), esc2(t), money(r.amount) , 'out');
       });
-      var loanRows = lfs.slice(0, 30).map(function (f) {
-        return row3(dt(f.date || f.submittedAt), esc2((f.comNo || '—') + ' · ' + (f.installments || 0) + ' હપ્તા'), money(f.amount) + ' ' + statusBadge(f.status));
-      });
+      var loanRows = [];
       lrecs.slice(0, 30).forEach(function (r) {
         loanRows.push(row3(dt(r.loanDate || r.date || r.createdAt), 'ચાલુ લોન · ચૂકવેલ ' + money(paidOf(r)), money(r.amount) + '<br><small style="color:#B3261E">બાકી ' + money(dueOf(r)) + '</small>'));
       });
@@ -764,13 +747,13 @@
       return head +
         card('કુલ સભ્ય ફી', 'fa-ticket-alt', money(sum(fees, 'amount')), feeRows, 'હજુ સભ્ય ફીની કોઈ નોંધ નથી.') +
         card('વિતરણની વિગત', 'fa-gift', money(sum(dist, 'amount') + sum(dEnt, 'amount')), distRows, 'વિતરણની કોઈ નોંધ નથી.') +
-        card('લોનની વિગત', 'fa-landmark', money(sum(lfs, 'amount')), loanRows, 'કોઈ લોન અરજી નથી.');
+        card('લોનની વિગત', 'fa-landmark', money(sum(lrecs, 'amount')), loanRows, 'કોઈ લોન નોંધ નથી.');
     }
 
     function allHtml() {
       var rows = [];
       (parties || []).forEach(function (p) {
-        var f = sum(feeList(p.id), 'amount'), d = sum(distRecords(p.id), 'amount') + sum(distEntries(p.id), 'amount'), l = sum(loanFormsOf(p.id), 'amount');
+        var f = sum(feeList(p.id), 'amount'), d = sum(distRecords(p.id), 'amount') + sum(distEntries(p.id), 'amount'), l = sum(loanRecords(p.id), 'amount');
         if (!f && !d && !l) return;
         rows.push('<tr><td><strong>' + esc2(p.name) + '</strong><br><small style="color:#7E8F88">' + esc2(p.mobile || '') + '</small></td>' +
           '<td style="text-align:right" class="in">' + money(f) + '</td>' +
@@ -2309,6 +2292,70 @@
     "✅ સત્તા આપી દીધી": "✅ अधिकार दे दिया",
     "સત્તા આપી શકાઈ નથી.": "अधिकार नहीं दिया जा सका।",
     "યાદી લાવી શકાઈ નથી.": "सूची नहीं लाई जा सकी।"
+  });
+  Object.assign(DICT.en, {
+    "લેજર પસંદ કરો": "Select ledger",
+    "નવું લોન અરજી ફોર્મ": "New Loan Application Form",
+    "મારા લોન ફોર્મ": "My Loan Forms",
+    "આ ફક્ત લોન અરજી ફોર્મની યાદી છે. પાર્ટીની ઓનલાઇન અરજી ઉપરના કાર્ડમાં દેખાય છે — લોનના લેજર હિસાબ “હિસાબ વિભાગ” માં જુઓ.": "This list shows loan application forms only. Online Party applications appear in the card above — view loan ledger accounts in Ledger Section.",
+    "તમારા મોકલેલા લોન અરજી ફોર્મ અને તેની સ્થિતિ અહીં દેખાય છે.": "Your submitted loan application forms and their status appear here.",
+    "લોન અરજી ફોર્મ જુઓ / ભરો": "View / fill loan application form",
+    "લોન અરજી ફોર્મ અને સ્થિતિ": "Loan application form and status",
+    "લેજર પ્રમાણે હિસાબો": "Ledger-wise accounts",
+    "લેજર પ્રમાણે હિસાબ, હપ્તા અને ચુકવણી": "Ledger-wise account, instalments and payments",
+    "લેજરનો હિસાબ": "Ledger account",
+    "હિસાબ વિભાગ — લેજર પ્રમાણે હિસાબો": "Ledger Section — Ledger-wise accounts",
+    "વિનંતી ફોર્મ": "Request Form",
+    "એડમિનને નવી વિનંતી મોકલો": "Send a new request to Admin",
+    "હજુ કોઈ લેજર નથી.": "No ledgers yet.",
+    "કોઈ લેજર ઉપલબ્ધ નથી.": "No ledger available.",
+    "આ સભ્યનો હજુ કોઈ લેજર હિસાબ નથી.": "This member has no ledger accounts yet.",
+    "આ લેજરમાં કોઈ નોંધ નથી.": "No entries in this ledger.",
+    "બધા લેજર": "All ledgers",
+    "વિભાગ લેજર": "Section ledger",
+    "જમા લેજર": "Income ledger",
+    "જાવક લેજર": "Expense ledger",
+    "જમા / વસૂલ": "Income / Recovered",
+    "જાવક / આપેલ": "Expense / Given",
+    "બાકી / ચોખ્ખું": "Outstanding / Net",
+    "હિસાબો": "Accounts",
+    "મોકલેલા": "submitted",
+    "વિનંતી": "request",
+    "હજુ": "yet",
+    "વસૂલ": "recovered",
+    "ચોખ્ખું": "net"
+  });
+  Object.assign(DICT.hi, {
+    "લેજર પસંદ કરો": "लेज़र चुनें",
+    "નવું લોન અરજી ફોર્મ": "नया ऋण आवेदन फ़ॉर्म",
+    "મારા લોન ફોર્મ": "मेरे ऋण फ़ॉर्म",
+    "આ ફક્ત લોન અરજી ફોર્મની યાદી છે. પાર્ટીની ઓનલાઇન અરજી ઉપરના કાર્ડમાં દેખાય છે — લોનના લેજર હિસાબ “હિસાબ વિભાગ” માં જુઓ.": "यह केवल ऋण आवेदन फ़ॉर्म की सूची है। पार्टी के ऑनलाइन आवेदन ऊपर कार्ड में दिखते हैं — ऋण के लेज़र हिसाब “हिसाब अनुभाग” में देखें।",
+    "તમારા મોકલેલા લોન અરજી ફોર્મ અને તેની સ્થિતિ અહીં દેખાય છે.": "आपके भेजे गए ऋण आवेदन फ़ॉर्म और उनकी स्थिति यहाँ दिखती है।",
+    "લોન અરજી ફોર્મ જુઓ / ભરો": "ऋण आवेदन फ़ॉर्म देखें / भरें",
+    "લોન અરજી ફોર્મ અને સ્થિતિ": "ऋण आवेदन फ़ॉर्म और स्थिति",
+    "લેજર પ્રમાણે હિસાબો": "लेज़र के अनुसार हिसाब",
+    "લેજર પ્રમાણે હિસાબ, હપ્તા અને ચુકવણી": "लेज़र के अनुसार हिसाब, किस्तें और भुगतान",
+    "લેજરનો હિસાબ": "लेज़र का हिसाब",
+    "હિસાબ વિભાગ — લેજર પ્રમાણે હિસાબો": "हिसाब अनुभाग — लेज़र के अनुसार हिसाब",
+    "વિનંતી ફોર્મ": "विनंती फ़ॉर्म",
+    "એડમિનને નવી વિનંતી મોકલો": "एडमिन को नई विनंती भेजें",
+    "હજુ કોઈ લેજર નથી.": "अभी कोई लेज़र नहीं है।",
+    "કોઈ લેજર ઉપલબ્ધ નથી.": "कोई लेज़र उपलब्ध नहीं है।",
+    "આ સભ્યનો હજુ કોઈ લેજર હિસાબ નથી.": "इस सदस्य का अभी कोई लेज़र हिसाब नहीं है।",
+    "આ લેજરમાં કોઈ નોંધ નથી.": "इस लेज़र में कोई प्रविष्टि नहीं है।",
+    "બધા લેજર": "सभी लेज़र",
+    "વિભાગ લેજર": "विभाग लेज़र",
+    "જમા લેજર": "जमा लेज़र",
+    "જાવક લેજર": "जावक लेज़र",
+    "જમા / વસૂલ": "जमा / वसूल",
+    "જાવક / આપેલ": "जावक / दिया",
+    "બાકી / ચોખ્ખું": "बाकी / शुद्ध",
+    "હિસાબો": "हिसाब",
+    "મોકલેલા": "भेजे गए",
+    "વિનંતી": "विनंती",
+    "હજુ": "अभी",
+    "વસૂલ": "वसूल",
+    "ચોખ્ખું": "शुद्ध"
   });
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {

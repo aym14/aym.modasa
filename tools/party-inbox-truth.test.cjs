@@ -209,7 +209,7 @@ check('the version is 1.2.176 in every mouth', () => {
   assert(Number(reported.code) === Number(pkg.version.split('.')[2]), 'aymVersionJson code must equal the patch number');
   assert(Number(reported.versionCode) === Number(reported.code), 'versionCode must equal code');
   assert(/v1\.2\.174/.test(html), 'the version chip is not bumped');
-  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.176-split-large-script-4'/.test(sw), 'the service worker cache must be bumped when the app shell changes');
+  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.176-section-separation-1'/.test(sw), 'the service worker cache must be bumped when the app shell changes');
   assert(/v1\.2\.174/.test(sw.slice(0, 400)), 'the service worker note is not updated');
 });
 

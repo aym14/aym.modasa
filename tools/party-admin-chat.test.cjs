@@ -80,13 +80,16 @@ check('વિનંતી-સંદેશ સંદેશામાં ફેર�
   return 'mapped';
 });
 
-check('સાદી વિનંતી (📩 વગરની) વિષય સાથે દેખાય', () => {
+check('સાદી વિનંતી (📩 વગરની) સંદેશા ફીડમાં ભેળવાતી નથી — ફોર્મ/અરજી વિભાગમાં રહે છે', () => {
   const sandbox = { parties: [{ id: 'p1', name: 'A' }], console };
   vm.createContext(sandbox);
   vm.runInContext(fnSource('aymPartyRequestPartyId', 'aymMapPartyRequests') + fnSource('aymMapPartyRequests', 'aymSchedulePartyReqFeed'), sandbox);
-  const mapped = vm.runInContext(`aymMapPartyRequests([{ id: 'r2', party_ref: 'p1', party_name: 'A', subject: 'લોન વિશે', message: 'વિગત', status: 'new', created_at: '2026-12-05T10:00:00Z' }])`, sandbox);
-  assert(/લોન વિશે/.test(mapped[0].text) && /વિગત/.test(mapped[0].text), 'the subject must not be lost: ' + mapped[0].text);
-  return 'subject kept';
+  const mapped = vm.runInContext(`aymMapPartyRequests([
+    { id: 'r2', party_ref: 'p1', party_name: 'A', subject: 'લોન વિશે', message: 'વિગત', status: 'new', created_at: '2026-12-05T10:00:00Z' },
+    { id: 'r3', party_ref: 'p1', party_name: 'A', subject: '📩 સંદેશ', message: 'કેમ છો', status: 'new', created_at: '2026-12-05T10:05:00Z' }
+  ])`, sandbox);
+  assert(mapped.length === 1 && mapped[0].__requestId === 'r3', 'non-chat request must stay out of chat feed');
+  return 'chat-only feed';
 });
 
 check('બંને બાજુની થ્રેડ વિનંતી પણ વાંચે — એડમિન અને પાર્ટી', () => {
@@ -153,15 +156,15 @@ check('જવાબ આપવો એ સ્વીકાર છે — સ્થ�
   return 'reviewing';
 });
 
-check('પાર્ટીની સંદેશા સ્ક્રીનમાં વિનંતીનું બટન છે', () => {
+check('સંદેશા સ્ક્રીન ફક્ત ચેટ રાખે — વિનંતી ફોર્મ બટન ફોર્મ વિભાગમાં રહે', () => {
   assert(/window\.AYMPartyRequests\.showPartyForm = showPartyForm;/.test(requests),
     'the request form must stay reachable from the module');
-  assert(/function ensurePartyChatRequest\(\)/.test(requests), 'the chat header button must exist');
-  assert(/msgConversationPanel \.msg-conversation-head/.test(requests), 'it must mount into the conversation header');
-  assert(/btn\.addEventListener\('click', function \(\) \{ showPartyForm\(\); \}\)/.test(requests),
-    'the button must open the request form');
-  assert(/ensurePartyChatRequest\(\);/.test(requests), 'the mount tick must keep it in place');
-  return 'header button';
+  assert(/function ensurePartyFormActions\(\)/.test(requests), 'the Form-section action bar must exist');
+  assert(/!document\.getElementById\('aymprChatRequestBtn'\)/.test(requests) || /legacyChatBtn\.remove\(\)/.test(requests),
+    'stale chat request buttons must be removed from the conversation header');
+  assert(/\['loanFormListView', 'gcListView'\]\.forEach/.test(requests), 'request actions must mount in Form views');
+  assert(/ensurePartyFormActions\(\);/.test(requests), 'the mount tick must keep Form actions in place');
+  return 'pure chat · form in Form section';
 });
 
 check('પાર્ટી પોતાના સંદેશ સાથે સ્થિતિ જુએ — “મોકલ્યું / એડમિને જોયું / મંજૂર”', () => {

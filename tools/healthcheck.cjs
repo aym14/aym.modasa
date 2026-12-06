@@ -94,7 +94,7 @@ for (const field of ['remarks', 'voucherNo', 'linkedRecordId', 'guarantors', 'in
 }
 assert.ok(!/\$\$;[\s\S]*aym_pick_fields\(p, array\[[^\]]*'password'/.test(portalSql), 'Party projection must never publish credentials');
 assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /var gcDelete = document\.getElementById\('btnGcDelete'\);\s*if \(gcDelete\) gcDelete\.style\.display = 'none';/, 'a Party device must not offer to delete a projection row');
-assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /ensurePartyMessageActions\(\);\s*\/\*[\s\S]*?\*\/\s*refreshPartyFormActions\(\);/, 'Party form action labels must be re-applied on every mount tick');
+assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /ensurePartyFormActions\(\);\s*\/\*[\s\S]*?\*\/\s*refreshPartyFormActions\(\);/, 'Party form action labels must be re-applied on every mount tick');
 for (const field of ['moduleRecords', 'guarantorDirectory', 'reportColSettings', 'loanTerms', 'guarantorTerms', 'logoSettings']) {
   assert.ok(portalSql.includes(`'${field}'`), `Party projection must publish ${field}`);
 }
