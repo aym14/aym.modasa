@@ -190,9 +190,13 @@ check('the cloud row is marked after the ledger has taken the loan', () => {
   assert(/aym_mark_party_form_applied/.test(cloud), 'the mark does not reach the RPC');
   const requestsAt = requests.indexOf('function openLedgerAfterApproval(row, status)');
   const body = requests.slice(requestsAt, requests.indexOf('window.aymprLoanBooked'));
-  assert(/window\.aymApplyPartyForm\(row\)/.test(body), 'approving does not book the loan');
-  assert(/markPartyFormApplied\(row\.id, booked\.entryId\)/.test(body), 'the booking is not recorded');
-  assert(/openApplicationInLedger\(row\)/.test(body), 'the fallback form was removed');
+  /* v1.2.173 — the booking used to be asked with the stale “pending” row, so it
+     refused and the Admin got an empty form instead of a loan: the decision just
+     made is what goes to the ledger now */
+  assert(/approved = Object\.assign\(\{\}, row, \{ status: 'approved' \}\)/.test(body), 'the approval itself must reach the ledger');
+  assert(/window\.aymApplyPartyForm\(approved\)/.test(body), 'approving does not book the loan');
+  assert(/markPartyFormApplied\(row\.id, entryId\)/.test(body), 'the booking is not recorded');
+  assert(/openApplicationInLedger\(approved\)/.test(body), 'the fallback form was removed');
   return 'book, then mark, then fall back if needed';
 });
 

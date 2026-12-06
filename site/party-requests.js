@@ -1121,6 +1121,10 @@
     };
   }
   window.aymprSignLoanForm = function () { try { openSignaturePad(); return true; } catch (_) { return false; } };
+  /* v1.2.173 — every place that loads a loan form into the editor rewrites the
+     signature box, so the button to sign had to be put back by whoever drew it;
+     a rejected application the Party reopened could not be signed again at all. */
+  window.aymprPaintSignBox = function () { try { paintSignatureBox(); return true; } catch (_) { return false; } };
 
   /* the queue wakes up on its own: when the phone says it is online again, and
      quietly every so often for the case where the signal came back unseen */
@@ -1692,10 +1696,20 @@
     if (!row || row.form_type !== 'loan_application' || status !== 'approved') return;
     setTimeout(function () {
       try { closeModal(); } catch (_) {}
+      /* v1.2.173 — the card still carried the old "pending", so the booking refused
+         it and the Admin silently got a blank form instead of a loan in the ledger.
+         The decision he just made is what the ledger is asked to honour. */
+      var approved = row;
+      try { approved = Object.assign({}, row, { status: 'approved' }); } catch (_) {}
       var booked = null;
-      try { booked = (typeof window.aymApplyPartyForm === 'function') ? window.aymApplyPartyForm(row) : null; } catch (_) { booked = null; }
-      if (booked && booked.ok && booked.entryId) {
-        Promise.resolve(window.AYMPO.markPartyFormApplied(row.id, booked.entryId)).then(function () {
+      try { booked = (typeof window.aymApplyPartyForm === 'function') ? window.aymApplyPartyForm(approved) : null; } catch (_) { booked = null; }
+      var entryId = booked && booked.entryId ? booked.entryId : '';
+      if (!entryId && booked && booked.error === 'already' && typeof window.aymprBookedLoanFor === 'function') {
+        var known = window.aymprBookedLoanFor(row.id);
+        entryId = (known && known.entryId) || '';
+      }
+      if (entryId) {
+        Promise.resolve(window.AYMPO.markPartyFormApplied(row.id, entryId)).then(function () {
           if (typeof window.showToast === 'function') window.showToast('✅ મંજૂર લોન લેજરમાં નાખી — પાર્ટીને દેખાશે');
           try { showAdminForms(); } catch (_) {}
         }).catch(function () {
@@ -1704,7 +1718,9 @@
         });
         return;
       }
-      try { openApplicationInLedger(row); } catch (_) {}
+      /* the ledger could not post it by itself (no matching slab, say): the form
+         opens filled so the Admin can finish it by hand */
+      try { openApplicationInLedger(approved); } catch (_) {}
     }, 150);
   }
 
@@ -1715,6 +1731,18 @@
     try {
       if (typeof window.aymApplyPartyForm !== 'function') throw new Error('લેજર હજી તૈયાર નથી — પેજ ફરી ખોલો.');
       var booked = window.aymApplyPartyForm(row);
+      /* the ledger already carries this application (an earlier tap whose cloud
+         mark failed): repair the mark instead of booking a second loan */
+      if (booked && booked.ok === false && booked.error === 'already') {
+        var known = (typeof window.aymprBookedLoanFor === 'function' ? window.aymprBookedLoanFor(row.id) : null) || booked;
+        if (known && known.entryId) {
+          await window.AYMPO.markPartyFormApplied(row.id, known.entryId);
+          if (typeof window.showToast === 'function') window.showToast('✅ લોન પહેલેથી લેજરમાં છે — ક્લાઉડ પર પણ નોંધાઈ');
+          try { closeModal(); } catch (_) {}
+          try { showAdminForms(); } catch (_) {}
+          return;
+        }
+      }
       if (!booked || !booked.ok || !booked.entryId) throw new Error((booked && booked.message) || 'લોન લેજરમાં નાખી શકાઈ નથી.');
       await window.AYMPO.markPartyFormApplied(row.id, booked.entryId);
       if (typeof window.showToast === 'function') window.showToast('✅ મંજૂર લોન લેજરમાં નાખી — પાર્ટીને દેખાશે');
@@ -1754,6 +1782,13 @@
       var done = 0;
       for (var i = 0; i < mine.length; i++) {
         try { await window.AYMPO.updateAdminPartyForm(mine[i].id, 'approved', note); done++; } catch (_) {}
+        /* v1.2.173 — the loan is in the books; saying so only in a note left the
+           application standing at “લેજરમાં નાખવાની બાકી” and invited a second loan */
+        try {
+          if (typeof window.AYMPO.markPartyFormApplied === 'function' && loan && loan.entryId) {
+            await window.AYMPO.markPartyFormApplied(mine[i].id, loan.entryId);
+          }
+        } catch (_) {}
       }
       if (done) { try { refreshAdminInboxCount(); } catch (_) {} }
       return done > 0;
@@ -1797,7 +1832,7 @@
 
   function openApplicationInLedger(row) {
     if (typeof window.sidebarAction !== 'function') return showToast('⚠️ પહેલા મુખ્ય menu ખોલો');
-    var d = row.payload || {};
+    var d = row.payload || {}, fd = d.form_data || {};
     if (row.form_type === 'loan_application') {
       window.sidebarAction('loanForm');
       if (typeof window.startNewLoanForm === 'function') window.startNewLoanForm();
@@ -1806,6 +1841,14 @@
         if (!form) return;
         if (typeof window.loadLoanFormIntoUI === 'function') {
           window.loadLoanFormIntoUI(form);
+          /* the editor keeps the cloud row it came from and the strokes the Party
+             drew: saving must not turn this application into an anonymous loan */
+          try {
+            if (window.editingLoanForm) {
+              window.editingLoanForm.cloudFormId = String(row.id || '');
+              if (form.signature) window.editingLoanForm.signature = form.signature;
+            }
+          } catch (_) {}
           if (typeof showToast === 'function') showToast('📄 અરજી લેજર ફોર્મમાં ખુલી — તપાસીને સેવ કરો');
         } else if (typeof showToast === 'function') {
           showToast('⚠️ ફોર્મ ભરાઈ શક્યું નહીં — પેજ ફરી ખોલો');
@@ -1822,21 +1865,37 @@
         sel.value = recId;
         if (typeof window.onGcLoanSelect === 'function') window.onGcLoanSelect();
       }
-      fill('gcReason', firstText(d.reason, fd.reason));
-      /* the applicant is the Party who sent it, not a name to be typed again -
-         a blank one made the Admin's save create a second Party with the same name */
-      fill('gcApplicantName', firstText(d.applicant_name, fd.applicantName, row.party_name));
+      /* v1.2.173 — the guarantor slots are drawn from the editor's own form, so
+         typing into ids that do not exist yet filled nothing at all. The form is
+         loaded the same way the ledger loads its own, then the slots appear. */
       var fresh = (Array.isArray(fd.newGuarantors) ? fd.newGuarantors : []).filter(function (g) { return g && g.name; });
-      var fallback = fresh.length ? fresh : String(d.new_guarantor || '').split(',').map(function (n) { return { name: n.trim() }; }).filter(function (g) { return g.name; });
       var mobiles = String(d.new_guarantor_mobile || '').split(/[,\n]/).map(function (v) { return v.trim(); });
       var addresses = String(d.new_guarantor_address || '').split('|').map(function (v) { return v.trim(); });
-      fallback.forEach(function (g, i) {
-        fill('gcNewG' + (i + 1) + 'Name', g.name || '');
-        fill('gcNewG' + (i + 1) + 'Mobile', (g.mobile || mobiles[i] || '').trim());
-        fill('gcNewG' + (i + 1) + 'Address', (g.address || addresses[i] || '').trim());
-      });
-      if (fallback.length && typeof window.syncGcNewGuarantorsCount === 'function') window.syncGcNewGuarantorsCount();
-      if (typeof showToast === 'function') showToast('🔁 જામીનદાર ફેરફાર ફોર્મમાં અરજી ભરાઈ — તપાસીને સેવ કરો');
+      var replacements = fresh.length ? fresh.map(function (g, i) {
+        return { name: g.name || '', mobile: (g.mobile || mobiles[i] || '').trim(), address: (g.address || addresses[i] || '').trim() };
+      }) : String(d.new_guarantor || '').split(',').map(function (n, i) {
+        return { name: n.trim(), mobile: (mobiles[i] || '').trim(), address: (addresses[i] || '').trim() };
+      }).filter(function (g) { return g.name; });
+      var oldOnes = (Array.isArray(fd.oldGuarantors) && fd.oldGuarantors.length ? fd.oldGuarantors : String(d.old_guarantor || '').split(',')
+        .map(function (n) { return { name: n.trim() }; }).filter(function (g) { return g.name; }))
+        .map(function (g) { return { name: firstText(g && g.name), mobile: firstText(g && g.mobile), address: firstText(g && g.address), replace: true }; });
+      var paint = function () {
+        var editor = window.editingGcForm;
+        if (!editor) {
+          if (typeof showToast === 'function') showToast('⚠️ ફોર્મ ભરાઈ શક્યું નહીં — પેજ ફરી ખોલો');
+          return;
+        }
+        editor.comNo = firstText(fd.comNo, d.loan_reference);
+        editor.date = firstText(fd.date, d.date);
+        editor.loanRecordId = recId;
+        editor.reason = firstText(d.reason, fd.reason);
+        editor.applicantName = firstText(d.applicant_name, fd.applicantName, row.party_name);
+        if (oldOnes.length) editor.oldGuarantors = oldOnes;
+        editor.newGuarantors = replacements;
+        if (typeof window.loadGcFormIntoUI === 'function') window.loadGcFormIntoUI(editor);
+        if (typeof showToast === 'function') showToast('🔁 જામીનદાર ફેરફાર ફોર્મમાં અરજી ભરાઈ — તપાસીને સેવ કરો');
+      };
+      if (window.editingGcForm) paint(); else setTimeout(paint, 260);
     }, 160);
   }
   /* The Party's Messages screen doubles as their service desk: the two online

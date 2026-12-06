@@ -245,7 +245,8 @@ check('એડમિને અરજી ખોલે ત્યારે ભરે
   assert(/window\.aymLoanPlanIndexForAmount/.test(requests), 'the Party file must ask for it');
   assert(/borrowerName: firstText\(d\.applicant_name, d\.borrower_name, row\.party_name\)/.test(requests),
     'the applicant is the Party who applied, not a blank the Admin may fill with a new name');
-  assert(/fill\('gcApplicantName'/.test(requests), 'same for a guarantor change');
+  assert(/editor\.applicantName = firstText\(d\.applicant_name, fd\.applicantName, row\.party_name\)/.test(requests),
+    'same for a guarantor change');
   assert(!/typeof window\.loadLoanFormIntoUI === 'function'\) window\.loadLoanFormIntoUI/.test(requests) ||
     /પેજ ફરી ખોલો/.test(requests), 'and a missing filler is said out loud, not swallowed');
   return 'the form arrives filled';
@@ -319,7 +320,7 @@ check('મંજૂરી પડતાં જ લેજર ફોર્મ જ�
   assert(/\bopenLedgerAfterApproval\(r,select\.value\)/.test(requests), 'saving the status must hand over to the ledger');
   const body = requests.slice(requests.indexOf('function openLedgerAfterApproval('), requests.indexOf('window.aymprLoanBooked'));
   assert(/row\.form_type !== 'loan_application' \|\| status !== 'approved'/.test(body), 'only an approved loan application opens it');
-  assert(/openApplicationInLedger\(row\)/.test(body), 'and it opens the prefilled form, not an empty list');
+  assert(/openApplicationInLedger\(approved\)/.test(body), 'and it opens the prefilled form, not an empty list');
   return 'one approval, one form';
 });
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * tools/party-inbox-truth.test.cjs — "અરજી સર્વર પર છે" એ સ્ક્રીન પર દેખાય (v1.2.172)
+ * tools/party-inbox-truth.test.cjs — "અરજી સર્વર પર છે" એ સ્ક્રીન પર દેખાય (v1.2.173)
  *
  * The complaint that produced this file: a Party filled the loan form and the Admin
  * "got nothing". The database proved otherwise — three applications were sitting in
@@ -58,7 +58,7 @@ const sw = read(SW);
 const html = read(HTML);
 const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
 
-console.log('Party inbox truth (v1.2.172)');
+console.log('Party inbox truth (v1.2.173)');
 
 /* ------------------------------------------------------------------ 1. the server answers */
 
@@ -201,16 +201,16 @@ check('root and site copies are byte-identical', () => {
 
 /* ------------------------------------------------------------------ 9. one version everywhere */
 
-check('the version is 1.2.172 in every mouth', () => {
-  assert(pkg.version === '1.2.172', 'package.json says ' + pkg.version);
-  assert(/var APP = \{ version: '1\.2\.172', code: 172 \};/.test(html), 'APP version/code not bumped');
+check('the version is 1.2.173 in every mouth', () => {
+  assert(pkg.version === '1.2.173', 'package.json says ' + pkg.version);
+  assert(/var APP = \{ version: '1\.2\.173', code: 173 \};/.test(html), 'APP version/code not bumped');
   const reported = JSON.parse(html.match(/<script type="application\/json" id="aymVersionJson">([\s\S]*?)<\/script>/)[1]);
   assert(reported.version === pkg.version, 'aymVersionJson version does not match package.json');
   assert(Number(reported.code) === Number(pkg.version.split('.')[2]), 'aymVersionJson code must equal the patch number');
   assert(Number(reported.versionCode) === Number(reported.code), 'versionCode must equal code');
-  assert(/v1\.2\.172/.test(html), 'the version chip is not bumped');
-  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.172-loan-inbox-1'/.test(sw), 'the service worker cache is not bumped');
-  assert(/v1\.2\.172/.test(sw.slice(0, 400)), 'the service worker note is not updated');
+  assert(/v1\.2\.173/.test(html), 'the version chip is not bumped');
+  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.173-ledger-bridge-1'/.test(sw), 'the service worker cache is not bumped');
+  assert(/v1\.2\.173/.test(sw.slice(0, 400)), 'the service worker note is not updated');
 });
 
 /* ------------------------------------------------------------------ summary */
