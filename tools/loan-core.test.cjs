@@ -81,7 +81,7 @@ const core = sb.AYMLoanCore;
 
 check('the core ships and says which release it is', () => {
   assert(core, 'window.AYMLoanCore was not created');
-  assert(core.version === '1.2.174', 'the core does not name its release: ' + core.version);
+  assert(core.version === '1.2.175', 'the core does not name its release: ' + core.version);
   return core.version;
 });
 
@@ -202,6 +202,62 @@ check('the ledger list says who is looking at it', () => {
     html.indexOf('LedgerFeatures.loanForms.renderLoanFormsList = function') + 900);
   assert(/syncLoanListChrome\(\)/.test(render), 'the title is set once and then stale');
   return 'લોન ખાતાં / તમારી લોન';
+});
+
+check('the ladder on the screen matches the ladder in the code', () => {
+  const doc = core.ladder({ form_type: 'loan_application', status: 'approved' });
+  assert(doc.rungs.length === 6, 'the strip has ' + doc.rungs.length + ' rungs, not six');
+  assert(doc.label === 'મંજૂર — લેજરમાં નાખવાની બાકી', 'an approved application names the wrong step: ' + doc.label);
+  assert(doc.rungs[2].now === true, 'the approved rung is not the one marked now');
+  assert(doc.rungs[0].done && doc.rungs[1].done, 'the rungs already walked are not marked done');
+  assert(doc.rungs[3].done === false, 'a rung not reached is marked done');
+  const seen = core.ladder({ form_type: 'loan_application', status: 'reviewing' });
+  assert(seen.at === 1 && seen.rungs[1].now, 'a form the Admin has read does not stand on “મોકલેલી”');
+  const dead = core.ladder({ form_type: 'loan_application', status: 'rejected' });
+  assert(dead.dead === 'rejected', 'a refused application does not say it stopped');
+  assert(dead.rungs.every((rung) => !rung.now), 'a stopped application still points at a live rung');
+  const booked = core.ladder({ form_type: 'loan_application', status: 'approved', applied_at: '2026-12-06T09:00:00Z' });
+  assert(booked.at === 3 && booked.rungs[3].now, 'a loan in the ledger does not stand on “લેજરમાં”');
+  return doc.rungs.map((rung) => rung.label).join(' › ');
+});
+
+check('the strip is painted from that one answer', () => {
+  assert(/LedgerFeatures\.loanForms\.renderLoanStageStrip = function/.test(html), 'nothing paints the strip');
+  assert(/id="loanStageStrip"/.test(html) && /class="loan-stage-strip"/.test(html), 'the editor has no place for it');
+  const painter = html.slice(html.indexOf('LedgerFeatures.loanForms.renderLoanStageStrip = function'),
+    html.indexOf('LedgerFeatures.loanForms.syncLoanListChrome'));
+  assert(/core\.ladder\(form\)|AYMLoanCore.*ladder/.test(painter), 'the strip counts the rungs itself instead of asking the core');
+  assert(/\.is-done/.test(html) && /\.is-now/.test(html) && /\.is-dead/.test(html), 'the three looks are not styled');
+  const load = html.slice(html.indexOf('LedgerFeatures.loanForms.loadLoanFormIntoUI = function'),
+    html.indexOf('LedgerFeatures.loanForms.setLoanFormReadonly = function'));
+  assert(/renderLoanStageStrip\(f\)/.test(load), 'opening a form does not paint the strip');
+  return 'one painter, two call sites';
+});
+
+check('the list and the card speak the stage, not the storage word', () => {
+  const list = html.slice(html.indexOf('LedgerFeatures.loanForms.renderLoanFormsList = function'),
+    html.indexOf('LedgerFeatures.loanForms.updateLoanFormBadge = function'));
+  assert(/core\.stageLabel\(f\)/.test(list), 'the list still prints Pending / Accepted / Rejected');
+  assert(!/>Pending<|>Accepted<|>Rejected</.test(list), 'an English storage word survived in the list');
+  assert(/badge\(f\)/.test(list), 'the badge is built from the status string, not the loan');
+  const modal = html.slice(html.indexOf('id="loanAcceptModal"'), html.indexOf('id="loanAcceptModal"') + 1600);
+  assert(/બીજું પગલું/.test(modal), 'the second approval does not say it is the second step');
+  return 'મંજૂર · લેજરમાં નાખેલી · હપ્તા ચાલુ';
+});
+
+check('every loan function says which layer it belongs to', () => {
+  const names = [...html.matchAll(/LedgerFeatures\.loanForms\.([a-zA-Z0-9_]+) = function/g)].map((m) => m[1]);
+  assert(names.length >= 50, 'the inventory shrank to ' + names.length + ' — update this guard on purpose');
+  const missing = core.unclassified(names);
+  assert(missing.length === 0, 'no layer named for: ' + missing.join(', '));
+  for (const layer of ['rules', 'store', 'ui']) {
+    assert(core.LAYERS[layer].length > 0, 'the ' + layer + ' layer is empty');
+    for (const name of core.LAYERS[layer]) {
+      assert(names.indexOf(name) >= 0, 'the ' + layer + ' layer names a function that is gone: ' + name);
+      assert(core.layerOf(name) === layer, name + ' answers to two layers');
+    }
+  }
+  return names.length + ' functions, three layers';
 });
 
 check('the audit answers what the app believes', () => {
