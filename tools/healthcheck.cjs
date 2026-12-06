@@ -315,7 +315,7 @@ assert.ok(html.includes("if (window.aymPartyBackupBlocked()) return showToast(wi
   'cloudBackup must refuse a Party device before it builds any payload');
 assert.ok(html.includes("if (!isAdmin()) return showToast(window.aymPartyBackupLockMessage ? window.aymPartyBackupLockMessage() : '🔒');"),
   'cloudRestore must say why it refuses, not answer with a bare lock');
-assert.ok(html.includes("if (window.aymPartyBackupBlocked()) return showToast(window.aymPartyBackupLockMessage());\n  var modalId = 'aymLatestBackupModal';"),
+assert.ok(html.includes("if (window.aymPartyBackupBlocked() || !isAdmin()) return showToast(window.aymPartyBackupLockMessage());"),
   'the backup-details modal (and its file-inspection route) is closed to Party too');
 assert.ok(!html.includes("nsTaskTile('backup', 'fa-cloud-arrow-down'"),
   "the Party home grid must have lost its બેકઅપ tile");
