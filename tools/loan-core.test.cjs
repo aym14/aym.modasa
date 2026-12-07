@@ -269,8 +269,42 @@ check('the audit answers what the app believes', () => {
   return JSON.stringify(audit.cloudStatuses);
 });
 
+check('loan file charge stays strictly manual (no auto income entries)', () => {
+  assert(!/loan_file_charge/.test(html), 'auto loan_file_charge entry code crept back into index.html');
+  assert(!/loan_file_charge/.test(requests), 'auto loan_file_charge entry code crept back into party-requests.js');
+  assert(!/id="lsFileChargeCat"/.test(html), 'removed auto file-charge category select returned');
+  assert(/id="lsFileChargeManualNote"/.test(html), 'manual file-charge settings note missing');
+  assert(/if \(rec\.fileChargeEntryId\) idsToDelete\.add\(rec\.fileChargeEntryId\)/.test(html),
+    'legacy fileChargeEntryId delete cleanup must remain intact for old records');
+
+  const fnStart = html.indexOf('window.aymSyncLoanFileChargeEntry = function');
+  assert(fnStart > 0, 'window.aymSyncLoanFileChargeEntry compatibility no-op missing');
+  const fnEnd = html.indexOf('};', fnStart) + 2;
+  const fnSrc = html.slice(fnStart, fnEnd);
+  const existingEntries = [{ id: 'legacy-1', type: 'income', amount: 500 }];
+  const rec = { id: 'loan-1', fileCharge: 1000, fileChargeEntryId: 'legacy-1' };
+  const box = { window: {}, entries: existingEntries };
+  vm.runInNewContext(fnSrc, box);
+  const out = box.window.aymSyncLoanFileChargeEntry(rec, 1000, { date: '2026-12-07' });
+  assert(out === null, 'aymSyncLoanFileChargeEntry must return null');
+  assert(existingEntries.length === 1 && existingEntries[0].id === 'legacy-1', 'legacy entries must not be touched');
+  assert(rec.fileChargeEntryId === 'legacy-1', 'legacy fileChargeEntryId must not be cleared');
+
+  const i18n = read('modules/aym-v113.js');
+  for (const key of [
+    'ફાઇલ ચાર્જ એન્ટ્રી',
+    'મેન્યુઅલ (ઓટો એન્ટ્રી બંધ)',
+    '— ફાઇલ ચાર્જની આવક તમારી ફાઇલ ચાર્જ આવક કેટેગરીમાં અલગથી નોંધો.'
+  ]) {
+    const first = i18n.indexOf('"' + key + '"');
+    const second = first >= 0 ? i18n.indexOf('"' + key + '"', first + 1) : -1;
+    assert(first >= 0 && second > first, 'missing EN/HI translation in aym-v113.js for: ' + key);
+  }
+  return '0 auto writers, safe no-op, settings note + EN/HI ok';
+});
+
 check('both copies of each file are one file', () => {
-  for (const name of ['index.html', 'party-requests.js']) {
+  for (const name of ['index.html', 'party-requests.js', 'modules/aym-v113.js']) {
     const root = read(name);
     const site = read('site/' + name);
     assert(root === site, name + ' differs between the root and site/');
