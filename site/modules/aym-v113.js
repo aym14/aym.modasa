@@ -2798,6 +2798,7 @@
       walk(document.documentElement);
     } catch (e) {}
     syncLanguageControls();
+    try { if (typeof window.aymQuickAccountRefresh === 'function') window.aymQuickAccountRefresh(); } catch (e) {}
   }
 
   window.aymTranslate = translate;
@@ -3025,6 +3026,31 @@
     "રિપોર્ટ અને પ્રિન્ટમાં કઈ કોલમ દેખાય": "रिपोर्ट और प्रिंट में कौन से कॉलम दिखें",
     "કાગળ, લેટરહેડ, સહી અને પાના નંબર": "कागज़, लेटरहेड, हस्ताक्षर और पृष्ठ संख्या",
     "એપનું નવું વર્ઝન અને ડાયગ્નોસ્ટિક": "ऐप का नया वर्ज़न और डायग्नोस्टिक"
+  });
+  /* Cashbook quick form: Option 2 group selector + auto-fill */
+  Object.assign(DICT.en, {
+    "＋ નવો વિભાગ બનાવો": "+ Create new section",
+    "આપોઆપ": "Auto",
+    "હાલનાં વિભાગો / જૂથો": "Existing sections / groups",
+    "નવા વિભાગનું નામ": "New section name",
+    "(આપોઆપ ભરાય છે — બદલી શકો)": "(auto-filled — edit anytime)",
+    "હાલના જૂથ હેઠળ ૨ કેટેગરી (ખર્ચ + આવક) જોડાશે — જૂનો વિભાગ બદલાશે નહીં.": "Adds 2 categories (expense + income) under this existing group — the original section stays unchanged.",
+    "હાલનું જૂથ": "Existing group",
+    "ઉમેરાશે: 2 કેટેગરી (હાલના જૂથમાં)": "Adds: 2 categories (under existing group)",
+    "⚠️ આ કેટેગરીનું નામ પહેલેથી છે/એકસરખું છે. નામ બદલો.": "⚠️ One of these category names already exists or is duplicated. Change the name.",
+    "વિભાગનો પ્રકાર": "Section type"
+  });
+  Object.assign(DICT.hi, {
+    "＋ નવો વિભાગ બનાવો": "+ नया विभाग बनाएँ",
+    "આપોઆપ": "स्वतः",
+    "હાલનાં વિભાગો / જૂથો": "मौजूदा विभाग / समूह",
+    "નવા વિભાગનું નામ": "नए विभाग का नाम",
+    "(આપોઆપ ભરાય છે — બદલી શકો)": "(स्वतः भरा गया — कभी भी बदलें)",
+    "હાલના જૂથ હેઠળ ૨ કેટેગરી (ખર્ચ + આવક) જોડાશે — જૂનો વિભાગ બદલાશે નહીં.": "इस मौजूदा समूह के अंतर्गत 2 श्रेणियाँ (व्यय + आय) जुड़ेंगी — पुराना विभाग नहीं बदलेगा।",
+    "હાલનું જૂથ": "मौजूदा समूह",
+    "ઉમેરાશે: 2 કેટેગરી (હાલના જૂથમાં)": "जुड़ेगा: 2 श्रेणियाँ (मौजूदा समूह में)",
+    "⚠️ આ કેટેગરીનું નામ પહેલેથી છે/એકસરખું છે. નામ બદલો.": "⚠️ इनमें से कोई श्रेणी नाम पहले से है/दोहराया गया है। नाम बदलें।",
+    "વિભાગનો પ્રકાર": "विभाग का प्रकार"
   });
   function bootI18n() {
     applyLang();
