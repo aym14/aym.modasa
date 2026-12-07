@@ -285,6 +285,18 @@ check('એડમિન સ્ક્રીન પણ એપના token પર �
     'the amber avatar initials need 4.5:1 on their own tint (#946622)');
 });
 
+check('single </body></html> with no stray trailing bytes (keeps print page 1 clean)', () => {
+  const bodies = markup.match(/<\/body\s*>/gi) || [];
+  const htmls = markup.match(/<\/html\s*>/gi) || [];
+  assert(bodies.length === 1, 'expected exactly 1 </body> in markup, got ' + bodies.length);
+  assert(htmls.length === 1, 'expected exactly 1 </html> in markup, got ' + htmls.length);
+  const firstClose = markup.search(/<\/html\s*>/i);
+  const afterClose = markup.slice(firstClose).replace(/^<\/html\s*>/i, '').trim();
+  assert(afterClose === '', 'stray content after </html>: ' + JSON.stringify(afterClose.slice(0, 80)));
+  const rawTail = html.slice(html.lastIndexOf('</html>') + 7).trim();
+  assert(rawTail === '', 'stray trailing bytes at EOF: ' + JSON.stringify(rawTail.slice(0, 80)));
+});
+
 for (const c of checks) {
   try { c.fn(); passed++; console.log('  \u2713 ' + c.name); }
   catch (e) { failures.push(c.name); console.log('  \u2717 ' + c.name + '\n      ' + e.message); }

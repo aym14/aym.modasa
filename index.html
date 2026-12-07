@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-SdgHalQcEhrz+PJHQP5XoDri4wmVxFwoz4J9hP+s3kc=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-h6fpPclxNV+lf8hTaAKCK/Zh1yD0SEepIoxFy7Bjwnc=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-hoeJz8M/4jCRQSNoEB+FstwH7bAfNJw43kw7nL7AxhY=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-SdgHalQcEhrz+PJHQP5XoDri4wmVxFwoz4J9hP+s3kc=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-hoeJz8M/4jCRQSNoEB+FstwH7bAfNJw43kw7nL7AxhY=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -28842,7 +28842,8 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     'All Dates':'બધી તારીખો','All':'બધી કેટેગરી','All Parties':'બધા સભ્યો',
     'All Categories':'બધી કેટેગરી','Today':'આજે','This Month':'આ મહિનો',
     'Last Month':'ગયો મહિનો','This Year':'આ વર્ષ','Custom':'પસંદ કરેલી તારીખો',
-    'None (List All)':'બધા','—':'—'
+    'None (List All)':'બધા','None':'કોઈ નહીં','Party':'પાર્ટી','Category':'કેટેગરી',
+    'Month':'મહિનો','Type':'પ્રકાર','Mode':'ચુકવણી','Payment Mode':'ચુકવણી','—':'—'
   };
   function guFilter(value,fallback){
     var text=String(value||'').replace(/\s+/g,' ').trim();
@@ -29160,8 +29161,43 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
      printed page. CSS already hides the shell, but in-line !important styles
      are added as well so that no device/browser stylesheet can win. */
   var parkedChrome=[];
+  var parkedBodyText=[];
+  function syncActivePageRule(root){
+    try{
+      var cl=root && root.classList;
+      var isA5=!!(cl && cl.contains('lp-paper-a5'));
+      var isLand=!!(cl && cl.contains('ledger-print-landscape'));
+      var isNum=!!(cl && cl.contains('lp-page-numbers'));
+      var isCompactLoan=!!(cl && cl.contains('lp-loan-continuous-flow'));
+      var sizeDecl=(isA5?'A5':'A4')+' '+(isLand?'landscape':'portrait');
+      var marginDecl=isCompactLoan?'9mm 9mm 10mm':(isA5?'7mm':(isLand?'8mm':'9mm 9mm 13mm'));
+      var pageNumCss=isNum?(' @bottom-center { content: counter(page) " / " counter(pages); font-family: Arial, sans-serif; font-size: '+(isA5?'7.5pt':'8pt')+'; color: #56616a; }'):'';
+      var st=document.getElementById('aymActivePageRule');
+      if(!st){
+        st=document.createElement('style');
+        st.id='aymActivePageRule';
+        (document.head || document.documentElement).appendChild(st);
+      }
+      st.textContent='@page { size: '+sizeDecl+'; margin: '+marginDecl+';'+pageNumCss+' }';
+    }catch(e){}
+  }
+  function clearActivePageRule(){
+    try{
+      var st=document.getElementById('aymActivePageRule');
+      if(st && st.parentNode) st.parentNode.removeChild(st);
+    }catch(e){}
+  }
   function isolatePrintRoot(root){
     restoreAppChrome();
+    syncActivePageRule(root);
+    var nodes=document.body.childNodes;
+    for(var n=0;n<nodes.length;n++){
+      var nd=nodes[n];
+      if(nd.nodeType===3 && nd.nodeValue && nd.nodeValue.trim()){
+        parkedBodyText.push({node:nd,value:nd.nodeValue});
+        nd.nodeValue='';
+      }
+    }
     var children=document.body.children;
     for(var i=0;i<children.length;i++){
       var el=children[i];
@@ -29172,6 +29208,12 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     }
   }
   function restoreAppChrome(){
+    clearActivePageRule();
+    for(var t=0;t<parkedBodyText.length;t++){
+      var tr=parkedBodyText[t];
+      if(tr && tr.node) tr.node.nodeValue=tr.value;
+    }
+    parkedBodyText=[];
     for(var i=0;i<parkedChrome.length;i++){
       var rec=parkedChrome[i], el=rec.el;
       if(!el) continue;
@@ -51754,6 +51796,47 @@ body #settingsAccounts .aq-group-hint {
     transform: none !important;
   }
 }
+
+/* Print geometry guard: avoid mixed named-@page breaks, 90deg rotation & right-edge clipping */
+@media print {
+  body.ledger-print-mode {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  body.ledger-print-mode > #ledgerPrintRoot,
+  body.ledger-print-mode > .ledger-print-page {
+    page: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 9.5pt !important;
+    line-height: 1.35 !important;
+  }
+  #ledgerPrintRoot .ledger-print-masthead,
+  #ledgerPrintRoot .ledger-print-content,
+  #ledgerPrintRoot .ledger-print-totals,
+  #ledgerPrintRoot .ledger-print-signrow,
+  #ledgerPrintRoot .ledger-print-footer,
+  #ledgerPrintRoot .ledger-print-wordline,
+  #ledgerPrintRoot .table-wrapper,
+  #ledgerPrintRoot .report-output,
+  #ledgerPrintRoot table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #ledgerPrintRoot th,
+  #ledgerPrintRoot td {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+  #ledgerPrintRoot .ledger-print-logo-box img,
+  #ledgerPrintRoot .ledger-print-logo {
+    object-fit: contain !important;
+  }
+}
 </style>
 <script>
 /* ============================================================================
@@ -52490,19 +52573,6 @@ body #settingsAccounts .aq-group-hint {
     allocateToSelectedMonths: allocateToSelectedMonths,
     computePartyFeeLedger: computePartyFeeLedger,
     getRateForMonth: getRateForMonth,
-    getPartyStartMonth: getPartyStartMonth,
-    applyToEntry: applyToEntry,
-    refreshEntryFeePanel: refreshEntryFeePanel,
-    renderLedgerDueCard: renderLedgerDueCard,
-    renderPartyPortalCard: renderPartyPortalCard,
-    enhanceFeeModule: enhanceFeeModule,
-    fmtYM: fmtYM
-  };
-})();
-</script>
-</body>
-</html>
-teForMonth,
     getPartyStartMonth: getPartyStartMonth,
     applyToEntry: applyToEntry,
     refreshEntryFeePanel: refreshEntryFeePanel,
