@@ -3,8 +3,12 @@ import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { gzip as gzipCallback } from 'node:zlib';
+import { promisify } from 'node:util';
 import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
+
+const gzipAsync = promisify(gzipCallback);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -146,7 +150,7 @@ const VALID_DATA_KEY = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/;
    a header is strictly stronger than meta (it cannot be edited by anything already on the page).
    Kept in step with site/index.html by tools/csp-policy.test.cjs. */
 export const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; " + "script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-2LY97cPTBkBtUT+O/3lUtWZh3RRAyszdnIrbaI0IF/g=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4wlhx1xBON+3Bh421cvMLWAuYWQOhc0AVRUupOccCOA=' 'sha256-58+zxSEuaGgSi76HGZbn4rQcv7nmbrA1BN+dm+7jQ2E=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VSjndQKokLia89hCkjpXhEtJk/dQC5FLpbIA5u01aUw=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-h6fpPclxNV+lf8hTaAKCK/Zh1yD0SEepIoxFy7Bjwnc=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-kxVgWKFOh2zqI4L2/GHl6jhdj30p2Qq8CbnlFeNea0M=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-s5tWtxdcsIX7MtH3GEWasNVq5ZztJWk4ugLBZlFauSs=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wZzlpAClOnIl7UozdbXQprWH03la3qaC/RaQNh43nQo=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; " +
+  "default-src 'self'; " + "script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-HcyO526eBQ0WdclDgccUh/O4YRf32xBXfTmEBavrffE=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-h6fpPclxNV+lf8hTaAKCK/Zh1yD0SEepIoxFy7Bjwnc=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-hoeJz8M/4jCRQSNoEB+FstwH7bAfNJw43kw7nL7AxhY=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-s5tWtxdcsIX7MtH3GEWasNVq5ZztJWk4ugLBZlFauSs=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; " +
   "style-src 'self' 'unsafe-inline'; " + "img-src 'self' data: blob:; " +
   "font-src 'self' data:; " + "connect-src 'self' https: wss:; " +
   "object-src 'none'; " + "base-uri 'self'; " +
@@ -595,6 +599,7 @@ export function createAppServer(options = {}) {
       if (!cfg.msg91Key) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
       const resp = await fetchImpl('https://control.msg91.com/api/v5/flow/', {
         method: 'POST',
+        signal: AbortSignal.timeout(10_000),
         headers: { 'Content-Type': 'application/json', authkey: cfg.msg91Key },
         body: JSON.stringify({
           template_id: cfg.msg91Template,
@@ -610,6 +615,7 @@ export function createAppServer(options = {}) {
       if (!cfg.fast2smsKey) return { ok: false, status: 503, error: 'sms_provider_not_configured' };
       const resp = await fetchImpl('https://www.fast2sms.com/dev/bulkV2', {
         method: 'POST',
+        signal: AbortSignal.timeout(10_000),
         headers: { authorization: cfg.fast2smsKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           route: cfg.fast2smsRoute,
@@ -1030,26 +1036,30 @@ export function createAppServer(options = {}) {
       }
       pendingPartyOtps.delete(mobile);
 
-      const rawLedger = JSON.parse(await fs.readFile(target.filePath, 'utf8'));
-      const nowIso = new Date().toISOString();
-      rawLedger.record.parties = (rawLedger.record.parties || []).map((p) => {
-        if (String(p?.id || '') !== target.party_ref) return p;
-        return {
-          ...p,
-          name,
-          mobile: '+91' + mobile,
-          email,
-          fatherName,
-          guardianName: fatherName,
-          address,
-          occupation,
-          registeredAt: nowIso,
-          updatedAt: nowIso,
-        };
+      let nowIso = new Date().toISOString();
+      await withDataWriteLock(target.syncKey, async () => {
+        const rawLedger = JSON.parse(await fs.readFile(target.filePath, 'utf8'));
+        const priorMs = rawLedger?.updatedAt ? Date.parse(rawLedger.updatedAt) : NaN;
+        nowIso = new Date(Math.max(Date.now(), Number.isFinite(priorMs) ? priorMs + 1 : 0)).toISOString();
+        rawLedger.record.parties = (rawLedger.record.parties || []).map((p) => {
+          if (String(p?.id || '') !== target.party_ref) return p;
+          return {
+            ...p,
+            name,
+            mobile: '+91' + mobile,
+            email,
+            fatherName,
+            guardianName: fatherName,
+            address,
+            occupation,
+            registeredAt: nowIso,
+            updatedAt: nowIso,
+          };
+        });
+        rawLedger.updatedAt = nowIso;
+        await writeJsonAtomic(target.filePath, rawLedger);
+        updateMetaAndNotify(target.syncKey, rawLedger.record, nowIso);
       });
-      rawLedger.updatedAt = nowIso;
-      await writeJsonAtomic(target.filePath, rawLedger);
-      updateMetaAndNotify(target.syncKey, rawLedger.record, nowIso);
 
       accounts[identityKey] = {
         syncKey: target.syncKey,
@@ -1107,6 +1117,9 @@ export function createAppServer(options = {}) {
     return sendJson(req, res, 404, { error: 'not_found' });
   }
 
+  const staticAssetCache = new Map(); // filePath -> { key, etag, gzip }
+  const COMPRESSIBLE_EXT = /\.(?:html|js|mjs|json|css|svg|txt|webmanifest)$/i;
+
   async function handleStatic(req, res, pathname) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -1134,16 +1147,50 @@ export function createAppServer(options = {}) {
     try {
       const stat = await fs.stat(resolved);
       const finalFile = stat.isDirectory() ? path.join(resolved, 'index.html') : resolved;
+      const finalStat = finalFile === resolved ? stat : await fs.stat(finalFile);
       const ext = path.extname(finalFile).toLowerCase();
       const contentType = MIME_TYPES[ext] || 'application/octet-stream';
       const cacheControl = /\.(?:png|jpg|jpeg|svg|ico)$/i.test(ext) ? 'public, max-age=3600' : 'no-cache';
-      const data = await fs.readFile(finalFile);
-      res.writeHead(200, {
+      const cacheKey = `${finalStat.size}:${Math.trunc(finalStat.mtimeMs)}`;
+      const etag = `W/"${finalStat.size.toString(16)}-${Math.trunc(finalStat.mtimeMs).toString(16)}"`;
+      const baseHeaders = {
         'Content-Type': contentType,
-        'Content-Length': data.length,
         'Cache-Control': cacheControl,
+        ETag: etag,
+        Vary: 'Accept-Encoding',
         'X-Content-Type-Options': 'nosniff',
         'Content-Security-Policy': CONTENT_SECURITY_POLICY,
+      };
+      const inm = String(req.headers['if-none-match'] || '');
+      if (inm && inm.split(',').some((t) => t.trim() === etag || t.trim() === '*')) {
+        res.writeHead(304, baseHeaders);
+        res.end();
+        return;
+      }
+      const acceptsGzip = /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
+      const canCompress = acceptsGzip && finalStat.size >= 1024 && COMPRESSIBLE_EXT.test(ext);
+      if (canCompress) {
+        let cached = staticAssetCache.get(finalFile);
+        if (!cached || cached.key !== cacheKey) {
+          const raw = await fs.readFile(finalFile);
+          const gz = await gzipAsync(raw, { level: 6 });
+          cached = { key: cacheKey, etag, gzip: gz };
+          if (staticAssetCache.size >= 32) staticAssetCache.delete(staticAssetCache.keys().next().value);
+          staticAssetCache.set(finalFile, cached);
+        }
+        res.writeHead(200, {
+          ...baseHeaders,
+          'Content-Encoding': 'gzip',
+          'Content-Length': cached.gzip.length,
+        });
+        if (req.method === 'HEAD') res.end();
+        else res.end(cached.gzip);
+        return;
+      }
+      const data = await fs.readFile(finalFile);
+      res.writeHead(200, {
+        ...baseHeaders,
+        'Content-Length': data.length,
       });
       if (req.method === 'HEAD') res.end();
       else res.end(data);

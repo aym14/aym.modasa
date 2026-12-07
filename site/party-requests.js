@@ -2232,5 +2232,5 @@
   }
   /* Messages stays strictly for chat messages; forms and formal requests live in
      the Form section (ensurePartyFormActions + Party form tiles). */
-  setInterval(mount, 1000); document.addEventListener('DOMContentLoaded', mount);
+  setInterval(function () { if (!document.hidden) mount(); }, 1000); document.addEventListener('DOMContentLoaded', mount);
 })();
