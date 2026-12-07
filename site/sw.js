@@ -116,7 +116,14 @@ self.addEventListener('fetch', (event) => {
       /* Scripts/config: network first so a new deploy is never masked by an old cached copy. */
       try {
         const fresh = await fetch(request);
-        if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
+        if (fresh && fresh.ok) {
+          cache.put(request, fresh.clone()).catch(() => {});
+          return fresh;
+        }
+        if (fresh && fresh.status >= 500) {
+          const stale = await cache.match(request);
+          if (stale) return stale;
+        }
         return fresh;
       } catch (_) {
         const stale = await cache.match(request);
