@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-SdgHalQcEhrz+PJHQP5XoDri4wmVxFwoz4J9hP+s3kc=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-h6fpPclxNV+lf8hTaAKCK/Zh1yD0SEepIoxFy7Bjwnc=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-hoeJz8M/4jCRQSNoEB+FstwH7bAfNJw43kw7nL7AxhY=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-s5tWtxdcsIX7MtH3GEWasNVq5ZztJWk4ugLBZlFauSs=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-SdgHalQcEhrz+PJHQP5XoDri4wmVxFwoz4J9hP+s3kc=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-h6fpPclxNV+lf8hTaAKCK/Zh1yD0SEepIoxFy7Bjwnc=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-hoeJz8M/4jCRQSNoEB+FstwH7bAfNJw43kw7nL7AxhY=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU=' 'sha256-yyLFd6Wr1q0dWud45xX9awhUG4npZLviR0WbSK8Pvg0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -11377,10 +11377,14 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
         </fieldset>
         <div class="aq-pair-fields" id="aqPairFields" hidden>
           <p class="aq-inline-title">વિભાગની વિગતો</p>
-          <label class="aq-label" for="aqAccountName">એકાઉન્ટ / જૂથનું નામ <em>*</em><input id="aqAccountName" type="text" placeholder="દા.ત. લોન, સભ્ય વ્યવહાર" autocomplete="off"></label>
-          <div class="aq-two-cols"><label class="aq-label">આપવાની કેટેગરી · ખર્ચ<input id="aqGiven" type="text" placeholder="આપોઆપ: [નામ] આપેલ"></label><label class="aq-label">વસૂલાતની કેટેગરી · આવક<input id="aqRecovery" type="text" placeholder="આપોઆપ: [નામ] વસૂલાત"></label></div>
-          <label class="aq-label">વિભાગનો પ્રકાર<select id="aqKind"></select></label>
-          <label class="aq-check"><input id="aqDistribution" type="checkbox"> આ વિભાગને વિતરણની જેમ ગણો</label>
+          <label class="aq-label" for="aqGroupSelect">એકાઉન્ટ / જૂથનું નામ <em>*</em> <span class="aq-auto-badge" id="aqAutoBadge">આપોઆપ</span><select id="aqGroupSelect"><option value="__new__">＋ નવો વિભાગ બનાવો</option></select></label>
+          <div id="aqNewGroupWrap"><label class="aq-label aq-sub-label" for="aqAccountName">નવા વિભાગનું નામ <small>(આપોઆપ ભરાય છે — બદલી શકો)</small><input id="aqAccountName" type="text" placeholder="દા.ત. લોન, સભ્ય વ્યવહાર" autocomplete="off"></label></div>
+          <p class="aq-group-hint" id="aqExistingHint" hidden>હાલના જૂથ હેઠળ ૨ કેટેગરી (ખર્ચ + આવક) જોડાશે — જૂનો વિભાગ બદલાશે નહીં.</p>
+          <div class="aq-two-cols"><label class="aq-label" for="aqGiven">આપવાની કેટેગરી · ખર્ચ<input id="aqGiven" type="text" placeholder="આપોઆપ: [નામ] આપેલ"></label><label class="aq-label" for="aqRecovery">વસૂલાતની કેટેગરી · આવક<input id="aqRecovery" type="text" placeholder="આપોઆપ: [નામ] વસૂલાત"></label></div>
+          <div id="aqNewSecOpts">
+            <label class="aq-label" for="aqKind">વિભાગનો પ્રકાર<select id="aqKind"></select></label>
+            <label class="aq-check"><input id="aqDistribution" type="checkbox" data-ws-skip="1"> આ વિભાગને વિતરણની જેમ ગણો</label>
+          </div>
         </div>
         <label class="aq-label" id="aqNoteWrap">નોંધ <small>(વૈકલ્પિક)</small><input id="aqNote" type="text" placeholder="ખાતાં માટે ટૂંકી નોંધ"></label>
         <div class="aq-actions"><button type="button" class="acct-btn add" id="aqCreate">ખાતું બનાવો</button><button type="button" class="acct-btn gray" id="aqClear">સાફ કરો</button><span id="aqMessage" role="status" aria-live="polite"></span></div>
@@ -37461,6 +37465,7 @@ var APP = { version: '1.2.176', code: 176 };
   function render() {
     var host = $('accountsList'); if (!host) return;
     refreshKindSelects();
+    if (typeof aqRefreshGroups === 'function') aqRefreshGroups();
     var list = (window.aymAccounts || []).slice();
     var byId = {}; list.forEach(function (a) { if (a.mode === 'type') byId[a.id] = a; });
     var sections = list.filter(function (a) { return a.mode === 'section'; });
@@ -37730,39 +37735,120 @@ var APP = { version: '1.2.176', code: 176 };
     var p = $('acctQuick');
     if (p) { p.scrollIntoView({ behavior: 'smooth', block: 'start' }); var n = $('aqName'); if (n) n.focus({ preventScroll: true }); }
   };
+  function aqTr(text) {
+    try { return typeof window.aymTranslate === 'function' ? window.aymTranslate(text) : text; } catch (_) { return text; }
+  }
+  function aqGroupList() {
+    var seen = {}, out = [];
+    (window.aymAccounts || []).forEach(function (a) {
+      var cand = a && a.mode === 'section' ? String(a.name || '').trim() : String((a && a.groupName) || '').trim();
+      if (!cand) return;
+      var k = cand.toLocaleLowerCase();
+      if (!seen[k]) { seen[k] = true; out.push(cand); }
+    });
+    return out;
+  }
+  var aqGroupSig = '';
+  function aqRefreshGroups() {
+    var sel = $('aqGroupSelect');
+    if (!sel) return;
+    var groups = aqGroupList();
+    var langKey = 'gu';
+    try { if (typeof window.aymGetLang === 'function') langKey = window.aymGetLang() || 'gu'; } catch (_) {}
+    var sig = langKey + '|' + groups.join('\x1f');
+    var name = String(($('aqName') || {}).value || '').trim();
+    var customNew = String(($('aqAccountName') || {}).value || '').trim();
+    var autoName = customNew || name;
+    var newLabel = autoName
+      ? (aqTr('＋ નવો વિભાગ બનાવો') + ' (' + aqTr('આપોઆપ') + ': ' + autoName + ')')
+      : aqTr('＋ નવો વિભાગ બનાવો');
+    if (sig !== aqGroupSig) {
+      var prev = sel.value || '__new__';
+      var html = '<option value="__new__">' + esc(newLabel) + '</option>';
+      if (groups.length) {
+        html += '<optgroup label="' + esc(aqTr('હાલનાં વિભાગો / જૂથો')) + '">' +
+          groups.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join('') +
+          '</optgroup>';
+      }
+      sel.innerHTML = html;
+      sel.value = (prev !== '__new__' && groups.indexOf(prev) >= 0) ? prev : '__new__';
+      aqGroupSig = sig;
+    } else if (sel.options && sel.options[0] && sel.options[0].textContent !== newLabel) {
+      sel.options[0].textContent = newLabel;
+    }
+  }
   function aqUpdate() {
     var name = String(($('aqName') || {}).value || '').trim();
-    var group = String(($('aqAccountName') || {}).value || '').trim();
+    var sel = $('aqGroupSelect');
+    var acctInp = $('aqAccountName');
+    var isNewGroup = !sel || !sel.value || sel.value === '__new__';
+    if (isNewGroup && acctInp && acctInp.dataset.aqManual !== '1' && acctInp.value !== name) {
+      acctInp.value = name;
+    }
+    aqRefreshGroups();
+    isNewGroup = !sel || !sel.value || sel.value === '__new__';
+    var group = isNewGroup ? (String((acctInp || {}).value || '').trim() || name) : String(sel.value || '').trim();
     var pair = !!(document.querySelector('input[name="aqShape"]:checked') && document.querySelector('input[name="aqShape"]:checked').value === 'pair');
     var type = (document.querySelector('input[name="aqType"]:checked') || {}).value || 'income';
     var box = $('aqPairFields'), note = $('aqNoteWrap');
     if (box) box.hidden = !pair;
     if (note) note.hidden = pair;
-    var given = String(($('aqGiven') || {}).value || '').trim() || (name ? name + ' આપેલ' : 'આપેલ કેટેગરી');
-    var recovery = String(($('aqRecovery') || {}).value || '').trim() || (name ? name + ' વસૂલાત' : 'વસૂલાત કેટેગરી');
+    var newWrap = $('aqNewGroupWrap'), newOpts = $('aqNewSecOpts'), exHint = $('aqExistingHint'), autoBadge = $('aqAutoBadge');
+    if (newWrap) newWrap.hidden = !isNewGroup;
+    if (newOpts) newOpts.hidden = !isNewGroup;
+    if (exHint) exHint.hidden = isNewGroup;
+    if (autoBadge) autoBadge.hidden = !(isNewGroup && (!acctInp || acctInp.dataset.aqManual !== '1'));
+    var gInp = $('aqGiven'), rInp = $('aqRecovery');
+    if (gInp) {
+      var gPh = name ? (aqTr('આપોઆપ') + ': ' + name + ' ' + aqTr('આપેલ')) : aqTr('આપોઆપ: [નામ] આપેલ');
+      if (gInp.placeholder !== gPh) gInp.placeholder = gPh;
+    }
+    if (rInp) {
+      var rPh = name ? (aqTr('આપોઆપ') + ': ' + name + ' ' + aqTr('વસૂલાત')) : aqTr('આપોઆપ: [નામ] વસૂલાત');
+      if (rInp.placeholder !== rPh) rInp.placeholder = rPh;
+    }
+    var givenVal = String((gInp || {}).value || '').trim();
+    var recVal = String((rInp || {}).value || '').trim();
+    var givenDisp = givenVal || (name ? name + ' ' + aqTr('આપેલ') : aqTr('આપેલ કેટેગરી'));
+    var recDisp = recVal || (name ? name + ' ' + aqTr('વસૂલાત') : aqTr('વસૂલાત કેટેગરી'));
     var tree = $('aqTree'), count = $('aqPreviewCount');
     if (tree) tree.innerHTML = !name
-      ? '<div class="aq-placeholder">કેટેગરીનું નામ લખતાં જ પૂર્વાવલોકન દેખાશે.</div>'
-      : (pair ? '<div class="aq-node aq-root">📁 ' + esc(group || name) + '<small>વિભાગ</small></div><div class="aq-children"><div class="aq-node">↳ ' + esc(given) + '<small class="aq-exp">જાવક</small></div><div class="aq-node">↳ ' + esc(recovery) + '<small class="aq-inc">આવક</small></div></div>'
-        : '<div class="aq-node aq-root">' + (type === 'income' ? '↗ ' : '↙ ') + esc(name) + '<small class="' + (type === 'income' ? 'aq-inc' : 'aq-exp') + '">' + (type === 'income' ? 'આવક' : 'જાવક') + '</small></div>');
-    if (count) count.textContent = name ? (pair ? 'બનશે: 1 વિભાગ + 2 કેટેગરી' : 'બનશે: 1 આવક/જાવક કેટેગરી') : 'આપમેળે રચનાનો નમૂનો';
+      ? '<div class="aq-placeholder">' + esc(aqTr('કેટેગરીનું નામ લખતાં જ પૂર્વાવલોકન દેખાશે.')) + '</div>'
+      : (pair
+        ? '<div class="aq-node aq-root"><span>📁 ' + esc(group || name) + '</span><small class="aq-sec-tag">' + esc(aqTr(isNewGroup ? 'વિભાગ' : 'હાલનું જૂથ')) + '</small></div><div class="aq-children"><div class="aq-node"><span>↳ ' + esc(givenDisp) + '</span><small class="aq-exp">' + esc(aqTr('જાવક')) + '</small></div><div class="aq-node"><span>↳ ' + esc(recDisp) + '</span><small class="aq-inc">' + esc(aqTr('આવક')) + '</small></div></div>'
+        : '<div class="aq-node aq-root"><span>' + (type === 'income' ? '↗ ' : '↙ ') + esc(name) + '</span><small class="' + (type === 'income' ? 'aq-inc' : 'aq-exp') + '">' + esc(aqTr(type === 'income' ? 'આવક' : 'જાવક')) + '</small></div>');
+    if (count) {
+      var cText = !name
+        ? aqTr('આપમેળે રચનાનો નમૂનો')
+        : (pair ? aqTr(isNewGroup ? 'બનશે: 1 વિભાગ + 2 કેટેગરી' : 'ઉમેરાશે: 2 કેટેગરી (હાલના જૂથમાં)') : aqTr('બનશે: 1 આવક/જાવક કેટેગરી'));
+      if (count.textContent !== cText) count.textContent = cText;
+    }
   }
+  window.aymQuickAccountRefresh = function () { aqGroupSig = ''; aqUpdate(); };
   window.aymQuickAccountCreate = function () {
     var categoryName = String(($('aqName') || {}).value || '').trim();
     var pair = !!(document.querySelector('input[name="aqShape"]:checked') && document.querySelector('input[name="aqShape"]:checked').value === 'pair');
-    var accountName = pair ? String(($('aqAccountName') || {}).value || '').trim() : categoryName;
+    var sel = $('aqGroupSelect');
+    var isNewGroup = !sel || !sel.value || sel.value === '__new__';
+    var accountName = pair
+      ? (isNewGroup ? (String(($('aqAccountName') || {}).value || '').trim() || categoryName) : String(sel.value || '').trim())
+      : categoryName;
     var type = (document.querySelector('input[name="aqType"]:checked') || {}).value || 'income';
     var message = $('aqMessage');
-    function fail(text) { if (message) { message.textContent = text; message.className = 'error'; } return false; }
+    function fail(text) { if (message) { message.textContent = aqTr(text); message.className = 'error'; } return false; }
     if (!admin()) return fail('🔒 ફક્ત એડમિન ખાતું બનાવી શકે.');
     if (!categoryName) return fail('⚠️ કેટેગરી / ખાતાનું નામ લખો.');
     if (pair && !accountName) return fail('⚠️ વિભાગ માટે એકાઉન્ટ / જૂથનું નામ લખો.');
     var given = String(($('aqGiven') || {}).value || '').trim() || (categoryName + ' આપેલ');
     var recovery = String(($('aqRecovery') || {}).value || '').trim() || (categoryName + ' વસૂલાત');
-    if (pair) {
+    if (pair && isNewGroup) {
       var names = [accountName, given, recovery].map(function (x) { return x.trim().toLocaleLowerCase(); });
       if (names[0] === names[1] || names[0] === names[2] || names[1] === names[2] || dup(accountName) || dup(given) || dup(recovery))
         return fail('⚠️ વિભાગ અથવા તેની કેટેગરીનું નામ પહેલેથી છે/એકસરખું છે. નામ બદલો.');
+    } else if (pair && !isNewGroup) {
+      var gLow = given.trim().toLocaleLowerCase(), rLow = recovery.trim().toLocaleLowerCase();
+      if (gLow === rLow || dup(given) || dup(recovery))
+        return fail('⚠️ આ કેટેગરીનું નામ પહેલેથી છે/એકસરખું છે. નામ બદલો.');
     } else if (dup(categoryName)) return fail('⚠️ આ કેટેગરીનું નામ પહેલેથી છે. બીજું નામ આપો.');
 
     setV('acctName', accountName);
@@ -37776,6 +37862,11 @@ var APP = { version: '1.2.176', code: 176 };
       var rec = { id: newId(), name: categoryName, type: type, mode: 'type', createdAt: now() };
       var note = String(($('aqNote') || {}).value || '').trim(); if (note) rec.note = note;
       window.aymAccounts.push(rec); made.push(rec);
+    } else if (!isNewGroup) {
+      var egid = newId(), erid = newId();
+      var eg = { id: egid, name: given, type: 'expense', mode: 'type', groupName: accountName, createdAt: now() };
+      var er = { id: erid, name: recovery, type: 'income', mode: 'type', groupName: accountName, createdAt: now() };
+      window.aymAccounts.push(eg, er); made.push(eg, er);
     } else {
       var gid = newId(), rid = newId(), sid = 'mod_' + newId();
       var g = { id: gid, name: given, type: 'expense', mode: 'type', createdAt: now() };
@@ -37788,26 +37879,49 @@ var APP = { version: '1.2.176', code: 176 };
     }
     commit();
     wiz.last = { name: pair ? accountName : categoryName, pair: pair, items: made };
-    if (message) { message.textContent = '✅ ખાતું ઉમેરાયું.'; message.className = 'ok'; }
+    if (message) { message.textContent = aqTr('✅ ખાતું ઉમેરાયું.'); message.className = 'ok'; }
+    aqGroupSig = '';
     render(); status(); aqUpdate();
     return true;
   };
   window.aymQuickAccountClear = function () {
     ['aqAccountName','aqName','aqGiven','aqRecovery','aqNote'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+    if ($('aqAccountName')) $('aqAccountName').dataset.aqManual = '';
+    if ($('aqGroupSelect')) $('aqGroupSelect').value = '__new__';
     if ($('aqDistribution')) $('aqDistribution').checked = false;
     var income = document.querySelector('input[name="aqType"][value="income"]'), single = document.querySelector('input[name="aqShape"][value="single"]');
     if (income) income.checked = true; if (single) single.checked = true;
     if ($('aqMessage')) $('aqMessage').textContent = '';
+    aqGroupSig = '';
     aqUpdate();
   };
   (function initQuickAccount() {
     try { window.aymKindRefresh(); } catch (e) {}
     var source = $('acctKind'), target = $('aqKind');
     if (source && target) { target.innerHTML = source.innerHTML; target.value = source.value || 'general'; }
-    ['aqAccountName','aqName','aqGiven','aqRecovery','aqNote','aqKind','aqDistribution'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', aqUpdate); if ($(id)) $(id).addEventListener('change', aqUpdate); });
+    var acctInp = $('aqAccountName');
+    if (acctInp) {
+      acctInp.addEventListener('input', function () {
+        var v = String(acctInp.value || '').trim();
+        var n = String(($('aqName') || {}).value || '').trim();
+        acctInp.dataset.aqManual = (v && v !== n) ? '1' : '';
+        aqUpdate();
+      });
+    }
+    var gSel = $('aqGroupSelect');
+    if (gSel) {
+      gSel.addEventListener('change', function () {
+        if (gSel.value === '__new__' && acctInp && acctInp.dataset.aqManual !== '1') {
+          acctInp.value = String(($('aqName') || {}).value || '').trim();
+        }
+        aqUpdate();
+      });
+    }
+    ['aqName','aqGiven','aqRecovery','aqNote','aqKind','aqDistribution'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', aqUpdate); if ($(id)) $(id).addEventListener('change', aqUpdate); });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="aqType"],input[name="aqShape"]'), function (el) { el.addEventListener('change', aqUpdate); });
     if ($('aqCreate')) $('aqCreate').addEventListener('click', window.aymQuickAccountCreate);
     if ($('aqClear')) $('aqClear').addEventListener('click', window.aymQuickAccountClear);
+    aqRefreshGroups();
     aqUpdate();
   })();
   window.aymAccountSearch = function (x) { query = String(x || ''); render(); };
@@ -51502,7 +51616,11 @@ body #settingsAccounts .aq-option input[type="radio"]:focus-visible {
   outline: 2px solid #0E7569 !important;
   outline-offset: 2px !important;
 }
-body #settingsAccounts .aq-check input[type="checkbox"] {
+body #settingsAccounts .aq-check {
+  cursor: pointer;
+}
+body #settingsAccounts .aq-check input[type="checkbox"],
+body #settingsModal #settingsAccounts .aq-check input[type="checkbox"].ws-sw {
   -webkit-appearance: auto !important;
   appearance: auto !important;
   box-sizing: border-box !important;
@@ -51517,8 +51635,91 @@ body #settingsAccounts .aq-check input[type="checkbox"] {
   padding: 0 !important;
   border: 0 !important;
   border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: none !important;
   accent-color: #0E7569 !important;
   cursor: pointer !important;
+}
+body #settingsModal #settingsAccounts .aq-check input[type="checkbox"].ws-sw::after,
+body #settingsAccounts .aq-check input[type="checkbox"]::after {
+  content: none !important;
+  display: none !important;
+}
+/* Restore dropdown chevron wiped by background:#fff shorthand */
+body #settingsAccounts .aq-label select {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2352635c' d='M2.2 4.2L6 8l3.8-3.8-.9-.9L6 6.2 3.1 3.3z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+  cursor: pointer;
+}
+body #settingsAccounts .aq-label input:focus,
+body #settingsAccounts .aq-label select:focus {
+  border-color: #0E7569;
+  box-shadow: 0 0 0 3px rgba(14, 117, 105, .12);
+  outline: none;
+}
+/* Clean flex layout + pill tags in live structure preview */
+body #settingsAccounts .aq-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+body #settingsAccounts .aq-node small {
+  float: none;
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e6f4ee;
+  color: #0e6655;
+  font-weight: 700;
+  font-size: .64rem;
+}
+body #settingsAccounts .aq-node small.aq-exp {
+  background: #fdeceb;
+  color: #b42318;
+}
+body #settingsAccounts .aq-node small.aq-sec-tag {
+  background: #e7eeec;
+  color: #365048;
+}
+body #settingsAccounts .aq-auto-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e3f4ee;
+  color: #0e7569;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+body #settingsAccounts .aq-auto-badge[hidden],
+body #settingsAccounts #aqNewGroupWrap[hidden],
+body #settingsAccounts #aqNewSecOpts[hidden],
+body #settingsAccounts .aq-group-hint[hidden] {
+  display: none;
+}
+body #settingsAccounts .aq-sub-label {
+  font-size: .69rem;
+  color: #526c64;
+}
+body #settingsAccounts .aq-sub-label small {
+  font-weight: 500;
+  color: #70847d;
+}
+body #settingsAccounts .aq-group-hint {
+  margin: -4px 0 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #edf7f3;
+  border: 1px solid #cce3da;
+  color: #1c5449;
+  font-size: .68rem;
+  line-height: 1.45;
 }
 
 /* Reusable inline button loading spinner */
