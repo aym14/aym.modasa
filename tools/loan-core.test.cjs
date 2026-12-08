@@ -303,6 +303,57 @@ check('loan file charge stays strictly manual (no auto income entries)', () => {
   return '0 auto writers, safe no-op, settings note + EN/HI ok';
 });
 
+check('loan penalty reads live dueDay and live penaltyPercent (incl. 0%)', () => {
+  assert(!/date\.getDate\(\)\s*<=\s*10\b/.test(html), 'hardcoded dueDay <= 10 returned in index.html');
+  const staleRefs = html.split('\n').filter((l) => l.includes('LOAN_PENALTY_PERCENT'));
+  assert(staleRefs.length === 1 && /const LOAN_PENALTY_PERCENT = loanPenaltyPct\(\);/.test(staleRefs[0]),
+    'stale LOAN_PENALTY_PERCENT references found: ' + staleRefs.length);
+  assert(!/loanPenaltyPct\(editingLoanForm\)\s*\|\|\s*20/.test(html), 'recalcLoanAcceptDates || 20 returned');
+
+  // Evaluate live loanPenaltyPct()
+  const pStart = html.indexOf('function loanPenaltyPct(rec)');
+  assert(pStart > 0, 'loanPenaltyPct is missing');
+  const pEnd = html.indexOf('\n}', pStart) + 2;
+  const pBox = { LOAN_CFG: { penaltyPercent: 20 } };
+  vm.runInNewContext(html.slice(pStart, pEnd), pBox);
+  assert(pBox.loanPenaltyPct() === 20 && pBox.loanPenaltyPct(null) === 20, 'null/empty rec must use live config');
+  assert(pBox.loanPenaltyPct({ penaltyPercent: null }) === 20 && pBox.loanPenaltyPct({ penaltyPercent: '' }) === 20, 'null/blank field must fall back');
+  assert(pBox.loanPenaltyPct({ penaltyPercent: 0 }) === 0, 'explicit 0% per-loan rate must be preserved');
+  pBox.LOAN_CFG.penaltyPercent = 0;
+  assert(pBox.loanPenaltyPct() === 0 && pBox.loanPenaltyPct(null) === 0, 'live 0% config must not revert to 20%');
+  assert(pBox.loanPenaltyPct({ penaltyPercent: 12.5 }) === 12.5, 'existing loan rate must not be clobbered');
+  pBox.LOAN_CFG.penaltyPercent = 8;
+  assert(pBox.loanPenaltyPct() === 8, 'live config change must apply without reload');
+
+  // Evaluate live dueDay inside calcRecordPenalty()
+  const eStart = html.indexOf('LedgerFeatures.loanEngine = Object.create(null);');
+  const eEnd = html.indexOf('LedgerFeatures.loanEngine.findInstallmentPenaltyRow', eStart);
+  assert(eStart > 0 && eEnd > eStart, 'loanEngine slice missing');
+  const eSrc = html.slice(eStart, eEnd) + '\nObject.assign(globalThis, LedgerFeatures.loanEngine);\n';
+  const runCalc = (cfg) => {
+    const eBox = {
+      LedgerFeatures: {},
+      LOAN_CFG: cfg,
+      dateKey: (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+      todayStr: () => '2026-03-20',
+      loanPenaltyPct: (r) => {
+        pBox.LOAN_CFG = cfg;
+        return pBox.loanPenaltyPct(r);
+      }
+    };
+    vm.runInNewContext(eSrc, eBox);
+    return eBox.LedgerFeatures.loanEngine.calcRecordPenalty({
+      loanDate: '2026-01-05', amount: 3000, installmentAmount: 1000, totalInstallments: 3, penaltyPercent: 20,
+      payments: [{ date: '2026-03-13', amount: 1000 }]
+    }, '2026-03-20');
+  };
+  const r15 = runCalc({ cutoffDay: 15, dueDay: 15, assessDay: 16, graceDays: 0, penaltyCapMonths: 0, penaltyPercent: 20 });
+  const r10 = runCalc({ cutoffDay: 15, dueDay: 10, assessDay: 11, graceDays: 0, penaltyCapMonths: 0, penaltyPercent: 20 });
+  assert(r15.schedule[1].wasMissed === false && r15.total === 200, 'dueDay=15 should count 13th payment for current month');
+  assert(r10.schedule[1].wasMissed === true && r10.total === 400, 'default dueDay=10 math must stay unchanged');
+  return 'live dueDay (15→₹200, 10→₹400) + live loanPenaltyPct (0%/null/custom) ok';
+});
+
 check('both copies of each file are one file', () => {
   for (const name of ['index.html', 'party-requests.js', 'modules/aym-v113.js']) {
     const root = read(name);
