@@ -408,8 +408,10 @@ assert.ok(editPartyFn.includes('const emailChanged = String(p.email || \'\').tri
   'Party email edits must be distinguished from ordinary profile edits');
 assert.ok(/if \(emailChanged\)[\s\S]*?provider !== 'supabase'[\s\S]*?window\.nsFullPush\(true\)/.test(editPartyFn),
   'a changed Party email must force a Supabase snapshot sync instead of waiting silently for Auto Sync');
-assert.ok(editPartyFn.includes('હાલ સુધી OTP નહીં આવે') || editPartyFn.includes('ત્યાં સુધી OTP નહીં આવે'),
-  'failed/missing Supabase sync must explain why OTP cannot arrive yet');
+assert.ok(editPartyFn.includes('window.nsFetchCloudRecord()') && /savedEmail !== email/.test(editPartyFn),
+  'a successful push is not enough: the edited Party email must be read back from the cloud ledger before success is reported');
+assert.ok(editPartyFn.includes('ત્યાં સુધી OTP નહીં આવે') && editPartyFn.includes('OTP મંગાવશો નહીં'),
+  'failed or unverified Supabase sync must explain that OTP will not arrive yet');
 
 /* one door per job on the login card, and labels that follow the selector */
 assert.ok(!html.includes('aympoLinkReg') && !html.includes('Create Party login'),
