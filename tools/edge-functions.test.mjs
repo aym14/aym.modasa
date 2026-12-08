@@ -457,12 +457,28 @@ assert.equal(vmNoMail.status, 'eligible');
 assert.equal(vmNoMail.party.email, '', 'a party without an email offers no prefill');
 assert.equal(vmNoMail.party.name, 'Rameshbhai Patel', 'a name without an e-mail is shown in full too');
 
+// Missing / invalid birthDate rejected -> 400 invalid_registration_fields
+for (const badDob of ['', '1899-12-31', '2099-01-01', '2000-02-30']) {
+  r = await post(h, {
+    action: 'submit_form',
+    mobile: '9876543210',
+    name: 'Rameshbhai Patel',
+    fatherName: 'Kantibhai Patel',
+    birthDate: badDob,
+    address: 'Modasa',
+    occupation: 'Business',
+    email: 'newmember@gmail.com',
+  });
+  assert.equal(r.status, 400, `missing/invalid birthDate refused: ${JSON.stringify(badDob)}`);
+}
+
 // Duplicate email rejected -> 409 party_email_taken
 r = await post(h, {
   action: 'submit_form',
   mobile: '9876543210',
   name: 'Rameshbhai Patel',
   fatherName: 'Kantibhai Patel',
+  birthDate: '1990-08-15',
   address: 'Modasa',
   occupation: 'Business',
   email: 'taken@b.in',
@@ -479,6 +495,7 @@ r = await post(h, {
   mobile: '9876543210',
   name: 'Rameshbhai Patel',
   fatherName: 'Kantibhai Patel',
+  birthDate: '1990-08-15',
   address: 'Modasa',
   occupation: 'Business',
   email: 'newmember@gmail.com',
@@ -493,6 +510,7 @@ r = await post(h, {
   mobile: '9876543210',
   name: 'Rameshbhai Patel',
   fatherName: 'Kantibhai Patel',
+  birthDate: '1990-08-15',
   address: 'Modasa',
   occupation: 'Business',
   email: 'newmember@gmail.com',
@@ -509,6 +527,7 @@ r = await post(h, {
   mobile: '9876543210',
   name: 'Rameshbhai Patel',
   fatherName: 'Kantibhai Patel',
+  birthDate: '1990-08-15',
   address: 'Modasa',
   occupation: 'Business',
   email: 'newmember@gmail.com',
@@ -519,6 +538,7 @@ assert.equal(r.status, 200);
 const crBody = await r.json();
 assert.equal(crBody.ok, true);
 assert.equal(regRpcCalls, 1, 'calls atomic ledger registration RPC after OTP verification');
+assert.equal(regRpcBodies[regRpcBodies.length - 1].p_birth_date, '1990-08-15', 'forwards birthDate to ledger RPC');
 assert.equal(crBody.party.email, 'newmember@gmail.com');
 assert.equal(crBody.session.access_token, 'a');
 console.log('PASS: party-mobile-registration (verify_mobile, submit_form OTP, OTP-gated password creation)');
@@ -532,7 +552,7 @@ const adminBeforeMobileOnly = adminUsersCreated;
 const otpBeforeMobileOnly = sentOtp;
 r = await post(h, {
   action: 'submit_form', mobile: '9700000001',
-  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', address: 'Modasa',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
   occupation: 'Farmer', email: '',
 });
 assert.equal(r.status, 200, 'submit_form accepts a Party with no e-mail');
@@ -542,7 +562,7 @@ assert.equal(adminUsersCreated, adminBeforeMobileOnly, 'no throw-away Auth user 
 
 r = await post(h, {
   action: 'complete_registration', mobile: '9700000001',
-  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', address: 'Modasa',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
   occupation: 'Farmer', email: '', token: '', password: 'MyPartyPassword123',
 });
 assert.equal(r.status, 200, 'complete_registration works without any OTP token');
@@ -554,7 +574,7 @@ assert.equal(mobileOnlyBody.party.email, '', 'no address is invented for the Par
 // But a Party that DOES type an address still has to prove it.
 r = await post(h, {
   action: 'complete_registration', mobile: '9700000001',
-  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', address: 'Modasa',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
   occupation: 'Farmer', email: 'kishan@gmail.com', token: '', password: 'MyPartyPassword123',
 });
 assert.equal(r.status, 400, 'an address without an OTP is refused');
@@ -569,7 +589,7 @@ const aliasOfTarget = 'party-' + aliasHex + '@login.aym.invalid';
 authUsersOnDisk = [{ id: 'leftover-u1', email: aliasOfTarget }];
 r = await post(h, {
   action: 'complete_registration', mobile: '9700000001',
-  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', address: 'Modasa',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
   occupation: 'Farmer', email: '', token: '', password: 'MyPartyPassword123',
 });
 assert.equal(r.status, 200, 'an existing Auth address does not fail the registration');
@@ -599,20 +619,21 @@ assert.equal(liveWinsBody.party.name, 'Abbas Gulmohammed Ansari', 'the live reco
    turn the Party's own address into "already used by another Party". */
 r = await post(h, {
   action: 'submit_form', mobile: '9016674770',
-  name: 'Abbas Gulmohammed Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  name: 'Abbas Gulmohammed Ansari', fatherName: 'Gulmohammed Ansari', birthDate: '1985-06-10', address: 'Modasa',
   occupation: 'Business', email: 'abbas@example.com',
 });
 assert.equal(r.status, 200, 'the backup copy of the same address is not a second owner');
 
 r = await post(h, {
   action: 'complete_registration', mobile: '9016674770',
-  name: 'Abbas Gulmohammed Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  name: 'Abbas Gulmohammed Ansari', fatherName: 'Gulmohammed Ansari', birthDate: '1985-06-10', address: 'Modasa',
   occupation: 'Business', email: 'abbas@example.com', token: '123456', password: 'MyPartyPassword123',
 });
 assert.equal(r.status, 200, 'the whole registration completes against the live Party');
 const liveWinsRpc = regRpcBodies[regRpcBodies.length - 1];
 assert.equal(liveWinsRpc.p_sync_key, 'default', 'the registration is written to the live snapshot, never the backup');
 assert.equal(liveWinsRpc.p_party_ref, 'p-live', 'and to the live party id');
+assert.equal(liveWinsRpc.p_birth_date, '1985-06-10', 'and carries birthDate');
 
 /* Two LIVE Parties that really share a number: a family handset, or one person
    kept twice. The Party is shown the records and picks his own — the old 409 told
@@ -644,7 +665,7 @@ assert.equal(r.status, 400, 'a record that is not among them is refused');
 assert.equal((await r.json()).error, 'invalid_party_reference');
 
 /* A stale page that never learned to choose is still answered the old way. */
-r = await post(h, { action: 'submit_form', mobile: '9016674771', name: 'A B', fatherName: 'X Y', address: 'Modasa', email: '' });
+r = await post(h, { action: 'submit_form', mobile: '9016674771', name: 'A B', fatherName: 'X Y', birthDate: '1991-01-01', address: 'Modasa', email: '' });
 assert.equal(r.status, 409, 'without a choice the write is still ambiguous');
 assert.equal((await r.json()).error, 'party_mobile_ambiguous');
 
@@ -652,16 +673,17 @@ assert.equal((await r.json()).error, 'party_mobile_ambiguous');
    step: no e-mail on either record, so no OTP is needed, but the ledger row must
    carry p-b and nothing else. */
 const beforeChoice = regRpcBodies.length;
-r = await post(h, { action: 'submit_form', mobile: '9016674771', party_ref: 'p-b', name: 'C D', fatherName: 'X Y', address: 'Modasa', email: '' });
+r = await post(h, { action: 'submit_form', mobile: '9016674771', party_ref: 'p-b', name: 'C D', fatherName: 'X Y', birthDate: '1993-04-12', address: 'Modasa', email: '' });
 assert.equal(r.status, 200, 'the chosen record submits');
 assert.equal((await r.json()).skip_otp, true);
 r = await post(h, {
   action: 'complete_registration', mobile: '9016674771', party_ref: 'p-b',
-  name: 'C D', fatherName: 'X Y', address: 'Modasa', email: '', password: 'MyPartyPassword123',
+  name: 'C D', fatherName: 'X Y', birthDate: '1993-04-12', address: 'Modasa', email: '', password: 'MyPartyPassword123',
 });
 assert.equal(r.status, 200, 'and completes against the chosen record');
 const chosenWrite = regRpcBodies[regRpcBodies.length - 1];
 assert.equal(chosenWrite.p_party_ref, 'p-b', 'never the record that happened to be first');
+assert.equal(chosenWrite.p_birth_date, '1993-04-12', 'forwards chosen birthDate');
 assert.equal(regRpcBodies.length, beforeChoice + 1);
 
 /* A number only a backup carries is still reachable. An address only a backup
@@ -687,20 +709,20 @@ r = await post(h, { action: 'verify_mobile', mobile: '9016674772' });
 assert.equal(r.status, 200, 'a number only a backup carries is still reachable');
 r = await post(h, {
   action: 'submit_form', mobile: '9016674773',
-  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', birthDate: '1986-09-05', address: 'Modasa',
   occupation: '', email: 'old@example.com',
 });
 assert.equal(r.status, 200, 'an address only a backup publishes is not an owner for a live Party');
 r = await post(h, {
   action: 'submit_form', mobile: '9016674772',
-  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', birthDate: '1986-09-05', address: 'Modasa',
   occupation: '', email: 'old@example.com',
 });
 assert.equal(r.status, 409);
 assert.equal((await r.json()).error, 'party_email_taken', 'inside a backup, another Party of that backup still owns its address');
 r = await post(h, {
   action: 'submit_form', mobile: '9016674772',
-  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', address: 'Modasa',
+  name: 'Abbas Ansari', fatherName: 'Gulmohammed Ansari', birthDate: '1986-09-05', address: 'Modasa',
   occupation: '', email: 'live@example.com',
 });
 assert.equal(r.status, 409);

@@ -336,6 +336,19 @@ check('the registration asks for a birth date, and only a real one', () => {
   return 'asked once, validated twice, granted narrowly';
 });
 
+check('mobile self-registration migration accepts and guards p_birth_date', () => {
+  const file = path.join(MIGRATIONS, '202612080001_aym_party_mobile_reg_birth_date.sql');
+  const sql = fs.readFileSync(file, 'utf8');
+  assert(/drop function if exists public\.aym_complete_party_mobile_registration\(\s*uuid,\s*text,\s*text,\s*text,\s*text,\s*text,\s*text,\s*text,\s*text\s*\)/.test(sql),
+    'nine-argument signature must be dropped to avoid PostgREST overload ambiguity');
+  assert(/p_birth_date date default null/.test(sql), 'tenth argument p_birth_date defaulted for backwards safety');
+  assert(/p_birth_date > current_date or p_birth_date < date '1900-01-01'/.test(sql), 'future or pre-1900 birthDate must be rejected');
+  assert(/'birthDate',\s*to_char\(p_birth_date,\s*'YYYY-MM-DD'\)/.test(sql), 'stores normalized YYYY-MM-DD birthDate on party object');
+  assert(/grant execute on function public\.aym_complete_party_mobile_registration\(uuid, text, text, text, text, text, text, text, text, date\) to service_role/.test(sql),
+    'execute stays restricted to service_role only');
+  return '10-arg RPC, single overload, range-guarded, service_role-only';
+});
+
 /* ------------------------------------------------------------------ 6. an English name is kept in capitals */
 
 check('a Party written in English is stored in capitals, and a Gujarati name is not touched', () => {

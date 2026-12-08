@@ -214,6 +214,25 @@ try {
   assert.equal(vmJson.party.occupation, '', 'occupation must not leak before verification');
   assert.ok(!JSON.stringify(vmJson).includes('Modasa Bazaar'), 'no address anywhere in the reply');
 
+  // Missing / invalid birthDate rejected -> 400
+  for (const badDob of ['', '1899-12-31', '2099-01-01', '2000-02-30']) {
+    const badDobResp = await fetch(`${baseUrl}/api/party-registration`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'submit_form',
+        mobile: '9988776655',
+        name: 'Sureshbhai Shah',
+        fatherName: 'Manibhai Shah',
+        birthDate: badDob,
+        address: 'Modasa Bazaar',
+        occupation: 'Trader',
+        email: 'suresh@example.com',
+      }),
+    });
+    assert.equal(badDobResp.status, 400, `rejects invalid birthDate: ${JSON.stringify(badDob)}`);
+  }
+
   const sfResp = await fetch(`${baseUrl}/api/party-registration`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -222,6 +241,7 @@ try {
       mobile: '9988776655',
       name: 'Sureshbhai Shah',
       fatherName: 'Manibhai Shah',
+      birthDate: '1992-05-14',
       address: 'Modasa Bazaar',
       occupation: 'Trader',
       email: 'suresh@example.com',
@@ -241,6 +261,7 @@ try {
       mobile: '9988776655',
       name: 'Sureshbhai Shah',
       fatherName: 'Manibhai Shah',
+      birthDate: '1992-05-14',
       address: 'Modasa Bazaar',
       occupation: 'Trader',
       email: 'suresh@example.com',
@@ -258,6 +279,7 @@ try {
       mobile: '9988776655',
       name: 'Sureshbhai Shah',
       fatherName: 'Manibhai Shah',
+      birthDate: '1992-05-14',
       address: 'Modasa Bazaar',
       occupation: 'Trader',
       email: 'suresh@example.com',
@@ -374,6 +396,7 @@ try {
       mobile: '9988776656',
       name: 'Kiranbhai Parmar',
       fatherName: 'Rameshbhai Parmar',
+      birthDate: '1989-11-23',
       address: 'Modasa',
       occupation: 'Farmer',
       email: 'kiran@example.com',
@@ -389,6 +412,7 @@ try {
       mobile: '9988776656',
       name: 'Kiranbhai Parmar',
       fatherName: 'Rameshbhai Parmar',
+      birthDate: '1989-11-23',
       address: 'Modasa',
       occupation: 'Farmer',
       email: 'kiran@example.com',

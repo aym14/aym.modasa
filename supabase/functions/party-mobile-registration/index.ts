@@ -348,9 +348,20 @@ function pickTarget(matches: SnapshotCandidate[], partyRef: string): SnapshotCan
   return matches.length === 1 ? matches[0] : null;
 }
 
+function isValidBirthDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  if (y < 1900 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== m || dt.getUTCDate() !== d) return false;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  return value <= todayIso;
+}
+
 function validateFormFields(input: Record<string, unknown>) {
   const name = String(input.name || '').trim();
   const fatherName = String(input.fatherName || '').trim();
+  const birthDate = String(input.birthDate || '').trim();
   const address = String(input.address || '').trim();
   const occupation = String(input.occupation || '').trim();
   const email = String(input.email || '').trim().toLowerCase();
@@ -358,13 +369,14 @@ function validateFormFields(input: Record<string, unknown>) {
   if (
     name.length < 3 || name.length > 160 ||
     fatherName.length < 2 || fatherName.length > 160 ||
+    !isValidBirthDate(birthDate) ||
     address.length < 2 || address.length > 300 ||
     occupation.length > 120 ||
     (email !== '' && (!EMAIL_RE.test(email) || email.endsWith('@login.aym.invalid')))
   ) {
     return null;
   }
-  return { name, fatherName, address, occupation, email };
+  return { name, fatherName, birthDate, address, occupation, email };
 }
 
 async function handle(request: Request): Promise<Response> {
@@ -560,6 +572,7 @@ async function handle(request: Request): Promise<Response> {
         p_father_name: fields.fatherName,
         p_address: fields.address,
         p_occupation: fields.occupation,
+        p_birth_date: fields.birthDate,
       }),
     });
     const rpcResult = await rpcResp.json().catch(() => null);
@@ -568,6 +581,7 @@ async function handle(request: Request): Promise<Response> {
       if (msg.includes('party_already_registered')) return json({ error: 'party_already_registered' }, 409);
       if (msg.includes('party_email_taken')) return json({ error: 'party_email_taken' }, 409);
       if (msg.includes('party_mobile_not_found')) return json({ error: 'party_mobile_not_found' }, 404);
+      if (msg.includes('invalid_birth_date')) return json({ error: 'invalid_registration_fields' }, 400);
       return json({ error: 'registration_save_failed' }, 500);
     }
 

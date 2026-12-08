@@ -460,7 +460,7 @@
       var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)throw new Error('Party cloud sign-in required.');
       var state=await partyToken(true),parts=String(current.userId||current.id||'').split(':');
       if(parts.length<4||parts[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
-      var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_update_my_party_profile',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_name:String(profile.name||''),p_father_name:String(profile.fatherName||''),p_address:String(profile.address||''),p_occupation:String(profile.occupation||'')})});
+      var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_update_my_party_profile',{method:'POST',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_organization_id:parts[1],p_sync_key:parts.slice(2,-1).join(':'),p_party_ref:parts[parts.length-1],p_name:String(profile.name||''),p_father_name:String(profile.fatherName||''),p_address:String(profile.address||''),p_occupation:String(profile.occupation||''),p_birth_date:profile.birthDate?String(profile.birthDate).trim():null})});
       var result=await response.json().catch(function(){return null;});if(!response.ok)throw new Error(friendly(result&&result.message||'Profile update failed ('+response.status+').'));
       broadcastChange('party_profile');
       setTimeout(function(){syncLive(true,true);},150);
