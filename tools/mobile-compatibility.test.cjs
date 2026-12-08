@@ -37,7 +37,7 @@ for (const fallback of [
 assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
 assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
 assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
-assert.match(worker, /v1\.2\.177-party-email-sync-1/, 'the service-worker shell cache is bumped for the Party email sync fix');
+assert.match(worker, /v1\.2\.178-party-email-cas-1/, 'the service-worker shell cache is bumped for the Party email CAS fix');
 
 /* Parse each executable inline script after the ES2018 compatibility pass. */
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
