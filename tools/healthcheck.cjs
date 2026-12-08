@@ -398,6 +398,19 @@ for (const chip of chips) {
 }
 console.log('PASS: one version across package.json, the update manifest and both chips');
 
+/* Admin-added Party emails have to reach the Supabase snapshot, because the OTP
+   function intentionally reads that server copy rather than this browser's local ledger. */
+const editPartyFn = html.slice(
+  html.indexOf('LedgerFeatures.settings.saveEditParty = function (id) {'),
+  html.indexOf('LedgerFeatures.settings.deletePartySettings = function (id) {')
+);
+assert.ok(editPartyFn.includes('const emailChanged = String(p.email || \'\').trim().toLowerCase() !== email;'),
+  'Party email edits must be distinguished from ordinary profile edits');
+assert.ok(/if \(emailChanged\)[\s\S]*?provider !== 'supabase'[\s\S]*?window\.nsFullPush\(true\)/.test(editPartyFn),
+  'a changed Party email must force a Supabase snapshot sync instead of waiting silently for Auto Sync');
+assert.ok(editPartyFn.includes('હાલ સુધી OTP નહીં આવે') || editPartyFn.includes('ત્યાં સુધી OTP નહીં આવે'),
+  'failed/missing Supabase sync must explain why OTP cannot arrive yet');
+
 /* one door per job on the login card, and labels that follow the selector */
 assert.ok(!html.includes('aympoLinkReg') && !html.includes('Create Party login'),
   'the card must offer exactly one way to open a new Party — the injected duplicate is gone');
