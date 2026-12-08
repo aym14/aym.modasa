@@ -214,6 +214,16 @@ check('મર્જ: ૧૪/૧૨/૯ જૂનાં ચિહ્ન ક્લ
   assert(env.tomb()['parties:recent'] === now, 'a recent mark stays on the device');
 });
 
+check('મર્જ: cloud timestamp આગળ હોય છતાં નવો local Party email સાચવીને cloudમાં મોકલે', () => {
+  const env = mergeEnv();
+  const local = { parties: [{ id: 'p-email', name: 'Party', email: 'registered@example.org', updatedAt: '2026-12-01T10:00:00Z' }], deleted: {} };
+  const cloud = { parties: [{ id: 'p-email', name: 'Party', email: '', updatedAt: '2026-12-02T10:00:00Z' }], deleted: {} };
+  const base = { parties: [{ id: 'p-email', name: 'Party', email: '', updatedAt: '2026-11-30T10:00:00Z' }], deleted: {} };
+  const merged = vm.runInContext('nsMerge3', env.sb)(local, cloud, base);
+  assert(merged.parties[0].email === 'registered@example.org', 'a later/malformed cloud timestamp must not drop an explicitly entered local email');
+  assert(merged.parties[0].updatedAt === cloud.parties[0].updatedAt, 'the email fix must not silently replace unrelated winning Party fields');
+});
+
 check('મર્જ: બધા પ્રકારની "માફ" નોંધથી જૂનાં ચિહ્ન કપાય, નવાં રહે', () => {
   const now = Date.now(), old = now - 5 * DAY, epoch = now - DAY;
   const KINDS = ['entries', 'parties', 'categories', 'users', 'messages', 'moduleRecords', 'customModules', 'loanForms', 'guarantorChangeForms'];
