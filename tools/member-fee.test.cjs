@@ -89,4 +89,127 @@ const cfg = { defaultRate: 300, rateHistory: [{ fromMonth: '2000-01', amount: 20
 assert.strictEqual(mf.getRateForMonth('2025-06', null, cfg), 200);
 assert.strictEqual(mf.getRateForMonth('2025-07', null, cfg), 300);
 
-console.log('✓ member-fee.test.cjs: all 5 scenarios passed (exact user example, partial, advance, manual override, rate history)');
+// 6. Redesigned card UI: no duplicate due chip row, no 3D emoji dots, cross-year jump, partial paid/rate, current month highlight, flat CSS legend counts
+const uiEntries = [
+  { id: 'u1', partyId: 'p1', categoryId: 'cat-fee', type: 'income', date: '2026-01-10', voucherNo: 'V10', description: 'જાન્યુ ફી', amount: 200, feeAllocations: [{ month: '2026-01', amount: 200 }] },
+  { id: 'u2', partyId: 'p1', categoryId: 'cat-fee', type: 'income', date: '2026-02-12', voucherNo: 'V11', description: 'ફેબ્રુ અધૂરી', amount: 100, feeAllocations: [{ month: '2026-02', amount: 100 }] }
+];
+const uiLedger = mf.computePartyFeeLedger('p1', { entries: uiEntries, asOfMonth: '2026-03' });
+const cardGu = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'module' });
+assert(!cardGu.includes('aym-mf-due-list'), 'duplicate 12-chip due row must stay removed');
+assert(!/[🟢🔴🟡🔵]/.test(cardGu), 'must use flat CSS legend dots instead of 3D emojis');
+assert(cardGu.includes('data-mf-year-set="2025"'), 'cross-year jump chip shown when prior year has dues');
+assert(cardGu.includes('₹100 / ₹200'), 'partial month must show paid / rate');
+assert(cardGu.includes('is-current') && cardGu.includes('ચાલુ'), 'current month must be highlighted');
+assert(cardGu.includes('જમા (1)') && cardGu.includes('અધૂરું (1)') && cardGu.includes('બાકી (1)'), 'legend counts must match displayed year');
+assert.strictEqual(uiLedger.entriesByMonth['2026-01'][0].voucherNo, 'V10', 'entriesByMonth must retain voucher metadata');
+
+// 7. Interactive month detail strip, year switcher & collapse toggle via handleScopedClick
+const fakeEvt = (attrs) => ({
+  target: {
+    closest: (sel) => {
+      const m = sel.match(/^\[([^=\]]+)(?:="([^"]+)")?\]$/);
+      if (!m) return null;
+      const key = m[1].replace(/^data-/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      if (!(key in attrs)) return null;
+      if (m[2] !== undefined && attrs[key] !== m[2]) return null;
+      return { dataset: attrs, disabled: false };
+    }
+  }
+});
+let rerendered = 0;
+assert.strictEqual(mf.handleScopedClick(fakeEvt({ mfMonth: '2026-01', mfScope: 'module', mfParty: 'p1' }), () => { rerendered += 1; }), true);
+assert.strictEqual(rerendered, 1, 'month tap triggers rerender');
+const cardWithDetail = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'module' });
+assert(cardWithDetail.includes('aym-mf-detail') && cardWithDetail.includes('#V10'), 'selected month opens inline payment detail strip with voucher');
+mf.handleScopedClick(fakeEvt({ mfAction: 'close-detail', mfScope: 'module', mfParty: 'p1' }), () => {});
+assert(!mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'module' }).includes('aym-mf-detail '), 'closing detail hides inline strip');
+mf.handleScopedClick(fakeEvt({ mfAction: 'toggle-collapse', mfScope: 'module' }), () => {});
+assert(mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'module' }).includes('is-collapsed'), 'collapse toggle collapses body');
+mf.handleScopedClick(fakeEvt({ mfAction: 'toggle-collapse', mfScope: 'module' }), () => {});
+
+// 8. Option A placement: Party Home shows compact 1-line strip (no 12-month grid), Ledger module & Party Accounts modal host the full card
+const makeEl = (id) => ({
+  id: id || '',
+  className: '',
+  innerHTML: '',
+  style: {},
+  children: [],
+  parentNode: null,
+  querySelector: () => null,
+  addEventListener: () => {},
+  appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+  insertBefore(c) { c.parentNode = this; this.children.push(c); return c; }
+});
+const els = new Map();
+const homeView = makeEl('viewPartyDashboard');
+els.set('viewPartyDashboard', homeView);
+sandbox.document.getElementById = (id) => els.get(id) || null;
+sandbox.document.createElement = () => {
+  const el = makeEl();
+  return new Proxy(el, {
+    set(t, k, v) { t[k] = v; if (k === 'id' && v) els.set(v, t); return true; }
+  });
+};
+sandbox.entries = uiEntries;
+sandbox.getCurrentPartyId = () => 'p1';
+sandbox.isAdmin = () => false;
+mf.renderPartyPortalCard();
+const homeStrip = els.get('aymPartyPortalFeeCard');
+assert(homeStrip, 'Party Home strip host mounted');
+assert.strictEqual(homeStrip.className, 'aym-mf-home-strip', 'Party Home uses compact 1-line strip class');
+assert(!homeStrip.innerHTML.includes('aym-mf-grid'), 'Party Home must NOT render heavy 12-month grid');
+assert(homeStrip.innerHTML.includes('data-mf-action="open-fee-ledger"'), 'Party Home strip opens member-fee Ledger');
+
+const partyModPanel = makeEl('nsMemberFeePanel');
+partyModPanel.innerHTML = '<div class="orig">entries</div>';
+mf.enhanceFeeModule(partyModPanel);
+assert(partyModPanel.innerHTML.includes('aymModuleFeeCard') && partyModPanel.innerHTML.includes('aym-mf-grid'), 'Party sees full 12-month card inside સભ્ય ફી Ledger module');
+
+sandbox.isAdmin = () => true;
+const adminModPanel = makeEl('nsMemberFeePanel');
+adminModPanel.innerHTML = '<div class="orig">entries</div>';
+mf.enhanceFeeModule(adminModPanel);
+assert(adminModPanel.innerHTML.includes('aymMfModPartyPick'), 'Admin gets Party picker inside સભ્ય ફી Ledger module');
+
+const paCard = mf.renderPartyAccountsCardHtml('p1');
+assert(paCard.includes('aym-mf-pa-host') && paCard.includes('aym-mf-grid'), 'Party Accounts Ledger modal renders full 12-month card');
+assert(mf.isMemberFeeName('કુલ સભ્ય ફી') && mf.isMemberFeeName('Member Fee') && !mf.isMemberFeeName('લોન ખાતું'), 'isMemberFeeName matches member fee ledgers only');
+
+// 9. Cloud config normalization/adoption & zero dead saveData() calls
+const adopted = mf.adoptConfig({
+  defaultRate: 250,
+  rateHistory: [
+    { fromMonth: '2026-06', amount: 250 },
+    { fromMonth: '2000-01', amount: 200 },
+    { fromMonth: 'bad', amount: 999 },
+    { fromMonth: '2026-06', amount: 300 }
+  ]
+});
+assert.deepStrictEqual(plain(adopted), {
+  defaultRate: 250,
+  rateHistory: [{ fromMonth: '2000-01', amount: 200 }, { fromMonth: '2026-06', amount: 300 }]
+}, 'adoptConfig deduplicates, sorts, and drops invalid rate rows');
+assert.deepStrictEqual(plain(mf.loadConfig()), plain(adopted), 'loadConfig reads back adopted cloud config');
+assert(!/\bsaveData\s*\(/.test(code), 'AYM_MEMBER_FEE must use persistAll(), never nonexistent saveData()');
+assert(html.includes('memberFeeConfig:'), 'cloud payload and backup export must include memberFeeConfig');
+assert(html.includes('AYM_MEMBER_FEE.adoptConfig'), 'cloud apply, backup restore, and party projection must adopt memberFeeConfig');
+
+// 10. EN & HI localization (zero Gujarati glyphs leaked in EN/HI cards)
+let activeLang = 'en';
+sandbox.aymGetLang = () => activeLang;
+const cardEn = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'pa', title: 'મારી માસિક સભ્ય ફી સ્થિતિ' });
+assert(cardEn.includes('My Monthly Member Fee Status') && cardEn.includes('Jan') && cardEn.includes('Dec') && cardEn.includes('Paid (1)'), 'EN card translates title, months, and legend');
+assert(!/[\u0A80-\u0AFF]/.test(cardEn), 'EN card leaks zero Gujarati glyphs');
+activeLang = 'hi';
+const cardHi = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'pa', title: 'મારી માસિક સભ્ય ફી સ્થિતિ' });
+assert(cardHi.includes('मेरी मासिक सदस्य फीस स्थिति') && cardHi.includes('दिस'), 'HI card translates title and months');
+assert(!/[\u0A80-\u0AFF]/.test(cardHi), 'HI card leaks zero Gujarati glyphs');
+
+// Root and site mirror parity + wired into package.json
+const rootHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+assert.strictEqual(rootHtml, html, 'index.html and site/index.html must be identical');
+const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+assert(pkg.scripts.test.includes('tools/member-fee.test.cjs'), 'package.json test script must run member-fee.test.cjs');
+
+console.log('✓ member-fee.test.cjs: all 10 scenarios passed (allocation, UI redesign, detail strip, Option A Ledger placement, cloud config sync, EN/HI i18n)');

@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VjAjEwL19esjzcSiloTgdUOTc/8C+Wr8hhbSgmGxe8A=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-b2QmFWTSI6WZlHzEBSFv/Mn4da2kRl5S1//k4QIrjkM=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-bzX7UZGo55cEEJ/l5qvak2x00E4HZQhzu1D3mEWHjsQ=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-jy09k2wLGyRKlEMxXuQkfe7UP1YzniCYBRJ9do6pPDg=' 'sha256-pGJ85kmpkjimnasR6R2g1hWZ626N13ZREMNHfwG1/ws=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yrDNg3sWJ+ZoYF21FA+mma1bK2xdRuxIlW/UUOueauU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0hKJx0DWv6AEZsoO6ulnxWyhST4LmppQ1z6p1umLoAs=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OUTKCSdukCmcFMptB0zc+Dq+pmmCF9SxZbtXweMNWmk=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-WVnwZuxRWtjKQ5SzOQXwv+0qQ16s9foviNCQNTt67hc=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-bzX7UZGo55cEEJ/l5qvak2x00E4HZQhzu1D3mEWHjsQ=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-pGJ85kmpkjimnasR6R2g1hWZ626N13ZREMNHfwG1/ws=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wGSoEV6up+3pgWRQhuV+M+TXnxlOwWRvGf1EqJjzh/8=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -12668,6 +12668,7 @@ LedgerFeatures.cloud.getCloudDataPayload = function () {
     moduleRecords,
     customModules,
     entryViewDefault: (function () { try { return localStorage.getItem('fm_entry_view_default_v1') || 'expand'; } catch (e) { return 'expand'; } })(),
+    memberFeeConfig: (function () { try { return window.AYM_MEMBER_FEE && typeof window.AYM_MEMBER_FEE.loadConfig === 'function' ? window.AYM_MEMBER_FEE.loadConfig() : null; } catch (e) { return null; } })(),
     accounts: window.aymAccounts || [],
     sectionKinds: window.aymSectionKinds || [],
     loanForms,
@@ -12694,6 +12695,7 @@ LedgerFeatures.cloud.applyCloudData = function (data) {
   if (Array.isArray(data.accounts) && data.accounts.length && typeof window.aymAccountsAdopt === 'function') window.aymAccountsAdopt(data.accounts);
   if (Array.isArray(data.sectionKinds) && typeof window.aymKindsRestore === 'function') window.aymKindsRestore(data.sectionKinds);
   if (data.entryViewDefault && typeof window.evmRestoreDefault === 'function') window.evmRestoreDefault(data.entryViewDefault);
+  if (data.memberFeeConfig && typeof data.memberFeeConfig === 'object' && window.AYM_MEMBER_FEE && typeof window.AYM_MEMBER_FEE.adoptConfig === 'function') window.AYM_MEMBER_FEE.adoptConfig(data.memberFeeConfig);
   if (data.loanForms && Array.isArray(data.loanForms)) loanForms = aymMergeById(loanForms, data.loanForms.filter(f => f && typeof f === 'object' && f.id));
   if (data.loanPlans && Array.isArray(data.loanPlans)) LOAN_PLANS = data.loanPlans.filter(p => p && typeof p === 'object');
   if (data.loanTerms && Array.isArray(data.loanTerms)) LOAN_TERMS = normalizeLoanTerms(data.loanTerms.filter(t => typeof t === 'string'));
@@ -13276,6 +13278,7 @@ window.aymBuildLatestBackupObject = async function (opts) {
       moduleRecords: moduleRecords,
       customModules: customModules,
       entryViewDefault: (function () { try { return localStorage.getItem('fm_entry_view_default_v1') || 'expand'; } catch (e) { return 'expand'; } })(),
+      memberFeeConfig: (function () { try { return window.AYM_MEMBER_FEE && typeof window.AYM_MEMBER_FEE.loadConfig === 'function' ? window.AYM_MEMBER_FEE.loadConfig() : null; } catch (e) { return null; } })(),
       accounts: window.aymAccounts || [],
       sectionKinds: window.aymSectionKinds || [],
       loanForms: loanForms,
@@ -13613,6 +13616,7 @@ LedgerFeatures.cloud.cloudRestore = function () {
         if (Array.isArray(obj.accounts) && obj.accounts.length && typeof window.aymAccountsAdopt === 'function') window.aymAccountsAdopt(obj.accounts);
         if (Array.isArray(obj.sectionKinds) && typeof window.aymKindsRestore === 'function') window.aymKindsRestore(obj.sectionKinds);
         if (obj.entryViewDefault && typeof window.evmRestoreDefault === 'function') window.evmRestoreDefault(obj.entryViewDefault);
+        if (obj.memberFeeConfig && typeof obj.memberFeeConfig === 'object' && window.AYM_MEMBER_FEE && typeof window.AYM_MEMBER_FEE.adoptConfig === 'function') window.AYM_MEMBER_FEE.adoptConfig(obj.memberFeeConfig);
         loanForms = obj.loanForms || [];
         guarantorChangeForms = obj.guarantorChangeForms || [];
         if (obj.loanPlans && Array.isArray(obj.loanPlans) && obj.loanPlans.length) LOAN_PLANS = obj.loanPlans;
@@ -36256,6 +36260,11 @@ var APP = { version: '1.2.176', code: 176 };
     var raw = paRowsForLedger(ledger, pid);
     var list = paFilterByDate(raw, function (x) { return x.date; });
     var shown = paSlice(list);
+    var feeCardHtml = '';
+    if (pid && window.AYM_MEMBER_FEE && typeof window.AYM_MEMBER_FEE.renderPartyAccountsCardHtml === 'function' &&
+        typeof window.AYM_MEMBER_FEE.isMemberFeeName === 'function' && window.AYM_MEMBER_FEE.isMemberFeeName(ledger.name)) {
+      feeCardHtml = window.AYM_MEMBER_FEE.renderPartyAccountsCardHtml(pid);
+    }
     var openModBtn = ledger.kind === 'module'
       ? '<div data-noprint style="display:flex;justify-content:flex-end;margin-bottom:8px;"><button type="button" class="aym-dbtn pri" data-pa="openmod" data-id="' + esc2(ledger.id) + '"><i class="fas fa-arrow-up-right-from-square"></i> ' + esc2(ledger.name) + ' ' + T('ખોલો') + '</button></div>'
       : '';
@@ -36273,7 +36282,7 @@ var APP = { version: '1.2.176', code: 176 };
       });
       var heads = [{ t: T('તારીખ') }].concat(pid ? [] : [{ t: T('સભ્ય') }], [{ t: T('વિગત') }, { t: T('રકમ'), align: 1 }, { t: T('ચૂકવેલ'), align: 1 }, { t: T('બાકી'), align: 1 }, { t: T('સ્થિતિ') }, { t: '' }]);
       var tg = sumBy(list, function (x) { return x.amount; }), tp = sumBy(list, function (x) { return x.paid; }), to = sumBy(list, function (x) { return x.out; });
-      return openModBtn + paTable(heads, rows.length ? rows : ['<tr class="no-data"><td colspan="' + heads.length + '" style="text-align:center;padding:16px">આ લેજરમાં કોઈ નોંધ નથી.</td></tr>'],
+      return openModBtn + feeCardHtml + paTable(heads, rows.length ? rows : ['<tr class="no-data"><td colspan="' + heads.length + '" style="text-align:center;padding:16px">આ લેજરમાં કોઈ નોંધ નથી.</td></tr>'],
         '<td colspan="' + (heads.length - 5) + '">' + T('કુલ') + ' (' + list.length + ')</td>' + paMoneyCell(tg) + paMoneyCell(tp) + paMoneyCell(to) + '<td></td><td></td>') +
         paPager(list, shown.length);
     }
@@ -36287,7 +36296,7 @@ var APP = { version: '1.2.176', code: 176 };
     });
     var cHeads = [{ t: T('તારીખ') }].concat(pid ? [] : [{ t: T('સભ્ય') }], [{ t: T('વિગત') }, { t: T('ચુકવણી') }, { t: T('રકમ'), align: 1 }, { t: '' }]);
     var cTotal = sumBy(list, function (x) { return x.amount; });
-    return paTable(cHeads, cRows.length ? cRows : ['<tr class="no-data"><td colspan="' + cHeads.length + '" style="text-align:center;padding:16px">આ લેજરમાં કોઈ નોંધ નથી.</td></tr>'],
+    return feeCardHtml + paTable(cHeads, cRows.length ? cRows : ['<tr class="no-data"><td colspan="' + cHeads.length + '" style="text-align:center;padding:16px">આ લેજરમાં કોઈ નોંધ નથી.</td></tr>'],
       '<td colspan="' + (cHeads.length - 2) + '">' + T('કુલ') + ' (' + list.length + ')</td>' + paMoneyCell(cTotal) + '<td></td>') +
       paPager(list, shown.length);
   }
@@ -36406,6 +36415,10 @@ var APP = { version: '1.2.176', code: 176 };
       paRender();
     });
     body.addEventListener('click', function (ev) {
+      if (window.AYM_MEMBER_FEE && typeof window.AYM_MEMBER_FEE.handleScopedClick === 'function' &&
+          window.AYM_MEMBER_FEE.handleScopedClick(ev, function () { paRender(); })) {
+        return;
+      }
       var b = ev.target.closest('[data-pa]');
       if (!b) return;
       var a = b.getAttribute('data-pa');
@@ -44337,6 +44350,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     SET('messages',cloudMsgs.concat(pending));
     SET('guarantorChangeForms',Array.isArray(data.guarantorChangeForms)?data.guarantorChangeForms:[]);
     if(Array.isArray(data.loanPlans)&&data.loanPlans.length)SET('LOAN_PLANS',data.loanPlans.filter(function(p){return p&&typeof p==='object';}));
+    if(data.memberFeeConfig&&typeof data.memberFeeConfig==='object'&&window.AYM_MEMBER_FEE&&typeof window.AYM_MEMBER_FEE.adoptConfig==='function')window.AYM_MEMBER_FEE.adoptConfig(data.memberFeeConfig);
     if(Array.isArray(data.loanTerms))SET('LOAN_TERMS',data.loanTerms.filter(function(t){return typeof t==='string';}));
     if(Array.isArray(data.guarantorTerms))SET('GC_TERMS',data.guarantorTerms.filter(function(t){return typeof t==='string';}));
     var curLogo=G('logoSettings',null)||{};
@@ -51262,29 +51276,88 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
 .aym-mf-btn{padding:3px 9px;border-radius:6px;border:1px solid #0E7569;background:#fff;color:#0E7569;font-size:.67rem;font-weight:700;cursor:pointer}
 .aym-mf-btn:hover{background:#0E7569;color:#fff}
 
-.aym-mf-card{background:#fff;border:1.5px solid #D7E7E2;border-radius:12px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 8px rgba(14,117,105,.06)}
-.aym-mf-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.aym-mf-card-title{font-weight:800;font-size:.86rem;color:#0F2B2A;display:flex;align-items:center;gap:7px}
-.aym-mf-due-pill{padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:800}
-.aym-mf-due-pill.has-due{background:#FEE2E2;color:#B91C1C}
-.aym-mf-due-pill.all-clear{background:#DCFCE7;color:#166534}
-.aym-mf-due-list{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-.aym-mf-due-tag{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:6px;padding:3px 8px;font-size:.71rem;font-weight:700}
-.aym-mf-due-tag.is-partial{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
-.aym-mf-year-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
-.aym-mf-year-nav{display:inline-flex;align-items:center;gap:6px}
-.aym-mf-year-btn{border:1px solid #CBD5E1;background:#F8FAFC;color:#0F2B2A;border-radius:6px;padding:2px 8px;font-size:.72rem;font-weight:700;cursor:pointer}
-.aym-mf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-@media (max-width:640px){.aym-mf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.aym-mf-cell{border-radius:8px;padding:6px 5px;text-align:center;border:1px solid #E2E8F0;background:#F8FAFC;font-size:.69rem}
-.aym-mf-cell .m-lbl{font-weight:800;display:block;margin-bottom:2px}
-.aym-mf-cell .m-amt{font-size:.64rem;display:block}
-.aym-mf-cell.st-paid{background:#DCFCE7;border-color:#86EFAC;color:#14532D}
-.aym-mf-cell.st-due{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}
-.aym-mf-cell.st-partial{background:#FEF3C7;border-color:#FCD34D;color:#78350F}
-.aym-mf-cell.st-adv{background:#DBEAFE;border-color:#93C5FD;color:#1E3A8A}
-.aym-mf-cell.st-na{background:#F1F5F9;border-color:#E2E8F0;color:#64748B}
-.aym-mf-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.66rem;color:#475569;margin-top:8px}
+.aym-mf-card{background:#fff;border:1px solid #D7E7E2;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 10px rgba(14,117,105,.06);font-variant-numeric:tabular-nums}
+.aym-mf-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.aym-mf-head-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px}
+.aym-mf-icon-badge{width:34px;height:34px;border-radius:10px;background:#E6F4F1;color:#0E7569;display:inline-flex;align-items:center;justify-content:center;font-size:.88rem;flex:0 0 auto}
+.aym-mf-head-text{min-width:0}
+.aym-mf-card-title{font-weight:800;font-size:.9rem;color:#0F2B2A;line-height:1.25}
+.aym-mf-card-sub{font-size:.69rem;color:#526663;margin-top:2px;line-height:1.3}
+.aym-mf-head-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.aym-mf-due-pill{padding:5px 11px;border-radius:999px;font-size:.73rem;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.aym-mf-due-pill.has-due{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C}
+.aym-mf-due-pill.all-clear{background:#ECFDF5;border:1px solid #A7F3D0;color:#047857}
+.aym-mf-collapse-btn{width:32px;height:32px;border-radius:8px;border:1px solid #D7E7E2;background:#F8FBFA;color:#0F2B2A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:.74rem;transition:background .15s,border-color .15s}
+.aym-mf-collapse-btn:hover{background:#E6F4F1;border-color:#0E7569;color:#0E7569}
+.aym-mf-body{margin-top:11px;padding-top:10px;border-top:1px solid #EDF3F1}
+.aym-mf-body.is-collapsed{display:none}
+.aym-mf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.aym-mf-progress-wrap{flex:1 1 240px;min-width:0}
+.aym-mf-progress-track{height:6px;border-radius:999px;background:#E6EFEA;overflow:hidden;display:flex}
+.aym-mf-progress-paid{height:100%;background:#0E7569;transition:width .25s ease}
+.aym-mf-progress-partial{height:100%;background:#D97706;transition:width .25s ease}
+.aym-mf-progress-meta{font-size:.7rem;color:#415653;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aym-mf-progress-meta b{color:#0F2B2A}
+.aym-mf-year-controls{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.aym-mf-year-nav{display:inline-flex;align-items:center;border:1px solid #CBD8D4;border-radius:999px;background:#F7FAF9;padding:2px;gap:2px}
+.aym-mf-year-btn{border:0;background:transparent;color:#0F2B2A;border-radius:999px;min-width:30px;min-height:30px;padding:0 7px;font-size:.92rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;transition:background .15s,color .15s}
+.aym-mf-year-btn:hover:not(:disabled){background:#E6F4F1;color:#0E7569}
+.aym-mf-year-btn:disabled{opacity:.35;cursor:not-allowed}
+.aym-mf-year-val{min-width:46px;text-align:center;font-size:.82rem;font-weight:800;color:#0F2B2A}
+.aym-mf-today-btn{padding:5px 9px;border-radius:999px;border:1px solid #0E7569;background:#fff;color:#0E7569;font-size:.67rem;font-weight:700;cursor:pointer;min-height:30px}
+.aym-mf-today-btn:hover{background:#0E7569;color:#fff}
+.aym-mf-other-years{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:9px;font-size:.69rem;color:#526663}
+.aym-mf-year-jump{border:1px solid #FECACA;background:#FEF2F2;color:#991B1B;border-radius:999px;padding:3px 10px;font-size:.69rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:26px}
+.aym-mf-year-jump:hover{background:#FEE2E2;border-color:#F87171}
+.aym-mf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.aym-mf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.aym-mf-card{padding:12px}.aym-mf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.aym-mf-head-right{width:100%;justify-content:space-between}}
+.aym-mf-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;border-radius:10px;padding:8px 6px 7px;text-align:center;border:1px solid #E2E8F0;border-top:3px solid #CBD5E1;background:#F8FAFC;color:#475569;font-family:inherit;font-size:.72rem;cursor:pointer;transition:transform .12s ease,box-shadow .15s ease,border-color .15s ease;width:100%;box-sizing:border-box}
+.aym-mf-cell:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,43,42,.08)}
+.aym-mf-cell:focus-visible{outline:2px solid #0E7569;outline-offset:1px}
+.aym-mf-cell .m-lbl{font-weight:800;font-size:.77rem;color:#0F2B2A;line-height:1.2;display:block}
+.aym-mf-cell .m-amt{font-size:.66rem;font-weight:700;line-height:1.25;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.aym-mf-cell .m-now{position:absolute;top:3px;right:4px;font-size:.625rem;line-height:1.1;padding:1px 4px;border-radius:4px;background:#0E7569;color:#fff;font-weight:800}
+.aym-mf-cell.st-paid{background:#F3FBF7;border-color:#C6EBD8;border-top-color:#16A34A;color:#15803D}
+.aym-mf-cell.st-due{background:#FFF6F6;border-color:#F7D4D4;border-top-color:#DC2626;color:#B91C1C}
+.aym-mf-cell.st-partial{background:#FFFBEB;border-color:#F8E1A6;border-top-color:#D97706;color:#B45309}
+.aym-mf-cell.st-adv{background:#F0F7FF;border-color:#C7DDFB;border-top-color:#2563EB;color:#1D4ED8}
+.aym-mf-cell.st-na{background:#F8FAFC;border-color:#E5EBEF;border-top-color:#CBD5E1;color:#64748B}
+.aym-mf-cell.st-na .m-lbl{color:#526663}
+.aym-mf-cell.is-current{box-shadow:0 0 0 2px #0E7569}
+.aym-mf-cell.is-selected{box-shadow:0 0 0 2.5px #0F2B2A;transform:translateY(-1px)}
+.aym-mf-detail{margin-top:9px;padding:9px 12px;border-radius:10px;border:1px solid #D7E7E2;background:#F7FAF9;font-size:.71rem;color:#1E293B}
+.aym-mf-detail.st-paid{background:#F3FBF7;border-color:#BBF7D0}
+.aym-mf-detail.st-due{background:#FFF6F6;border-color:#FECACA}
+.aym-mf-detail.st-partial{background:#FFFBEB;border-color:#FDE68A}
+.aym-mf-detail.st-adv{background:#F0F7FF;border-color:#BFDBFE}
+.aym-mf-detail-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.aym-mf-detail-close{border:0;background:transparent;color:#475569;font-size:.82rem;font-weight:800;cursor:pointer;padding:2px 6px;border-radius:6px;min-width:26px;min-height:26px}
+.aym-mf-detail-close:hover{background:rgba(15,43,42,.08);color:#0F2B2A}
+.aym-mf-detail-nums{display:flex;gap:12px;flex-wrap:wrap;font-size:.7rem;color:#334155}
+.aym-mf-detail-list{margin:6px 0 0;padding-top:5px;border-top:1px dashed rgba(15,43,42,.15);display:flex;flex-direction:column;gap:3px;font-size:.68rem;color:#334155}
+.aym-mf-legend-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #EDF3F1}
+.aym-mf-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.67rem;color:#475569;align-items:center}
+.aym-mf-lg-item{display:inline-flex;align-items:center;gap:5px}
+.aym-mf-dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex:0 0 auto}
+.aym-mf-dot.paid{background:#16A34A}
+.aym-mf-dot.due{background:#DC2626}
+.aym-mf-dot.partial{background:#D97706}
+.aym-mf-dot.adv{background:#2563EB}
+.aym-mf-dot.na{background:#94A3B8}
+.aym-mf-hint{font-size:.65rem;color:#64748B}
+@media print{.aym-mf-card{box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.aym-mf-collapse-btn,.aym-mf-hint,.aym-mf-detail-close,.aym-mf-today-btn{display:none!important}.aym-mf-body.is-collapsed{display:block!important}}
+@media (prefers-reduced-motion:reduce){.aym-mf-cell,.aym-mf-progress-paid,.aym-mf-progress-partial{transition:none}}
+.aym-mf-home-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #D7E7E2;border-radius:12px;padding:10px 14px;margin:8px 0;box-shadow:0 1px 6px rgba(14,117,105,.05);font-variant-numeric:tabular-nums}
+.aym-mf-home-strip-left{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.aym-mf-home-strip-title{font-weight:800;font-size:.82rem;color:#0F2B2A}
+.aym-mf-home-strip-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid #0E7569;background:#E6F4F1;color:#0E7569;font-size:.73rem;font-weight:800;cursor:pointer;white-space:nowrap;min-height:32px;transition:background .15s,color .15s}
+.aym-mf-home-strip-btn:hover{background:#0E7569;color:#fff}
+.aym-mf-mod-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F7FAF9;border:1px solid #D7E7E2;border-radius:10px;padding:8px 11px;margin:8px 0;font-size:.74rem;color:#0F2B2A}
+.aym-mf-mod-pick select{flex:1 1 210px;max-width:340px;min-height:34px;padding:4px 9px;border:1px solid #CBD8D4;border-radius:8px;background:#fff;color:#0F2B2A;font-size:.75rem;font-family:inherit}
+.aym-mf-row-btn{padding:3px 8px;border-radius:6px;border:1px solid #CBD8D4;background:#F8FBFA;color:#0E7569;font-size:.66rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.aym-mf-row-btn:hover,.aym-mf-row-btn.is-active{background:#0E7569;border-color:#0E7569;color:#fff}
+@media (max-width:640px){.aym-mf-home-strip{padding:10px 12px}.aym-mf-home-strip-btn{width:100%;justify-content:center}}
 .aym-mf-mod-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
 .aym-mf-tab{padding:6px 12px;border-radius:8px;border:1.5px solid #CBD5E1;background:#fff;color:#1E293B;font-size:.76rem;font-weight:700;cursor:pointer}
 .aym-mf-tab.active{background:#0E7569;border-color:#0E7569;color:#fff}
@@ -51823,6 +51896,112 @@ body #settingsAccounts .aq-group-hint {
 
   var STORAGE_KEY = 'aym_member_fee_config_v1';
   var GU_MONTHS = ['જાન્યુ', 'ફેબ્રુ', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઑગસ્ટ', 'સપ્ટે', 'ઑક્ટો', 'નવે', 'ડિસે'];
+  var EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var HI_MONTHS = ['जन', 'फ़र', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुल', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'];
+  var MF_FALLBACK = {
+    en: {
+      'માસિક સભ્ય ફી સ્થિતિ': 'Monthly Member Fee Status',
+      'મારી માસિક સભ્ય ફી સ્થિતિ': 'My Monthly Member Fee Status',
+      'માસિક સભ્ય ફી': 'Monthly Member Fee',
+      'માસિક ફી / શરૂઆત બદલો': 'Change monthly fee / start',
+      'હિસાબમાં જુઓ': 'View in Ledger',
+      'કુલ બાકી:': 'Total due:',
+      'બધી ફી જમા ✓': 'All fees paid ✓',
+      'દર:': 'Rate:',
+      '/મહિનો': '/month',
+      'શરૂઆત:': 'Start:',
+      'મહિના': 'months',
+      'અન્ય વર્ષ બાકી:': 'Other due years:',
+      'જમા': 'Paid',
+      'બાકી': 'Due',
+      'અધૂરું': 'Partial',
+      'એડવાન્સ': 'Advance',
+      'લાગુ નહીં': 'N/A',
+      'આગળનો': 'Upcoming',
+      'ચાલુ': 'Now',
+      'આ વર્ષ': 'This year',
+      'પાછલું વર્ષ': 'Previous year',
+      'આગળનું વર્ષ': 'Next year',
+      'ખોલો': 'Expand',
+      'સંકોચો': 'Collapse',
+      'વિગત ખોલો': 'Expand details',
+      'વિગત સંકોચો': 'Collapse details',
+      'વિગત બંધ કરો': 'Close details',
+      'વિગત જોવા મહિના પર ક્લિક કરો': 'Tap a month for details',
+      'મહિના એડવાન્સ જમા': 'months paid in advance',
+      'આ વર્ષ માટે કોઈ બાકી મહિનો નથી': 'No due months for this year',
+      'આ મહિનાની કોઈ ચુકવણી નોંધાયેલી નથી.': 'No payment recorded for this month.',
+      'સભ્ય ફી': 'Member fee',
+      'માસિક ફી કાર્ડ:': 'Monthly fee card:',
+      '— સભ્ય પસંદ કરો —': '— Select party —',
+      'કાર્ડ': 'Card',
+      'બંધ': 'Hide',
+      'બંધ કરો': 'Close'
+    },
+    hi: {
+      'માસિક સભ્ય ફી સ્થિતિ': 'मासिक सदस्य फीस स्थिति',
+      'મારી માસિક સભ્ય ફી સ્થિતિ': 'मेरी मासिक सदस्य फीस स्थिति',
+      'માસિક સભ્ય ફી': 'मासिक सदस्य फीस',
+      'માસિક ફી / શરૂઆત બદલો': 'मासिक फीस / शुरुआत बदलें',
+      'હિસાબમાં જુઓ': 'हिसाब में देखें',
+      'કુલ બાકી:': 'कुल बकाया:',
+      'બધી ફી જમા ✓': 'सभी फीस जमा ✓',
+      'દર:': 'दर:',
+      '/મહિનો': '/माह',
+      'શરૂઆત:': 'शुरुआत:',
+      'મહિના': 'महीने',
+      'અન્ય વર્ષ બાકી:': 'अन्य बकाया वर्ष:',
+      'જમા': 'जमा',
+      'બાકી': 'बकाया',
+      'અધૂરું': 'आंशिक',
+      'એડવાન્સ': 'एडवांस',
+      'લાગુ નહીં': 'लागू नहीं',
+      'આગળનો': 'आगामी',
+      'ચાલુ': 'चालू',
+      'આ વર્ષ': 'इस वर्ष',
+      'પાછલું વર્ષ': 'पिछला वर्ष',
+      'આગળનું વર્ષ': 'अगला वर्ष',
+      'ખોલો': 'खोलें',
+      'સંકોચો': 'समेटें',
+      'વિગત ખોલો': 'विवरण खोलें',
+      'વિગત સંકોચો': 'विवरण समेटें',
+      'વિગત બંધ કરો': 'विवरण बंद करें',
+      'વિગત જોવા મહિના પર ક્લિક કરો': 'विवरण देखने के लिए महीने पर टैप करें',
+      'મહિના એડવાન્સ જમા': 'महीने एडवांस जमा',
+      'આ વર્ષ માટે કોઈ બાકી મહિનો નથી': 'इस वर्ष कोई बकाया महीना नहीं है',
+      'આ મહિનાની કોઈ ચુકવણી નોંધાયેલી નથી.': 'इस महीने का कोई भुगतान दर्ज नहीं है।',
+      'સભ્ય ફી': 'सदस्य फीस',
+      'માસિક ફી કાર્ડ:': 'मासिक फीस कार्ड:',
+      '— સભ્ય પસંદ કરો —': '— सदस्य चुनें —',
+      'કાર્ડ': 'कार्ड',
+      'બંધ': 'छिपाएँ',
+      'બંધ કરો': 'बंद करें'
+    }
+  };
+  function curLang() {
+    try {
+      var l = typeof window.aymGetLang === 'function' ? window.aymGetLang() : 'gu';
+      return (l === 'en' || l === 'hi') ? l : 'gu';
+    } catch (_) { return 'gu'; }
+  }
+  function monthName(idx) {
+    var l = curLang();
+    var arr = l === 'en' ? EN_MONTHS : (l === 'hi' ? HI_MONTHS : GU_MONTHS);
+    return arr[idx] || GU_MONTHS[idx] || '';
+  }
+  function mfT(gu) {
+    var l = curLang();
+    if (l === 'gu') return gu;
+    var fb = MF_FALLBACK[l] && MF_FALLBACK[l][gu];
+    if (fb) return fb;
+    try {
+      if (typeof window.aymTranslate === 'function') {
+        var tr = window.aymTranslate(gu);
+        if (tr) return tr;
+      }
+    } catch (_) {}
+    return gu;
+  }
   var DEFAULT_RATE = 200;
 
   var uiState = {
@@ -51830,6 +52009,11 @@ body #settingsAccounts .aq-group-hint {
     lastContextKey: '',
     ledgerYear: new Date().getFullYear(),
     portalYear: new Date().getFullYear(),
+    moduleYear: new Date().getFullYear(),
+    paYear: new Date().getFullYear(),
+    modulePartyId: '',
+    selectedMonth: Object.create(null),
+    collapsed: Object.create(null),
     moduleTab: 'entries', // 'entries' | 'pending' | 'settings'
     pendingOnly: true
   };
@@ -51873,35 +52057,53 @@ body #settingsAccounts .aq-group-hint {
     if (!isValidYM(ym)) return String(ym || '');
     var parts = ym.split('-');
     var mIdx = parseInt(parts[1], 10) - 1;
-    return (GU_MONTHS[mIdx] || parts[1]) + '-' + parts[0];
+    return (monthName(mIdx) || parts[1]) + '-' + parts[0];
+  }
+
+  function normalizeConfig(parsed) {
+    var rate = round2(parsed && parsed.defaultRate);
+    if (!(rate > 0)) rate = DEFAULT_RATE;
+    var dedup = Object.create(null);
+    if (Array.isArray(parsed && parsed.rateHistory)) {
+      parsed.rateHistory.forEach(function (r) {
+        if (r && isValidYM(r.fromMonth) && Number(r.amount) > 0) {
+          dedup[r.fromMonth] = round2(r.amount);
+        }
+      });
+    }
+    var hist = Object.keys(dedup).sort().map(function (fm) {
+      return { fromMonth: fm, amount: dedup[fm] };
+    });
+    if (!hist.length) hist = [{ fromMonth: '2000-01', amount: rate }];
+    return { defaultRate: rate, rateHistory: hist };
   }
 
   function loadConfig() {
-    var fallback = {
-      defaultRate: DEFAULT_RATE,
-      rateHistory: [{ fromMonth: '2000-01', amount: DEFAULT_RATE }]
-    };
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return fallback;
-      var parsed = JSON.parse(raw);
-      var rate = Number(parsed && parsed.defaultRate);
-      if (!(rate > 0)) rate = DEFAULT_RATE;
-      var hist = Array.isArray(parsed && parsed.rateHistory)
-        ? parsed.rateHistory.filter(function (r) { return r && isValidYM(r.fromMonth) && Number(r.amount) > 0; })
-        : [];
-      if (!hist.length) hist = [{ fromMonth: '2000-01', amount: rate }];
-      hist.sort(function (a, b) { return a.fromMonth.localeCompare(b.fromMonth); });
-      return { defaultRate: rate, rateHistory: hist };
+      if (!raw) return normalizeConfig(null);
+      return normalizeConfig(JSON.parse(raw));
     } catch (e) {
-      return fallback;
+      return normalizeConfig(null);
     }
   }
 
   function saveConfig(cfg) {
+    var clean = normalizeConfig(cfg);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
     } catch (e) {}
+    return clean;
+  }
+
+  function adoptConfig(raw) {
+    if (!raw || typeof raw !== 'object') return false;
+    var clean = saveConfig(raw);
+    try {
+      renderLedgerDueCard();
+      renderPartyPortalCard();
+    } catch (_) {}
+    return clean;
   }
 
   function getRateForMonth(ym, party, cfg) {
@@ -51915,12 +52117,37 @@ body #settingsAccounts .aq-group-hint {
     return rate > 0 ? rate : DEFAULT_RATE;
   }
 
+  function isMemberFeeName(name) {
+    var n = String(name || '').toLowerCase().replace(/\s+/g, '');
+    return n.indexOf('સભ્યફી') !== -1 || n.indexOf('memberfee') !== -1 || n.indexOf('membershipfee') !== -1;
+  }
+
   function isMemberFeeCategory(categoryId) {
     if (!categoryId || typeof categories === 'undefined' || !Array.isArray(categories)) return false;
     var cat = categories.find(function (c) { return c && c.id === categoryId; });
     if (!cat || cat.type !== 'income') return false;
-    var n = String(cat.name || '').toLowerCase().replace(/\s+/g, '');
-    return n.indexOf('સભ્યફી') !== -1 || n.indexOf('memberfee') !== -1 || n.indexOf('membershipfee') !== -1;
+    return isMemberFeeName(cat.name);
+  }
+
+  function openMemberFeeLedger(partyId) {
+    try {
+      if (typeof customModules !== 'undefined' && Array.isArray(customModules)) {
+        var mod = customModules.find(function (x) { return x && !x.isLoanModule && isMemberFeeName(x.name); });
+        if (mod && mod.id) {
+          uiState.moduleTab = 'entries';
+          if (typeof sidebarAction === 'function') { sidebarAction('module:' + mod.id); return true; }
+          if (typeof window.openCustomModule === 'function') { window.openCustomModule(mod.id); return true; }
+        }
+      }
+      if (typeof window.openPartyAccounts === 'function') {
+        var feeCat = (typeof categories !== 'undefined' && Array.isArray(categories))
+          ? categories.find(function (c) { return c && c.type === 'income' && isMemberFeeName(c.name); })
+          : null;
+        window.openPartyAccounts(partyId || undefined, feeCat ? ('cat:' + feeCat.id) : undefined);
+        return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   function getPartyStartMonth(party, partyFeeEntries) {
@@ -52047,6 +52274,7 @@ body #settingsAccounts .aq-group-hint {
     var startMonth = getPartyStartMonth(party, feeEntries);
     var rateFn = function (ym) { return getRateForMonth(ym, party, cfg); };
     var paidByMonth = Object.create(null);
+    var entriesByMonth = Object.create(null);
 
     feeEntries.forEach(function (e) {
       var amt = round2(e.amount);
@@ -52057,7 +52285,17 @@ body #settingsAccounts .aq-group-hint {
         : autoAllocatePayment(amt, entryMonth, startMonth, paidByMonth, rateFn);
       allocs.forEach(function (a) {
         if (a && isValidYM(a.month) && Number(a.amount) > 0) {
-          paidByMonth[a.month] = round2((paidByMonth[a.month] || 0) + Number(a.amount));
+          var aAmt = round2(a.amount);
+          paidByMonth[a.month] = round2((paidByMonth[a.month] || 0) + aAmt);
+          if (!entriesByMonth[a.month]) entriesByMonth[a.month] = [];
+          entriesByMonth[a.month].push({
+            id: e.id || '',
+            date: String(e.date || ''),
+            voucherNo: String(e.voucherNo || ''),
+            description: String(e.description || ''),
+            amount: aAmt,
+            entryTotal: amt
+          });
         }
       });
     });
@@ -52094,6 +52332,7 @@ body #settingsAccounts .aq-group-hint {
       asOfMonth: asOf,
       currentRate: round2(rateFn(asOf)),
       paidByMonth: paidByMonth,
+      entriesByMonth: entriesByMonth,
       dueMonths: dueMonths,
       advanceMonths: advanceMonths,
       totalDue: totalDue,
@@ -52277,59 +52516,193 @@ body #settingsAccounts .aq-group-hint {
   }
 
   /* ==================== SHARED 12-MONTH GRID RENDERER ==================== */
+  function fmtDateShort(iso) {
+    if (!iso || typeof iso !== 'string') return '—';
+    if (typeof fmtDate === 'function') return fmtDate(iso);
+    var p = iso.slice(0, 10).split('-');
+    return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
+  }
+
+  function getYearBounds(ledger) {
+    var curYear = parseInt(String(ledger.asOfMonth || currentYM()).slice(0, 4), 10) || new Date().getFullYear();
+    var startYear = parseInt(String(ledger.startMonth || currentYM()).slice(0, 4), 10) || curYear;
+    var maxYear = curYear + 1;
+    (ledger.advanceMonths || []).forEach(function (a) {
+      var ay = parseInt(String(a.month || '').slice(0, 4), 10);
+      if (ay && ay > maxYear) maxYear = ay;
+    });
+    var minYear = Math.min(startYear, curYear - 1);
+    return { minYear: Math.max(2000, minYear), maxYear: Math.min(2099, maxYear), curYear: curYear };
+  }
+
   function buildPartyFeeCardHtml(ledger, year, opts) {
     opts = opts || {};
-    var dueHtml = ledger.dueMonths.length
-      ? '<div class="aym-mf-due-list">' + ledger.dueMonths.map(function (d) {
-          return '<span class="aym-mf-due-tag' + (d.partial ? ' is-partial' : '') + '">' +
-            escHtml(fmtYM(d.month)) + ' (' + fmtAmtLocal(d.due) + (d.partial ? ' બાકી' : '') + ')</span>';
+    var scope = String(opts.scope || 'ledger');
+    var bounds = getYearBounds(ledger);
+    var activeYear = Math.max(bounds.minYear, Math.min(bounds.maxYear, parseInt(year, 10) || bounds.curYear));
+    var isCollapsed = opts.collapsible === false ? false : !!uiState.collapsed[scope];
+    var selKey = scope + ':' + String(ledger.partyId || '');
+    var selectedYm = uiState.selectedMonth[selKey] || '';
+    if (selectedYm && selectedYm.slice(0, 4) !== String(activeYear)) selectedYm = '';
+
+    // Cross-year due jump chips ONLY for years other than activeYear (removes duplicate 12 chips!)
+    var otherYearMap = Object.create(null);
+    (ledger.dueMonths || []).forEach(function (d) {
+      var dy = String(d.month || '').slice(0, 4);
+      if (dy && dy !== String(activeYear)) {
+        if (!otherYearMap[dy]) otherYearMap[dy] = { count: 0, total: 0 };
+        otherYearMap[dy].count += 1;
+        otherYearMap[dy].total = round2(otherYearMap[dy].total + d.due);
+      }
+    });
+    var otherYears = Object.keys(otherYearMap).sort();
+    var otherYearsHtml = otherYears.length
+      ? '<div class="aym-mf-other-years"><span>' + escHtml(mfT('અન્ય વર્ષ બાકી:')) + '</span>' + otherYears.map(function (dy) {
+          var info = otherYearMap[dy];
+          return '<button type="button" class="aym-mf-year-jump" data-mf-year-set="' + escHtml(dy) + '" data-mf-scope="' + escHtml(scope) + '">' +
+            escHtml(dy) + ': ' + info.count + ' ' + escHtml(mfT('મહિના')) + ' (' + fmtAmtLocal(info.total) + ') →</button>';
         }).join('') + '</div>'
-      : '<div style="font-size:.74rem;color:#166534;font-weight:700;margin:4px 0 8px;">🎉 હાલ કોઈ સભ્ય ફી બાકી નથી.</div>';
+      : '';
 
     var gridCells = '';
+    var cntPaid = 0, cntDue = 0, cntPartial = 0, cntAdv = 0, cntNa = 0;
+    var yrApplicable = 0, yrExpected = 0, yrPaidFullAmt = 0, yrPaidPartialAmt = 0, yrDueAmt = 0;
+    var selectedInfo = null;
+
     for (var m = 1; m <= 12; m++) {
-      var ym = year + '-' + (m < 10 ? '0' + m : String(m));
-      var rate = ledger.rateFn(ym);
+      var ym = activeYear + '-' + (m < 10 ? '0' + m : String(m));
+      var rate = round2(ledger.rateFn(ym));
       var paid = round2(ledger.paidByMonth[ym] || 0);
-      var st = 'st-na', label = '—';
+      var due = 0;
+      var st = 'st-na', icon = '', amtText = '—', stLabel = mfT('લાગુ નહીં');
       if (ym < ledger.startMonth) {
-        st = 'st-na'; label = 'લાગુ નહીં';
+        st = 'st-na'; amtText = mfT('લાગુ નહીં'); stLabel = amtText; cntNa += 1;
       } else if (ym > ledger.asOfMonth) {
-        if (paid >= rate) { st = 'st-adv'; label = 'એડવાન્સ ' + fmtAmtLocal(paid); }
-        else if (paid > 0) { st = 'st-adv'; label = 'એડવાન્સ ' + fmtAmtLocal(paid); }
-        else { st = 'st-na'; label = 'આગળનો'; }
+        if (paid > 0) {
+          st = 'st-adv'; icon = '↑'; amtText = fmtAmtLocal(paid); stLabel = mfT('એડવાન્સ'); cntAdv += 1;
+        } else {
+          st = 'st-na'; amtText = mfT('આગળનો'); stLabel = amtText; cntNa += 1;
+        }
       } else {
-        if (paid >= rate) { st = 'st-paid'; label = 'જમા ' + fmtAmtLocal(paid); }
-        else if (paid > 0) { st = 'st-partial'; label = 'બાકી ' + fmtAmtLocal(round2(rate - paid)); }
-        else { st = 'st-due'; label = 'બાકી ' + fmtAmtLocal(rate); }
+        yrApplicable += 1;
+        yrExpected = round2(yrExpected + rate);
+        if (paid >= rate) {
+          st = 'st-paid'; icon = '✓'; stLabel = mfT('જમા'); amtText = stLabel + ' ' + fmtAmtLocal(paid);
+          cntPaid += 1;
+          yrPaidFullAmt = round2(yrPaidFullAmt + rate);
+        } else if (paid > 0) {
+          due = round2(rate - paid);
+          st = 'st-partial'; icon = '◔'; stLabel = mfT('અધૂરું'); amtText = fmtAmtLocal(paid) + ' / ' + fmtAmtLocal(rate);
+          cntPartial += 1;
+          yrPaidPartialAmt = round2(yrPaidPartialAmt + paid);
+          yrDueAmt = round2(yrDueAmt + due);
+        } else {
+          due = rate;
+          st = 'st-due'; icon = '!'; stLabel = mfT('બાકી'); amtText = stLabel + ' ' + fmtAmtLocal(rate);
+          cntDue += 1;
+          yrDueAmt = round2(yrDueAmt + rate);
+        }
       }
-      gridCells += '<div class="aym-mf-cell ' + st + '"><span class="m-lbl">' + escHtml(GU_MONTHS[m - 1]) + '</span><span class="m-amt">' + escHtml(label) + '</span></div>';
+      var isCurrent = ym === ledger.asOfMonth;
+      var isSel = ym === selectedYm;
+      if (isSel) {
+        selectedInfo = { ym: ym, st: st, stLabel: stLabel, rate: rate, paid: paid, due: due };
+      }
+      var cellCls = 'aym-mf-cell ' + st + (isCurrent ? ' is-current' : '') + (isSel ? ' is-selected' : '');
+      gridCells += '<button type="button" class="' + cellCls + '" data-mf-month="' + escHtml(ym) + '" data-mf-scope="' + escHtml(scope) + '" data-mf-party="' + escHtml(ledger.partyId || '') + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" title="' + escHtml(fmtYM(ym) + ' — ' + stLabel) + '">' +
+        (isCurrent ? '<span class="m-now">' + escHtml(mfT('ચાલુ')) + '</span>' : '') +
+        '<span class="m-lbl">' + escHtml(monthName(m - 1)) + '</span>' +
+        '<span class="m-amt">' + (icon ? '<span aria-hidden="true">' + icon + '</span>' : '') + escHtml(amtText) + '</span>' +
+      '</button>';
+    }
+
+    var yrTotalCollected = round2(yrPaidFullAmt + yrPaidPartialAmt);
+    var paidPct = yrExpected > 0 ? Math.min(100, Math.round((yrPaidFullAmt / yrExpected) * 1000) / 10) : 0;
+    var partialPct = yrExpected > 0 ? Math.min(100 - paidPct, Math.round((yrPaidPartialAmt / yrExpected) * 1000) / 10) : 0;
+    var totalPct = yrExpected > 0 ? Math.min(100, Math.round((yrTotalCollected / yrExpected) * 100)) : 0;
+    var progressCaption = yrApplicable > 0
+      ? '<span><b>' + cntPaid + '/' + yrApplicable + '</b> ' + escHtml(mfT('જમા')) + ' (' + totalPct + '%)</span>' +
+        '<span>· ' + escHtml(mfT('જમા')) + ': <b>' + fmtAmtLocal(yrTotalCollected) + '</b></span>' +
+        '<span>· ' + escHtml(mfT('બાકી')) + ': <b style="color:' + (yrDueAmt > 0 ? '#B91C1C' : '#047857') + ';">' + fmtAmtLocal(yrDueAmt) + '</b></span>'
+      : (cntAdv > 0
+          ? '<span><b>' + cntAdv + '</b> ' + escHtml(mfT('મહિના એડવાન્સ જમા')) + '</span>'
+          : '<span>' + escHtml(mfT('આ વર્ષ માટે કોઈ બાકી મહિનો નથી')) + '</span>');
+
+    var detailHtml = '';
+    if (selectedInfo) {
+      var mEntries = (ledger.entriesByMonth && ledger.entriesByMonth[selectedInfo.ym]) ? ledger.entriesByMonth[selectedInfo.ym] : [];
+      var entriesListHtml = mEntries.length
+        ? '<div class="aym-mf-detail-list">' + mEntries.map(function (en) {
+            var meta = [fmtDateShort(en.date), en.voucherNo ? ('#' + en.voucherNo) : '', en.description || mfT('સભ્ય ફી')].filter(Boolean).join(' · ');
+            return '<div>✓ ' + escHtml(meta) + ' — <b>' + fmtAmtLocal(en.amount) + '</b></div>';
+          }).join('') + '</div>'
+        : (selectedInfo.st === 'st-due' ? '<div class="aym-mf-detail-list">' + escHtml(mfT('આ મહિનાની કોઈ ચુકવણી નોંધાયેલી નથી.')) + '</div>' : '');
+      detailHtml = '<div class="aym-mf-detail ' + selectedInfo.st + '" role="status">' +
+        '<div class="aym-mf-detail-top"><b>' + escHtml(fmtYM(selectedInfo.ym)) + ' · ' + escHtml(selectedInfo.stLabel) + '</b>' +
+          '<button type="button" class="aym-mf-detail-close" data-mf-action="close-detail" data-mf-scope="' + escHtml(scope) + '" data-mf-party="' + escHtml(ledger.partyId || '') + '" aria-label="' + escHtml(mfT('વિગત બંધ કરો')) + '">×</button>' +
+        '</div>' +
+        '<div class="aym-mf-detail-nums">' +
+          '<span>' + escHtml(mfT('દર:')) + ' <b>' + fmtAmtLocal(selectedInfo.rate) + '</b></span>' +
+          '<span>' + escHtml(mfT('જમા')) + ': <b>' + fmtAmtLocal(selectedInfo.paid) + '</b></span>' +
+          (selectedInfo.due > 0 ? '<span>' + escHtml(mfT('બાકી')) + ': <b style="color:#B91C1C;">' + fmtAmtLocal(selectedInfo.due) + '</b></span>' : '') +
+        '</div>' +
+        entriesListHtml +
+      '</div>';
     }
 
     var adminEditBtn = opts.allowEdit
-      ? '<button type="button" class="aym-mf-btn" data-mf-action="edit-party-fee" data-party-id="' + escHtml(ledger.partyId) + '">માસિક ફી / શરૂઆત બદલો</button>'
+      ? '<button type="button" class="aym-mf-btn" data-mf-action="edit-party-fee" data-party-id="' + escHtml(ledger.partyId) + '">' + escHtml(mfT('માસિક ફી / શરૂઆત બદલો')) + '</button>'
       : '';
 
+    var collapseBtn = opts.collapsible === false
+      ? ''
+      : '<button type="button" class="aym-mf-collapse-btn" data-mf-action="toggle-collapse" data-mf-scope="' + escHtml(scope) + '" aria-expanded="' + (!isCollapsed ? 'true' : 'false') + '" title="' + escHtml(mfT(isCollapsed ? 'ખોલો' : 'સંકોચો')) + '" aria-label="' + escHtml(mfT(isCollapsed ? 'વિગત ખોલો' : 'વિગત સંકોચો')) + '"><i class="fas fa-chevron-' + (isCollapsed ? 'down' : 'up') + '" aria-hidden="true"></i></button>';
+
     return '<div class="aym-mf-card-head">' +
-        '<div class="aym-mf-card-title"><i class="fas fa-calendar-alt" style="color:#0E7569;"></i> ' + (opts.titleHtml || escHtml(opts.title || 'માસિક સભ્ય ફી સ્થિતિ')) + '</div>' +
-        '<span class="aym-mf-due-pill ' + (ledger.totalDue > 0 ? 'has-due' : 'all-clear') + '">' +
-          (ledger.totalDue > 0 ? ('કુલ બાકી: ' + fmtAmtLocal(ledger.totalDue) + ' (' + ledger.dueMonths.length + ' મહિના)') : 'બધી ફી જમા ✓') +
-        '</span>' +
-      '</div>' +
-      dueHtml +
-      '<div class="aym-mf-year-bar">' +
-        '<div class="aym-mf-year-nav">' +
-          '<button type="button" class="aym-mf-year-btn" data-mf-year-delta="-1" data-mf-scope="' + escHtml(opts.scope || 'ledger') + '">◀</button>' +
-          '<b>' + escHtml(String(year)) + '</b>' +
-          '<button type="button" class="aym-mf-year-btn" data-mf-year-delta="1" data-mf-scope="' + escHtml(opts.scope || 'ledger') + '">▶</button>' +
+        '<div class="aym-mf-head-left">' +
+          '<span class="aym-mf-icon-badge" aria-hidden="true"><i class="fas fa-calendar-alt"></i></span>' +
+          '<div class="aym-mf-head-text">' +
+            '<div class="aym-mf-card-title">' + (opts.titleHtml || escHtml(mfT(opts.title || 'માસિક સભ્ય ફી સ્થિતિ'))) + '</div>' +
+            '<div class="aym-mf-card-sub">' + escHtml(mfT('દર:')) + ' <b>' + fmtAmtLocal(ledger.currentRate) + escHtml(mfT('/મહિનો')) + '</b> · ' + escHtml(mfT('શરૂઆત:')) + ' <b>' + escHtml(fmtYM(ledger.startMonth)) + '</b></div>' +
+          '</div>' +
         '</div>' +
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.69rem;color:#475569;">' +
-          '<span>દર: <b>' + fmtAmtLocal(ledger.currentRate) + '/મહિનો</b> · શરૂઆત: <b>' + escHtml(fmtYM(ledger.startMonth)) + '</b></span>' +
+        '<div class="aym-mf-head-right">' +
+          '<span class="aym-mf-due-pill ' + (ledger.totalDue > 0 ? 'has-due' : 'all-clear') + '">' +
+            (ledger.totalDue > 0 ? (escHtml(mfT('કુલ બાકી:')) + ' ' + fmtAmtLocal(ledger.totalDue) + ' (' + ledger.dueMonths.length + ' ' + escHtml(mfT('મહિના')) + ')') : escHtml(mfT('બધી ફી જમા ✓'))) +
+          '</span>' +
           adminEditBtn +
+          collapseBtn +
         '</div>' +
       '</div>' +
-      '<div class="aym-mf-grid">' + gridCells + '</div>' +
-      '<div class="aym-mf-legend"><span>🟢 જમા</span><span>🔴 બાકી</span><span>🟡 અધૂરું</span><span>🔵 એડવાન્સ</span></div>';
+      '<div class="aym-mf-body' + (isCollapsed ? ' is-collapsed' : '') + '">' +
+        '<div class="aym-mf-toolbar">' +
+          '<div class="aym-mf-progress-wrap">' +
+            '<div class="aym-mf-progress-track" aria-hidden="true"><span class="aym-mf-progress-paid" style="width:' + paidPct + '%;"></span><span class="aym-mf-progress-partial" style="width:' + partialPct + '%;"></span></div>' +
+            '<div class="aym-mf-progress-meta">' + progressCaption + '</div>' +
+          '</div>' +
+          '<div class="aym-mf-year-controls">' +
+            (activeYear !== bounds.curYear ? '<button type="button" class="aym-mf-today-btn" data-mf-year-set="' + bounds.curYear + '" data-mf-scope="' + escHtml(scope) + '">' + escHtml(mfT('આ વર્ષ')) + '</button>' : '') +
+            '<div class="aym-mf-year-nav">' +
+              '<button type="button" class="aym-mf-year-btn" data-mf-year-delta="-1" data-mf-scope="' + escHtml(scope) + '" aria-label="' + escHtml(mfT('પાછલું વર્ષ')) + '"' + (activeYear <= bounds.minYear ? ' disabled' : '') + '>‹</button>' +
+              '<span class="aym-mf-year-val">' + escHtml(String(activeYear)) + '</span>' +
+              '<button type="button" class="aym-mf-year-btn" data-mf-year-delta="1" data-mf-scope="' + escHtml(scope) + '" aria-label="' + escHtml(mfT('આગળનું વર્ષ')) + '"' + (activeYear >= bounds.maxYear ? ' disabled' : '') + '>›</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        otherYearsHtml +
+        '<div class="aym-mf-grid">' + gridCells + '</div>' +
+        detailHtml +
+        '<div class="aym-mf-legend-row">' +
+          '<div class="aym-mf-legend">' +
+            '<span class="aym-mf-lg-item"><span class="aym-mf-dot paid"></span>' + escHtml(mfT('જમા')) + ' (' + cntPaid + ')</span>' +
+            '<span class="aym-mf-lg-item"><span class="aym-mf-dot due"></span>' + escHtml(mfT('બાકી')) + ' (' + cntDue + ')</span>' +
+            '<span class="aym-mf-lg-item"><span class="aym-mf-dot partial"></span>' + escHtml(mfT('અધૂરું')) + ' (' + cntPartial + ')</span>' +
+            '<span class="aym-mf-lg-item"><span class="aym-mf-dot adv"></span>' + escHtml(mfT('એડવાન્સ')) + ' (' + cntAdv + ')</span>' +
+            (cntNa > 0 ? '<span class="aym-mf-lg-item"><span class="aym-mf-dot na"></span>' + escHtml(mfT('લાગુ નહીં')) + ' (' + cntNa + ')</span>' : '') +
+          '</div>' +
+          '<span class="aym-mf-hint">' + escHtml(mfT('વિગત જોવા મહિના પર ક્લિક કરો')) + '</span>' +
+        '</div>' +
+      '</div>';
   }
 
   /* ==================== LEDGER SECTION INTEGRATION ==================== */
@@ -52354,13 +52727,28 @@ body #settingsAccounts .aq-group-hint {
     var ledger = computePartyFeeLedger(party.id);
     var isAdm = typeof isAdmin === 'function' ? isAdmin() : false;
     host.innerHTML = buildPartyFeeCardHtml(ledger, uiState.ledgerYear, {
-      titleHtml: '<span class="user-content">' + escHtml(party.name) + '</span> — માસિક સભ્ય ફી સ્થિતિ',
+      titleHtml: '<span class="user-content">' + escHtml(party.name) + '</span> — ' + escHtml(mfT('માસિક સભ્ય ફી સ્થિતિ')),
       scope: 'ledger',
       allowEdit: isAdm
     });
   }
 
-  /* ==================== PARTY PORTAL INTEGRATION ==================== */
+  /* ==================== PARTY ACCOUNTS MODAL HELPER ==================== */
+  function renderPartyAccountsCardHtml(partyId) {
+    if (!partyId) return '';
+    var ledger = computePartyFeeLedger(partyId);
+    var isAdm = typeof isAdmin === 'function' ? isAdmin() : false;
+    var pName = ledger.party && ledger.party.name ? ledger.party.name : '';
+    var opts = {
+      scope: 'pa',
+      allowEdit: isAdm
+    };
+    if (isAdm && pName) opts.titleHtml = '<span class="user-content">' + escHtml(pName) + '</span> — ' + escHtml(mfT('માસિક સભ્ય ફી સ્થિતિ'));
+    else opts.title = 'મારી માસિક સભ્ય ફી સ્થિતિ';
+    return '<div class="aym-mf-card aym-mf-pa-host">' + buildPartyFeeCardHtml(ledger, uiState.paYear, opts) + '</div>';
+  }
+
+  /* ==================== PARTY HOME COMPACT STRIP (OPTION A) ==================== */
   function renderPartyPortalCard() {
     var view = document.getElementById('viewPartyDashboard');
     if (!view) return;
@@ -52370,52 +52758,116 @@ body #settingsAccounts .aq-group-hint {
     if (!host) {
       host = document.createElement('div');
       host.id = 'aymPartyPortalFeeCard';
-      host.className = 'aym-mf-card';
       var recent = view.querySelector('.party-recent-card');
       if (recent && recent.parentNode) recent.parentNode.insertBefore(host, recent);
       else view.appendChild(host);
       host.addEventListener('click', handleCardClick);
     }
+    host.className = 'aym-mf-home-strip';
     var ledger = computePartyFeeLedger(pid);
-    host.innerHTML = buildPartyFeeCardHtml(ledger, uiState.portalYear, {
-      title: 'મારી માસિક સભ્ય ફી સ્થિતિ',
-      scope: 'portal',
-      allowEdit: false
-    });
+    var pillHtml = ledger.totalDue > 0
+      ? '<span class="aym-mf-due-pill has-due">' + escHtml(mfT('કુલ બાકી:')) + ' ' + fmtAmtLocal(ledger.totalDue) + ' (' + ledger.dueMonths.length + ' ' + escHtml(mfT('મહિના')) + ')</span>'
+      : '<span class="aym-mf-due-pill all-clear">' + escHtml(mfT('બધી ફી જમા ✓')) + '</span>';
+    host.innerHTML =
+      '<div class="aym-mf-home-strip-left">' +
+        '<span class="aym-mf-icon-badge" style="width:30px;height:30px;font-size:.8rem;" aria-hidden="true"><i class="fas fa-calendar-alt"></i></span>' +
+        '<span class="aym-mf-home-strip-title">' + escHtml(mfT('માસિક સભ્ય ફી')) + '</span>' +
+        pillHtml +
+      '</div>' +
+      '<button type="button" class="aym-mf-home-strip-btn" data-mf-action="open-fee-ledger" data-party-id="' + escHtml(pid) + '">' + escHtml(mfT('હિસાબમાં જુઓ')) + ' <span aria-hidden="true">→</span></button>';
   }
 
-  function handleCardClick(ev) {
+  function setScopeYear(scope, value, isDelta) {
+    var key = scope === 'portal' ? 'portalYear' : (scope === 'module' ? 'moduleYear' : (scope === 'pa' ? 'paYear' : 'ledgerYear'));
+    uiState[key] = isDelta ? ((uiState[key] || new Date().getFullYear()) + value) : value;
+  }
+
+  function rerenderScope(scope, customRerender) {
+    if (typeof customRerender === 'function') { customRerender(); return; }
+    if (scope === 'portal') renderPartyPortalCard();
+    else if (scope === 'module') {
+      if (typeof window.openCustomModule === 'function' && typeof currentModuleId !== 'undefined' && currentModuleId) {
+        window.openCustomModule(currentModuleId);
+      }
+    } else renderLedgerDueCard();
+  }
+
+  function handleScopedClick(ev, customRerender) {
+    var openBtn = ev.target.closest('[data-mf-action="open-fee-ledger"]');
+    if (openBtn) {
+      openMemberFeeLedger(openBtn.dataset.partyId || '');
+      return true;
+    }
     var yBtn = ev.target.closest('[data-mf-year-delta]');
     if (yBtn) {
+      if (yBtn.disabled) return true;
       var delta = parseInt(yBtn.dataset.mfYearDelta, 10) || 0;
-      if (yBtn.dataset.mfScope === 'portal') {
-        uiState.portalYear += delta;
-        renderPartyPortalCard();
-      } else {
-        uiState.ledgerYear += delta;
-        renderLedgerDueCard();
+      var sc = yBtn.dataset.mfScope || 'ledger';
+      setScopeYear(sc, delta, true);
+      rerenderScope(sc, customRerender);
+      return true;
+    }
+    var ySet = ev.target.closest('[data-mf-year-set]');
+    if (ySet) {
+      var targetY = parseInt(ySet.dataset.mfYearSet, 10);
+      var scSet = ySet.dataset.mfScope || 'ledger';
+      if (targetY) {
+        setScopeYear(scSet, targetY, false);
+        rerenderScope(scSet, customRerender);
       }
-      return;
+      return true;
+    }
+    var mBtn = ev.target.closest('[data-mf-month]');
+    if (mBtn) {
+      var mSc = mBtn.dataset.mfScope || 'ledger';
+      var mKey = mSc + ':' + (mBtn.dataset.mfParty || '');
+      var ym = mBtn.dataset.mfMonth || '';
+      uiState.selectedMonth[mKey] = (uiState.selectedMonth[mKey] === ym) ? '' : ym;
+      rerenderScope(mSc, customRerender);
+      return true;
+    }
+    var closeDet = ev.target.closest('[data-mf-action="close-detail"]');
+    if (closeDet) {
+      var dSc = closeDet.dataset.mfScope || 'ledger';
+      var dKey = dSc + ':' + (closeDet.dataset.mfParty || '');
+      uiState.selectedMonth[dKey] = '';
+      rerenderScope(dSc, customRerender);
+      return true;
+    }
+    var colBtn = ev.target.closest('[data-mf-action="toggle-collapse"]');
+    if (colBtn) {
+      var cSc = colBtn.dataset.mfScope || 'ledger';
+      uiState.collapsed[cSc] = !uiState.collapsed[cSc];
+      rerenderScope(cSc, customRerender);
+      return true;
     }
     var editBtn = ev.target.closest('[data-mf-action="edit-party-fee"]');
     if (editBtn && editBtn.dataset.partyId) {
       var pid = editBtn.dataset.partyId;
       var p = (typeof parties !== 'undefined' ? parties : []).find(function (x) { return x && x.id === pid; });
-      if (!p) return;
+      if (!p) return true;
       var curRate = Number(p.monthlyFee) > 0 ? String(p.monthlyFee) : '';
       var curStart = isValidYM(p.feeStartMonth) ? p.feeStartMonth : '';
       var newRate = prompt(p.name + ' માટે માસિક સભ્ય ફી (₹) લખો (ડિફોલ્ટ માટે ખાલી રાખો):', curRate);
-      if (newRate === null) return;
+      if (newRate === null) return true;
       var newStart = prompt(p.name + ' માટે શરૂઆતનો મહિનો લખો (દા.ત. 2025-01, આપોઆપ માટે ખાલી રાખો):', curStart);
-      if (newStart === null) return;
+      if (newStart === null) return true;
       if (newRate.trim() === '') delete p.monthlyFee;
       else if (Number(newRate) > 0) p.monthlyFee = round2(newRate);
       if (newStart.trim() === '') delete p.feeStartMonth;
       else if (isValidYM(newStart.trim())) p.feeStartMonth = newStart.trim();
-      if (typeof saveData === 'function') saveData();
+      if (typeof persistAll === 'function') persistAll();
       if (typeof showToast === 'function') showToast('✅ સભ્ય ફી સેટિંગ સચવાયું');
       renderLedgerDueCard();
+      renderPartyPortalCard();
+      if (typeof customRerender === 'function') customRerender();
+      return true;
     }
+    return false;
+  }
+
+  function handleCardClick(ev) {
+    handleScopedClick(ev);
   }
 
   /* ==================== કુલ સભ્ય ફી MODULE ENHANCEMENT ==================== */
@@ -52431,13 +52883,44 @@ body #settingsAccounts .aq-group-hint {
         (isAdm ? '<button type="button" class="aym-mf-tab' + (uiState.moduleTab === 'settings' ? ' active' : '') + '" data-mf-tab="settings">માસિક ફી સેટિંગ</button>' : '') +
       '</div>';
 
+    var allPartiesList = (typeof parties !== 'undefined' && Array.isArray(parties)) ? parties : [];
+    var myModPid = typeof getCurrentPartyId === 'function' ? getCurrentPartyId() : null;
+    var activeModPid = isAdm ? uiState.modulePartyId : myModPid;
+    if (isAdm && activeModPid && !allPartiesList.some(function (x) { return x && x.id === activeModPid; })) {
+      activeModPid = '';
+      uiState.modulePartyId = '';
+    }
+
+    function buildModuleCardBlock(showPicker) {
+      var pickerHtml = '';
+      if (isAdm && showPicker) {
+        var sortedP = allPartiesList.slice().filter(Boolean).sort(function (a, b) {
+          return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+        var optsHtml = '<option value="">' + escHtml(mfT('— સભ્ય પસંદ કરો —')) + '</option>' + sortedP.map(function (p) {
+          return '<option value="' + escHtml(p.id) + '"' + (p.id === activeModPid ? ' selected' : '') + '>' + escHtml(p.name || '—') + '</option>';
+        }).join('');
+        pickerHtml = '<div class="aym-mf-mod-pick"><label for="aymMfModPartyPick"><b><i class="fas fa-calendar-alt" style="color:#0E7569;"></i> ' + escHtml(mfT('માસિક ફી કાર્ડ:')) + '</b></label><select id="aymMfModPartyPick" data-mf-action="pick-mod-party">' + optsHtml + '</select>' +
+          (activeModPid ? '<button type="button" class="aym-mf-row-btn" data-mf-action="clear-mod-party">' + escHtml(mfT('બંધ કરો')) + '</button>' : '') +
+          '</div>';
+      }
+      if (!activeModPid) return pickerHtml;
+      var modLedger = computePartyFeeLedger(activeModPid);
+      var cardOpts = { scope: 'module', allowEdit: isAdm };
+      if (isAdm && modLedger.party && modLedger.party.name) {
+        cardOpts.titleHtml = '<span class="user-content">' + escHtml(modLedger.party.name) + '</span> — ' + escHtml(mfT('માસિક સભ્ય ફી સ્થિતિ'));
+      } else {
+        cardOpts.title = 'મારી માસિક સભ્ય ફી સ્થિતિ';
+      }
+      return pickerHtml + '<div class="aym-mf-card" id="aymModuleFeeCard">' + buildPartyFeeCardHtml(modLedger, uiState.moduleYear, cardOpts) + '</div>';
+    }
+
     if (uiState.moduleTab === 'entries') {
-      panel.innerHTML = tabsHtml + origHtml;
+      panel.innerHTML = tabsHtml + buildModuleCardBlock(true) + origHtml;
     } else if (uiState.moduleTab === 'pending') {
-      var allP = (typeof parties !== 'undefined' && Array.isArray(parties)) ? parties : [];
+      var allP = allPartiesList;
       var role = (typeof currentSession !== 'undefined' && currentSession) ? currentSession.role : 'admin';
-      var myPid = typeof getCurrentPartyId === 'function' ? getCurrentPartyId() : null;
-      if (role !== 'admin') allP = myPid ? allP.filter(function (p) { return p && p.id === myPid; }) : [];
+      if (role !== 'admin') allP = myModPid ? allP.filter(function (p) { return p && p.id === myModPid; }) : [];
 
       var rows = allP.map(function (p) { return computePartyFeeLedger(p.id); });
       var grandDue = rows.reduce(function (s, r) { return round2(s + r.totalDue); }, 0);
@@ -52448,13 +52931,18 @@ body #settingsAccounts .aq-group-hint {
         var monthsStr = r.dueMonths.length
           ? r.dueMonths.map(function (d) { return fmtYM(d.month) + ' (' + fmtAmtLocal(d.due) + ')'; }).join(', ')
           : 'કોઈ બાકી નથી ✓';
-        return '<tr><td><b>' + escHtml(r.party ? r.party.name : '—') + '</b></td>' +
+        var isPicked = isAdm && r.partyId === activeModPid;
+        var cardBtn = isAdm
+          ? ' <button type="button" class="aym-mf-row-btn' + (isPicked ? ' is-active' : '') + '" data-mf-action="view-mod-party" data-party-id="' + escHtml(r.partyId) + '">' + escHtml(mfT(isPicked ? 'બંધ' : 'કાર્ડ')) + '</button>'
+          : '';
+        return '<tr><td><b>' + escHtml(r.party ? r.party.name : '—') + '</b>' + cardBtn + '</td>' +
           '<td>' + fmtAmtLocal(r.currentRate) + '</td>' +
           '<td style="font-size:.72rem;">' + escHtml(monthsStr) + '</td>' +
           '<td class="amt" style="color:' + (r.totalDue > 0 ? '#B91C1C' : '#166534') + ';font-weight:800;">' + fmtAmtLocal(r.totalDue) + '</td></tr>';
       }).join('');
 
       panel.innerHTML = tabsHtml +
+        buildModuleCardBlock(false) +
         '<div class="ns-fee-head"><div><div class="ns-fee-name">બાકી સભ્ય ફી યાદી</div>' +
           '<div class="ns-fee-count">કુલ સભ્યો: ' + filtered.length + ' · <button type="button" class="aym-mf-btn" data-mf-action="toggle-pending-only">' + (uiState.pendingOnly ? 'બધા સભ્યો બતાવો' : 'ફક્ત બાકી સભ્યો બતાવો') + '</button></div></div>' +
           '<div class="ns-fee-total"><small>કુલ બાકી રકમ</small><b style="color:#B91C1C;">' + fmtAmtLocal(grandDue) + '</b></div></div>' +
@@ -52481,7 +52969,27 @@ body #settingsAccounts .aq-group-hint {
 
     if (!panel.__aymMfBound) {
       panel.__aymMfBound = true;
+      function reopenFeeMod() {
+        if (typeof window.openCustomModule === 'function' && typeof currentModuleId !== 'undefined' && currentModuleId) {
+          window.openCustomModule(currentModuleId);
+        }
+      }
+      panel.addEventListener('change', function (ev) {
+        if (ev.target && ev.target.dataset && ev.target.dataset.mfAction === 'pick-mod-party') {
+          uiState.modulePartyId = ev.target.value || '';
+          reopenFeeMod();
+        }
+      });
       panel.addEventListener('click', function (ev) {
+        if (handleScopedClick(ev, reopenFeeMod)) return;
+        var clearP = ev.target.closest('[data-mf-action="clear-mod-party"]');
+        if (clearP) { uiState.modulePartyId = ''; reopenFeeMod(); return; }
+        var viewP = ev.target.closest('[data-mf-action="view-mod-party"]');
+        if (viewP && viewP.dataset.partyId) {
+          uiState.modulePartyId = (uiState.modulePartyId === viewP.dataset.partyId) ? '' : viewP.dataset.partyId;
+          reopenFeeMod();
+          return;
+        }
         var tabBtn = ev.target.closest('[data-mf-tab]');
         if (tabBtn) {
           uiState.moduleTab = tabBtn.dataset.mfTab;
@@ -52513,6 +53021,9 @@ body #settingsAccounts .aq-group-hint {
           else c.rateHistory.push({ fromMonth: fromVal, amount: amtVal });
           c.rateHistory.sort(function (a, b) { return a.fromMonth.localeCompare(b.fromMonth); });
           saveConfig(c);
+          if (typeof persistAll === 'function') persistAll();
+          renderLedgerDueCard();
+          renderPartyPortalCard();
           if (typeof showToast === 'function') showToast('✅ માસિક સભ્ય ફી દર સચવાયો');
           if (typeof window.openCustomModule === 'function' && typeof currentModuleId !== 'undefined' && currentModuleId) {
             window.openCustomModule(currentModuleId);
@@ -52540,14 +53051,35 @@ body #settingsAccounts .aq-group-hint {
     bindFormListeners();
   }
 
+  if (document && typeof document.addEventListener === 'function') {
+    document.addEventListener('aym:languagechange', function () {
+      try {
+        renderLedgerDueCard();
+        renderPartyPortalCard();
+        var feePanel = document.getElementById('nsMemberFeePanel');
+        if (feePanel && feePanel.style.display !== 'none' && typeof window.openCustomModule === 'function' && typeof currentModuleId !== 'undefined' && currentModuleId) {
+          window.openCustomModule(currentModuleId);
+        }
+      } catch (_) {}
+    });
+  }
+
   window.AYM_MEMBER_FEE = {
     autoAllocatePayment: autoAllocatePayment,
     allocateToSelectedMonths: allocateToSelectedMonths,
     computePartyFeeLedger: computePartyFeeLedger,
+    loadConfig: loadConfig,
+    normalizeConfig: normalizeConfig,
+    adoptConfig: adoptConfig,
     getRateForMonth: getRateForMonth,
     getPartyStartMonth: getPartyStartMonth,
     applyToEntry: applyToEntry,
     refreshEntryFeePanel: refreshEntryFeePanel,
+    isMemberFeeName: isMemberFeeName,
+    openMemberFeeLedger: openMemberFeeLedger,
+    buildPartyFeeCardHtml: buildPartyFeeCardHtml,
+    renderPartyAccountsCardHtml: renderPartyAccountsCardHtml,
+    handleScopedClick: handleScopedClick,
     renderLedgerDueCard: renderLedgerDueCard,
     renderPartyPortalCard: renderPartyPortalCard,
     enhanceFeeModule: enhanceFeeModule,
