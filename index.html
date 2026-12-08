@@ -8,12 +8,12 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0hKJx0DWv6AEZsoO6ulnxWyhST4LmppQ1z6p1umLoAs=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-NqGbzg0rYtc4vrgTM3N4I3KeIgKgSaDZ/en/DG2nOYg=' 'sha256-OUTKCSdukCmcFMptB0zc+Dq+pmmCF9SxZbtXweMNWmk=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-URY4Dknqj4YWHpSDx9JvWjkB9JX5eqt98WvfCNUhhHw=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-bzX7UZGo55cEEJ/l5qvak2x00E4HZQhzu1D3mEWHjsQ=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-pGJ85kmpkjimnasR6R2g1hWZ626N13ZREMNHfwG1/ws=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wGSoEV6up+3pgWRQhuV+M+TXnxlOwWRvGf1EqJjzh/8=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0hKJx0DWv6AEZsoO6ulnxWyhST4LmppQ1z6p1umLoAs=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LazkHN/MOl6ZHXRaNetJY8DBA3ki0D+6xqmYkIvCt68=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-OUTKCSdukCmcFMptB0zc+Dq+pmmCF9SxZbtXweMNWmk=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-URY4Dknqj4YWHpSDx9JvWjkB9JX5eqt98WvfCNUhhHw=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-bzX7UZGo55cEEJ/l5qvak2x00E4HZQhzu1D3mEWHjsQ=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-ocFghzF1tshiAIrHnPkPjkJAblFhCgjWJGvhZ9s45Dg=' 'sha256-pGJ85kmpkjimnasR6R2g1hWZ626N13ZREMNHfwG1/ws=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
-html{overflow-x:clip!important;overflow-y:auto;overscroll-behavior-x:none!important}
-body{overflow-x:clip!important;overscroll-behavior-x:none!important}
+html{overflow-x:hidden!important;overflow-x:clip!important;overflow-y:auto;overscroll-behavior-x:none!important}
+body{overflow-x:hidden!important;overflow-x:clip!important;overscroll-behavior-x:none!important}
 html,body,.login-overlay,#loginOverlay{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 </style>
@@ -998,6 +998,7 @@ window.aymServerFetch=(function(){var sessionToken="";window.aymSetServerSession
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0E7569">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
@@ -1090,7 +1091,7 @@ body {
   background: var(--cream);
   color: var(--gray-800);
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height:100vh;min-height:100dvh;
   padding-bottom: calc(30px + var(--safe-bottom));
   transition: background .3s;
   -webkit-font-smoothing: antialiased;
@@ -1124,7 +1125,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   animation: slideDown .6s cubic-bezier(.16,1,.3,1) both;
   min-height: var(--header-height)
 }
@@ -1179,7 +1180,7 @@ body {
   overflow: hidden;
   border: 2px solid var(--gold);
   flex-shrink: 0;
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   transition: transform .4s var(--ease-spring),border-color .3s,box-shadow .3s;
   box-shadow: 0 0 20px rgba(201,168,76,.1);
   color: var(--gold)
@@ -1291,7 +1292,7 @@ body {
 .btn::after {
   content: '';
   position: absolute;
-  inset: 0;
+  top:0;right:0;bottom:0;left:0;inset:0;
   border-radius: inherit;
   background: radial-gradient(circle at center,rgba(255,255,255,.15),transparent 70%);
   opacity: 0;
@@ -2290,9 +2291,9 @@ table tbody tr:nth-child(even) {
   left: 0;
   width: 100%;
   height: 100%;
-  height: 100dvh;
+  height:100vh;height:100dvh;
   background: rgba(11,26,46,.6);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 999;
   display: flex;
   align-items: center;
@@ -2315,7 +2316,7 @@ table tbody tr:nth-child(even) {
   width: 94%;
   max-width: 600px;
   max-height: 88vh;
-  max-height: 88dvh;
+  max-height:88vh;max-height:88dvh;
   overflow-y: auto;
   padding: 18px 20px;
   animation: slideUp .35s cubic-bezier(.16,1,.3,1) both;
@@ -2496,9 +2497,9 @@ table tbody tr:nth-child(even) {
   left: 0;
   width: 100%;
   height: 100%;
-  height: 100dvh;
+  height:100vh;height:100dvh;
   background: rgba(11,26,46,.65);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 998;
   display: flex;
   align-items: center;
@@ -2513,7 +2514,7 @@ table tbody tr:nth-child(even) {
   width: 96%;
   max-width: 540px;
   max-height: 92vh;
-  max-height: 92dvh;
+  max-height:92vh;max-height:92dvh;
   overflow-y: auto;
   animation: slideUp .35s cubic-bezier(.16,1,.3,1) both;
   border: 1px solid var(--gray-200);
@@ -2630,7 +2631,7 @@ table tbody tr:nth-child(even) {
   gap: 8px;
   max-width: min(92vw, 420px);
   max-height: calc(100vh - 180px);
-  max-height: calc(100dvh - 180px);
+  max-height:calc(100vh - 180px);max-height:calc(100dvh - 180px);
   overflow: hidden;
   pointer-events: none;
 }
@@ -2692,7 +2693,7 @@ table tbody tr:nth-child(even) {
   left: 0;
   width: 100vw;
   height: 100vh;
-  height: 100dvh;
+  height:100vh;height:100dvh;
   background: linear-gradient(135deg,#0B1A2E 0,#1A3350 40%,#0B1A2E 100%);
   z-index: 9999;
   display: flex;
@@ -3989,7 +3990,7 @@ table tbody tr:nth-child(even) {
     max-width: 100%;
     width: 100%;
     max-height: 100vh;
-    max-height: 100dvh;
+    max-height:100vh;max-height:100dvh;
     border-radius: 0
   }
   .entry-modal-header {
@@ -4354,7 +4355,7 @@ input:hover,select:hover,textarea:hover {
 
 @media screen {
   html,body {
-    overflow-x: clip
+    overflow-x: hidden;overflow-x: clip
   }
   :root {
     --cream: #f5f3ed;
@@ -4446,7 +4447,7 @@ input:hover,select:hover,textarea:hover {
   body::before {
     content: '';
     position: fixed;
-    inset: 0;
+    top:0;right:0;bottom:0;left:0;inset:0;
     z-index: 0;
     pointer-events: none;
     opacity: .3;
@@ -4600,9 +4601,9 @@ body.sidebar-open .sidebar {
 }
 .sidebar-backdrop {
   position: fixed;
-  inset: 0;
+  top:0;right:0;bottom:0;left:0;inset:0;
   background: rgba(7,21,34,.58);
-  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   opacity: 0;
   pointer-events: none;
   transition: opacity .3s;
@@ -4941,7 +4942,7 @@ body.sidebar-open .sidebar-backdrop {
 @media (min-width:1024px) {
   .sidebar {
     top: var(--header-height);
-    height: calc(100dvh - var(--header-height));
+    height:calc(100vh - var(--header-height));height:calc(100dvh - var(--header-height));
     width: var(--sidebar-w);
     max-width: none;
     transform: translateX(0);
@@ -4972,8 +4973,8 @@ body.sidebar-open .sidebar-backdrop {
   box-shadow: var(--shadow-xl);
   width: 100%;
   max-width: 1080px;
-  height: 100dvh;
-  max-height: 100dvh;
+  height:100vh;height:100dvh;
+  max-height:100vh;max-height:100dvh;
   display: flex;
   overflow: hidden;
   animation: slideUp .32s cubic-bezier(.16,1,.3,1) both
@@ -4984,7 +4985,7 @@ body.sidebar-open .sidebar-backdrop {
   }
   .settings-panel {
     border-radius: var(--radius);
-    height: 88dvh;
+    height:88vh;height:88dvh;
     max-height: 840px;
     border: 1px solid var(--gray-200)
   }
@@ -6088,7 +6089,7 @@ body.sidebar-open .sidebar-backdrop {
   display: flex;
   flex-direction: column;
   width: min(96vw,620px);
-  max-height: min(90dvh,760px);
+  max-height:min(90vh,760px);max-height:min(90dvh,760px);
   overflow: hidden;
   padding: 0
 }
@@ -6127,7 +6128,7 @@ body.sidebar-open .sidebar-backdrop {
   font-size: .75rem;
   cursor: pointer
 }
-#entryPenaltyPicker .loan-penalty-options label:has(input:checked) {
+#entryPenaltyPicker .loan-penalty-options label:has(input:checked),#entryPenaltyPicker .loan-penalty-options label.aym-has-checked {
   background: var(--income-light)
 }
 .installment-penalty-table {
@@ -6612,7 +6613,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
     box-shadow: none;
     padding: 12px 24px;
     animation: none;
-    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     gap: 18px
   }
   .header::after {
@@ -7288,13 +7289,13 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
     box-shadow: 0 28px 100px #071f3444;
     padding: 0;
     width: min(600px,94vw);
-    max-height: 80dvh;
+    max-height:80vh;max-height:80dvh;
     color: var(--navy);
     background: white
   }
   .ws-search-dialog::backdrop {
     background: #122c2780;
-    backdrop-filter: blur(4px)
+    -webkit-backdrop-filter: blur(4px)
   }
   .ws-search-head {
     padding: 20px;
@@ -7317,7 +7318,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
   }
   .ws-search-results {
     overflow: auto;
-    max-height: 50dvh;
+    max-height:50vh;max-height:50dvh;
     padding: 10px
   }
   .ws-search-results button {
@@ -7516,7 +7517,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
       border-top: 1px solid var(--gray-200);
       padding: 7px 10px calc(7px + env(safe-area-inset-bottom,0px));
       justify-content: space-around;
-      backdrop-filter: blur(12px)
+      -webkit-backdrop-filter: blur(12px)
     }
     .ws-mobile-nav button {
       display: flex;
@@ -7546,8 +7547,8 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
     }
     .settings-panel {
       width: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
+      height:100vh;height:100dvh;
+      max-height:100vh;max-height:100dvh;
       border-radius: 0
     }
     .settings-sidebar {
@@ -7718,7 +7719,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
     .settings-sidebar {
       max-height: 46dvh
     }
-    .settings-sidebar:has(#settingsNav.ws-menu-open) {
+    .settings-sidebar:has(#settingsNav.ws-menu-open),.settings-sidebar.aym-menu-open {
       min-height: 300px
     }
     .settings-nav {
@@ -7972,7 +7973,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 
   /* ---------- TOPBAR ---------- */
   body.ns2026 .header.ns-topbar{
-    background:rgba(255,255,255,.92)!important; backdrop-filter:blur(14px);
+    background:rgba(255,255,255,.92)!important; -webkit-backdrop-filter:blur(14px);
     border-bottom:1px solid var(--ns-line)!important; box-shadow:0 6px 24px rgba(11,46,40,.06)!important;
     min-height:var(--header-height); padding:10px 18px!important; gap:12px!important;
     display:flex!important; align-items:center; animation:none!important;
@@ -8217,7 +8218,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 
   /* ---------- MODALS / SHEETS ---------- */
   body.ns2026 .modal-overlay, body.ns2026 .entry-modal-overlay{
-    background:rgba(6,35,31,.55)!important;backdrop-filter:blur(6px);padding:14px!important;
+    background:rgba(6,35,31,.55)!important;-webkit-backdrop-filter:blur(6px);padding:14px!important;
   }
   /* મોડલ લાંબું હોય તો સ્ક્રોલ થવું જોઈએ — પહેલાં overflow:hidden હતું એટલે
  નીચેનું "Accept કરો" બટન સ્ક્રીન બહાર જ રહી જતું (દેખાતું ન હતું). */
@@ -8247,7 +8248,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
   }
   body.ns2026 .login-card{
     background:#fff!important;border:1px solid var(--ns-line)!important;box-shadow:var(--ns-shadow-lg)!important;
-    border-radius:24px!important;padding:28px 26px!important;width:min(430px,100%)!important;max-height:calc(100dvh - 40px);overflow:auto;
+    border-radius:24px!important;padding:28px 26px!important;width:min(430px,100%)!important;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;
   }
   body.ns2026 .login-logo{
     background:var(--ns-teal-900)!important;color:var(--ns-gold-strong)!important;border:1px solid rgba(217,166,46,.5)!important;border-radius:16px!important;
@@ -8282,7 +8283,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 
   /* ---------- MOBILE DOCK ---------- */
   body.ns2026 .ws-mobile-nav{
-    background:rgba(255,255,255,.94)!important;backdrop-filter:blur(14px);
+    background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(14px);
     border:1px solid var(--ns-line)!important;box-shadow:0 18px 40px rgba(11,46,40,.2)!important;
     border-radius:22px!important;margin:0 12px calc(10px + var(--safe-bottom))!important;padding:7px!important;
   }
@@ -8293,7 +8294,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 
   /* ---------- DESKTOP APP FRAME ---------- */
   @media (min-width:1024px){
-    body.ns2026 .sidebar{top:0!important;height:100dvh!important;width:var(--sidebar-w)!important;transform:translateX(0)!important;z-index:300!important}
+    body.ns2026 .sidebar{top:0!important;height:100vh!important;height:100dvh!important;width:var(--sidebar-w)!important;transform:translateX(0)!important;z-index:300!important}
     body.ns2026 .header.ns-topbar{margin-left:var(--sidebar-w);width:auto}
     body.ns2026 .main-area{margin-left:var(--sidebar-w)!important;width:auto!important;transition:margin-left .3s cubic-bezier(.16,1,.3,1)}
     body.ns2026.sidebar-collapsed .sidebar{transform:translateX(-105%)!important}
@@ -8302,7 +8303,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
     body.ns2026 .sidebar-backdrop{display:none!important}
   }
   @media (max-width:1023.98px){
-    body.ns2026 .sidebar{top:0!important;height:100dvh!important;z-index:500!important;width:min(320px,88vw)!important}
+    body.ns2026 .sidebar{top:0!important;height:100vh!important;height:100dvh!important;z-index:500!important;width:min(320px,88vw)!important}
     body.ns2026 .header.ns-topbar{margin-left:0!important}
     body.ns2026 .main-area{margin-left:0!important;width:100%!important}
     body.ns2026 .container{padding:16px 14px 8px!important}
@@ -8512,7 +8513,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 
   .ns-topnav{
     position:sticky;top:var(--header-height,68px);z-index:120;
-    background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+    background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);
     border-bottom:1px solid var(--ns-line,#DFE7DC);
     box-shadow:0 8px 24px rgba(11,46,40,.05);
   }
@@ -8727,7 +8728,7 @@ body.ns2026 #wsDock button{position:relative}
 }
 @media (max-width:1023.98px){
   body.ns2026 .modal-overlay,body.ns2026 .entry-modal-overlay{padding:0!important;align-items:stretch!important}
-  body.ns2026 .modal-overlay .modal,body.ns2026 .entry-modal-overlay .entry-modal{width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:none!important;box-shadow:none!important}
+  body.ns2026 .modal-overlay .modal,body.ns2026 .entry-modal-overlay .entry-modal{width:100%!important;max-width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:none!important;box-shadow:none!important}
   body.ns2026 .modal-overlay .modal{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
   body.ns2026 .modal-overlay .modal>h3{position:sticky;top:-16px;background:#fff;z-index:6;margin:-16px -16px 12px;padding:16px 16px 8px}
   body.ns2026 .entry-modal-overlay .entry-modal .entry-modal-header{border-radius:0!important}
@@ -8764,9 +8765,9 @@ body.ns2026 #wsDock button{position:relative}
 @keyframes nsPageIn{from{opacity:.35;transform:translateX(18px)}to{opacity:1;transform:none}}
 
 /* Modules bottom sheet (party mobile navigation) */
-.ns-sheet-backdrop{position:fixed;inset:0;background:rgba(6,35,31,.45);z-index:1600;opacity:0;pointer-events:none;transition:opacity .2s}
+.ns-sheet-backdrop{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;background:rgba(6,35,31,.45);z-index:1600;opacity:0;pointer-events:none;transition:opacity .2s}
 .ns-sheet-backdrop.open{opacity:1;pointer-events:auto}
-.ns-sheet{position:fixed;left:0;right:0;bottom:0;z-index:1601;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(6,35,31,.25);padding:10px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.16,1,.3,1);max-height:78dvh;overflow:auto}
+.ns-sheet{position:fixed;left:0;right:0;bottom:0;z-index:1601;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(6,35,31,.25);padding:10px 14px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.16,1,.3,1);max-height:78vh;max-height:78dvh;overflow:auto}
 .ns-sheet.open{transform:translateY(0)}
 .ns-sheet-grip{width:44px;height:5px;border-radius:99px;background:#D8DED2;margin:4px auto 10px}
 .ns-sheet-title{font-weight:800;color:#17352F;margin:2px 2px 10px;font-size:.95rem}
@@ -8882,7 +8883,7 @@ body.ns2026 #wsDock button{position:relative}
   body.ns2026 .item-actions{flex-wrap:wrap!important;gap:5px!important}
 
   /* ---- 7. Dialogs / sheets ---- */
-  body.ns2026 .modal{max-height:calc(100dvh - 16px)!important;overflow:auto!important;-webkit-overflow-scrolling:touch!important}
+  body.ns2026 .modal{max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow:auto!important;-webkit-overflow-scrolling:touch!important}
   body.ns2026 .ns-sheet:not(.open){visibility:hidden!important}
   body.ns2026 .ns-sheet.open{visibility:visible!important}
   @media (hover:none){
@@ -9397,7 +9398,7 @@ body.ns2026 #wsDock button{position:relative}
 </style>
 <style id="aymUpdateStyle">
 /* ---------- બૂટ સ્પ્લેશ (મોબાઇલ એપ સ્ટાર્ટઅપ) ---------- */
-#aymBootSplash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+#aymBootSplash{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:10px;background:linear-gradient(165deg,#0B2222 0%,#173A3A 46%,#0E7569 100%);color:#fff;font-family:var(--font,system-ui,sans-serif);
   text-align:center;padding:24px;pointer-events:auto;transition:opacity .3s ease,visibility .3s ease;
   animation:aymBsFallback .3s ease 6s forwards}
@@ -9587,12 +9588,12 @@ input[id^="gcOldG"][id$="Replace"]:checked{ background-color: #E65100 !important
   #settingsModal{ padding:0!important; }
   .settings-panel{
     width:100%!important; max-width:100%!important;
-    height:100dvh!important; max-height:100dvh!important;
+    height:100vh!important;height:100dvh!important; max-height:100vh!important;max-height:100dvh!important;
     border-radius:0!important; border:0!important;
   }
   @media (min-width:769px){
     #settingsModal{ padding:0!important; }
-    .settings-panel{ height:100dvh!important; max-height:100dvh!important; border-radius:0!important; border:0!important; }
+    .settings-panel{ height:100vh!important;height:100dvh!important; max-height:100vh!important;max-height:100dvh!important; border-radius:0!important; border:0!important; }
     .settings-content{ padding:26px 32px!important; }
   }
   /* આડું સ્ક્રોલ ન થાય (સાઇડબાર કદી બહાર ન ધકેલાય) */
@@ -9653,13 +9654,13 @@ input[id^="gcOldG"][id$="Replace"]:checked{ background-color: #E65100 !important
   @media (max-width:1023.98px){
     body.ns2026 .modal-overlay{padding:0!important;align-items:stretch!important}
     body.ns2026 .modal-overlay .modal{
-      height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;
+      height:100vh!important;height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;
       border-radius:0!important;border:0!important;
     }
   }
   /* ડેસ્કટોપ: કદી પણ સ્ક્રીનની બહાર ન જાય */
   @media (min-width:1024px){
-    body.ns2026 .modal{ max-height:calc(100dvh - 28px)!important; }
+    body.ns2026 .modal{ max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - 28px)!important; }
   }
 
   /* ===== હિસાબ વિભાગ પેનલ ===== */
@@ -9749,8 +9750,8 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 
 <style id="aym123-style">
 /* v1.2.3 — પ્રિન્ટ પૂર્વાવલોકન */
-#ledgerPreviewOverlay{position:fixed;inset:0;z-index:3000;background:#0b1a2ecc;display:flex;flex-direction:column;
-  backdrop-filter:blur(3px);font-family:var(--font)}
+#ledgerPreviewOverlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:3000;background:#0b1a2ecc;display:flex;flex-direction:column;
+  -webkit-backdrop-filter:blur(3px);font-family:var(--font)}
 #ledgerPreviewOverlay .lpx-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:10px 14px;background:#fff;border-bottom:2px solid var(--gold);flex-wrap:wrap}
 #ledgerPreviewOverlay .lpx-bar b{font-size:14px;color:#173a3a}
@@ -9946,7 +9947,7 @@ body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
 #settingsAccounts .aq-fieldset legend { font-size:.77rem; font-weight:800; color:#314d45; margin-bottom:8px; }
 #settingsAccounts .aq-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
 #settingsAccounts .aq-option { display:flex; align-items:center; gap:10px; padding:11px 12px; border:1px solid #dce8e3; border-radius:11px; background:#fff; cursor:pointer; min-width:0; }
-#settingsAccounts .aq-option:has(input:checked) { border-color:#0e7569; background:#f0f8f5; box-shadow:inset 0 0 0 1px #0e7569; }
+#settingsAccounts .aq-option:has(input:checked),#settingsAccounts .aq-option.aym-has-checked { border-color:#0e7569; background:#f0f8f5; box-shadow:inset 0 0 0 1px #0e7569; }
 #settingsAccounts .aq-option input { accent-color:#0e7569; flex:0 0 auto; }
 #settingsAccounts .aq-option b,#settingsAccounts .aq-option small { display:block; }
 #settingsAccounts .aq-option b { color:#193d35; font-size:.79rem; }
@@ -10357,6 +10358,35 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
   .btn::after, .header::after, .card-header::after { display: none !important; }
   input, select, textarea { transition: none !important; }
 }
+</style>
+
+<style id="aym-mobile-compatibility">
+  /* Old WebKit/Chromium first, then the modern declaration for current phones. */
+  html, body { overflow-x: hidden !important; overflow-x: clip !important; }
+  .ws-search-dialog.ws-dialog-fallback-open {
+    display: block; position: fixed; z-index: 2000; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); max-height: calc(100vh - 24px);
+    box-shadow: 0 0 0 100vmax rgba(18, 44, 39, .5), 0 28px 100px #071f3444;
+  }
+  @media screen and (max-width: 767.98px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+    select, textarea { font-size: 16px !important; }
+  }
+  @media screen and (max-width: 360px) {
+    body.ns2026 .aym-mf-card { padding: 9px !important; }
+    body.ns2026 .aym-mf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
+    body.ns2026 .aym-mf-cell { min-height: 54px; padding: 7px 4px 6px; }
+    body.ns2026 .aym-mf-cell .m-amt { font-size: .62rem; white-space: normal; overflow-wrap: anywhere; }
+    body.ns2026 .header-actions { gap: 4px !important; }
+    body.ns2026 .ws-mobile-nav { margin-right: 6px !important; margin-left: 6px !important; }
+  }
+  @media screen and (max-width: 320px) {
+    body.ns2026 .container { padding-right: 8px !important; padding-left: 8px !important; }
+    body.ns2026 .aym-mf-card { padding: 7px !important; }
+    body.ns2026 .aym-mf-grid { gap: 4px !important; }
+    body.ns2026 .aym-mf-cell .m-amt { font-size: .58rem; }
+    body.ns2026 .ws-mobile-nav { padding-right: 4px !important; padding-left: 4px !important; }
+  }
 </style>
 </head>
 <body class="ns2026">
@@ -12051,7 +12081,7 @@ const LedgerEvents = (() => {
     on(name, handler) {
       if (!listeners.has(name)) listeners.set(name, new Set());
       listeners.get(name).add(handler);
-      return () => listeners.get(name)?.delete(handler);
+      return () => (()=>{var _listeners$get;return (_listeners$get=listeners.get(name))==null?void 0:_listeners$get.delete(handler);})();
     },
     emit(name) {
       for (const handler of listeners.get(name) || []) {
@@ -12955,23 +12985,23 @@ LedgerFeatures.cloud.saveCloudSettings = function () {
   const hadRemovedProvider = !['supabase', 'jsonbin', 'server', 'github'].includes(cloudCfg.provider);
   const provider = ['supabase', 'jsonbin', 'server', 'github'].includes(cloudCfg.provider) ? cloudCfg.provider : 'supabase';
   cloudCfg.provider = provider;
-  cloudCfg.apiKey = (document.getElementById('cloudApiKey')?.value || '').trim();
-  cloudCfg.binId = (document.getElementById('cloudBinId')?.value || '').trim();
-  cloudCfg.supabaseUrl = (document.getElementById('supabaseUrl')?.value || cloudCfg.supabaseUrl || '').trim().replace(/\/+$/, '');
-  cloudCfg.supabaseAnonKey = (document.getElementById('supabaseAnonKey')?.value || cloudCfg.supabaseAnonKey || '').trim();
-  cloudCfg.supabaseAdminEmail = (document.getElementById('supabaseAdminEmail')?.value || cloudCfg.supabaseAdminEmail || '').trim().toLowerCase();
-  cloudCfg.supabaseOrganizationId = (document.getElementById('supabaseOrganizationId')?.value || cloudCfg.supabaseOrganizationId || '').trim();
-  cloudCfg.supabaseSyncKey = (document.getElementById('supabaseSyncKey')?.value || cloudCfg.supabaseSyncKey || 'main').trim() || 'main';
+  cloudCfg.apiKey = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('cloudApiKey'))==null?void 0:_document$getElementB.value;})() || '').trim();
+  cloudCfg.binId = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('cloudBinId'))==null?void 0:_document$getElementB.value;})() || '').trim();
+  cloudCfg.supabaseUrl = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('supabaseUrl'))==null?void 0:_document$getElementB.value;})() || cloudCfg.supabaseUrl || '').trim().replace(/\/+$/, '');
+  cloudCfg.supabaseAnonKey = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('supabaseAnonKey'))==null?void 0:_document$getElementB.value;})() || cloudCfg.supabaseAnonKey || '').trim();
+  cloudCfg.supabaseAdminEmail = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('supabaseAdminEmail'))==null?void 0:_document$getElementB.value;})() || cloudCfg.supabaseAdminEmail || '').trim().toLowerCase();
+  cloudCfg.supabaseOrganizationId = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('supabaseOrganizationId'))==null?void 0:_document$getElementB.value;})() || cloudCfg.supabaseOrganizationId || '').trim();
+  cloudCfg.supabaseSyncKey = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('supabaseSyncKey'))==null?void 0:_document$getElementB.value;})() || cloudCfg.supabaseSyncKey || 'main').trim() || 'main';
   cloudCfg.supabaseTable = 'aym_cloud_ledger_snapshots';
-  cloudCfg.githubBackupEnabled = !!document.getElementById('githubBackupEnabled')?.checked;
-  cloudCfg.serverUrl = (document.getElementById('serverUrl')?.value || cloudCfg.serverUrl || '').trim().replace(/\/+$/, '');
-  cloudCfg.serverSyncKey = (document.getElementById('serverSyncKey')?.value || cloudCfg.serverSyncKey || 'default').trim() || 'default';
-  cloudCfg.serverToken = (document.getElementById('serverToken')?.value || cloudCfg.serverToken || '').trim();
-  cloudCfg.ghToken = (document.getElementById('ghToken')?.value || cloudCfg.ghToken || '').trim();
-  cloudCfg.ghOwner = (document.getElementById('ghOwner')?.value || cloudCfg.ghOwner || '').trim();
-  cloudCfg.ghRepo = (document.getElementById('ghRepo')?.value || cloudCfg.ghRepo || '').trim();
-  cloudCfg.ghBranch = (document.getElementById('ghBranch')?.value || cloudCfg.ghBranch || 'main').trim() || 'main';
-  cloudCfg.ghPath = (document.getElementById('ghPath')?.value || cloudCfg.ghPath || 'ledger-data.json').trim() || 'ledger-data.json';
+  cloudCfg.githubBackupEnabled = !!(()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('githubBackupEnabled'))==null?void 0:_document$getElementB.checked;})();
+  cloudCfg.serverUrl = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('serverUrl'))==null?void 0:_document$getElementB.value;})() || cloudCfg.serverUrl || '').trim().replace(/\/+$/, '');
+  cloudCfg.serverSyncKey = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('serverSyncKey'))==null?void 0:_document$getElementB.value;})() || cloudCfg.serverSyncKey || 'default').trim() || 'default';
+  cloudCfg.serverToken = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('serverToken'))==null?void 0:_document$getElementB.value;})() || cloudCfg.serverToken || '').trim();
+  cloudCfg.ghToken = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ghToken'))==null?void 0:_document$getElementB.value;})() || cloudCfg.ghToken || '').trim();
+  cloudCfg.ghOwner = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ghOwner'))==null?void 0:_document$getElementB.value;})() || cloudCfg.ghOwner || '').trim();
+  cloudCfg.ghRepo = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ghRepo'))==null?void 0:_document$getElementB.value;})() || cloudCfg.ghRepo || '').trim();
+  cloudCfg.ghBranch = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ghBranch'))==null?void 0:_document$getElementB.value;})() || cloudCfg.ghBranch || 'main').trim() || 'main';
+  cloudCfg.ghPath = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ghPath'))==null?void 0:_document$getElementB.value;})() || cloudCfg.ghPath || 'ledger-data.json').trim() || 'ledger-data.json';
   if (provider === 'supabase' && cloudCfg.githubBackupEnabled && !(cloudCfg.ghToken && cloudCfg.ghOwner && cloudCfg.ghRepo)) {
     cloudCfg.githubBackupEnabled = false;
     const ghBackupToggle = document.getElementById('githubBackupEnabled');
@@ -12983,9 +13013,9 @@ LedgerFeatures.cloud.saveCloudSettings = function () {
      this page resolved earlier, so the next read uses exactly what was saved. */
   try { if (cloudCfg.supabaseOrganizationId) nsSyncKeyMarkChosen(cloudCfg.supabaseOrganizationId, cloudCfg.supabaseSyncKey); } catch(e) {}
   nsSyncKeyResolved = '';
-  cloudCfg.autoSync = hadRemovedProvider ? false : (document.getElementById('cloudAutoSync')?.checked || false);
-  cloudCfg.autoBackup = hadRemovedProvider ? false : (document.getElementById('autoBackupEnabled')?.checked || false);
-  cloudCfg.realtime = provider === 'supabase' && !hadRemovedProvider ? (document.getElementById('cloudRealtime')?.checked || false) : false;
+  cloudCfg.autoSync = hadRemovedProvider ? false : ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('cloudAutoSync'))==null?void 0:_document$getElementB.checked;})() || false);
+  cloudCfg.autoBackup = hadRemovedProvider ? false : ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('autoBackupEnabled'))==null?void 0:_document$getElementB.checked;})() || false);
+  cloudCfg.realtime = provider === 'supabase' && !hadRemovedProvider ? ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('cloudRealtime'))==null?void 0:_document$getElementB.checked;})() || false) : false;
   const ready = provider === 'supabase' ? !!(cloudCfg.supabaseUrl && cloudCfg.supabaseAnonKey && cloudCfg.supabaseOrganizationId && supabaseLoadSession()) : provider === 'github' ? !!(cloudCfg.ghToken && cloudCfg.ghOwner && cloudCfg.ghRepo) : provider === 'server' ? !!String(cloudCfg.serverUrl || '').trim() : !!(cloudCfg.apiKey && cloudCfg.binId);
   saveCloudConfig(cloudCfg);
   updateCloudUI();
@@ -13428,7 +13458,7 @@ window.aymOpenBackupDetailsModal = async function (inspectedPayload, inspectedFi
   wrap.id = modalId;
   wrap.setAttribute('role', 'dialog');
   wrap.setAttribute('aria-modal', 'true');
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(12,28,25,.64);display:grid;place-items:center;padding:14px;font:14.5px system-ui,sans-serif;color:#1d332d';
+  wrap.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:10050;background:rgba(12,28,25,.64);display:grid;place-items:center;padding:14px;font:14.5px system-ui,sans-serif;color:#1d332d';
   wrap.innerHTML =
     '<section style="width:min(720px,100%);max-height:92vh;overflow-y:auto;background:#f8fbf9;border-radius:18px;padding:20px;box-shadow:0 18px 52px rgba(0,0,0,.32);box-sizing:border-box;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">' +
@@ -14045,9 +14075,7 @@ LedgerFeatures.loanForms.selectEntryLoanPenalty = function (index, value) {
   if (!row) return;
   row.dataset.penaltyTargets = JSON.stringify(Array.from(document.querySelectorAll(`.loan-penalty-choice[data-row-idx="${index}"]:checked`), input => input.value));
   refreshEntryModulePanel();
-  if (value) Array.from(document.querySelectorAll(`.loan-penalty-choice[data-row-idx="${index}"]`)).find(input => input.value === value)?.focus({
-    preventScroll: true
-  });
+  if (value) (()=>{var _Array$from$find;return (_Array$from$find=Array.from(document.querySelectorAll(`.loan-penalty-choice[data-row-idx="${index}"]`)).find(input=>input.value===value))==null?void 0:_Array$from$find.focus({preventScroll:true});})();
 };
 LedgerFeatures.loanForms.refreshOpenLoanDetail = function () {
   const modal = document.getElementById('moduleDetailModal');
@@ -14090,7 +14118,7 @@ LedgerFeatures.loanForms.getPartyLoanProfile = function (party) {
   if (!party) return null;
   const profiles = loanForms.filter(f => f && f.partyId === party.id)
     .sort((a, b) => String(b.updatedAt || b.submittedAt || b.acceptedAt || b.date || '').localeCompare(String(a.updatedAt || a.submittedAt || a.acceptedAt || a.date || '')));
-  const latestValue = key => profiles.find(f => String(f[key] || '').trim())?.[key] || '';
+  const latestValue = key => (()=>{var _profiles$find;return (_profiles$find=profiles.find(f=>String(f[key]||'').trim()))==null?void 0:_profiles$find[key];})() || '';
   const fatherName = party.fatherName || party.guardianName || latestValue('guardianName');
   const guardianParty = fatherName ? findParty(fatherName) : null;
   return {
@@ -14156,7 +14184,7 @@ LedgerFeatures.loanForms.renderLoanPlansTable = /* LOAN FORM */
 function () {
   const tb = document.getElementById('loanPlansTbody');
   if (!tb) return;
-  tb.innerHTML = LOAN_PLANS.map((p, i) => `<tr tabindex="${document.getElementById('lfBorrowerName')?.disabled ? -1 : 0}" data-plan-idx="${i}" data-aym-click="1d942391" data-aym-args="${encodeURIComponent(JSON.stringify([i]))}"><td>₹${p.amount.toLocaleString('en-IN')}</td><td>₹${p.fileCharge.toLocaleString('en-IN')}</td><td>${p.installments}</td><td>₹${p.installmentAmount.toLocaleString('en-IN')}</td><td>${p.lastAmount ? '₹' + p.lastAmount.toLocaleString('en-IN') : '---'}</td><td>${esc(p.land || '---')}</td></tr>`).join('');
+  tb.innerHTML = LOAN_PLANS.map((p, i) => `<tr tabindex="${(()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfBorrowerName'))==null?void 0:_document$getElementB.disabled;})() ? -1 : 0}" data-plan-idx="${i}" data-aym-click="1d942391" data-aym-args="${encodeURIComponent(JSON.stringify([i]))}"><td>₹${p.amount.toLocaleString('en-IN')}</td><td>₹${p.fileCharge.toLocaleString('en-IN')}</td><td>${p.installments}</td><td>₹${p.installmentAmount.toLocaleString('en-IN')}</td><td>${p.lastAmount ? '₹' + p.lastAmount.toLocaleString('en-IN') : '---'}</td><td>${esc(p.land || '---')}</td></tr>`).join('');
   const mobilePicker = document.getElementById('loanPlanMobileSelect');
   if (mobilePicker) {
     const placeholder = mobilePicker.options.length ? mobilePicker.options[0].outerHTML : '<option value="">-- લોન રકમ પસંદ કરો --</option>';
@@ -14165,7 +14193,7 @@ function () {
   }
 };
 LedgerFeatures.loanForms.selectLoanPlan = function (i) {
-  if (!canFillLoanForm() || document.getElementById('lfBorrowerName')?.disabled) return;
+  if (!canFillLoanForm() || (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfBorrowerName'))==null?void 0:_document$getElementB.disabled;})()) return;
   if (i < 0 || i >= LOAN_PLANS.length) return;
   selectedLoanPlanIdx = i;
   document.querySelectorAll('#loanPlansTbody tr').forEach((tr, idx) => tr.classList.toggle('selected', idx === i));
@@ -14182,14 +14210,14 @@ LedgerFeatures.loanForms.selectLoanPlan = function (i) {
   }
 };
 LedgerFeatures.loanForms.updateLoanDeclaration = function () {
-  const name = document.getElementById('lfBorrowerName')?.value || '.................';
+  const name = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfBorrowerName'))==null?void 0:_document$getElementB.value;})() || '.................';
   const plan = selectedLoanPlanIdx >= 0 && selectedLoanPlanIdx < LOAN_PLANS.length ? LOAN_PLANS[selectedLoanPlanIdx] : null;
   const amt = plan ? '₹' + plan.amount.toLocaleString('en-IN') : '.......................';
   const inst = plan ? plan.installments : '...........';
   const instAmt = plan ? '₹' + plan.installmentAmount.toLocaleString('en-IN') : '.......................';
   const lastAmt = plan && plan.lastAmount ? '₹' + plan.lastAmount.toLocaleString('en-IN') : plan ? '---' : '.......................';
-  const g1Name = document.getElementById('lfG1Name')?.value.trim() || '.......................';
-  const g2Name = document.getElementById('lfG2Name')?.value.trim() || '.......................';
+  const g1Name = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG1Name'))==null?void 0:_document$getElementB.value.trim();})() || '.......................';
+  const g2Name = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG2Name'))==null?void 0:_document$getElementB.value.trim();})() || '.......................';
   const set = (id, v) => {
     const el = document.getElementById(id);
     if (el) el.textContent = v;
@@ -14398,7 +14426,7 @@ LedgerFeatures.loanForms.setLoanFormReadonly = function (ro) {
   if (tc) tc.disabled = ro;
 };
 LedgerFeatures.loanForms.collectLoanFormFromUI = function () {
-  const get = id => document.getElementById(id)?.value || '';
+  const get = id => (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById(id))==null?void 0:_document$getElementB.value;})() || '';
   const f = editingLoanForm ? JSON.parse(JSON.stringify(editingLoanForm)) : {
     id: uid()
   };
@@ -14426,9 +14454,9 @@ LedgerFeatures.loanForms.collectLoanFormFromUI = function () {
   f.guarantors = [];
   for (let i = 1; i <= loanFormGuarantorCount; i++) {
     f.guarantors.push({
-      name: document.getElementById('lfG' + i + 'Name')?.value || '',
-      mobile: document.getElementById('lfG' + i + 'Mobile')?.value || '',
-      address: document.getElementById('lfG' + i + 'Address')?.value || ''
+      name: (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Name'))==null?void 0:_document$getElementB.value;})() || '',
+      mobile: (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Mobile'))==null?void 0:_document$getElementB.value;})() || '',
+      address: (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Address'))==null?void 0:_document$getElementB.value;})() || ''
     });
   }
   const tc = document.getElementById('lfTermsAccept');
@@ -14657,8 +14685,8 @@ LedgerFeatures.loanForms.closeLoanAcceptModal = function () {
   document.getElementById('loanAcceptModal').style.display = 'none';
 };
 LedgerFeatures.loanForms.recalcLoanAcceptDates = function () {
-  const date = document.getElementById('loanAcceptStartDate')?.value;
-  const count = Number(editingLoanForm?.installments);
+  const date = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('loanAcceptStartDate'))==null?void 0:_document$getElementB.value;})();
+  const count = Number(editingLoanForm==null?void 0:editingLoanForm.installments);
   const dates = getInstallmentDates(date, count);
   document.getElementById('loanAcceptEndDate').value = dates.last;
   const prev = document.getElementById('loanAcceptSchedulePreview');
@@ -15237,11 +15265,11 @@ LedgerFeatures.loanForms.startEditLoanTerm = function (i) {
   li.style.background = '#FEFCF5';
   li.style.alignItems = 'stretch';
   li.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;width:100%;padding:4px 0;"><div style="display:flex;align-items:center;gap:6px;"><span style="background:linear-gradient(135deg,var(--gold),#D4B87A);color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;font-size:.6rem;font-weight:700;flex-shrink:0;">${i + 1}</span><span style="font-size:.55rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;">Edit</span></div><textarea id="et_text_${i}" rows="3" style="font-size:.72rem;min-height:60px;padding:6px 8px;resize:vertical;border:1.5px solid var(--gold);border-radius:6px;background:#fff;width:100%;font-family:var(--font);">${esc(t)}</textarea><div style="display:flex;gap:5px;justify-content:flex-end;"><button class="btn btn-success btn-xs" data-aym-click="4bea5159" data-aym-args="${encodeURIComponent(JSON.stringify([i]))}" style="min-height:30px;padding:4px 12px;"><i class="fas fa-save"></i> સેવ</button><button class="btn btn-ghost btn-xs" data-aym-click="cca76af5" style="color:var(--gray-600);border-color:var(--gray-300);min-height:30px;padding:4px 12px;"><i class="fas fa-times"></i> રદ</button></div></div>`;
-  document.getElementById('et_text_' + i)?.focus();
+  (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('et_text_'+i))==null?void 0:_document$getElementB.focus();})();
 };
 LedgerFeatures.loanForms.saveEditLoanTerm = function (i) {
   if (!isAdmin()) return;
-  const t = document.getElementById('et_text_' + i)?.value.trim();
+  const t = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('et_text_'+i))==null?void 0:_document$getElementB.value.trim();})();
   if (!t) return showToast('⚠️ શરત ખાલી');
   LOAN_TERMS[i] = t;
   save(S.loanTerms, LOAN_TERMS);
@@ -15399,7 +15427,7 @@ LedgerFeatures.identity.saveProfile = async function () {
      modal and the Settings ▸ Profile tab hold the same fields, and falling back
      from one to the other used to silently resurrect a value the user had just
      cleared — and let a stale mobile override a fresh one. */
-  const source = $('#profileModal')?.style.display === 'flex' ? 'profile' : ($('#settingsModal')?.style.display === 'flex' ? 'settings' : 'profile');
+  const source = (()=>{var _$;return (_$=$('#profileModal'))==null?void 0:_$.style.display;})() === 'flex' ? 'profile' : ((()=>{var _$;return (_$=$('#settingsModal'))==null?void 0:_$.style.display;})() === 'flex' ? 'settings' : 'profile');
   const ids = {
     name: source === 'profile' ? 'profileNameInput' : 'settingsProfileName',
     fatherName: source === 'profile' ? 'profileFatherName' : 'settingsProfileFatherName',
@@ -15535,7 +15563,7 @@ LedgerFeatures.identity.recordLogin = function (user) {
   save(S.loginHistory, loginHistory);
 };
 LedgerFeatures.identity.getLoginRole = function () {
-  return $('#loginFormBlock')?.dataset?.role === 'party' ? 'party' : 'admin';
+  return (()=>{var _$;return (_$=$('#loginFormBlock'))==null||(_$=_$.dataset)==null?void 0:_$.role;})() === 'party' ? 'party' : 'admin';
 };
 LedgerFeatures.identity.setLoginFormMode = function (mode) {
   const role = mode === 'party' ? 'party' : 'admin';
@@ -15955,9 +15983,9 @@ LedgerFeatures.identity.doSignup = function () {
     return;
   }
   const name = $('#signupName').value.trim(),
-    fatherName = $('#signupFatherName')?.value.trim() || '',
-    address = $('#signupAddress')?.value.trim() || '',
-    occupation = $('#signupOccupation')?.value.trim() || '',
+    fatherName = (()=>{var _$;return (_$=$('#signupFatherName'))==null?void 0:_$.value.trim();})() || '',
+    address = (()=>{var _$;return (_$=$('#signupAddress'))==null?void 0:_$.value.trim();})() || '',
+    occupation = (()=>{var _$;return (_$=$('#signupOccupation'))==null?void 0:_$.value.trim();})() || '',
     username = $('#signupUsername').value.trim(),
     pw = $('#signupPassword').value,
     cpw = $('#signupConfirmPassword').value,
@@ -16520,7 +16548,7 @@ LedgerFeatures.settings.addPartyFromSettings = function () {
   if (!isValidPartyName(n)) return showToast('⚠️ અયોગ્ય નામ');
   if (findParty(n)) return showToast('⚠️ પહેલેથી છે');
   if (mi.value && mobileInUse(mi.value)) return showToast('⚠️ આ મોબાઇલ પહેલેથી વપરાયેલો છે');
-  const categoryId = $('#newPartyCategory')?.value || '';
+  const categoryId = (()=>{var _$;return (_$=$('#newPartyCategory'))==null?void 0:_$.value;})() || '';
   const category = getCat(categoryId);
   const type = category && (category.type === 'income' || category.type === 'expense') ? category.type : '';
   if (!category || category.hidden || !type) return showToast('⚠️ કેટેગરી પસંદ કરો');
@@ -16570,7 +16598,7 @@ LedgerFeatures.settings.saveQuickParty = function () {
   if (!isValidPartyName(n)) return showToast('⚠️ અયોગ્ય નામ');
   if (findParty(n)) return showToast('⚠️ પહેલેથી છે');
   if (mi.value && mobileInUse(mi.value)) return showToast('⚠️ આ મોબાઇલ પહેલેથી વપરાયેલો છે');
-  const categoryId = $('#quickPartyCategory')?.value || '';
+  const categoryId = (()=>{var _$;return (_$=$('#quickPartyCategory'))==null?void 0:_$.value;})() || '';
   const category = getCat(categoryId);
   const type = category && (category.type === 'income' || category.type === 'expense') ? category.type : '';
   if (!category || category.hidden || !type) return showToast('⚠️ કેટેગરી પસંદ કરો');
@@ -16675,7 +16703,7 @@ LedgerFeatures.settings.addCategoryAmountRow = function (catId = '', amt = '') {
   updateRemoveBtns();
   updateCatTotal();
   setTimeout(() => {
-    const s = $('#categoryAmountRows').lastElementChild?.querySelector('.cat-select');
+    const s = (()=>{var _$$lastElementChild;return (_$$lastElementChild=$('#categoryAmountRows').lastElementChild)==null?void 0:_$$lastElementChild.querySelector('.cat-select');})();
     if (s) s.focus();
   }, 80);
 };
@@ -16924,7 +16952,7 @@ LedgerFeatures.settings.updateSettingsNavigation = function (tab) {
 LedgerFeatures.settings.setEntryCategoryShortcut = function (kind) {
   if (!isAdmin() || document.getElementById('editId').value) return showToast('⚠️ નવી એન્ટ્રીમાં આ શૉર્ટકટ વાપરો');
   const module = customModules.find(item => item.isLoanModule);
-  const category = kind === 'penalty' ? categories.find(item => isLoanPenaltyCategory(item.id)) : categories.find(item => item.id === module?.recoveryCatId);
+  const category = kind === 'penalty' ? categories.find(item => isLoanPenaltyCategory(item.id)) : categories.find(item => item.id === module==null?void 0:module.recoveryCatId);
   if (!category) return showToast('⚠️ Settingsમાં લોનની કેટેગરી ગોઠવો');
   const rows = Array.from(document.querySelectorAll('#categoryAmountRows .category-amount-row'));
   let row = rows.find(item => item.querySelector('.cat-select').value === category.id) || rows.find(item => !item.querySelector('.cat-select').value && !item.querySelector('.amt-input').value);
@@ -16997,7 +17025,7 @@ LedgerFeatures.settings.switchSettingsTab = function (t) {
     try { if (window.aymPromoteStatusRefresh) window.aymPromoteStatusRefresh(); } catch (e) {}
     try { if (window.aymDataToolsRefresh) window.aymDataToolsRefresh(); } catch (e) {}
   } else if (t === 'profile') {
-    const u = users.find(u => u.id === currentSession?.userId);
+    const u = users.find(u => u.id === currentSession==null?void 0:currentSession.userId);
     if (u) {
       const nm = $('#settingsProfileName');
       if (nm) nm.value = u.name || '';
@@ -17209,8 +17237,8 @@ LedgerFeatures.settings.saveEditCategory = function (id) {
   if (!isAdmin()) return;
   const c = categories.find(x => x.id === id);
   if (!c) return;
-  const n = document.getElementById('ecn_' + id)?.value.trim(),
-    t = document.getElementById('ect_' + id)?.value;
+  const n = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ecn_'+id))==null?void 0:_document$getElementB.value.trim();})(),
+    t = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ect_'+id))==null?void 0:_document$getElementB.value;})();
   if (!n) return showToast('⚠️ નામ જરૂરી');
   const typeChanged = c.type !== t;
   c.name = n;
@@ -17292,9 +17320,9 @@ LedgerFeatures.settings.addUserFromSettings = function () {
   if (!isAdmin()) return showToast('⚠️ ફક્ત એડમિન');
   const partyInput = $('#newUserPartyId').value.trim();
   const pw = $('#newUserPassword').value.trim();
-  const role = $('#newUserRole')?.value || 'party';
-  const nameOverride = $('#newUserName')?.value.trim();
-  const mobileOverride = normalizeMobile($('#newUserMobile')?.value.trim() || '');
+  const role = (()=>{var _$;return (_$=$('#newUserRole'))==null?void 0:_$.value;})() || 'party';
+  const nameOverride = (()=>{var _$;return (_$=$('#newUserName'))==null?void 0:_$.value.trim();})();
+  const mobileOverride = normalizeMobile((()=>{var _$;return (_$=$('#newUserMobile'))==null?void 0:_$.value.trim();})() || '');
   if (!pw || pw.length < 4) return showToast('⚠️ પાસવર્ડ ઓછામાં ઓછા 4 અક્ષર');
   let partyId = null,
     name = nameOverride,
@@ -17350,7 +17378,7 @@ LedgerFeatures.settings.startEditUser = function (id) {
   const partyOptions = getFilteredParties().map(p => `<option value="${p.id}" ${u.partyId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   li.style.background = '#FEFCF5';
   li.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;width:100%;padding:4px 0;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Name</label><input type="text" id="eu_name_${id}" value="${esc(u.name || '')}" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Mobile</label><input type="text" id="eu_mobile_${id}" value="${esc(u.mobile || u.username || '')}" class="auto-prefix-mobile" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Role</label><select id="eu_role_${id}" data-aym-change="a41c27f5" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}" style="font-size:.72rem;min-height:32px;padding:4px 8px;">${roleOptions}</select></div><div id="eu_party_wrap_${id}" style="display:${u.role === 'party' || u.role === 'viewer' ? 'block' : 'none'};"><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">Party (optional for Viewer)</label><select id="eu_party_${id}" style="font-size:.72rem;min-height:32px;padding:4px 8px;"><option value="">-- None --</option>${partyOptions}</select></div></div><div><label style="font-size:.55rem;font-weight:700;color:var(--gray-500);">New Password (blank=keep)</label><input type="password" autocomplete="new-password" id="eu_pw_${id}" placeholder="Min 4" style="font-size:.72rem;min-height:32px;padding:4px 8px;"></div><div style="display:flex;gap:5px;justify-content:flex-end;margin-top:2px;"><button class="btn btn-success btn-xs" data-aym-click="b74019aa" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}" style="min-height:30px;padding:4px 12px;"><i class="fas fa-save"></i> સેવ</button><button class="btn btn-ghost btn-xs" data-aym-click="e2ddd25b" style="color:var(--gray-600);border-color:var(--gray-300);min-height:30px;padding:4px 12px;"><i class="fas fa-times"></i></button></div></div>`;
-  document.getElementById('eu_name_' + id)?.focus();
+  (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('eu_name_'+id))==null?void 0:_document$getElementB.focus();})();
 };
 LedgerFeatures.settings.toggleEditUserPartyField = function (id) {
   const roleEl = document.getElementById('eu_role_' + id);
@@ -17361,11 +17389,11 @@ LedgerFeatures.settings.saveEditUser = function (id) {
   if (!isAdmin()) return showToast('🔒');
   const u = users.find(x => x.id === id);
   if (!u) return;
-  const name = window.aymCapitalName(document.getElementById('eu_name_' + id)?.value || '');
-  let mobileRaw = document.getElementById('eu_mobile_' + id)?.value.trim() || '';
-  const role = document.getElementById('eu_role_' + id)?.value || u.role;
-  const partyId = document.getElementById('eu_party_' + id)?.value || null;
-  const newPw = document.getElementById('eu_pw_' + id)?.value || '';
+  const name = window.aymCapitalName((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('eu_name_'+id))==null?void 0:_document$getElementB.value;})() || '');
+  let mobileRaw = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('eu_mobile_'+id))==null?void 0:_document$getElementB.value.trim();})() || '';
+  const role = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('eu_role_'+id))==null?void 0:_document$getElementB.value;})() || u.role;
+  const partyId = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('eu_party_'+id))==null?void 0:_document$getElementB.value;})() || null;
+  const newPw = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('eu_pw_'+id))==null?void 0:_document$getElementB.value;})() || '';
   if (!name) return showToast('⚠️ નામ જરૂરી');
   if (!mobileRaw) return showToast('⚠️ મોબાઇલ નંબર જરૂરી');
   const mobile = normalizeMobile(mobileRaw);
@@ -17450,32 +17478,32 @@ LedgerFeatures.shell.switchView = function (viewName) {
   }
   currentView = viewName;
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-  ['navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navGuarantorChange', 'navAvailableGuarantors'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+  ['navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navGuarantorChange', 'navAvailableGuarantors'].forEach(id => (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById(id))==null?void 0:_document$getElementB.classList.remove('active');})());
   document.querySelectorAll('[id^="navModule_"]').forEach(el => el.classList.remove('active'));
   if (viewName === 'home') {
     if ((isParty() || isViewer()) && getCurrentPartyId()) {
-      document.getElementById('viewPartyDashboard')?.classList.add('active');
-      document.getElementById('navHome')?.classList.add('active');
+      (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewPartyDashboard'))==null?void 0:_document$getElementB.classList.add('active');})();
+      (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navHome'))==null?void 0:_document$getElementB.classList.add('active');})();
       updatePartyDashboard();
     } else {
-      document.getElementById('viewHome')?.classList.add('active');
-      document.getElementById('navHome')?.classList.add('active');
+      (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewHome'))==null?void 0:_document$getElementB.classList.add('active');})();
+      (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navHome'))==null?void 0:_document$getElementB.classList.add('active');})();
       updateDashboard();
     }
   } else if (viewName === 'entries') {
-    document.getElementById('viewEntries')?.classList.add('active');
-    document.getElementById('navEntries')?.classList.add('active');
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewEntries'))==null?void 0:_document$getElementB.classList.add('active');})();
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navEntries'))==null?void 0:_document$getElementB.classList.add('active');})();
     if (isAdmin() || isViewer()) renderTable();else renderPartyCategoryReport();
   } else if (viewName === 'reports') {
-    document.getElementById('viewReports')?.classList.add('active');
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewReports'))==null?void 0:_document$getElementB.classList.add('active');})();
   } else if (viewName.startsWith('module:')) {
     currentModuleId = viewName.substring(7);
-    document.getElementById('viewCustomModule')?.classList.add('active');
-    document.getElementById('navModule_' + currentModuleId)?.classList.add('active');
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewCustomModule'))==null?void 0:_document$getElementB.classList.add('active');})();
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navModule_'+currentModuleId))==null?void 0:_document$getElementB.classList.add('active');})();
     renderCustomModuleTable();
   } else if (viewName === 'loanForm') {
-    document.getElementById('viewLoanForm')?.classList.add('active');
-    document.getElementById('navLoanForm')?.classList.add('active');
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewLoanForm'))==null?void 0:_document$getElementB.classList.add('active');})();
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navLoanForm'))==null?void 0:_document$getElementB.classList.add('active');})();
     document.getElementById('loanFormListView').style.display = '';
     document.getElementById('loanFormEditorView').style.display = 'none';
     editingLoanForm = null;
@@ -17484,20 +17512,20 @@ LedgerFeatures.shell.switchView = function (viewName) {
     if (typeof renderLoanTermsList === 'function') renderLoanTermsList();
     if (typeof renderLoanPlansTable === 'function') renderLoanPlansTable();
   } else if (viewName === 'guarantorChange') {
-    document.getElementById('viewGuarantorChange')?.classList.add('active');
-    document.getElementById('navGuarantorChange')?.classList.add('active');
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewGuarantorChange'))==null?void 0:_document$getElementB.classList.add('active');})();
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navGuarantorChange'))==null?void 0:_document$getElementB.classList.add('active');})();
     renderGcTermsList();
     applyLogo();
     if (!(window.aymPartyReadOnlyCloud && isParty())) setTimeout(() => {
       try { startNewGuarantorChangeForm(); } catch (_) {}
     }, 40);
   } else if (viewName === 'availableGuarantors') {
-    document.getElementById('viewAvailableGuarantors')?.classList.add('active');
-    document.getElementById('navAvailableGuarantors')?.classList.add('active');
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewAvailableGuarantors'))==null?void 0:_document$getElementB.classList.add('active');})();
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navAvailableGuarantors'))==null?void 0:_document$getElementB.classList.add('active');})();
     renderAvailableGuarantorsView();
   } else if (viewName === 'messages') {
-    document.getElementById('viewMessages')?.classList.add('active');
-    document.getElementById('navMessages')?.classList.add('active');
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewMessages'))==null?void 0:_document$getElementB.classList.add('active');})();
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navMessages'))==null?void 0:_document$getElementB.classList.add('active');})();
     loadMessages();
   }
   updateFabVisibility();
@@ -17654,7 +17682,7 @@ LedgerFeatures.shell.toggleDetailedView = function () {
   if (!detailedViewActive) {
     rows.forEach(r => {
       const id = r.dataset.catId;
-      if (!r.nextElementSibling?.classList.contains('detail-row')) toggleCategoryDetail(id, r);
+      if (!(()=>{var _r$nextElementSibling;return (_r$nextElementSibling=r.nextElementSibling)==null?void 0:_r$nextElementSibling.classList.contains('detail-row');})()) toggleCategoryDetail(id, r);
     });
     detailedViewActive = true;
     if (btn) btn.innerHTML = '<span class="icon"><i class="fas fa-compress-alt"></i></span><span class="label">Collapse</span>';
@@ -18473,11 +18501,11 @@ LedgerFeatures.accounts.getPartyTotalPenalty = function (partyId) {
   return getPartyModuleRecords(partyId).reduce((s, r) => s + calcRecordPenalty(r).total, 0);
 };
 LedgerFeatures.accounts.recalcModuleInstallment = function () {
-  const amt = loanCents(document.getElementById('moduleAmount')?.value);
-  const count = Number(document.getElementById('moduleTotalInst')?.value);
-  const inst = loanCents(document.getElementById('moduleInstAmount')?.value);
+  const amt = loanCents((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('moduleAmount'))==null?void 0:_document$getElementB.value;})());
+  const count = Number((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('moduleTotalInst'))==null?void 0:_document$getElementB.value;})());
+  const inst = loanCents((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('moduleInstAmount'))==null?void 0:_document$getElementB.value;})());
   document.getElementById('moduleLastAmount').value = count > 0 && inst > 0 ? (Math.max(0, amt - (count - 1) * inst) / 100).toFixed(2) : '0';
-  const dates = getInstallmentDates(document.getElementById('moduleDate')?.value, count);
+  const dates = getInstallmentDates((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('moduleDate'))==null?void 0:_document$getElementB.value;})(), count);
   document.getElementById('moduleInstStart').value = dates.first;
   document.getElementById('moduleInstEnd').value = dates.last;
 };
@@ -18552,16 +18580,16 @@ LedgerFeatures.accounts.startEditModule = function (id) {
         </div>
         <div style="display:flex;gap:5px;justify-content:flex-end;margin-top:2px;"><button class="btn btn-success btn-xs" data-aym-click="2b12f5c1" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}" style="min-height:30px;padding:4px 12px;"><i class="fas fa-save"></i> સેવ</button><button class="btn btn-ghost btn-xs" data-aym-click="2fceb3fe" style="color:var(--gray-600);border-color:var(--gray-300);min-height:30px;padding:4px 12px;"><i class="fas fa-times"></i></button></div>
     </div>`;
-  document.getElementById('em_name_' + id)?.focus();
+  (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('em_name_'+id))==null?void 0:_document$getElementB.focus();})();
 };
 LedgerFeatures.accounts.saveEditModule = function (id) {
   if (!isAdmin()) return showToast('🔒 ફક્ત એડમિન');
   const m = getModule(id);
   if (!m) return;
-  const nm = document.getElementById('em_name_' + id)?.value.trim() || m.name;
-  const ic = document.getElementById('em_icon_' + id)?.value.trim() || 'fa-layer-group';
-  const givenCatId = document.getElementById('em_given_' + id)?.value || '';
-  const recoveryCatId = document.getElementById('em_rec_' + id)?.value || '';
+  const nm = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('em_name_'+id))==null?void 0:_document$getElementB.value.trim();})() || m.name;
+  const ic = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('em_icon_'+id))==null?void 0:_document$getElementB.value.trim();})() || 'fa-layer-group';
+  const givenCatId = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('em_given_'+id))==null?void 0:_document$getElementB.value;})() || '';
+  const recoveryCatId = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('em_rec_'+id))==null?void 0:_document$getElementB.value;})() || '';
   if (!givenCatId) return showToast('⚠️ આપેલ (જાવક) કેટેગરી જરૂરી');
   if (!recoveryCatId) return showToast('⚠️ જમા (આવક) કેટેગરી જરૂરી');
   const gCat = getCat(givenCatId),
@@ -18637,7 +18665,7 @@ LedgerFeatures.accounts.renderEntryPenaltyPicker = function () {
   if (!picker || picker.style.display !== 'flex') return;
   const index = Number(picker.dataset.rowIdx),
     row = document.querySelectorAll('#categoryAmountRows .category-amount-row')[index];
-  if (!row || !isLoanPenaltyCategory(row.querySelector('.cat-select')?.value)) {
+  if (!row || !isLoanPenaltyCategory((()=>{var _row$querySelector;return (_row$querySelector=row.querySelector('.cat-select'))==null?void 0:_row$querySelector.value;})())) {
     closeEntryPenaltyPicker();
     return;
   }
@@ -18649,14 +18677,14 @@ LedgerFeatures.accounts.renderEntryPenaltyPicker = function () {
   list.scrollTop = scrollTop;
   const reserved = new Map();
   Array.from(document.querySelectorAll('#categoryAmountRows .category-amount-row')).slice(0, index).forEach(previous => {
-    if (isLoanPenaltyCategory(previous.querySelector('.cat-select')?.value)) allocateEntryPenalties(getEntryPenaltyTargets(previous), previous.querySelector('.amt-input')?.value, options, reserved);
+    if (isLoanPenaltyCategory((()=>{var _previous$querySelect;return (_previous$querySelect=previous.querySelector('.cat-select'))==null?void 0:_previous$querySelect.value;})())) allocateEntryPenalties(getEntryPenaltyTargets(previous), (()=>{var _previous$querySelect;return (_previous$querySelect=previous.querySelector('.amt-input'))==null?void 0:_previous$querySelect.value;})(), options, reserved);
   });
-  const allocation = allocateEntryPenalties(selected, row.querySelector('.amt-input')?.value, options, reserved);
+  const allocation = allocateEntryPenalties(selected, (()=>{var _row$querySelector;return (_row$querySelector=row.querySelector('.amt-input'))==null?void 0:_row$querySelector.value;})(), options, reserved);
   document.getElementById('entryPenaltyPickerPreview').innerHTML = `<strong>${selected.length} હપ્તા પસંદ</strong>${allocation.allocations.map(a => `<div>${esc(a.target.label)} → <b>જમા ₹${fmtAmt(a.amount)}</b></div>`).join('')}${allocation.remaining > 0 && selected.length ? `<div style="color:var(--expense);">પસંદ કરેલા બાકી દંડથી ₹${fmtAmt(allocation.remaining / 100)} વધુ છે.</div>` : ''}`;
 };
 LedgerFeatures.accounts.openEntryPenaltyPicker = function (index) {
   const row = document.querySelectorAll('#categoryAmountRows .category-amount-row')[index];
-  if (!row || !isLoanPenaltyCategory(row.querySelector('.cat-select')?.value)) return;
+  if (!row || !isLoanPenaltyCategory((()=>{var _row$querySelector;return (_row$querySelector=row.querySelector('.cat-select'))==null?void 0:_row$querySelector.value;})())) return;
   const picker = document.getElementById('entryPenaltyPicker');
   picker.dataset.rowIdx = index;
   picker.style.display = 'flex';
@@ -18885,7 +18913,7 @@ LedgerFeatures.accounts.closeModuleForm = function () {
 LedgerFeatures.accounts.updateModuleFormCatNote = function () {
   const el = document.getElementById('moduleFormCatNote');
   if (!el) return;
-  const mid = document.getElementById('moduleFormModuleId')?.value;
+  const mid = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('moduleFormModuleId'))==null?void 0:_document$getElementB.value;})();
   const m = mid ? getModule(mid) : null;
   const c = m ? getCat(m.givenCatId) : null;
   el.innerHTML = `<i class="fas fa-info-circle" style="color:var(--gold);"></i> Auto Expense entry → <b style="color:var(--expense);">"${esc(c ? c.name : 'Given')}"</b>`;
@@ -19016,7 +19044,7 @@ LedgerFeatures.accounts.openModulePaymentForm = function (recordId, installmentN
   document.getElementById('modulePayInfo').innerHTML = `<div style="font-weight:700;color:var(--navy);margin-bottom:4px;">${esc(p ? p.name : '—')}</div><div style="display:flex;flex-wrap:wrap;gap:8px;font-family:var(--font-mono);font-size:.72rem;"><span>Total: ₹${fmtAmt(getRecordTotalPayable(r))}</span><span style="color:var(--income);">Paid: ₹${fmtAmt(getRecordPaid(r))}</span><span style="color:var(--expense);font-weight:700;">Total Due: ₹${fmtAmt(out)}</span>${_pen.total > 0 ? `<span style="color:#E65100;font-weight:700;">Included Penalty: ₹${fmtAmt(_pen.total)}</span>` : ''}</div>`;
   const target = document.getElementById('modulePayTarget');
   target.innerHTML = '<option value="auto">સામાન્ય ચુકવણી — પહેલાં મૂળ રકમ, પછી દંડ</option>' + _pen.schedule.map(s => `<option value="${s.penaltyKey}">હપ્તો ${s.num} — ${fmtDate(s.dueStr)} — માત્ર દંડ</option>`).join('');
-  target.value = installmentNum == null ? 'auto' : _pen.schedule.find(s => s.num === installmentNum)?.penaltyKey || 'auto';
+  target.value = installmentNum == null ? 'auto' : (()=>{var _pen$schedule$find;return (_pen$schedule$find=_pen.schedule.find(s=>s.num===installmentNum))==null?void 0:_pen$schedule$find.penaltyKey;})() || 'auto';
   refreshModulePaymentTarget();
   updateModulePayCatNote();
   document.getElementById('modulePayModal').style.display = 'flex';
@@ -19044,7 +19072,7 @@ LedgerFeatures.accounts.closeModulePaymentForm = function () {
 LedgerFeatures.accounts.updateModulePayCatNote = function () {
   const el = document.getElementById('modulePayCatNote');
   if (!el) return;
-  const rId = document.getElementById('modulePayRecordId')?.value;
+  const rId = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('modulePayRecordId'))==null?void 0:_document$getElementB.value;})();
   const r = moduleRecords.find(x => x.id === rId);
   const m = r ? getModule(r.moduleId) : null;
   const c = m ? getCat(m.recoveryCatId) : null;
@@ -19142,7 +19170,7 @@ LedgerFeatures.accounts.deleteModulePayment = function (recordId, payId) {
 };
 LedgerFeatures.accounts.renderInstallmentPenaltySchedule = function (rec, pen) {
   if (!pen.schedule.length) return '';
-  const last = pen.schedule.at(-1),
+  const last = pen.schedule[pen.schedule.length - 1],
     extensions = pen.schedule.length - Number(rec.totalInstallments);
   const attemptsBySource = new Map();
   const totals = {
@@ -19161,7 +19189,7 @@ LedgerFeatures.accounts.renderInstallmentPenaltySchedule = function (rec, pen) {
     if (!row.carriedAmount) return `₹${fmtAmt(row.missed)}`;
     const attempts = attemptsBySource.get(row.sourceNum);
     const settlements = attempts.filter(a => a.attempt > row.attempt && a.paid > 0);
-    const remaining = attempts.at(-1).missed;
+    const remaining = attempts[attempts.length - 1].missed;
     return `<span>આગળ હપ્તા ${row.nextNum}માં ₹${fmtAmt(row.carriedAmount)}</span>
             ${settlements.map(a => `<br><small class="carried-payment-note">હપ્તા ${a.num} (${fmtDate(a.dueStr)})માં ચૂકવેલ ₹${fmtAmt(a.paid)}</small>`).join('')}
             <br><strong class="carried-balance-note">${remaining > 0 ? `હાલ બાકી ₹${fmtAmt(remaining)}` : 'ચૂકવાયેલ · બાકી ₹0.00'}</strong>`;
@@ -19219,7 +19247,7 @@ LedgerFeatures.accounts.openModuleDetail = function (id) {
             ${r.totalInstallments ? `<div class="view-entry-row"><span class="vr-label"><i class="fas fa-list-ol"></i>Total Installments</span><span class="vr-value mono">${pen.schedule.length || r.totalInstallments} (મૂળ ${r.totalInstallments})</span></div>` : ''}
             ${r.installmentAmount ? `<div class="view-entry-row"><span class="vr-label"><i class="fas fa-coins"></i>Installment Amount</span><span class="vr-value mono">₹${fmtAmt(r.installmentAmount)}</span></div>` : ''}
             ${getRecordDates(r).first ? `<div class="view-entry-row"><span class="vr-label"><i class="fas fa-play-circle"></i>First Due Date</span><span class="vr-value mono">${fmtDate(getRecordDates(r).first)}</span></div>` : ''}
-            ${getRecordDates(r).last ? `<div class="view-entry-row"><span class="vr-label"><i class="fas fa-flag-checkered"></i>Last Due Date</span><span class="vr-value mono">${fmtDate(pen.schedule.at(-1)?.dueStr || getRecordDates(r).last)}</span></div>` : ''}
+            ${getRecordDates(r).last ? `<div class="view-entry-row"><span class="vr-label"><i class="fas fa-flag-checkered"></i>Last Due Date</span><span class="vr-value mono">${fmtDate((()=>{var _pen$schedule$at;return (_pen$schedule$at=pen.schedule[pen.schedule.length - 1])==null?void 0:_pen$schedule$at.dueStr;})() || getRecordDates(r).last)}</span></div>` : ''}
             ${r.lastInstallmentAmount ? `<div class="view-entry-row"><span class="vr-label"><i class="fas fa-coins"></i>Original Last Installment Amt</span><span class="vr-value mono">₹${fmtAmt(r.lastInstallmentAmount)}</span></div>` : ''}
             ${r.totalInstallments ? `<div class="view-entry-row"><span class="vr-label"><i class="fas fa-gavel"></i>Penalty Rate</span><span class="vr-value mono">${loanPenaltyPct(r)}% / હપ્તો (ચૂકી ગયેલી દરેક તારીખે, ${(typeof LOAN_CFG !== 'undefined' ? (Number(LOAN_CFG.assessDay) || 11) : 11)}મીથી)</span></div>` : ''}
             <div class="view-entry-row"><span class="vr-label"><i class="fas fa-check-circle"></i>Total Paid</span><span class="vr-value mono" style="color:var(--income);">₹${fmtAmt(paid)}</span></div>
@@ -19693,12 +19721,12 @@ LedgerFeatures.entries.createRow = function (catId, amt) {
   return row;
 };
 LedgerFeatures.entries.applyPartyDefaultCategory = function () {
-  const party = findParty($('#entryPartyInput')?.value || '');
+  const party = findParty((()=>{var _$;return (_$=$('#entryPartyInput'))==null?void 0:_$.value;})() || '');
   const category = party && getCat(party.defaultCategoryId);
   const container = $('#categoryAmountRows');
   if (!container || !party || !category || category.hidden || category.type !== party.defaultType) return false;
   const rows = Array.from(container.querySelectorAll('.category-amount-row'));
-  if (rows.some(row => row.querySelector('.cat-select')?.value || row.querySelector('.amt-input')?.value)) return false;
+  if (rows.some(row => (()=>{var _row$querySelector;return (_row$querySelector=row.querySelector('.cat-select'))==null?void 0:_row$querySelector.value;})() || (()=>{var _row$querySelector;return (_row$querySelector=row.querySelector('.amt-input'))==null?void 0:_row$querySelector.value;})())) return false;
   if (!rows.length) container.appendChild(createRow(category.id, ''));
   else {
     const select = rows[0].querySelector('.cat-select');
@@ -19886,7 +19914,7 @@ LedgerFeatures.qr = {
     document.getElementById('joinQrModal').style.display = 'flex';
   },
   renderJoinQr() {
-    const live = !!document.getElementById('joinQrLiveToggle')?.checked;
+    const live = !!(()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('joinQrLiveToggle'))==null?void 0:_document$getElementB.checked;})();
     const link = nsMakeJoinLink(live);
     const url = this.makeQrDataUrl(link, 5);
     const img = document.getElementById('joinQrImage');
@@ -19943,7 +19971,7 @@ LedgerFeatures.qr = {
     if (!p) return;
     const qrUrl = this.makeQrDataUrl(this.partyQrText(id), 8);
     if (!qrUrl) { showToast('⚠️ QR લાઇબ્રેરી ઉપલબ્ધ નથી'); return; }
-    const brand = (document.getElementById('logoTitle')?.textContent || 'Smart Ledger').trim();
+    const brand = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('logoTitle'))==null?void 0:_document$getElementB.textContent;})() || 'Smart Ledger').trim();
     const hasLogo = typeof isSafeLogoData === 'function' && isSafeLogoData(logoSettings.image);
     const savedPrintPrefs = window.LedgerPrintCore && window.LedgerPrintCore.printPrefs
       ? window.LedgerPrintCore.printPrefs() : {};
@@ -20010,7 +20038,7 @@ LedgerFeatures.qr = {
     if (video) video.style.display = '';
     const st = document.getElementById('qrScannerStatus');
     if (st) st.textContent = 'કૅમેરા શરૂ થાય છે…';
-    if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
+    if (!('BarcodeDetector' in window) || !(()=>{var _navigator$mediaDevic;return (_navigator$mediaDevic=navigator.mediaDevices)==null?void 0:_navigator$mediaDevic.getUserMedia;})()) {
       this._showManualFallback('⚠️ આ બ્રાઉઝરમાં QR સ્કેનર સપોર્ટ નથી — યાદીમાંથી પસંદ કરો');
       return;
     }
@@ -20047,7 +20075,7 @@ LedgerFeatures.qr = {
     if (m) m.style.display = 'none';
   },
   manualPick() {
-    const id = document.getElementById('qrManualSelect')?.value;
+    const id = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('qrManualSelect'))==null?void 0:_document$getElementB.value;})();
     if (id) this.handleQrText(this.partyQrText(id), this._scanMode);
   },
   /* Share the rendered QR as an image file (WhatsApp etc.).
@@ -20074,8 +20102,8 @@ LedgerFeatures.qr = {
     showToast('💾 QR ઇમેજ સેવ થઈ — હવે WhatsApp પર મોકલો');
   },
   shareJoinQr() {
-    const url = document.getElementById('joinQrImage')?.src;
-    const link = document.getElementById('joinQrLinkText')?.textContent || '';
+    const url = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('joinQrImage'))==null?void 0:_document$getElementB.src;})();
+    const link = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('joinQrLinkText'))==null?void 0:_document$getElementB.textContent;})() || '';
     return this.shareQrDataUrl(url, 'join-qr.gif', 'ડેટા સાથે જોડાવા માટે આ QR સ્કેન કરો: ' + link);
   },
   shareMemberQr(id) {
@@ -20419,9 +20447,9 @@ LedgerFeatures.reports.renderReportInline = function (html) {
 LedgerFeatures.reports.downloadProtectedPDF = async function () {
   if (!LedgerFeatures.reports.canExportGeneratedReport()) return showToast('🔒');
   const container = $('#reportOutput');
-  const table = container?.querySelector('table');
+  const table = container==null?void 0:container.querySelector('table');
   if (!table) return showToast('⚠️ ટેબલ મળ્યું નથી');
-  if (!window.jspdf?.jsPDF || typeof window.jspdf.jsPDF !== 'function') return showToast('⚠️ PDF બની શક્યું નહીં');
+  if (!(()=>{var _window$jspdf;return (_window$jspdf=window.jspdf)==null?void 0:_window$jspdf.jsPDF;})() || typeof window.jspdf.jsPDF !== 'function') return showToast('⚠️ PDF બની શક્યું નહીં');
   if (typeof window.html2canvas !== 'function') return showToast('⚠️ PDF લાઇબ્રેરી લોડ થઈ નહીં');
   try {
     showToast('📄 PDF બને છે…');
@@ -20528,7 +20556,8 @@ LedgerFeatures.reports.shareGeneratedReportPDF = async function () {
   border:1px solid #cbd9d4; border-radius:7px; font-family:inherit; }
 .acct-kindadd .hint { font-size:.6rem; color:#627970; width:100%; }
 </style>
-</head><body><h2>${esc(title)}</h2>${content}</body></html>`;
+</head><body><h2>${esc(title)}</h2>${content}
+</body></html>`;
   const blob = new Blob([html], {
       type: 'text/html'
     }),
@@ -20830,7 +20859,7 @@ LedgerFeatures.guarantors.getSelectedNewGuarantorIds = function (excludeSlotIdx)
   let i = 1;
   while (document.getElementById('gcNewG' + i + 'Name')) {
     if (excludeSlotIdx == null || i - 1 !== excludeSlotIdx) {
-      const name = document.getElementById('gcNewG' + i + 'Name')?.value.trim();
+      const name = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcNewG'+i+'Name'))==null?void 0:_document$getElementB.value.trim();})();
       if (name) {
         const p = findParty(name);
         if (p) ids.add(p.id);
@@ -20843,7 +20872,7 @@ LedgerFeatures.guarantors.getSelectedNewGuarantorIds = function (excludeSlotIdx)
 LedgerFeatures.guarantors.getSelectedLoanFormGuarantorIds = function () {
   const ids = new Set();
   for (let i = 1; i <= loanFormGuarantorCount; i++) {
-    const name = document.getElementById('lfG' + i + 'Name')?.value.trim();
+    const name = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Name'))==null?void 0:_document$getElementB.value.trim();})();
     if (name) {
       const p = findParty(name);
       if (p) ids.add(p.id);
@@ -20870,7 +20899,7 @@ LedgerFeatures.guarantors.onGuarantorNameInput = function (i) {
     }
     for (let j = 1; j <= loanFormGuarantorCount; j++) {
       if (j === i) continue;
-      const otherName = document.getElementById('lfG' + j + 'Name')?.value.trim();
+      const otherName = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+j+'Name'))==null?void 0:_document$getElementB.value.trim();})();
       const otherParty = otherName ? findParty(otherName) : null;
       if (otherParty && otherParty.id === party.id) {
         mobEl.value = '';
@@ -20880,7 +20909,7 @@ LedgerFeatures.guarantors.onGuarantorNameInput = function (i) {
         return;
       }
     }
-    const check = isPartyAvailableAsGuarantor(party.id, editingLoanForm?.moduleRecordId || null, null, borrowerId);
+    const check = isPartyAvailableAsGuarantor(party.id, editingLoanForm==null?void 0:editingLoanForm.moduleRecordId || null, null, borrowerId);
     if (!check.available) {
       mobEl.value = '';
       nameEl.style.borderColor = 'var(--expense)';
@@ -20932,9 +20961,9 @@ LedgerFeatures.guarantors.addLoanFormGuarantorSlot = function () {
   if (!canFillLoanForm()) return;
   const current = [];
   for (let i = 1; i <= loanFormGuarantorCount; i++) {
-    const n = document.getElementById('lfG' + i + 'Name')?.value || '';
-    const m = document.getElementById('lfG' + i + 'Mobile')?.value || '';
-    const a = document.getElementById('lfG' + i + 'Address')?.value || '';
+    const n = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Name'))==null?void 0:_document$getElementB.value;})() || '';
+    const m = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Mobile'))==null?void 0:_document$getElementB.value;})() || '';
+    const a = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Address'))==null?void 0:_document$getElementB.value;})() || '';
     current.push({
       name: n,
       mobile: m,
@@ -20969,7 +20998,7 @@ LedgerFeatures.guarantors.addLoanFormGuarantorSlot = function () {
   wrap.innerHTML = html;
   updateLoanFormGuarantorDatalist();
   updateLoanDeclaration();
-  setTimeout(() => document.getElementById('lfG' + c + 'Name')?.focus(), 80);
+  setTimeout(() => (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+c+'Name'))==null?void 0:_document$getElementB.focus();})(), 80);
   showToast('➕ જામીનદાર ઉમેર્યો (કુલ ' + c + ')');
 };
 LedgerFeatures.guarantors.removeLoanFormGuarantorSlot = function (idx) {
@@ -20979,9 +21008,9 @@ LedgerFeatures.guarantors.removeLoanFormGuarantorSlot = function (idx) {
   const current = [];
   for (let i = 1; i <= loanFormGuarantorCount; i++) {
     if (i === idx) continue;
-    const n = document.getElementById('lfG' + i + 'Name')?.value || '';
-    const m = document.getElementById('lfG' + i + 'Mobile')?.value || '';
-    const a = document.getElementById('lfG' + i + 'Address')?.value || '';
+    const n = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Name'))==null?void 0:_document$getElementB.value;})() || '';
+    const m = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Mobile'))==null?void 0:_document$getElementB.value;})() || '';
+    const a = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG'+i+'Address'))==null?void 0:_document$getElementB.value;})() || '';
     current.push({
       name: n,
       mobile: m,
@@ -21041,7 +21070,7 @@ LedgerFeatures.guarantors.updateLoanFormGuarantorDatalist = function () {
   }
   const borrowerParty = editingLoanForm ? findParty(editingLoanForm.borrowerName) : null;
   const borrowerId = borrowerParty ? borrowerParty.id : null;
-  const loanRecordId = editingLoanForm?.moduleRecordId || null;
+  const loanRecordId = editingLoanForm==null?void 0:editingLoanForm.moduleRecordId || null;
   const alreadySelected = getSelectedLoanFormGuarantorIds();
   const chosenNames = [];
   for (let i = 0; document.getElementById('lfG' + i + 'Name'); i++) {
@@ -21100,8 +21129,8 @@ LedgerFeatures.guarantors.isPartyAvailableAsGuarantor = function (partyId, exclu
     partial: false,
     reason: '🏦 Loan borrower (self)'
   };
-  const inGcForm = !selectedOverride && document.getElementById('gcEditorView')?.style.display === '';
-  const applicantName = inGcForm ? (document.getElementById('gcApplicantName')?.value || '').trim().toLowerCase() : '';
+  const inGcForm = !selectedOverride && (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcEditorView'))==null?void 0:_document$getElementB.style.display;})() === '';
+  const applicantName = inGcForm ? ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcApplicantName'))==null?void 0:_document$getElementB.value;})() || '').trim().toLowerCase() : '';
   if (applicantName && party.name.trim().toLowerCase() === applicantName) {
     return {
       available: false,
@@ -21109,7 +21138,7 @@ LedgerFeatures.guarantors.isPartyAvailableAsGuarantor = function (partyId, exclu
       reason: '🏦 Loan borrower (self)'
     };
   }
-  const currentLoanRecordId = excludeRecordId || (inGcForm ? document.getElementById('gcLoanSelect')?.value : null);
+  const currentLoanRecordId = excludeRecordId || (inGcForm ? (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcLoanSelect'))==null?void 0:_document$getElementB.value;})() : null);
   if (currentLoanRecordId) {
     const lf = loanForms.find(f => f.moduleRecordId === currentLoanRecordId);
     if (lf && Array.isArray(lf.guarantors)) {
@@ -21195,10 +21224,10 @@ LedgerFeatures.guarantors.showGcPartialLoanInfo = function (recordId) {
   showToast(`📊 લોન ₹${fmtAmt(amount)} · ભરેલ ₹${fmtAmt(paid)} (${pct}%)`);
 };
 LedgerFeatures.guarantors.getAvailableGuarantorDatalistHTML = function () {
-  const recId = document.getElementById('gcLoanSelect')?.value || null;
+  const recId = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcLoanSelect'))==null?void 0:_document$getElementB.value;})() || null;
   const rec = recId ? moduleRecords.find(r => r.id === recId) : null;
   const borrowerId = rec ? rec.partyId : null;
-  const applicantName = (document.getElementById('gcApplicantName')?.value || '').trim();
+  const applicantName = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcApplicantName'))==null?void 0:_document$getElementB.value;})() || '').trim();
   const selectedIds = getSelectedNewGuarantorIds(null);
   const chosenNames = [];
   for (let i = 1; document.getElementById('gcNewG' + i + 'Name'); i++) {
@@ -21236,7 +21265,7 @@ LedgerFeatures.guarantors.syncGcNewGuarantorsCount = function () {
 };
 LedgerFeatures.guarantors.onGcReplaceToggle = function (idx) {
   if (!editingGcForm) return;
-  if (document.getElementById('gcEditorView')?.dataset.readonly === '1') return;
+  if ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcEditorView'))==null?void 0:_document$getElementB.dataset.readonly;})() === '1') return;
   collectGcGuarantorsFromUI();
   syncGcNewGuarantorsCount();
   renderGcGuarantorSlots();
@@ -21272,9 +21301,9 @@ LedgerFeatures.guarantors.renderGcGuarantorSlots = function () {
   const oldWrap = document.getElementById('gcOldGuarantorSlots');
   const newWrap = document.getElementById('gcNewGuarantorSlots');
   if (!oldWrap || !newWrap) return;
-  const ro = document.getElementById('gcEditorView')?.dataset.readonly === '1';
-  const oldArr = editingGcForm?.oldGuarantors || [];
-  const newArr = editingGcForm?.newGuarantors || [];
+  const ro = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcEditorView'))==null?void 0:_document$getElementB.dataset.readonly;})() === '1';
+  const oldArr = editingGcForm==null?void 0:editingGcForm.oldGuarantors || [];
+  const newArr = editingGcForm==null?void 0:editingGcForm.newGuarantors || [];
   const replacedNums = oldArr.map((og, oi) => og.replace ? oi + 1 : null).filter(x => x !== null);
   const renderOne = (arr, prefix, type) => {
     return arr.map((g, idx) => {
@@ -21321,7 +21350,7 @@ LedgerFeatures.guarantors.renderGcGuarantorSlots = function () {
   if (typeof updateGcReplaceSummary === 'function') updateGcReplaceSummary();
 };
 LedgerFeatures.guarantors.addGcGuarantor = function (type) {
-  if (document.getElementById('gcEditorView')?.dataset.readonly === '1') return;
+  if ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcEditorView'))==null?void 0:_document$getElementB.dataset.readonly;})() === '1') return;
   if (!editingGcForm) return;
   if (type === 'new') {
     showToast('⚠️ નવા જામીન જૂના જામીન ☑ કરવાથી ઓટો ઉમેરાય છે');
@@ -21337,12 +21366,12 @@ LedgerFeatures.guarantors.addGcGuarantor = function (type) {
   });
   renderGcGuarantorSlots();
   setTimeout(() => {
-    document.getElementById('gcOldG' + arr.length + 'Name')?.focus();
+    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcOldG'+arr.length+'Name'))==null?void 0:_document$getElementB.focus();})();
   }, 80);
   showToast(`➕ જૂના જામીન ઉમેર્યા (કુલ ${arr.length})`);
 };
 LedgerFeatures.guarantors.removeGcGuarantor = function (type, idx) {
-  if (document.getElementById('gcEditorView')?.dataset.readonly === '1') return;
+  if ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcEditorView'))==null?void 0:_document$getElementB.dataset.readonly;})() === '1') return;
   if (!editingGcForm) return;
   if (type === 'new') return;
   collectGcGuarantorsFromUI();
@@ -21362,9 +21391,9 @@ LedgerFeatures.guarantors.collectGcGuarantorsFromUI = function () {
   while (document.getElementById('gcOldG' + i + 'Name')) {
     oldArr.push({
       name: document.getElementById('gcOldG' + i + 'Name').value || '',
-      address: document.getElementById('gcOldG' + i + 'Address')?.value || '',
-      mobile: document.getElementById('gcOldG' + i + 'Mobile')?.value || '',
-      replace: !!document.getElementById('gcOldG' + i + 'Replace')?.checked
+      address: (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcOldG'+i+'Address'))==null?void 0:_document$getElementB.value;})() || '',
+      mobile: (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcOldG'+i+'Mobile'))==null?void 0:_document$getElementB.value;})() || '',
+      replace: !!(()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcOldG'+i+'Replace'))==null?void 0:_document$getElementB.checked;})()
     });
     i++;
   }
@@ -21372,8 +21401,8 @@ LedgerFeatures.guarantors.collectGcGuarantorsFromUI = function () {
   while (document.getElementById('gcNewG' + i + 'Name')) {
     newArr.push({
       name: document.getElementById('gcNewG' + i + 'Name').value || '',
-      address: document.getElementById('gcNewG' + i + 'Address')?.value || '',
-      mobile: document.getElementById('gcNewG' + i + 'Mobile')?.value || ''
+      address: (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcNewG'+i+'Address'))==null?void 0:_document$getElementB.value;})() || '',
+      mobile: (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcNewG'+i+'Mobile'))==null?void 0:_document$getElementB.value;})() || ''
     });
     i++;
   }
@@ -21629,7 +21658,7 @@ LedgerFeatures.guarantors.onGcNewGuarantorInput = function (n, silent) {
     mobEl.value = profile.borrowerMobile || '';
     if (addrEl) addrEl.value = profile.address || '';
     nameEl.dataset.autofilledPartyId = party.id;
-    const applicantName = (document.getElementById('gcApplicantName')?.value || '').trim().toLowerCase();
+    const applicantName = ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcApplicantName'))==null?void 0:_document$getElementB.value;})() || '').trim().toLowerCase();
     if (applicantName && name.toLowerCase() === applicantName) {
       if (statusEl) statusEl.innerHTML = `<span style="color:var(--expense);font-weight:600;">🏦 Loan borrower — cannot be a guarantor</span>`;
       mobEl.value = '';
@@ -21642,7 +21671,7 @@ LedgerFeatures.guarantors.onGcNewGuarantorInput = function (n, silent) {
       length: 20
     }, (_, i) => i + 1).find(i => {
       if (i === n) return false;
-      const otherName = document.getElementById('gcNewG' + i + 'Name')?.value.trim();
+      const otherName = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcNewG'+i+'Name'))==null?void 0:_document$getElementB.value.trim();})();
       if (!otherName) return false;
       const otherParty = findParty(otherName);
       return otherParty && otherParty.id === party.id;
@@ -21655,7 +21684,7 @@ LedgerFeatures.guarantors.onGcNewGuarantorInput = function (n, silent) {
       showToast('⚠️ Already selected in slot ' + duplicateSlot);
       return;
     }
-    const recId = document.getElementById('gcLoanSelect')?.value;
+    const recId = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcLoanSelect'))==null?void 0:_document$getElementB.value;})();
     const rec = recId ? moduleRecords.find(r => r.id === recId) : null;
     const borrowerId = rec ? rec.partyId : null;
     const check = isPartyAvailableAsGuarantor(party.id, recId, n - 1, borrowerId);
@@ -21721,10 +21750,10 @@ LedgerFeatures.guarantors.updateGcStatement = function () {
     const el = document.getElementById(id);
     if (el) el.textContent = v || '................';
   };
-  setTxt('gcStmtApplicant', document.getElementById('gcApplicantName')?.value || '................');
-  setTxt('gcStmtDate', document.getElementById('gcLoanDate')?.value || '................');
-  setTxt('gcStmtAmount', document.getElementById('gcLoanAmount')?.value || '................');
-  setTxt('gcStmtInst', document.getElementById('gcPaidInstallments')?.value || '.......');
+  setTxt('gcStmtApplicant', (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcApplicantName'))==null?void 0:_document$getElementB.value;})() || '................');
+  setTxt('gcStmtDate', (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcLoanDate'))==null?void 0:_document$getElementB.value;})() || '................');
+  setTxt('gcStmtAmount', (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcLoanAmount'))==null?void 0:_document$getElementB.value;})() || '................');
+  setTxt('gcStmtInst', (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcPaidInstallments'))==null?void 0:_document$getElementB.value;})() || '.......');
 };
 LedgerFeatures.guarantors.loadGcFormIntoUI = function (f) {
   const set = (id, v) => {
@@ -21756,13 +21785,13 @@ LedgerFeatures.guarantors.loadGcFormIntoUI = function (f) {
   updateGcStatement();
 };
 LedgerFeatures.guarantors.collectGcFormFromUI = function () {
-  const get = id => document.getElementById(id)?.value || '';
+  const get = id => (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById(id))==null?void 0:_document$getElementB.value;})() || '';
   collectGcGuarantorsFromUI();
   const f = editingGcForm ? JSON.parse(JSON.stringify(editingGcForm)) : { id: uid() };
   f.comNo = get('gcComNo');
   f.date = get('gcDate');
   f.reason = get('gcReason').trim();
-  f.loanRecordId = document.getElementById('gcLoanSelect')?.value || '';
+  f.loanRecordId = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('gcLoanSelect'))==null?void 0:_document$getElementB.value;})() || '';
   f.applicantName = get('gcApplicantName');
   if (f.loanRecordId) {
     const rec = moduleRecords.find(r => r.id === f.loanRecordId);
@@ -21917,7 +21946,7 @@ LedgerFeatures.guarantors.saveGuarantorChangeForm = function () {
     if (!isValidPartyName(g.name)) return showToast(`⚠️ નવા જામીન નં.${i + 1} નું નામ અયોગ્ય છે`);
     const gp = findParty(g.name);
     if (gp) {
-      const borrowerParty = moduleRecords.find(r => r.id === f.loanRecordId)?.partyId;
+      const borrowerParty = (()=>{var _moduleRecords$find;return (_moduleRecords$find=moduleRecords.find(r=>r.id===f.loanRecordId))==null?void 0:_moduleRecords$find.partyId;})();
       const chk = isPartyAvailableAsGuarantor(gp.id, f.loanRecordId, i, borrowerParty);
       if (!chk.available) return showToast(`⚠️ નવા જામીન નં.${i + 1}: ${chk.reason}`);
     }
@@ -22018,11 +22047,11 @@ LedgerFeatures.guarantors.startEditGcTerm = function (i) {
   li.style.background = '#FEFCF5';
   li.style.alignItems = 'stretch';
   li.innerHTML = `<div style="display:flex;flex-direction:column;gap:6px;width:100%;padding:4px 0;"><div style="display:flex;align-items:center;gap:6px;"><span style="background:linear-gradient(135deg,var(--gold),#D4B87A);color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;font-size:.6rem;font-weight:700;flex-shrink:0;">${i + 1}</span><span style="font-size:.55rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.05em;">Edit</span></div><textarea id="egt_text_${i}" rows="3" style="font-size:.72rem;min-height:60px;padding:6px 8px;resize:vertical;border:1.5px solid var(--gold);border-radius:6px;background:#fff;width:100%;font-family:var(--font);">${esc(t)}</textarea><div style="display:flex;gap:5px;justify-content:flex-end;"><button class="btn btn-success btn-xs" data-aym-click="2ee46a51" data-aym-args="${encodeURIComponent(JSON.stringify([i]))}" style="min-height:30px;padding:4px 12px;"><i class="fas fa-save"></i> સેવ</button><button class="btn btn-ghost btn-xs" data-aym-click="c8e5c20c" style="color:var(--gray-600);border-color:var(--gray-300);min-height:30px;padding:4px 12px;"><i class="fas fa-times"></i> રદ</button></div></div>`;
-  document.getElementById('egt_text_' + i)?.focus();
+  (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('egt_text_'+i))==null?void 0:_document$getElementB.focus();})();
 };
 LedgerFeatures.guarantors.saveEditGcTerm = function (i) {
   if (!isAdmin()) return;
-  const t = document.getElementById('egt_text_' + i)?.value.trim();
+  const t = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('egt_text_'+i))==null?void 0:_document$getElementB.value.trim();})();
   if (!t) return showToast('⚠️ શરત ખાલી');
   GC_TERMS[i] = t;
   save(S.guarantorTerms, GC_TERMS);
@@ -22372,7 +22401,7 @@ LedgerFeatures.messages.sendMessage = async function () {
   if (LedgerFeatures.messages._sending) return false;
   if (!Array.isArray(messages)) messages = [];
   const input = document.getElementById('msgInput');
-  const text = (input?.value || '').trim();
+  const text = (input==null?void 0:input.value || '').trim();
   if (!text) return showToast('⚠️ સંદેશ લખો');
   if (!currentSession) return;
   const sendingSession = currentSession;
@@ -22878,7 +22907,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!window.__aymRestoreRecoveryBlocked) return;
   const root = document.getElementById('loginOverlay'); if (!root) return;
   const notice = document.createElement('div');
-  notice.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff;display:grid;place-content:center;padding:24px;text-align:center;gap:16px';
+  notice.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:2147483647;background:#fff;display:grid;place-content:center;padding:24px;text-align:center;gap:16px';
   const message = document.createElement('p');
   message.textContent = 'અધૂરો રીસ્ટોર મળ્યો છે. આ એપના બીજા બધા ટૅબ અને વિન્ડો બંધ કર્યા પછી જ ડેટા પાછો લાવો.';
   const button = document.createElement('button'); button.type = 'button'; button.textContent = 'અધૂરો રીસ્ટોર પાછો ફેરવો';
@@ -24136,7 +24165,7 @@ document.addEventListener('keydown', e => {
     if (modSheet && modSheet.classList.contains('open')) {
       e.preventDefault();
       modSheet.classList.remove('open');
-      document.getElementById('nsSheetBackdrop')?.classList.remove('open');
+      (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('nsSheetBackdrop'))==null?void 0:_document$getElementB.classList.remove('open');})();
       document.body.classList.remove('ns-fullscreen-module-sheet');
       return;
     }
@@ -24195,7 +24224,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Tab' && document.getElementById('entryPenaltyPicker').style.display === 'flex') {
     const focusable = Array.from(document.querySelectorAll('#entryPenaltyPicker button, #entryPenaltyPicker input:not([disabled])'));
     const first = focusable[0],
-      last = focusable.at(-1);
+      last = focusable[focusable.length - 1];
     if (e.shiftKey && document.activeElement === first) {
       e.preventDefault();
       last.focus();
@@ -24276,37 +24305,7 @@ window.completeVerifyMobile = completeVerifyMobile;
 let forgotTargetUser = null;
 window.checkForgotUser = LedgerFeatures.identity.checkForgotUser;
 window.doResetPassword = LedgerFeatures.identity.doResetPassword;
-document.getElementById('loginOverlay')?.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return;
-  const t = e.target;
-  if (!t || (t.tagName !== 'INPUT' && t.tagName !== 'SELECT')) return;
-  const block = t.closest('#loginFormBlock, #signupFormBlock, #verifyStep1, #verifyStep2, #forgotFormBlock, #adminRecoveryBlock');
-  if (!block) return;
-  if (block.id === 'loginFormBlock') {
-    if (t.id === 'loginUsername') {
-      const pw = document.getElementById('loginPassword');
-      if (pw && !pw.value && getComputedStyle(pw).display !== 'none') {
-        e.preventDefault();
-        pw.focus();
-        return;
-      }
-    }
-    const submit = document.getElementById('loginSubmitBtn');
-    if (submit && !submit.disabled) { e.preventDefault(); submit.click(); }
-    return;
-  }
-  if (block.id === 'adminRecoveryBlock') {
-    const verify = document.getElementById('aymAdminRecoveryVerify');
-    const send = document.getElementById('aymAdminRecoverySend');
-    const active = (t.id === 'aymAdminRecoveryOtp' && verify && !verify.hidden && !verify.disabled)
-      ? verify
-      : ((verify && !verify.hidden && !verify.disabled) ? verify : send);
-    if (active && !active.hidden && !active.disabled) { e.preventDefault(); active.click(); }
-    return;
-  }
-  const btn = Array.from(block.querySelectorAll('button.btn-login')).find(b => !b.hidden && !b.disabled && getComputedStyle(b).display !== 'none' && (!b.parentElement || getComputedStyle(b.parentElement).display !== 'none'));
-  if (btn) { e.preventDefault(); btn.click(); }
-});
+(()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('loginOverlay'))==null?void 0:_document$getElementB.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.shiftKey)return;const t=e.target;if(!t||t.tagName!=='INPUT'&&t.tagName!=='SELECT')return;const block=t.closest('#loginFormBlock, #signupFormBlock, #verifyStep1, #verifyStep2, #forgotFormBlock, #adminRecoveryBlock');if(!block)return;if(block.id==='loginFormBlock'){if(t.id==='loginUsername'){const pw=document.getElementById('loginPassword');if(pw&&!pw.value&&getComputedStyle(pw).display!=='none'){e.preventDefault();pw.focus();return;}}const submit=document.getElementById('loginSubmitBtn');if(submit&&!submit.disabled){e.preventDefault();submit.click();}return;}if(block.id==='adminRecoveryBlock'){const verify=document.getElementById('aymAdminRecoveryVerify');const send=document.getElementById('aymAdminRecoverySend');const active=t.id==='aymAdminRecoveryOtp'&&verify&&!verify.hidden&&!verify.disabled?verify:verify&&!verify.hidden&&!verify.disabled?verify:send;if(active&&!active.hidden&&!active.disabled){e.preventDefault();active.click();}return;}const btn=Array.from(block.querySelectorAll('button.btn-login')).find(b=>!b.hidden&&!b.disabled&&getComputedStyle(b).display!=='none'&&(!b.parentElement||getComputedStyle(b.parentElement).display!=='none'));if(btn){e.preventDefault();btn.click();}});})();
 if (currentSession && currentSession.userId && users.find(u => u.id === currentSession.userId)) {
   if (isLocalFileMode() || (typeof nsServerApiOn === 'function' && !nsServerApiOn())) {
     smsServerSessionPromise = Promise.resolve(false);
@@ -24745,7 +24744,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   function renderHub(group = hubGroup) {
     hubGroup = group;
     const list = actions().filter(a => a.group === group && a.key !== 'home');
-    el('wsTiles')?.replaceChildren(...list.map(a => actionButton(a)));
+    (()=>{var _el;return (_el=el('wsTiles'))==null?void 0:_el.replaceChildren(...list.map(a=>actionButton(a)));})();
     if (el('wsHubEmpty')) el('wsHubEmpty').hidden = list.length > 0;
     document.querySelectorAll('[data-ws-group]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wsGroup === group)));
   }
@@ -24832,7 +24831,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       text.className = 'studio-transaction-text';
       const name = document.createElement('strong');
       name.className = 'party-name';
-      name.textContent = getParty(entry.partyId)?.name || '—';
+      name.textContent = (()=>{var _getParty;return (_getParty=getParty(entry.partyId))==null?void 0:_getParty.name;})() || '—';
       const meta = document.createElement('small');
       const dateSpan = document.createElement('span');
       dateSpan.textContent = fmtDate(entry.date);
@@ -24840,7 +24839,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       sepSpan.textContent = ' · ';
       const catSpan = document.createElement('span');
       catSpan.className = 'user-content';
-      catSpan.textContent = getCat(entry.categoryId)?.name || '—';
+      catSpan.textContent = (()=>{var _getCat;return (_getCat=getCat(entry.categoryId))==null?void 0:_getCat.name;})() || '—';
       meta.append(dateSpan, sepSpan, catSpan);
       text.append(name, meta);
       const amount = document.createElement('strong');
@@ -24860,7 +24859,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       messages: ['સંદેશા', 'વાતચીત'],
       reports: ['રિપોર્ટ', 'હિસાબની વિગત']
     };
-    const module = currentView?.startsWith('module:') ? customModules.find(m => m.id === currentView.slice(7)) : null;
+    const module = currentView==null?void 0:currentView.startsWith('module:') ? customModules.find(m => m.id === currentView.slice(7)) : null;
     const [name, section] = module ? [module.name, 'હિસાબના વિભાગો'] : names[currentView] || ['મુખ્ય પાનું', 'Smart Ledger'];
     el('wsPageTitle').textContent = name;
     el('wsSectionName').textContent = section;
@@ -24917,7 +24916,11 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     searchTrigger = document.activeElement;
     el('wsSearchInput').value = '';
     renderSearch();
-    if (!el('wsSearchDialog').open) el('wsSearchDialog').showModal();
+    var searchDialog = el('wsSearchDialog');
+    if (!searchDialog.open) {
+      if (typeof searchDialog.showModal === 'function') searchDialog.showModal();
+      else { searchDialog.setAttribute('open', ''); searchDialog.classList.add('ws-dialog-fallback-open'); }
+    }
     el('wsSearchInput').focus();
   }
   function collapseSettingsMenu() {
@@ -25021,12 +25024,12 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     refreshActivity
   };
   el('wsOpenSearch').addEventListener('click', openSearch);
-  el('wsHubSearch')?.addEventListener('click', openSearch);
+  (()=>{var _el;return (_el=el('wsHubSearch'))==null?void 0:_el.addEventListener('click',openSearch);})();
   el('wsDockSearch').addEventListener('click', openSearch);
   el('wsSearchInput').addEventListener('input', renderSearch);
   el('wsSearchClose').addEventListener('click', () => el('wsSearchDialog').close());
   el('wsSearchDialog').addEventListener('close', () => {
-    if (searchTrigger?.isConnected) searchTrigger.focus();
+    if (searchTrigger==null?void 0:searchTrigger.isConnected) searchTrigger.focus();
   });
   el('wsSearchDialog').addEventListener('click', e => {
     if (e.target === el('wsSearchDialog')) {
@@ -25054,7 +25057,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     }
     if (e.key === 'Enter' && document.activeElement === el('wsSearchInput')) {
       e.preventDefault();
-      el('wsSearchResults').querySelector('button')?.click();
+      (()=>{var _el$querySelector;return (_el$querySelector=el('wsSearchResults').querySelector('button'))==null?void 0:_el$querySelector.click();})();
     }
   }, true);
   document.querySelectorAll('[data-ws-group]').forEach(b => b.addEventListener('click', () => renderHub(b.dataset.wsGroup)));
@@ -25093,7 +25096,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   LedgerEvents.on('data:changed', refreshActivity);
   document.addEventListener('aym:languagechange', () => {
     try { updateShell(); } catch (_) {}
-    try { if (el('wsSearchDialog')?.open) renderSearch(); } catch (_) {}
+    try { if ((()=>{var _el;return (_el=el('wsSearchDialog'))==null?void 0:_el.open;})()) renderSearch(); } catch (_) {}
   });
   const originalSwitch = window.switchView;
   window.switchView = function (...args) {
@@ -31235,14 +31238,14 @@ var APP = { version: '1.2.176', code: 176 };
   .aym-ver-dot{width:8px;height:8px;border-radius:50%;background:#22A06B;display:inline-block;margin-left:auto;flex:0 0 8px}
   .aym-ver-dot.has-update{background:#D9A62E;box-shadow:0 0 0 3px rgba(217,166,46,.22)}
   /* જ્યાં “SMART LEDGER” છુપાય ત્યાં પણ વર્ઝન દેખાવું જોઈએ */
-  body.ns2026 .header .logo .brand .sub:has(.aym-ver-chip){
+  body.ns2026 .header .logo .brand .sub:has(.aym-ver-chip),body.ns2026 .header .logo .brand .sub.aym-has-version-chip{
     display:flex!important;align-items:center;gap:6px;max-width:100%;
   }
   .header .logo .brand .sub .aym-ver-chip{margin-left:0}
   @media (max-width:360px){
     .aym-ver-chip{font-size:var(--fs-micro,.625rem);padding:2px 8px;margin-left:0}
     .aym-sub-text{display:none!important}
-    body.ns2026 .header .logo .brand .sub:has(.aym-ver-chip){display:flex!important;margin-top:3px!important}
+    body.ns2026 .header .logo .brand .sub:has(.aym-ver-chip),body.ns2026 .header .logo .brand .sub.aym-has-version-chip{display:flex!important;margin-top:3px!important}
     .aym-ver-nav{margin:10px 4px 4px;padding:8px 10px;font-size:11.5px}
   }
   /* ---- v1.2.150 · the Party's main page, tidied --------------------------
@@ -31259,7 +31262,7 @@ var APP = { version: '1.2.176', code: 176 };
   body.aym-party-session .ws-pagebar #accountTabsHome .account-tab{pointer-events:none!important}
   /* Same decision, read straight off the page: if the Party dashboard is what is
      on screen, the tabs are not part of it — whatever the role says. */
-  body:has(#viewPartyDashboard.active) .ws-pagebar #accountTabsHome{display:none!important}
+  body:has(#viewPartyDashboard.active),body.aym-party-dashboard-active .ws-pagebar #accountTabsHome{display:none!important}
   body .header .logo .brand{overflow:visible!important;min-width:0!important}
   body .header .logo .brand .sub{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;overflow:visible!important;white-space:nowrap!important;max-width:none!important}
   body .header .logo .brand .sub .aym-ver-chip{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}
@@ -32122,12 +32125,12 @@ var APP = { version: '1.2.176', code: 176 };
   body.ns2026 .modal-overlay{padding:0!important;align-items:stretch!important}
   body.ns2026 .modal-overlay .modal,
   body.ns2026 .modal-overlay .entry-modal{
-    height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;
+    height:100vh!important;height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;
     border-radius:0!important;border:0!important;
   }
 }
 @media (min-width:1024px){
-  body.ns2026 .modal{max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
+  body.ns2026 .modal{max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
 }
 .modal .modal-actions{
   position:sticky;bottom:0;z-index:6;background:#fff;
@@ -39064,12 +39067,12 @@ body #settingsModal .auto-sync-toggle{
 }
 body #settingsModal .auto-sync-toggle>input[type="checkbox"]{order:1!important;margin:0!important}
 body #settingsModal .auto-sync-toggle>span{order:2!important;font-size:.74rem!important;color:#63766E!important;font-weight:600!important}
-body #settingsModal .cloud-config .field-row:has(.auto-sync-toggle){
+body #settingsModal .cloud-config .field-row:has(.auto-sync-toggle),body #settingsModal .cloud-config .field-row.aym-has-auto-sync-toggle{
   display:flex!important;align-items:center!important;justify-content:space-between!important;
   gap:12px!important;min-height:52px!important;box-sizing:border-box!important;
   padding:8px 14px!important;border:1px solid var(--ws-line)!important;border-radius:12px!important;background-color:#fff!important;
 }
-body #settingsModal .cloud-config .field-row:has(.auto-sync-toggle)>label{min-width:0!important;margin:0!important}
+body #settingsModal .cloud-config .field-row:has(.auto-sync-toggle),body #settingsModal .cloud-config .field-row.aym-has-auto-sync-toggle>label{min-width:0!important;margin:0!important}
 
 /* ---------- 5. નાની સમજૂતી: ખાનાની નીચે ---------- */
 body #settingsModal .ws-line-note{
@@ -41510,8 +41513,8 @@ body #settingsModal #settingsNoResults[hidden]{
 .aympl-mi2 i{color:var(--gold,#C9A84C);width:14px}
 
 /* ---- modal ---- */
-.aympl-modal{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font,inherit)}
-.aympl-scrim{position:absolute;inset:0;background:rgba(6,14,24,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.aympl-modal{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font,inherit)}
+.aympl-scrim{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;background:rgba(6,14,24,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .aympl-sheet{position:relative;background:var(--cream,#F9F7F0);color:var(--navy,#0B1A2E);border-radius:20px;width:min(440px,100%);
   max-height:88vh;overflow:auto;box-shadow:0 30px 80px rgba(11,26,46,.45);padding:20px;animation:aymplPop .22s cubic-bezier(.34,1.56,.64,1)}
 .aympl-sheet.wide{width:min(600px,100%)}
@@ -42287,7 +42290,7 @@ body #settingsModal #settingsNoResults[hidden]{
 
 <style id="aympoCss">
 /* ============ AYM PartyOnboard — UI (એપના જ નેવી + ગોલ્ડ કલરમાં) ============ */
-.aympo-overlay{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;
+.aympo-overlay{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;
   padding:16px;background:rgba(6,14,24,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
   font-family:var(--font,'Inter','Noto Sans Gujarati',sans-serif);overflow:auto}
 .aympo-overlay.on{display:flex}
@@ -42398,7 +42401,7 @@ body #settingsModal #settingsNoResults[hidden]{
 #aympoLinkPhoneOtp{display:inline-flex;align-items:center;gap:7px;color:#0B756A!important;font-weight:900!important}
 .aympo-picks{display:grid;gap:8px;margin:8px 0 12px}
 .aympo-opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--gray-200,#E2DFD6);border-radius:11px;background:#fff;color:var(--navy,#0B1A2E);font-size:.8rem;font-weight:800;cursor:pointer}
-.aympo-opt:has(input:checked){border-color:#0B756A;background:var(--gray-50,#F8F8F6)}
+.aympo-opt:has(input:checked),.aympo-opt.aym-has-checked{border-color:#0B756A;background:var(--gray-50,#F8F8F6)}
 .aympo-opt input{width:16px;height:16px;accent-color:#0B756A}
 #aympoResend:disabled{opacity:.45;pointer-events:none}
 
@@ -42564,7 +42567,7 @@ body.ns2026 .aympo-overlay{
 }
 body.ns2026 .aympo-card{
   width:min(440px,100%) !important;
-  max-height:calc(100dvh - 32px) !important;
+  max-height:calc(100vh - 32px) !important;max-height:calc(100dvh - 32px) !important;
   overflow:auto !important;
   border:1px solid var(--ns-line) !important;
   border-radius:22px !important;
@@ -42603,7 +42606,7 @@ body.ns2026 .aympo-opt span{display:flex;flex-direction:column;gap:3px}
 body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
 @media (max-width:600px){
   body.ns2026 .aympo-overlay{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)) !important}
-  body.ns2026 .aympo-card{width:100% !important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) !important;border-radius:20px !important}
+  body.ns2026 .aympo-card{width:100% !important;max-height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) !important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px) !important;border-radius:20px !important}
   body.ns2026 .aympo-head{padding:13px 14px !important;border-radius:20px 20px 0 0 !important}
   body.ns2026 .aympo-body{padding:13px 14px 16px !important}
   body.ns2026 .aympo-otp{gap:5px !important}
@@ -42612,7 +42615,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
 }
 @media (max-height:540px){
   body.ns2026 .aympo-overlay{align-items:flex-start !important}
-  body.ns2026 .aympo-card{max-height:calc(100dvh - 12px) !important;margin:6px 0 !important}
+  body.ns2026 .aympo-card{max-height:calc(100vh - 12px) !important;max-height:calc(100dvh - 12px) !important;margin:6px 0 !important}
 }
 
 
@@ -44722,14 +44725,16 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 
   /* Ensure no ancestor transform/animation/contain traps position:fixed on desktop or mobile */
   body.aym-fs-scroll-lock *:has(#loanFormEditorView),
+  body.aym-fs-scroll-lock *.aym-has-loan-form-editor,
   body.aym-fs-scroll-lock *:has(#gcEditorView),
+  body.aym-fs-scroll-lock *.aym-has-gc-editor,
   body.aym-fs-scroll-lock #viewLoanForm,
   body.aym-fs-scroll-lock #viewGuarantorChange {
     transform: none !important;
     animation: none !important;
     filter: none !important;
     perspective: none !important;
-    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     contain: none !important;
     will-change: auto !important;
   }
@@ -44738,16 +44743,16 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   html body #loanFormEditorView:not([style*="display: none"]):not([style*="display:none"]),
   html body #gcEditorView:not([style*="display: none"]):not([style*="display:none"]) {
     position: fixed !important;
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     top: 0 !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     max-width: 100vw !important;
-    max-height: 100dvh !important;
+    max-height:100vh !important;max-height:100dvh !important;
     margin: 0 !important;
     padding: 0 !important;
     z-index: 99960 !important;
@@ -44893,10 +44898,10 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   html body.ns2026 #quickCategoryModal:not([style*="display: none"]):not([style*="display:none"]),
   html body #quickCategoryModal:not([style*="display: none"]):not([style*="display:none"]) {
     position: fixed !important;
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     padding: 0 !important;
     margin: 0 !important;
     z-index: 99970 !important;
@@ -44923,9 +44928,9 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     width: 100vw !important;
     max-width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    min-height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
+    max-height:100vh !important;max-height:100dvh !important;
+    min-height:100vh !important;min-height:100dvh !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
@@ -45035,10 +45040,10 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   html body.ns2026 #entryFormModal:not([style*="display: none"]):not([style*="display:none"]),
   html body #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) {
     position: fixed !important;
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     padding: 16px !important;
     margin: 0 !important;
     z-index: 99970 !important;
@@ -45058,7 +45063,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     max-width: 660px !important;
     height: auto !important;
     min-height: 0 !important;
-    max-height: min(90dvh, 780px) !important;
+    max-height:min(90vh, 780px) !important;max-height:min(90dvh, 780px) !important;
     margin: auto !important;
     border-radius: 18px !important;
     border: 1px solid rgba(15, 23, 42, 0.12) !important;
@@ -45140,7 +45145,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     html body.ns2026 #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) > #entryModalInner,
     html body #entryFormModal:not([style*="display: none"]):not([style*="display:none"]) > .entry-modal {
       width: calc(100vw - 20px) !important;
-      max-height: 92dvh !important;
+      max-height:92vh !important;max-height:92dvh !important;
       border-radius: 16px !important;
     }
     html body #entryFormModal .entry-modal-header {
@@ -45331,7 +45336,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     margin: 0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     align-items: stretch !important;
     justify-content: stretch !important;
     background: #F8FAFC !important;
@@ -45343,9 +45348,9 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     width: 100vw !important;
     max-width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    min-height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
+    max-height:100vh !important;max-height:100dvh !important;
+    min-height:100vh !important;min-height:100dvh !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -45666,7 +45671,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 /* AYM Smart Ledger v1.2.17 — desktop layout layer */
 @media screen and (min-width:1024px) {
   html { scrollbar-gutter: stable; }
-  #app { min-width:0; min-height:100vh; min-height:100dvh; }
+  #app { min-width:0; min-height:100vh; min-height:100vh;min-height:100dvh; }
   #app .app-shell { display:block !important; width:100%; min-width:0; }
   #app .main-area { width:100% !important; max-width:none; min-width:0; margin:0 !important; }
   #app .container { width:100%; max-width:1680px; margin-inline:auto; padding:24px clamp(24px,2.5vw,42px) 40px; }
@@ -45682,7 +45687,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   #app .table-wrapper { max-width:100%; max-height:min(72vh,900px); overscroll-behavior:contain; }
   #app .form-row, #app .field-row { min-width:0; }
   #app .modal-overlay, #app .entry-modal-overlay { padding:clamp(16px,2vw,28px); }
-  #app .modal { max-width:min(94vw,760px); max-height:min(90dvh,980px); }
+  #app .modal { max-width:min(94vw,760px); max-height:min(90vh,980px);max-height:min(90dvh,980px); }
   #app #settingsModal .settings-panel { width:min(96vw,1480px); max-width:1480px; }
   #app :where(img,canvas,video,svg) { max-width:100%; }
 }
@@ -45744,7 +45749,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   #app .dash-card { padding:12px; }
   #app .form-row, #app .field-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
   #app .loan-compact-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  #app .modal-overlay .modal { width:min(94vw,760px); max-width:94vw; max-height:calc(var(--aym-visible-height,100dvh) - 24px); }
+  #app .modal-overlay .modal { width:min(94vw,760px); max-width:94vw; max-height:calc(var(--aym-visible-height,100vh) - 24px);max-height:calc(var(--aym-visible-height,100dvh) - 24px); }
 }
 @media screen and (max-width:767.98px) {
   #app .container { padding:13px 12px calc(var(--dock-h,68px) + 22px + env(safe-area-inset-bottom,0px)); }
@@ -45774,15 +45779,15 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   #app select, #app textarea { box-sizing:border-box; min-width:0; max-width:100%; min-height:44px; font-size:16px !important; }
   #app textarea { line-height:1.45; }
   #app .form-group label, #app .field-row label { font-size:12px; line-height:1.4; }
-  #app .modal-overlay { inset:0; width:100%; height:var(--aym-visible-height,100dvh) !important; padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px)); overflow-y:auto; overscroll-behavior:contain; }
-  #app .modal-overlay > .modal { box-sizing:border-box; width:100% !important; max-width:100% !important; height:var(--aym-visible-height,100dvh) !important; max-height:var(--aym-visible-height,100dvh) !important; margin:auto; overflow:auto; overscroll-behavior:contain; border-radius:0 !important; }
+  #app .modal-overlay { top:0;right:0;bottom:0;left:0;inset:0; width:100%; height:var(--aym-visible-height,100vh) !important;height:var(--aym-visible-height,100dvh) !important; padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px)); overflow-y:auto; overscroll-behavior:contain; }
+  #app .modal-overlay > .modal { box-sizing:border-box; width:100% !important; max-width:100% !important; height:var(--aym-visible-height,100vh) !important;height:var(--aym-visible-height,100dvh) !important; max-height:var(--aym-visible-height,100vh) !important;max-height:var(--aym-visible-height,100dvh) !important; margin:auto; overflow:auto; overscroll-behavior:contain; border-radius:0 !important; }
   #app #settingsModal { padding:0 !important; align-items:stretch; overflow:hidden; }
-  #app #settingsModal > .settings-panel { box-sizing:border-box; width:100% !important; max-width:none !important; height:var(--aym-visible-height,100dvh) !important; max-height:var(--aym-visible-height,100dvh) !important; min-height:0; margin:0; border-radius:0 !important; overflow:hidden; }
+  #app #settingsModal > .settings-panel { box-sizing:border-box; width:100% !important; max-width:none !important; height:var(--aym-visible-height,100vh) !important;height:var(--aym-visible-height,100dvh) !important; max-height:var(--aym-visible-height,100vh) !important;max-height:var(--aym-visible-height,100dvh) !important; min-height:0; margin:0; border-radius:0 !important; overflow:hidden; }
   #app #settingsModal .settings-sidebar { flex:0 0 auto; min-width:0; max-height:42vh; overflow:hidden; }
   #app #settingsModal .settings-content { flex:1 1 auto; min-width:0; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   #app #settingsModal .settings-panel-section, #app #settingsModal .settings-panel-scroll { min-width:0; max-width:100%; }
-  #app .entry-modal-overlay { inset:0; width:100%; height:var(--aym-visible-height,100dvh) !important; padding:0; overflow:hidden; align-items:stretch; }
-  #app .entry-modal-overlay > .entry-modal { width:100% !important; max-width:none !important; height:var(--aym-visible-height,100dvh) !important; max-height:var(--aym-visible-height,100dvh) !important; min-height:0; border-radius:0 !important; overflow:hidden; }
+  #app .entry-modal-overlay { top:0;right:0;bottom:0;left:0;inset:0; width:100%; height:var(--aym-visible-height,100vh) !important;height:var(--aym-visible-height,100dvh) !important; padding:0; overflow:hidden; align-items:stretch; }
+  #app .entry-modal-overlay > .entry-modal { width:100% !important; max-width:none !important; height:var(--aym-visible-height,100vh) !important;height:var(--aym-visible-height,100dvh) !important; max-height:var(--aym-visible-height,100vh) !important;max-height:var(--aym-visible-height,100dvh) !important; min-height:0; border-radius:0 !important; overflow:hidden; }
   #app .entry-modal-header { padding:10px 12px; }
   #app .entry-modal-body { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   #app .entry-modal-footer { padding-bottom:calc(10px + env(safe-area-inset-bottom,0px)); }
@@ -45813,7 +45818,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 }
 @media screen and (max-height:560px) and (orientation:landscape) {
   #app #settingsModal .settings-sidebar { max-height:34vh; }
-  #app .modal-overlay > .modal { max-height:calc(var(--aym-visible-height,100dvh) - 12px); }
+  #app .modal-overlay > .modal { max-height:calc(var(--aym-visible-height,100vh) - 12px);max-height:calc(var(--aym-visible-height,100dvh) - 12px); }
   #app .entry-modal-header { padding-block:7px; }
   #app .entry-modal-footer { padding-block:7px; }
 }
@@ -47084,7 +47089,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 /* AYM Smart Ledger v1.2.23 — full-screen workspace pages and menus */
 @media screen {
   body.ns-fullscreen-view {
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     overflow: hidden !important;
     overscroll-behavior: none !important;
   }
@@ -47111,7 +47116,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
   body.ns-fullscreen-view #app .view-section.active {
     position: fixed !important;
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     z-index: 1450 !important;
     display: block !important;
     box-sizing: border-box !important;
@@ -47119,8 +47124,8 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     min-width: 0 !important;
     max-width: none !important;
     height: 100vh !important;
-    height: 100dvh !important;
-    min-height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
+    min-height:100vh !important;min-height:100dvh !important;
     max-height: none !important;
     margin: 0 !important;
     padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(12px, 2vw, 28px) calc(22px + env(safe-area-inset-bottom, 0px)) !important;
@@ -47187,13 +47192,13 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   body.ns-fullscreen-module-sheet { overflow: hidden !important; }
   .ns-fullscreen-menu {
     position: fixed !important;
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     z-index: 19990 !important;
     display: flex !important;
     flex-direction: column !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     overflow: hidden !important;
     background: #f4f7f3 !important;
     color: #17231e !important;
@@ -47297,11 +47302,11 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   .ns-sheet-backdrop.open { opacity: 0 !important; pointer-events: auto !important; }
   body.ns-fullscreen-module-sheet .ns-sheet {
     position: fixed !important;
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     z-index: 19990 !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     max-height: none !important;
     padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px)) !important;
     overflow-y: auto !important;
@@ -47353,10 +47358,10 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 
   body.ns2026 .entry-modal-overlay {
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     padding: 0 !important;
     z-index: 18000 !important;
     align-items: stretch !important;
@@ -47367,7 +47372,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     width: 100vw !important;
     max-width: none !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     max-height: none !important;
     margin: 0 !important;
     border: 0 !important;
@@ -47383,10 +47388,10 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
   body.ns2026 #settingsModal {
     position: fixed !important;
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -47398,7 +47403,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     width: 100vw !important;
     max-width: none !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     max-height: none !important;
     min-height: 0 !important;
     margin: 0 !important;
@@ -47418,7 +47423,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   body.ns-fullscreen-view #app > .app-shell > .main-area > .container {
     width: 100% !important;
     max-width: none !important;
-    min-height: 100dvh !important;
+    min-height:100vh !important;min-height:100dvh !important;
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -47432,7 +47437,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 
   body.ns-fullscreen-view #app .view-section.active > .card {
-    min-height: calc(100dvh - 92px) !important;
+    min-height:calc(100vh - 92px) !important;min-height:calc(100dvh - 92px) !important;
   }
 
   body.aym-fs-scroll-lock #loanFormEditorView > .card > div:last-child .btn {
@@ -47442,24 +47447,24 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 
   html body.aym-fs-scroll-lock #aymLoanRejectModal:not([style*="display: none"]):not([style*="display:none"]) {
     position: fixed !important;
-    inset: 0 !important;
+    top:0 !important;right:0 !important;bottom:0 !important;left:0 !important;inset:0 !important;
     z-index: 99998 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     width: 100vw !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     padding: 16px !important;
     background: rgba(6, 35, 31, .58) !important;
-    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     box-sizing: border-box !important;
   }
 
   html body.aym-fs-scroll-lock #aymLoanRejectModal > .modal {
     width: min(420px, calc(100vw - 32px)) !important;
     max-width: 420px !important;
-    max-height: calc(100dvh - 32px) !important;
+    max-height:calc(100vh - 32px) !important;max-height:calc(100dvh - 32px) !important;
     margin: auto !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
@@ -47513,7 +47518,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     width: 100vw !important;
     max-width: none !important;
     height: 100vh !important;
-    height: 100dvh !important;
+    height:100vh !important;height:100dvh !important;
     max-height: none !important;
     margin: 0 !important;
     border: 0 !important;
@@ -48434,7 +48439,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   }
 
   /* Keep the desktop sync state beside the page actions rather than over the inbox. */
-  body.ns-fullscreen-view:has(#viewMessages.active) #nsOnlinePill {
+  body.ns-fullscreen-view:has(#viewMessages.active),body.ns-fullscreen-view.aym-messages-active #nsOnlinePill {
     top: 12px !important;
     right: 72px !important;
     z-index: 61 !important;
@@ -49118,13 +49123,13 @@ body.ns2026 #loginOrgTitle{font-size:1.35rem!important}
 body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2em!important}
 @media(min-width:900px){
   body.ns2026 #loginOverlay.login-overlay{flex-direction:row!important;align-items:center!important;justify-content:center!important;flex-wrap:nowrap!important;gap:0!important;padding:clamp(14px,2.2vh,22px) clamp(16px,3vw,58px)!important;overflow-y:auto!important}
-  body.ns2026 .ns-login-brand{display:flex!important;flex:0 1 auto!important;width:min(655px,43vw)!important;max-width:655px!important;height:min(828px,90.5dvh)!important;min-height:min(640px,calc(100dvh - 28px))!important;max-height:calc(100dvh - 28px)!important;border-radius:24px 0 0 24px!important;padding:40px clamp(26px,2.8vw,48px) 30px!important;justify-content:flex-start!important}
+  body.ns2026 .ns-login-brand{display:flex!important;flex:0 1 auto!important;width:min(655px,43vw)!important;max-width:655px!important;height:min(828px,90.5vh)!important;height:min(828px,90.5dvh)!important;min-height:min(640px,calc(100dvh - 28px))!important;max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - 28px)!important;border-radius:24px 0 0 24px!important;padding:40px clamp(26px,2.8vw,48px) 30px!important;justify-content:flex-start!important}
   body.ns2026 .ns-party-common-qr{display:flex!important;gap:16px!important;margin-top:auto!important;padding:15px!important;border-radius:16px!important;background:#fff!important;color:#173a35!important}
   body.ns2026 .ns-party-qr-code{width:122px!important;height:122px!important;flex:0 0 122px!important;padding:6px!important;border-radius:9px!important}
   body.ns2026 .ns-party-qr-copy strong{font-size:14px!important}
   body.ns2026 .ns-party-qr-copy p{font-size:12px!important;line-height:1.5!important}
   body.ns2026 .ns-party-qr-copy a{min-height:24px!important;font-size:10px!important}
-  body.ns2026 .login-card{flex:0 1 auto!important;width:min(880px,52vw)!important;max-width:880px!important;height:min(828px,90.5dvh)!important;min-height:min(640px,calc(100dvh - 28px))!important;max-height:calc(100dvh - 28px)!important;border-radius:0 24px 24px 0!important;border:1px solid rgba(255,255,255,.55)!important;border-left:0!important;padding:clamp(24px,2.7vw,40px)!important;display:flex;flex-direction:column!important;justify-content:center!important;overflow-y:auto!important}
+  body.ns2026 .login-card{flex:0 1 auto!important;width:min(880px,52vw)!important;max-width:880px!important;height:min(828px,90.5vh)!important;height:min(828px,90.5dvh)!important;min-height:min(640px,calc(100dvh - 28px))!important;max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - 28px)!important;border-radius:0 24px 24px 0!important;border:1px solid rgba(255,255,255,.55)!important;border-left:0!important;padding:clamp(24px,2.7vw,40px)!important;display:flex;flex-direction:column!important;justify-content:center!important;overflow-y:auto!important}
   body.ns2026 .login-card .login-logo{width:86px!important;height:86px!important;margin:0 auto 10px!important}
   body.ns2026 #loginOrgTitle{font-size:1.35rem!important;margin:8px 0 3px!important}
   body.ns2026 .login-card .login-sub{margin-bottom:18px!important}
@@ -49168,13 +49173,13 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
 }
 @media(min-width:900px) and (max-height:759.98px){
   body.ns2026 #loginOverlay.login-overlay{align-items:flex-start!important;padding:14px 20px!important}
-  body.ns2026 .ns-login-brand,body.ns2026 .login-card{height:calc(100dvh - 28px)!important;min-height:0!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
+  body.ns2026 .ns-login-brand,body.ns2026 .login-card{height:calc(100vh - 28px)!important;height:calc(100dvh - 28px)!important;min-height:0!important;max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
 }
 @media(max-width:899.98px){
   body.ns2026 #loginOverlay.login-overlay{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:0!important;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))!important;overflow-y:auto!important;background:#111614!important}
   body.ns2026 .ns-login-brand{display:none!important}
   body.ns2026 .ns-party-common-qr{display:none!important}
-  body.ns2026 .login-card{flex:0 0 auto!important;width:min(430px,100%)!important;max-width:430px!important;height:auto!important;min-height:min(820px,calc(100dvh - 24px))!important;max-height:none!important;margin:auto 0!important;border-radius:26px!important;border:1px solid rgba(255,255,255,.55)!important;padding:20px!important;overflow:visible!important}
+  body.ns2026 .login-card{flex:0 0 auto!important;width:min(430px,100%)!important;max-width:430px!important;height:auto!important;min-height:min(820px,calc(100vh - 24px))!important;min-height:min(820px,calc(100dvh - 24px))!important;max-height:none!important;margin:auto 0!important;border-radius:26px!important;border:1px solid rgba(255,255,255,.55)!important;padding:20px!important;overflow:visible!important}
   body.ns2026 .ns-mobile-login-brand{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;margin:0 auto 16px!important;text-align:left!important}
   body.ns2026 .ns-mobile-brand-badge{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #e7c77d;border-radius:13px;background:#fff8e6;color:#a97716;font-size:17px}
   body.ns2026 .ns-mobile-login-brand strong{display:block;color:#203b36;font-size:.78rem;letter-spacing:.04em}
@@ -49226,7 +49231,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
 #loanFormEditorView > .card > .loan-editor-header > span{flex:1 1 auto;min-width:0;margin:0}
 @media screen and (max-width:1023.98px){
   html body #loanFormEditorView:not([style*="display: none"]):not([style*="display:none"]){
-    inset:0!important;width:100vw!important;height:var(--aym-visible-height,100dvh)!important;max-width:100vw!important;max-height:var(--aym-visible-height,100dvh)!important;overflow:hidden!important;background:#f1f6f3!important
+    top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;width:100vw!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;max-width:100vw!important;max-height:var(--aym-visible-height,100vh)!important;max-height:var(--aym-visible-height,100dvh)!important;overflow:hidden!important;background:#f1f6f3!important
   }
   html body #loanFormEditorView > .card{height:100%!important;min-height:0!important;background:#f1f6f3!important}
   html body #loanFormEditorView > .card > .loan-editor-header{
@@ -49348,29 +49353,29 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
     overflow:hidden!important;overscroll-behavior:none!important
   }
   body.ns2026:not(.ledger-print-mode){
-    position:relative!important;height:var(--aym-visible-height,100dvh)!important;min-height:0!important;
+    position:relative!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;min-height:0!important;
     margin:0!important;padding:0!important;overflow:hidden!important;background:#f3f7f4!important
   }
 
   /* Sign-in fills the phone too; only its contents scroll on short screens. */
   body.ns2026 #loginOverlay.login-overlay{
-    position:fixed!important;inset:0!important;width:100vw!important;height:var(--aym-visible-height,100dvh)!important;
+    position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;width:100vw!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;
     min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
     align-items:stretch!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;
     overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important
   }
   body.ns2026 #loginOverlay .login-card{
     box-sizing:border-box!important;flex:0 0 100%!important;width:100%!important;max-width:none!important;
-    min-height:var(--aym-visible-height,100dvh)!important;height:auto!important;max-height:none!important;
+    min-height:var(--aym-visible-height,100vh)!important;min-height:var(--aym-visible-height,100dvh)!important;height:auto!important;max-height:none!important;
     margin:0!important;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px))!important;
     border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important
   }
 
   /* Keep the app frame exactly within the visible viewport. */
   body.ns2026 #app[style*="display: block"]{
-    position:fixed!important;inset:0!important;z-index:1!important;display:flex!important;flex-direction:column!important;
-    box-sizing:border-box!important;width:100%!important;height:var(--aym-visible-height,100dvh)!important;
-    min-height:0!important;max-height:var(--aym-visible-height,100dvh)!important;margin:0!important;padding:0!important;
+    position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;z-index:1!important;display:flex!important;flex-direction:column!important;
+    box-sizing:border-box!important;width:100%!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;
+    min-height:0!important;max-height:var(--aym-visible-height,100vh)!important;max-height:var(--aym-visible-height,100dvh)!important;margin:0!important;padding:0!important;
     overflow:hidden!important;background:#f3f7f4!important
   }
   body.ns2026 #app[style*="display: block"] > .header{
@@ -49411,8 +49416,8 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
 
   /* Every non-root page and overlay uses the current visible viewport. */
   body.ns2026.ns-fullscreen-view #app .view-section.active{
-    inset:0!important;width:100%!important;height:var(--aym-visible-height,100dvh)!important;
-    min-height:0!important;max-height:var(--aym-visible-height,100dvh)!important;
+    top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;width:100%!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;
+    min-height:0!important;max-height:var(--aym-visible-height,100vh)!important;max-height:var(--aym-visible-height,100dvh)!important;
     padding:0 0 env(safe-area-inset-bottom,0px)!important;overflow-x:hidden!important;overflow-y:auto!important
   }
   body.ns2026.ns-fullscreen-view #app .view-section.active > .ns-pagebar{
@@ -49437,15 +49442,15 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
     width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important
   }
   body.ns2026.ns-fullscreen-view #app .view-section.active#viewMessages{
-    height:var(--aym-visible-height,100dvh)!important;max-height:var(--aym-visible-height,100dvh)!important
+    height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;max-height:var(--aym-visible-height,100dvh)!important
   }
 
   /* Settings, module lists and input forms are edge-to-edge screens. */
   body.ns2026 #app #settingsModal,
   body.ns2026 #app .modal-overlay,
   body.ns2026 #app .entry-modal-overlay{
-    position:fixed!important;inset:0!important;width:100vw!important;height:var(--aym-visible-height,100dvh)!important;
-    min-height:0!important;max-height:var(--aym-visible-height,100dvh)!important;margin:0!important;padding:0!important;
+    position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;width:100vw!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;
+    min-height:0!important;max-height:var(--aym-visible-height,100vh)!important;max-height:var(--aym-visible-height,100dvh)!important;margin:0!important;padding:0!important;
     overflow:hidden!important;align-items:stretch!important
   }
   body.ns2026 #app #settingsModal > .settings-panel,
@@ -49458,8 +49463,8 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   body.ns2026 #app .entry-modal-overlay > .entry-modal{overflow:hidden!important}
   body.ns2026 .ns-fullscreen-menu,
   body.ns2026.ns-fullscreen-module-sheet .ns-sheet{
-    inset:0!important;width:100vw!important;height:var(--aym-visible-height,100dvh)!important;
-    min-height:0!important;max-height:var(--aym-visible-height,100dvh)!important;border-radius:0!important
+    top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;width:100vw!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;
+    min-height:0!important;max-height:var(--aym-visible-height,100vh)!important;max-height:var(--aym-visible-height,100dvh)!important;border-radius:0!important
   }
 }
 </style>
@@ -50276,7 +50281,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   .sync-status-popover[hidden] { display:none!important; }
   .sync-status-popover {
     position:fixed!important;z-index:950;display:flex;align-items:flex-start;gap:11px;
-    box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+    box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
     overflow:auto;padding:14px 16px;border:1px solid #D7E4DC;border-radius:14px;
     background:#FFFFFF;color:#19372C;box-shadow:0 14px 34px rgba(18,52,38,.20);
     font-family:var(--font,Inter,system-ui,sans-serif);font-size:.82rem;font-weight:500;
@@ -50319,8 +50324,8 @@ html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 /* html level horizontal clip — stray absolute/fixed elements cannot cause horizontal scroll,
    while vertical root scrolling works normally whenever modals/fullscreen views are closed. */
-html{overflow-x:clip !important;overflow-y:auto}
-body{overflow-x:clip !important}
+html{overflow-x:hidden !important;overflow-x:clip !important;overflow-y:auto}
+body{overflow-x:hidden !important;overflow-x:clip !important}
 
 /* Login: the organisation mark and name are deliberately prominent. */
 body.ns2026 .login-card .login-logo{
@@ -50394,7 +50399,7 @@ body.ns2026{
 }
 body.ns2026 #loginOverlay.login-overlay{
   flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;min-height:100vh!important;min-height:100dvh!important;height:100dvh!important;
+  width:100%!important;min-height:100vh!important;min-height:100vh!important;min-height:100dvh!important;height:100dvh!important;
   margin:0!important;padding:28px 16px!important;
   background:radial-gradient(ellipse at 50% 42%,rgba(182,217,213,.42) 0%,rgba(252,249,242,0) 62%),var(--cn-bg)!important;
   overflow-y:auto!important;
@@ -50403,7 +50408,7 @@ body.ns2026 .ns-login-brand{display:none!important}
 body.ns2026 .login-card{
   position:relative!important;display:block;
   width:min(100%,460px)!important;max-width:460px!important;
-  height:auto!important;min-height:0!important;max-height:calc(100dvh - 40px)!important;
+  height:auto!important;min-height:0!important;max-height:calc(100vh - 40px)!important;max-height:calc(100dvh - 40px)!important;
   margin:auto!important;padding:30px 32px 26px!important;
   background:var(--cn-card)!important;border:1px solid rgba(11,86,82,.10)!important;
   border-radius:20px!important;
@@ -50655,7 +50660,7 @@ body.ns2026 .view-entry-actions {
 }
 
 /* ---------- C. No horizontal page overflow anywhere ---------- */
-body.ns2026 { overflow-x: clip !important; }
+body.ns2026 { overflow-x: hidden !important;overflow-x: clip !important; }
 
 /* ---------- D. Top bar stays a tidy single row on every screen ---------- */
 body.ns2026 .header-actions {
@@ -51016,7 +51021,7 @@ body.ns2026 #settingsNav button {
   text-overflow: ellipsis !important;
 }
 @media (max-width: 699.98px) {
-  body.ns2026 #settingsNav { max-height: 44dvh !important; overflow-y: auto !important; }
+  body.ns2026 #settingsNav { max-height:44vh !important;max-height:44dvh !important; overflow-y: auto !important; }
   body.ns2026 .settings-section-heading h2 { white-space: normal !important; }
 }
 
@@ -51141,7 +51146,7 @@ body #settingsModal .cloud-config .q4.aymui-syncgrid{
   overflow:visible !important;
 }
 body #settingsModal .cloud-config .q4 > .field-row,
-body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){
+body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle),body #settingsModal .cloud-config .q4 > .field-row.aym-has-auto-sync-toggle{
   display:flex !important;
   flex-direction:column !important;
   align-items:center !important;
@@ -51205,14 +51210,14 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
   body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.66rem !important; }
   body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ font-size:.63rem !important; }
   body #settingsModal .cloud-config .q4 > .field-row,
-  body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){ padding:9px 6px 10px !important; }
+  body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle),body #settingsModal .cloud-config .q4 > .field-row.aym-has-auto-sync-toggle{ padding:9px 6px 10px !important; }
 }
 /* ≤640px — 2×3 clean mobile grid with readable labels & notes, zero horizontal scroll */
 @media (max-width:640px){
   body #settingsModal .cloud-config .q4,
   body #settingsModal .cloud-config .q4.aymui-syncgrid{ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:8px !important; }
   body #settingsModal .cloud-config .q4 > .field-row,
-  body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle){
+  body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle),body #settingsModal .cloud-config .q4 > .field-row.aym-has-auto-sync-toggle{
     min-height:96px !important;
     gap:6px !important;
     padding:10px 8px !important;
@@ -53085,6 +53090,73 @@ body #settingsAccounts .aq-group-hint {
     enhanceFeeModule: enhanceFeeModule,
     fmtYM: fmtYM
   };
+})();
+</script>
+
+<script id="aym-mobile-compatibility-js">
+(function () {
+  'use strict';
+  var body = document.body;
+  if (!body) return;
+  var searchDialog = document.getElementById('wsSearchDialog');
+  if (searchDialog && typeof searchDialog.showModal !== 'function') {
+    searchDialog.showModal = function () {
+      this.open = true;
+      this.setAttribute('open', '');
+      this.classList.add('ws-dialog-fallback-open');
+    };
+    if (typeof searchDialog.close !== 'function') searchDialog.close = function () {
+      if (!this.open) return;
+      this.open = false;
+      this.removeAttribute('open');
+      this.classList.remove('ws-dialog-fallback-open');
+      var closeEvent = document.createEvent('Event');
+      closeEvent.initEvent('close', false, false);
+      this.dispatchEvent(closeEvent);
+    };
+  }
+  function mark(node, className, enabled) {
+    if (!node || !node.classList) return;
+    if (enabled && !node.classList.contains(className)) node.classList.add(className);
+    else if (!enabled && node.classList.contains(className)) node.classList.remove(className);
+  }
+  function syncChecked() {
+    var options = document.querySelectorAll('#entryPenaltyPicker .loan-penalty-options label, #settingsAccounts .aq-option, .aympo-opt');
+    for (var i = 0; i < options.length; i++) mark(options[i], 'aym-has-checked', !!options[i].querySelector('input:checked'));
+  }
+  function markAncestors(id, className, enabled) {
+    var node = document.getElementById(id);
+    while (node && node !== body) {
+      mark(node, className, enabled);
+      node = node.parentElement;
+    }
+  }
+  function sync() {
+    var versionSubs = document.querySelectorAll('.header .logo .brand .sub');
+    for (var i = 0; i < versionSubs.length; i++) mark(versionSubs[i], 'aym-has-version-chip', !!versionSubs[i].querySelector('.aym-ver-chip'));
+    var autoRows = document.querySelectorAll('#settingsModal .cloud-config .field-row');
+    for (var j = 0; j < autoRows.length; j++) mark(autoRows[j], 'aym-has-auto-sync-toggle', !!autoRows[j].querySelector('.auto-sync-toggle'));
+    var nav = document.getElementById('settingsNav');
+    var sidebar = document.querySelector('.settings-sidebar');
+    mark(sidebar, 'aym-menu-open', !!(nav && nav.classList.contains('ws-menu-open')));
+    var partyView = document.getElementById('viewPartyDashboard');
+    mark(body, 'aym-party-dashboard-active', !!(partyView && partyView.classList.contains('active')));
+    var messagesView = document.getElementById('viewMessages');
+    mark(body, 'aym-messages-active', !!(messagesView && messagesView.classList.contains('active')));
+    var fsLock = body.classList.contains('aym-fs-scroll-lock');
+    markAncestors('loanFormEditorView', 'aym-has-loan-form-editor', fsLock);
+    markAncestors('gcEditorView', 'aym-has-gc-editor', fsLock);
+    syncChecked();
+  }
+  sync();
+  document.addEventListener('change', syncChecked, true);
+  if (typeof MutationObserver === 'function') {
+    var observer = new MutationObserver(sync);
+    var targets = [body, document.getElementById('settingsNav'), document.getElementById('viewPartyDashboard'), document.getElementById('viewMessages')];
+    for (var k = 0; k < targets.length; k++) if (targets[k]) observer.observe(targets[k], {attributes: true, attributeFilter: ['class']});
+    var dynamicRoots = [document.getElementById('entryPenaltyPicker'), document.getElementById('settingsAccounts'), document.querySelector('.aympo-picks'), document.querySelector('#settingsModal .cloud-config')];
+    for (var r = 0; r < dynamicRoots.length; r++) if (dynamicRoots[r]) observer.observe(dynamicRoots[r], {childList: true, subtree: true});
+  }
 })();
 </script>
 </body>

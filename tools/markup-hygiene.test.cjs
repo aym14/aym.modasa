@@ -145,7 +145,7 @@ check('the two dead party-login copies stay deleted', () => {
 });
 
 /* 8 ------------------------------------------------------------------ */
-check('the UI polish layer is present, last in <head>, and carries no copy', () => {
+check('the UI polish layer stays inside <head>, followed only by the final mobile compatibility layer', () => {
   const OPEN = '<style id="aym-ui-polish">';
   for (const f of [path.join(ROOT, 'site', 'index.html'), path.join(ROOT, 'index.html')]) {
     const doc = fs.readFileSync(f, 'utf8');
@@ -154,7 +154,9 @@ check('the UI polish layer is present, last in <head>, and carries no copy', () 
     const headEnd = doc.indexOf('</head>');
     const close = doc.indexOf('</style>', at);
     assert(close < headEnd, 'the polish layer must live inside <head>');
-    assert(doc.lastIndexOf('</style>', headEnd) === close, 'the polish layer must be the last <style> in <head>, or a theme block would win');
+    const compatOpen = doc.lastIndexOf('<style id="aym-mobile-compatibility">', headEnd);
+    const compatClose = compatOpen < 0 ? -1 : doc.indexOf('</style>', compatOpen);
+    assert(compatOpen > close && compatClose < headEnd && doc.lastIndexOf('</style>', headEnd) === compatClose, 'the mobile compatibility layer must be the final <style> in <head>');
     const block = doc.slice(at, close).replace(/\/\*[\s\S]*?\*\//g, '');
     assert(!/content\s*:/.test(block), 'the polish layer must not inject text through content:');
     assert(!/<\/(?!style)/i.test(block) && !/<(?!\/?style)[a-z]/i.test(block), 'the polish layer must not open or close any other element');
