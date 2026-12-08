@@ -4,7 +4,7 @@ Ansar Yuva Mandal Modasa — Smart Ledger. A single-page, offline-first PWA for 
 lending ledger, written in Gujarati and translated in the browser (**ગુજરાતી · English · हिंदी**),
 with a Supabase backend, an optional self-hosted Node server, and a Party (member) portal.
 
-> **Version:** `1.2.177` — see [`package.json`](package.json). `tools/security-headers.test.cjs`
+> **Version:** `1.2.178` — see [`package.json`](package.json). `tools/security-headers.test.cjs`
 > fails if `package.json`, `site/index.html` (`APP.version` and the visible chip) and `site/sw.js`
 > ever disagree, so this number is the only one that has to be updated.
 
