@@ -280,10 +280,11 @@ check('કાર્ડ ફક્ત એડમિનને દેખાય (પ�
 
 check('ખાલી / ડિલીટ થયેલું ડિવાઇસ તરફ કોઈ રસ્તો નથી (કોઈ auto-promote નહીં)', () => {
   assert(!/nsFullPush\(\s*true\s*\);\s*\/\* auto/.test(HTML), 'sanity');
-  /* પુશ હજી પણ એક જ જગ્યાએથી જાય — બીજી કોઈ લખાણ-જગ્યા ઉમેરાઈ નથી */
+  /* એક જ CAS writer વપરાય છે: સામાન્ય merge push અને Party-email-only fallback. */
   const defs = (CODE.match(/function nsPutCloudRecord\(/g) || []).length;
   const uses = (CODE.match(/await nsPutCloudRecord\(/g) || []).length;
-  assert(defs === 1 && uses === 1, 'cloud write must stay defined once and called from one place, got ' + defs + '/' + uses);
+  const directEmailWrite = CODE.includes("await nsPutCloudRecord(record, '', current.updatedAt)");
+  assert(defs === 1 && uses === 2 && directEmailWrite, 'the shared CAS cloud writer must have exactly one normal and one targeted email call site, got ' + defs + '/' + uses);
 });
 
 /* ---------------------------------------------------------------- *

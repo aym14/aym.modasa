@@ -410,6 +410,11 @@ assert.ok(/if \(emailChanged\)[\s\S]*?provider !== 'supabase'[\s\S]*?window\.nsF
   'a changed Party email must force a Supabase snapshot sync instead of waiting silently for Auto Sync');
 assert.ok(editPartyFn.includes('window.nsFetchCloudRecord()') && /savedEmail !== email/.test(editPartyFn),
   'a successful push is not enough: the edited Party email must be read back from the cloud ledger before success is reported');
+assert.ok(editPartyFn.includes('window.nsSavePartyEmail(id, email)'),
+  'if the generic merge push misses the email, the editor must retry it through a targeted snapshot write');
+const directPartyEmailSave = html.slice(html.indexOf('async function nsSavePartyEmail(partyId, email){'), html.indexOf('/* ---------- "ક્લાઉડ સાથે વાત થઈ નથી"'));
+assert.ok(directPartyEmailSave.includes("await nsPutCloudRecord(record, '', current.updatedAt)") && directPartyEmailSave.includes('nsBaseSave(verified.record)'),
+  'the targeted Party email write must use snapshot CAS and update the verified sync base');
 assert.ok(editPartyFn.includes('ત્યાં સુધી OTP નહીં આવે') && editPartyFn.includes('OTP મંગાવશો નહીં'),
   'failed or unverified Supabase sync must explain that OTP will not arrive yet');
 
