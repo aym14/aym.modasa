@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0hKJx0DWv6AEZsoO6ulnxWyhST4LmppQ1z6p1umLoAs=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LazkHN/MOl6ZHXRaNetJY8DBA3ki0D+6xqmYkIvCt68=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-OUTKCSdukCmcFMptB0zc+Dq+pmmCF9SxZbtXweMNWmk=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-URY4Dknqj4YWHpSDx9JvWjkB9JX5eqt98WvfCNUhhHw=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-bzX7UZGo55cEEJ/l5qvak2x00E4HZQhzu1D3mEWHjsQ=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-ocFghzF1tshiAIrHnPkPjkJAblFhCgjWJGvhZ9s45Dg=' 'sha256-pGJ85kmpkjimnasR6R2g1hWZ626N13ZREMNHfwG1/ws=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0hKJx0DWv6AEZsoO6ulnxWyhST4LmppQ1z6p1umLoAs=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LazkHN/MOl6ZHXRaNetJY8DBA3ki0D+6xqmYkIvCt68=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-OUTKCSdukCmcFMptB0zc+Dq+pmmCF9SxZbtXweMNWmk=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RHOvDosKzxOaE/ESsNZ8da4BFggaZR0HE9+IB+rtPDQ=' 'sha256-RPhb4XOM4LL1JRlbIgI7RBJvtVCWy9TYHfvIx4V+vFg=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-bzX7UZGo55cEEJ/l5qvak2x00E4HZQhzu1D3mEWHjsQ=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-hQVo/sfgYXzZYwgz/IImYCutISwqqBzwVMNZEzcHfm8=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-ocFghzF1tshiAIrHnPkPjkJAblFhCgjWJGvhZ9s45Dg=' 'sha256-pGJ85kmpkjimnasR6R2g1hWZ626N13ZREMNHfwG1/ws=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -51308,7 +51308,7 @@ body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
 .aym-mf-year-btn{border:0;background:transparent;color:#0F2B2A;border-radius:999px;min-width:30px;min-height:30px;padding:0 7px;font-size:.92rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;transition:background .15s,color .15s}
 .aym-mf-year-btn:hover:not(:disabled){background:#E6F4F1;color:#0E7569}
 .aym-mf-year-btn:disabled{opacity:.35;cursor:not-allowed}
-.aym-mf-year-val{min-width:46px;text-align:center;font-size:.82rem;font-weight:800;color:#0F2B2A}
+.aym-mf-year-val{min-width:132px;text-align:center;font-size:.74rem;font-weight:800;color:#0F2B2A;white-space:nowrap}
 .aym-mf-today-btn{padding:5px 9px;border-radius:999px;border:1px solid #0E7569;background:#fff;color:#0E7569;font-size:.67rem;font-weight:700;cursor:pointer;min-height:30px}
 .aym-mf-today-btn:hover{background:#0E7569;color:#fff}
 .aym-mf-other-years{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:9px;font-size:.69rem;color:#526663}
@@ -51925,8 +51925,9 @@ body #settingsAccounts .aq-group-hint {
       'આગળનો': 'Upcoming',
       'ચાલુ': 'Now',
       'આ વર્ષ': 'This year',
-      'પાછલું વર્ષ': 'Previous year',
-      'આગળનું વર્ષ': 'Next year',
+      'ચાલુ નાણાકીય વર્ષ': 'This financial year',
+      'પાછલું નાણાકીય વર્ષ': 'Previous financial year',
+      'આગળનું નાણાકીય વર્ષ': 'Next financial year',
       'ખોલો': 'Expand',
       'સંકોચો': 'Collapse',
       'વિગત ખોલો': 'Expand details',
@@ -51964,8 +51965,9 @@ body #settingsAccounts .aq-group-hint {
       'આગળનો': 'आगामी',
       'ચાલુ': 'चालू',
       'આ વર્ષ': 'इस वर्ष',
-      'પાછલું વર્ષ': 'पिछला वर्ष',
-      'આગળનું વર્ષ': 'अगला वर्ष',
+      'ચાલુ નાણાકીય વર્ષ': 'वर्तमान वित्त वर्ष',
+      'પાછલું નાણાકીય વર્ષ': 'पिछला वित्त वर्ष',
+      'આગળનું નાણાકીય વર્ષ': 'अगला वित्त वर्ष',
       'ખોલો': 'खोलें',
       'સંકોચો': 'समेटें',
       'વિગત ખોલો': 'विवरण खोलें',
@@ -52009,13 +52011,31 @@ body #settingsAccounts .aq-group-hint {
   }
   var DEFAULT_RATE = 200;
 
+  function financialYearStartYear(ym) {
+    var value = isValidYM(ym) ? ym : currentYM();
+    var year = parseInt(value.slice(0, 4), 10) || new Date().getFullYear();
+    var month = parseInt(value.slice(5, 7), 10) || 1;
+    return month >= 4 ? year : year - 1;
+  }
+
+  function formatFinancialYear(startYear) {
+    var endShort = String((Number(startYear) + 1) % 100);
+    if (endShort.length < 2) endShort = '0' + endShort;
+    var range = String(startYear) + '–' + endShort;
+    var lang = curLang();
+    if (lang === 'en') return 'FY ' + range;
+    if (lang === 'hi') return 'वित्त वर्ष ' + range;
+    return 'નાણાકીય વર્ષ ' + range;
+  }
+
+  var currentFinancialYear = financialYearStartYear(currentYM());
   var uiState = {
     manualMonths: null, // null = auto mode, Array<string> = user customized months
     lastContextKey: '',
-    ledgerYear: new Date().getFullYear(),
-    portalYear: new Date().getFullYear(),
-    moduleYear: new Date().getFullYear(),
-    paYear: new Date().getFullYear(),
+    ledgerYear: currentFinancialYear,
+    portalYear: currentFinancialYear,
+    moduleYear: currentFinancialYear,
+    paYear: currentFinancialYear,
     modulePartyId: '',
     selectedMonth: Object.create(null),
     collapsed: Object.create(null),
@@ -52529,15 +52549,20 @@ body #settingsAccounts .aq-group-hint {
   }
 
   function getYearBounds(ledger) {
-    var curYear = parseInt(String(ledger.asOfMonth || currentYM()).slice(0, 4), 10) || new Date().getFullYear();
-    var startYear = parseInt(String(ledger.startMonth || currentYM()).slice(0, 4), 10) || curYear;
+    var curYear = financialYearStartYear(ledger.asOfMonth || currentYM());
+    var startYear = financialYearStartYear(ledger.startMonth || currentYM());
     var maxYear = curYear + 1;
     (ledger.advanceMonths || []).forEach(function (a) {
-      var ay = parseInt(String(a.month || '').slice(0, 4), 10);
+      var ay = financialYearStartYear(a && a.month);
       if (ay && ay > maxYear) maxYear = ay;
     });
     var minYear = Math.min(startYear, curYear - 1);
     return { minYear: Math.max(2000, minYear), maxYear: Math.min(2099, maxYear), curYear: curYear };
+  }
+
+  function financialYearMonth(year, month) {
+    var calendarYear = Number(year) + (month <= 3 ? 1 : 0);
+    return String(calendarYear) + '-' + (month < 10 ? '0' + month : String(month));
   }
 
   function buildPartyFeeCardHtml(ledger, year, opts) {
@@ -52548,16 +52573,17 @@ body #settingsAccounts .aq-group-hint {
     var isCollapsed = opts.collapsible === false ? false : !!uiState.collapsed[scope];
     var selKey = scope + ':' + String(ledger.partyId || '');
     var selectedYm = uiState.selectedMonth[selKey] || '';
-    if (selectedYm && selectedYm.slice(0, 4) !== String(activeYear)) selectedYm = '';
+    if (selectedYm && financialYearStartYear(selectedYm) !== activeYear) selectedYm = '';
 
-    // Cross-year due jump chips ONLY for years other than activeYear (removes duplicate 12 chips!)
+    // Group outstanding months by Indian financial year (April to March).
     var otherYearMap = Object.create(null);
     (ledger.dueMonths || []).forEach(function (d) {
-      var dy = String(d.month || '').slice(0, 4);
-      if (dy && dy !== String(activeYear)) {
-        if (!otherYearMap[dy]) otherYearMap[dy] = { count: 0, total: 0 };
-        otherYearMap[dy].count += 1;
-        otherYearMap[dy].total = round2(otherYearMap[dy].total + d.due);
+      var dy = financialYearStartYear(d.month);
+      if (dy !== activeYear) {
+        var key = String(dy);
+        if (!otherYearMap[key]) otherYearMap[key] = { count: 0, total: 0 };
+        otherYearMap[key].count += 1;
+        otherYearMap[key].total = round2(otherYearMap[key].total + d.due);
       }
     });
     var otherYears = Object.keys(otherYearMap).sort();
@@ -52565,7 +52591,7 @@ body #settingsAccounts .aq-group-hint {
       ? '<div class="aym-mf-other-years"><span>' + escHtml(mfT('અન્ય વર્ષ બાકી:')) + '</span>' + otherYears.map(function (dy) {
           var info = otherYearMap[dy];
           return '<button type="button" class="aym-mf-year-jump" data-mf-year-set="' + escHtml(dy) + '" data-mf-scope="' + escHtml(scope) + '">' +
-            escHtml(dy) + ': ' + info.count + ' ' + escHtml(mfT('મહિના')) + ' (' + fmtAmtLocal(info.total) + ') →</button>';
+            escHtml(formatFinancialYear(dy)) + ': ' + info.count + ' ' + escHtml(mfT('મહિના')) + ' (' + fmtAmtLocal(info.total) + ') →</button>';
         }).join('') + '</div>'
       : '';
 
@@ -52574,8 +52600,9 @@ body #settingsAccounts .aq-group-hint {
     var yrApplicable = 0, yrExpected = 0, yrPaidFullAmt = 0, yrPaidPartialAmt = 0, yrDueAmt = 0;
     var selectedInfo = null;
 
-    for (var m = 1; m <= 12; m++) {
-      var ym = activeYear + '-' + (m < 10 ? '0' + m : String(m));
+    for (var slot = 0; slot < 12; slot++) {
+      var m = ((slot + 3) % 12) + 1; // April through March
+      var ym = financialYearMonth(activeYear, m);
       var rate = round2(ledger.rateFn(ym));
       var paid = round2(ledger.paidByMonth[ym] || 0);
       var due = 0;
@@ -52686,11 +52713,11 @@ body #settingsAccounts .aq-group-hint {
             '<div class="aym-mf-progress-meta">' + progressCaption + '</div>' +
           '</div>' +
           '<div class="aym-mf-year-controls">' +
-            (activeYear !== bounds.curYear ? '<button type="button" class="aym-mf-today-btn" data-mf-year-set="' + bounds.curYear + '" data-mf-scope="' + escHtml(scope) + '">' + escHtml(mfT('આ વર્ષ')) + '</button>' : '') +
+            (activeYear !== bounds.curYear ? '<button type="button" class="aym-mf-today-btn" data-mf-year-set="' + bounds.curYear + '" data-mf-scope="' + escHtml(scope) + '">' + escHtml(mfT('ચાલુ નાણાકીય વર્ષ')) + '</button>' : '') +
             '<div class="aym-mf-year-nav">' +
-              '<button type="button" class="aym-mf-year-btn" data-mf-year-delta="-1" data-mf-scope="' + escHtml(scope) + '" aria-label="' + escHtml(mfT('પાછલું વર્ષ')) + '"' + (activeYear <= bounds.minYear ? ' disabled' : '') + '>‹</button>' +
-              '<span class="aym-mf-year-val">' + escHtml(String(activeYear)) + '</span>' +
-              '<button type="button" class="aym-mf-year-btn" data-mf-year-delta="1" data-mf-scope="' + escHtml(scope) + '" aria-label="' + escHtml(mfT('આગળનું વર્ષ')) + '"' + (activeYear >= bounds.maxYear ? ' disabled' : '') + '>›</button>' +
+              '<button type="button" class="aym-mf-year-btn" data-mf-year-delta="-1" data-mf-scope="' + escHtml(scope) + '" aria-label="' + escHtml(mfT('પાછલું નાણાકીય વર્ષ')) + '"' + (activeYear <= bounds.minYear ? ' disabled' : '') + '>‹</button>' +
+              '<span class="aym-mf-year-val" aria-label="' + escHtml(formatFinancialYear(activeYear)) + '">' + escHtml(formatFinancialYear(activeYear)) + '</span>' +
+              '<button type="button" class="aym-mf-year-btn" data-mf-year-delta="1" data-mf-scope="' + escHtml(scope) + '" aria-label="' + escHtml(mfT('આગળનું નાણાકીય વર્ષ')) + '"' + (activeYear >= bounds.maxYear ? ' disabled' : '') + '>›</button>' +
             '</div>' +
           '</div>' +
         '</div>' +

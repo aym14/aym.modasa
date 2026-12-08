@@ -95,13 +95,25 @@ const uiEntries = [
   { id: 'u2', partyId: 'p1', categoryId: 'cat-fee', type: 'income', date: '2026-02-12', voucherNo: 'V11', description: 'ફેબ્રુ અધૂરી', amount: 100, feeAllocations: [{ month: '2026-02', amount: 100 }] }
 ];
 const uiLedger = mf.computePartyFeeLedger('p1', { entries: uiEntries, asOfMonth: '2026-03' });
-const cardGu = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'module' });
+const cardGu = mf.buildPartyFeeCardHtml(uiLedger, 2025, { scope: 'module' });
 assert(!cardGu.includes('aym-mf-due-list'), 'duplicate 12-chip due row must stay removed');
 assert(!/[🟢🔴🟡🔵]/.test(cardGu), 'must use flat CSS legend dots instead of 3D emojis');
-assert(cardGu.includes('data-mf-year-set="2025"'), 'cross-year jump chip shown when prior year has dues');
+assert(cardGu.includes('data-mf-year-set="2024"') && cardGu.includes('નાણાકીય વર્ષ 2024–25'), 'cross-year due jump groups months by financial year');
 assert(cardGu.includes('₹100 / ₹200'), 'partial month must show paid / rate');
 assert(cardGu.includes('is-current') && cardGu.includes('ચાલુ'), 'current month must be highlighted');
-assert(cardGu.includes('જમા (1)') && cardGu.includes('અધૂરું (1)') && cardGu.includes('બાકી (1)'), 'legend counts must match displayed year');
+assert(cardGu.includes('જમા (1)') && cardGu.includes('અધૂરું (1)') && cardGu.includes('બાકી (10)'), 'legend counts must match the April–March financial year');
+assert(cardGu.indexOf('data-mf-month="2025-04"') < cardGu.indexOf('data-mf-month="2026-01"'), 'financial-year months start in April and continue through March');
+
+const fyLedger = mf.computePartyFeeLedger('p1', {
+  asOfMonth: '2026-12',
+  parties: [{ id: 'p1', name: 'A', feeStartMonth: '2026-04' }],
+  entries: []
+});
+const fyCard = mf.buildPartyFeeCardHtml(fyLedger, 2026, { scope: 'module' });
+assert(fyCard.includes('નાણાકીય વર્ષ 2026–27'), 'the selector labels the selected Indian financial year');
+assert(fyCard.indexOf('data-mf-month="2026-04"') < fyCard.indexOf('data-mf-month="2026-12"') && fyCard.indexOf('data-mf-month="2026-12"') < fyCard.indexOf('data-mf-month="2027-01"') && fyCard.indexOf('data-mf-month="2027-03"') > fyCard.indexOf('data-mf-month="2027-01"'), 'FY 2026–27 displays Apr 2026 through Mar 2027 in order');
+const priorFyCard = mf.buildPartyFeeCardHtml(fyLedger, 2025, { scope: 'module' });
+assert(priorFyCard.includes('ચાલુ નાણાકીય વર્ષ') && priorFyCard.includes('data-mf-year-set="2026"'), 'the year control jumps directly to the current financial year');
 assert.strictEqual(uiLedger.entriesByMonth['2026-01'][0].voucherNo, 'V10', 'entriesByMonth must retain voucher metadata');
 
 // 7. Interactive month detail strip, year switcher & collapse toggle via handleScopedClick
@@ -120,12 +132,12 @@ const fakeEvt = (attrs) => ({
 let rerendered = 0;
 assert.strictEqual(mf.handleScopedClick(fakeEvt({ mfMonth: '2026-01', mfScope: 'module', mfParty: 'p1' }), () => { rerendered += 1; }), true);
 assert.strictEqual(rerendered, 1, 'month tap triggers rerender');
-const cardWithDetail = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'module' });
+const cardWithDetail = mf.buildPartyFeeCardHtml(uiLedger, 2025, { scope: 'module' });
 assert(cardWithDetail.includes('aym-mf-detail') && cardWithDetail.includes('#V10'), 'selected month opens inline payment detail strip with voucher');
 mf.handleScopedClick(fakeEvt({ mfAction: 'close-detail', mfScope: 'module', mfParty: 'p1' }), () => {});
-assert(!mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'module' }).includes('aym-mf-detail '), 'closing detail hides inline strip');
+assert(!mf.buildPartyFeeCardHtml(uiLedger, 2025, { scope: 'module' }).includes('aym-mf-detail '), 'closing detail hides inline strip');
 mf.handleScopedClick(fakeEvt({ mfAction: 'toggle-collapse', mfScope: 'module' }), () => {});
-assert(mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'module' }).includes('is-collapsed'), 'collapse toggle collapses body');
+assert(mf.buildPartyFeeCardHtml(uiLedger, 2025, { scope: 'module' }).includes('is-collapsed'), 'collapse toggle collapses body');
 mf.handleScopedClick(fakeEvt({ mfAction: 'toggle-collapse', mfScope: 'module' }), () => {});
 
 // 8. Option A placement: Party Home shows compact 1-line strip (no 12-month grid), Ledger module & Party Accounts modal host the full card
@@ -198,12 +210,12 @@ assert(html.includes('AYM_MEMBER_FEE.adoptConfig'), 'cloud apply, backup restore
 // 10. EN & HI localization (zero Gujarati glyphs leaked in EN/HI cards)
 let activeLang = 'en';
 sandbox.aymGetLang = () => activeLang;
-const cardEn = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'pa', title: 'મારી માસિક સભ્ય ફી સ્થિતિ' });
-assert(cardEn.includes('My Monthly Member Fee Status') && cardEn.includes('Jan') && cardEn.includes('Dec') && cardEn.includes('Paid (1)'), 'EN card translates title, months, and legend');
+const cardEn = mf.buildPartyFeeCardHtml(uiLedger, 2025, { scope: 'pa', title: 'મારી માસિક સભ્ય ફી સ્થિતિ' });
+assert(cardEn.includes('My Monthly Member Fee Status') && cardEn.includes('Jan') && cardEn.includes('Dec') && cardEn.includes('Paid (1)') && cardEn.includes('FY 2025–26'), 'EN card translates title, financial year, months, and legend');
 assert(!/[\u0A80-\u0AFF]/.test(cardEn), 'EN card leaks zero Gujarati glyphs');
 activeLang = 'hi';
-const cardHi = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'pa', title: 'મારી માસિક સભ્ય ફી સ્થિતિ' });
-assert(cardHi.includes('मेरी मासिक सदस्य फीस स्थिति') && cardHi.includes('दिस'), 'HI card translates title and months');
+const cardHi = mf.buildPartyFeeCardHtml(uiLedger, 2025, { scope: 'pa', title: 'મારી માસિક સભ્ય ફી સ્થિતિ' });
+assert(cardHi.includes('मेरी मासिक सदस्य फीस स्थिति') && cardHi.includes('दिस') && cardHi.includes('वित्त वर्ष 2025–26'), 'HI card translates title, financial year, and months');
 assert(!/[\u0A80-\u0AFF]/.test(cardHi), 'HI card leaks zero Gujarati glyphs');
 
 // 11. Cloud Party SQL projection migration contract + entry remarks in detail strip
