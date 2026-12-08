@@ -82,7 +82,7 @@ assert.match(html, /__aymPartySent/, 'unsent Party replies must survive a live p
 assert.match(html, /deliveredVia: 'party-request'/, 'Cloud Party message replies must use the secured request RPC');
 assert.match(v113Source, /window\.aymStampUpdatedScan = function/, 'updatedAt must be stamped on every local write');
 assert.match(html, /if \(!nsInCloudPersist && typeof window\.aymStampUpdatedScan === 'function'\)/, 'cloud-applied data must not be re-stamped as a local edit');
-assert.match(html, /const source = \$\('#profileModal'\)\?\.style\.display === 'flex' \? 'profile'/, 'profile save must read only the visible editor');
+assert.ok(html.includes("const source = (()=>{var _$;return (_$=$('#profileModal'))==null?void 0:_$.style.display;})() === 'flex'"), 'profile save must read only the visible editor without optional chaining');
 assert.match(html, /window\.AYMPO\.changePartyPassword\(newPw\)/, 'Party profile save must be able to change the cloud password');
 assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /loanRecordId: form\.loanRecordId \|\| ''/, 'guarantor request must carry the loan identity');
 assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /function openApplicationInLedger\(row\)/, 'Admin must be able to open a Party application in the ledger form');

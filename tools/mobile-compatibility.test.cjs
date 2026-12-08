@@ -1,0 +1,84 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { JSDOM } = require('jsdom');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
+const worker = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
+
+assert.match(html, /<meta name="color-scheme" content="light">/, 'phone browsers must not force a dark page palette');
+assert.match(html, /id="aym-mobile-compatibility"/, 'the final head contains the mobile CSS compatibility layer');
+assert.match(html, /overflow-x:\s*hidden\s*!important;\s*overflow-x:\s*clip\s*!important/, 'the old overflow fallback comes before clip');
+assert.ok((html.match(/-webkit-backdrop-filter\s*:/g) || []).length >= 20, 'WebKit blur declarations are present');
+assert.ok((html.match(/\d*\.?\d+vh\b/g) || []).length >= (html.match(/\d*\.?\d+dvh\b/g) || []).length, 'viewport-height fallbacks cover dynamic viewport declarations');
+assert.match(html, /@media screen and \(max-width: 360px\)/, '360px micro-layout is present');
+assert.match(html, /@media screen and \(max-width: 320px\)/, '320px micro-layout is present');
+assert.match(html, /font-size:\s*16px\s*!important/, 'mobile inputs avoid iOS auto-zoom');
+
+let insetCount = 0;
+for (const match of html.matchAll(/\binset\s*:\s*0\s*(?:!important)?/g)) {
+  insetCount++;
+  const before = html.slice(Math.max(0, match.index - 180), match.index);
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    assert.match(before, new RegExp(`\\b${side}\\s*:\\s*0\\s*(?:!important)?\\s*;`), `inset fallback is missing ${side} before ${match[0]}`);
+  }
+}
+assert.ok(insetCount >= 20, 'the compatibility audit still covers the app overlay positioning rules');
+
+for (const fallback of [
+  '.aym-has-checked', '.aym-menu-open', '.aym-has-version-chip',
+  '.aym-party-dashboard-active', '.aym-has-auto-sync-toggle',
+  '.aym-has-loan-form-editor', '.aym-has-gc-editor', '.aym-messages-active'
+]) assert.ok(html.includes(fallback), `:has() fallback class ${fallback} is wired`);
+assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
+assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
+assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
+assert.match(worker, /v1\.2\.176-mobile-compat-1/, 'the service-worker shell cache is bumped for updated offline assets');
+
+/* Parse each executable inline script after the ES2018 compatibility pass. */
+for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+  const attrs = match[1];
+  if (/\bsrc\s*=/.test(attrs) || /type\s*=\s*["']application\/json/i.test(attrs)) continue;
+  assert.doesNotThrow(() => new vm.Script(match[2]), 'inline script parses without unsupported optional chaining syntax');
+}
+
+const shimMatch = /<script id="aym-mobile-compatibility-js">([\s\S]*?)<\/script>/.exec(html);
+assert.ok(shimMatch, 'the runtime fallback-class shim is present');
+const dom = new JSDOM(`<!doctype html><body class="ns2026 aym-fs-scroll-lock">
+  <div class="header"><div class="logo"><div class="brand"><span class="sub"><span class="aym-ver-chip"></span></span></div></div></div>
+  <div class="settings-sidebar"><nav id="settingsNav" class="ws-menu-open"></nav></div>
+  <div id="settingsModal"><div class="cloud-config"><div class="field-row"><span class="auto-sync-toggle"></span></div></div></div>
+  <div id="viewPartyDashboard" class="active"></div><div id="viewMessages" class="active"></div>
+  <main><section><div id="loanFormEditorView"></div><div id="gcEditorView"></div></section></main>
+  <div id="entryPenaltyPicker"><div class="loan-penalty-options"><label><input type="checkbox" checked></label></div></div>
+  <div id="settingsAccounts"><label class="aq-option"><input type="radio" checked></label></div>
+  <label class="aympo-opt"><input type="checkbox" checked></label>
+  <dialog id="wsSearchDialog"></dialog>
+</body>`, { runScripts: 'outside-only' });
+dom.window.eval(shimMatch[1]);
+const doc = dom.window.document;
+for (const [selector, cls] of [
+  ['.header .brand .sub', 'aym-has-version-chip'],
+  ['.settings-sidebar', 'aym-menu-open'],
+  ['#settingsModal .field-row', 'aym-has-auto-sync-toggle'],
+  ['body', 'aym-party-dashboard-active'],
+  ['body', 'aym-messages-active'],
+  ['main', 'aym-has-loan-form-editor'],
+  ['main', 'aym-has-gc-editor'],
+  ['#entryPenaltyPicker label', 'aym-has-checked'],
+  ['#settingsAccounts .aq-option', 'aym-has-checked'],
+  ['.aympo-opt', 'aym-has-checked']
+]) assert.ok(doc.querySelector(selector).classList.contains(cls), `${selector} receives ${cls}`);
+const dialog = doc.getElementById('wsSearchDialog');
+assert.equal(typeof dialog.showModal, 'function', 'a showModal polyfill is installed when needed');
+dialog.showModal();
+assert.ok(dialog.classList.contains('ws-dialog-fallback-open'), 'fallback dialog opens visibly');
+dialog.close();
+assert.equal(dialog.open, false, 'fallback dialog closes cleanly');
+
+dom.window.close();
+console.log('✓ mobile compatibility: CSS fallbacks, ES2018 inline scripts, :has classes, dialog, and cache version');

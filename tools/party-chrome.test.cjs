@@ -49,8 +49,8 @@ check('એકાઉન્ટ ટૅબ એડમિનની છે — પા�
     'the decision must also reach the stylesheet as a body class');
   assert(html.includes('body.aym-party-session .ws-pagebar #accountTabsHome{display:none!important}'),
     'a rule with enough specificity must hide the tabs');
-  assert(html.includes('body:has(#viewPartyDashboard.active) .ws-pagebar #accountTabsHome{display:none!important}'),
-    'the Party dashboard on screen must never carry the tabs, whatever the role says');
+  assert(html.includes('body:has(#viewPartyDashboard.active),body.aym-party-dashboard-active .ws-pagebar #accountTabsHome{display:none!important}'),
+    'the Party dashboard on screen must never carry the tabs, including without :has() support');
   assert(/tabs\.style\.removeProperty\('display'\)/.test(syncChrome),
     'the Admin must get its own tabs back untouched');
   assert(/const admin = isAdmin\(\)/.test(syncChrome), 'the decision must come from the role');
@@ -60,7 +60,7 @@ check('એકાઉન્ટ ટૅબ એડમિનની છે — પા�
 check('દરેક વ્યૂ બદલાવે એ ગોઠવણ ચાલે છે', () => {
   const at = html.indexOf('LedgerFeatures.shell.switchView = function (viewName) {');
   assert(at > 0, 'switchView is missing');
-  const body = html.slice(at, at + 4000);
+  const body = html.slice(at, at + 7000);
   assert(/LedgerFeatures\.shell\.syncPartyChrome\(\)/.test(body),
     'switchView must settle the Party chrome on every view change');
   return 'called from switchView';
