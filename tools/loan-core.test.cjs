@@ -81,7 +81,7 @@ const core = sb.AYMLoanCore;
 
 check('the core ships and says which release it is', () => {
   assert(core, 'window.AYMLoanCore was not created');
-  assert(core.version === '1.2.176', 'the core does not name its release: ' + core.version);
+  assert(core.version === '1.2.177', 'the core does not name its release: ' + core.version);
   return core.version;
 });
 
