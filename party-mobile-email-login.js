@@ -123,7 +123,7 @@
         if(check&&check.status==='eligible'){
           var p=check.party||{};
           button.disabled=false;button.textContent='લોગિન કરો';
-          state.regForm={mobile:mobile,name:'',fatherName:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
+          state.regForm={mobile:mobile,name:'',fatherName:'',birthDate:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
           renderRegistrationFormStep(root);
           return;
         }
@@ -428,6 +428,7 @@
         mobile:mobile,
         name:unmaskText(p.name),
         fatherName:unmaskText(p.fatherName),
+        birthDate:validBirthDate(p.birthDate)?String(p.birthDate).trim():'',
         address:unmaskText(p.address),
         occupation:unmaskText(p.occupation),
         email:unmaskText(p.email),
@@ -454,6 +455,7 @@
   function renderRegistrationFormStep(root){
     var f=state.regForm||{};
     var h=f.hint||{};
+    var maxBirth=new Date().toISOString().slice(0,10);
     showError(root,'');
     setStepBadge(root,'સ્ટેપ 2 / 3 — રજિસ્ટ્રેશન ફોર્મ');
     root.querySelector('h2').textContent='પાર્ટી રજિસ્ટ્રેશન ફોર્મ ભરો';
@@ -464,6 +466,8 @@
       '<input id="aymRegName" type="text" maxlength="160" required placeholder="'+esc(hintOr(h.name,'તમારું પૂરું નામ'))+'" value="'+esc(f.name)+'">'+
       '<label for="aymRegFather">પિતા / વાલીનું નામ *</label>'+
       '<input id="aymRegFather" type="text" maxlength="160" required placeholder="'+esc(hintOr(h.fatherName,'પિતા / વાલીનું પૂરું નામ'))+'" value="'+esc(f.fatherName)+'">'+
+      '<label for="aymRegBirth">જન્મ તારીખ *</label>'+
+      '<input id="aymRegBirth" type="date" min="1900-01-01" max="'+esc(maxBirth)+'" autocomplete="bday" required value="'+esc(f.birthDate||'')+'">'+
       '<label for="aymRegAddress">સરનામું *</label>'+
       '<input id="aymRegAddress" type="text" maxlength="300" required placeholder="ગામ / વિસ્તાર / શહેર" value="'+esc(f.address)+'">'+
       '<label for="aymRegOccupation">વ્યવસાય (વૈકલ્પિક)</label>'+
@@ -480,24 +484,37 @@
     main.onclick=function(){submitRegistrationFormStep(root,this);};
     retranslate(root);
     setTimeout(function(){
-      var firstEmpty=!f.name?'#aymRegName':!f.fatherName?'#aymRegFather':!f.address?'#aymRegAddress':'#aymRegEmail';
+      var firstEmpty=!f.name?'#aymRegName':!f.fatherName?'#aymRegFather':!f.birthDate?'#aymRegBirth':!f.address?'#aymRegAddress':'#aymRegEmail';
       var el=root.querySelector(firstEmpty);if(el)el.focus();
     },25);
+  }
+
+  function validBirthDate(value){
+    var v=String(value||'').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;
+    var p=v.split('-'),y=Number(p[0]),m=Number(p[1]),d=Number(p[2]);
+    if(y<1900||m<1||m>12||d<1||d>31)return false;
+    var dt=new Date(Date.UTC(y,m-1,d));
+    if(dt.getUTCFullYear()!==y||dt.getUTCMonth()+1!==m||dt.getUTCDate()!==d)return false;
+    return v<=new Date().toISOString().slice(0,10);
   }
 
   async function submitRegistrationFormStep(root,button){
     var name=String((root.querySelector('#aymRegName')||{}).value||'').trim();
     var fatherName=String((root.querySelector('#aymRegFather')||{}).value||'').trim();
+    var birthDate=String((root.querySelector('#aymRegBirth')||{}).value||'').trim();
     var address=String((root.querySelector('#aymRegAddress')||{}).value||'').trim();
     var occupation=String((root.querySelector('#aymRegOccupation')||{}).value||'').trim();
     var email=String((root.querySelector('#aymRegEmail')||{}).value||'').trim().toLowerCase();
     showError(root,'');
     if(name.length<3){showError(root,'પાર્ટીનું પૂરું નામ (ઓછામાં ઓછા 3 અક્ષર) લખો.');return;}
     if(fatherName.length<2){showError(root,'પિતા / વાલીનું નામ લખો.');return;}
+    if(!validBirthDate(birthDate)){showError(root,'સાચી જન્મ તારીખ પસંદ કરો (1900 પહેલાંની કે ભવિષ્યની તારીખ ન ચાલે).');return;}
     if(address.length<2){showError(root,'સરનામું લખો.');return;}
     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError(root,'સાચું ઈમેલ આઇડી (Email ID) લખો, અથવા ઈમેલ ખાલી રાખો.');return;}
 
-    state.regForm={mobile:state.mobile,name:name,fatherName:fatherName,address:address,occupation:occupation,email:email};
+    var prevHint=(state.regForm&&state.regForm.hint)||{};
+    state.regForm={mobile:state.mobile,name:name,fatherName:fatherName,birthDate:birthDate,address:address,occupation:occupation,email:email,hint:prevHint};
     state.email=email;
     button.disabled=true;button.textContent=email?'સબમિટ કરી OTP મોકલાય છે…':'સબમિટ થઈ રહ્યું છે…';
     try{
@@ -507,6 +524,7 @@
         party_ref:state.partyRef||'',
         name:name,
         fatherName:fatherName,
+        birthDate:birthDate,
         address:address,
         occupation:occupation,
         email:email
@@ -552,7 +570,7 @@
       regBtn.onclick=async function(){
         regBtn.disabled=true;showError(root,'');
         try{
-          await regApi({action:'submit_form',mobile:f.mobile,name:f.name,fatherName:f.fatherName,address:f.address,occupation:f.occupation,email:f.email});
+          await regApi({action:'submit_form',mobile:f.mobile,party_ref:state.partyRef||'',name:f.name,fatherName:f.fatherName,birthDate:f.birthDate,address:f.address,occupation:f.occupation,email:f.email});
           showError(root,'✅ '+f.email+' પર નવો OTP મોકલ્યો છે.',true);
         }catch(err){
           showError(root,err&&err.code==='otp_rate_limited'?'થોડી વાર રાહ જોઈને ફરી OTP મંગાવો.':'નવો OTP મોકલી શકાયો નથી.');
@@ -588,6 +606,7 @@
         party_ref:state.partyRef||'',
         name:f.name,
         fatherName:f.fatherName,
+        birthDate:f.birthDate,
         address:f.address,
         occupation:f.occupation,
         email:f.email,
@@ -659,7 +678,7 @@
       if(!registered&&res&&res.status==='eligible'&&!String((res.party||{}).email||'').trim()){
         var p=res.party||{};
         state.partyRef=String(res.party_ref||state.partyRef||'');
-        state.regForm={mobile:mobile,name:'',fatherName:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
+        state.regForm={mobile:mobile,name:'',fatherName:'',birthDate:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
         if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
         renderRegistrationFormStep(root);
         return;
@@ -700,7 +719,7 @@
           var p=checkRes.party||{};
           state.partyRef=String(checkRes.party_ref||'');
           /* Masked server reply: only the hint is shown, never stored as input. */
-          state.regForm={mobile:mobile,name:'',fatherName:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
+          state.regForm={mobile:mobile,name:'',fatherName:'',birthDate:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
           renderRegistrationFormStep(root);
           return;
         }
