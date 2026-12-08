@@ -206,10 +206,31 @@ const cardHi = mf.buildPartyFeeCardHtml(uiLedger, 2026, { scope: 'pa', title: '�
 assert(cardHi.includes('मेरी मासिक सदस्य फीस स्थिति') && cardHi.includes('दिस'), 'HI card translates title and months');
 assert(!/[\u0A80-\u0AFF]/.test(cardHi), 'HI card leaks zero Gujarati glyphs');
 
+// 11. Cloud Party SQL projection migration contract + entry remarks in detail strip
+sandbox.aymGetLang = () => 'gu';
+const remarksLedger = mf.computePartyFeeLedger('p1', {
+  asOfMonth: '2026-02',
+  parties: [{ id: 'p1', name: 'A', feeStartMonth: '2026-01' }],
+  entries: [{ id: 'er1', partyId: 'p1', categoryId: 'cat-fee', type: 'income', amount: 200, date: '2026-01-09', voucherNo: 'R-9', remarks: 'રોકડ રસીદ' }]
+});
+assert.strictEqual(remarksLedger.entriesByMonth['2026-01'][0].description, 'રોકડ રસીદ', 'entriesByMonth reads entry remarks (falls back to description)');
+
+const portalMigPath = path.join(__dirname, '..', 'supabase', 'migrations', '202612080002_aym_party_portal_fee_and_dob.sql');
+assert(fs.existsSync(portalMigPath), 'Cloud Party portal fee/DOB migration must exist');
+const portalMig = fs.readFileSync(portalMigPath, 'utf8');
+assert(/create or replace function public\.aym_rebuild_party_portal\(\)/i.test(portalMig), 'migration replaces aym_rebuild_party_portal()');
+assert(/security definer set search_path = ''/i.test(portalMig), 'trigger stays security definer with empty search_path');
+assert(/revoke all on function public\.aym_rebuild_party_portal\(\) from public, anon, authenticated/i.test(portalMig), 'trigger execution revoked from public/anon/authenticated');
+for (const key of ["'memberFeeConfig'", "'feeAllocations'", "'birthDate'", "'monthlyFee'", "'feeStartMonth'", 'સભ્યફી', 'memberfee', 'membershipfee']) {
+  assert(portalMig.includes(key), 'portal projection migration must include ' + key);
+}
+assert(/limit 200/i.test(portalMig), 'rateHistory projection stays bounded');
+assert(!/^\s*begin\s*;/im.test(portalMig) && !/^\s*commit\s*;/im.test(portalMig), 'migration omits outer BEGIN/COMMIT');
+
 // Root and site mirror parity + wired into package.json
 const rootHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 assert.strictEqual(rootHtml, html, 'index.html and site/index.html must be identical');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
 assert(pkg.scripts.test.includes('tools/member-fee.test.cjs'), 'package.json test script must run member-fee.test.cjs');
 
-console.log('✓ member-fee.test.cjs: all 10 scenarios passed (allocation, UI redesign, detail strip, Option A Ledger placement, cloud config sync, EN/HI i18n)');
+console.log('✓ member-fee.test.cjs: all 11 scenarios passed (allocation, UI redesign, detail strip + remarks, Option A Ledger placement, cloud config sync, EN/HI i18n, SQL portal projection)');
