@@ -20,6 +20,7 @@ const smsPartyLogin = html.slice(html.indexOf('function loginWithPhoneCandidate(
 assert.match(smsPartyLogin, /window\.aymPartyReadOnlyCloud = true;[\s\S]*savePhoneAuthSession\(true\);[\s\S]*loginAs\(user, 'SMS OTP'\)/, 'legacy SMS Party login enables its Party cloud session before opening the app');
 const cloudLogin = html.slice(html.indexOf('function loginAs(u, via)'), html.indexOf('function stepForgot(prefill)'));
 assert.match(cloudLogin, /var initAppNow = G\('initApp'\);[\s\S]*initAppNow\(\);[\s\S]*u\.role === 'party'[\s\S]*viewPartyDashboard[\s\S]*classList\.add\('active'\)[\s\S]*updatePartyDashboard[\s\S]*catch \(bootError\)[\s\S]*updatePartyDashboard/, 'Party login reasserts its dashboard after successful startup and recovers if startup throws');
+assert.match(cloudLogin, /\[0, 250\]\.forEach[\s\S]*activeSession\.role !== 'party'[\s\S]*loginRoot\.style\.display = 'none'[\s\S]*dashboard\.classList\.add\('active'\)/, 'Party dashboard is reasserted after mobile browsers finish delayed startup work');
 assert.doesNotMatch(cloudLogin, /call\('initApp'\)/, 'Party login never routes dashboard startup through the swallow-errors compatibility bridge');
 
 class Store {
