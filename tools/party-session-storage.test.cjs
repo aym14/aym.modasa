@@ -17,7 +17,7 @@ assert.doesNotMatch(login, /localStorage\.setItem\([^\n]*aym_phone_auth_v1/, 'Pa
 assert.match(cloud, /window\.aymPartyAuthRead=partyAuthRead/, 'shared cloud consumers read the same Party session');
 assert.match(html, /window\.aymPhoneAuthRead=phoneAuthRead/, 'page boot consumers read the tab-scoped session');
 const smsPartyLogin = html.slice(html.indexOf('function loginWithPhoneCandidate(candidate)'), html.indexOf('function stepLoginOtp(prefill)'));
-assert.match(smsPartyLogin, /savePhoneAuthSession\(true\);[\s\S]*loginAs\(user, 'SMS OTP'\)/, 'SMS Party login persists a Party portal session before opening its dashboard');
+assert.match(smsPartyLogin, /window\.aymPartyReadOnlyCloud = true;[\s\S]*savePhoneAuthSession\(true\);[\s\S]*loginAs\(user, 'SMS OTP'\)/, 'SMS Party login enables the Party cloud dashboard and persists a Party portal session before opening it');
 
 class Store {
   constructor(entries = {}) { this.data = new Map(Object.entries(entries)); }
