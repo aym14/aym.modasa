@@ -19,7 +19,8 @@ assert.match(html, /window\.aymPhoneAuthRead=phoneAuthRead/, 'page boot consumer
 const smsPartyLogin = html.slice(html.indexOf('function loginWithPhoneCandidate(candidate)'), html.indexOf('function stepLoginOtp(prefill)'));
 assert.match(smsPartyLogin, /window\.aymPartyReadOnlyCloud = true;[\s\S]*savePhoneAuthSession\(true\);[\s\S]*loginAs\(user, 'SMS OTP'\)/, 'legacy SMS Party login enables its Party cloud session before opening the app');
 const cloudLogin = html.slice(html.indexOf('function loginAs(u, via)'), html.indexOf('function stepForgot(prefill)'));
-assert.match(cloudLogin, /catch \(bootError\)[\s\S]*u\.role === 'party'[\s\S]*updatePartyDashboard/, 'Party cloud login recovers the dashboard if an optional startup renderer throws');
+assert.match(cloudLogin, /var initAppNow = G\('initApp'\);[\s\S]*initAppNow\(\);[\s\S]*catch \(bootError\)[\s\S]*u\.role === 'party'[\s\S]*updatePartyDashboard/, 'Party cloud login observes init errors directly and recovers the dashboard instead of swallowing them');
+assert.doesNotMatch(cloudLogin, /call\('initApp'\)/, 'Party login never routes dashboard startup through the swallow-errors compatibility bridge');
 
 class Store {
   constructor(entries = {}) { this.data = new Map(Object.entries(entries)); }
