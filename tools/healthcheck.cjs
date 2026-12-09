@@ -61,7 +61,10 @@ assert.match(html, /x\.role === 'admin' && byKey\(x\)/, 'the login resolves the 
 assert.match(html, /localStorage\.setItem\('aym_login_door_v1', u\.role === 'admin' \? 'admin' : 'party'\)/, 'every successful login records its door');
 assert.match(html, /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return;/, 'a Party restore must refuse to run behind an Admin door');
 assert.match(html, /currentSession && currentSession\.role === 'party'/, 'log-out must follow the session role, not a page flag');
-assert.match(fs.readFileSync('supabase/functions/party-password-auth/index.ts', 'utf8'), /findTarget\(url, serviceKey, mobile\)/, 'Party password login must resolve the registered mobile server-side');
+const partyPasswordAuth = fs.readFileSync('supabase/functions/party-password-auth/index.ts', 'utf8');
+assert.match(partyPasswordAuth, /findTarget\(url, serviceKey, mobile\)/, 'Party password login must resolve the registered mobile server-side');
+assert.match(partyPasswordAuth, /findTargetByEmail\(url, serviceKey, email\)/, 'the Party email/password screen must resolve a unique registered email server-side');
+assert.match(partyPasswordAuth, /if \(!mobile && targets\.length !== 1\)/, 'shared Party email addresses must not select an arbitrary account');
 assert.match(html, /if \(editor && ownerIsEditor\) continue;/, 'full-screen Party form actions must remain inside the editor overlay');
 assert.match(html, /ફોટો અહીં અપલોડ કરો/, 'loan photo upload instructions must use the correct Gujarati label');
 assert.match(html, /if \(node\) node\.textContent = typeof window\.aymTranslate === 'function' \? window\.aymTranslate\(value\) : value;/, 'dynamic guarantor declaration text must follow the selected language');

@@ -332,8 +332,17 @@ assert.equal(mobileLogin.party.mobile, '+919999999999');
 assert.equal(mobileLogin.session.access_token, 'a', 'session must carry access_token directly (not wrapped in { ok, auth })');
 assert.equal(mobileLogin.session.refresh_token, 'r', 'session must carry refresh_token directly');
 assert.equal(mobileLogin.user.id, 'au1', 'top-level user.id must be present');
+snapshotRows[0].parties[0].email = 'a@b.in';
 r = await post(h, { action: 'login', email: 'a@b.in', password: '12345678' });
-assert.equal(r.status, 400, 'an e-mail address is no longer a login identity');
+assert.equal(r.status, 200, 'a unique registered Party email supports the advertised secondary login route');
+assert.equal((await r.json()).party.party_ref, 'p1', 'email login resolves to its one matching Party record');
+snapshotRows = [
+  { organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] },
+  { organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p2', name: 'C D', mobile: '+919999999998', email: 'a@b.in' }] },
+];
+r = await post(h, { action: 'login', email: 'a@b.in', password: '12345678' });
+assert.equal(r.status, 401, 'a shared Party email is rejected rather than opening an arbitrary account');
+snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] }];
 r = await post(h, { action: 'login', mobile: '8888888888', password: '12345678' });
 assert.equal(r.status, 401); assert.equal((await r.json()).error, 'invalid_party_credentials');
 /* One mobile stored twice must not lock its holder out: the password decides

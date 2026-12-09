@@ -98,7 +98,7 @@
       showError(r,'');
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError(r,'યોગ્ય નોંધાયેલ ઈમેલ નાખો.');return;}
       if(!password){showError(r,'તમારો Party પાસવર્ડ નાખો.');return;}
-      state.email=email;button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';retranslate(r);
+      state.mobile='';state.email=email;button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';retranslate(r);
       signIn(r,password).catch(function(e){
         var messages={invalid_party_credentials:'ઈમેલ અથવા પાસવર્ડ ખોટો છે, અથવા હજી રજિસ્ટ્રેશન બાકી છે.',too_many_attempts:'ઘણા પ્રયાસ થયા છે. 15 મિનિટ પછી પ્રયાસ કરો.',party_record_not_synced:'પાસવર્ડ સ્વીકારાયો, પણ Party રેકોર્ડ મળ્યો નથી. Adminએ Sync કરવું પડશે.',party_data_forbidden:'પાસવર્ડ સ્વીકારાયો, પણ Party data access મંજૂર નથી.'};
         showError(r,messages[e&&e.code]||(e&&e.status?'લોગિન સેવા ભૂલ ('+e.status+').':'સર્વર સાથે જોડાણ ન થયું.'));
