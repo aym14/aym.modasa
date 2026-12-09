@@ -187,7 +187,7 @@ async function emailRegression(){
  assert.equal(c.partyEmailIdentity(auth,'other@example.com'),false);
  assert.equal(c.partyEmailIdentity({...auth,user:{email:'party@example.com'}},'party@example.com'),false);
  const state={entries:[{id:'private-admin-entry'}],messages:[{private:true}]};
- Object.assign(c,{window:{},G:()=>({}),SET:(k,v)=>{state[k]=v;},savePhoneAuthSession:()=>{},close:()=>{},loginAs:(u,via)=>{assert.equal(u.role,'party');assert.equal(via,'Email Cloud');},toast:()=>{},q:()=>null});
+ Object.assign(c,{window:{},setTimeout:()=>0,G:()=>({}),SET:(k,v)=>{state[k]=v;},savePhoneAuthSession:()=>{},close:()=>{},loginAs:(u,via)=>{assert.equal(u.role,'party');assert.equal(via,'Email Cloud');},toast:()=>{},q:()=>null});
  c.S.email='party@example.com';
  const row={organization_id:'org',sync_key:'main',party_ref:'p1',email:'party@example.com',data:{parties:[{id:'p1',name:'Own Party'}],entries:[{id:'own'}],users:[{role:'admin'}]}};
  c.adoptPartyCloud(row,auth);

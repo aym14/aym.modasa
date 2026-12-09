@@ -21,8 +21,10 @@ assert.match(smsPartyLogin, /window\.aymPartyReadOnlyCloud = true;[\s\S]*savePho
 const cloudLogin = html.slice(html.indexOf('function loginAs(u, via)'), html.indexOf('function stepForgot(prefill)'));
 assert.match(cloudLogin, /var initAppNow = G\('initApp'\);[\s\S]*initAppNow\(\);[\s\S]*u\.role === 'party'[\s\S]*viewPartyDashboard[\s\S]*classList\.add\('active'\)[\s\S]*updatePartyDashboard[\s\S]*catch \(bootError\)[\s\S]*updatePartyDashboard/, 'Party login reasserts its dashboard after successful startup and recovers if startup throws');
 assert.match(cloudLogin, /\[0, 250\]\.forEach[\s\S]*activeSession\.role !== 'party'[\s\S]*loginRoot\.style\.display = 'none'[\s\S]*dashboard\.classList\.add\('active'\)/, 'Party dashboard is reasserted after mobile browsers finish delayed startup work');
-assert.match(cloudLogin, /immediatePartyDash\.classList\.add\('active'\)[\s\S]*updatePartyDashboard\(\)[\s\S]*setTimeout\(runAppInitializer, 0\)/, 'the Party home paints before optional synchronous startup work runs');
+assert.match(cloudLogin, /immediatePartyDash\.classList\.add\('active'\)[\s\S]*requestAnimationFrame\(schedulePartyInit\)[\s\S]*if \(af && p && !\(u\.role === 'party' && window\.aymPartyReadOnlyCloud\)\)/, 'the Party home gets a paint opportunity before legacy startup/table rendering');
 const cloudAdoption = html.slice(html.indexOf('function adoptPartyCloud(row,auth)'), html.indexOf('window.AYMPO ='));
+assert.match(cloudAdoption, /loginAs\(user,'Email Cloud'\);close\(\)/, 'verified-email dialog stays open until cloud Party session setup returns, preventing a white screen on setup failure');
+assert.match(cloudAdoption, /setTimeout\(function\(\)[\s\S]*refreshPartyViews\(\);[\s\S]*\},250\)/, 'secondary Party panels are refreshed after login yields to the browser');
 assert.match(cloudAdoption, /loginAs\(user,'Email Cloud'\);close\(\)/, 'verified-email dialog stays open until cloud Party session setup returns, preventing a white screen on setup failure');
 assert.doesNotMatch(cloudLogin, /call\('initApp'\)/, 'Party login never routes dashboard startup through the swallow-errors compatibility bridge');
 
