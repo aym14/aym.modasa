@@ -30,6 +30,7 @@ let snapshotRows = [];
 let firstGrantFails = false;
 let tokenGrants = 0;
 let adminUsersUpdated = 0;
+let passwordSetupWriteOrder = [];
 let orphanPhoneRow = null;
 let orphanRebindPatches = 0;
 let adminGrantEmail = '';
@@ -102,6 +103,10 @@ globalThis.fetch = async (u, opts = {}) => {
     }
     return new Response(JSON.stringify({ error: 'Token has expired or is invalid' }), { status: 400 });
   }
+  if ((opts.method || 'GET') === 'POST' && u.includes('/rest/v1/aym_party_auth_links?on_conflict=')) passwordSetupWriteOrder.push('auth_link');
+  if ((opts.method || 'GET') === 'POST' && u.includes('/rest/v1/aym_org_members?on_conflict=')) passwordSetupWriteOrder.push('membership');
+  if ((opts.method || 'GET') === 'POST' && u.includes('/rest/v1/aym_party_password_accounts?on_conflict=')) passwordSetupWriteOrder.push('password_account');
+  if (u.includes('/auth/v1/admin/users/') && (opts.method || 'GET') === 'PUT' && JSON.parse(opts.body || '{}').password) passwordSetupWriteOrder.push('password_update');
   if (u.includes('/auth/v1/logout')) return new Response('', { status: 204 });
   if (u.includes('/auth/v1/user')) return new Response(JSON.stringify(currentUser));
   if (u.includes('/rest/v1/aym_party_password_accounts?') && (opts.method || 'GET') === 'PATCH') { orphanRebindPatches++; return new Response(null, { status: 204 }); }
@@ -298,8 +303,10 @@ console.log('PASS: party-mobile-email-otp (generic reply, rate limit, live snaps
 
 h = await load('party-password-auth');
 snapshotRows = [{ organization_id: 'o1', sync_key: 'main', parties: [{ id: 'p1', name: 'A B', mobile: '+919999999999', email: 'a@b.in' }] }];
+passwordSetupWriteOrder = [];
 r = await post(h, { action: 'set_password', mobile: '9999999999', password: '12345678' }, { authorization: 'Bearer t' });
 assert.equal(r.status, 200, 'set_password with 8 chars works');
+assert.deepEqual(passwordSetupWriteOrder, ['auth_link', 'membership', 'password_account', 'password_update'], 'all idempotent mappings are written before changing the Auth password');
 r = await post(h, { action: 'set_password', mobile: '9999999999', password: '123456' }, { authorization: 'Bearer t' });
 assert.equal(r.status, 400, 'new passwords shorter than 8 are refused');
 
