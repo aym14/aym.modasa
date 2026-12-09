@@ -13,6 +13,7 @@ import {
 const tooMany = createLimiter();
 
 function digits(value: unknown): string { return String(value || '').replace(/\D/g, ''); }
+function looksLikeEmail(value: unknown): boolean { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim()); }
 function mobile10(value: unknown): string {
   const d = digits(value);
   return d.length >= 10 ? d.slice(-10) : '';
@@ -88,6 +89,27 @@ async function findTarget(url: string, serviceKey: string, mobile: string, allPa
   }
   if (live.size > 0) return Array.from(live.values());
   return Array.from(backup.values());
+}
+
+/* Email login is a secondary route. It is only safe when exactly one Party
+   record owns the address; shared addresses must use the Party's mobile. */
+async function findTargetByEmail(url: string, serviceKey: string, email: string): Promise<Target[]> {
+  const parties = await ledgerParties(url, serviceKey);
+  const live = new Map<string, Target>();
+  const backup = new Map<string, Target>();
+  for (const party of parties) {
+    if (String(party.email || '').trim().toLowerCase() !== email) continue;
+    const key = party.organization_id + ':' + party.party_ref;
+    const target: Target = {
+      organization_id: party.organization_id,
+      party_ref: party.party_ref,
+      email: party.email,
+      mobile: party.mobile,
+    };
+    if (BACKUP_KEY_RE.test(party.sync_key)) backup.set(key, target);
+    else live.set(key, target);
+  }
+  return live.size ? Array.from(live.values()) : Array.from(backup.values());
 }
 
 async function rebindOrphanedPartyAccount(
@@ -234,8 +256,9 @@ async function handle(request: Request): Promise<Response> {
   const validPasswordLength = action === 'set_password'
     ? password.length >= 8 && password.length <= 64
     : action === 'login' && password.length >= 6 && password.length <= 128;
-  /* Only a mobile identifies a Party now: an e-mail address is not an identity. */
-  const validLoginIdentity = !!mobile;
+  /* Mobile is the primary identity. A unique registered email is accepted only
+     as the legacy secondary path; shared addresses must use mobile instead. */
+  const validLoginIdentity = !!mobile || looksLikeEmail(email);
   if (!validPasswordLength || !['set_password', 'login'].includes(action) || (action === 'set_password' && !mobile) || (action === 'login' && !validLoginIdentity)) {
     return json({ error: 'invalid_request' }, 400);
   }
@@ -244,7 +267,8 @@ async function handle(request: Request): Promise<Response> {
     if (input.action === 'login') {
       const loginKey = mobile ? 'mobile:' + mobile : 'email:' + email;
       if (tooMany('pw-login:' + loginKey + ':' + clientIp(request), 10, 15 * 60_000) || tooMany('pw-login-identity:' + loginKey, 30, 15 * 60_000)) return json({ error: 'too_many_attempts' }, 429);
-      const targets = mobile ? await findTarget(url, serviceKey, mobile) : [];
+      const targets = mobile ? await findTarget(url, serviceKey, mobile) : await findTargetByEmail(url, serviceKey, email);
+      if (!mobile && targets.length !== 1) return json({ error: 'invalid_party_credentials' }, 401);
       /* One mobile can be stored more than once — the same person under a second
          sync key, or an Admin re-adding a Party. Refusing every duplicate would
          lock that holder out for good, so instead the password decides: each
@@ -288,7 +312,9 @@ async function handle(request: Request): Promise<Response> {
            the existing Auth user; only after verification succeeds, re-bind the
            orphaned mapping to the live party_ref so the Party lands directly in
            its live cloud ledger. */
-        const byPhonePath = 'aym_party_password_accounts?select=auth_user_id,party_ref,phone&organization_id=eq.' + encodeURIComponent(target.organization_id) + '&phone=eq.' + encodeURIComponent('+91' + mobile);
+        const targetMobile = mobile || mobile10(target.mobile);
+        if (!targetMobile) continue;
+        const byPhonePath = 'aym_party_password_accounts?select=auth_user_id,party_ref,phone&organization_id=eq.' + encodeURIComponent(target.organization_id) + '&phone=eq.' + encodeURIComponent('+91' + targetMobile);
         const byPhoneResp = await fetch(url + '/rest/v1/' + byPhonePath, { headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey }, cache: 'no-store' });
         const byPhoneRows = await byPhoneResp.json().catch(() => null);
         if (!byPhoneResp.ok || !Array.isArray(byPhoneRows) || byPhoneRows.length !== 1 || !byPhoneRows[0]?.auth_user_id) continue;
