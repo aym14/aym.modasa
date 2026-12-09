@@ -756,6 +756,11 @@
       await signIn(root,password);
     }catch(e){
       var setupMessages={
+        party_auth_link_write_failed:loginText('Party identity could not be linked in Supabase. Try again shortly.','Party ઓળખ Supabaseમાં જોડાઈ નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.','Supabase में Party पहचान नहीं जुड़ सकी। थोड़ी देर बाद फिर प्रयास करें।'),
+        party_membership_write_failed:loginText('Party access could not be saved. Try again shortly.','Partyનું access સેવ થયું નથી. થોડી વાર પછી ફરી પ્રયાસ કરો.','Party access सेव नहीं हुआ। थोड़ी देर बाद फिर प्रयास करें।'),
+        party_password_account_write_failed:loginText('Party password mapping could not be saved; the password was not changed. Try again.','Party પાસવર્ડ mapping સેવ થયું નથી; પાસવર્ડ બદલાયો નથી. ફરી પ્રયાસ કરો.','Party password mapping सेव नहीं हुई; password नहीं बदला। फिर प्रयास करें।'),
+        party_auth_update_failed:loginText('Supabase could not update the Party password. Try again in a new tab.','Supabaseમાં Party પાસવર્ડ update થયો નથી. નવી tabમાં ફરી પ્રયાસ કરો.','Supabase में Party password update नहीं हुआ। नए tab में फिर प्रयास करें।'),
+        party_mapping_lookup_failed:loginText('Party account mapping was not found. Ask Admin to sync the Party mobile.','Party account mapping મળ્યું નથી. Adminને Party mobile Sync કરવા કહો.','Party account mapping नहीं मिला। Admin से Party mobile sync करने को कहें।'),
         party_email_mobile_mismatch:'આ મોબાઇલ અને verified ઈમેલ એક જ synchronized Party રેકોર્ડમાં મળતા નથી. Adminએ Partyનું મોબાઇલ/ઈમેલ સાચું કરીને Sync કરવું પડશે.',
         party_mobile_ambiguous:'આ મોબાઇલ નંબર એકથી વધુ Party રેકોર્ડમાં છે. પસંદ કરેલો રેકોર્ડ મળ્યો નથી — ફરી “પાસવર્ડ ભૂલાયો?” થી શરૂ કરો.',
         email_verification_required:'ઈમેલ ચકાસણી પૂરી થઈ નથી. નોંધાયેલા ઈમેલનો OTP ફરીથી verify કરો.'

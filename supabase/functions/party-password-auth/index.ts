@@ -233,7 +233,14 @@ async function rest(url: string, serviceKey: string, path: string, method: strin
     headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!response.ok) throw new Error('party_mapping_update_failed');
+  if (!response.ok) {
+    const table = path.split('?')[0];
+    const failure = table === 'aym_party_auth_links' ? 'party_auth_link_write_failed'
+      : table === 'aym_org_members' ? 'party_membership_write_failed'
+      : table === 'aym_party_password_accounts' ? 'party_password_account_write_failed'
+      : 'party_mapping_update_failed';
+    throw new Error(failure);
+  }
 }
 
 async function handle(request: Request): Promise<Response> {
@@ -390,12 +397,7 @@ async function handle(request: Request): Promise<Response> {
     let partyAuthUserId = accounts[0]?.auth_user_id || '';
     let created = false;
     const aliasEmail = await partyAlias(target);
-    if (partyAuthUserId) {
-      await authAdmin(url, serviceKey, 'PUT', '/' + encodeURIComponent(partyAuthUserId), {
-        email: aliasEmail, email_confirm: true, password,
-        app_metadata: { aym_party_login: true },
-      });
-    } else {
+    if (!partyAuthUserId) {
       const createdUser = await authAdmin(url, serviceKey, 'POST', '', {
         email: aliasEmail, password, email_confirm: true,
         user_metadata: { account_type: 'party' },
@@ -403,35 +405,45 @@ async function handle(request: Request): Promise<Response> {
       partyAuthUserId = String(createdUser?.id || createdUser?.user?.id || '');
       if (!partyAuthUserId) throw new Error('party_auth_create_failed');
       created = true;
-      await authAdmin(url, serviceKey, 'PUT', '/' + encodeURIComponent(partyAuthUserId), {
-        email: aliasEmail, email_confirm: true,
-        app_metadata: { aym_party_login: true },
-      });
     }
 
+    /* Make the scoped DB mappings idempotently before changing an existing
+       password. A mapping failure must not report failure after silently
+       changing the Party's password in Auth. */
     try {
-      await rest(url, serviceKey, 'aym_party_auth_links', 'POST', {
+      await rest(url, serviceKey, 'aym_party_auth_links?on_conflict=organization_id,auth_user_id,party_ref', 'POST', {
         organization_id: target.organization_id, auth_user_id: partyAuthUserId, party_ref: target.party_ref,
       });
-      await rest(url, serviceKey, 'aym_org_members', 'POST', {
+      await rest(url, serviceKey, 'aym_org_members?on_conflict=organization_id,auth_user_id', 'POST', {
         organization_id: target.organization_id, auth_user_id: partyAuthUserId,
         role: 'party', party_ref: target.party_ref, is_active: true,
       });
-      await rest(url, serviceKey, 'aym_party_password_accounts', 'POST', {
+      await rest(url, serviceKey, 'aym_party_password_accounts?on_conflict=organization_id,party_ref', 'POST', {
         organization_id: target.organization_id, party_ref: target.party_ref,
         auth_user_id: partyAuthUserId, phone: target.mobile, updated_at: new Date().toISOString(),
+      });
+      await authAdmin(url, serviceKey, 'PUT', '/' + encodeURIComponent(partyAuthUserId), {
+        email: aliasEmail, email_confirm: true, password,
+        app_metadata: { aym_party_login: true },
       });
     } catch (error) {
       if (created) {
         try { await rest(url, serviceKey, 'aym_org_members?organization_id=eq.' + encodeURIComponent(target.organization_id) + '&auth_user_id=eq.' + encodeURIComponent(partyAuthUserId), 'DELETE'); } catch (_) {}
         try { await rest(url, serviceKey, 'aym_party_auth_links?organization_id=eq.' + encodeURIComponent(target.organization_id) + '&auth_user_id=eq.' + encodeURIComponent(partyAuthUserId) + '&party_ref=eq.' + encodeURIComponent(target.party_ref), 'DELETE'); } catch (_) {}
+        try { await rest(url, serviceKey, 'aym_party_password_accounts?organization_id=eq.' + encodeURIComponent(target.organization_id) + '&party_ref=eq.' + encodeURIComponent(target.party_ref), 'DELETE'); } catch (_) {}
         try { await authAdmin(url, serviceKey, 'DELETE', '/' + encodeURIComponent(partyAuthUserId)); } catch (_) {}
       }
       throw error;
     }
     return json({ ok: true });
-  } catch (_) {
-    return json({ error: 'party_password_setup_failed' }, 400);
+  } catch (error) {
+    const code = error instanceof Error ? error.message : '';
+    const safeCodes = new Set([
+      'party_password_setup_failed', 'party_mapping_lookup_failed', 'party_auth_create_failed',
+      'party_auth_update_failed', 'party_auth_link_write_failed', 'party_membership_write_failed',
+      'party_password_account_write_failed', 'party_mapping_update_failed',
+    ]);
+    return json({ error: safeCodes.has(code) ? code : 'party_password_setup_failed' }, 400);
   }
 }
 
