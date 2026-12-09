@@ -3,7 +3,7 @@ const CACHE_PREFIX = 'aym-smart-ledger-pwa-';
 const CACHE_NAME = CACHE_PREFIX + 'v1.2.178-party-email-cas-6';
 const APP_SHELL = ['./index.html', './party-cloud.js', './push-notify.js', './party-requests.js', './party-mobile-email-login.js', './admin-account-recovery.js', './vendor/js/jspdf.umd.min.js', './modules/aym-v113.js', './modules/guarantor-atomic-core.js', './manifest.json', './icons/app-icon-192.png', './icons/app-icon-512.png', './icons/app-icon-maskable-512.png'];
 // Query strings are part of Cache API keys; these are the URLs loaded by the app.
-const VERSIONED_SCRIPTS = ['./push-notify.js?v=push-notify-1', './party-cloud.js?v=party-chat-cas-1', './party-requests.js?v=party-request-live-8', './party-mobile-email-login.js?v=mobile-password-login-14', './admin-account-recovery.js?v=admin-recovery-8'];
+const VERSIONED_SCRIPTS = ['./push-notify.js?v=push-notify-1', './party-cloud.js?v=party-chat-cas-1', './party-requests.js?v=party-request-live-8', './party-mobile-email-login.js?v=mobile-password-login-15', './admin-account-recovery.js?v=admin-recovery-8'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

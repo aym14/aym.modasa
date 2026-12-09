@@ -117,17 +117,10 @@
     if(password.length<6){showError(root,'તમારો Party પાસવર્ડ નાખો (ઓછામાં ઓછા 6 અક્ષર).');return;}
     button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';
     try{
-      /* પાસવર્ડ ન હોય તો સીધું રજિસ્ટ્રેશન ફોર્મ ખોલો — વપરાશકર્તાને ખબર પડે. */
-      try{
-        var check=await regApi({action:'verify_mobile',mobile:mobile});
-        if(check&&check.status==='eligible'){
-          var p=check.party||{};
-          button.disabled=false;button.textContent='લોગિન કરો';
-          state.regForm={mobile:mobile,name:'',fatherName:'',birthDate:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
-          renderRegistrationFormStep(root);
-          return;
-        }
-      }catch(_){}
+      /* Sign in first. A separate registration lookup must not gate a valid
+         Party password: it reads the synced ledger, which can lag the Auth
+         account. If no Party account exists, loginFromMain shows the explicit
+         registration guidance instead of silently replacing the login screen. */
       await loginFromMain(mobile,password,button);
     }finally{button.disabled=false;button.textContent='લોગિન કરો';}
   }
