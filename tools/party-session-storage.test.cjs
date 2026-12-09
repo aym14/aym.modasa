@@ -16,6 +16,8 @@ assert.doesNotMatch(cloud, /localStorage\.setItem\([^\n]*aym_phone_auth_v1/, 'Pa
 assert.doesNotMatch(login, /localStorage\.setItem\([^\n]*aym_phone_auth_v1/, 'Party login never persists its auth payload');
 assert.match(cloud, /window\.aymPartyAuthRead=partyAuthRead/, 'shared cloud consumers read the same Party session');
 assert.match(html, /window\.aymPhoneAuthRead=phoneAuthRead/, 'page boot consumers read the tab-scoped session');
+const smsPartyLogin = html.slice(html.indexOf('function loginWithPhoneCandidate(candidate)'), html.indexOf('function stepLoginOtp(prefill)'));
+assert.match(smsPartyLogin, /savePhoneAuthSession\(true\);[\s\S]*loginAs\(user, 'SMS OTP'\)/, 'SMS Party login persists a Party portal session before opening its dashboard');
 
 class Store {
   constructor(entries = {}) { this.data = new Map(Object.entries(entries)); }
