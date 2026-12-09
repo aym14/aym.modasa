@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-0hKJx0DWv6AEZsoO6ulnxWyhST4LmppQ1z6p1umLoAs=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jdazbjri7WBJYt8eVCDdqn+JC/fA0xx5pPm85NopaMg=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LazkHN/MOl6ZHXRaNetJY8DBA3ki0D+6xqmYkIvCt68=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-MeDpnhhHk49bitiGK/7XoqJDtqWaRO7CaKeZG0VU1RY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-O4SJWls6mbAUvkiwJ+25xHsK+g+JPPYXKFYxSA4Z7Pk=' 'sha256-OUTKCSdukCmcFMptB0zc+Dq+pmmCF9SxZbtXweMNWmk=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RPhb4XOM4LL1JRlbIgI7RBJvtVCWy9TYHfvIx4V+vFg=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-bzX7UZGo55cEEJ/l5qvak2x00E4HZQhzu1D3mEWHjsQ=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-pGJ85kmpkjimnasR6R2g1hWZ626N13ZREMNHfwG1/ws=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/cXuAHtztMW5/HRyaVZ1Zrf5Eg6UzEiYXZumHy570go=' 'sha256-/jtdd7htSeYYRw4at7Kj3aJBcuTKjh3/m+Az3LmUndw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-1ohuX3eq9fohLe9IzAV1GzHUdDMogoPGcnGEdeevAUE=' 'sha256-3oo2YoCX06WiKV++ysDMjgm7XqSMP/Q0b4wQqIfrITk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5Yis1mHt9c9X3nIPc4lEGHdSav5b6h065f6WbvxcoRk=' 'sha256-81cif7ZWSQEXSAAgmGXA8VxJnGFR9e4A6nf/GjHSt/M=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-FhhZ6NawFtLiyx0fBinwNHtjrTMPRchf58GQDP3F2Q0=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Jdazbjri7WBJYt8eVCDdqn+JC/fA0xx5pPm85NopaMg=' 'sha256-Jpq5sue9bsllezcbpaUnuY1A7XK1O5FkyujiieX0A5M=' 'sha256-L4f5LaJKvwe2rgvLsgSn+Yb3klzZ4hAycldy9WYLGF0=' 'sha256-LazkHN/MOl6ZHXRaNetJY8DBA3ki0D+6xqmYkIvCt68=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-MeDpnhhHk49bitiGK/7XoqJDtqWaRO7CaKeZG0VU1RY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-O4SJWls6mbAUvkiwJ+25xHsK+g+JPPYXKFYxSA4Z7Pk=' 'sha256-OUTKCSdukCmcFMptB0zc+Dq+pmmCF9SxZbtXweMNWmk=' 'sha256-PgNx+hKMiHdjpNJHtwXfSsNTG7xVVWhGX0LweE37oZ4=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RPhb4XOM4LL1JRlbIgI7RBJvtVCWy9TYHfvIx4V+vFg=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-RwJYEdi4swyWnEn2FxEd/HcWfEgsbaSPvlguQu86HnE=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-U2znMHy1ohHtFi8B6f3zD8OIJpIAFj8S1Bsi9wEqapc=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-Yv0qzSjGXPl17PXNgm2MX4w6cpxP3Ee6hllUJsB9YBc=' 'sha256-Zzgs8RBoLGnXvpT7Q4GRwEr95RB/rFbmPt7JnVJobKc=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-bIsXxjW4+MmxQWULrmUa6WHTNP+bCkfQNu7NchpI1XE=' 'sha256-bzX7UZGo55cEEJ/l5qvak2x00E4HZQhzu1D3mEWHjsQ=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-caGbSoMPc+76kvUcHGtcwe453Jz+uWvtumsXGi+YMkA=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-pGJ85kmpkjimnasR6R2g1hWZ626N13ZREMNHfwG1/ws=' 'sha256-qDEaTHoYszcl0PU88D/InmY9ZMA36FlRjSbRYOHhj1Q=' 'sha256-sP3fQZlUG+aWf05q8gVBh0Lcm1cX5oa4Velf4ujVW7g=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-shell-scrollbars">
 /* Early shell: horizontal overflow clipped and no scrollbar track painted —
    vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
@@ -43504,8 +43504,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
      5) ઇમેલ OTP થી લોગિન
      ===================================================================== */
 
-  /* Party sign-in: Supabase sends and verifies separate SMS and email OTPs.
-     App account/role is resolved only after both verified channels match a Party account. */
+  /* Party sign-in: the Admin links an email to the Party record, but login OTP is sent only by SMS to the registered mobile. The Party record is resolved locally after SMS verification. */
   function stepPhoneLogin(prefill, intent) {
     S.mode = 'phoneLogin'; S.channel = 'supabase_sms'; S.otp = ''; S.phoneAuth = null; S.phoneIntent = intent === 'signup' ? 'signup' : 'login'; S.phoneAccountCreated = false;
     S.phoneCandidates = []; S.phoneAuthConfig = null; S.phoneSelectedCandidate = null; S.emailAuth = null; S.email = ''; S.tries = 0;
@@ -43558,51 +43557,42 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
 
   async function beginDualPartyOtp(candidate, btn) {
     if (!candidate || !candidate.party || !candidate.user || !isEmail(partyCandidateEmail(candidate))) {
-      return err(loginText('A registered Party email is required. Ask your Admin to update your login details.', 'Party ખાતા માટે નોંધાયેલ ઇમેલ જરૂરી છે. એડમિનને લોગિનની વિગતો સુધારવા કહો.', 'Party खाते के लिए दर्ज ईमेल ज़रूरी है। Admin से लॉगिन विवरण ठीक करने को कहें।'));
+      return err(loginText('This Party needs an email on its record. Ask your Admin to add it.', 'આ Partyના રેકોર્ડમાં ઈમેલ નથી. એડમિનને ઉમેરવા કહો.', 'इस Party रिकॉर्ड में ईमेल नहीं है। Admin से जोड़ने को कहें.'));
     }
     S.phoneSelectedCandidate = candidate;
     S.phoneCandidates = [candidate];
-    S.email = partyCandidateEmail(candidate);
+    S.email = partyCandidateEmail(candidate); // linked Party detail; OTP destination remains the mobile below
     S.userId = candidate.user.id;
     S.phoneAuth = null;
     S.emailAuth = null;
     S.tries = 0;
-    btnBusy(btn, true, loginText('Sending both codes…', 'બંને કોડ મોકલાઈ રહ્યા છે…', 'दोनों कोड भेजे जा रहे हैं…'));
+    btnBusy(btn, true, loginText('Sending SMS code…', 'SMS કોડ મોકલાઈ રહ્યો છે…', 'SMS कोड भेजा जा रहा है…'));
     try {
       S.phoneAuthConfig = S.phoneAuthConfig || await phoneAuthConfig();
-      await Promise.all([
-        phoneAuthRequest(S.phoneAuthConfig, 'otp', { phone: S.mobile, create_user: true }),
-        phoneAuthRequest(S.phoneAuthConfig, 'otp', { email: S.email, create_user: true, data: { full_name: candidate.user.name || candidate.party.name || '', phone: S.mobile } })
-      ]);
+      await phoneAuthRequest(S.phoneAuthConfig, 'otp', { phone: S.mobile, create_user: true });
       S.expireAt = Date.now() + 10 * 60 * 1000;
       S.resendAt = Date.now() + 60 * 1000;
       btnBusy(btn, false);
       stepPhoneOtp();
     } catch (e) {
       btnBusy(btn, false);
-      err(esc(loginText('Could not send both codes. Check Supabase Email and SMS Auth providers, then try again. ', 'બંને કોડ મોકલી શકાયા નથી. Supabaseમાં Email અને SMS Auth provider તપાસીને ફરી પ્રયાસ કરો. ', 'दोनों कोड नहीं भेजे जा सके। Supabase में Email और SMS Auth provider जाँचकर फिर कोशिश करें।') + phoneAuthMessage(e)));
+      err(esc(loginText('Could not send the mobile OTP. Check the Supabase SMS Auth provider and try again. ', 'મોબાઇલ OTP મોકલી શકાયો નથી. Supabase SMS Auth provider તપાસીને ફરી પ્રયાસ કરો. ', 'मोबाइल OTP नहीं भेजा जा सका। Supabase SMS Auth provider जाँचें और फिर कोशिश करें।') + phoneAuthMessage(e)));
     }
   }
 
   function stepPhoneOtp() {
     setSteps([loginText('Mobile', 'મોબાઇલ', 'मोबाइल'), 'OTP'], 1);
-    var b = open(loginText('Verify both channels', 'બંને માધ્યમ ચકાસો', 'दोनों माध्यम सत्यापित करें'), loginText('Enter the separate 8-digit codes sent to your mobile and email.', 'મોબાઇલ અને ઇમેલ પર આવેલા અલગ 8 અંકના બંને કોડ નાખો.', 'मोबाइल और ईमेल पर आए अलग-अलग 8 अंकों के दोनों कोड डालें।'));
+    var b = open(loginText('Verify mobile OTP', 'મોબાઇલ OTP ચકાસો', 'मोबाइल OTP सत्यापित करें'), loginText('Enter the code sent by SMS to your registered mobile.', 'નોંધાયેલા મોબાઇલ પર SMSથી આવેલો OTP નાખો.', 'दर्ज मोबाइल पर SMS से आया OTP डालें।'));
     b.innerHTML =
-      '<div class="aympo-dual-target"><span><i class="fas fa-comment-sms"></i> ' + esc(maskMob(S.mobile)) + '</span><span><i class="fas fa-envelope"></i> ' + esc(maskEmail(S.email)) + '</span><a data-go="chg" href="#">' + esc(loginText('Change mobile', 'મોબાઇલ બદલો', 'मोबाइल बदलें')) + '</a></div>' +
-      '<div class="aympo-dual-code"><b><i class="fas fa-comment-sms"></i> ' + esc(loginText('SMS code', 'SMS કોડ', 'SMS कोड')) + '</b><div class="aympo-otp" id="aympoPhoneOtpBoxes">' + otpInputsHtml('SMS') + '</div></div>' +
-      '<div class="aympo-dual-code"><b><i class="fas fa-envelope"></i> ' + esc(loginText('Email code', 'ઇમેલ કોડ', 'ईमेल कोड')) + '</b><div class="aympo-otp" id="aympoEmailOtpBoxes">' + otpInputsHtml('Email') + '</div></div>' +
-      '<div class="aympo-meta"><span id="aympoTimer"><i class="fas fa-clock"></i></span><button type="button" id="aympoResend" class="off">' + esc(loginText('Resend code', 'કોડ ફરી મોકલો', 'कोड फिर भेजें')) + '</button></div>' +
+      '<div class="aympo-dual-target"><span><i class="fas fa-comment-sms"></i> ' + esc(maskMob(S.mobile)) + '</span><a data-go="chg" href="#">' + esc(loginText('Change mobile', 'મોબાઇલ બદલો', 'मोबाइल बदलें')) + '</a></div>' +
+      '<div class="aympo-dual-code"><b><i class="fas fa-comment-sms"></i> ' + esc(loginText('SMS code', 'SMS OTP', 'SMS OTP')) + '</b><div class="aympo-otp" id="aympoPhoneOtpBoxes">' + otpInputsHtml('SMS') + '</div></div>' +
+      '<div class="aympo-meta"><span id="aympoTimer"><i class="fas fa-clock"></i></span><button type="button" id="aympoResend" class="off">' + esc(loginText('Resend code', 'OTP ફરી મોકલો', 'OTP फिर भेजें')) + '</button></div>' +
       '<div class="aympo-err" id="aympoErr"></div>' +
-      '<button type="button" class="aympo-btn" id="aympoVerify">' + esc(loginText('Verify both and sign in', 'બંને ચકાસીને લોગિન કરો', 'दोनों जाँचकर लॉगिन करें')) + ' <i class="fas fa-circle-check"></i></button>' +
+      '<button type="button" class="aympo-btn" id="aympoVerify">' + esc(loginText('Verify and sign in', 'ચકાસીને લોગિન કરો', 'सत्यापित करके लॉगिन करें')) + ' <i class="fas fa-circle-check"></i></button>' +
       '<div class="aympo-foot"><a data-go="back" href="#">← ' + esc(loginText('Back to login', 'લોગિન પર પાછા', 'लॉगिन पर वापस')) + '</a></div>';
     bindPhoneOtpInputs('#aympoPhoneOtpBoxes');
-    bindPhoneOtpInputs('#aympoEmailOtpBoxes');
     q('#aympoVerify').addEventListener('click', function () { verifyPhoneLoginOtp(this); });
-    q('#aympoResend').addEventListener('click', function () {
-      if (Date.now() < S.resendAt) return;
-      var sendButton = this;
-      sendPhoneLoginOtpFromState(sendButton);
-    });
+    q('#aympoResend').addEventListener('click', function () { if (Date.now() >= S.resendAt) sendPhoneLoginOtpFromState(this); });
     q('[data-go="chg"]', b).addEventListener('click', function () { stepPhoneLogin(S.mobile.replace('+91', '')); });
     q('[data-go="back"]', b).addEventListener('click', function () { clearInterval(S.timer); close(); call('showPartyLoginForm'); });
     startPhoneResendTimer();
@@ -43649,33 +43639,25 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
 
   async function sendPhoneLoginOtpFromState(btn) {
     err('');
-    var candidate = S.phoneSelectedCandidate;
-    if (!candidate || !isEmail(S.email)) return err(loginText('The Party email is missing. Ask your Admin to update this login.', 'Party ખાતાનો ઇમેલ મળ્યો નથી. એડમિનને લોગિન સુધારવા કહો.', 'Party खाते का ईमेल नहीं मिला। Admin से लॉगिन ठीक करने को कहें।'));
-    btnBusy(btn, true, loginText('Sending both codes…', 'બંને કોડ મોકલાઈ રહ્યા છે…', 'दोनों कोड भेजे जा रहे हैं…'));
+    if (!S.phoneSelectedCandidate || !isEmail(S.email)) return err(loginText('The Party email is missing. Ask your Admin to update this Party record.', 'Party રેકોર્ડમાં ઈમેલ નથી. એડમિનને અપડેટ કરવા કહો.', 'Party रिकॉर्ड में ईमेल नहीं है। Admin से अपडेट करने को कहें।'));
+    btnBusy(btn, true, loginText('Sending SMS code…', 'SMS OTP મોકલાઈ રહ્યો છે…', 'SMS OTP भेजा जा रहा है…'));
     try {
-      await Promise.all([
-        phoneAuthRequest(S.phoneAuthConfig, 'otp', { phone: S.mobile, create_user: true }),
-        phoneAuthRequest(S.phoneAuthConfig, 'otp', { email: S.email, create_user: true, data: { full_name: candidate.user.name || candidate.party.name || '', phone: S.mobile } })
-      ]);
+      await phoneAuthRequest(S.phoneAuthConfig, 'otp', { phone: S.mobile, create_user: true });
       S.expireAt = Date.now() + 10 * 60 * 1000;
       S.resendAt = Date.now() + 60 * 1000;
-      S.tries = 0;
-      S.phoneAuth = null;
-      S.emailAuth = null;
+      S.tries = 0; S.phoneAuth = null;
       btnBusy(btn, false);
-      qa('#aympoPhoneOtpBoxes input, #aympoEmailOtpBoxes input').forEach(function (box) { box.value = ''; });
+      qa('#aympoPhoneOtpBoxes input').forEach(function (box) { box.value = ''; });
       startPhoneResendTimer();
-    } catch (e) { btnBusy(btn, false); err(esc(loginText('Could not resend both codes. ', 'બંને કોડ ફરી મોકલી શકાયા નથી. ', 'दोनों कोड फिर नहीं भेजे जा सके।') + phoneAuthMessage(e))); }
+    } catch (e) { btnBusy(btn, false); err(esc(loginText('Could not resend the mobile OTP. ', 'મોબાઇલ OTP ફરી મોકલી શકાયો નથી. ', 'मोबाइल OTP फिर नहीं भेजा जा सका। ') + phoneAuthMessage(e))); }
   }
 
   async function verifyPhoneLoginOtp(btn) {
     var phoneCode = qa('#aympoPhoneOtpBoxes input').map(function (box) { return box.value; }).join('');
-    var emailCode = qa('#aympoEmailOtpBoxes input').map(function (box) { return box.value; }).join('');
     err('');
-    if (phoneCode.length !== 8 || emailCode.length !== 8) return err(loginText('Enter both 8-digit codes.', 'બંને 8 અંકના કોડ નાખો.', 'दोनों 8 अंकों के कोड डालें।'));
-    if (Date.now() > S.expireAt) return err(loginText('The codes expired. Request both again.', 'કોડનો સમય પૂરો થયો. બંને કોડ ફરી મંગાવો.', 'कोड का समय पूरा हुआ। दोनों फिर मँगाएँ।'));
-    
-    if (S.tries >= 5) return err(loginText('Too many incorrect codes. Request a new one.', 'ખોટા કોડના ઘણા પ્રયાસ થયા. નવો કોડ મંગાવો.', 'गलत कोड के बहुत प्रयास हुए। नया कोड मँगाएँ।'));
+    if (phoneCode.length !== 8) return err(loginText('Enter the 8-digit SMS code.', '8 અંકનો SMS OTP નાખો.', '8 अंकों का SMS OTP डालें।'));
+    if (Date.now() > S.expireAt) return err(loginText('The code expired. Request it again.', 'OTPનો સમય પૂરો થયો. ફરી મંગાવો.', 'OTP का समय पूरा हुआ। फिर मँगाएँ।'));
+    if (S.tries >= 5) return err(loginText('Too many incorrect codes. Request a new one.', 'ખોટા કોડના ઘણા પ્રયાસ થયા. નવો OTP મંગાવો.', 'गलत OTP के बहुत प्रयास हुए। नया OTP मँगाएँ।'));
     S.tries++;
     btnBusy(btn, true, loginText('Checking…', 'ચકાસી રહ્યા છીએ…', 'जाँच रहे हैं…'));
     try {
@@ -43685,18 +43667,12 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
         if (phoneResult.user.phone && normalizePhoneLoginMobile(phoneResult.user.phone) !== S.mobile) throw new Error('Verified phone does not match the sign-in number.');
         S.phoneAuth = phoneResult;
       }
-      if (!S.emailAuth) {
-        var emailResult = await phoneAuthRequest(S.phoneAuthConfig, 'verify', { email: S.email, token: emailCode, type: 'email' });
-        if (!emailResult || !emailResult.user || nMail(emailResult.user.email) !== S.email) throw new Error('Verified email does not match the Party account.');
-        S.emailAuth = emailResult;
-      }
-      clearInterval(S.timer);
-      btnBusy(btn, false);
+      clearInterval(S.timer); btnBusy(btn, false);
       loginWithPhoneCandidate(S.phoneSelectedCandidate || S.phoneCandidates[0]);
     } catch (e) {
       btnBusy(btn, false);
-      qa('#aympoPhoneOtpBoxes input, #aympoEmailOtpBoxes input').forEach(function (box) { box.classList.add('bad'); });
-      setTimeout(function () { qa('#aympoPhoneOtpBoxes input, #aympoEmailOtpBoxes input').forEach(function (box) { box.classList.remove('bad'); }); }, 800);
+      qa('#aympoPhoneOtpBoxes input').forEach(function (box) { box.classList.add('bad'); });
+      setTimeout(function () { qa('#aympoPhoneOtpBoxes input').forEach(function (box) { box.classList.remove('bad'); }); }, 800);
       err(esc(phoneAuthMessage(e)) + ' (' + Math.max(0, 5 - S.tries) + ')');
     }
   }
@@ -43709,7 +43685,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     }).join('');
     var b = open(loginText('Choose your Party account', 'તમારું Party ખાતું પસંદ કરો', 'अपना Party खाता चुनें'), loginText('Both codes will be sent to the mobile and email shown for that account.', 'પસંદ કરેલા ખાતાના મોબાઇલ અને ઇમેલ પર બંને કોડ મોકલાશે.', 'चुने गए खाते के मोबाइल और ईमेल पर दोनों कोड भेजे जाएँगे।'));
     b.innerHTML = '<div class="aympo-picks">' + rows + '</div><div class="aympo-err" id="aympoErr"></div>' +
-      '<button type="button" class="aympo-btn" id="aympoPhoneAccountGo">' + esc(loginText('Send both codes', 'બંને કોડ મોકલો', 'दोनों कोड भेजें')) + ' <i class="fas fa-arrow-right"></i></button>';
+      '<button type="button" class="aympo-btn" id="aympoPhoneAccountGo">' + esc(loginText('Send mobile OTP', 'મોબાઇલ OTP મોકલો', 'मोबाइल OTP भेजें')) + ' <i class="fas fa-arrow-right"></i></button>';
     q('#aympoPhoneAccountGo').addEventListener('click', function () {
       var selected = q('input[name="aympoPhoneAccount"]:checked');
       var candidate = S.phoneCandidates[selected ? Number(selected.value) : 0];
@@ -43722,9 +43698,8 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     var user = candidate.user;
     if (!user) return err(loginText('A Party login is not set up for this member. Ask your Admin to create it first.', 'આ સભ્યનું Party લોગિન તૈયાર નથી. એડમિનને પહેલાં લોગિન બનાવવાનું કહો.', 'इस सदस्य का Party लॉगिन तैयार नहीं है। Admin से पहले लॉगिन बनाने को कहें।'));
     user.email = S.email;
-    user.emailVerified = true;
-    user.emailVerifiedAt = new Date().toISOString();
-    user.authProvider = 'supabase-email';
+    // Admin-provided email is linked contact data, not proof of mailbox ownership.
+    user.authProvider = 'supabase-phone';
     user.authUserId = S.phoneAuth && S.phoneAuth.user && S.phoneAuth.user.id || '';
     // Email verification does not verify ownership of a mobile number.
     candidate.party.email = S.email;
@@ -43732,7 +43707,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     S.userId = user.id;
     savePhoneAuthSession();
     close();
-    loginAs(user, 'Email OTP');
+    loginAs(user, 'SMS OTP');
   }
 
   function stepLoginOtp(prefill) {
