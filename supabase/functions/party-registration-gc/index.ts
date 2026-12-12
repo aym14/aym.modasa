@@ -1,13 +1,4 @@
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-function serve(handler: (request: Request) => Promise<Response>): void {
-  Deno.serve(handler);
-}
+import { json, serve } from '../_shared/http.ts';
 
 const USER_PAGE_SIZE = 200;
 const MAX_PAGES_PER_RUN = 25;
