@@ -72,6 +72,397 @@ const near = (list, re, what) => {
   assert(bad.length === 0, bad.length + ' ' + what + ':\n        ' + bad.slice(0, 6).join('\n        '));
 };
 
+check('global print guard inherits shared page reset without repeating it', () => {
+  const at = html.indexOf('<style id="ledger-print-styles">');
+  const end = html.indexOf('</style>', at);
+  const css = html.slice(at, end);
+  assert(at > 0 && end > at, 'the ledger print stylesheet must stay');
+  const firstReset = css.match(/@media print\s*\{[\s\S]*?html,body\s*\{([^}]*)\}/);
+  const guardAt = css.indexOf('GLOBAL PRINT GUARD');
+  const guardReset = css.slice(guardAt).match(/@media print\s*\{[\s\S]*?html,body\s*\{([^}]*)\}/);
+  assert(firstReset && /height:auto!important/.test(firstReset[1]) && /min-height:0!important/.test(firstReset[1]) &&
+    /margin:0!important/.test(firstReset[1]) && /padding:0!important/.test(firstReset[1]) &&
+    /background:#fff!important/.test(firstReset[1]) && /overflow:visible!important/.test(firstReset[1]),
+    'the original print page reset must continue providing shared reset declarations');
+  assert(guardAt >= 0 && guardReset && /color:#000!important/.test(guardReset[1]) &&
+    !/height:|min-height:|margin:|padding:|background:|overflow:/.test(guardReset[1]),
+    'the global print guard must keep its black-text rule without repeating the shared reset');
+});
+
+check('ledger print layout does not repeat identical masthead and photo-box declarations', () => {
+  const at = html.indexOf('<style id="ledger-print-styles">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the ledger print stylesheet must stay');
+  const mastheads = [...css.matchAll(/#ledgerPrintRoot \.ledger-print-masthead\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  assert(mastheads.length >= 2 && mastheads.filter((rule) => /align-items:\s*center!important/.test(rule)).length === 1 &&
+    mastheads.some((rule) => /flex-wrap:\s*wrap!important/.test(rule) && !/align-items\s*:/.test(rule)),
+    'print masthead alignment must have one source while wrapping remains');
+  const photoBoxes = [...css.matchAll(/#ledgerPrintRoot \.loan-photo-box\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  assert(photoBoxes.length >= 2 && photoBoxes.filter((rule) => /background:\s*#fff!important/.test(rule)).length === 1 &&
+    photoBoxes.some((rule) => /min-height:\s*34mm!important/.test(rule) && !/background\s*:/.test(rule)),
+    'the photo box keeps its white print background and dimensions without repeating the background');
+});
+
+check('body min-height keeps one vh fallback before the dynamic-viewport override', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
+    .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]) && /min-height/.test(entry.match[1]));
+  assert(core, 'the core body stylesheet rule must stay');
+  const match = core.match;
+  const vh = [...match[1].matchAll(/min-height\s*:\s*100vh\s*;/gi)];
+  const dvh = [...match[1].matchAll(/min-height\s*:\s*100dvh\s*;/gi)];
+  assert(vh.length === 1 && dvh.length === 1 && vh[0].index < dvh[0].index, 'keep exactly one 100vh fallback followed by exactly one 100dvh override');
+});
+
+check('base login overlay height keeps one vh fallback before the dynamic-viewport override', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
+    .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
+  assert(core, 'the core stylesheet must stay');
+  const overlay = core.css.match(/^\.login-overlay\s*\{([^}]*)\}/m);
+  assert(overlay, 'the base login overlay rule must stay');
+  const declarations = overlay[1].replace(/\s+/g, '').toLowerCase().split(';');
+  const heights = declarations.filter((declaration) => declaration.startsWith('height:'));
+  assert(heights.length === 2 && heights[0] === 'height:100vh' && heights[1] === 'height:100dvh',
+    'the login overlay must keep one 100vh fallback followed by one 100dvh override');
+});
+
+check('base modal max-height keeps one vh fallback before the dynamic-viewport override', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
+    .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
+  assert(core, 'the core stylesheet must stay');
+  const modal = core.css.match(/^\.modal\s*\{([^}]*)\}/m);
+  assert(modal, 'the base modal rule must stay');
+  const vh = [...modal[1].matchAll(/max-height\s*:\s*88vh\s*;/gi)];
+  const dvh = [...modal[1].matchAll(/max-height\s*:\s*88dvh\s*;/gi)];
+  assert(vh.length === 1 && dvh.length === 1 && vh[0].index < dvh[0].index, 'keep one 88vh fallback followed by one 88dvh override');
+});
+
+check('base entry modal and toast max-heights keep one vh fallback before each dvh override', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
+    .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
+  assert(core, 'the core stylesheet must stay');
+  for (const [selector, legacy, modern] of [
+    ['.entry-modal', '92vh', '92dvh'],
+    ['#toastContainer', 'calc(100vh - 180px)', 'calc(100dvh - 180px)']
+  ]) {
+    const match = selector === '.entry-modal'
+      ? core.css.match(/^\s*\.entry-modal\s*\{([^}]*)\}/m)
+      : core.css.match(/^\s*#toastContainer\s*\{([^}]*)\}/m);
+    assert(match, selector + ' core rule must stay');
+    const declarations = match[1].replace(/\s+/g, ' ').replace(/\s*:\s*/g, ':').replace(/\s*;\s*/g, ';');
+    const legacyText = 'max-height:' + legacy.replace(/\s+/g, ' ') + ';';
+    const modernText = 'max-height:' + modern.replace(/\s+/g, ' ') + ';';
+    const legacyCount = declarations.split(legacyText).length - 1;
+    const modernCount = declarations.split(modernText).length - 1;
+    assert(legacyCount === 1 && modernCount === 1 && declarations.indexOf(legacyText) < declarations.indexOf(modernText),
+      selector + ' must keep one legacy max-height followed by one dynamic-viewport override');
+  }
+});
+
+check('responsive editor, app and login viewport fallbacks are single declarations', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
+    .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
+  assert(core, 'the core stylesheet must stay');
+  const entryRules = [...core.css.matchAll(/^\s*\.entry-modal\s*\{([^}]*)\}/gm)].map((m) => m[1]);
+  const fullScreenEntry = entryRules.find((rule) => /max-height:\s*100vh/.test(rule));
+  assert(fullScreenEntry, 'the full-screen entry modal rule must stay');
+  const desktopAt = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
+  const desktopCss = html.slice(desktopAt, html.indexOf('</style>', desktopAt));
+  const appRule = desktopCss.match(/#app\s*\{([^}]*)\}/);
+  assert(desktopAt > 0 && appRule, 'the desktop app sizing rule must stay');
+  const loginAt = html.indexOf('<style id="aym-login-centered-v1">');
+  const loginCss = html.slice(loginAt, html.indexOf('</style>', loginAt));
+  const loginRule = loginCss.match(/body\.ns2026 #loginOverlay\.login-overlay\s*\{([^}]*)\}/);
+  assert(loginAt > 0 && loginRule, 'the centered login sizing rule must stay');
+  const assertPair = (block, property, important, label) => {
+    const compact = block.replace(/\s+/g, '').toLowerCase();
+    const suffix = important ? '!important' : '';
+    const fallback = property + ':100vh' + suffix + ';';
+    const override = property + ':100dvh' + suffix + ';';
+    assert(compact.split(fallback).length - 1 === 1 && compact.split(override).length - 1 === 1 && compact.indexOf(fallback) < compact.indexOf(override),
+      label + ' must keep one 100vh fallback before one 100dvh override');
+  };
+  assertPair(fullScreenEntry, 'max-height', false, 'full-screen entry modal');
+  assertPair(appRule[1], 'min-height', false, 'desktop app');
+  assertPair(loginRule[1], 'min-height', true, 'centered login overlay');
+});
+
+check('sync popover max-height keeps one legacy fallback before the dynamic-viewport override', () => {
+  const ruleStart = html.indexOf('.sync-status-popover {');
+  const ruleEnd = html.indexOf('}', ruleStart);
+  assert(ruleStart >= 0 && ruleEnd > ruleStart, 'the sync-status popover rule must stay');
+  const rule = html.slice(ruleStart, ruleEnd);
+  assert((rule.match(/max-height:\s*calc\(100vh\s*-\s*24px\)/g) || []).length === 1, 'the 100vh fallback must appear exactly once');
+  assert((rule.match(/max-height:\s*calc\(100dvh\s*-\s*24px\)/g) || []).length === 1, 'the dynamic viewport override must remain exactly once');
+});
+
+check('desktop navigation uses the later superset breakpoint for shared scroll rules', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const css = styles.find((style) => style.includes('Desktop navigation: a single, aligned, scroll-safe line') && style.includes('AYM Layout Alignment & Responsive Precision Layer'));
+  assert(css, 'the desktop navigation and layout precision rules must stay together');
+  const oldAt = css.indexOf('@media (min-width: 1024px)');
+  const oldEnd = css.indexOf('/* ---------- F. Page head', oldAt);
+  const oldBlock = css.slice(oldAt, oldEnd);
+  assert(oldAt >= 0 && oldEnd > oldAt, 'the legacy 1024px navigation layer must stay');
+  assert(oldBlock.includes('-webkit-overflow-scrolling: touch;'), 'the legacy touch-scrolling behavior must remain');
+  for (const property of ['overflow-x:', 'overflow-y:', 'scrollbar-width:', 'padding-top:', 'padding-bottom:', '::-webkit-scrollbar', '.ns-nav-btn']) {
+    assert(!oldBlock.includes(property), 'the legacy navigation block must not repeat the later superset declaration: ' + property);
+  }
+  const broadAt = css.indexOf('@media (min-width: 961px)');
+  assert(broadAt > oldAt, 'the later 961px superset breakpoint must remain after the legacy block');
+  const broadRuleAt = css.indexOf('body.ns2026 .ns-nav-inner {', broadAt);
+  const broadRuleEnd = css.indexOf('}', broadRuleAt);
+  const broadRule = css.slice(broadRuleAt, broadRuleEnd);
+  assert(broadRule.includes('overflow-x: auto !important;') && broadRule.includes('overflow-y: hidden !important;') &&
+    broadRule.includes('scrollbar-width: none;') && broadRule.includes('padding: 7px 18px !important;'),
+    'the superset navigation rule must retain overflow, scrollbar and spacing behavior');
+  assert(css.includes('body.ns2026 .ns-nav-inner::-webkit-scrollbar { display: none; }') &&
+    css.includes('body.ns2026 .ns-nav-btn {\n    flex: 0 0 auto !important;'),
+    'the superset breakpoint must retain the hidden scrollbar and non-shrinking nav buttons');
+});
+
+check('compact studio eyebrow font-size is set once while later spacing polish remains', () => {
+  const at = html.indexOf('<style id="evmAeStyles">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the compact screen polish stylesheet must stay');
+  const rules = [...css.matchAll(/body\.ns2026 \.studio-eyebrow\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const sizeRules = rules.filter((rule) => /font-size:\s*var\(--fs-2xs,\.6875rem\)!important/.test(rule));
+  assert(sizeRules.length === 1 && /margin-bottom:3px!important/.test(sizeRules[0]),
+    'the first compact rule must retain the single 11px font-size declaration');
+  assert(rules.some((rule) => /letter-spacing:\.09em!important/.test(rule)), 'the later .09em spacing polish must remain');
+  assert(rules.some((rule) => /margin-bottom:2px!important/.test(rule) && /letter-spacing:\.08em!important/.test(rule)),
+    'the later margin and .08em spacing polish must remain');
+  assert(/body\.ns2026 \.studio-eyebrow, body\.ns2026 \.dash-eyebrow \{ font-size: 10\.5px !important; \}/.test(html),
+    'the earlier 10.5px theme rule that the compact 11px rule supersedes must remain');
+});
+
+check('sidebar header palette polish inherits the existing screen font size', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
+  assert(css, 'the workspace stylesheet must stay');
+  const rules = [...css.matchAll(/\.sidebar-collapsible-header\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const base = rules.find((rule) => /color:\s*#536c5f/.test(rule));
+  const polish = rules.find((rule) => /color:\s*#abb9d3/.test(rule));
+  assert(base && /font-size:\s*11px/.test(base), 'the base collapsible sidebar heading must retain its 11px size');
+  assert(polish && !/font-size/i.test(polish), 'the late palette rule must not repeat the font size');
+});
+
+check('workspace header polish inherits the existing white background without disturbing mobile rules', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
+  assert(css, 'the workspace stylesheet must stay');
+  const headers = [...css.matchAll(/(?:^|\n)\s*\.header\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  assert(headers.some((rule) => /background:\s*#fff/.test(rule) && /padding:\s*12px 24px/.test(rule)),
+    'the original screen header rule must keep its white background');
+  const polish = headers.find((rule) => /padding:\s*16px 24px/.test(rule));
+  assert(polish && !/background\s*:/i.test(polish), 'the later header polish must not repeat the white background');
+  assert(css.includes('.header { padding:10px 12px; gap:6px; }'), 'the mobile header spacing override must remain');
+});
+
+check('modal action bar keeps one base sticky rule and its mobile safe-area override', () => {
+  const base = html.match(/<style id="aym-v111-fixes">([\s\S]*?)<\/style>/);
+  const later = html.match(/<style id="aym-fix-116">([\s\S]*?)<\/style>/);
+  assert(base && later, 'both modal action style layers must stay');
+  const baseRule = base[1].match(/\.modal \.modal-actions\s*\{([^}]*)\}/);
+  assert(baseRule && /position:sticky/.test(baseRule[1]) && /bottom:0/.test(baseRule[1]) &&
+    /z-index:6/.test(baseRule[1]) && /box-shadow:0 -10px 16px -14px rgba\(0,0,0,\.45\)/.test(baseRule[1]),
+    'the original sticky action-bar rule must retain its complete base behavior');
+  assert(!/^\s*\.modal \.modal-actions\s*\{/m.test(later[1]) &&
+    /body\.ns2026 \.modal \.modal-actions\{padding-bottom:calc\(8px \+ env\(safe-area-inset-bottom\)\)\}/.test(later[1]),
+    'the later layer must keep its mobile safe-area adjustment without repeating the base rule');
+});
+
+check('typography polish inherits shared font smoothing and text rendering', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const core = styles.find((css) => /^\s*body\s*\{[^}]*font-family:\s*var\(--font\)/m.test(css));
+  const polish = html.match(/<style id="aym-ui-polish">([\s\S]*?)<\/style>/);
+  assert(core && polish, 'the core and typography polish style layers must stay');
+  assert(/body\s*\{[^}]*-webkit-font-smoothing:\s*antialiased;[^}]*-moz-osx-font-smoothing:\s*grayscale;[^}]*text-rendering:\s*optimizeLegibility/s.test(core),
+    'the shared body rule must keep font smoothing and text rendering');
+  const typography = polish[1].match(/\/\* ---------- Typography: kerning, numerals, heading rhythm ---------- \*\/([\s\S]*?)\nh1,/);
+  assert(typography && /font-kerning:\s*normal/.test(typography[1]) &&
+    /font-variant-ligatures:\s*common-ligatures contextual/.test(typography[1]) &&
+    /font-optical-sizing:\s*auto/.test(typography[1]) &&
+    !/-webkit-font-smoothing\s*:|-moz-osx-font-smoothing\s*:|text-rendering\s*:/i.test(typography[1]),
+    'the typography layer must retain its unique refinements without restating core rendering');
+});
+
+check('settings title layout inherits the shared heading alignment', () => {
+  const base = html.match(/<style id="settings-header-adjustment-v1-2-42">([\s\S]*?)<\/style>/);
+  const latest = html.match(/<style id="settings-heading-inline-title-v1-2-103">([\s\S]*?)<\/style>/);
+  assert(base && latest, 'both settings heading layout layers must stay');
+  const baseRule = base[1].match(/body #settingsModal \.settings-section-heading\s*\{([^}]*)\}/);
+  const latestRule = latest[1].match(/body #settingsModal \.settings-section-heading\s*\{([^}]*)\}/);
+  assert(baseRule && /align-items:center !important/.test(baseRule[1]),
+    'the original settings heading layer must provide centered alignment');
+  assert(latestRule && /grid-template-columns:max-content/.test(latestRule[1]) &&
+    !/align-items\s*:/i.test(latestRule[1]),
+    'the inline-title layout must keep its grid without repeating shared alignment');
+  assert(/@media \(max-width:1050px\)/.test(latest[1]) && /@media \(max-width:640px\)/.test(latest[1]) &&
+    /grid-template-columns:max-content minmax\(0,1fr\) max-content max-content/.test(latest[1]),
+    'the settings heading tablet and phone layout overrides must remain');
+});
+
+check('compact dashboard pagebar polish inherits alignment from the top-nav layer', () => {
+  const topnav = html.match(/<style id="ns2026-topnav">([\s\S]*?)<\/style>/);
+  const compact = html.match(/<style id="evmAeStyles">([\s\S]*?)<\/style>/);
+  assert(topnav && /body\.ns2026 \.ws-pagebar\{align-items:center!important\}/.test(topnav[1]),
+    'the shared top-nav layer must retain centered workspace pagebar alignment');
+  const rules = compact ? [...compact[1].matchAll(/body\.ns2026 \.ws-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1]) : [];
+  const polish = rules.find((rule) => /padding-top:0!important/.test(rule));
+  assert(polish && !/align-items\s*:/i.test(polish) && /padding-bottom:8px!important/.test(polish) &&
+    /row-gap:6px!important/.test(polish),
+    'compact pagebar polish must keep its spacing without repeating the shared alignment');
+});
+
+check('fullscreen pagebar polish inherits base flex alignment and preserves its mobile grid', () => {
+  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the fullscreen workspace stylesheet must stay');
+  const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #app \.view-section\.active > \.ns-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1].replace(/\s+/g, '').toLowerCase());
+  const base = rules.find((rule) => rule.includes('min-height:58px!important'));
+  const polish = rules.find((rule) => rule.includes('gap:clamp(8px,1.2vw,16px)!important'));
+  const mobile = rules.find((rule) => rule.includes('grid-template-columns:autominmax(0,1fr)!important'));
+  assert(base && base.includes('display:flex!important') && base.includes('align-items:center!important'),
+    'the base fullscreen pagebar must retain flex alignment');
+  assert(polish && !/display:|align-items:/i.test(polish),
+    'the later desktop polish must inherit the base flex alignment');
+  assert(mobile && mobile.includes('display:grid!important'), 'the mobile grid override must remain');
+});
+
+check('fullscreen message placeholder inherits desktop padding and retains the mobile override', () => {
+  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the fullscreen workspace stylesheet must stay');
+  const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #viewMessages \.msg-list > \.no-data\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const base = rules.find((rule) => /place-items:\s*center/.test(rule));
+  const polish = rules.find((rule) => /flex:\s*0 1 150px/.test(rule));
+  const mobile = rules.find((rule) => /flex-basis:\s*132px/.test(rule));
+  assert(base && /padding:\s*24px\s*!important/.test(base), 'the base placeholder must retain its 24px padding');
+  assert(polish && !/padding\s*:/i.test(polish), 'the later desktop placeholder polish must inherit that padding');
+  assert(mobile && /padding:\s*18px\s*!important/.test(mobile), 'the 820px mobile padding override must remain');
+});
+
+check('workspace pagebar polish inherits desktop alignment and keeps the mobile alignment override', () => {
+  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
+  assert(css, 'the workspace stylesheet must stay');
+  const rules = [...css.matchAll(/(?:^|\n)\s*\.ws-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const desktop = rules.find((rule) => /justify-content:\s*space-between/.test(rule));
+  const polish = rules.find((rule) => /border-bottom:\s*1px solid #e0e5ef/.test(rule));
+  const mobile = rules.find((rule) => /align-items:\s*flex-start/.test(rule));
+  assert(desktop && /align-items:\s*center/.test(desktop), 'desktop pagebar must retain its centered alignment');
+  assert(polish && !/align-items/i.test(polish), 'the later polish rule must not repeat the desktop alignment');
+  assert(mobile, 'the mobile flex-start alignment override must remain');
+});
+
+check('workspace pagebar polish inherits the base heading color and retains responsive and theme overrides', () => {
+  const base = html.match(/\.ws-pagebar h1\s*\{([^}]*)\}/);
+  assert(base && /color:\s*var\(--navy\)/.test(base[1]), 'the base pagebar heading must retain its navy color');
+  const polish = html.match(/\.ws-pagebar h1\s*\{\s*font-size:\s*29px;([^}]*)\}/);
+  assert(polish && !/color\s*:/i.test(polish[1]), 'the later heading polish must not repeat the base color');
+  assert(/body\.ns2026 \.ws-pagebar h1\{color:var\(--ns-teal-950\)!important/.test(html),
+    'the higher-specificity theme heading color must remain');
+  assert(/\.ws-pagebar h1\s*\{\s*font-size:\s*23px/.test(html), 'the mobile heading-size override must remain');
+});
+
+check('workspace date polish inherits the base font size and keeps its mobile override', () => {
+  const base = html.match(/\.ws-date\s*\{([^}]*)\}/);
+  assert(base && /font-size:\s*11px/.test(base[1]), 'the base workspace date must retain its 11px font size');
+  const polish = html.match(/\.ws-date\s*\{\s*color:\s*#69758b;\s*background:\s*transparent;\s*border:\s*0;([^}]*)\}/);
+  assert(polish && !/font-size/i.test(polish[1]), 'the later date polish must not repeat the base font size');
+  assert(/\.studio-page-actions \.ws-date\s*\{\s*font-size:\s*9px;\s*padding:\s*0;/.test(html),
+    'the more-specific mobile date font-size override must remain');
+});
+
+check('dashboard value polish inherits the existing screen margin instead of repeating it', () => {
+  assert(/\.dash-card \.dash-value\s*\{\s*font-size:\s*\.92rem;\s*margin-top:\s*1px/.test(html),
+    'the dashboard value base margin must remain on its original screen rule');
+  const polish = html.match(/\.dash-card \.dash-value\s*\{\s*font-size:\s*\.96rem\s*\}/);
+  assert(polish, 'the later dashboard value font-size polish must remain');
+  assert(!/margin-top/i.test(polish[0]), 'the later screen rule must not repeat the existing margin-top value');
+});
+
+check('loan terms checkbox remains hidden without a second opacity declaration', () => {
+  const at = html.indexOf('<style id="aym-v111-fixes">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the checkbox compatibility stylesheet must stay');
+  const rules = [...css.matchAll(/(?:^|\n)\s*\.loan-terms-toggle input\[type="checkbox"\]\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const hidden = rules.find((rule) => /max-height:\s*34px/.test(rule));
+  const polish = rules.find((rule) => /background-image:\s*none/.test(rule));
+  assert(hidden && /opacity:\s*0 !important/.test(hidden), 'the base loan-terms input must remain fully hidden');
+  assert(polish && /border:\s*0 !important/.test(polish) && !/opacity\s*:/i.test(polish),
+    'the later checkbox polish must keep its border reset without restating opacity');
+  assert(/input\[type="checkbox"\]:disabled:not\(\[role="switch"\]\)\{\s*opacity:\s*\.5 !important/.test(css),
+    'the more-specific disabled-checkbox opacity must remain');
+});
+
+check('PartyLink polish does not restate identical input and switcher hover styles', () => {
+  const at = html.indexOf('<style id="aymplCss">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the PartyLink stylesheet must stay');
+  assert((css.match(/\.aympl-opt input\s*\{/g) || []).length === 1,
+    'PartyLink input accent-color must stay in one base rule, not be restated by the polish layer');
+  const inputRule = css.match(/\.aympl-opt input\s*\{([^}]*)\}/);
+  assert(inputRule && /accent-color:\s*var\(--gold,#C9A84C\)/.test(inputRule[1]),
+    'the original PartyLink input accent color must remain');
+  assert((css.match(/\.aympl-sw-btn:hover\s*\{/g) || []).length === 1,
+    'the PartyLink switcher hover rule must have one source');
+  const switchers = [...css.matchAll(/\.aympl-sw-btn\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const baseSwitcher = switchers.find((rule) => /display:inline-flex/.test(rule));
+  const polishSwitcher = switchers.find((rule) => /color:#fff/.test(rule));
+  assert(baseSwitcher && /background:rgba\(255,255,255,\.08\)/.test(baseSwitcher),
+    'the original switcher background must remain');
+  assert(polishSwitcher && !/background\s*:/i.test(polishSwitcher),
+    'the later switcher polish must inherit, not repeat, the base background');
+});
+
+check('PartyOnboard polish inherits step badge colors from base rules', () => {
+  const at = html.indexOf('<style id="aympoCss">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the PartyOnboard stylesheet must stay');
+  const marks = [...css.matchAll(/\.aympo-mark\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const baseMark = marks.find((rule) => /font-size:15px/.test(rule));
+  const polishMark = marks.find((rule) => /box-shadow:inset/.test(rule));
+  assert(baseMark && /color:var\(--navy,#0B1A2E\)/.test(baseMark), 'the original PartyOnboard mark color must remain');
+  assert(polishMark && !/color\s*:/i.test(polishMark), 'mark polish must not repeat the base color');
+  const steps = [...css.matchAll(/(?:^|\n)\s*\.aympo-step\.on i\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const baseStep = steps.find((rule) => /box-shadow:var\(--elev-2/.test(rule));
+  const polishStep = steps.find((rule) => /box-shadow:none/.test(rule));
+  assert(baseStep && /color:var\(--navy,#0B1A2E\)/.test(baseStep) && /border-color:var\(--gold,#C9A84C\)/.test(baseStep),
+    'the base active-step color and border must remain');
+  assert(polishStep && !/color\s*:|border-color/i.test(polishStep), 'active-step polish must not repeat the base colors');
+  assert(css.includes('body.ns2026 .aympo-mark{background:var(--gray-50,#F8F8F6) !important;color:var(--ns-primary) !important}'),
+    'the PartyOnboard theme mark override must remain');
+  assert(css.includes('body.ns2026 .aympo-step.on i{background:var(--ns-primary) !important;color:#fff !important;border-color:var(--ns-primary) !important;box-shadow:none !important}'),
+    'the higher-specificity active-step theme override must remain');
+});
+
+check('global WebKit scrollbar hiding has one source; platform fallbacks remain', () => {
+  const rule = 'html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}';
+  assert(html.indexOf(rule) === html.lastIndexOf(rule), 'the global WebKit scrollbar rule is duplicated');
+  const shellAt = html.indexOf('<style id="aym-shell-scrollbars">');
+  const shellCss = html.slice(shellAt, html.indexOf('</style>', shellAt));
+  assert(shellAt > 0 && shellCss.includes(rule), 'the early shell must retain the global scrollbar guard');
+  const brandAt = html.indexOf('<style id="aym-brand-scale-scrollbar-v1">');
+  const brandCss = html.slice(brandAt, html.indexOf('</style>', brandAt));
+  assert(brandAt > 0 && !brandCss.includes(rule), 'the brand layer must not repeat the WebKit guard');
+  assert(brandCss.includes('html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'Firefox / legacy scrollbar fallbacks must stay');
+});
+
+check('dashboard label sizing appears once in each responsive density layer', () => {
+  const at = html.indexOf('<style id="evmAeStyles">');
+  const end = html.indexOf('</style>', at);
+  assert(at > 0 && end > at, 'the dashboard density stylesheet must stay');
+  const block = html.slice(at, end);
+  const rule = /body\.ns2026 \.dash-card \.dash-label\{font-size:var\(--fs-micro,\.625rem\)!important\}/g;
+  const count = (block.match(rule) || []).length;
+  assert(count === 2, 'expected one compact label-size rule for screen and one for mobile, found ' + count);
+});
 /* 1 ------------------------------------------------------------------ */
 check('every <button> in the markup says what it does (type=…)', () => {
   near(tags(markup, 'button'), /\btype=/i, 'buttons are missing an explicit type (default = submit)');
