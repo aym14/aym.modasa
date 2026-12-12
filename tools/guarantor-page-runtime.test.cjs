@@ -275,12 +275,13 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   assert.match(html, /\.avail-gc-list-scroll--partial\s*\{\s*max-height:\s*300px\s*\}/);
   assert.match(html, /\.avail-gc-partial-help\s*\{\s*font-size:\s*\.62rem;\s*color:\s*var\(--gray-600\);\s*margin-bottom:\s*6px\s*\}/);
   assert.doesNotMatch(d.getElementById('availGcResults').textContent,/No fully available parties/);
-  // Available guarantors now live in the loan-form guarantor section, not in More.
-  assert.equal(d.getElementById('viewAvailableGuarantors'), null);
-  assert.equal(d.getElementById('navAvailableGuarantors'), null);
-  assert.ok(d.getElementById('lfGuarantorsSection').contains(d.getElementById('availGcResults')));
-  assert.match(html, /<details id="lfAvailableGuarantors" class="loan-form-available-guarantors">/);
-  // Selecting an eligible local party fills the next blank guarantor slot and removes it from choices.
+  // Available Guarantors is its own Form task, not nested inside either form editor.
+  assert.ok(d.getElementById('viewAvailableGuarantors'));
+  assert.ok(d.getElementById('navAvailableGuarantors'));
+  assert.ok(d.getElementById('viewAvailableGuarantors').contains(d.getElementById('availGcResults')));
+  assert.ok(!d.getElementById('lfGuarantorsSection').contains(d.getElementById('availGcResults')));
+  assert.doesNotMatch(html, /<details id="lfAvailableGuarantors"/);
+  // Selecting an eligible local party from the standalone page opens a new loan form and adds them.
   rt.write('currentSession',{role:'admin',userId:'admin',name:'Admin'});
   rt.write('parties',[
     {id:'borrower-test',name:'Borrower Test',mobile:'9876500000'},
@@ -289,17 +290,18 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   rt.write('moduleRecords',[]);
   rt.write('loanForms',[]);
   rt.write('guarantorChangeForms',[]);
-  w.editingLoanForm={id:'form-test',borrowerName:'Borrower Test',moduleRecordId:null,guarantors:[]};
-  w.renderGuarantorSlots(1);
-  w.setLoanFormReadonly(false);
+  w.editingLoanForm=null;
   w.__aymAvailGcFilter='all';
+  w.switchView('availableGuarantors');
+  assert.ok(d.getElementById('viewAvailableGuarantors').classList.contains('active'));
   w.renderAvailableGuarantorsView();
   const selectAvailable=d.querySelector('#availGcResults [data-avail-select-party="guarantor-test"]');
-  assert.ok(selectAvailable,'eligible guarantor should be selectable inside the form');
+  assert.ok(selectAvailable,'eligible guarantor should be selectable from the standalone Form task');
   selectAvailable.click();
+  assert.ok(d.getElementById('viewLoanForm').classList.contains('active'));
+  assert.ok(!d.getElementById('loanFormEditorView').classList.contains('is-hidden'));
   assert.equal(d.getElementById('lfG1Name').value,'Available Test');
   assert.match(d.getElementById('lfG1Mobile').value,/9876500001/);
-  assert.equal(d.querySelector('#availGcResults [data-avail-select-party="guarantor-test"]'),null,'selected guarantor must disappear from choices');
-  console.log('PASS: guarantor form identity, in-form availability picker, direct access and invalid-edit isolation');
+  console.log('PASS: standalone Form guarantor task, direct selection into a new loan form, and invalid-edit isolation');
  } finally {w.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

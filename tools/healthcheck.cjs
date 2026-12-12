@@ -79,11 +79,11 @@ assert.ok(html.includes('guarantorDeclaration.firstChild.nodeValue = guarantorDe
 const v113Source = fs.readFileSync('site/modules/aym-v113.js', 'utf8');
 const appSource = `${html}\n${v113Source}`;
 assert.ok(v113Source.includes("DICT.en['આથી'] = 'Hereby,';") && v113Source.includes("DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';"), 'initial English translation must render the assembled guarantor declaration coherently');
-assert.ok(html.includes('<details id="lfAvailableGuarantors" class="loan-form-available-guarantors">') && html.includes('data-avail-select-party=') && html.includes("case 'availableGuarantors':"), 'available guarantors must be selectable inside the loan form');
+assert.ok(html.includes('id="navAvailableGuarantors"') && html.includes('id="viewAvailableGuarantors"') && html.includes('id="availGcResults"') && html.includes('data-avail-select-party='), 'Available Guarantors must be a selectable standalone task under Form');
 assert.ok(html.includes("var sig = role + '|party-tasks-v5|' + (window.aymPartyCanReview ? 'review|' : '') + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
 assert.ok(!fs.readFileSync('site/party-requests.js', 'utf8').includes("querySelectorAll('[data-ns-task=\"availableGuarantors\"]')"), 'Party request UI must not reference a removed standalone Available Guarantors task');
 assert.ok(html.includes("['fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.classList.add('is-hidden');});"), 'read-only Party portal must hide only the write path');
-assert.ok(!html.includes("'navMessages','navGuarantorChange','fabAddEntry'") && !html.includes('id="navAvailableGuarantors"'), 'read-only Party portal keeps its existing navigation while guarantor choices move into the loan form');
+assert.ok(!html.includes("'navMessages','navGuarantorChange','fabAddEntry'") && html.includes("'navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navAvailableGuarantors', 'navGuarantorChange'"), 'read-only Party and Viewer navigation exposes the Form task alongside loan and guarantor forms');
 assert.match(html, /LedgerFeatures\.guarantors\.getGuarantorPool = function/, 'guarantor pool must exist so the Party view has candidates');
 assert.ok(!/getFilteredParties\(\)\.filter\(p => !\//.test(html), 'no name-script filter may hide Gujarati parties from the guarantor list');
 assert.match(html, /window\.aymGuarantorDirectory/, 'Cloud Party guarantor directory must be read from the projection');
