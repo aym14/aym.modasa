@@ -42,7 +42,7 @@ for (const fallback of [
 assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
 assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
 assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
-assert.match(worker, /v1\.2\.178-loan-guarantor-picker-1/, 'the service-worker shell cache is bumped so installed clients fetch the Loan Form guarantor shortcut');
+assert.match(worker, /v1\.2\.178-forms-available-guarantors-1/, 'the service-worker shell cache is bumped so installed clients fetch the Available Guarantors Form task');
 
 /* Parse each executable inline script after the ES2018 compatibility pass. */
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {

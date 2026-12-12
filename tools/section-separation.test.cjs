@@ -50,15 +50,20 @@ check('1. Top navigation separates લેજર પસંદ કરો, ફો�
   const formsMenu = nav.slice(formsMenuStart, moreMenuStart);
   const moreMenu = nav.slice(moreMenuStart);
 
-  assert(/id="navLoanForm"/.test(formsMenu) && /લોન અરજી ફોર્મ/.test(formsMenu), 'Forms menu must carry લોન અરજી ફોર્મ');
-  assert(/id="navGuarantorChange"/.test(formsMenu), 'Forms menu must carry જામીનદાર બદલી ફોર્મ');
-  assert(!/id="navAvailableGuarantors"/.test(formsMenu), 'Available Guarantors is a directory, not a form — must not sit in ફોર્મ');
+  const availAt = formsMenu.indexOf('id="navAvailableGuarantors"');
+  const loanAt = formsMenu.indexOf('id="navLoanForm"');
+  const gcAt = formsMenu.indexOf('id="navGuarantorChange"');
+  const requestsAt = formsMenu.indexOf('id="navPartyRequests"');
+  assert(availAt >= 0 && loanAt > availAt && gcAt > loanAt && requestsAt > gcAt,
+    'Form menu must list Available Guarantors, Loan Application Form, Guarantor Change Form, then Party requests');
   assert(!/id="navAvailableGuarantors"/.test(moreMenu), 'Available Guarantors must not live under વધુ');
-  assert(!/id="navAvailableGuarantors"/.test(nav), 'Available Guarantors must be removed from the top navigation');
-  const loanForm = html.slice(html.indexOf('id="viewLoanForm"'), html.indexOf('id="viewMessages"'));
-  assert(/availGcResults/.test(loanForm) && /ઉપલબ્ધ જામીનદારોની યાદી જુઓ/.test(loanForm),
-    'Available Guarantors picker must be embedded in the Loan Form');
-  return 'clean top nav · guarantors available in Loan Form';
+  const loanFormStart = html.indexOf('id="viewLoanForm"');
+  const availableViewStart = html.indexOf('id="viewAvailableGuarantors"');
+  const loanForm = html.slice(loanFormStart, html.indexOf('<!-- AVAILABLE GUARANTORS', loanFormStart));
+  assert(availableViewStart > loanFormStart && /id="availGcResults"/.test(html.slice(availableViewStart, html.indexOf('<!-- GUARANTOR CHANGE FORM', availableViewStart))),
+    'Available Guarantors must have its own view, separate from the Loan Application Form');
+  assert(!/availGcResults|lfAvailableGuarantors/.test(loanForm), 'the Loan Application Form must not contain the Available Guarantors page/picker');
+  return 'Form menu: Available Guarantors · Loan Application · Guarantor Change · Party requests';
 });
 
 check('2. Ledger picker (nsOpenModuleSheet) lists every ledger without collapsing names or mixing forms/reports', () => {
@@ -102,15 +107,13 @@ check('4. Form section (#viewLoanForm) shows loan application forms & statuses �
   assert(/id="loanFormEditorTitle"[^>]*>લોન અરજી ફોર્મ</.test(html), 'Loan form editor heading must say લોન અરજી ફોર્મ');
   assert(/isAdmin\(\) \? 'લોન અરજી ફોર્મ' : 'મારા લોન ફોર્મ'/.test(html), 'Loan list chrome must name forms, not ledger accounts');
 
-  const formListStart = html.indexOf('id="loanFormListView"');
-  const editorStart = html.indexOf('id="loanFormEditorView"', formListStart);
-  const formListMarkup = html.slice(formListStart, editorStart);
-  assert(/ઉપલબ્ધ જામીનદાર જુઓ/.test(formListMarkup) && /નવું લોન ફોર્મ ખોલીને ઉપલબ્ધ જામીનદારની યાદી સુધી સીધા જાઓ/.test(formListMarkup),
-    'the Form list must visibly offer a shortcut to Available Guarantors');
-  assert(/data-aym-click="a3d07bc6"/.test(formListMarkup) && /"a3d07bc6": function \(event\) \{ openAvailableGuarantorsInLoanForm\(\) \}/.test(html),
-    'the Available Guarantors shortcut must open its Loan Form route');
-  assert(/LedgerFeatures\.loanForms\.openAvailableGuarantorsInLoanForm = function \(\) \{[\s\S]{0,500}picker\.open = true/.test(html),
-    'the shortcut must open the in-form guarantor picker directly');
+  const standaloneStart = html.indexOf('id="viewAvailableGuarantors"');
+  const standaloneEnd = html.indexOf('<!-- GUARANTOR CHANGE FORM', standaloneStart);
+  const standaloneView = html.slice(standaloneStart, standaloneEnd);
+  assert(standaloneStart > 0 && /id="availGcResults"/.test(standaloneView),
+    'Available Guarantors must be a standalone task view in the Form section');
+  assert(/id="navAvailableGuarantors"/.test(html) && /case 'availableGuarantors':\s*switchView\('availableGuarantors'\)/.test(html),
+    'the Form menu entry must open the standalone Available Guarantors view');
 
   const renderStart = html.indexOf('LedgerFeatures.loanForms.renderLoanFormsList = function () {');
   const renderEnd = html.indexOf('LedgerFeatures.loanForms.openLoanForm =', renderStart);
