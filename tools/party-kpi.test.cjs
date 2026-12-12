@@ -85,7 +85,8 @@ check('ખૂટતું કાર્ડ બને, છુપાયેલું
     'the row must know all three ids');
   assert(/createElement\('div'\)/.test(body) && /grid\.appendChild\(card\)/.test(body),
     'a missing card must be built into the grid, not left absent');
-  assert(/card\.style\.display === 'none'/.test(body), 'a card a shell hid inline must come back');
+  assert(/card\.classList\.remove\('is-hidden'\)/.test(body), 'a shell-hidden card must be restored through the shared class');
+  assert(!/card\.style\.display/.test(body), 'KPI card visibility must not use inline display');
   assert(/grid\.appendChild\(card\);\s*\}\s*wanted\.push/.test(body) || /wanted\.push\(card\)/.test(body),
     'the row must collect the cards it wants in order');
   return 'build · un-hide · order';

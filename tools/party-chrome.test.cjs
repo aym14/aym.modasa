@@ -43,18 +43,33 @@ console.log('Party chrome — no account tabs, dot-only sync, nothing clipped');
 
 check('એકાઉન્ટ ટૅબ એડમિનની છે — પાર્ટી પર છુપાય છે', () => {
   assert(html.includes('id="accountTabsHome"'), 'the Admin account tabs are missing');
-  assert(/tabs\.style\.setProperty\('display', 'none', 'important'\)/.test(syncChrome),
-    'the hide must be an inline !important — the phone layout says display:flex!important on the same id');
+  assert(!/tabs\.style\.(setProperty|removeProperty)/.test(syncChrome),
+    'Party role must not set inline visibility styles on the account tabs');
+  assert(html.includes('body.ns2026 .ws-pagebar #accountTabsHome.is-hidden{display:none!important}'),
+    'the hidden class must beat the mobile layout display rule');
+  assert(html.includes("accTabs.classList.toggle('is-hidden', !(home && home.classList.contains('active')));"),
+    'account tabs must use the shared hidden class outside Home');
   assert(/document\.body\.classList\.toggle\('aym-party-session', !admin\)/.test(syncChrome),
     'the decision must also reach the stylesheet as a body class');
   assert(html.includes('body.aym-party-session .ws-pagebar #accountTabsHome{display:none!important}'),
     'a rule with enough specificity must hide the tabs');
   assert(html.includes('body:has(#viewPartyDashboard.active),body.aym-party-dashboard-active .ws-pagebar #accountTabsHome{display:none!important}'),
     'the Party dashboard on screen must never carry the tabs, including without :has() support');
-  assert(/tabs\.style\.removeProperty\('display'\)/.test(syncChrome),
-    'the Admin must get its own tabs back untouched');
+  assert(/document\.body\.classList\.toggle\('aym-party-session', !admin\)/.test(syncChrome),
+    'Party role visibility must be represented by a body class');
   assert(/const admin = isAdmin\(\)/.test(syncChrome), 'the decision must come from the role');
   return 'admin keeps them, Party does not';
+});
+
+check('ડોકના role આધારિત બટનો class થી દેખાય/છુપાય', () => {
+  const from = html.indexOf('function nsDockSync(){');
+  const to = html.indexOf('/* ---------- Party dashboard:', from);
+  const source = html.slice(from, to);
+  assert(from >= 0 && to > from, 'dock sync function missing');
+  assert(source.includes("addDockBtn.classList.toggle('is-hidden', !canAddEntry)"), 'Add-entry dock button must use the shared hidden class');
+  assert(source.includes("mod.classList.toggle('is-hidden', !show)") && source.includes("msg.classList.toggle('is-hidden', !show)"), 'Party dock navigation buttons must use the shared hidden class');
+  assert(!/\.style\.display/.test(source), 'dock role visibility must not use inline display');
+  return 'dock role controls use classes';
 });
 
 check('દરેક વ્યૂ બદલાવે એ ગોઠવણ ચાલે છે', () => {

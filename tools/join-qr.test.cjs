@@ -78,7 +78,7 @@ function makeEnv(options) {
     querySelectorAll() { return []; },
     querySelector() { return null; },
     closest() { return null; },
-    classList: { contains() { return false; }, add() {}, remove() {}, toggle() {} }
+    classList: { contains() { return false; }, add(name) { this.lastAdded = name; }, remove(name) { this.lastRemoved = name; }, toggle() {} }
   }, extra || {});
 
   if (!opts.noPanel) {
@@ -141,6 +141,8 @@ check('the Join QR block evaluates against a stub DOM', () => {
   assert(typeof env.sandbox.aymJoinQrRender === 'function', 'aymJoinQrRender is not exposed');
   assert(typeof env.sandbox.aymJoinQrToggle === 'function', 'aymJoinQrToggle is not exposed');
   assert(typeof env.sandbox.aymJoinQrHide === 'function', 'aymJoinQrHide is not exposed');
+  assert(/id="nsJoinQrImage" class="ns-join-qr-image is-hidden"/.test(html), 'the QR image must start hidden with the shared class');
+  assert(!/img\.style\.display/.test(extractJoinQr()), 'the QR image must use class-based visibility');
 });
 
 check('pressing the button paints the QR inside the panel, not in a modal', () => {
@@ -150,6 +152,7 @@ check('pressing the button paints the QR inside the panel, not in a modal', () =
   const img = env.registry.get('nsJoinQrImage');
   assert(host.hidden === false, 'the host stayed hidden');
   assert(img.src === 'data:image/gif;base64,QR-5', 'the QR image was not drawn: ' + JSON.stringify(img.src));
+  assert(img.classList.lastRemoved === 'is-hidden', 'a generated QR image must be revealed with the shared class');
   assert(env.registry.get('nsJoinQrLinkText').textContent === 'https://app.test/aym/#join=LINK-ONCE',
     'the join link text is wrong: ' + JSON.stringify(env.registry.get('nsJoinQrLinkText').textContent));
   assert(env.registry.get('nsJoinQrBtn').getAttribute('aria-expanded') === 'true', 'the button must report aria-expanded=true when open');
@@ -203,6 +206,11 @@ check('the modal stays only as a fallback when the panel was never built', () =>
   assert(env.modalOpenCount() === 1, 'with no inline host the old modal must still open once, saw ' + env.modalOpenCount());
 });
 
+check('copy fallback textarea uses the stylesheet-backed offscreen helper class', () => {
+  assert(html.includes("ta.className = 'aym-offscreen-copy-input'") && !html.includes("ta.style.cssText = 'position:fixed;left:-9999px;top:0'"), 'Join QR copy fallback must not use inline positioning');
+  assert(/\.aym-offscreen-copy-input\s*\{[^}]*position:\s*fixed;[^}]*left:\s*-9999px;[^}]*top:\s*0;/.test(html), 'the offscreen copy class must preserve the textarea positioning');
+});
+
 check('copy, share and download each use the link that is on screen', async () => {
   const env = makeEnv();
   env.sandbox.aymJoinQrRender();
@@ -233,6 +241,20 @@ check('the panel keeps the three admin affordances it needs', () => {
   assert(html.includes('id="nsJoinQrBtn"'), 'Create Join QR button must stay');
   assert(html.includes('id="nsJoinFileBtn"'), 'sync-config.json download must stay');
   assert(html.includes('data-aym-login-copy="cloudJoinTitle"'), 'the join panel heading must stay translated by the login copy module');
+  const joinUiStart=html.indexOf('function nsJoinUiInit(){');
+  const joinUiEnd=html.indexOf('function nsJoinQrAvailable(){',joinUiStart);
+  const joinUiSource=html.slice(joinUiStart,joinUiEnd);
+  assert(joinUiStart >= 0 && joinUiEnd > joinUiStart, 'the Cloud Sync Join panel initializer must exist');
+  assert(/panel\.innerHTML =[\s\S]*?class="ns-join-panel-separator"[\s\S]*?class="ns-join-qr-host"[\s\S]*?<\/div><\/div>' \+[\s\S]*?host\.parentNode\.insertBefore\(panel/.test(joinUiSource), 'Join QR host must be included in the panel HTML before insertion');
+  for (const className of ['ns-join-qr-host','ns-join-qr-toolbar','ns-join-qr-live-toggle-label','ns-join-qr-image-wrap','ns-join-qr-image','ns-join-qr-link','ns-join-qr-actions','ns-join-qr-footer-hint']) assert(joinUiSource.includes(className), 'Join QR styling class missing: ' + className);
+  assert(!joinUiSource.includes('style='), 'Join QR panel markup should not use inline styles');
+  assert(/\.ns-join-qr-host\s*\{[^}]*margin-top:\s*10px;[^}]*background:\s*#fff/.test(html), 'Join QR host CSS should preserve its panel appearance');
+  assert(/\.ns-join-qr-image\s*\{[^}]*width:\s*min\(236px, 70vw\);[^}]*image-rendering:\s*pixelated/.test(html), 'QR image sizing belongs in CSS');
+  assert(html.includes("'<div class=\"ns-join-panel-separator\">' +") && html.includes("'<div class=\"ns-join-panel-title\">📲 <span data-aym-login-copy=\"cloudJoinTitle\">"), 'the Join panel separator and heading use their CSS classes');
+  assert(html.includes("class=\"fc-hint ns-join-panel-hint\""), 'the Join panel hint uses its CSS class');
+  assert(/\.ns-join-panel-separator\s*\{\s*margin-top:\s*14px;\s*border-top:\s*1px dashed #cbd5d1;\s*padding-top:\s*12px\s*\}/.test(html), 'Join panel separator styles are preserved');
+  assert(/\.ns-join-panel-title\s*\{\s*font-weight:\s*800;\s*margin-bottom:\s*8px\s*\}/.test(html), 'Join panel heading styles are preserved');
+  assert(/\.ns-join-panel-hint\s*\{\s*margin-top:\s*8px\s*\}/.test(html), 'Join panel hint spacing is preserved');
 });
 
 (async function run() {

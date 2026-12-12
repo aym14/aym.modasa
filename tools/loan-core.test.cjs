@@ -193,6 +193,14 @@ check('the Party screen no longer keeps its own vocabulary', () => {
   return 'words, moves and closed states come from the core';
 });
 
+check('loan list hint typography uses a CSS class', () => {
+  assert(/<div class="summary-line loan-list-hint" id="loanListHint"><\/div>/.test(html),
+    'loan list hint must use its typography class');
+  assert(/\.loan-list-hint\s*\{\s*font-size:\s*\.72rem\s*\}/s.test(html),
+    'loan list hint font size is missing from CSS');
+  return 'loan list hint typography is stylesheet driven';
+});
+
 check('the ledger list says who is looking at it', () => {
   assert(/id="loanListTitle"/.test(html), 'the list title has no handle');
   assert(/id="loanListHint"/.test(html), 'the list has no line explaining what it holds');
@@ -223,10 +231,12 @@ check('the ladder on the screen matches the ladder in the code', () => {
 
 check('the strip is painted from that one answer', () => {
   assert(/LedgerFeatures\.loanForms\.renderLoanStageStrip = function/.test(html), 'nothing paints the strip');
-  assert(/id="loanStageStrip"/.test(html) && /class="loan-stage-strip"/.test(html), 'the editor has no place for it');
+  assert(/id="loanStageStrip"/.test(html) && /class="loan-stage-strip is-hidden"/.test(html), 'the editor needs an initially hidden strip target');
   const painter = html.slice(html.indexOf('LedgerFeatures.loanForms.renderLoanStageStrip = function'),
     html.indexOf('LedgerFeatures.loanForms.syncLoanListChrome'));
   assert(/core\.ladder\(form\)|AYMLoanCore.*ladder/.test(painter), 'the strip counts the rungs itself instead of asking the core');
+  assert(!/\.style\.display/.test(painter) && /classList\.add\('is-hidden'\)/.test(painter) && /classList\.remove\('is-hidden'\)/.test(painter),
+    'the stage strip must show and hide through the is-hidden class');
   assert(/\.is-done/.test(html) && /\.is-now/.test(html) && /\.is-dead/.test(html), 'the three looks are not styled');
   const load = html.slice(html.indexOf('LedgerFeatures.loanForms.loadLoanFormIntoUI = function'),
     html.indexOf('LedgerFeatures.loanForms.setLoanFormReadonly = function'));
@@ -240,9 +250,255 @@ check('the list and the card speak the stage, not the storage word', () => {
   assert(/core\.stageLabel\(f\)/.test(list), 'the list still prints Pending / Accepted / Rejected');
   assert(!/>Pending<|>Accepted<|>Rejected</.test(list), 'an English storage word survived in the list');
   assert(/badge\(f\)/.test(list), 'the badge is built from the status string, not the loan');
+  assert(list.includes('loan-list-action-spaced') && !/loan-list-action-spaced[^<]*style=/.test(list),
+    'loan list edit/delete buttons must use the spacing class, not inline styling');
+  assert(list.includes('loan-list-actions-cell') && !list.includes('<td style="text-align:right;white-space:nowrap;">'),
+    'loan list action cell alignment must use its stylesheet class');
+  assert(/\.loan-list-action-spaced\s*\{\s*margin-left:\s*3px/s.test(html) &&
+    /\.loan-list-actions-cell\s*\{\s*text-align:\s*right;\s*white-space:\s*nowrap/s.test(html),
+    'loan list action stylesheet rules are missing');
+  const loanSummary = list.slice(list.indexOf('sum.innerHTML ='), list.indexOf('if (!list.length)'));
+  assert(loanSummary.includes('loan-summary-pending') && loanSummary.includes('loan-forms-summary-separator') && !loanSummary.includes('style='),
+    'loan form summary visuals must use stylesheet classes, not inline styles');
+  assert(/\.summary-item\.loan-summary-pending\s*\{[^}]*background:\s*#FFF3E0/s.test(html) &&
+    /\.loan-forms-summary-separator\s*\{[^}]*color:\s*var\(--gray-400\)/s.test(html),
+    'loan form summary stylesheet rules are missing');
+  const draftBadge = list.slice(list.indexOf("if (step === 'draft')"), list.indexOf('loan-status-badge pending'));
+  assert(draftBadge.includes('loan-status-badge draft') && !draftBadge.includes('style='),
+    'draft status badge must use its draft stylesheet class rather than an inline style');
+  assert(/\.loan-status-badge\.draft\s*\{[^}]*background:\s*var\(--gray-200\)/s.test(html),
+    'draft status badge stylesheet rule is missing');
+  const pendingBadge = html.slice(html.indexOf('LedgerFeatures.loanForms.updateLoanFormBadge = function'),
+    html.indexOf('LedgerFeatures.loanForms.renderSettingsLoan = function'));
+  assert(/badge\.className = 'loan-pending-badge'/.test(pendingBadge) && !/badge\.style\./.test(pendingBadge),
+    'the pending count badge must use its stylesheet class, not inline styles');
+  assert(/\.loan-pending-badge\s*\{[^}]*background:\s*var\(--expense\)/s.test(html),
+    'the loan pending badge stylesheet rule is missing');
   const modal = html.slice(html.indexOf('id="loanAcceptModal"'), html.indexOf('id="loanAcceptModal"') + 1600);
   assert(/બીજું પગલું/.test(modal), 'the second approval does not say it is the second step');
+  assert(/<div class="modal-overlay is-hidden" id="loanAcceptModal"/.test(html), 'loan acceptance modal must start hidden by class');
+  const acceptFlow = html.slice(html.indexOf('LedgerFeatures.loanForms.acceptLoanForm = function'),
+    html.indexOf('LedgerFeatures.loanForms.recalcLoanAcceptDates = function'));
+  assert(/classList\.remove\('is-hidden'\)/.test(acceptFlow) && /classList\.add\('is-hidden'\)/.test(acceptFlow) && !/\.style\.display/.test(acceptFlow),
+    'loan acceptance modal visibility must use its hidden class');
+  const acceptInfoMarkup = acceptFlow.slice(acceptFlow.indexOf('info.innerHTML ='), acceptFlow.indexOf('\n  }', acceptFlow.indexOf('info.innerHTML =')));
+  assert(acceptInfoMarkup.includes('loan-accept-info__borrower') && acceptInfoMarkup.includes('loan-accept-info__details') &&
+    acceptInfoMarkup.includes('loan-accept-info__amount') && !acceptInfoMarkup.includes('style='),
+    'acceptance detail panel styling must use CSS classes');
+  for (const selector of ['.loan-accept-info__borrower', '.loan-accept-info__details', '.loan-accept-info__amount']) {
+    assert(html.includes(selector), 'acceptance detail stylesheet class missing: ' + selector);
+  }
+  const acceptSchedule = html.slice(html.indexOf('LedgerFeatures.loanForms.recalcLoanAcceptDates = function'),
+    html.indexOf('LedgerFeatures.loanForms.bookLoanForm = function'));
+  assert(acceptSchedule.includes('loan-accept-schedule-title') && acceptSchedule.includes('loan-accept-schedule-penalty') &&
+    !/prev\.innerHTML = [^\n]*style=/.test(acceptSchedule), 'acceptance schedule preview must use CSS classes, not inline styling');
+  assert(html.includes('.loan-accept-schedule-title') && html.includes('.loan-accept-schedule-penalty'),
+    'acceptance schedule preview stylesheet classes are missing');
+  assert(/#loanAcceptModal:not\(\.is-hidden\)/.test(html), 'the acceptance modal open-state z-index selector must use its class');
+  const acceptDialogMarkup = html.slice(html.indexOf('<div class="modal-overlay is-hidden" id="loanAcceptModal"'),
+    html.indexOf('<div class="modal-overlay is-hidden" id="joinQrModal"'));
+  assert(acceptDialogMarkup.length > 0 && !acceptDialogMarkup.includes('style='),
+    'loan acceptance dialog markup must be fully class-styled');
+  for (const selector of ['.loan-accept-dialog', '.loan-accept-explainer', '.loan-accept-info-panel', '.loan-accept-schedule-preview', '.loan-accept-terms-note', '.loan-accept-actions', '.loan-accept-cancel']) {
+    assert(html.includes(selector), 'loan acceptance dialog stylesheet selector missing: ' + selector);
+  }
   return 'મંજૂર · લેજરમાં નાખેલી · હપ્તા ચાલુ';
+});
+
+check('readonly loan banner colors use semantic CSS classes', () => {
+  const banner = html.slice(html.indexOf('LedgerFeatures.loanForms.refreshLoanFormReadonlyBanner = function'),
+    html.indexOf('LedgerFeatures.loanForms.backToLoanFormList = function'));
+  assert(banner.includes('loan-readonly-reason') && banner.includes('loan-readonly-record') && !banner.includes('style="color:'),
+    'readonly loan reason/record markers must not carry inline colors');
+  assert(/\.loan-readonly-reason\s*\{\s*color:\s*var\(--expense\)/s.test(html) &&
+    /\.loan-readonly-record\s*\{\s*color:\s*var\(--income\)/s.test(html),
+    'readonly banner color classes are missing');
+  return 'reason and booked-record colors are stylesheet driven';
+});
+
+check('loan editor view visibility uses the shared hidden class', () => {
+  assert(/<div id="loanFormEditorView" class="is-hidden">/.test(html),
+    'loan editor must start hidden by the shared class');
+  assert(!/getElementById\('loanFormEditorView'\)\.style\.display/.test(html),
+    'loan editor visibility must not use inline display styles');
+  assert(html.includes("getElementById('loanFormEditorView').classList.remove('is-hidden')") &&
+    html.includes("getElementById('loanFormEditorView').classList.add('is-hidden')"),
+    'loan editor visibility class transitions are incomplete');
+  return 'loan editor visibility uses the shared class';
+});
+
+check('loan reject button visibility uses the shared hidden class', () => {
+  const button = html.match(/<button type="button" class="btn btn-danger is-hidden" id="btnLoanReject"[^>]*>/);
+  assert(button && !button[0].includes('style='), 'loan reject button must start hidden by class');
+  assert(!/getElementById\('btnLoanReject'\)\.style\.display/.test(html),
+    'loan reject button visibility must not use inline display styles');
+  assert(html.includes("getElementById('btnLoanReject').classList.add('is-hidden')") &&
+    html.includes("getElementById('btnLoanReject').classList.remove('is-hidden')") &&
+    html.includes("getElementById('btnLoanReject').classList.toggle('is-hidden', !(isReviewer && f.status === 'pending'))"),
+    'loan reject button visibility class transitions are incomplete');
+  return 'loan reject visibility uses the shared class';
+});
+
+check('loan accept button visibility uses the shared hidden class', () => {
+  const button = html.match(/<button type="button" class="btn btn-accent is-hidden" id="btnLoanAccept"[^>]*>/);
+  assert(button && !button[0].includes('style='), 'loan accept button must start hidden by class');
+  assert(!/getElementById\('btnLoanAccept'\)\.style\.display/.test(html),
+    'loan accept button visibility must not use inline display styles');
+  assert(html.includes("getElementById('btnLoanAccept').classList.add('is-hidden')") &&
+    html.includes("getElementById('btnLoanAccept').classList.remove('is-hidden')") &&
+    html.includes("getElementById('btnLoanAccept').classList.toggle('is-hidden', !(isReviewer && f.status === 'pending'))"),
+    'loan accept button visibility class transitions are incomplete');
+  return 'loan accept visibility uses the shared class';
+});
+
+check('loan delete button visibility uses the shared hidden class', () => {
+  const button = html.match(/<button type="button" class="btn btn-danger is-hidden" id="btnLoanDelete"[^>]*>/);
+  assert(button && !button[0].includes('style='), 'loan delete button must start hidden by class');
+  assert(!/getElementById\('btnLoanDelete'\)\.style\.display/.test(html),
+    'loan delete button visibility must not use inline display styles');
+  assert(html.includes("getElementById('btnLoanDelete').classList.add('is-hidden')") &&
+    html.includes("getElementById('btnLoanDelete').classList.remove('is-hidden')") &&
+    html.includes("getElementById('btnLoanDelete').classList.toggle('is-hidden', !(isAdmin() && editable))"),
+    'loan delete button visibility class transitions are incomplete');
+  return 'loan delete visibility uses the shared class';
+});
+
+check('loan editor cancel button styling uses a CSS class', () => {
+  assert(/<button type="button" class="btn btn-ghost loan-editor-cancel"[^>]*data-aym-click="9fec85b4">/.test(html),
+    'loan editor cancel button class is missing');
+  assert(/\.loan-editor-actions \.loan-editor-cancel\s*\{\s*color:\s*var\(--gray-600\);\s*border-color:\s*var\(--gray-300\)\s*\}/s.test(html),
+    'loan editor cancel button styling is missing from CSS');
+  return 'loan editor cancel button uses stylesheet colors';
+});
+
+check('loan editor action row uses a CSS class', () => {
+  assert(/<div class="loan-editor-actions">/.test(html), 'loan editor action row class is missing');
+  assert(/\.loan-editor-actions\s*\{[^}]*display:\s*flex;[^}]*gap:\s*8px;[^}]*flex-wrap:\s*wrap;[^}]*justify-content:\s*flex-end/s.test(html),
+    'loan editor action row layout rule is missing from CSS');
+  return 'loan editor action row layout is stylesheet driven';
+});
+
+check('loan final signature grid uses a CSS class', () => {
+  assert(/<div class="loan-signatures loan-signatures-two-column">[\s\S]*?પ્રમુખ સાહેબની સહી/.test(html),
+    'loan final signature grid class is missing');
+  assert(/\.loan-signatures\.loan-signatures-two-column\s*\{\s*grid-template-columns:\s*1fr 1fr\s*\}/s.test(html),
+    'loan final signature two-column rule is missing');
+  return 'loan final signature layout is stylesheet driven';
+});
+
+check('loan mobile plan picker uses the shared hidden class', () => {
+  assert(/<div class="form-group loan-plans-mobile-picker is-hidden">/.test(html),
+    'mobile plan picker must use the shared hidden class');
+  assert(/html body #loanFormPaper \.loan-plans-mobile-picker\{display:block!important/.test(html),
+    'print layout must still reveal the mobile plan picker');
+  return 'loan mobile plan picker hides by class and remains available in print';
+});
+
+check('loan applicant reason span uses a CSS class', () => {
+  assert(/<div class="form-group loan-applicant-reason-field">[\s\S]*?<textarea id="lfReason"/.test(html),
+    'loan applicant reason field class is missing');
+  assert(/\.loan-applicant-reason-field\s*\{\s*grid-column:\s*1\/-1\s*\}/s.test(html),
+    'loan applicant reason grid span is missing from CSS');
+  return 'loan applicant reason column span is stylesheet driven';
+});
+
+check('loan applicant address span uses a CSS class', () => {
+  const addressField = html.match(/<div class="form-group loan-applicant-address-field">[\s\S]*?<textarea id="lfAddress"/);
+  assert(addressField, 'loan applicant address field class is missing');
+  assert(/\.loan-applicant-address-field\s*\{\s*grid-column:\s*1\/3\s*\}/s.test(html),
+    'loan applicant address grid span is missing from CSS');
+  return 'loan applicant address column span is stylesheet driven';
+});
+
+check('loan photo file input uses the shared hidden class', () => {
+  assert(/<input type="file" id="lfPhotoInput" class="is-hidden" accept="image\/\*">/.test(html),
+    'loan photo file input must use the shared hidden class');
+  assert(/\.is-hidden\s*\{\s*display:\s*none!important\s*\}/s.test(html),
+    'shared hidden utility must keep the photo file input hidden');
+  return 'loan photo file input is hidden with the shared class';
+});
+
+check('loan file-fee readonly background uses a CSS class', () => {
+  const field = html.match(/<input type="number" id="lfFileFee"[^>]*>/);
+  assert(field && field[0].includes('class="loan-form-readonly-input"') && !field[0].includes('style='),
+    'loan file-fee input must use the readonly field class');
+  assert(/\.loan-form-readonly-input\[readonly\]\s*\{\s*background-color:\s*#F0EFEA\s*\}/s.test(html),
+    'loan readonly field background rule is missing');
+  return 'loan file-fee readonly background is stylesheet driven';
+});
+
+check('selected loan plan summary styling uses CSS classes', () => {
+  const select = html.slice(html.indexOf('LedgerFeatures.loanForms.selectLoanPlan = function'),
+    html.indexOf('LedgerFeatures.loanForms.updateLoanDeclaration = function'));
+  const load = html.slice(html.indexOf('LedgerFeatures.loanForms.loadLoanFormIntoUI = function'),
+    html.indexOf('LedgerFeatures.loanForms.setLoanFormReadonly = function'));
+  const assignments = [...select, ...load].join('').match(/sumEl\.innerHTML = `[^\n]+/g) || [];
+  assert(assignments.length === 2, 'expected both selected-plan summary renderers, found ' + assignments.length);
+  for (const markup of assignments) {
+    assert(markup.includes('loan-selected-plan-icon') && markup.includes('loan-selected-plan-amount') &&
+      markup.includes('loan-selected-plan-fee') && !markup.includes('style='),
+      'selected-plan summary renderer still uses inline styles');
+  }
+  for (const selector of ['.loan-selected-plan-icon', '.loan-selected-plan-amount', '.loan-selected-plan-fee']) {
+    assert(html.includes(selector), 'selected-plan summary stylesheet class missing: ' + selector);
+  }
+  return 'selected plan colors come from CSS classes';
+});
+
+check('empty loan terms placeholder uses stylesheet class', () => {
+  const terms = html.slice(html.indexOf('LedgerFeatures.loanForms.renderLoanTermsList = function'),
+    html.indexOf('LedgerFeatures.loanForms.toggleLoanTerms = function'));
+  assert(terms.includes('class="loan-terms-empty"') && !terms.includes('style='),
+    'empty loan terms placeholder must not carry inline styles');
+  assert(/\.loan-terms-empty\s*\{[^}]*font-style:\s*italic/s.test(html), 'empty loan terms class rule is missing');
+  return 'empty terms message styling is class-based';
+});
+
+check('loan photo box dimensions are defined in CSS', () => {
+  assert(/<div class="loan-photo-box" id="lfPhotoBox"[^>]*>/.test(html), 'loan photo box markup missing');
+  const photoMarkup = html.match(/<div class="loan-photo-box" id="lfPhotoBox"[^>]*>/)[0];
+  assert(!photoMarkup.includes('style='), 'loan photo box dimensions must not be inline');
+  assert(/\.loan-photo-box\s*\{[^}]*width:\s*150px;[^}]*min-height:\s*170px/s.test(html),
+    'loan photo box default dimensions are missing from CSS');
+  const placeholderStart = html.indexOf('else box.innerHTML =');
+  const placeholderEnd = html.indexOf(';', placeholderStart);
+  const placeholder = html.slice(placeholderStart, placeholderEnd);
+  assert(placeholder.includes('loan-photo-placeholder-icon') && !placeholder.includes('style='),
+    'loan photo placeholder icon must use a CSS class, not inline styling');
+  assert(/\.loan-photo-placeholder-icon\s*\{\s*font-size:\s*1\.6rem/s.test(html),
+    'loan photo placeholder icon size is missing from CSS');
+  const photoBoxStart = html.indexOf('<div class="loan-photo-box" id="lfPhotoBox"');
+  const photoBoxEnd = html.indexOf('</div>', photoBoxStart);
+  const photoBoxMarkup = html.slice(photoBoxStart, photoBoxEnd);
+  assert(photoBoxMarkup.includes('loan-photo-placeholder-icon') && !photoBoxMarkup.includes('style='),
+    'initial loan photo placeholder must use class styling');
+  const photoColumn = html.match(/<div class="loan-applicant-photo-column"[^>]*>/);
+  assert(photoColumn, 'loan applicant photo column class is missing');
+  assert(/\.loan-applicant-photo-column\s*\{[^}]*grid-row:\s*1\/6;[^}]*grid-column:\s*3;[^}]*display:\s*flex;[^}]*align-items:\s*center/s.test(html),
+    'loan applicant photo column layout is missing from CSS');
+  assert(!photoColumn[0].includes('style='), 'loan applicant photo column must not use inline styling');
+  assert(/\.lf-applicant-grid\s*>\s*\.loan-applicant-photo-column\s*\{[^}]*grid-row:\s*auto!important/s.test(html),
+    'mobile photo column layout must target its semantic class');
+  assert(/<label class="loan-photo-column-label">પાસપોર્ટ સાઇઝ ફોટો<\/label>/.test(html),
+    'loan photo label class is missing');
+  assert(/\.loan-photo-column-label\s*\{[^}]*font-size:\s*\.6rem;[^}]*text-transform:\s*uppercase;[^}]*text-align:\s*center/s.test(html),
+    'loan photo label styling is missing from CSS');
+  const photoSignature = html.match(/<div class="loan-sign-below-photo loan-form-signature-width"[^>]*>/);
+  assert(photoSignature && !photoSignature[0].includes('style='), 'photo signature width must use its CSS class');
+  assert(/\.loan-form-signature-width\s*\{\s*width:\s*150px\s*\}/s.test(html),
+    'photo signature width class is missing from CSS');
+  return 'photo box and placeholder dimensions come from CSS';
+});
+
+check('loan special-note icon uses stylesheet styling', () => {
+  const start = html.indexOf('<strong id="lfSpecialNote">');
+  const end = html.indexOf('</strong>', start);
+  const note = html.slice(start, end);
+  assert(start >= 0 && end > start && note.includes('fas fa-exclamation-circle') && !note.includes('style='),
+    'special-note icon must not carry inline styles');
+  assert(/\.loan-note-special i\s*\{[^}]*color:\s*#B13E3E;[^}]*margin-right:\s*6px/s.test(html),
+    'special-note icon color and spacing are missing from CSS');
+  return 'special-note icon styling is in CSS';
 });
 
 check('every loan function says which layer it belongs to', () => {

@@ -125,6 +125,22 @@ check('push-send does not follow redirects when delivering', () => {
   return 'manual redirects';
 });
 
+check('custom SMS gateways require HTTPS and reject redirects', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const start = html.indexOf("if (c.provider === 'custom') {");
+  const end = html.indexOf("if (c.provider === 'msg91') {", start);
+  assert(start >= 0 && end > start, 'custom SMS provider block was not found');
+  const source = html.slice(start, end);
+  assert(/new URL\(String\(c\.url \|\| ''\)\)/.test(source), 'custom gateway must be parsed as an absolute URL');
+  assert(/gateway\.protocol !== 'https:'/.test(source), 'custom gateway must reject non-HTTPS schemes');
+  assert(/gateway\.username \|\| gateway\.password/.test(source), 'custom gateway must reject embedded credentials');
+  assert(/redirect: 'error'/.test(source), 'custom gateway redirects must fail instead of forwarding OTP data');
+  const limitations = fs.readFileSync(path.join(ROOT, 'known-limitations.md'), 'utf8');
+  assert(/Custom SMS is sent directly from the browser to an Admin-configured gateway/.test(limitations),
+    'the known-limitations ledger must describe the current custom-gateway trust boundary');
+  return 'HTTPS only, no embedded credentials, redirects refused, trust boundary documented';
+});
+
 /* ------------------------------------------------------------------ 4. masking parity */
 
 check('the Edge Function and the self-hosted server mask a profile identically', () => {
@@ -282,6 +298,17 @@ check('the Pages workflow pins actions that exist', () => {
   assert(pins.length >= 4, 'expected at least four pinned actions, found ' + pins.length);
   for (const pin of pins) assert(/@v\d+/.test(pin), 'unpinned action: ' + pin);
   return pins.length + ' actions pinned to major tags';
+});
+
+check('registration cleanup is scheduled daily on main with secret-only credentials', () => {
+  const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'party-registration-gc.yml'), 'utf8');
+  assert(/cron:\s*'30 2 \* \* \*'/.test(workflow), 'cleanup must run daily at 02:30 UTC');
+  assert(/if: github\.ref == 'refs\/heads\/main'/.test(workflow), 'cleanup must run only from main');
+  assert(/secrets\.SUPABASE_PROJECT_URL/.test(workflow), 'project URL must come from a GitHub secret');
+  assert(/secrets\.SUPABASE_SERVICE_ROLE_KEY/.test(workflow), 'service role key must come from a GitHub secret');
+  assert(/Authorization: Bearer \$SUPABASE_SERVICE_ROLE_KEY/.test(workflow), 'request must authenticate with the service role');
+  assert(/apikey: \$SUPABASE_SERVICE_ROLE_KEY/.test(workflow), 'request must send the service-role apikey');
+  return 'daily schedule, main-only, credentials from Actions secrets';
 });
 
 if (failures) {

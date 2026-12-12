@@ -505,6 +505,7 @@ check('every Party-side label is Gujarati-free in English mode', () => {
   setLang('en');
   const SAMPLE = [
     "મારી મોકલેલી અરજીઓ અને સ્થિતિ",
+    "📋 મારી અરજીઓની સ્થિતિ",
     "એડમિનને વિનંતી મોકલો",
     "તમારી વિનંતી લખો",
     "✅ તમારી વિનંતી એડમિનને મોકલાઈ.",
@@ -529,6 +530,7 @@ check('every Party-side label is Gujarati-free in Hindi mode', () => {
   setLang('hi');
   const SAMPLE = [
     "મારી મોકલેલી અરજીઓ અને સ્થિતિ",
+    "📋 મારી અરજીઓની સ્થિતિ",
     "એડમિનને વિનંતી મોકલો",
     "તમારી વિનંતી લખો",
     "✅ તમારી વિનંતી એડમિનને મોકલાઈ.",

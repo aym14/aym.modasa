@@ -34,7 +34,7 @@ function create(extra){return new JSDOM(html,{url:'https://example.invalid/aym.m
   assert.ok(w.localStorage.getItem('fm_restore_rollback_v1'),'journal retained for recovery');
   const partial=keys.map(k=>w.localStorage.getItem(k)), pendingJournal=w.localStorage.getItem('fm_restore_rollback_v1');
   const locked=create(win=>{keys.forEach((k,i)=>{if(partial[i]!==null)win.localStorage.setItem(k,partial[i]);});win.localStorage.setItem('fm_restore_rollback_v1',pendingJournal);win.Storage.prototype.setItem=function(){throw new win.DOMException('blocked','SecurityError');};});
-  try {await wait(100);assert.equal(locked.window.__aymRestoreRecoveryBlocked,true);assert.ok(locked.window.localStorage.getItem('fm_restore_rollback_v1'));}finally{locked.window.close();}
+  try {await wait(100);assert.equal(locked.window.__aymRestoreRecoveryBlocked,true);assert.ok(locked.window.localStorage.getItem('fm_restore_rollback_v1'));assert.ok(locked.window.document.querySelector('.aym-restore-recovery-overlay'),'blocked startup must show the stylesheet-backed recovery notice');}finally{locked.window.close();}
   const resumed=create(win=>{keys.forEach((k,i)=>{if(partial[i]!==null)win.localStorage.setItem(k,partial[i]);});win.localStorage.setItem('fm_restore_rollback_v1',pendingJournal);});
   try {await wait(100);assert.equal(resumed.window.__aymRestoreRecoveryBlocked,true);
    const availableLocks=resumed.window.navigator.locks;

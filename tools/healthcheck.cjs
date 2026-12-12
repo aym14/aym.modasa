@@ -21,6 +21,13 @@ new vm.Script(fs.readFileSync('site/push-notify.js', 'utf8'));
 const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
+const dataCheckUi = html.slice(html.indexOf('window.aymRunDataCheck = function () {'), html.indexOf('window.aymClearLog = function ()'));
+assert.ok(dataCheckUi.length > 0, 'data-check and diagnostic-log UI functions must exist');
+assert.ok(!/\.style\.(?:display|background|color|border)\s*=/.test(dataCheckUi), 'diagnostic UI state must use classes, not runtime style mutations');
+assert.ok(html.includes('class="aym-data-check-box is-hidden"') && html.includes('class="aym-error-log-box is-hidden"'), 'diagnostic panels must start hidden through a class');
+for (const selector of ['.aym-data-check-box.is-success', '.aym-data-check-box.is-warning', '.aym-data-check-box.is-error', '.aym-error-log-box', '.is-hidden']) {
+  assert.ok(html.includes(selector), 'diagnostic UI stylesheet selector missing: ' + selector);
+}
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
 assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-8/, 'Admin account recovery must load on the login page');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /await supabaseEnsureAdmin\(\)/, 'Admin recovery must use the protected organization membership check');
@@ -75,7 +82,7 @@ assert.ok(v113Source.includes("DICT.en['આથી'] = 'Hereby,';") && v113Source
 assert.ok(html.includes("nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors'") && html.includes("case 'availableGuarantors':"), 'Party dashboard must expose a working Available Guarantors task');
 assert.ok(html.includes("var sig = role + '|party-tasks-v5|' + (window.aymPartyCanReview ? 'review|' : '') + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
 assert.ok(!fs.readFileSync('site/party-requests.js', 'utf8').includes("querySelectorAll('[data-ns-task=\"availableGuarantors\"]')"), 'Party request UI must not remove the Available Guarantors task');
-assert.ok(html.includes("['fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.style.display='none';});"), 'read-only Party portal must hide only the write path');
+assert.ok(html.includes("['fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.classList.add('is-hidden');});"), 'read-only Party portal must hide only the write path');
 assert.ok(!html.includes("'navMessages','navGuarantorChange','fabAddEntry'"), 'read-only Party portal must keep Messages, Guarantor Change and Available Guarantors reachable');
 assert.match(html, /LedgerFeatures\.guarantors\.getGuarantorPool = function/, 'guarantor pool must exist so the Party view has candidates');
 assert.ok(!/getFilteredParties\(\)\.filter\(p => !\//.test(html), 'no name-script filter may hide Gujarati parties from the guarantor list');
@@ -85,7 +92,7 @@ assert.match(html, /__aymPartySent/, 'unsent Party replies must survive a live p
 assert.match(html, /deliveredVia: 'party-request'/, 'Cloud Party message replies must use the secured request RPC');
 assert.match(v113Source, /window\.aymStampUpdatedScan = function/, 'updatedAt must be stamped on every local write');
 assert.match(html, /if \(!nsInCloudPersist && typeof window\.aymStampUpdatedScan === 'function'\)/, 'cloud-applied data must not be re-stamped as a local edit');
-assert.ok(html.includes("const source = (()=>{var _$;return (_$=$('#profileModal'))==null?void 0:_$.style.display;})() === 'flex'"), 'profile save must read only the visible editor without optional chaining');
+assert.ok(html.includes("const source = !$('#profileModal').classList.contains('is-hidden') ? 'profile'"), 'profile save must read only the visible editor using class-based visibility');
 assert.match(html, /window\.AYMPO\.changePartyPassword\(newPw\)/, 'Party profile save must be able to change the cloud password');
 assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /loanRecordId: form\.loanRecordId \|\| ''/, 'guarantor request must carry the loan identity');
 assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /function openApplicationInLedger\(row\)/, 'Admin must be able to open a Party application in the ledger form');
@@ -96,7 +103,7 @@ for (const field of ['remarks', 'voucherNo', 'linkedRecordId', 'guarantors', 'in
   assert.ok(portalSql.includes(`'${field}'`), `Party projection must carry ${field}`);
 }
 assert.ok(!/\$\$;[\s\S]*aym_pick_fields\(p, array\[[^\]]*'password'/.test(portalSql), 'Party projection must never publish credentials');
-assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /var gcDelete = document\.getElementById\('btnGcDelete'\);\s*if \(gcDelete\) gcDelete\.style\.display = 'none';/, 'a Party device must not offer to delete a projection row');
+assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /var gcDelete = document\.getElementById\('btnGcDelete'\);\s*if \(gcDelete\) gcDelete\.classList\.add\('is-hidden'\);/, 'a Party device must not offer to delete a projection row');
 assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /ensurePartyFormActions\(\);\s*\/\*[\s\S]*?\*\/\s*refreshPartyFormActions\(\);/, 'Party form action labels must be re-applied on every mount tick');
 for (const field of ['moduleRecords', 'guarantorDirectory', 'reportColSettings', 'loanTerms', 'guarantorTerms', 'logoSettings']) {
   assert.ok(portalSql.includes(`'${field}'`), `Party projection must publish ${field}`);
@@ -261,8 +268,12 @@ assert.ok(html.includes("nsTaskTile('partyRequests', 'fa-inbox'"),
   'the Admin Home task menu must carry the Party-request inbox tile');
 assert.ok(html.includes("else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),
   'the Party-request tile must open the inbox');
-assert.ok(html.includes("(act === 'messages' || act === 'partyRequests' ? '<span class=\"ns-dock-badge\" data-ns-task-badge"),
+assert.ok(html.includes("(act === 'messages' || act === 'partyRequests' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-task-badge"),
   'the inbox tile needs a badge slot for the waiting count');
+assert.ok(html.includes("(act === 'myForms' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-forms-badge></span>' : '')"),
+  'the Party form count badge must start hidden with the shared class');
+assert.match(html, /reqBadge\.classList\.toggle\('is-hidden', nInbox <= 0\)/, 'the inbox badge must use class-based visibility');
+assert.match(html, /formsBadge\.classList\.toggle\('is-hidden', !nForms\)/, 'the application count badge must use class-based visibility');
 assert.ok(html.includes('panel.querySelector(\'[data-ns-task="messages"] [data-ns-task-badge]\')'),
   'the unread-message badge must stay scoped to the messages tile');
 assert.ok(html.includes('.ns-task-tile.ns-task-alert{'), 'the inbox tile keeps the pill attention cue');
@@ -292,6 +303,11 @@ assert.ok(html.includes("if (!nsAdminOn() || window.aymPartyReadOnlyCloud) { nsC
   'the notice is Admin-side; a Party device must not be nagged');
 assert.ok(html.includes("id = 'aymSyncAttention'") && html.includes("setAttribute('role', 'alert')"),
   'the reason shows up as an alert strip with a stable id');
+const cloudAttentionUi = html.slice(html.indexOf('function nsSetCloudAttention(state, detail){'), html.indexOf('function nsClearCloudAttention(){'));
+assert.ok(cloudAttentionUi.length > 0 && !/\.style\./.test(cloudAttentionUi), 'cloud-attention UI uses stylesheet classes, not runtime inline styles');
+for (const selector of ['.aym-sync-attention__message', '.aym-sync-attention__action', '.aym-sync-attention__dismiss']) {
+  assert.ok(html.includes(selector), 'cloud-attention stylesheet selector missing: ' + selector);
+}
 assert.ok(html.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
 assert.ok(html.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
 assert.ok(html.includes("&order=updated_at.desc&limit=1'"), 'the ledger read must take the newest row for the slot');
@@ -485,8 +501,95 @@ assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginCreatePartyLink', 'log
    best — straight under LOG IN, above the password-help note — and let the row separate its own
    options in CSS.  Pinned because these are DOM-order facts the recovery module cannot re-derive. */
 const ctaAt = html.indexOf('class="ns-party-register-cta"');
-assert.ok(ctaAt > html.indexOf('id="loginSubmitBtn"') && ctaAt < html.indexOf('class="ns-party-otp-note"'),
+assert.ok(ctaAt > html.indexOf('id="loginSubmitBtn"') && ctaAt < html.indexOf('class="ns-party-otp-note'),
   'the Party registration box has to sit between LOG IN and the “Forgot your password?” note');
+assert.ok(html.includes('class="ns-party-otp-note is-hidden"') && html.includes("otpNote.classList.toggle('is-hidden', !isPartyLogin)"),
+  'Party OTP helper visibility must be driven by the shared hidden class');
+assert.ok(html.includes("dashboard.classList.toggle('is-hidden', !(admin || viewer))") && !html.includes("dashboard.style.display = admin || viewer ? '' : 'none'"),
+  'dashboard role visibility must use the shared hidden class');
+assert.ok(html.includes("addModuleBtn.classList.toggle('is-hidden', !admin)") && !html.includes("addModuleBtn.style.display = admin ? '' : 'none'"),
+  'custom module Add button role visibility must use the shared hidden class');
+assert.ok(html.includes("n.classList.toggle('is-hidden', !isAdmin())") && !html.includes("n.style.display = isAdmin() ? '' : 'none'"),
+  'workspace search controls must use class-based Admin visibility');
+assert.ok(html.includes("createAdminLink.classList.toggle('is-hidden', !(role === 'admin' && !users.some(user => user && user.role === 'admin')))"),
+  'first-Admin registration link visibility must use the shared hidden class');
+assert.ok(html.includes("li.classList.toggle('is-hidden', !show)") && !html.includes("li.style.display = show ? '' : 'none'"),
+  'settings member filters must hide list items with the shared hidden class');
+assert.ok(html.includes("oldSearch.classList.add('is-hidden')") && html.includes("oldCount.classList.add('is-hidden')"),
+  'superseded Party settings search elements must be hidden by class');
+const updateDotPaintStart=html.indexOf('function paint() {',html.indexOf('function dotNode(create)'));
+const updateDotPaintSource=html.slice(updateDotPaintStart,html.indexOf('/* ---------- 4. ક્યારે ક્યારે તપાસવું ---------- */',updateDotPaintStart));
+assert.ok(updateDotPaintSource.includes("d.classList.toggle('on', v.has)"), 'update badge visibility must use the on class');
+assert.ok(!updateDotPaintSource.includes('d.style.removeProperty(\'display\')'), 'update badge must not mutate inline display');
+assert.ok(html.includes("!el.classList.contains('is-hidden') && getComputedStyle(el).display !== 'none'") && html.includes("!child.classList.contains('is-hidden') && getComputedStyle(child).display !== 'none'"),
+  'keyboard overlay handling must query class/computed visibility, not inline display');
+assert.ok(!html.includes("el.style.display === 'flex'") && !html.includes("child.style.display === 'flex'"),
+  'keyboard overlay handling must not depend on inline display');
+assert.ok(html.includes("catch (e) { return !node.classList.contains('is-hidden'); }"),
+  'login overlay visibility fallback must query the shared hidden class');
+const allowedNavigationStart=html.indexOf('function allowedNavigation(id)');
+const allowedNavigationSource=html.slice(allowedNavigationStart,html.indexOf('\n  function actions()',allowedNavigationStart));
+assert.ok(allowedNavigationSource.includes("node.classList.contains('is-hidden') || getComputedStyle(node).display === 'none'") && allowedNavigationSource.includes("!section.classList.contains('is-hidden') && getComputedStyle(section).display !== 'none'"),
+  'sidebar navigation visibility must query hidden classes and computed display');
+assert.ok(!allowedNavigationSource.includes('style.display'), 'sidebar navigation visibility must not depend on inline display');
+const partyFullscreenStart=html.indexOf('<script id="aymPartyFullscreenScript">');
+const partyFullscreenEnd=html.indexOf('</script>',partyFullscreenStart);
+const partyFullscreenSource=html.slice(partyFullscreenStart,partyFullscreenEnd);
+assert.ok(partyFullscreenSource.includes("el && !el.classList.contains('is-hidden') && getComputedStyle(el).display !== 'none'"),
+  'Party fullscreen editor visibility must query class/computed display');
+assert.ok(!partyFullscreenSource.includes('el.style.display'), 'Party fullscreen editor visibility must not depend on inline display');
+const signFieldsStart=html.indexOf('function buildSignFields()');
+const signFieldsEnd=html.indexOf('/* ================= મોબાઇલ એન્ટ્રી કાર્ડ',signFieldsStart);
+const signFieldsSource=html.slice(signFieldsStart,signFieldsEnd);
+assert.ok(signFieldsSource.includes("hint.className='pcs-sign-hint'") && !signFieldsSource.includes('hint.style.cssText'),
+  'print signature hint styling must use its stylesheet class');
+assert.ok(signFieldsSource.includes('class="pcs-sign-field-label"') && signFieldsSource.includes('class="pcs-sign-field-input"') && !/style=/.test(signFieldsSource),
+  'print signature field labels and inputs must use stylesheet classes');
+assert.ok(html.includes('.pcs-sign-field-label{display:block;font-size:12px;margin-bottom:3px}') && html.includes('.pcs-sign-field-input{width:100%;padding:8px 10px;border:1px solid #cfdad7;border-radius:9px;font-size:13px}'),
+  'print signature field classes must preserve their layout and control styling');
+assert.ok(/\.pcs-sign-hint\s*\{[^}]*font-size:\s*11\.5px[^}]*margin:\s*6px 0 0/.test(html),
+  'print signature hint class must retain its compact styling');
+const cloudSizeStart=html.indexOf('function addCloudSize(){');
+const cloudSizeSource=html.slice(cloudSizeStart,html.indexOf('\n  function boot()',cloudSizeStart));
+assert.ok(cloudSizeSource.includes("box.className='aym-cloud-size'") && !cloudSizeSource.includes('box.style.cssText'),
+  'cloud data size badge styling must use its stylesheet class');
+assert.ok(/\.aym-cloud-size\s*\{[^}]*padding:\s*10px 12px;[^}]*border-radius:\s*12px;[^}]*font-size:\s*12\.5px/.test(html),
+  'cloud data size badge class must retain its compact card styling');
+const mixedNoteStart=html.indexOf('function mixedNote()');
+const mixedNoteEnd=html.indexOf('/* ---- પ્રોવાઇડર પસંદ કરવાનું કામ ---- */',mixedNoteStart);
+const mixedNoteSource=html.slice(mixedNoteStart,mixedNoteEnd);
+assert.ok(mixedNoteSource.includes("box.className = 'aym-unique-provider-note'") && !mixedNoteSource.includes('box.style.cssText'),
+  'cloud provider warning note must use its stylesheet class');
+assert.ok(/\.aym-unique-provider-note\s*\{[^}]*padding:\s*9px 12px;[^}]*background:\s*#FFF6E5;[^}]*font:\s*600 12\.5px\/1\.6/.test(html),
+  'cloud provider warning note class must retain its warning-card styling');
+const cardsButtonStart=html.indexOf('function addCardsButton(){');
+const cardsButtonEnd=html.indexOf('/* Native browser pagination',cardsButtonStart);
+const cardsButtonSource=html.slice(cardsButtonStart,cardsButtonEnd);
+assert.ok(cardsButtonSource.includes("b.className='btn btn-primary aym-cards-print-button'") && !cardsButtonSource.includes('b.style.cssText'),
+  'member cards print button spacing must use its stylesheet class');
+assert.ok(/\.aym-cards-print-button\s*\{\s*margin:\s*10px 0 0\s*\}/.test(html),
+  'member cards print button class must retain its spacing');
+const escPillStart=html.indexOf('function pill(text)');
+const escPillEnd=html.indexOf('/* ==================================================================\n     1. સેટિંગ',escPillStart);
+const escPillSource=html.slice(escPillStart,escPillEnd);
+assert.ok(escPillSource.includes("chip.className = 'la-esc-chip'") && escPillSource.includes("chip.classList.add('is-visible')") && escPillSource.includes("chip.classList.remove('is-visible')"),
+  'Escape status chip visibility must use its CSS state class');
+assert.ok(!escPillSource.includes('.style.'), 'Escape status chip must not use inline styles');
+assert.ok(/\.la-esc-chip\.is-visible\s*\{[^}]*opacity:\s*1;/.test(html) && html.includes('.la-esc-chip__key'),
+  'Escape status chip animation and key label must be stylesheet-backed');
+const printIsolationStart=html.indexOf('function isolatePrintRoot(root)');
+const printIsolationSource=html.slice(printIsolationStart,html.indexOf('window.ledgerPrintIsolate=isolatePrintRoot',printIsolationStart));
+assert.ok(printIsolationSource.includes("el.classList.add('is-hidden')") && printIsolationSource.includes("if(!rec.wasClassHidden) el.classList.remove('is-hidden')"),
+  'print isolation must hide sibling chrome with a restorable hidden class');
+assert.ok(!printIsolationSource.includes("setProperty('display','none'"), 'print isolation must not add inline display visibility');
+assert.ok(html.includes("if (emailOtp) emailOtp.classList.add('is-hidden')") && html.includes("sms.classList.add('is-hidden')") && html.includes("oldForgot.classList.toggle('is-hidden', partyMode)"),
+  'obsolete login OTP links must use class-based visibility by login mode');
+assert.ok(html.includes("if (!me) { btn.classList.add('is-hidden'); return; }") && html.includes("btn.classList.remove('is-hidden');"),
+  'linked-Party account switcher visibility must use the shared hidden class');
+assert.ok(html.includes("box.className = 'aympl-hint is-hidden';") && html.includes("box.classList.remove('is-hidden');") && !html.includes("box.style.display = 'block'"),
+  'duplicate-mobile hint visibility must use the shared hidden class');
+assert.ok(html.includes('.is-viewer-hidden{display:none!important}') && html.includes("b.classList.toggle('is-viewer-hidden', viewer && !protectedView)") && !html.includes("b.style.display = 'none'"),
+  'viewer-only action visibility must use a dedicated CSS class without inline display');
 assert.ok(html.indexOf('id="loginRegisterPartyLink"') === ctaAt + html.slice(ctaAt).indexOf('id="loginRegisterPartyLink"'),
   'the registration option exists exactly once on the card, in that boxed slot');
 assert.match(html, /\.login-links > a,[^}]*\.login-links > button\{[^}]*border-radius:999px/,
@@ -504,7 +607,7 @@ assert.ok(!/button\.hidden = false;[\s\S]{0,240}(classList|setAttribute|innerHTM
    fourth panel of its own markup, and opening it hides the login form.  Pinned on both sides,
    because a panel the script builds (the older shape) and a panel the HTML owns disagree about the
    language table, the card's accent, and what closes it. */
-assert.match(html, /<div id="adminRecoveryBlock" style="display:none;"[^>]*aria-labelledby="aymAdminRecoveryLead">[\s\S]{0,700}id="aymAdminRecoveryEmail"[\s\S]{0,900}id="aymAdminRecoveryOtpWrap"/,
+assert.match(html, /<div id="adminRecoveryBlock" class="is-hidden"[^>]*aria-labelledby="aymAdminRecoveryLead">[\s\S]{0,700}id="aymAdminRecoveryEmail"[\s\S]{0,900}id="aymAdminRecoveryOtpWrap"/,
   'the Admin restore box has to be the card markup, with its email field and OTP step inside it');
 const recoveryAt = html.indexOf('id="adminRecoveryBlock"');
 assert.ok(recoveryAt > html.indexOf('id="forgotFormBlock"') && recoveryAt < html.indexOf('<div class="login-footer"'),
@@ -515,8 +618,10 @@ assert.match(html, /showLoginForm = function \(\) \{\n  hideAdminRecoveryBox\(\)
   'the box closes the way the password box closes: through showLoginForm');
 assert.ok(!/aymAdminRecoveryPanel|panel\.innerHTML|panel\.style\.cssText/.test(recoverySource2),
   'the module may not build or style the box — index.html owns it, and the ?v= pin keeps the two in step');
-assert.match(recoverySource2, /function openPanel\(\) \{[\s\S]{0,900}'verifyMobileBlock'\]\.forEach/,
-  'opening it hides the other four panels, as showForgotForm does');
+assert.match(recoverySource2, /function openPanel\(\) \{[\s\S]{0,900}\['signupFormBlock', 'forgotFormBlock', 'verifyMobileBlock'\]\.forEach[\s\S]{0,300}classList\.add\('is-hidden'\)/,
+  'opening it hides the other class-controlled panels, as showForgotForm does');
+assert.match(recoverySource2, /box\.classList\.remove\('is-hidden'\)/,
+  'opening it reveals the restore box by removing the shared hidden class');
 assert.match(recoverySource2, /button\.addEventListener\('click', openPanel\);\n      wireBox\(\);/,
   'the box is static markup, so its two buttons are wired once — right after the option is inserted');
 assert.match(html, /\.ns-party-register-cta\{[^}]*cursor:pointer/,
