@@ -126,11 +126,16 @@ export function createLimiter() {
   const attempts = new Map<string, { count: number; resetAt: number }>();
   return function tooMany(key: string, limit: number, windowMs: number): boolean {
     const now = Date.now();
-    if (attempts.size > WINDOW_CAP) {
-      for (const [k, v] of attempts) if (v.resetAt <= now) attempts.delete(k);
+    let cur = attempts.get(key);
+    if (cur && cur.resetAt <= now) {
+      attempts.delete(key);
+      cur = undefined;
     }
-    const cur = attempts.get(key);
-    if (!cur || cur.resetAt <= now) {
+    if (!cur) {
+      if (attempts.size >= WINDOW_CAP) {
+        for (const [k, v] of attempts) if (v.resetAt <= now) attempts.delete(k);
+        if (attempts.size >= WINDOW_CAP) return true;
+      }
       attempts.set(key, { count: 1, resetAt: now + windowMs });
       return false;
     }
