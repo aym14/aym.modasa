@@ -102,6 +102,16 @@ check('4. Form section (#viewLoanForm) shows loan application forms & statuses �
   assert(/id="loanFormEditorTitle"[^>]*>લોન અરજી ફોર્મ</.test(html), 'Loan form editor heading must say લોન અરજી ફોર્મ');
   assert(/isAdmin\(\) \? 'લોન અરજી ફોર્મ' : 'મારા લોન ફોર્મ'/.test(html), 'Loan list chrome must name forms, not ledger accounts');
 
+  const formListStart = html.indexOf('id="loanFormListView"');
+  const editorStart = html.indexOf('id="loanFormEditorView"', formListStart);
+  const formListMarkup = html.slice(formListStart, editorStart);
+  assert(/ઉપલબ્ધ જામીનદાર જુઓ/.test(formListMarkup) && /નવું લોન ફોર્મ ખોલીને ઉપલબ્ધ જામીનદારની યાદી સુધી સીધા જાઓ/.test(formListMarkup),
+    'the Form list must visibly offer a shortcut to Available Guarantors');
+  assert(/data-aym-click="a3d07bc6"/.test(formListMarkup) && /"a3d07bc6": function \(event\) \{ openAvailableGuarantorsInLoanForm\(\) \}/.test(html),
+    'the Available Guarantors shortcut must open its Loan Form route');
+  assert(/LedgerFeatures\.loanForms\.openAvailableGuarantorsInLoanForm = function \(\) \{[\s\S]{0,500}picker\.open = true/.test(html),
+    'the shortcut must open the in-form guarantor picker directly');
+
   const renderStart = html.indexOf('LedgerFeatures.loanForms.renderLoanFormsList = function () {');
   const renderEnd = html.indexOf('LedgerFeatures.loanForms.openLoanForm =', renderStart);
   const renderBody = html.slice(renderStart, renderEnd);
