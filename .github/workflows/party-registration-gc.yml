@@ -1,0 +1,37 @@
+name: Clean abandoned Party registrations
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: party-registration-gc
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Remove safe, abandoned provisional Auth users
+        shell: bash
+        env:
+          SUPABASE_PROJECT_URL: ${{ secrets.SUPABASE_PROJECT_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SUPABASE_PROJECT_URL" || -z "$SUPABASE_SERVICE_ROLE_KEY" ]]; then
+            echo "Set SUPABASE_PROJECT_URL and SUPABASE_SERVICE_ROLE_KEY in GitHub Actions secrets." >&2
+            exit 1
+          fi
+          case "$SUPABASE_PROJECT_URL" in
+            https://*) ;;
+            *) echo "SUPABASE_PROJECT_URL must use HTTPS." >&2; exit 1 ;;
+          esac
+          response="$(curl --fail --silent --show-error --max-time 60 --retry 2 --retry-all-errors \
+            -X POST "${SUPABASE_PROJECT_URL%/}/functions/v1/party-registration-gc" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H 'Content-Type: application/json' \
+            --data '{}')"
+          echo "$response"
