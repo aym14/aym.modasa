@@ -275,6 +275,31 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   assert.match(html, /\.avail-gc-list-scroll--partial\s*\{\s*max-height:\s*300px\s*\}/);
   assert.match(html, /\.avail-gc-partial-help\s*\{\s*font-size:\s*\.62rem;\s*color:\s*var\(--gray-600\);\s*margin-bottom:\s*6px\s*\}/);
   assert.doesNotMatch(d.getElementById('availGcResults').textContent,/No fully available parties/);
-  console.log('PASS: guarantor form identity, scoped list, direct access and invalid-edit isolation');
+  // Available guarantors now live in the loan-form guarantor section, not in More.
+  assert.equal(d.getElementById('viewAvailableGuarantors'), null);
+  assert.equal(d.getElementById('navAvailableGuarantors'), null);
+  assert.ok(d.getElementById('lfGuarantorsSection').contains(d.getElementById('availGcResults')));
+  assert.match(html, /<details id="lfAvailableGuarantors" class="loan-form-available-guarantors">/);
+  // Selecting an eligible local party fills the next blank guarantor slot and removes it from choices.
+  rt.write('currentSession',{role:'admin',userId:'admin',name:'Admin'});
+  rt.write('parties',[
+    {id:'borrower-test',name:'Borrower Test',mobile:'9876500000'},
+    {id:'guarantor-test',name:'Available Test',mobile:'9876500001',address:'Test Address'}
+  ]);
+  rt.write('moduleRecords',[]);
+  rt.write('loanForms',[]);
+  rt.write('guarantorChangeForms',[]);
+  w.editingLoanForm={id:'form-test',borrowerName:'Borrower Test',moduleRecordId:null,guarantors:[]};
+  w.renderGuarantorSlots(1);
+  w.setLoanFormReadonly(false);
+  w.__aymAvailGcFilter='all';
+  w.renderAvailableGuarantorsView();
+  const selectAvailable=d.querySelector('#availGcResults [data-avail-select-party="guarantor-test"]');
+  assert.ok(selectAvailable,'eligible guarantor should be selectable inside the form');
+  selectAvailable.click();
+  assert.equal(d.getElementById('lfG1Name').value,'Available Test');
+  assert.match(d.getElementById('lfG1Mobile').value,/9876500001/);
+  assert.equal(d.querySelector('#availGcResults [data-avail-select-party="guarantor-test"]'),null,'selected guarantor must disappear from choices');
+  console.log('PASS: guarantor form identity, in-form availability picker, direct access and invalid-edit isolation');
  } finally {w.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
