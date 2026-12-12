@@ -30,6 +30,10 @@ verify_jwt = false
 # before any account is created, and the RPC is service_role only.
 verify_jwt = false
 
+[functions.party-registration-gc]
+# Scheduled cleanup authenticates the exact service-role bearer itself; never expose this function to browsers.
+verify_jwt = false
+
 [functions.entry-sms]
 # Requires an Admin session: the function calls /auth/v1/user and checks an active
 # `admin` membership, then rate-limits per admin and per IP.
