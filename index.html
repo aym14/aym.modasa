@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+R3Gx9T71y9gaBPiWorQavjlYAAqCeg/KMce3/J/QdE=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-/xfiJt/akYYs+v6zKAGYyICwJUbr7atNJHQ9kfMrdbE=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-5AyDQ8HL5kGbF4N+fMT1KSZQIFDfpwohD/HG/7lIGck=' 'sha256-7SFhC91eNFmYd/HAv0XfWhvA+Gwm1JwaRAA1ODNmHfA=' 'sha256-7U+jHthACsuHHZW8ZdpREr/IynaSQU2yInBxxFSLx64=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B3unvgCSOY36tBfvkhsnPDg16/TLmQ+hyIWlXqZbvMM=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-MlUBiRd2x8BG4SinGfPJALW5l22XUrDCv0pvrcOP6HQ=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-QrlHDCoPmzn4xAaB0J9BCdHShrgYFagGXnjwBEd7Qf4=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mA9LrTfQlV7r6raUhpUUSlR91ltlKIrslq4BpclxaAY=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+R3Gx9T71y9gaBPiWorQavjlYAAqCeg/KMce3/J/QdE=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-/xfiJt/akYYs+v6zKAGYyICwJUbr7atNJHQ9kfMrdbE=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-N/Q4+MB79TEX+c0nbJI0H/O0cItInSnZEKlww4S5O6s=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q1fZeZdW+b+aCmuvyicm7z1UBSOhYtiGE4fLLvmhH+Y=' 'sha256-Q4Hl4kwqUUR48mu6Be+anihAQcOFPVSz3dLtAkh8ljY=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-TmxwXLAT+0TrgbuQ8xfF24dBoFq2OHkCCegKPnJMa1s=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-storage-warning-styles">
 #aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .aym-storage-warn__icon{margin-top:2px}
@@ -239,7 +239,6 @@ var AYM_HANDLERS = {
   "9afc3cc3": function (event) { generateReport() },
   "9b25fa64": function (event) { selectCloudProvider('supabase') },
   "9b47d157": function (event) { partyAccountsSelect(this.value) },
-  "9d40ccb5": function (event) { sidebarAction('availableGuarantors') },
   "9dd9e58c": function (event) { resetLogoToDefault() },
   "9eee1b41": function (event) { recalcModuleInstallment() },
   "9fbf8a1b": function (event) { if(event.key==='Enter'){event.preventDefault();aymKindConfirm()} },
@@ -7806,6 +7805,76 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
   color: #E65100;
   margin-top: 1px
 }
+.loan-form-available-guarantors {
+  margin-top: 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  background: var(--gray-50);
+  overflow: hidden
+}
+.loan-form-available-guarantors > summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 12px;
+  color: var(--navy);
+  font-size: .78rem;
+  font-weight: 700;
+  list-style: none
+}
+.loan-form-available-guarantors > summary::-webkit-details-marker {
+  display: none
+}
+.loan-form-available-guarantors > summary::after {
+  content: '⌄';
+  margin-left: auto;
+  color: var(--gray-500);
+  font-size: 1rem
+}
+.loan-form-available-guarantors[open] > summary::after {
+  content: '⌃'
+}
+.loan-form-available-guarantors-body {
+  padding: 10px;
+  border-top: 1px solid var(--gray-200);
+  background: #fff
+}
+.loan-form-available-guarantors-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  color: var(--gray-600);
+  font-size: .68rem
+}
+.avail-gc-select-button {
+  flex: 0 0 auto;
+  border: 1px solid var(--income);
+  border-radius: 8px;
+  padding: 5px 9px;
+  background: #fff;
+  color: var(--income);
+  font: inherit;
+  font-size: .62rem;
+  font-weight: 700;
+  cursor: pointer
+}
+.avail-gc-select-button:hover,
+.avail-gc-select-button:focus-visible {
+  background: var(--income);
+  color: #fff
+}
+@media print {
+  #ledgerPrintRoot .loan-form-available-guarantors,
+  #ledgerPrintRoot .avail-gc-toolbar,
+  #ledgerPrintRoot .avail-gc-select-button {
+    display: none !important
+  }
+}
 .avail-gc-section {
   border-radius: 12px;
   padding: 14px 16px;
@@ -12495,7 +12564,6 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
     <div class="ns-drop ns-drop-end" data-drop>
       <button type="button" class="ns-nav-btn" data-drop-btn aria-expanded="false" aria-haspopup="true"><i class="fas fa-ellipsis"></i><span>વધુ</span><i class="fas fa-chevron-down ns-chev"></i></button>
       <div class="ns-drop-panel" data-drop-panel>
-        <button type="button" id="navAvailableGuarantors" class="is-hidden" data-aym-click="9d40ccb5"><i class="fas fa-user-check"></i> ઉપલબ્ધ જામીનદાર</button>
         <button type="button" id="navSettings" class="is-hidden" data-aym-click="1b5e7485"><i class="fas fa-gear"></i> Settings</button>
         <button type="button" id="navBackup" data-aym-click="72b3dc76"><i class="fas fa-download"></i> Backup Data</button>
         <button type="button" id="navRestore" data-aym-click="ee440372"><i class="fas fa-upload"></i> Restore Data</button>
@@ -12799,6 +12867,16 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
             <div class="loan-form-sec" id="lfGuarantorsSection">
               <div class="loan-form-sec-title"><i class="fas fa-users"></i> જામીનદારની વિગત</div>
               <div id="lfGuarantorSlots"></div>
+              <details id="lfAvailableGuarantors" class="loan-form-available-guarantors">
+                <summary><i class="fas fa-user-check"></i> ઉપલબ્ધ જામીનદારોની યાદી જુઓ</summary>
+                <div class="loan-form-available-guarantors-body">
+                  <div class="loan-form-available-guarantors-tools">
+                    <span>યાદીમાંથી ઉપલબ્ધ જામીનદાર પસંદ કરો; વિગતો ફોર્મમાં ઉમેરાશે.</span>
+                    <button type="button" class="btn btn-sm" data-aym-click="b194a630" title="જામીનદારની યાદી પ્રિન્ટ કરો"><i class="fas fa-print"></i> પ્રિન્ટ</button>
+                  </div>
+                  <div id="availGcResults"></div>
+                </div>
+              </details>
             </div>
 
             <div class="loan-form-sec" id="lfTermsSection">
@@ -13021,16 +13099,6 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
       </div>
     </div>
   </div>
-</div>
-
-<!-- AVAILABLE GUARANTORS VIEW -->
-<div class="view-section" id="viewAvailableGuarantors">
-<div class="card">
-<div class="card-header">
-<span><span class="dot"></span> <i class="fas fa-user-check"></i> Available Guarantors</span><div class="header-actions-right"><button type="button" class="btn" data-aym-click="b194a630"><span class="icon"><i class="fas fa-print"></i></span><span class="label">પ્રિન્ટ</span></button></div>
-</div>
-<div id="availGcResults"></div>
-</div>
 </div>
 
 <!-- MESSAGES -->
@@ -14101,14 +14169,12 @@ LedgerFeatures.cloud.saveCloudConfig = function (cfg) {
   }
 };
 LedgerFeatures.cloud.restoreStandardSidebar = function () {
-  ['navHome', 'navEntries', 'navMessages', 'navGuarantorChange', 'navAvailableGuarantors'].forEach(id => {
+  ['navHome', 'navEntries', 'navMessages', 'navGuarantorChange'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('is-hidden');
   });
   const navGc = document.getElementById('navGuarantorChange');
   if (navGc) navGc.classList.remove('is-hidden');
-  const navAvailableGc = document.getElementById('navAvailableGuarantors');
-  if (navAvailableGc) navAvailableGc.classList.remove('is-hidden');
   const wrap = document.getElementById('sidebarCustomModules');
   if (wrap) {
     wrap.classList.remove('is-hidden');
@@ -16341,6 +16407,7 @@ LedgerFeatures.loanForms.loadLoanFormIntoUI = function (f) {
   }
   if (typeof window.toggleLoanTerms === 'function') window.toggleLoanTerms(false);
   renderLoanTermsList();
+  renderAvailableGuarantorsView();
   try { LedgerFeatures.loanForms.renderLoanStageStrip(f); } catch (_) {}
 };
 LedgerFeatures.loanForms.setLoanFormReadonly = function (ro) {
@@ -16349,6 +16416,7 @@ LedgerFeatures.loanForms.setLoanFormReadonly = function (ro) {
       el.readOnly = true;
       return;
     }
+    if (el.id === 'availGcSearch') { el.disabled = false; return; }
     el.disabled = ro;
   });
   document.querySelectorAll('#loanPlansTbody tr').forEach(tr => { tr.classList.toggle('is-readonly', ro); tr.tabIndex = ro ? -1 : 0; });
@@ -16356,6 +16424,7 @@ LedgerFeatures.loanForms.setLoanFormReadonly = function (ro) {
   if (pb) { pb.classList.toggle('is-readonly', ro); pb.tabIndex = ro ? -1 : 0; pb.setAttribute('aria-disabled', ro ? 'true' : 'false'); }
   const tc = document.getElementById('lfTermsAccept');
   if (tc) tc.disabled = ro;
+  renderAvailableGuarantorsView();
 };
 LedgerFeatures.loanForms.collectLoanFormFromUI = function () {
   const get = id => (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById(id))==null?void 0:_document$getElementB.value;})() || '';
@@ -17274,7 +17343,7 @@ LedgerFeatures.identity.getCurrentPartyId = function () {
 };
 LedgerFeatures.identity.applyViewerMode = function () {
   if (!isViewer()) return;
-  ['navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navGuarantorChange', 'navAvailableGuarantors'].forEach(id => {
+  ['navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navGuarantorChange'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('is-hidden');
   });
@@ -17282,8 +17351,6 @@ LedgerFeatures.identity.applyViewerMode = function () {
   if (navLoanForm) navLoanForm.classList.remove('is-hidden');
   const navGc = document.getElementById('navGuarantorChange');
   if (navGc) navGc.classList.remove('is-hidden');
-  const navAvailableGc = document.getElementById('navAvailableGuarantors');
-  if (navAvailableGc) navAvailableGc.classList.remove('is-hidden');
   const wrap = document.getElementById('sidebarCustomModules');
   if (wrap) {
     wrap.classList.remove('is-hidden');
@@ -17836,11 +17903,6 @@ LedgerFeatures.identity.updateUserBadge = function () {
   }
   const navPr = document.getElementById('navPartyRequests');
   if (navPr) navPr.classList.toggle('is-hidden', !isAdm);
-  const navAvailGc = document.getElementById('navAvailableGuarantors');
-  if (navAvailGc) {
-    let showAvailGc = isAdmin() || isViewer() || isParty();
-    navAvailGc.classList.toggle('is-hidden', !showAvailGc);
-  }
 };
 LedgerFeatures.identity.updateAdminButtons = function () {
   const admin = isAdmin();
@@ -19440,9 +19502,11 @@ LedgerFeatures.shell.switchView = function (viewName) {
   if (isViewer() && viewName === 'reports') {
     viewName = 'home';
   }
+  /* Compatibility for saved links from earlier builds: availability now lives in the loan form. */
+  if (viewName === 'availableGuarantors') viewName = 'loanForm';
   currentView = viewName;
   document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-  ['navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navGuarantorChange', 'navAvailableGuarantors'].forEach(id => (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById(id))==null?void 0:_document$getElementB.classList.remove('active');})());
+  ['navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navGuarantorChange'].forEach(id => (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById(id))==null?void 0:_document$getElementB.classList.remove('active');})());
   document.querySelectorAll('[id^="navModule_"]').forEach(el => el.classList.remove('active'));
   if (viewName === 'home') {
     if ((isParty() || isViewer()) && getCurrentPartyId()) {
@@ -19483,10 +19547,6 @@ LedgerFeatures.shell.switchView = function (viewName) {
     if (!(window.aymPartyReadOnlyCloud && isParty())) setTimeout(() => {
       try { startNewGuarantorChangeForm(); } catch (_) {}
     }, 40);
-  } else if (viewName === 'availableGuarantors') {
-    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewAvailableGuarantors'))==null?void 0:_document$getElementB.classList.add('active');})();
-    (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navAvailableGuarantors'))==null?void 0:_document$getElementB.classList.add('active');})();
-    renderAvailableGuarantorsView();
   } else if (viewName === 'messages') {
     (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('viewMessages'))==null?void 0:_document$getElementB.classList.add('active');})();
     (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('navMessages'))==null?void 0:_document$getElementB.classList.add('active');})();
@@ -19594,7 +19654,7 @@ LedgerFeatures.shell.sidebarAction = function (action) {
       closeSidebar();
       break;
     case 'availableGuarantors':
-      switchView('availableGuarantors');
+      switchView('loanForm');
       closeSidebar();
       break;
     case 'backup':
@@ -22920,6 +22980,7 @@ LedgerFeatures.guarantors.renderGuarantorSlots = function (count) {
   html += `<button type="button" class="btn btn-sm loan-form-guarantor-add" data-aym-click="95ce816a"><i class="fas fa-plus"></i> જામીનદાર ઉમેરો</button>`;
   wrap.innerHTML = html;
   updateLoanFormGuarantorDatalist();
+  renderAvailableGuarantorsView();
 };
 LedgerFeatures.guarantors.addLoanFormGuarantorSlot = function () {
   if (!canFillLoanForm()) return;
@@ -23450,6 +23511,22 @@ LedgerFeatures.guarantors.getGuarantorPool = function () {
   rows.sort((a, b) => String(a.name).localeCompare(String(b.name), 'gu'));
   return rows;
 };
+LedgerFeatures.guarantors.isLoanFormGuarantorSelectable = function (item) {
+  if (!editingLoanForm || !canFillLoanForm() || item.source !== 'local' || !item.available) return false;
+  const firstSlot = document.getElementById('lfG1Name');
+  if (!firstSlot || firstSlot.disabled) return false;
+  const party = findParty(item.name);
+  if (!party || String(party.id) !== String(item.id)) return false;
+  const borrowerParty = findParty(editingLoanForm.borrowerName);
+  const selectedIds = getSelectedLoanFormGuarantorIds();
+  return isPartyAvailableAsGuarantor(
+    party.id,
+    editingLoanForm.moduleRecordId || null,
+    null,
+    borrowerParty ? borrowerParty.id : null,
+    selectedIds
+  ).available;
+};
 LedgerFeatures.guarantors.renderAvailableGuarantorsView = function () {
   const results = document.getElementById('availGcResults');
   if (!results) return;
@@ -23479,6 +23556,7 @@ LedgerFeatures.guarantors.renderAvailableGuarantorsView = function () {
         ${item.guaranteeCount ? `<span class="avail-gc-guarantee-count"> · ${item.guaranteeCount} જામીનદારી</span>` : ''}
       </span>
       ${item.partial ? `<span class="badge avail-gc-partial-badge">50%+ Paid</span>` : `<span class="badge badge-income avail-gc-available-badge">✓ Available</span>`}
+      ${LedgerFeatures.guarantors.isLoanFormGuarantorSelectable(item) ? `<button type="button" class="avail-gc-select-button" data-avail-select-party="${esc(item.id)}" aria-label="${esc(item.name)} ને ફોર્મમાં ઉમેરો">ફોર્મમાં ઉમેરો</button>` : ''}
     </div>`;
   const unavailRow = item => `
     <div class="avail-gc-unavailable-row">
@@ -23539,11 +23617,46 @@ LedgerFeatures.guarantors.renderAvailableGuarantorsView = function () {
       renderAvailableGuarantorsView();
     });
     results.addEventListener('click', e => {
+      const add = e.target && e.target.closest ? e.target.closest('[data-avail-select-party]') : null;
+      if (add) {
+        e.preventDefault();
+        const id = add.getAttribute('data-avail-select-party') || '';
+        const currentPool = LedgerFeatures.guarantors.getGuarantorPool();
+        const item = currentPool.find(row => row.source === 'local' && String(row.id) === id);
+        if (!item || !LedgerFeatures.guarantors.isLoanFormGuarantorSelectable(item) || !editingLoanForm || !canFillLoanForm()) {
+          renderAvailableGuarantorsView();
+          return showToast('⚠️ આ જામીનદાર હાલ પસંદ કરી શકાતો નથી');
+        }
+        let slot = 0;
+        for (let i = 1; i <= loanFormGuarantorCount; i++) {
+          const field = document.getElementById('lfG' + i + 'Name');
+          if (field && !String(field.value || '').trim()) { slot = i; break; }
+        }
+        if (!slot) {
+          addLoanFormGuarantorSlot();
+          slot = loanFormGuarantorCount;
+        }
+        const field = document.getElementById('lfG' + slot + 'Name');
+        if (!field) return;
+        field.value = item.name;
+        onGuarantorNameInput(slot);
+        if (field.classList.contains('guarantor-name-conflict')) return;
+        updateLoanDeclaration();
+        updateLoanFormGuarantorDatalist();
+        renderAvailableGuarantorsView();
+        showToast('✅ ' + item.name + ' ફોર્મમાં ઉમેર્યા');
+        return;
+      }
       const btn = e.target && e.target.closest ? e.target.closest('[data-avail-filter]') : null;
       if (!btn) return;
       window.__aymAvailGcFilter = btn.getAttribute('data-avail-filter') || 'all';
       renderAvailableGuarantorsView();
     });
+    const borrowerInput = document.getElementById('lfBorrowerName');
+    if (borrowerInput && !borrowerInput.dataset.availGuarantorBound) {
+      borrowerInput.dataset.availGuarantorBound = '1';
+      borrowerInput.addEventListener('input', renderAvailableGuarantorsView);
+    }
   }
 };
 
@@ -26603,14 +26716,6 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       run: () => { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showAdminInbox === 'function') window.AYMPartyRequests.showAdminInbox(); }
     });
     result.push({
-      key: 'availableGuarantors',
-      group: 'manage',
-      label: 'ઉપલબ્ધ જામીનદાર',
-      detail: 'પાર્ટી અને જામીનની માહિતી',
-      icon: 'users',
-      nav: 'navAvailableGuarantors',
-      run: () => sidebarAction('availableGuarantors')
-    }, {
       key: 'messages',
       group: 'manage',
       label: 'સંદેશા',
@@ -26817,7 +26922,6 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       entries: ['એન્ટ્રીની યાદી', 'હિસાબની નોંધ'],
       loanForm: ['લોન અરજી', 'લોન અને ફોર્મ'],
       guarantorChange: ['જામીન બદલવાનું ફોર્મ', 'લોન અને ફોર્મ'],
-      availableGuarantors: ['ઉપલબ્ધ જામીનદાર', 'લોન અને ફોર્મ'],
       messages: ['સંદેશા', 'વાતચીત'],
       reports: ['રિપોર્ટ', 'હિસાબની વિગત']
     };
@@ -26860,7 +26964,6 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       loanForm: 'loan application અરજી',
       guarantorChange: 'guarantor change જામીન',
       partyRequests: 'party requests inbox invite link અરજી વિનંતી',
-      availableGuarantors: 'available guarantors જામીન',
       settings: 'સેટિંગ settings'
     };
     const items = actions().filter(a => (a.label + ' ' + a.detail + ' ' + a.key + ' ' + (aliases[a.key] || '') + ' ' + (a.key.startsWith('navModule_') ? 'module loan installment હપ્તા' : '') + ' ' + synonyms[a.group]).toLocaleLowerCase().includes(query));
@@ -30273,7 +30376,6 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       html += nsTaskTile('loanForm', 'fa-file-alt', 'લોન અરજી ફોર્મ', 'નવી લોન અરજી કરો');
       html += nsTaskTile('guarantorChange', 'fa-user-shield', 'જામીનદાર બદલી ફોર્મ', 'જામીનદાર બદલવાની અરજી');
       if (window.aymPartyReadOnlyCloud) html += nsTaskTile('partyRequestForm', 'fa-envelope-open-text', 'વિનંતી ફોર્મ', 'એડમિનને નવી વિનંતી મોકલો');
-      html += nsTaskTile('availableGuarantors', 'fa-users', 'Available Guarantors', 'જામીનદારની યાદી');
       html += nsTaskTile('messages', 'fa-comments', 'સંદેશા', 'Admin સાથે વાત');
       /* what the Party sent, and where each application stands: a form that
          vanishes into the Admin's inbox is a form he cannot trust */
@@ -30349,7 +30451,6 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
  આંકડો એ ટાઇલના badge તરીકે દેખાય છે. */
       html += nsTaskTile('partyRequests', 'fa-inbox', 'પાર્ટી અરજીઓ', 'અરજીઓ અને રજિસ્ટ્રેશન લિંક');
       html += nsTaskTile('guarantorChange', 'fa-user-shield', 'જામીનદાર બદલી', 'બદલીના ફોર્મ');
-      html += nsTaskTile('availableGuarantors', 'fa-users', 'ઉપલબ્ધ જામીનદાર', 'જામીનદાર યાદી');
       html += nsTaskTile('messages', 'fa-comments', 'સંદેશા', 'પાર્ટીના સંદેશા');
       html += nsTaskTile('reports', 'fa-chart-bar', 'રિપોર્ટ', 'રિપોર્ટ બનાવો');
       html += nsTaskTile('backup', 'fa-cloud-upload-alt', 'બેકઅપ', 'ડેટા સેવ કરો');
@@ -30400,7 +30501,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       try { history.pushState({ nsNav: id }, '', location.href); } catch(e) {}
     }
   }
-  var NS_VIEW_NAMES = { viewHome: 'home', viewPartyDashboard: 'home', viewEntries: 'entries', viewReports: 'reports', viewMessages: 'messages', viewLoanForm: 'loanForm', viewGuarantorChange: 'guarantorChange', viewAvailableGuarantors: 'availableGuarantors' };
+  var NS_VIEW_NAMES = { viewHome: 'home', viewPartyDashboard: 'home', viewEntries: 'entries', viewReports: 'reports', viewMessages: 'messages', viewLoanForm: 'loanForm', viewGuarantorChange: 'guarantorChange' };
   function nsGoToView(id){
     try {
       if (id === 'viewCustomModule') {
@@ -30440,7 +30541,6 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     viewMessages: 'સંદેશા',
     viewLoanForm: 'લોન અરજી ફોર્મ',
     viewGuarantorChange: 'જામીનદાર બદલી ફોર્મ',
-    viewAvailableGuarantors: 'ઉપલબ્ધ જામીનદાર',
     viewCustomModule: 'વિભાગ'
   };
   var NS_ROOT_VIEWS = { viewHome: 1, viewPartyDashboard: 1 };
@@ -31446,11 +31546,11 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   }
   /* which print layout matches the screen the user is looking at */
   var VIEW_PRINT_KIND={viewEntries:'entries',viewReports:'report',viewCustomModule:'module',
-    viewLoanForm:'loan-list',viewGuarantorChange:'gc-list',viewAvailableGuarantors:'available-guarantors',
+    viewLoanForm:'loan-list',viewGuarantorChange:'gc-list',
     viewHome:'summary',viewPartyDashboard:'summary'};
   var VIEW_PRINT_TITLE={viewHome:'મુખ્ય પાનું',viewPartyDashboard:'મારું ખાતું',viewEntries:'એન્ટ્રીની યાદી',
     viewReports:'રિપોર્ટ',viewCustomModule:'વિભાગનો હિસાબ',viewLoanForm:'લોન અરજી',
-    viewGuarantorChange:'જામીન ફેરફાર',viewAvailableGuarantors:'ઉપલબ્ધ જામીનદાર',viewMessages:'સંદેશા'};
+    viewGuarantorChange:'જામીન ફેરફાર',viewMessages:'સંદેશા'};
   function isShown(el){
     if(!el) return false;
     var cs=window.getComputedStyle(el);
@@ -36372,7 +36472,7 @@ var APP = { version: '1.2.178', code: 178 };
     if (i18nBusy) return; i18nBusy = true;
     try {
       var idx = langIdx();
-      var roots = ['viewLoanForm', 'viewGuarantorChange', 'viewAvailableGuarantors', 'viewCustomModule',
+      var roots = ['viewLoanForm', 'viewGuarantorChange', 'viewCustomModule',
         'loanAcceptModal', 'moduleDetailModal', 'moduleFormModal', 'modulePayModal',
         'entryPenaltyPicker', 'settingsLoan', 'aymLoanReportModal', 'aymLoanRejectModal'];
       roots.forEach(function (id) {
@@ -49568,7 +49668,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   body.ns-fullscreen-view #viewEntries #reportHeading,
   body.ns-fullscreen-view #viewLoanForm #loanFormListView .card-header > span,
   body.ns-fullscreen-view #viewGuarantorChange #gcListView .card-header > span,
-  body.ns-fullscreen-view #viewAvailableGuarantors > .card > .card-header > span,
   body.ns-fullscreen-view #viewCustomModule > .card > .card-header > span,
   body.ns-fullscreen-view #viewMessages .card > .card-header > .msg-card-heading > .dot,
   body.ns-fullscreen-view #viewMessages .card > .card-header > .msg-card-heading > i,
@@ -50714,7 +50813,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
     viewCustomModule: ['#viewCustomModule .header-actions-right'],
     viewLoanForm: ['#viewLoanForm .header-actions-right'],
     viewGuarantorChange: ['#viewGuarantorChange .header-actions-right'],
-    viewAvailableGuarantors: ['#viewAvailableGuarantors .header-actions-right'],
     viewMessages: ['#viewMessages #unreadMsgBadge', '#viewMessages #msgPartySelectorWrap']
   };
   function isVisible(el){ return !!(el && getComputedStyle(el).display !== 'none' && el.getClientRects().length); }

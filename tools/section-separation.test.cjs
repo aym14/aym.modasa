@@ -53,8 +53,12 @@ check('1. Top navigation separates લેજર પસંદ કરો, ફો�
   assert(/id="navLoanForm"/.test(formsMenu) && /લોન અરજી ફોર્મ/.test(formsMenu), 'Forms menu must carry લોન અરજી ફોર્મ');
   assert(/id="navGuarantorChange"/.test(formsMenu), 'Forms menu must carry જામીનદાર બદલી ફોર્મ');
   assert(!/id="navAvailableGuarantors"/.test(formsMenu), 'Available Guarantors is a directory, not a form — must not sit in ફોર્મ');
-  assert(/id="navAvailableGuarantors"/.test(moreMenu), 'Available Guarantors must live under વધુ');
-  return 'clean top nav';
+  assert(!/id="navAvailableGuarantors"/.test(moreMenu), 'Available Guarantors must not live under વધુ');
+  assert(!/id="navAvailableGuarantors"/.test(nav), 'Available Guarantors must be removed from the top navigation');
+  const loanForm = html.slice(html.indexOf('id="viewLoanForm"'), html.indexOf('id="viewMessages"'));
+  assert(/availGcResults/.test(loanForm) && /ઉપલબ્ધ જામીનદારોની યાદી જુઓ/.test(loanForm),
+    'Available Guarantors picker must be embedded in the Loan Form');
+  return 'clean top nav · guarantors available in Loan Form';
 });
 
 check('2. Ledger picker (nsOpenModuleSheet) lists every ledger without collapsing names or mixing forms/reports', () => {
