@@ -6,7 +6,7 @@
   function addStyle() {
     if (document.getElementById('aymPartyRequestStyle')) return;
     var style = document.createElement('style'); style.id = 'aymPartyRequestStyle';
-    style.textContent = '.aympr-chat-request{display:inline-flex;align-items:center;gap:6px;margin-left:auto;border:1px solid #CBD8D1;background:#F2F7F4;color:#0A5C53;border-radius:999px;padding:7px 12px;font:inherit;font-size:.72rem;font-weight:800;cursor:pointer;white-space:nowrap}.aympr-chat-request:hover{background:#E3F2EE}@media (max-width:520px){.aympr-chat-request span{display:none}.aympr-chat-request{padding:8px 10px}}#'+modalId+'{position:fixed;inset:0;z-index:10020;background:#10201f99;display:grid;place-items:center;padding:16px;font:15px system-ui,sans-serif;color:#24332f}#'+modalId+' .aympr-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#f7faf8;border-radius:18px;padding:20px;box-shadow:0 14px 50px #0004}#'+modalId+' h2{margin:0 0 14px;font-size:1.25rem}#'+modalId+' label{display:block;font-weight:700;margin:12px 0 5px}#'+modalId+' input,#'+modalId+' textarea,#'+modalId+' select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:10px;background:white;font:inherit}#'+modalId+' textarea{min-height:125px;resize:vertical}#'+modalId+' .aympr-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}#'+modalId+' .aympr-actions button,#'+modalId+' .aympr-card-item button{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:#087f70;color:#fff}#'+modalId+' button.aympr-secondary{background:#e7eeea;color:#263b34}#'+modalId+' .aympr-error{color:#a33131;min-height:1.3em;margin-top:8px}#'+modalId+' .aympr-card-item{background:#fff;border:1px solid #dde7e1;border-radius:12px;padding:13px;margin:10px 0;overflow-wrap:anywhere}#'+modalId+' .aympr-meta{color:#5b6b64;font-size:.84rem;margin:5px 0}#'+modalId+' .aympr-message{white-space:pre-wrap;line-height:1.5;margin:8px 0}';
+    style.textContent = '.aympr-chat-request{display:inline-flex;align-items:center;gap:6px;margin-left:auto;border:1px solid #CBD8D1;background:#F2F7F4;color:#0A5C53;border-radius:999px;padding:7px 12px;font:inherit;font-size:.72rem;font-weight:800;cursor:pointer;white-space:nowrap}.aympr-chat-request:hover{background:#E3F2EE}@media (max-width:520px){.aympr-chat-request span{display:none}.aympr-chat-request{padding:8px 10px}}#'+modalId+'{position:fixed;inset:0;z-index:10020;background:#10201f99;display:grid;place-items:center;padding:16px;font:15px system-ui,sans-serif;color:#24332f}#'+modalId+' .aympr-card{width:min(680px,100%);max-height:90vh;overflow:auto;background:#f7faf8;border-radius:18px;padding:20px;box-shadow:0 14px 50px #0004}#'+modalId+' h2{margin:0 0 14px;font-size:1.25rem}#'+modalId+' label{display:block;font-weight:700;margin:12px 0 5px}#'+modalId+' input,#'+modalId+' textarea,#'+modalId+' select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:10px;background:white;font:inherit}#'+modalId+' textarea{min-height:125px;resize:vertical}#'+modalId+' .aympr-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}#'+modalId+' .aympr-actions button,#'+modalId+' .aympr-card-item button{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;background:#087f70;color:#fff}#'+modalId+' button.aympr-secondary{background:#e7eeea;color:#263b34}#'+modalId+' .aympr-error{color:#a33131;min-height:1.3em;margin-top:8px}#'+modalId+' .aympr-card-item{background:#fff;border:1px solid #dde7e1;border-radius:12px;padding:13px;margin:10px 0;overflow-wrap:anywhere}#'+modalId+' .aympr-meta{color:#5b6b64;font-size:.84rem;margin:5px 0}#'+modalId+' .aympr-feedback-success{color:#087f70}#'+modalId+' .aympr-forms-state-ok{color:#0a5c53}#'+modalId+' .aympr-forms-state-error,#'+modalId+' .aympr-warning-text{color:#a33131}#'+modalId+' .aympr-applied{color:#087f70}#'+modalId+' .aympr-approved-pending{color:#b26a00}#'+modalId+' .aympr-message{white-space:pre-wrap;line-height:1.5;margin:8px 0}#'+modalId+' .aympr-actions-start{justify-content:flex-start}#'+modalId+' .aympr-admin-note{background:#e8f6f3;padding:8px 10px;border-radius:8px;color:#0b5d51}#'+modalId+' .aympr-push-controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px}#'+modalId+' .aympr-push-control{display:flex;align-items:center;gap:6px;cursor:pointer}#'+modalId+' .aympr-filter-toggle{display:inline-flex;align-items:center;gap:5px}#'+modalId+' .aympr-push-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer}';
     document.head.appendChild(style);
   }
   function closeModal() { var old = document.getElementById(modalId); if (old) old.remove(); window.__aymprOpenScreen = null; }
@@ -52,9 +52,9 @@
     var actions = wrap.querySelector('.aympr-actions');
     if (!actions || actions.querySelector('#aymprPushOn')) return;
     actions.insertAdjacentHTML('afterend',
-      '<div class="aympr-meta" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:8px">' +
-      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="aymprPushOn"> ફોન સૂચના <span id="aymprPushState">…</span></label>' +
-      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="aymprPushLedger"> બીજા ડિવાઇસ પરથી હિસાબ બદલાય ત્યારે</label></div>');
+      '<div class="aympr-meta aympr-push-controls">' +
+      '<label class="aympr-push-control"><input type="checkbox" id="aymprPushOn"> ફોન સૂચના <span id="aymprPushState">…</span></label>' +
+      '<label class="aympr-push-control"><input type="checkbox" id="aymprPushLedger"> બીજા ડિવાઇસ પરથી હિસાબ બદલાય ત્યારે</label></div>');
     var box = wrap.querySelector('#aymprPushOn'), ledger = wrap.querySelector('#aymprPushLedger');
     box.onchange = async function () {
       var kit = pushKit();
@@ -161,8 +161,8 @@
         var dueLine = (f.status === 'pending' || f.status === 'reviewing') && f.due_at
           ? '<div class="aympr-meta">અપેક્ષિત નિર્ણય: ' + esc(new Date(f.due_at).toLocaleDateString('gu-IN')) + '</div>' : '';
         var appliedLine = f.applied_at
-          ? '<div class="aympr-meta" style="color:#087f70"><b>✅ લેજરમાં નાખવામાં આવી</b> · ' + esc(new Date(f.applied_at).toLocaleDateString('gu-IN')) + '</div>'
-          : (f.status === 'approved' ? '<div class="aympr-meta" style="color:#b26a00"><b>⏳ ' + (isLoan ? 'એડમિન લેજરમાં નાખે એટલે હપ્તા દેખાશે' : 'જામીન ફેરફાર લેજરમાં લાગુ થવાની ખાતરી બાકી છે') + '</b></div>' : '');
+          ? '<div class="aympr-meta aympr-applied"><b>✅ લેજરમાં નાખવામાં આવી</b> · ' + esc(new Date(f.applied_at).toLocaleDateString('gu-IN')) + '</div>'
+          : (f.status === 'approved' ? '<div class="aympr-meta aympr-approved-pending"><b>⏳ ' + (isLoan ? 'એડમિન લેજરમાં નાખે એટલે હપ્તા દેખાશે' : 'જામીન ફેરફાર લેજરમાં લાગુ થવાની ખાતરી બાકી છે') + '</b></div>' : '');
         var cardActions = '';
         if (f.status === 'pending' || f.status === 'reviewing') cardActions += '<button type="button" class="aympr-secondary" data-withdraw>↩️ અરજી પાછી ખેંચો</button>';
         if (f.status === 'rejected') cardActions += '<button type="button" data-resubmit>✏️ સુધારીને ફરી મોકલો</button>';
@@ -175,9 +175,9 @@
           (f.reviewed_at ? '<div class="aympr-meta">નિર્ણય: ' + esc(fStatus[f.status] || f.status) +
             (f.reviewed_by_name ? ' — ' + esc(f.reviewed_by_name) : '') +
             ' · ' + esc(new Date(f.reviewed_at).toLocaleString('gu-IN')) + '</div>' : '') +
-          (f.admin_note ? '<div class="aympr-message" style="background:#e8f6f3;padding:8px 10px;border-radius:8px;color:#0b5d51"><b>નિર્ણયની નોંધ:</b> ' + esc(f.admin_note) + '</div>' : '') +
+          (f.admin_note ? '<div class="aympr-message aympr-admin-note"><b>નિર્ણયની નોંધ:</b> ' + esc(f.admin_note) + '</div>' : '') +
           (trail[f.id] && trail[f.id].length ? trackHtml(f, trail[f.id]) : trackHtml(f)) +
-          (cardActions ? '<div class="aympr-actions" style="justify-content:flex-start">' + cardActions + '</div>' : '');
+          (cardActions ? '<div class="aympr-actions aympr-actions-start">' + cardActions + '</div>' : '');
         content.appendChild(card);
         /* a decision not yet taken belongs to the Party: he may take it back, or
            send a corrected one after a refusal, without calling the Admin */
@@ -254,7 +254,7 @@
       catch(e){error.textContent=e.message||'અરજી મોકલી શકાઈ નથી.';send.disabled=false;send.textContent='અરજી મોકલો';}
     };
   }
-  function showPartyFormMenu(){var wrap=shell('ઓનલાઇન ફોર્મ પસંદ કરો'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>તમારી અરજી એડમિનની સમીક્ષા માટે મોકલાશે.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-form="loan_application">💰 લોન અરજી</button><button type="button" data-form="guarantor_change">🔁 જામીનદાર ફેરફાર</button></div><div class="aympr-error" aria-live="polite"></div>';content.querySelectorAll('[data-form]').forEach(function(b){b.onclick=function(){showApplicationForm(b.dataset.form);};});}
+  function showPartyFormMenu(){var wrap=shell('ઓનલાઇન ફોર્મ પસંદ કરો'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>તમારી અરજી એડમિનની સમીક્ષા માટે મોકલાશે.</p><div class="aympr-actions aympr-actions-start"><button type="button" data-form="loan_application">💰 લોન અરજી</button><button type="button" data-form="guarantor_change">🔁 જામીનદાર ફેરફાર</button></div><div class="aympr-error" aria-live="polite"></div>';content.querySelectorAll('[data-form]').forEach(function(b){b.onclick=function(){showApplicationForm(b.dataset.form);};});}
   // Cloud Party users use their task tiles for secured server-side forms.
   function openCloudTaskForm(type) {
     if (!cloudPartySession()) return false;
@@ -292,7 +292,7 @@
       var span = document.createElement('span');
       span.id = 'aymprOpenHint';
       span.className = 'aympr-meta';
-      span.style.color = '#b26a00';
+      span.classList.add('aympr-open-application-hint');
       span.textContent = 'ℹ️ તમારી અરજી ' + (open.form_number || '') + ' હજી નિર્ણય બાકી છે — નવી અરજી નિર્ણય પછી જ મોકલાશે.';
       btn.insertAdjacentElement('beforebegin', span);
     }).catch(function () {});
@@ -301,7 +301,7 @@
     if (!cloudPartySession()) return;
     var draft = document.getElementById('btnLoanSaveDraft');
     var loanSubmit = document.getElementById('btnLoanSubmit');
-    if (draft) draft.style.display = 'none';
+    if (draft) draft.classList.add('is-hidden');
     if (loanSubmit) loanSubmit.innerHTML = '<i class="fas fa-paper-plane"></i> અરજી એડમિનને મોકલો';
     var gcSave = document.querySelector('#gcEditorView button[data-aym-click="7ba76288"]');
     if (gcSave) gcSave.innerHTML = '<i class="fas fa-paper-plane"></i> અરજી એડમિનને મોકલો';
@@ -311,7 +311,7 @@
     /* Deleting a projection row only confuses a read-only device: the next live
        sync brings it back, so the control is removed rather than faked. */
     var gcDelete = document.getElementById('btnGcDelete');
-    if (gcDelete) gcDelete.style.display = 'none';
+    if (gcDelete) gcDelete.classList.add('is-hidden');
     try { if (loanEditorOpen()) prepareLoanFormUx(); } catch (_) {}
   }
   /* ==================================================================
@@ -390,7 +390,7 @@
   }
   function loanEditorOpen() {
     var host = document.getElementById('loanFormEditorView');
-    return !!(host && host.style.display !== 'none' && document.getElementById('loanFormPaper'));
+    return !!(host && !host.classList.contains('is-hidden') && document.getElementById('loanFormPaper'));
   }
   function loanDraftClear() { try { localStorage.removeItem(LOAN_DRAFT_KEY); } catch (_) {} }
   function loanDraftRead() {
@@ -506,9 +506,9 @@
   function syncLoanUxRole() {
     var party = cloudPartySession();
     var details = document.getElementById('lfApplicationDetailsSection');
-    if (details) details.style.display = party ? 'none' : '';
+    if (details) details.classList.toggle('is-hidden', party);
     var bar = document.getElementById('lfPartySteps');
-    if (bar) bar.style.display = party ? '' : 'none';
+    if (bar) bar.classList.toggle('is-hidden', !party);
     var banner = document.getElementById('lfDraftBanner');
     if (banner && !party) banner.remove();
   }
@@ -674,8 +674,8 @@
     if (!window.aymPartyReadOnlyCloud) return;
     var counts = window.aymPartySubmissionCounts || {};
     var total = Number(counts.forms || 0) + Number(counts.requests || 0);
-    var html = '<button type="button" class="btn btn-sm" data-party-request-new style="background:#087f70;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-weight:750;cursor:pointer;">✉️ એડમિનને નવી વિનંતી</button>' +
-      '<button type="button" class="btn btn-sm" data-party-my-status style="background:#fff;color:#087f70;border:1.5px solid #087f70;border-radius:9px;padding:8px 12px;font-weight:750;cursor:pointer;">📋 મારી અરજીઓની સ્થિતિ' + (total ? ' (' + total + ')' : '') + '</button>';
+    var html = '<button type="button" class="btn btn-sm aympr-form-action-new" data-party-request-new>✉️ એડમિનને નવી વિનંતી</button>' +
+      '<button type="button" class="btn btn-sm aympr-form-action-status" data-party-my-status>📋 મારી અરજીઓની સ્થિતિ' + (total ? ' (' + total + ')' : '') + '</button>';
     ['loanFormListView', 'gcListView'].forEach(function (hostId) {
       var host = document.getElementById(hostId);
       if (!host) return;
@@ -686,7 +686,7 @@
       if (!bar) {
         bar = document.createElement('div');
         bar.id = barId;
-        bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--gray-200,#e2e2e2);background:#F4FAF8;';
+        bar.classList.add('aympr-form-actions-bar');
         var header = card.querySelector('.card-header');
         if (header && header.parentNode === card) header.insertAdjacentElement('afterend', bar);
         else card.insertBefore(bar, card.firstChild);
@@ -1330,7 +1330,7 @@
         var card = document.createElement('article'); card.className = 'aympr-card-item';
         card.innerHTML = '<strong>'+esc(r.subject)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div><div class="aympr-message">'+esc(r.message)+'</div><label>સ્થિતિ</label><select aria-label="વિનંતીની સ્થિતિ"><option value="new">નવી</option><option value="reviewing">ચાલુ</option><option value="resolved">પૂર્ણ</option></select><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button">સ્થિતિ સેવ કરો</button></div>';
         var select = card.querySelector('select'), error = card.querySelector('.aympr-error'), save = card.querySelector('button'); select.value = r.status;
-        save.onclick = async function () { save.disabled = true; error.textContent = ''; try { var updated = await window.AYMPO.updateAdminPartyRequest(r.id,select.value,r.updated_at); if (!updated) throw new Error('વિનંતી બીજા ઉપકરણ પર બદલાઈ છે. ફરી લોડ કરો.'); r.updated_at = updated.updated_at; r.status = updated.status; error.style.color='#087f70'; error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે'; refreshAdminInboxCount(); } catch (e) { error.style.color=''; error.textContent=e.message||'સેવ થઈ શક્યું નહીં.'; } finally { save.disabled=false; } };
+        save.onclick = async function () { save.disabled = true; error.textContent = ''; try { var updated = await window.AYMPO.updateAdminPartyRequest(r.id,select.value,r.updated_at); if (!updated) throw new Error('વિનંતી બીજા ઉપકરણ પર બદલાઈ છે. ફરી લોડ કરો.'); r.updated_at = updated.updated_at; r.status = updated.status; error.classList.add('aympr-feedback-success'); error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે'; refreshAdminInboxCount(); } catch (e) { error.classList.remove('aympr-feedback-success'); error.textContent=e.message||'સેવ થઈ શક્યું નહીં.'; } finally { save.disabled=false; } };
         content.appendChild(card);
       });
     } catch (e) { content.textContent = e.message || 'વિનંતીઓ લાવી શકાઈ નથી. Supabaseમાં migration લાગુ છે અને Admin જોડાયેલ છે તે તપાસો.'; }
@@ -1377,7 +1377,7 @@
   function loanInboxHide(host){
     if(!host)return;
     host.replaceChildren();
-    host.style.display='none';
+    host.classList.add('is-hidden');
   }
   async function paintPartyInboxCard(force){
     var host=loanInboxHost();
@@ -1402,7 +1402,7 @@
         return String(b.created_at||'').localeCompare(String(a.created_at||''));
       });
       if(!list.length){loanInboxHide(host);return false;}
-      host.style.display='';
+      host.classList.remove('is-hidden');
       host.replaceChildren();
       var card=document.createElement('div');card.className='card';
       var head=document.createElement('div');head.className='card-header';
@@ -1415,7 +1415,7 @@
       right.appendChild(openBtn);right.appendChild(againBtn);head.appendChild(right);
       card.appendChild(head);
       var lead=document.createElement('div');lead.className='summary-line';
-      lead.innerHTML='<span class="summary-item" style="background:#FFF3E0;color:#E65100;border:1px solid #E65100;">બાકી: '+list.filter(function(r){return r.status==='pending'||r.status==='reviewing';}).length+'</span>';
+      lead.innerHTML='<span class="summary-item aympr-inbox-pending">બાકી: '+list.filter(function(r){return r.status==='pending'||r.status==='reviewing';}).length+'</span>';
       card.appendChild(lead);
       var wrap=document.createElement('div');wrap.className='table-wrapper';
       var table=document.createElement('table');
@@ -1433,7 +1433,7 @@
         tbody.appendChild(tr);
       });
       table.appendChild(tbody);wrap.appendChild(table);card.appendChild(wrap);
-      var note=document.createElement('div');note.className='summary-line';note.style.fontSize='.72rem';
+      var note=document.createElement('div');note.className='summary-line aympr-inbox-note';
       note.textContent='આ અરજી પાર્ટીએ ઓનલાઇન મોકલી છે — “નિર્ણય કરો” દબાવો, અને મંજૂરી પછી “⚡ એક ક્લિકમાં લેજરમાં નાખો” થી લોન લેજરમાં ઊઠશે.';
       card.appendChild(note);
       host.appendChild(card);
@@ -1441,10 +1441,9 @@
       if(count)count.textContent=' ('+list.length+')';
       return true;
     }catch(e){
-      host.style.display='';
+      host.classList.remove('is-hidden');
       host.replaceChildren();
-      var fail=document.createElement('div');fail.className='summary-line';
-      fail.style.color='#a33131';
+      var fail=document.createElement('div');fail.className='summary-line aympr-inbox-error';
       fail.textContent='અરજી લાવી શકાઈ નહીં — ફરી પ્રયત્ન કરો: '+((e&&e.message)||'');
       host.appendChild(fail);
       return false;
@@ -1469,7 +1468,7 @@
     var el=document.getElementById('aymprFormsState');
     if(!el)return;
     el.textContent=formsStateText(state);
-    el.style.color=(state&&!state.error)?'#0a5c53':'#a33131';
+    el.classList.toggle('aympr-forms-state-ok',!!(state&&!state.error)); el.classList.toggle('aympr-forms-state-error',!(state&&!state.error));
   }
   /* the Admin's own phone: a notice can only arrive if this device is registered.
      The row says which of the three is missing — browser support, permission, or the
@@ -1502,11 +1501,11 @@
     bar.innerHTML='<span id="aymprFormsState">સર્વર તપાસાય છે…</span> '+
       '<button type="button" id="aymprFormsRefresh" class="aympr-secondary">🔄 તાજું કરો</button> '+
       '<button type="button" id="aymprFormsMenu" class="aympr-secondary">⬅️ બીજા વિકલ્પો</button> '+
-      '<label style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="aymprFormsClosed"> રદ થયેલી પણ બતાવો</label>';
+      '<label class="aympr-filter-toggle"><input type="checkbox" id="aymprFormsClosed"> રદ થયેલી પણ બતાવો</label>';
     content.parentNode.insertBefore(bar,content);
     var push=document.createElement('div');
     push.className='aympr-meta';push.id='aymprFormsPush';
-    push.innerHTML='<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="aymprFormsPushOn"> 🔔 નવી અરજીની ફોન સૂચના <span id="aymprFormsPushState">…</span></label>';
+    push.innerHTML='<label class="aympr-push-toggle"><input type="checkbox" id="aymprFormsPushOn"> 🔔 નવી અરજીની ફોન સૂચના <span id="aymprFormsPushState">…</span></label>';
     bar.parentNode.insertBefore(push,bar.nextSibling);
     wrap.querySelector('#aymprFormsRefresh').onclick=function(){this.disabled=true;try{showAdminForms();}catch(_){this.disabled=false;}};
     wrap.querySelector('#aymprFormsMenu').onclick=function(){try{openAdminRequestInbox(false);}catch(_){}};
@@ -1557,10 +1556,10 @@
     var p=document.createElement('p');
     var waiting=(state&&!state.error)?Number(state.awaiting||0):-1;
     if(waiting>0){
-      p.style.color='#a33131';
+      p.className='aympr-warning-text';
       p.textContent='⚠️ સર્વર પર '+waiting+' અરજી બાકી છે, પણ આ સ્ક્રીન તેને લાવી શકી નહીં. “🔄 તાજું કરો” દબાવો; ન આવે તો એડમિન ખાતાથી ફરી સાઇન-ઇન કરો.';
     }else if(state&&state.error){
-      p.style.color='#a33131';
+      p.className='aympr-warning-text';
       p.textContent='અરજીઓની યાદી ન આવી અને સર્વરનો જવાબ પણ નહીં — '+state.error;
     }else if(all&&all.length){
       p.textContent='બધી અરજી પર નિર્ણય થઈ ગયો છે — “રદ થયેલી પણ બતાવો” ટિક કરો.';
@@ -1590,13 +1589,13 @@
       (loan?(extra.guarantors||[]):(extra.newGuarantors||[])).forEach(function(g,i){if(g&&g.name)lines.push(['જામીનદાર '+(i+1),[g.name,g.mobile,g.address].filter(Boolean).join(' · ')]);});
       if(!loan)(extra.oldGuarantors||[]).filter(function(g){return g&&g.replace;}).forEach(function(g,i){lines.push(['બદલવાના જૂના જામીનદાર',g.name]);});
       var appliedLine=r.applied_at
-        ? '<div class="aympr-meta" style="color:#087f70"><b>✅ લેજરમાં નાખેલી</b> · '+esc(new Date(r.applied_at).toLocaleString('gu-IN'))+'</div>'
-        : (r.status==='approved'?'<div class="aympr-meta" style="color:#b26a00"><b>⏳ '+(loan?'લેજરમાં નાખવાની બાકી':'મંજૂરીથી જામીન આપમેળે બદલાતા નથી — લેજર ફોર્મમાં ચકાસી લાગુ કરો')+'</b></div>':'');
+        ? '<div class="aympr-meta aympr-applied"><b>✅ લેજરમાં નાખેલી</b> · '+esc(new Date(r.applied_at).toLocaleString('gu-IN'))+'</div>'
+        : (r.status==='approved'?'<div class="aympr-meta aympr-approved-pending"><b>⏳ '+(loan?'લેજરમાં નાખવાની બાકી':'મંજૂરીથી જામીન આપમેળે બદલાતા નથી — લેજર ફોર્મમાં ચકાસી લાગુ કરો')+'</b></div>':'');
       var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+(r.reviewed_at?'<div class="aympr-meta">છેલ્લો નિર્ણય: '+esc(r.reviewed_by_name||'એડમિન')+' · '+esc(new Date(r.reviewed_at).toLocaleString('gu-IN'))+'</div>':'')+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+appliedLine+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ">'+formStatusOptions(r.status)+'</select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions">'+(loan&&r.status==='approved'&&!r.applied_at?'<button type="button" data-apply-loan>⚡ એક ક્લિકમાં લેજરમાં નાખો</button>':'')+'<button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div><div class="aympr-meta">મંજૂર કર્યા પછી “⚡ એક ક્લિકમાં લેજરમાં નાખો” દબાવો — લોન સીધી લેજરમાં ઊઠશે.</div>';
       var select=card.querySelector('select'),note=card.querySelector('textarea'),error=card.querySelector('.aympr-error'),openLedger=card.querySelector('[data-open-ledger]'),save=card.querySelector('[data-save-status]');select.value=r.status;
       if(formClosed(r.status)){select.disabled=true;note.disabled=true;if(save){save.disabled=true;save.textContent='નિર્ણય પૂરો થયો';}}if(openLedger)openLedger.onclick=function(){closeModal();openApplicationInLedger(r);};
       var applyLoan=card.querySelector('[data-apply-loan]');if(applyLoan)applyLoan.onclick=function(){applyApprovedForm(r,applyLoan,error);};
-      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value,r.updated_at);error.style.color='#087f70';error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();openLedgerAfterApproval(r,select.value);}catch(e){error.style.color='';error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);}catch(rowError){/* one unreadable application must not empty the whole inbox: the Admin sees
+      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value,r.updated_at);error.classList.add('aympr-feedback-success');error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();openLedgerAfterApproval(r,select.value);}catch(e){error.classList.remove('aympr-feedback-success');error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);}catch(rowError){/* one unreadable application must not empty the whole inbox: the Admin sees
    which one failed and can still decide the rest */var failed=document.createElement('article');failed.className='aympr-card-item';failed.textContent='આ અરજી વાંચી શકાઈ નહીં — '+(rowError&&rowError.message||'અજાણી ભૂલ')+' · '+(r&&r.form_type||'')+' · '+String((r&&r.id)||'').slice(0,8);content.appendChild(failed);}});
     }catch(e){content.textContent=e.message||'અરજીઓ લાવી શકાઈ નથી. Supabase migration અને Admin જોડાણ તપાસો.';}
   }
@@ -1609,7 +1608,7 @@
       var token=makeInviteToken(),expires=await window.AYMPO.createPartyRegistrationInvite(await inviteDigest(token));
       var link=new URL(location.href);link.search='';link.hash='';link.searchParams.set('party_invite',token);
       content.innerHTML='<p>આ લિંક એક જ Partyને share કરો. Party પોતાનું નામ, મોબાઇલ અને વિગતો ભરીને ઈમેલ OTP verify કરશે. પછી તેની વિગતો Admin ledgerમાં સીધી સેવ થશે અને Admin app online/Auto Sync ચાલુ હોય ત્યારે આપમેળે દેખાશે. આ લિંક એક રજિસ્ટ્રેશન માટે અને 1 વર્ષ સુધી માન્ય છે. નવી લિંક બનાવશો તો હાલની લિંક બંધ થશે.</p><label for="aymprInviteUrl">Party registration link</label><input id="aymprInviteUrl" readonly value="'+esc(link.href)+'"><div class="aympr-meta">સમાપ્તિ: '+esc(new Date(expires).toLocaleDateString('gu-IN'))+'</div><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions"><button type="button" data-copy>લિંક copy કરો</button></div>';
-      content.querySelector('[data-copy]').onclick=async function(){try{await navigator.clipboard.writeText(link.href);content.querySelector('.aympr-error').style.color='#087f70';content.querySelector('.aympr-error').textContent='લિંક copy થઈ ગઈ.';}catch(_){var input=content.querySelector('#aymprInviteUrl');input.focus();input.select();content.querySelector('.aympr-error').textContent='લિંક પસંદ કરી છે—Copy કરો.';}};
+      content.querySelector('[data-copy]').onclick=async function(){try{await navigator.clipboard.writeText(link.href);content.querySelector('.aympr-error').classList.add('aympr-feedback-success');content.querySelector('.aympr-error').textContent='લિંક copy થઈ ગઈ.';}catch(_){var input=content.querySelector('#aymprInviteUrl');input.focus();input.select();content.querySelector('.aympr-error').textContent='લિંક પસંદ કરી છે—Copy કરો.';}};
     }catch(e){content.innerHTML='<div class="aympr-error" aria-live="polite"></div>';content.querySelector('.aympr-error').textContent=e.message||'Invite link બનાવી શકાઈ નથી. Supabase migration અને Admin login તપાસો.';}
   }
 
@@ -1790,7 +1789,7 @@
       try { showAdminForms(); } catch (_) {}
     } catch (err) {
       if (btn) { btn.disabled = false; btn.textContent = label; }
-      if (errorEl) { errorEl.style.color = ''; errorEl.textContent = (err && err.message) || 'લેજરમાં નાખી શકાયું નહીં.'; }
+      if (errorEl) { errorEl.classList.remove('aympr-feedback-success'); errorEl.textContent = (err && err.message) || 'લેજરમાં નાખી શકાયું નહીં.'; }
       if (typeof window.showToast === 'function') window.showToast((err && err.message) || 'લેજરમાં નાખી શકાયું નહીં.');
     }
   }
@@ -1951,13 +1950,13 @@
       var tiles = document.querySelectorAll('[data-ns-task="partyRequests"]');
       for (var i = 0; i < tiles.length; i++) {
         var badge = tiles[i].querySelector('[data-ns-task-badge]');
-        if (badge) { badge.textContent = count > 0 ? String(count) : ''; badge.style.display = count > 0 ? '' : 'none'; }
+        if (badge) { badge.textContent = count > 0 ? String(count) : ''; badge.classList.toggle('is-hidden', count <= 0); }
         if (tiles[i].classList && tiles[i].classList.toggle) tiles[i].classList.toggle('ns-task-alert', count > 0);
       }
     } catch (_) {}
   }
   async function openAdminRequestInbox(autoOpen){
-    var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે રજિસ્ટ્રેશન લિંક બનાવો.</p><div class="aympr-actions" style="justify-content:flex-start"><button type="button" data-open-invite>નવી Party રજિસ્ટ્રેશન લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button><button type="button" class="aympr-secondary" data-open-reviewers>અરજી ચકાસવાની સત્તા</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;wrap.querySelector('[data-open-reviewers]').onclick=showReviewerAdmin;
+    var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે રજિસ્ટ્રેશન લિંક બનાવો.</p><div class="aympr-actions aympr-actions-start"><button type="button" data-open-invite>નવી Party રજિસ્ટ્રેશન લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button><button type="button" class="aympr-secondary" data-open-reviewers>અરજી ચકાસવાની સત્તા</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;wrap.querySelector('[data-open-reviewers]').onclick=showReviewerAdmin;
     /* a loan application waiting for a decision is the one thing an Admin must
        not miss: the count is written on both buttons the moment this opens */
     try{
@@ -2092,13 +2091,13 @@
             save.disabled = true; msg.textContent = '';
             try {
               await window.AYMPO.decideReviewForm(r.id, select.value, note.value);
-              msg.style.color = '#087f70';
+              msg.classList.add('aympr-feedback-success');
               msg.textContent = 'સેવ થયું · પાર્ટીને તરત દેખાશે';
               /* the header of the card carries the status, so it is re-read rather
                  than guessed: a second reviewer may have moved it meanwhile */
               setTimeout(function () { try { showReviewerInbox(); } catch (_) {} }, 700);
             } catch (error) {
-              msg.style.color = '';
+              msg.classList.remove('aympr-feedback-success');
               msg.textContent = (error && error.message) || 'નિર્ણય સેવ થયો નથી.';
             } finally { save.disabled = false; }
           };
@@ -2169,12 +2168,12 @@
         button.disabled = true; msg.textContent = '';
         try {
           var result = await window.AYMPO.setPartyReviewer(String(input.value || '').trim(), true);
-          msg.style.color = '#087f70';
+          msg.classList.add('aympr-feedback-success');
           msg.textContent = '✅ સત્તા આપી દીધી' + (result && result.name ? ' — ' + result.name : '');
           input.value = '';
           paint(await window.AYMPO.listReviewers());
         } catch (error) {
-          msg.style.color = '';
+          msg.classList.remove('aympr-feedback-success');
           msg.textContent = (error && error.message) || 'સત્તા આપી શકાઈ નથી.';
         } finally { button.disabled = false; }
       };

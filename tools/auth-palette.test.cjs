@@ -119,6 +119,14 @@ try {
   fail('party registration dialog could not be exercised: ' + e.message);
 }
 
+/* Stable dialog accents use CSS classes, including stateful success feedback. */
+if (!/class="link party-login-email-door" data-email-door/.test(partyAuth)) fail('email sign-in link is not class-based');
+if (!/button\.link\.party-login-email-door\{padding-left:0\}/.test(partyAuth)) fail('email sign-in link padding rule is missing');
+if (/data-email-door style=/.test(partyAuth)) fail('email sign-in link still has inline style');
+if (!/\.error\.is-success\{color:#087f70\}/.test(partyAuth)) fail('success feedback class color is missing');
+if (!/el\.classList\.toggle\('is-success',!!isSuccess\)/.test(partyAuth)) fail('success feedback state is not switched with a class');
+if (/el\.style\.color/.test(partyAuth)) fail('feedback still changes color inline');
+
 /* Source palettes: the centered login CSS and the dialog source must keep their greens. */
 const centeredCss = (html.split('<style id="aym-login-centered-v1">')[1] || '').split('</style>')[0];
 if (!/--cn-teal:\s*#0B5652/i.test(centeredCss)) fail('centered login CSS lost --cn-teal #0B5652');

@@ -125,8 +125,10 @@ function makeEnv(opts) {
   const body = makeEl('body');
   const head = makeEl('head');
   const badge = makeEl('span');
+  badge.className = 'ns-dock-badge is-hidden';
+  badge.classes.add('ns-dock-badge');
+  badge.classes.add('is-hidden');
   badge.setAttribute('data-ns-task-badge', '');
-  badge.style.display = 'none';
   const tile = makeEl('button');
   tile.setAttribute('data-ns-task', 'partyRequests');
   tile.appendChild(badge);
@@ -223,7 +225,7 @@ check('the waiting count lands on the Home tile badge', () => {
   const env = makeEnv({ admin: true, inboxCount: 4 });
   env.tick();
   assert(env.badge.textContent === '4', 'badge should show the pending count, got ' + JSON.stringify(env.badge.textContent));
-  assert(env.badge.style.display !== 'none', 'badge should be visible when requests are waiting');
+  assert(!env.badge.classList.contains('is-hidden'), 'badge should be visible when requests are waiting');
   assert(env.tile.classList.contains('ns-task-alert'), 'the tile keeps the pill attention cue');
 });
 
@@ -231,7 +233,7 @@ check('an empty inbox clears the tile badge', () => {
   const env = makeEnv({ admin: true, inboxCount: 0 });
   env.tick();
   assert(env.badge.textContent === '', 'badge should be blank with nothing waiting, got ' + JSON.stringify(env.badge.textContent));
-  assert(env.badge.style.display === 'none', 'badge should be hidden with nothing waiting');
+  assert(env.badge.classList.contains('is-hidden'), 'badge should be hidden with nothing waiting');
   assert(!env.tile.classList.contains('ns-task-alert'), 'no alert cue on an empty inbox');
 });
 

@@ -225,12 +225,47 @@ check('the backup-details modal is closed to Party, file inspection included', a
   const guardLine = SRC.modal.indexOf('window.aymPartyBackupBlocked()');
   assert(guardLine > 0 && guardLine < SRC.modal.indexOf("getElementById(modalId)"),
     'the gate must come before the modal is built');
+  assert(SRC.modal.includes("wrap.className = 'aym-backup-details-overlay';") && !SRC.modal.includes('wrap.style.cssText'),
+    'the backup-details modal overlay layout must come from its stylesheet class');
+  const shellStart = SRC.modal.indexOf('wrap.innerHTML =');
+  const shellEnd = SRC.modal.indexOf('wrap.addEventListener', shellStart);
+  const shellSource = SRC.modal.slice(shellStart, shellEnd);
+  assert(shellStart >= 0 && shellEnd > shellStart && !/style=/.test(shellSource),
+    'backup details modal shell must use CSS classes, not inline styles');
+  for (const className of ['aym-backup-details-dialog', 'aym-backup-details-header', 'aym-backup-details-title', 'aym-backup-details-close', 'aym-backup-details-actions', 'aym-backup-details-button--primary']) {
+    assert(HTML.includes('.' + className), 'stylesheet class missing for backup details shell: ' + className);
+  }
+  const summaryStart = SRC.modal.indexOf('function renderSummary(payload)');
+  const summaryEnd = SRC.modal.indexOf('var inspectBtn', summaryStart);
+  const summarySource = SRC.modal.slice(summaryStart, summaryEnd);
+  assert(summaryStart >= 0 && summaryEnd > summaryStart && !/style=/.test(summarySource),
+    'backup details summary must use CSS classes, not inline styles');
+  const liveStatusStart = HTML.indexOf('window.aymUpdateSimpleBackupStatus = function ()');
+  const liveStatusEnd = HTML.indexOf('window.aymOpenBackupDetailsModal = async function', liveStatusStart);
+  const liveStatusSource = HTML.slice(liveStatusStart, liveStatusEnd);
+  assert(liveStatusSource.includes('class="aym-backup-live-credit"') && liveStatusSource.includes('class="aym-backup-live-debit"') && !/style=/.test(liveStatusSource),
+    'live backup credit/debit colors must use stylesheet classes');
+  assert(HTML.includes('.aym-backup-live-credit { color:#0b6e4f; }') && HTML.includes('.aym-backup-live-debit { color:#b42318; }'),
+    'live backup credit/debit classes must retain their semantic colors');
+  for (const className of ['aym-backup-summary-stats', 'aym-backup-summary-stat', 'aym-backup-summary-recent', 'aym-backup-summary-table', 'aym-backup-entry-type--credit', 'aym-backup-entry-type--debit']) {
+    assert(HTML.includes('.' + className), 'stylesheet class missing for backup summary: ' + className);
+  }
+  assert(/\.aym-backup-details-overlay\s*\{[^}]*display:\s*grid;[^}]*place-items:\s*center;/.test(HTML),
+    'the backup-details modal overlay class must define its centered grid layout');
 });
 
 /* ------------------------------------------------------------------ *
  * 6 — the two places that nag the user into a backup                  *
  * ------------------------------------------------------------------ */
 check('no 7-day backup bar and no backup button in the storage banner for Party', () => {
+  assert(SRC.warn.includes("el.className = 'aym-storage-warn';") && !SRC.warn.includes('style.cssText'),
+    'the storage warning layout must use its stylesheet class rather than runtime inline styles');
+  assert(HTML.includes('.aym-storage-warn__backup') && HTML.includes('.aym-storage-warn__dismiss'),
+    'the storage warning controls must have stylesheet-backed classes');
+  assert(SRC.remind.includes("bar.className = 'aym-backup-reminder';") && !SRC.remind.includes('style.cssText') && !/style=/.test(SRC.remind),
+    'the backup reminder must not inject runtime inline styles');
+  assert(HTML.includes('.aym-backup-reminder__backup') && HTML.includes('.aym-backup-reminder__dismiss'),
+    'the backup reminder controls must have stylesheet-backed classes');
   const e = makeEnv(Object.assign({ session: party }, WITH_DATA));
   e.sb.aymBackupRemind();
   assert(e.built.join(',').indexOf('aymBackupBar') < 0, 'Party must not be nagged to back up: ' + e.built.join(', '));

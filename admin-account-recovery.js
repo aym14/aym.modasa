@@ -101,7 +101,7 @@
   }
 
   /* v1.2.127: the box is the login card's own markup (`#adminRecoveryBlock`, right beside
-     `#forgotFormBlock`), so opening it is the same four display flips `showForgotForm()` does, and
+     `#forgotFormBlock`), so opening it is the same visibility changes `showForgotForm()` does, and
      the box's own `લોગિન પર પાછા` link closes it through `showLoginForm()`. Nothing is built here
      any more — the labels are on the page before boot finishes, and the card's field, button and
      link-row styles reach the box without a rule of its own. The `?v=` pin in index.html is what
@@ -109,11 +109,13 @@
   function openPanel() {
     var box = document.getElementById(boxId);
     if (!box) return;
-    ['loginFormBlock', 'signupFormBlock', 'forgotFormBlock', 'verifyMobileBlock'].forEach(function (id) {
+    var loginForm = document.getElementById('loginFormBlock');
+    if (loginForm) loginForm.classList.add('is-hidden');
+    ['signupFormBlock', 'forgotFormBlock', 'verifyMobileBlock'].forEach(function (id) {
       var other = document.getElementById(id);
-      if (other && other.style.display !== 'none') other.style.display = 'none';
+      if (other) other.classList.add('is-hidden');
     });
-    if (box.style.display === 'none') box.style.display = 'block';
+    box.classList.remove('is-hidden');
     var email = document.getElementById('aymAdminRecoveryEmail');
     var otp = document.getElementById('aymAdminRecoveryOtp');
     var wrap = document.getElementById('aymAdminRecoveryOtpWrap');

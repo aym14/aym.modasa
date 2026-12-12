@@ -72,6 +72,11 @@ const near = (list, re, what) => {
   assert(bad.length === 0, bad.length + ' ' + what + ':\n        ' + bad.slice(0, 6).join('\n        '));
 };
 
+/* 1 ------------------------------------------------------------------ */
+check('static HTML markup uses CSS classes, not inline style attributes', () => {
+  assert(!/<[a-z][^>]*\sstyle\s*=/i.test(markup), 'static HTML still contains a style attribute');
+});
+
 check('global print guard inherits shared page reset without repeating it', () => {
   const at = html.indexOf('<style id="ledger-print-styles">');
   const end = html.indexOf('</style>', at);
@@ -101,6 +106,25 @@ check('ledger print layout does not repeat identical masthead and photo-box decl
   assert(photoBoxes.length >= 2 && photoBoxes.filter((rule) => /background:\s*#fff!important/.test(rule)).length === 1 &&
     photoBoxes.some((rule) => /min-height:\s*34mm!important/.test(rule) && !/background\s*:/.test(rule)),
     'the photo box keeps its white print background and dimensions without repeating the background');
+});
+
+check('official print logo sizing comes from print CSS, not generated style attributes', () => {
+  const start = html.indexOf('function stampLogoOnForm(');
+  const end = html.indexOf('function prepareLoanFormPrint(', start);
+  assert(start >= 0 && end > start, 'the official-form logo stamping function must stay');
+  const stamp = html.slice(start, end);
+  assert(!/\.style\b|setAttribute\(['\"]style['\"]/.test(stamp), 'print-logo stamping must not generate inline style attributes');
+  const at = html.indexOf('<style id="ledger-print-styles">');
+  const printCss = html.slice(at, html.indexOf('</style>', at));
+  for (const selector of [
+    '#ledgerPrintRoot .loan-form-logo img,#ledgerPrintRoot .loan-form-logo svg',
+    '#ledgerPrintRoot .ledger-print-logo-box img',
+    '#ledgerPrintRoot .ledger-print-logo-box svg'
+  ]) {
+    const escaped = selector.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&');
+    const rule = new RegExp(escaped + '\\{[^}]*width:100%!important;height:100%!important');
+    assert(rule.test(printCss), selector + ' must retain explicit print width/height in CSS');
+  }
 });
 
 check('body min-height keeps one vh fallback before the dynamic-viewport override', () => {
@@ -189,6 +213,130 @@ check('responsive editor, app and login viewport fallbacks are single declaratio
   assertPair(fullScreenEntry, 'max-height', false, 'full-screen entry modal');
   assertPair(appRule[1], 'min-height', false, 'desktop app');
   assertPair(loginRule[1], 'min-height', true, 'centered login overlay');
+});
+
+check('full-screen loan editor height has one vh fallback before one dvh override', () => {
+  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  const start = css.indexOf('html body #loanFormEditorView:not(.is-hidden),');
+  const end = css.indexOf('html body #loanFormEditorView > .card', start);
+  assert(at > 0 && start >= 0 && end > start, 'the full-screen loan editor rule must stay');
+  const region = css.slice(start, end);
+  const open = region.indexOf('{');
+  const rule = region.slice(open + 1, region.indexOf('}', open)).replace(/\s+/g, '').toLowerCase();
+  const heightValues = rule.split(';').filter((declaration) => declaration.startsWith('height:'));
+  assert(heightValues.length === 2 && heightValues[0] === 'height:100vh!important' && heightValues[1] === 'height:100dvh!important',
+    'the editor must keep exactly one 100vh fallback before exactly one 100dvh override');
+  assert(rule.includes('inset:0!important;'), 'the full-screen inset placement must remain intact');
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    assert((rule.match(new RegExp(side + ':0!important;', 'g')) || []).length === 1,
+      'the full-screen editor must keep exactly one ' + side + ' fallback side');
+  }
+});
+
+check('full-screen profile, module and entry modals keep one height fallback each', () => {
+  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the Party fullscreen stylesheet must stay');
+  const rules = [
+    'html body.ns2026 #profileModal:not(.is-hidden) > .modal,',
+    'html body.ns2026 #profileModal:not(.is-hidden),\n  html body #profileModal:not(.is-hidden),\n  html body.ns2026 #moduleFormModal:not(.is-hidden),',
+    'html body.ns2026 #entryFormModal:not(.is-hidden),\n  html body #entryFormModal:not(.is-hidden) {'
+  ];
+  for (const selector of rules) {
+    const start = css.indexOf(selector);
+    const open = start < 0 ? -1 : css.indexOf('{', start);
+    const close = open < 0 ? -1 : css.indexOf('}', open);
+    assert(start >= 0 && open > start && close > open, 'fullscreen rule missing: ' + selector.slice(0, 60));
+    const declarations = css.slice(open + 1, close).replace(/\s+/g, '').toLowerCase().split(';');
+    const heights = declarations.filter((declaration) => declaration.startsWith('height:'));
+    assert(heights.length === 2 && heights[0] === 'height:100vh!important' && heights[1] === 'height:100dvh!important',
+      'each fullscreen modal must have one 100vh fallback followed by one 100dvh override');
+  }
+});
+
+check('Party OTP overlay and card keep one height fallback each', () => {
+  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the Party fullscreen stylesheet must stay');
+  for (const selector of [
+    'html body.ns2026 #aympoOverlay.on,',
+    'html body.ns2026 #aympoOverlay.on > .aympo-card,'
+  ]) {
+    const start = css.indexOf(selector);
+    const open = start < 0 ? -1 : css.indexOf('{', start);
+    const close = open < 0 ? -1 : css.indexOf('}', open);
+    assert(start >= 0 && open > start && close > open, 'Party OTP fullscreen rule missing: ' + selector);
+    const declarations = css.slice(open + 1, close).replace(/\s+/g, '').toLowerCase().split(';');
+    const heights = declarations.filter((declaration) => declaration.startsWith('height:'));
+    assert(heights.length === 2 && heights[0] === 'height:100vh!important' && heights[1] === 'height:100dvh!important',
+      'Party OTP overlay and card must have one 100vh fallback followed by one 100dvh override');
+  }
+});
+
+check('fullscreen workspace and settings rules keep one vh height fallback before the dvh override', () => {
+  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the fullscreen workspace stylesheet must stay');
+  const selectors = [
+    'body.ns-fullscreen-view #app .view-section.active',
+    '.ns-fullscreen-menu',
+    'body.ns-fullscreen-module-sheet .ns-sheet',
+    'body.ns2026 .entry-modal-overlay',
+    'body.ns2026 .entry-modal-overlay > .entry-modal',
+    'body.ns2026 #settingsModal',
+    'body.ns2026 #settingsModal > .settings-panel',
+    'html body.aym-fs-scroll-lock #aymLoanRejectModal:not([style*="display: none"]):not([style*="display:none"])',
+    'html body #settingsModal .settings-panel'
+  ];
+  for (const selector of selectors) {
+    let from = 0;
+    let rule = null;
+    while ((from = css.indexOf(selector, from)) >= 0) {
+      const open = css.indexOf('{', from);
+      const close = open < 0 ? -1 : css.indexOf('}', open);
+      if (open >= 0 && close > open) {
+        const candidate = css.slice(open + 1, close).replace(/\s+/g, '').toLowerCase();
+        if (candidate.includes('height:100vh!important') && candidate.includes('height:100dvh!important')) {
+          rule = candidate;
+          break;
+        }
+      }
+      from += selector.length;
+    }
+    assert(rule, 'fullscreen height rule missing for ' + selector);
+    const heights = rule.split(';').filter((declaration) => declaration.startsWith('height:'));
+    assert(heights.length === 2 && heights[0] === 'height:100vh!important' && heights[1] === 'height:100dvh!important',
+      selector + ' must keep one 100vh fallback followed by one 100dvh override');
+  }
+});
+
+check('fullscreen pagebar polish inherits base flex alignment and preserves its mobile grid', () => {
+  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the fullscreen workspace stylesheet must stay');
+  const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #app \.view-section\.active > \.ns-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1].replace(/\s+/g, '').toLowerCase());
+  const base = rules.find((rule) => rule.includes('min-height:58px!important'));
+  const polish = rules.find((rule) => rule.includes('gap:clamp(8px,1.2vw,16px)!important'));
+  const mobile = rules.find((rule) => rule.includes('grid-template-columns:autominmax(0,1fr)!important'));
+  assert(base && base.includes('display:flex!important') && base.includes('align-items:center!important'),
+    'the base fullscreen pagebar must retain flex alignment');
+  assert(polish && !/display:|align-items:/i.test(polish),
+    'the later desktop polish must inherit the base flex alignment');
+  assert(mobile && mobile.includes('display:grid!important'), 'the mobile grid override must remain');
+});
+
+check('fullscreen message placeholder inherits desktop padding and retains the mobile override', () => {
+  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
+  const css = html.slice(at, html.indexOf('</style>', at));
+  assert(at > 0, 'the fullscreen workspace stylesheet must stay');
+  const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #viewMessages \.msg-list > \.no-data\s*\{([^}]*)\}/g)].map((match) => match[1]);
+  const base = rules.find((rule) => /place-items:\s*center/.test(rule));
+  const polish = rules.find((rule) => /flex:\s*0 1 150px/.test(rule));
+  const mobile = rules.find((rule) => /flex-basis:\s*132px/.test(rule));
+  assert(base && /padding:\s*24px\s*!important/.test(base), 'the base placeholder must retain its 24px padding');
+  assert(polish && !/padding\s*:/i.test(polish), 'the later desktop placeholder polish must inherit that padding');
+  assert(mobile && /padding:\s*18px\s*!important/.test(mobile), 'the 820px mobile padding override must remain');
 });
 
 check('sync popover max-height keeps one legacy fallback before the dynamic-viewport override', () => {
@@ -319,34 +467,6 @@ check('compact dashboard pagebar polish inherits alignment from the top-nav laye
     'compact pagebar polish must keep its spacing without repeating the shared alignment');
 });
 
-check('fullscreen pagebar polish inherits base flex alignment and preserves its mobile grid', () => {
-  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const css = html.slice(at, html.indexOf('</style>', at));
-  assert(at > 0, 'the fullscreen workspace stylesheet must stay');
-  const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #app \.view-section\.active > \.ns-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1].replace(/\s+/g, '').toLowerCase());
-  const base = rules.find((rule) => rule.includes('min-height:58px!important'));
-  const polish = rules.find((rule) => rule.includes('gap:clamp(8px,1.2vw,16px)!important'));
-  const mobile = rules.find((rule) => rule.includes('grid-template-columns:autominmax(0,1fr)!important'));
-  assert(base && base.includes('display:flex!important') && base.includes('align-items:center!important'),
-    'the base fullscreen pagebar must retain flex alignment');
-  assert(polish && !/display:|align-items:/i.test(polish),
-    'the later desktop polish must inherit the base flex alignment');
-  assert(mobile && mobile.includes('display:grid!important'), 'the mobile grid override must remain');
-});
-
-check('fullscreen message placeholder inherits desktop padding and retains the mobile override', () => {
-  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const css = html.slice(at, html.indexOf('</style>', at));
-  assert(at > 0, 'the fullscreen workspace stylesheet must stay');
-  const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #viewMessages \.msg-list > \.no-data\s*\{([^}]*)\}/g)].map((match) => match[1]);
-  const base = rules.find((rule) => /place-items:\s*center/.test(rule));
-  const polish = rules.find((rule) => /flex:\s*0 1 150px/.test(rule));
-  const mobile = rules.find((rule) => /flex-basis:\s*132px/.test(rule));
-  assert(base && /padding:\s*24px\s*!important/.test(base), 'the base placeholder must retain its 24px padding');
-  assert(polish && !/padding\s*:/i.test(polish), 'the later desktop placeholder polish must inherit that padding');
-  assert(mobile && /padding:\s*18px\s*!important/.test(mobile), 'the 820px mobile padding override must remain');
-});
-
 check('workspace pagebar polish inherits desktop alignment and keeps the mobile alignment override', () => {
   const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
   const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
@@ -454,16 +574,6 @@ check('global WebKit scrollbar hiding has one source; platform fallbacks remain'
   assert(brandCss.includes('html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'Firefox / legacy scrollbar fallbacks must stay');
 });
 
-check('dashboard label sizing appears once in each responsive density layer', () => {
-  const at = html.indexOf('<style id="evmAeStyles">');
-  const end = html.indexOf('</style>', at);
-  assert(at > 0 && end > at, 'the dashboard density stylesheet must stay');
-  const block = html.slice(at, end);
-  const rule = /body\.ns2026 \.dash-card \.dash-label\{font-size:var\(--fs-micro,\.625rem\)!important\}/g;
-  const count = (block.match(rule) || []).length;
-  assert(count === 2, 'expected one compact label-size rule for screen and one for mobile, found ' + count);
-});
-/* 1 ------------------------------------------------------------------ */
 check('every <button> in the markup says what it does (type=…)', () => {
   near(tags(markup, 'button'), /\btype=/i, 'buttons are missing an explicit type (default = submit)');
 });
@@ -519,6 +629,16 @@ check('no block element is nested inside an inline <span> or <label>', () => {
 });
 
 /* 6 ------------------------------------------------------------------ */
+check('dashboard label sizing appears once in each responsive density layer', () => {
+  const at = html.indexOf('<style id="evmAeStyles">');
+  const end = html.indexOf('</style>', at);
+  assert(at > 0 && end > at, 'the dashboard density stylesheet must stay');
+  const block = html.slice(at, end);
+  const rule = /body\.ns2026 \.dash-card \.dash-label\{font-size:var\(--fs-micro,\.625rem\)!important\}/g;
+  const count = (block.match(rule) || []).length;
+  assert(count === 2, 'expected one compact label-size rule for screen and one for mobile, found ' + count);
+});
+
 check('the profile-modal CSS block is not pasted twice any more', () => {
   const n = (html.match(/^\.aympa-box\{/gm) || []).length;
   assert(n === 1, '.aympa-box{ should appear once, found ' + n);

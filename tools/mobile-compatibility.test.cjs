@@ -12,17 +12,22 @@ const worker = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
 
 assert.match(html, /<meta name="color-scheme" content="light">/, 'phone browsers must not force a dark page palette');
 assert.match(html, /id="aym-mobile-compatibility"/, 'the final head contains the mobile CSS compatibility layer');
+assert.doesNotMatch(html, /Opened via style\.display = 'flex'/, 'fullscreen modal CSS documentation must describe class-based visibility');
 assert.match(html, /overflow-x:\s*hidden\s*!important;\s*overflow-x:\s*clip\s*!important/, 'the old overflow fallback comes before clip');
 assert.ok((html.match(/-webkit-backdrop-filter\s*:/g) || []).length >= 20, 'WebKit blur declarations are present');
 assert.ok((html.match(/\d*\.?\d+vh\b/g) || []).length >= (html.match(/\d*\.?\d+dvh\b/g) || []).length, 'viewport-height fallbacks cover dynamic viewport declarations');
 assert.match(html, /@media screen and \(max-width: 360px\)/, '360px micro-layout is present');
 assert.match(html, /@media screen and \(max-width: 320px\)/, '320px micro-layout is present');
 assert.match(html, /font-size:\s*16px\s*!important/, 'mobile inputs avoid iOS auto-zoom');
+assert.match(html, /i\.className = 'fas fa-user aym-font-probe';/);
+assert.doesNotMatch(html, /i\.style\.cssText = 'position:absolute;left:-9999px;top:0;font-size:16px'/);
+assert.match(html, /\.aym-font-probe\s*\{[^}]*position:\s*absolute;[^}]*left:\s*-9999px;[^}]*top:\s*0;[^}]*font-size:\s*16px;/);
 
 let insetCount = 0;
 for (const match of html.matchAll(/\binset\s*:\s*0\s*(?:!important)?/g)) {
   insetCount++;
-  const before = html.slice(Math.max(0, match.index - 180), match.index);
+  const ruleStart = html.lastIndexOf('{', match.index);
+  const before = html.slice(Math.max(0, ruleStart), match.index);
   for (const side of ['top', 'right', 'bottom', 'left']) {
     assert.match(before, new RegExp(`\\b${side}\\s*:\\s*0\\s*(?:!important)?\\s*;`), `inset fallback is missing ${side} before ${match[0]}`);
   }

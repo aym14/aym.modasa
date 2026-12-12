@@ -14,13 +14,16 @@ assert.match(html, /function phoneAuthRead\(\)[\s\S]*?sessionStorage\.getItem\(P
 assert.match(cloud, /function partyAuthRead\(\)[\s\S]*?sessionStorage\.getItem\(PARTY_AUTH_KEY\)[\s\S]*?localStorage\.getItem\(PARTY_AUTH_KEY\)/, 'Party cloud migrates legacy session only after checking tab storage');
 assert.doesNotMatch(cloud, /localStorage\.setItem\([^\n]*aym_phone_auth_v1/, 'Party cloud never persists its auth payload');
 assert.doesNotMatch(login, /localStorage\.setItem\([^\n]*aym_phone_auth_v1/, 'Party login never persists its auth payload');
+const limitations = fs.readFileSync(`${root}/known-limitations.md`, 'utf8');
+assert.match(limitations, /Party refresh tokens are stored in tab-scoped `sessionStorage`/,
+  'the known-limitations ledger must describe current Party token storage, not the removed localStorage behavior');
 assert.match(cloud, /window\.aymPartyAuthRead=partyAuthRead/, 'shared cloud consumers read the same Party session');
 assert.match(html, /window\.aymPhoneAuthRead=phoneAuthRead/, 'page boot consumers read the tab-scoped session');
 const smsPartyLogin = html.slice(html.indexOf('function loginWithPhoneCandidate(candidate)'), html.indexOf('function stepLoginOtp(prefill)'));
 assert.match(smsPartyLogin, /window\.aymPartyReadOnlyCloud = true;[\s\S]*savePhoneAuthSession\(true\);[\s\S]*loginAs\(user, 'SMS OTP'\);\s*close\(\);/, 'Party login keeps the OTP panel visible until loginAs succeeds, preventing a blank screen if session setup throws');
 const cloudLogin = html.slice(html.indexOf('function loginAs(u, via)'), html.indexOf('function stepForgot(prefill)'));
 assert.match(cloudLogin, /var initAppNow = G\('initApp'\);[\s\S]*initAppNow\(\);[\s\S]*u\.role === 'party'[\s\S]*viewPartyDashboard[\s\S]*classList\.add\('active'\)[\s\S]*updatePartyDashboard[\s\S]*catch \(bootError\)[\s\S]*updatePartyDashboard/, 'Party login reasserts its dashboard after successful startup and recovers if startup throws');
-assert.match(cloudLogin, /\[0, 250\]\.forEach[\s\S]*activeSession\.role !== 'party'[\s\S]*loginRoot\.style\.display = 'none'[\s\S]*dashboard\.classList\.add\('active'\)/, 'Party dashboard is reasserted after mobile browsers finish delayed startup work');
+assert.match(cloudLogin, /\[0, 250\]\.forEach[\s\S]*activeSession\.role !== 'party'[\s\S]*appRoot\.classList\.remove\('is-hidden'\)[\s\S]*loginRoot\.classList\.add\('is-hidden'\)[\s\S]*dashboard\.classList\.add\('active'\)/, 'Party dashboard is reasserted after mobile browsers finish delayed startup work using shared visibility classes');
 assert.match(cloudLogin, /immediatePartyDash\.classList\.add\('active'\)[\s\S]*requestAnimationFrame\(schedulePartyInit\)[\s\S]*if \(af && p && !\(u\.role === 'party' && window\.aymPartyReadOnlyCloud\)\)/, 'the Party home gets a paint opportunity before legacy startup/table rendering');
 const cloudAdoption = html.slice(html.indexOf('function adoptPartyCloud(row,auth)'), html.indexOf('window.AYMPO ='));
 assert.match(cloudAdoption, /loginAs\(user,'Email Cloud'\);close\(\)/, 'verified-email dialog stays open until cloud Party session setup returns, preventing a white screen on setup failure');

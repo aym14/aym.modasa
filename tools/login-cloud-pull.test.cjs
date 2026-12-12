@@ -892,8 +892,8 @@ function oneDoorChecks() {
     /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return;/.test(html));
   check('log-out follows the session role, not a page flag left behind by an adoption',
     /var partyDoor = !!\(window\.aymPartyReadOnlyCloud && typeof currentSession !== 'undefined' && currentSession && currentSession\.role === 'party'\);/.test(html));
-  check('the Party ways out of the card no longer hide behind a tab',
-    !/id="loginRegisterPartyLink" style="display:none"/.test(html) && /if \(registerPartyLink\) registerPartyLink\.style\.display = '';/ .test(html));
+  check('the Party registration link stays visible through the shared visibility class',
+    !/id="loginRegisterPartyLink"[^>]*style=/.test(html) && /if \(registerPartyLink\) registerPartyLink\.classList\.remove\('is-hidden'\);/.test(html));
   /* v1.2.126: the help row separates its options in CSS alone.  The painter that used to add a
      class per repaint is what hung the page — admin-account-recovery.js watches every class change
      under <body>, so painting re-armed that observer forever.  The shipped paint function is run

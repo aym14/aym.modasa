@@ -263,7 +263,7 @@ check('કાર્ડ ફક્ત એડમિનને દેખાય (પ�
   const to = CODE.indexOf('\n};', from);
   assert(to > from, 'status-refresh end missing');
   const fnSrc = CODE.slice(from, to + 3);
-  const card = { style: {} };
+  const card = { classList: { hidden: false, toggle(name, on) { assert(name === 'is-hidden'); this.hidden = !!on; } } };
   const sb = {
     console, JSON, Math, Date, Array, Object, String, Number,
     document: { getElementById: (id) => (id === 'aymPromoteCard' ? card : null) },
@@ -275,7 +275,8 @@ check('કાર્ડ ફક્ત એડમિનને દેખાય (પ�
   sb.aymTombCount = () => 0;
   vm.runInContext(fnSrc, sb);
   sb.window.aymPromoteStatusRefresh();
-  assert(card.style.display === 'none', 'the card must be hidden for a party device');
+  assert(card.classList.hidden, 'the card must be hidden for a party device via the shared class');
+  assert(!fnSrc.includes('card.style.display'), 'the card must not use inline display visibility');
 });
 
 check('ખાલી / ડિલીટ થયેલું ડિવાઇસ તરફ કોઈ રસ્તો નથી (કોઈ auto-promote નહીં)', () => {

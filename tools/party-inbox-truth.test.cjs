@@ -186,6 +186,12 @@ check('the card is Admin-only and quiet when nothing waits', () => {
   const fn = requests.slice(requests.indexOf('async function paintPartyInboxCard'), requests.indexOf('window.aymprPaintLoanInbox=paintPartyInboxCard'));
   assert(/window\.isAdmin/.test(fn), 'the card must check the Admin session');
   assert(/loanInboxHide\(host\);return false;/.test(fn), 'a non-admin or empty inbox must hide the card');
+  assert(/host\.classList\.add\('is-hidden'\)/.test(requests), 'the inbox card should hide through a class');
+  assert(/host\.classList\.remove\('is-hidden'\)/.test(fn), 'a populated or failed inbox should be visible through a class');
+  assert(/summary-item aympr-inbox-pending/.test(fn) && !/summary-item\" style=/.test(fn), 'the pending count badge should use CSS classes');
+  assert(/summary-line aympr-inbox-note/.test(fn) && !/note\.style\.fontSize/.test(fn), 'the inbox note typography should use a CSS class');
+  assert(/summary-line aympr-inbox-error/.test(fn) && !/fail\.style\.color/.test(fn), 'the inbox error color should use a CSS class');
+  assert(/\.aympr-inbox-pending\{/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), 'inbox badge styling is missing from the stylesheet');
   assert(/__aymprLoanInboxBusy/.test(fn), 'one read at a time, or a view switch storm refetches');
 });
 

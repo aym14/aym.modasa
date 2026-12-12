@@ -57,6 +57,10 @@ function warningIsABanner() {
     throw new Error('બેનર પર role="status" નથી — સ્ક્રીન-રીડર એ વાંચશે નહીં');
   }
   if (!/localStorage\.getItem\(WARN_KEY\)/.test(fn)) throw new Error('બંધ કરેલી ચેતવણી યાદ રહેતી નથી');
+  if (!fn.includes("bar.className = 'aym-asset-warning'") || fn.includes('style.cssText')) throw new Error('બેનરનું layout stylesheet classesથી આવવું જોઈએ');
+  for (const selector of ['.aym-asset-warning {', '.aym-asset-warning__text {', '.aym-asset-warning__dismiss {']) {
+    if (!html.includes(selector)) throw new Error('missing banner stylesheet class ' + selector);
+  }
 }
 
 /* ------------------------------------------------------------------ runtime check */
@@ -98,7 +102,8 @@ async function bannerLifecycle() {
 
   /* CSP-બ્લોક થયેલી stylesheet એ જ રીતે નિષ્ફળ જાય છે. */
   link.dispatchEvent(new w.Event('error'));
-  add('banner shown on failure', !!w.document.getElementById('aymAssetWarning'));
+  const banner = w.document.getElementById('aymAssetWarning');
+  add('banner shown on failure', !!(banner && banner.classList.contains('aym-asset-warning') && banner.querySelector('.aym-asset-warning__text') && banner.querySelector('.aym-asset-warning__dismiss')));
 
   const btn = w.document.querySelector('#aymAssetWarning button');
   add('dismiss button present', !!btn);

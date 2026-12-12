@@ -18,15 +18,13 @@
       var tdigits = txt.replace(/[^0-9]/g, '');
       var hit = !q || txt.indexOf(q) !== -1 || (qd.length >= 3 && tdigits.indexOf(qd) !== -1);
       /* important — પંક્તિની grid ગોઠવણ સાથે પણ છુપાવવું કામ કરે */
-      if (hit) li.style.removeProperty('display');
-      else li.style.setProperty('display', 'none', 'important');
+      li.classList.toggle('is-hidden', !hit);
       if (hit) shown++;
     });
     if (q && shown === 0 && total) {
       var li = document.createElement('li');
       li.dataset.aymNoResult = '1';
       li.className = 'aym-empty-cta';
-      li.style.listStyle = 'none';
       li.innerHTML = '<b>“' + value.replace(/[<>&]/g, '') + '”</b> નામની કોઈ પાર્ટી મળી નહીં.<br>'
         + 'નામ ટૂંકું કરીને ફરી શોધો, અથવા નીચે “નવી પાર્ટી ઉમેરો” થી ઉમેરો.';
       list.appendChild(li);
@@ -429,22 +427,21 @@
       if (!rows.length) return;
       rows.forEach(function (r) {
         var row = document.createElement('div');
-        row.style.cssText = 'display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:8px 10px;border:1px solid #e3e8ef;border-radius:10px;background:#fff;margin-top:6px;';
+        row.className = 'settings-recycle-row';
         var info = document.createElement('div');
-        info.style.cssText = 'min-width:0;flex:1;font-size:.73rem;line-height:1.55;color:#334155;';
+        info.className = 'settings-recycle-item-info';
         var title = document.createElement('div');
-        title.style.fontWeight = '700';
+        title.className = 'settings-recycle-item-title';
         title.textContent = (r.names.length ? r.names.slice(0, 3).join(', ') + (r.names.length > 3 ? '…' : '') + ' — ' : '') + r.text;
         var meta = document.createElement('div');
-        meta.style.color = '#64748b';
+        meta.className = 'settings-recycle-item-meta';
         var when = '';
         try { when = new Date(r.deletedAt).toLocaleString('gu-IN'); } catch (e) { when = new Date(r.deletedAt).toISOString(); }
         meta.textContent = when + ' · ' + (r.fromCloud ? 'ક્લાઉડ સિંક પછી દૂર થયેલ' : 'આ ડિવાઇસ પર ડિલીટ કરેલ') + ' · ' + r.daysLeft + ' દિવસ બાકી';
         info.appendChild(title); info.appendChild(meta);
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn btn-sm';
-        btn.style.cssText = 'background:#0E7569;color:#fff;border:1px solid #0b5d51;font-weight:700;white-space:nowrap;';
+        btn.className = 'btn btn-sm settings-recycle-restore-button';
         btn.textContent = '↩ પાછું લાવો';
         btn.addEventListener('click', function () {
           if (!confirm('આ ડિલીટ કરેલું પાછું લાવવું?\n\n' + r.text + '\n\nરેકોર્ડ પાછા લેજરમાં આવશે ને ક્લાઉડ પર પણ સિંક થશે.')) return;
@@ -494,8 +491,8 @@
     }
     function paintBadges(n) {
       document.querySelectorAll('[data-ns-task-badge],.ns-dock-badge').forEach(function (el) {
-        if (n > 0) { el.textContent = n; el.style.display = 'inline-block'; }
-        else el.style.display = 'none';
+        if (n > 0) { el.textContent = n; el.classList.remove('is-hidden'); }
+        else el.classList.add('is-hidden');
       });
     }
     function cloudOn() {
@@ -516,11 +513,11 @@
         if (!note) {
           note = document.createElement('div');
           note.id = 'aymMsgCloudNote';
-          note.style.cssText = 'margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#FFF3D2;border:1px solid #E3B757;color:#7A5A12;font:600 12.5px/1.55 var(--font,system-ui)';
+          note.className = 'aym-msg-cloud-note';
           note.innerHTML = '⚠️ ક્લાઉડ સિંક બંધ છે — સંદેશા ફક્ત આ ફોનમાં જ રહેશે. <b>સેટિંગ → ક્લાઉડ</b> માં Auto Sync ચાલુ કરો, પછી એડમિન અને પાર્ટી વચ્ચે સંદેશા આપોઆપ આવ-જાય.';
           host.parentNode.insertBefore(note, host);
         }
-        note.style.display = cloudOn() ? 'none' : '';
+        note.classList.toggle('is-hidden', cloudOn());
       } catch (e) {}
     }
     window.aymRefreshMessages = function (quiet) {
@@ -568,7 +565,7 @@
       } catch (e) { return false; }
     }
     function editorOpen() {
-      try { var ed = document.getElementById('loanFormEditorView'); return !!(ed && ed.style.display !== 'none'); } catch (e) { return false; }
+      try { var ed = document.getElementById('loanFormEditorView'); return !!(ed && !ed.classList.contains('is-hidden')); } catch (e) { return false; }
     }
     var prevStatus = {};
     function snapshot() {
@@ -602,8 +599,8 @@
               try { if (typeof refreshLoanFormReadonlyBanner === 'function') refreshLoanFormReadonlyBanner(); } catch (e) {}
               try { if (typeof setLoanFormReadonly === 'function') setLoanFormReadonly(true); } catch (e) {}
               var acc = document.getElementById('btnLoanAccept'), rej = document.getElementById('btnLoanReject');
-              if (acc) acc.style.display = 'none';
-              if (rej) rej.style.display = 'none';
+              if (acc) acc.classList.add('is-hidden');
+              if (rej) rej.classList.add('is-hidden');
             }
           }
         } else {
@@ -740,7 +737,7 @@
       });
       var loanRows = [];
       lrecs.slice(0, 30).forEach(function (r) {
-        loanRows.push(row3(dt(r.loanDate || r.date || r.createdAt), 'ચાલુ લોન · ચૂકવેલ ' + money(paidOf(r)), money(r.amount) + '<br><small style="color:#B3261E">બાકી ' + money(dueOf(r)) + '</small>'));
+        loanRows.push(row3(dt(r.loanDate || r.date || r.createdAt), 'ચાલુ લોન · ચૂકવેલ ' + money(paidOf(r)), money(r.amount) + '<br><small class="pa-loan-due">બાકી ' + money(dueOf(r)) + '</small>'));
       });
       var head = '<div class="pa-head"><div class="pa-name">' + esc2(p.name || '—') + '</div><div class="pa-sub">' +
         esc2([p.mobile, p.fatherName || p.guardianName, p.occupation].filter(Boolean).join(' · ')) + '</div></div>';
@@ -755,14 +752,14 @@
       (parties || []).forEach(function (p) {
         var f = sum(feeList(p.id), 'amount'), d = sum(distRecords(p.id), 'amount') + sum(distEntries(p.id), 'amount'), l = sum(loanRecords(p.id), 'amount');
         if (!f && !d && !l) return;
-        rows.push('<tr><td><strong>' + esc2(p.name) + '</strong><br><small style="color:#7E8F88">' + esc2(p.mobile || '') + '</small></td>' +
-          '<td style="text-align:right" class="in">' + money(f) + '</td>' +
-          '<td style="text-align:right" class="out">' + money(d) + '</td>' +
-          '<td style="text-align:right">' + money(l) + '</td>' +
-          `<td style="text-align:right"><button type="button" class="btn btn-primary btn-xs" data-aym-click="dd540bd2" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}"><i class="fas fa-eye"></i> જુઓ</button></td></tr>`);
+        rows.push('<tr><td><strong>' + esc2(p.name) + '</strong><br><small class="pa-member-mobile">' + esc2(p.mobile || '') + '</small></td>' +
+          '<td class="in pa-numeric">' + money(f) + '</td>' +
+          '<td class="out pa-numeric">' + money(d) + '</td>' +
+          '<td class="pa-numeric">' + money(l) + '</td>' +
+          `<td class="pa-action-cell"><button type="button" class="btn btn-primary btn-xs" data-aym-click="dd540bd2" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}"><i class="fas fa-eye"></i> જુઓ</button></td></tr>`);
       });
-      if (!rows.length) return '<div class="pa-empty" style="padding:18px;">હજુ કોઈ સભ્યનો હિસાબ નથી.</div>';
-      return '<div class="table-wrapper"><table class="pa-table"><thead><tr><th scope="col">સભ્ય</th><th scope="col" style="text-align:right">સભ્ય ફી</th><th scope="col" style="text-align:right">વિતરણ</th><th scope="col" style="text-align:right">લોન</th><th scope="col"></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
+      if (!rows.length) return '<div class="pa-empty pa-empty--spaced">હજુ કોઈ સભ્યનો હિસાબ નથી.</div>';
+      return '<div class="table-wrapper"><table class="pa-table"><thead><tr><th scope="col">સભ્ય</th><th scope="col" class="pa-numeric-head">સભ્ય ફી</th><th scope="col" class="pa-numeric-head">વિતરણ</th><th scope="col" class="pa-numeric-head">લોન</th><th scope="col"></th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' +
         '<div class="pa-hint"><i class="fas fa-circle-info"></i> કોઈ સભ્યની વિગત જોવા "જુઓ" દબાવો.</div>';
     }
 
@@ -774,8 +771,8 @@
       var pick = document.getElementById('paPartyPick');
       var allBtn = document.getElementById('paAllBtn');
       if (admin) {
-        if (pickWrap) pickWrap.style.display = '';
-        if (allBtn) allBtn.style.display = '';
+        if (pickWrap) pickWrap.classList.remove('is-hidden');
+        if (allBtn) allBtn.classList.remove('is-hidden');
         if (pick) {
           var cur = SEL_PID;
           pick.innerHTML = '<option value="">— બધા સભ્યો —</option>' + (parties || []).map(function (p) {
@@ -784,8 +781,8 @@
           pick.value = cur;
         }
       } else {
-        if (pickWrap) pickWrap.style.display = 'none';
-        if (allBtn) allBtn.style.display = 'none';
+        if (pickWrap) pickWrap.classList.add('is-hidden');
+        if (allBtn) allBtn.classList.add('is-hidden');
       }
       var pid = mine() ? myPid() : SEL_PID;
       body.innerHTML = (!pid) ? allHtml() : detailHtml(pid);
@@ -799,7 +796,7 @@
       try {
         if (!mine()) SEL_PID = pid || '';
         var m = document.getElementById('partyAccountsModal');
-        if (m) { m.style.display = 'flex'; }
+        if (m) { m.classList.remove('is-hidden'); }
         render();
         try { var _sc = m && m.querySelector('.modal'); if (_sc) _sc.scrollTop = 0; } catch (e) {}
         try { if (typeof applyLanguage === 'function') setTimeout(applyLanguage, 60); } catch (e) {}
@@ -807,14 +804,14 @@
     };
     window.closePartyAccounts = function () {
       var m = document.getElementById('partyAccountsModal');
-      if (m) m.style.display = 'none';
+      if (m) m.classList.add('is-hidden');
     };
     /* ડેટા બદલાય તો ખુલ્લું પેનલ તાજું */
     try {
       if (typeof LedgerEvents !== 'undefined' && LedgerEvents.on) {
         LedgerEvents.on('data:changed', function () {
           var m = document.getElementById('partyAccountsModal');
-          if (m && m.style.display === 'flex') setTimeout(render, 150);
+          if (m && !m.classList.contains('is-hidden')) setTimeout(render, 150);
         });
       }
     } catch (e) {}
@@ -2486,6 +2483,8 @@
   });
   Object.assign(DICT.en, { "આ અરજી બદલાઈ ગઈ છે — યાદી તાજી કરીને ફરી તપાસો.": "This application has changed — refresh the list and review it again." });
   Object.assign(DICT.hi, { "આ અરજી બદલાઈ ગઈ છે — યાદી તાજી કરીને ફરી તપાસો.": "यह आवेदन बदल गया है — सूची ताज़ा करके फिर जाँचें।" });
+  Object.assign(DICT.en, { "📋 મારી અરજીઓની સ્થિતિ": "📋 My applications and status" });
+  Object.assign(DICT.hi, { "📋 મારી અરજીઓની સ્થિતિ": "📋 मेरे आवेदन और स्थिति" });
   var EN_SOURCE = {};
   Object.keys(DICT.en).forEach(function (sourceKey) {
     var english = DICT.en[sourceKey];

@@ -95,14 +95,14 @@ setTimeout(() => {
      back link must bring the form back.  A box squeezed into the help-links row failed this. */
   const box = doc.getElementById('adminRecoveryBlock');
   if (!box) problems.push('the card has no Admin restore panel (#adminRecoveryBlock)');
-  else if (box.style.display !== 'none') problems.push('the restore box is open before anything is clicked');
+  else if (!box.classList.contains('is-hidden')) problems.push('the restore box is not hidden before anything is clicked');
   let opened = null;
   if (button && box) {
     button.click();
     opened = box;
     if (row && row.contains(opened)) problems.push('the restore box opened INSIDE the help-links row');
-    if (card && card.style.display !== 'none') problems.push('the login form stayed visible while the restore box was open');
-    if (opened.style.display !== 'block') problems.push('clicking the restore option did not open the box');
+    if (card && !card.classList.contains('is-hidden')) problems.push('the login form stayed visible while the restore box was open');
+    if (opened.classList.contains('is-hidden')) problems.push('clicking the restore option did not open the box');
     for (const id of ['aymAdminRecoveryEmail', 'aymAdminRecoveryOtpWrap', 'aymAdminRecoveryStatus',
       'aymAdminRecoverySend', 'aymAdminRecoveryVerify']) {
       if (!doc.getElementById(id)) problems.push('the restore box has no #' + id + ' for the module to wire');
@@ -112,8 +112,8 @@ setTimeout(() => {
     if (!back) problems.push('the restore box has no way back to the login form');
     else {
       back.click();
-      if (opened.style.display === 'block') problems.push('the back link left the restore box open');
-      if (card && card.style.display === 'none') problems.push('the back link did not return to the login form');
+      if (!opened.classList.contains('is-hidden')) problems.push('the back link left the restore box open');
+      if (card && card.classList.contains('is-hidden')) problems.push('the back link did not return to the login form');
     }
   }
 
