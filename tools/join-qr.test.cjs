@@ -117,8 +117,14 @@ function makeEnv(options) {
     clearTimeout() {},
     Promise
   };
-  sandbox.window = sandbox;
-  sandbox.self = sandbox;
+  /* Browser global lexical bindings (like top-level const LedgerFeatures) are
+     visible as bare identifiers but are not properties of window. */
+  const browserWindow = new Proxy(sandbox, {
+    get(target, key, receiver) { return key === 'LedgerFeatures' ? undefined : Reflect.get(target, key, receiver); },
+    set(target, key, value, receiver) { return Reflect.set(target, key, value, receiver); }
+  });
+  sandbox.window = browserWindow;
+  sandbox.self = browserWindow;
   sandbox.globalThis = sandbox;
   sandbox.LedgerFeatures = { qr: { makeQrDataUrl: (text, size) => (text ? 'data:image/gif;base64,QR-' + size : '') } };
   sandbox.qrcode = function () { return { addData() {}, make() {}, createDataURL: () => 'data:image/gif;base64,QR' }; };
@@ -147,6 +153,7 @@ check('the Join QR block evaluates against a stub DOM', () => {
 
 check('pressing the button paints the QR inside the panel, not in a modal', () => {
   const env = makeEnv();
+  assert(env.sandbox.window.LedgerFeatures === undefined, 'the test must model top-level const bindings not being window properties');
   env.sandbox.aymJoinQrToggle();
   const host = env.registry.get('nsJoinQrHost');
   const img = env.registry.get('nsJoinQrImage');
