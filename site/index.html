@@ -10409,7 +10409,6 @@ body.ns2026 #wsDock button{position:relative}
 @media (max-width:1023.98px){
   body.ns2026.ns-mpage .ns-online-pill{bottom:16px!important}
   body.ns2026.ns-mpage .view-section.active{min-height:100dvh}
-  body.ns2026.ns-fullscreen-view #app .view-section.active{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
   body.ns2026 .view-section.active .ns-pagebar{
     display:none;
   }
@@ -51582,14 +51581,14 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   body.ns2026 #app .ws-pagebar > *{min-width:0!important;max-width:100%!important}
   body.ns2026 #app .ws-mobile-nav#wsDock{
     position:fixed!important;left:10px!important;right:10px!important;bottom:calc(7px + env(safe-area-inset-bottom,0px))!important;
-    z-index:1200!important;width:auto!important;max-width:none!important;margin:0!important
+    z-index:1460!important;width:auto!important;max-width:none!important;margin:0!important
   }
 
   /* Every non-root page and overlay uses the current visible viewport. */
   body.ns2026.ns-fullscreen-view #app .view-section.active{
     top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;width:100%!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;
     min-height:0!important;max-height:var(--aym-visible-height,100vh)!important;max-height:var(--aym-visible-height,100dvh)!important;
-    padding:0 0 env(safe-area-inset-bottom,0px)!important;overflow-x:hidden!important;overflow-y:auto!important
+    padding:0 0 calc(94px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden!important;overflow-y:auto!important
   }
   body.ns2026.ns-fullscreen-view #app .view-section.active > .ns-pagebar{
     top:0!important;min-height:58px!important;margin:0 0 10px!important;padding:calc(7px + env(safe-area-inset-top,0px)) 10px 7px!important;
