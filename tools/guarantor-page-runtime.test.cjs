@@ -123,6 +123,8 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   assert.match(html, /\.gc-new-guarantor-signature\s*\{[^}]*page-break-inside:\s*avoid/);
   assert.match(html, /\.gc-new-guarantor-signature__line\s*\{\s*display:\s*block;\s*height:\s*34px;\s*border-bottom:\s*1\.5px solid #34423D\s*\}/);
   assert.match(html, /\.gc-new-guarantor-signature__label\s*\{[^}]*text-align:\s*center/);
+  assert.match(html, /<div class="gc-signatures">\s*<div class="gc-sign-box gc-sign-box--borrower">લોન લેનારની સહી<\/div>/, 'the borrower changing the guarantor gets a signature line');
+  assert.match(html, /\.gc-signatures\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(html, /\.gc-new-slot-status\s*\{font-size:\.6rem;margin-top:2px;line-height:1\.5\}/);
   assert.match(html, /<label class="gc-replace-label">/);
   assert.doesNotMatch(html, /<label style="margin-left:auto;display:flex;align-items:center;gap:5px;/);
