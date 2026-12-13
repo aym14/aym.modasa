@@ -230,6 +230,7 @@
       "'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM='",
       "'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70='",
       "'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk='",
+      "'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM='",
       "'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY='",
       "'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA='",
       "'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs='",
@@ -269,8 +270,7 @@
       "'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8='",
       "'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g='",
       "'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='",
-      "'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='",
-      "'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='"
+      "'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='"
     ]
   },
   "step2_policy": {

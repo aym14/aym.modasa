@@ -105,9 +105,9 @@ check('પાર્ટીના ત્રણ આંકડા એડમિન ફ
 });
 
 check('વર્ઝન ચિપ કપાય નહીં, બ્રાન્ડ બે લીટી લે', () => {
-  assert(/\.sub \.aym-ver-chip\{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important/.test(html),
+  assert(/brand-title-line \.aym-ver-chip\{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important/.test(html),
     'the version chip must keep its own width so "v1.2.x" is never cut');
-  assert(/\.brand \.sub\{display:flex!important/.test(html), 'the chip row must be allowed to overflow');
+  assert(/brand-title-line\{\s*display:block!important;[^}]*overflow:visible!important/.test(html), 'the title line must let the organization name and chip wrap naturally');
   assert(/-webkit-line-clamp:2!important[^}]*white-space:normal!important/.test(html),
     'on a phone the org name must be allowed two lines instead of being clipped');
   return 'full chip · two-line brand';

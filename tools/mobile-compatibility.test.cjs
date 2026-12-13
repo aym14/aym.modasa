@@ -14,6 +14,8 @@ assert.match(html, /<meta name="color-scheme" content="light">/, 'phone browsers
 assert.match(html, /id="aym-mobile-compatibility"/, 'the final head contains the mobile CSS compatibility layer');
 assert.match(html, /body\.ns2026\s+#app:not\(\.is-hidden\)\s*>\s*\.header\s+\.logo\s+\.icon\s*\{\s*display:flex!important/, "the mobile header reveals the organization's logo beside its name");
 assert.match(html, /\.header\s+\.logo\s+\.icon\s+img\s*\{[^}]*object-fit:contain!important/, 'the whole logo is visible without being cropped in the compact mark');
+assert.match(html, /<div class="brand-title-line"><span class="title" id="logoTitle">[\s\S]*?<\/span><span class="aym-ver-chip" id="aymVerChip"/, 'the version chip follows the organization name in the same inline title flow');
+assert.match(html, /brand-title-line\s+\.aym-ver-chip\s*\{\s*display:inline-flex!important;align-items:center!important;margin-left:10px!important/, 'the version chip keeps the approved breathing space after the name');
 assert.doesNotMatch(html, /#app\[style\*=["']display:\s*block/, 'the visible mobile app frame is not gated on an unset inline display style');
 assert.ok((html.match(/body\.ns2026\s+#app:not\(\.is-hidden\)/g) || []).length >= 6, 'mobile frame and scroll-container rules activate when login removes the app hidden class');
 assert.doesNotMatch(html, /body\.ns2026\.ns-mpage\s+#wsDock\s*\{\s*display\s*:\s*none\s*!important/, 'mobile pages keep the bottom dock available');
@@ -64,7 +66,7 @@ for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi))
 const shimMatch = /<script id="aym-mobile-compatibility-js">([\s\S]*?)<\/script>/.exec(html);
 assert.ok(shimMatch, 'the runtime fallback-class shim is present');
 const dom = new JSDOM(`<!doctype html><body class="ns2026 aym-fs-scroll-lock">
-  <div class="header"><div class="logo"><div class="brand"><span class="sub"><span class="aym-ver-chip"></span></span></div></div></div>
+  <div class="header"><div class="logo"><div class="brand"><div class="brand-title-line"><span class="title">AYM</span><span class="aym-ver-chip"></span></div><span class="sub">Smart Ledger</span></div></div></div>
   <div class="settings-sidebar"><nav id="settingsNav" class="ws-menu-open"></nav></div>
   <div id="settingsModal"><div class="cloud-config"><div class="field-row"><span class="auto-sync-toggle"></span></div></div></div>
   <div id="viewPartyDashboard" class="active"></div><div id="viewMessages" class="active"></div>
@@ -77,7 +79,7 @@ const dom = new JSDOM(`<!doctype html><body class="ns2026 aym-fs-scroll-lock">
 dom.window.eval(shimMatch[1]);
 const doc = dom.window.document;
 for (const [selector, cls] of [
-  ['.header .brand .sub', 'aym-has-version-chip'],
+  ['.header .brand .brand-title-line', 'aym-has-version-chip'],
   ['.settings-sidebar', 'aym-menu-open'],
   ['#settingsModal .field-row', 'aym-has-auto-sync-toggle'],
   ['body', 'aym-party-dashboard-active'],
