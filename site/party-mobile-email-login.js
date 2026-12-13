@@ -32,12 +32,38 @@
   }
   function overlayCss(){
     var s='#'+overlayId;
-    return '<style>'+s+'{position:fixed;inset:0;z-index:2147483000;background:#10201f99;display:grid;place-items:center;padding:16px;font-size:15px;font-family:var(--font,system-ui,sans-serif);line-height:1.55;color:#24332f}'+s+' .card{box-sizing:border-box;width:min(480px,100%);max-height:92vh;overflow-y:auto;background:var(--white,#f7faf8);border:1px solid var(--line-soft,rgba(0,0,0,.09));border-radius:var(--radius,18px);padding:22px;box-shadow:var(--elev-3,0 18px 44px -10px rgba(0,0,0,.45))}'+s+' h2{margin:0 0 8px;font-size:1.22rem}'+s+' p{line-height:1.5;color:#5b6b64;margin:6px 0}'+s+' label{display:block;font-weight:700;margin:11px 0 5px;font-size:14px}'+s+' input,'+s+' textarea{box-sizing:border-box;width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--line-input,#75908a);border-radius:var(--radius-sm,10px);background:var(--white,#fff);font:inherit;transition:border-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1)}'+s+' textarea{min-height:66px;resize:vertical}'+s+' .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;align-items:center}'+s+' button{border:0;border-radius:var(--radius-sm,10px);padding:11px 15px;min-height:44px;font-weight:750;cursor:pointer;background:#087f70;color:white;font:inherit;touch-action:manipulation;transition:background-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1),transform .17s cubic-bezier(.2,.7,.3,1)}'+s+' button.secondary{background:#e7eeea;color:#263b34}'+s+' button.link{background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px}'+s+' button.link.party-login-email-door{padding-left:0}'+s+' button:disabled{opacity:.55;cursor:wait;box-shadow:none;transform:none;filter:saturate(.55)}'+s+' .error{color:#a33131;min-height:1.4em;margin-top:8px;overflow-wrap:anywhere;font-weight:600}'+s+' .error.is-success{color:#087f70}'+s+' .note{font-size:13px}'+s+' .step-pill{display:inline-block;background:#e0f2ef;color:#065f53;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}'+s+' .verified-box{background:#e6f6f3;border:1px solid #b3e2d9;color:#0b5d51;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;margin:8px 0}'+s+' button:hover{background:#067063}'+s+' button.secondary:hover{background:#d9e6e0}'+s+' button.link:hover{color:#035148;text-decoration:none}'+s+' button:active{transform:translateY(1px) scale(.99)}'+s+' input:focus,'+s+' textarea:focus{outline:none;border-color:#087f70;box-shadow:0 0 0 3px rgba(8,127,112,.16)}'+s+' button:focus-visible,'+s+' input:focus-visible,'+s+' textarea:focus-visible,'+s+' a:focus-visible{outline:2px solid #087f70;outline-offset:2px}@media (hover:hover){'+s+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(4,80,70,.26)}}@media (prefers-reduced-motion:reduce){'+s+' button,'+s+' button:hover,'+s+' input,'+s+' textarea{transition:none !important;transform:none !important}}</style>';
+    return '<style>'+s+'{position:fixed;inset:0;z-index:2147483000;background:#10201f99;display:grid;place-items:center;padding:16px;font-size:15px;font-family:var(--font,system-ui,sans-serif);line-height:1.55;color:#24332f}'+s+' .card{box-sizing:border-box;width:min(480px,100%);max-height:92vh;overflow-y:auto;background:var(--white,#f7faf8);border:1px solid var(--line-soft,rgba(0,0,0,.09));border-radius:var(--radius,18px);padding:22px;box-shadow:var(--elev-3,0 18px 44px -10px rgba(0,0,0,.45))}'+s+' h2{margin:0 0 8px;font-size:1.22rem}'+s+' p{line-height:1.5;color:#5b6b64;margin:6px 0}'+s+' label{display:block;font-weight:700;margin:11px 0 5px;font-size:14px}'+s+' input,'+s+' textarea{box-sizing:border-box;width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--line-input,#75908a);border-radius:var(--radius-sm,10px);background:var(--white,#fff);font:inherit;transition:border-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1)}'+s+' textarea{min-height:66px;resize:vertical}'+s+' .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;align-items:center}'+s+' button{border:0;border-radius:var(--radius-sm,10px);padding:11px 15px;min-height:44px;font-weight:750;cursor:pointer;background:#087f70;color:white;font:inherit;touch-action:manipulation;transition:background-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1),transform .17s cubic-bezier(.2,.7,.3,1)}'+s+' button.secondary{background:#e7eeea;color:#263b34}'+s+' button.link{background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px}'+s+' button.link.party-login-email-door{padding-left:0}'+s+' button:disabled{opacity:.55;cursor:wait;box-shadow:none;transform:none;filter:saturate(.55)}'+s+' .error{color:#a33131;min-height:1.4em;margin-top:8px;overflow-wrap:anywhere;font-weight:600}'+s+' .error.is-success{color:#087f70}'+s+' .note{font-size:13px}'+s+' .step-pill{display:inline-block;background:#e0f2ef;color:#065f53;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}'+s+' .verified-box{background:#e6f6f3;border:1px solid #b3e2d9;color:#0b5d51;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;margin:8px 0}'+s+' button:hover{background:#067063}'+s+' button.secondary:hover{background:#d9e6e0}'+s+' button.link:hover{color:#035148;text-decoration:none}'+s+' button:active{transform:translateY(1px) scale(.99)}'+s+' input:focus,'+s+' textarea:focus{outline:none;border-color:#087f70;box-shadow:0 0 0 3px rgba(8,127,112,.16)}'+s+' button:focus-visible,'+s+' input:focus-visible,'+s+' textarea:focus-visible,'+s+' a:focus-visible{outline:2px solid #087f70;outline-offset:2px}@media (hover:hover){'+s+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(4,80,70,.26)}}@media (prefers-reduced-motion:reduce){'+s+' button,'+s+' button:hover,'+s+' input,'+s+' textarea{transition:none !important;transform:none !important}}'+ACTION_CSS+'</style>';
   }
+  /* દરેક પગથિયે ફક્ત એનાં જ બટન (v1.2.183 — વિકલ્પ D).
+     કાર્ડમાં ચારેય બટન હંમેશા DOM માં રહે, પણ `.actions` માં દેખાય ફક્ત ત્રણ:
+     ડાબે “બંધ કરો”, વચ્ચે એ પગથિયાનું એક ગૌણ વિકલ્પ (લિંક તરીકે), નીચે પૂરી પહોળાઈમાં
+     મુખ્ય બટન. પહેલાં ચારેય એક જ લીટીમાં જમણે ગોઠવાતાં અને ભીડ થતાં મુખ્ય બટન નીચે પડીને
+     અડધી પહોળાઈ લેતું — સ્ક્રીનશોટમાં એ જ દેખાયું હતું. */
+  var ACTION_CSS = [
+    '.actions button[data-action]{display:none}',
+    '.actions button[data-cancel]{display:inline-flex;margin-right:auto;order:1}',
+    '.actions button[data-main]{display:inline-flex;order:3;min-width:min(100%,240px);justify-content:center;text-align:center}',
+    '.actions button[data-action][data-active="1"]{display:inline-flex;order:2;background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px;min-height:36px;font-weight:700}',
+    '.actions button[data-action][data-active="1"]:hover{background:transparent;color:#035148;text-decoration:none;box-shadow:none}',
+    '@media (max-width:520px){.actions button[data-main]{width:100%;flex:1 1 100%}}'
+  ].map(function (rule) { return '#' + overlayId + ' ' + rule; }).join('');
+  /* બટન દેખાડવાનો એક જ રસ્તો — `hidden` થી નહીં, `data-active` થી. */
+  function setActions(root, active) {
+    if (!root) return;
+    [].forEach.call(root.querySelectorAll('.actions [data-action]'), function (btn) {
+      var on = btn.getAttribute('data-action') === active;
+      if (on) btn.setAttribute('data-active', '1'); else btn.removeAttribute('data-active');
+    });
+    /* જૂના કોડમાં ક્યાંય `hidden` રહી ગયું હોય તો એ પણ ખોલી નાખો. */
+    [].forEach.call(root.querySelectorAll('.actions [data-action]'), function (btn) {
+      if (btn.hasAttribute('hidden') && btn.getAttribute('data-active') === '1') btn.removeAttribute('hidden');
+    });
+  }
+
   function shell(prefill){
     remove();
     var r=document.createElement('div');r.id=overlayId;
-    r.innerHTML=overlayCss()+'<section class="card" role="dialog" aria-modal="true"><div class="step-wrap"></div><h2>મોબાઇલથી Party Login</h2><div class="fields"><p class="note">નોંધાયેલ મોબાઇલ અને Party પાસવર્ડથી લોગિન કરો. પાસવર્ડ Admin accountથી અલગ છે.</p><label for="aymMobile">મોબાઇલ નંબર</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 અંકનો નંબર" value="'+esc(prefill)+'"><label for="aymPartyPassword">Party પાસવર્ડ</label><input id="aymPartyPassword" type="password" autocomplete="current-password" placeholder="તમારો Party પાસવર્ડ"></div><div class="error" aria-live="polite"></div><div class="actions"><button type="button" class="secondary" data-cancel>બંધ કરો</button><button type="button" class="link" data-reg>નવું રજિસ્ટ્રેશન</button><button type="button" class="link" data-set>પાસવર્ડ ભૂલાયો?</button><button type="button" data-main>લોગિન કરો</button></div></section>';
+    r.innerHTML=overlayCss()+'<section class="card" role="dialog" aria-modal="true"><div class="step-wrap"></div><h2>મોબાઇલથી Party Login</h2><div class="fields"><p class="note">નોંધાયેલ મોબાઇલ અને Party પાસવર્ડથી લોગિન કરો. પાસવર્ડ Admin accountથી અલગ છે.</p><label for="aymMobile">મોબાઇલ નંબર</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 અંકનો નંબર" value="'+esc(prefill)+'"><label for="aymPartyPassword">Party પાસવર્ડ</label><input id="aymPartyPassword" type="password" autocomplete="current-password" placeholder="તમારો Party પાસવર્ડ"></div><div class="error" aria-live="polite"></div><div class="actions"><button type="button" class="secondary" data-cancel>બંધ કરો</button><button type="button" class="link" data-action="reg" data-reg>નવું રજિસ્ટ્રેશન</button><button type="button" class="link" data-action="set" data-set>પાસવર્ડ ભૂલાયો?</button><button type="button" data-main>લોગિન કરો</button></div></section>';
     /* મોબાઇલ નંબર જ Partyની ઓળખ છે — એટલે ડિફૉલ્ટ દરવાજો મોબાઇલ + પાસવર્ડ. ઈમેલ
        ફક્ત તે Party માટે જરૂરી છે જે પોતાનો પાસવર્ડ ભૂલી ગયો હોય. */
     r.querySelector('h2').textContent='મોબાઇલથી Party Login';
@@ -56,6 +82,7 @@
     r.querySelector('[data-main]').onclick=function(){loginWithMobile(r,this);};
     r.querySelector('[data-set]').onclick=function(){startOtpFlow(r,'');};
     r.querySelector('[data-reg]').onclick=function(){startRegistrationFlow(r,'');};
+    setActions(r,'reg');
     var emailDoor=r.querySelector('[data-email-door]');
     if(emailDoor)emailDoor.onclick=function(){emailDoorOverlay(r);};
     retranslate(r);
@@ -80,7 +107,7 @@
       '<div class="actions">'+
       '<button type="button" class="secondary" data-cancel>બંધ કરો</button>'+
       '<button type="button" class="link" data-mobile-door>← મોબાઇલથી લોગિન</button>'+
-      '<button type="button" data-email-main>લોગિન કરો</button>'+
+      '<button type="button" data-main data-email-main>લોગિન કરો</button>'+
       '</div></section>';
     r.addEventListener('click',function(e){if(e.target===r||e.target.closest('[data-cancel]'))remove();});
     r.addEventListener('keydown',function(e){
@@ -352,6 +379,7 @@
     main.disabled=false;
     main.textContent='મોબાઇલ વેરિફાઇ કરો';
     main.onclick=function(){verifyRegistrationMobile(root,this);};
+    setActions(root,'set');
     retranslate(root);
     setTimeout(function(){var el=root.querySelector('#aymRegMobile');if(el)el.focus();},25);
   }
@@ -475,6 +503,7 @@
     main.disabled=false;
     main.textContent='ફોર્મ સબમિટ કરો';
     main.onclick=function(){submitRegistrationFormStep(root,this);};
+    setActions(root,'set');
     retranslate(root);
     setTimeout(function(){
       var firstEmpty=!f.name?'#aymRegName':!f.fatherName?'#aymRegFather':!f.birthDate?'#aymRegBirth':!f.address?'#aymRegAddress':'#aymRegEmail';
@@ -575,6 +604,7 @@
     main.disabled=false;
     main.textContent='OTP ચકાસો અને પાસવર્ડ બનાવો';
     main.onclick=function(){completeRegistrationStep(root,this);};
+    setActions(root,'reg');
     retranslate(root);
     setTimeout(function(){var el=root.querySelector('#aymRegOtp');if(el)el.focus();},25);
   }
@@ -643,7 +673,7 @@
       setStepBadge(root,'પાસવર્ડ રીસેટ — ઈમેલ OTP');
       root.querySelector('h2').textContent='ઈમેલ ચકાસો';
       root.querySelector('.fields').innerHTML='<p>જો આ મોબાઇલ નંબર નોંધાયેલો હશે અને તેના રેકોર્ડમાં ઈમેલ હશે તો તેના પર OTP મોકલાયો છે. જો ઈમેલ ન હોય તો કોડ નહીં આવે — એ સ્થિતિમાં એડમિન પાસે પોતાની Partyમાં ઈમેલ ઉમેરાવો, અથવા એડમિનને પાસવર્ડ રીસેટ કરવા કહો.  આવેલ OTP (6 થી 10 અંક) નાખો. OTP ચકાસ્યા પછી તરત નવો Party પાસવર્ડ બનાવવાનો વિકલ્પ આવશે.</p><label for="aymEmailOtp">ઈમેલ OTP</label><input id="aymEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="ઈમેલમાં આવેલ કોડ">';
-      var main=root.querySelector('[data-main]');main.textContent='ઈમેલ ચકાસો';main.onclick=function(){verifyOtp(root,this);};
+      var main=root.querySelector('[data-main]');main.textContent='ઈમેલ ચકાસો';main.onclick=function(){verifyOtp(root,this);};setActions(root,'');
       var set=root.querySelector('[data-set]');set.hidden=true;
       var reg=root.querySelector('[data-reg]');if(reg)reg.hidden=true;
       if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
@@ -775,16 +805,16 @@
     setStepBadge(root,'પાસવર્ડ સેટ / રીસેટ');
     root.querySelector('h2').textContent='પાસવર્ડ સેટ / રીસેટ';
     root.querySelector('.fields').innerHTML='<p class="note">નોંધાયેલ મોબાઇલ નાખો. ચકાસણી કોડ તે રેકોર્ડના ઈમેલ પર મોકલાશે. (જો હજી રજિસ્ટ્રેશન ન કર્યું હોય તો નીચે “નવું રજિસ્ટ્રેશન” દબાવો.)</p><label for="aymMobile">નોંધાયેલ મોબાઇલ નંબર</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 અંકનો નંબર" value="'+esc(prefill||'')+'">';
-    var main=root.querySelector('[data-main]');main.disabled=false;main.textContent='ઈમેલ OTP મોકલો';main.onclick=function(){sendOtp(root,this);};
+    var main=root.querySelector('[data-main]');main.disabled=false;main.textContent='ઈમેલ OTP મોકલો';main.onclick=function(){sendOtp(root,this);};setActions(root,'reg');
     root.querySelector('[data-set]').hidden=true;
     var reg=root.querySelector('[data-reg]');
     if(reg){reg.hidden=false;reg.textContent='નવું રજિસ્ટ્રેશન';reg.onclick=function(){var mEl=root.querySelector('#aymMobile');startRegistrationFlow(root,mEl?mEl.value:'');};}
     retranslate(root);
     setTimeout(function(){var el=root.querySelector('#aymMobile');if(el)el.focus();},20);
   }
-  function loginEntry(value){shell(value&&String(value).indexOf('@')>=0?value:'');}
+  function loginEntry(value){return shell(value&&String(value).indexOf('@')>=0?value:'');}
   function setupEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startOtpFlow(root,mobile);if(mobile.length===10)sendOtp(root,root.querySelector('[data-main]'));}
-  function registerEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startRegistrationFlow(root,mobile);if(mobile.length===10)verifyRegistrationMobile(root,root.querySelector('[data-main]'));}
+  function registerEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startRegistrationFlow(root,mobile);if(mobile.length===10)verifyRegistrationMobile(root,root.querySelector('[data-main]'));return root;}
   window.AYMPartyPasswordLogin={open:loginEntry,setup:setupEntry,register:registerEntry,login:loginFromMain};
   window.aymTryCloudAdminLogin=tryCloudAdminLogin;
   function install(){
