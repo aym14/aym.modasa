@@ -142,7 +142,11 @@ async function regression() {
     supabaseBaseUrl: () => 'https://new.example',
     supabaseEnsureAdmin: async () => ({ organizationId: 'org', user: { id: 'user' } }),
     supabaseHeaders: () => ({}),
-    fetch: async (url, options) => { requests.push({ url, ...options }); return reply; }
+    fetch: async (url, options) => {
+      requests.push({ url, ...options });
+      if (String(url).includes('/aym_ledger_reset_epochs?')) return { ok: true, json: async () => [] };
+      return reply;
+    }
   };
   vm.createContext(c);
   /* supabaseUpsert now resolves the row name first (a drifted name must never

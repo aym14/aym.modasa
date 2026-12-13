@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+R3Gx9T71y9gaBPiWorQavjlYAAqCeg/KMce3/J/QdE=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-/xfiJt/akYYs+v6zKAGYyICwJUbr7atNJHQ9kfMrdbE=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2GUEILPIdYMy18FtBsXfOslIv3ebGD0PcBvFL0zkxm4=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-P6mN50c0X0V+FnPxyLBw+fNhWvlE6FQwvaaUXzmw9Zs=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-o4DTGpcb/A6kZY3ZUwQrWgVv+SESIZfWZ1uB7i6iOHI=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-/xfiJt/akYYs+v6zKAGYyICwJUbr7atNJHQ9kfMrdbE=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2GUEILPIdYMy18FtBsXfOslIv3ebGD0PcBvFL0zkxm4=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-4CH38MrtJdHOk/6kpXfBxSFtT4ItxzrHgb0bhru8jIg=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-jB3iAT0V3WkegUm9ZDWKdEdcbI93bL5UcHXiU6QrKCM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-o4DTGpcb/A6kZY3ZUwQrWgVv+SESIZfWZ1uB7i6iOHI=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-storage-warning-styles">
 #aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .aym-storage-warn__icon{margin-top:2px}
@@ -13888,8 +13888,8 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 </div>
 <div class="danger-zone">
 <div class="danger-title"><i class="fas fa-exclamation-triangle"></i> જોખમી વિભાગ</div>
-<div class="danger-desc">This action <strong>બધો ડેટા કાયમ માટે કાઢી નાખે છે</strong> — Entries, Module Records, Loan Forms, Messages, Parties, Categories, Custom વિભાગો and Party/Viewer logins. Admin login &amp; settings remain intact.</div>
-<button type="button" class="btn btn-danger" data-aym-click="5d14e25c"><i class="fas fa-trash-alt"></i> બધો ડેટા કાઢો</button>
+<div class="danger-desc">આ <strong>Global Reset</strong> બધા devices અને Supabase cloudમાંથી દરેક sync nameનું ledger તથા Party applications/logins કાયમ માટે કાઢશે. Admin login, સંસ્થાની ઓળખ અને settings જળવાશે. જૂના/offline devices આગળ sync થાય ત્યારે પણ reset લાગુ પડશે.</div>
+<button type="button" class="btn btn-danger" data-aym-click="5d14e25c"><i class="fas fa-trash-alt"></i> Global Reset — બધો ડેટા કાઢો</button>
 <span class="settings-total-entries-count">કુલ એન્ટ્રી: <strong id="totalEntriesCount">0</strong></span>
 </div>
 </div>
@@ -14529,6 +14529,10 @@ LedgerFeatures.cloud.supabaseHeaders = function () {
 };
 LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt) {
   const auth = await supabaseEnsureAdmin();
+  await nsCheckGlobalResetEpoch(auth);
+  if (!payload || typeof payload !== 'object') throw new Error('Invalid ledger payload.');
+  payload._meta = payload._meta && typeof payload._meta === 'object' ? payload._meta : {};
+  payload._meta.globalResetEpoch = String(window.__aymGlobalResetEpoch || '');
   /* Resolve before writing: a drifted name must not create a second, empty row
      next to the real ledger. Same name for the CAS filter and the payload. */
   const syncKey = await nsResolveSupabaseSyncKey(auth);
@@ -14615,6 +14619,95 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
   function nsSyncKeyMarkChosen(orgId, key){
     try { if (orgId && key) localStorage.setItem(NS_KEY_CHOSEN_PREFIX + String(orgId), String(key)); } catch(e) {}
   }
+  var NS_RESET_SEEN_PREFIX = 'aym_global_reset_seen_v1:';
+  window.__aymGlobalResetEpoch = '';
+  function nsResetLocalLedger(epoch, retainedSettings, resetOrganizationId){
+    entries = []; moduleRecords = []; loanForms = []; guarantorChangeForms = [];
+    messages = []; loginHistory = []; parties = []; categories = []; customModules = [];
+    users = (Array.isArray(users) ? users : []).filter(function(u){ return u && u.role === 'admin'; });
+    try {
+      if (retainedSettings && typeof retainedSettings === 'object' && LedgerFeatures.cloud && typeof LedgerFeatures.cloud.applyCloudData === 'function') {
+        LedgerFeatures.cloud.applyCloudData(retainedSettings);
+      }
+    } catch(e) {}
+    window.__aymGlobalResetEpoch = String(epoch || '');
+    try {
+      var resetOrg = String(resetOrganizationId || cloudCfg.supabaseOrganizationId || '');
+      if (resetOrg) localStorage.setItem(NS_RESET_SEEN_PREFIX + resetOrg, String(epoch || ''));
+    } catch(e) {}
+    currentModuleId = null; editingLoanForm = null; editingGcForm = null; detailedViewActive = false;
+    try { if (expandedPartyGroups && expandedPartyGroups.clear) expandedPartyGroups.clear(); } catch(e) {}
+    try { if (activeFilters) { activeFilters.categories.clear(); activeFilters.partyName = ''; activeFilters.accountType = 'all'; } } catch(e) {}
+    try { if (window.aymTombReset) window.aymTombReset(); } catch(e) {}
+    try { if (window.aymRecycleReset) window.aymRecycleReset(); } catch(e) {}
+    try { persistAll(); save(S.messages, messages); save(S.loginHistory, loginHistory); } catch(e) {}
+    try { localStorage.removeItem(nsBaseKey()); } catch(e) {}
+    try { nsBase = null; nsBaseLoadedKey = nsBaseKey(); window.__aymSyncSeen = false; } catch(e) {}
+    try { applyLogo(); populatePartyList(); refreshAllSelects(); renderCategoryMultiDropdown(); renderSidebarModules(); } catch(e) {}
+    ['renderSettingsModules','renderSettingsLoan','renderSettingsParties','renderSettingsCategories','renderSettingsUsers',
+     'renderLoanFormsList','renderGcFormList','refreshEntryViews','updateTotalEntriesCount','updateDashboard',
+     'updateUnreadBadge','updateUserBadge','updateLoanFormBadge'].forEach(function(fn){
+      try { if (typeof window[fn] === 'function') window[fn](); } catch(e) {}
+    });
+    try { switchView('home'); } catch(e) {}
+  }
+  async function nsCheckGlobalResetEpoch(auth){
+    var org = String((auth && auth.organizationId) || cloudCfg.supabaseOrganizationId || '');
+    if (!org) throw new Error('Supabase organization is missing; cannot verify Global Reset state.');
+    var url = supabaseBaseUrl() + '/rest/v1/aym_ledger_reset_epochs?select=reset_epoch&organization_id=eq.' + encodeURIComponent(org) + '&limit=1';
+    var response = await fetch(url, { headers: supabaseHeaders(), cache: 'no-store' });
+    if (!response.ok) {
+      var errorBody = await response.json().catch(function(){ return {}; });
+      var resetReadError = String(errorBody.message || errorBody.details || '') + ' ' + String(errorBody.code || '');
+      /* Before the feature migration exists, preserve the existing Sync flow;
+         the destructive RPC itself still fails closed until the migration is applied. */
+      if (response.status === 404 && /aym_ledger_reset_epochs|PGRST205|42P01/i.test(resetReadError)) {
+        window.__aymGlobalResetEpoch = '';
+        return '';
+      }
+      throw new Error(errorBody.message || 'Global Reset protection is unavailable (' + response.status + '). Apply the latest Supabase migration.');
+    }
+    var rows = await response.json().catch(function(){ return []; });
+    var epoch = Array.isArray(rows) && rows[0] ? String(rows[0].reset_epoch || '') : '';
+    window.__aymGlobalResetEpoch = epoch;
+    var seen = null;
+    try { seen = localStorage.getItem(NS_RESET_SEEN_PREFIX + org); } catch(e) {}
+    if (epoch && seen !== epoch) {
+      var settingsUrl = supabaseBaseUrl() + '/rest/v1/aym_ledger_reset_epochs?select=settings&organization_id=eq.' + encodeURIComponent(org) + '&limit=1';
+      var settingsResponse = await fetch(settingsUrl, { headers: supabaseHeaders(), cache: 'no-store' });
+      if (!settingsResponse.ok) throw new Error('Reset completed, but preserved settings could not be fetched (' + settingsResponse.status + '). Retry Sync.');
+      var settingsRows = await settingsResponse.json().catch(function(){ return []; });
+      nsResetLocalLedger(epoch, settingsRows[0] && settingsRows[0].settings, org);
+    } else if (seen === null) { try { localStorage.setItem(NS_RESET_SEEN_PREFIX + org, epoch); } catch(e) {} }
+    return epoch;
+  }
+  window.aymGlobalLedgerReset = async function(){
+    if (!isAdmin()) throw new Error('Admin login is required.');
+    if ((cloudCfg.provider || 'jsonbin') !== 'supabase') throw new Error('Choose Supabase Cloud Sync first.');
+    var auth = await supabaseEnsureAdmin();
+    var org = String(auth && auth.organizationId || cloudCfg.supabaseOrganizationId || '');
+    if (!org) throw new Error('Supabase organization is missing.');
+    var response = await fetch(supabaseBaseUrl() + '/rest/v1/rpc/aym_global_ledger_reset', {
+      method: 'POST', headers: Object.assign({}, supabaseHeaders(), { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_organization_id: org })
+    });
+    var result = await response.json().catch(function(){ return {}; });
+    if (!response.ok) throw new Error(result.message || result.details || 'Supabase Global Reset failed (' + response.status + '). Apply the latest migration and verify Admin access.');
+    var epoch = String(result.reset_epoch || '');
+    if (!epoch) throw new Error('Supabase reset completed without a reset epoch; stop syncing and contact support.');
+    nsResetLocalLedger(epoch, result.settings, org);
+    if (cloudCfg.githubBackupEnabled && typeof window.aymGitHubBackup === 'function') {
+      try {
+        var cleanBackup = getCloudDataPayload();
+        cleanBackup._meta = cleanBackup._meta || {};
+        cleanBackup._meta.globalResetEpoch = epoch;
+        await window.aymGitHubBackup(cleanBackup);
+      }
+      catch (backupError) { throw new Error('Supabase ledger was reset, but the optional GitHub backup could not be replaced: ' + String(backupError && backupError.message || backupError)); }
+    }
+    showToast('✅ Global Reset પૂર્ણ — ' + (Number(result.snapshots_deleted) || 0) + ' cloud snapshot અને સ્થાનિક ledger સાફ. Admin login અને settings સુરક્ષિત.');
+    return result;
+  };
   function nsSumRows(r){ return r && r.data && String(r.data._meta && r.data._meta.recordCount) === '0'; }
   /* Called by every read. Returns the name actually used, or '' when this
      organization has no ledger at all (the caller then behaves as before). */
@@ -14660,6 +14753,7 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
   }
 LedgerFeatures.cloud.supabaseFetchRow = async function () {
   const auth = await supabaseEnsureAdmin();
+  await nsCheckGlobalResetEpoch(auth);
   const table = /^[a-z][a-z0-9_]*$/i.test(cloudCfg.supabaseTable || '') ? cloudCfg.supabaseTable : 'aym_cloud_ledger_snapshots';
   /* order first: without it PostgREST is free to hand back any row, and a
      duplicated (organization_id, sync_key) pair would read as "old data". */
@@ -20357,65 +20451,25 @@ LedgerFeatures.shell.clearByDateRange = function () {
   document.getElementById('clearStartDate').value = '';
   document.getElementById('clearEndDate').value = '';
 };
-LedgerFeatures.shell.clearAllEntries = function () {
+LedgerFeatures.shell.clearAllEntries = async function () {
   if (!isAdmin()) return showToast('🔒');
+  if ((cloudCfg.provider || 'jsonbin') !== 'supabase') return showToast('⚠️ Global Reset માટે Supabase Cloud Sync પસંદ કરો.');
   const counts = {
-    entries: entries.length,
-    records: moduleRecords.length,
-    loans: loanForms.length,
-    gc: guarantorChangeForms.length,
-    messages: messages.length,
-    parties: parties.length,
-    categories: categories.length,
-    modules: customModules.length,
+    entries: entries.length, records: moduleRecords.length, loans: loanForms.length,
+    gc: guarantorChangeForms.length, messages: messages.length, parties: parties.length,
+    categories: categories.length, modules: customModules.length,
     users: users.filter(u => u.role !== 'admin').length
   };
   const totalAll = Object.values(counts).reduce((a, b) => a + b, 0);
-  if (totalAll === 0) return showToast('📭 પહેલેથી ખાલી છે');
-  if (!confirm('⚠️ બધો ડેટા કાઢી નાખવો\n\n• એન્ટ્રી: ' + counts.entries + '\n• વિભાગ રેકોર્ડ: ' + counts.records + '\n• લોન ફોર્મ: ' + counts.loans + '\n• જામીન ફોર્મ: ' + counts.gc + '\n• સંદેશા: ' + counts.messages + '\n• પાર્ટીઓ: ' + counts.parties + '\n• કેટેગરી: ' + counts.categories + '\n• પોતાના વિભાગ: ' + counts.modules + '\n• પાર્ટી/જોનાર લોગિન: ' + counts.users + '\n\nઆ પાછું લાવી શકાશે નહીં!')) return;
-  if (!confirm('ખરેખર બધો ડેટા કાઢી નાખવો છે?\n\nઆ પછી પાછું લાવવાનું હોય તો પહેલા બેકઅપ લઈ લો.\n૩૦ દિવસ સુધી આ ડિવાઇસના રીસાયકલ બિનમાંથી પાછું લાવી શકાશે (બિનમાં સમાય તો).')) return;
-  entries = [];
-  moduleRecords = [];
-  loanForms = [];
-  guarantorChangeForms = [];
-  messages = [];
-  loginHistory = [];
-  parties = [];
-  categories = [];
-  customModules = [];
-  users = users.filter(u => u.role === 'admin');
-  currentModuleId = null;
-  editingLoanForm = null;
-  editingGcForm = null;
-  detailedViewActive = false;
-  expandedPartyGroups.clear();
-  activeFilters.categories.clear();
-  activeFilters.partyName = '';
-  activeFilters.accountType = 'all';
-  persistAll();
-  save(S.messages, messages);
-  save(S.loginHistory, loginHistory);
-  applyLogo();
-  populatePartyList();
-  refreshAllSelects();
-  renderCategoryMultiDropdown();
-  renderSidebarModules();
-  if (typeof renderSettingsModules === 'function') renderSettingsModules();
-  if (typeof renderSettingsLoan === 'function') renderSettingsLoan();
-  if (typeof renderSettingsParties === 'function') renderSettingsParties();
-  if (typeof renderSettingsCategories === 'function') renderSettingsCategories();
-  if (typeof renderSettingsUsers === 'function') renderSettingsUsers();
-  if (typeof renderLoanFormsList === 'function') renderLoanFormsList();
-  if (typeof renderGcFormList === 'function') renderGcFormList();
-  refreshEntryViews();
-  updateTotalEntriesCount();
-  updateDashboard();
-  updateUnreadBadge();
-  if (isParty() || isViewer()) updatePartyDashboard();
-  if (typeof updateUserBadge === 'function') updateUserBadge();
-  if (typeof updateLoanFormBadge === 'function') updateLoanFormBadge();
-  switchView('home');
-  showToast('🗑️ બધો ડેટા ખાલી કર્યો');
+  const localSummary = totalAll ? ('\n\nઆ ડિવાઇસ પર: ' + totalAll + ' રેકોર્ડ') : '';
+  if (!confirm('⚠️ Global Reset — દરેક device અને Supabase cloudમાંથી બધો ledger data કાયમ માટે કાઢવો?\n\nઆમાં દરેક sync name, Party applications, requests અને Party logins આવશે.' + localSummary + '\n\nAdmin login, સંસ્થાની ઓળખ અને settings જળવાશે. બેકઅપમાંથી પાછું લાવ્યા સિવાય Undo નથી.')) return;
+  if (prompt('આ કાયમી resetની ખાતરી માટે RESET લખો:') !== 'RESET') return;
+  if (typeof window.aymGlobalLedgerReset !== 'function') return showToast('❌ Global Reset module તૈયાર નથી. પેજ refresh કરો.');
+  try {
+    await window.aymGlobalLedgerReset();
+  } catch (error) {
+    showToast('❌ Global Reset નિષ્ફળ: ' + String(error && error.message || error));
+  }
 };
 /* ---- an English name is kept in capitals ---------------------------------
    A Party is written in Gujarati, in English, or in a mix. An English name has
@@ -46700,6 +46754,20 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
         if(!partyEmailIdentity(auth,user.email))throw new Error('Verified email required.');
         S.email=nMail(user.email);S.phoneAuthConfig=config;S.phoneAuth=auth;S.emailAuth=auth;await finishPartyCloudLogin(auth);
       }catch(e){phoneAuthRemove();toast(e.message||'Party cloud sign-in failed.');}
+    },
+    clearAfterGlobalReset: function(){
+      ['entries','parties','categories','loanForms','moduleRecords','customModules','messages','guarantorChangeForms'].forEach(function(k){ SET(k, []); });
+      SET('users', (G('users', []) || []).filter(function(u){ return u && u.role === 'admin'; }));
+      loginHistory = [];
+      try { if (window.aymTombReset) window.aymTombReset(); } catch(e) {}
+      try { if (window.aymRecycleReset) window.aymRecycleReset(); } catch(e) {}
+      try { persistAll(); } catch(e) {}
+      window.aymGuarantorDirectory = null;
+      window.aymPartyReadOnlyCloud = false;
+      try { phoneAuthRemove(); } catch(e) {}
+      try { var storageKeys=G('S',{}); if(storageKeys.session)localStorage.removeItem(storageKeys.session); } catch(e) {}
+      try { window.dispatchEvent(new CustomEvent('aym:global-reset')); } catch(e) {}
+      return true;
     },
     applyPartyLiveRow: function(row){
       var cs=G('currentSession');
