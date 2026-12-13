@@ -125,6 +125,31 @@
     return {cfg:cfg,auth:auth,user:user,saved:saved};
   }
 
+  var PARTY_RESET_SEEN_PREFIX = 'aym_global_reset_seen_v1:';
+  async function checkPartyGlobalReset(state, current){
+    var parts=String(current.userId || current.id || '').split(':');
+    if(parts.length<4 || parts[0]!=='cloud')return false;
+    var orgId=String(parts[1]||'');
+    if(!orgId)return false;
+    var response=await fetch(state.cfg.url+'/rest/v1/rpc/aym_read_ledger_reset_epoch',{
+      method:'POST',cache:'no-store',
+      headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json'},
+      body:JSON.stringify({p_organization_id:orgId})
+    });
+    if(!response.ok)return false;
+    var epoch=String(await response.json().catch(function(){return '';} )||'');
+    var seen=null;
+    try{seen=localStorage.getItem(PARTY_RESET_SEEN_PREFIX+orgId);}catch(e){}
+    if(epoch && seen!==epoch){
+      try{localStorage.setItem(PARTY_RESET_SEEN_PREFIX+orgId,epoch);}catch(e){}
+      try{if(window.AYMPO&&typeof window.AYMPO.clearAfterGlobalReset==='function')window.AYMPO.clearAfterGlobalReset();}catch(e){}
+      try{window.location.reload();}catch(e){}
+      return true;
+    }
+    if(seen===null){try{localStorage.setItem(PARTY_RESET_SEEN_PREFIX+orgId,epoch);}catch(e){}}
+    return false;
+  }
+
   var partySyncState = {
     busy: false,
     booted: false,
@@ -160,6 +185,7 @@
     var updated = false;
     try {
       var state = await partyToken(false);
+      if (await checkPartyGlobalReset(state, current)) return false;
       var meta = force ? null : await fetchPartySyncState(state);
       var remotePortalTs = meta && meta.portal_updated_at ? String(meta.portal_updated_at) : '';
       var remoteFormsTs = meta && meta.forms_updated_at ? String(meta.forms_updated_at) : '';
