@@ -237,6 +237,29 @@ check('the in-app Join-QR scanner is gone from the shell', () => {
   assert(/_scanMode = mode === 'entry' \? 'entry' : 'passbook';/.test(html), 'the camera scanner should only keep the member-card modes');
 });
 
+check('the real Cloud Sync initializer inserts QR markup without stringifying its host element', () => {
+  const start = html.indexOf('  function nsJoinUiInit(){');
+  const end = html.indexOf('  /* ---- Join QR: shown right inside Settings', start);
+  assert(start >= 0 && end > start, 'the Cloud Sync initializer must exist');
+  let inserted = null;
+  const cloudConfig = { id: 'jsonbinConfigBlock', nextSibling: null };
+  cloudConfig.parentNode = { insertBefore(node) { inserted = node; return node; } };
+  const sandbox = {
+    document: {
+      getElementById(id) { return id === 'jsonbinConfigBlock' ? cloudConfig : null; },
+      createElement(tag) { return { tagName: tag.toUpperCase(), addEventListener() {}, set innerHTML(value) { this._html = value; }, get innerHTML() { return this._html; } }; }
+    },
+    aymRefreshLoginCopy() {}
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext('(function(){' + html.slice(start, end) + '\nnsJoinUiInit();})();', sandbox, { filename: 'cloud-sync-join-ui.js' });
+  assert(inserted, 'the Join QR panel was not inserted next to Cloud Sync settings');
+  assert(inserted.innerHTML.includes('id="nsJoinQrHost"'), 'the inserted panel lacks the inline QR host');
+  assert(inserted.innerHTML.includes('id="nsJoinQrImage"'), 'the inserted panel lacks the QR image element');
+  assert(!inserted.innerHTML.includes('[object HTMLDivElement]'), 'the DOM host was stringified into the visible panel');
+});
+
 check('the panel keeps the three admin affordances it needs', () => {
   assert(html.includes('id="nsJoinQrBtn"'), 'Create Join QR button must stay');
   assert(html.includes('id="nsJoinFileBtn"'), 'sync-config.json download must stay');
@@ -245,7 +268,7 @@ check('the panel keeps the three admin affordances it needs', () => {
   const joinUiEnd=html.indexOf('function nsJoinQrAvailable(){',joinUiStart);
   const joinUiSource=html.slice(joinUiStart,joinUiEnd);
   assert(joinUiStart >= 0 && joinUiEnd > joinUiStart, 'the Cloud Sync Join panel initializer must exist');
-  assert(/panel\.innerHTML =[\s\S]*?class="ns-join-panel-separator"[\s\S]*?class="ns-join-qr-host"[\s\S]*?<\/div><\/div>' \+[\s\S]*?host\.parentNode\.insertBefore\(panel/.test(joinUiSource), 'Join QR host must be included in the panel HTML before insertion');
+  assert(/panel\.innerHTML =[\s\S]*?class="ns-join-panel-separator"[\s\S]*?class="ns-join-qr-host"[\s\S]*?<\/div><\/div>';\s*host\.parentNode\.insertBefore\(panel, host\.nextSibling\);/.test(joinUiSource), 'Join QR markup must be assigned before the panel is inserted (do not concatenate insertBefore\u2019s returned element into innerHTML)');
   for (const className of ['ns-join-qr-host','ns-join-qr-toolbar','ns-join-qr-live-toggle-label','ns-join-qr-image-wrap','ns-join-qr-image','ns-join-qr-link','ns-join-qr-actions','ns-join-qr-footer-hint']) assert(joinUiSource.includes(className), 'Join QR styling class missing: ' + className);
   assert(!joinUiSource.includes('style='), 'Join QR panel markup should not use inline styles');
   assert(/\.ns-join-qr-host\s*\{[^}]*margin-top:\s*10px;[^}]*background:\s*#fff/.test(html), 'Join QR host CSS should preserve its panel appearance');
