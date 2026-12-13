@@ -12,6 +12,8 @@ const worker = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
 
 assert.match(html, /<meta name="color-scheme" content="light">/, 'phone browsers must not force a dark page palette');
 assert.match(html, /id="aym-mobile-compatibility"/, 'the final head contains the mobile CSS compatibility layer');
+assert.match(html, /body\.ns2026\s+#app:not\(\.is-hidden\)\s*>\s*\.header\s+\.logo\s+\.icon\s*\{\s*display:flex!important/, "the mobile header reveals the organization's logo beside its name");
+assert.match(html, /\.header\s+\.logo\s+\.icon\s+img\s*\{[^}]*object-fit:contain!important/, 'the whole logo is visible without being cropped in the compact mark');
 assert.doesNotMatch(html, /#app\[style\*=["']display:\s*block/, 'the visible mobile app frame is not gated on an unset inline display style');
 assert.ok((html.match(/body\.ns2026\s+#app:not\(\.is-hidden\)/g) || []).length >= 6, 'mobile frame and scroll-container rules activate when login removes the app hidden class');
 assert.doesNotMatch(html, /body\.ns2026\.ns-mpage\s+#wsDock\s*\{\s*display\s*:\s*none\s*!important/, 'mobile pages keep the bottom dock available');

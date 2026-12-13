@@ -51527,6 +51527,26 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
     margin:0!important;padding:0!important;overflow:hidden!important;background:#f3f7f4!important
   }
 
+  /* Keep the organization's built-in/uploaded logo beside its name on phones. */
+  body.ns2026 #app:not(.is-hidden) > .header .logo{gap:9px!important;min-width:0!important}
+  body.ns2026 #app:not(.is-hidden) > .header .logo .icon{
+    display:flex!important;box-sizing:border-box!important;flex:0 0 42px!important;width:42px!important;height:42px!important;
+    padding:2px!important;border:1px solid #dce6df!important;border-radius:12px!important;background:#fff!important;
+    color:#0e7569!important;box-shadow:0 2px 8px rgba(6,42,37,.14)!important
+  }
+  body.ns2026 #app:not(.is-hidden) > .header .logo .icon img{
+    display:block!important;width:100%!important;height:100%!important;padding:2px!important;box-sizing:border-box!important;
+    object-fit:contain!important;border-radius:9px!important;animation:none!important
+  }
+  body.ns2026 #app:not(.is-hidden) > .header .logo .brand{
+    min-width:0!important;flex:1 1 auto!important;text-align:left!important;align-items:flex-start!important
+  }
+  body.ns2026 #app:not(.is-hidden) > .header .logo .brand .title{
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;
+    max-width:100%!important;white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;
+    font-size:clamp(.76rem,3.8vw,.92rem)!important;line-height:1.16!important;overflow-wrap:anywhere!important
+  }
+
   /* Sign-in fills the phone too; only its contents scroll on short screens. */
   body.ns2026 #loginOverlay.login-overlay{
     position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;inset:0!important;width:100vw!important;height:var(--aym-visible-height,100vh)!important;height:var(--aym-visible-height,100dvh)!important;
