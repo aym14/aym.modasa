@@ -14,8 +14,9 @@ assert.match(html, /<meta name="color-scheme" content="light">/, 'phone browsers
 assert.match(html, /id="aym-mobile-compatibility"/, 'the final head contains the mobile CSS compatibility layer');
 assert.match(html, /body\.ns2026\s+#app:not\(\.is-hidden\)\s*>\s*\.header\s+\.logo\s+\.icon\s*\{\s*display:flex!important/, "the mobile header reveals the organization's logo beside its name");
 assert.match(html, /\.header\s+\.logo\s+\.icon\s+img\s*\{[^}]*object-fit:contain!important/, 'the whole logo is visible without being cropped in the compact mark');
-assert.match(html, /<div class="brand-title-line"><span class="title" id="logoTitle">[\s\S]*?<\/span><span class="aym-ver-chip" id="aymVerChip"/, 'the version chip follows the organization name in the same inline title flow');
-assert.match(html, /brand-title-line\s+\.aym-ver-chip\s*\{\s*display:inline-flex!important;align-items:center!important;margin-left:10px!important/, 'the version chip keeps the approved breathing space after the name');
+assert.match(html, /<div class="brand-title-line"><span class="title" id="logoTitle">[\s\S]*?<span class="brand-title-suffix"><span class="brand-title-last">Modasa<\/span><span class="aym-ver-chip" id="aymVerChip"/, 'the final organization-name word and version chip share a no-wrap inline group');
+assert.match(html, /brand-title-line\s+\.brand-title-suffix\s*\{\s*display:inline-flex!important;align-items:baseline!important;gap:8px!important;white-space:nowrap!important/, 'the version chip keeps the approved breathing space beside Modasa');
+assert.match(html, /body\.ns2026\s+#app:not\(\.is-hidden\)\s*>\s*\.header\s+\.logo\s+\.brand\s+\.title\s*\{\s*display:inline!important/, 'the final mobile title override stays inline so the version chip can sit after Modasa');
 assert.doesNotMatch(html, /#app\[style\*=["']display:\s*block/, 'the visible mobile app frame is not gated on an unset inline display style');
 assert.ok((html.match(/body\.ns2026\s+#app:not\(\.is-hidden\)/g) || []).length >= 6, 'mobile frame and scroll-container rules activate when login removes the app hidden class');
 assert.doesNotMatch(html, /body\.ns2026\.ns-mpage\s+#wsDock\s*\{\s*display\s*:\s*none\s*!important/, 'mobile pages keep the bottom dock available');
