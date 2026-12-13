@@ -72,8 +72,8 @@ check('one switch shows the step’s actions', () => {
 check('every step names its own actions', () => {
   const wanted = [
     ['the login step', /setActions\(r,'reg'\)/],
-    ['registration step 1', /main\.onclick=function\(\)\{verifyRegistrationMobile\(root,this\);\};\s*\n\s*setActions\(root,'set'\)/],
-    ['the registration form', /main\.onclick=function\(\)\{submitRegistrationFormStep\(root,this\);\};\s*\n\s*setActions\(root,'set'\)/],
+    ['registration step 1', /main\.onclick=function\(\)\{verifyRegistrationMobile\(root,this\);\};\s*\n\s*setActions\(root,''\)/],
+    ['the registration form', /main\.onclick=function\(\)\{submitRegistrationFormStep\(root,this\);\};\s*\n\s*setActions\(root,''\)/],
     ['the e-mail OTP + password step', /main\.onclick=function\(\)\{completeRegistrationStep\(root,this\);\};\s*\n\s*setActions\(root,'reg'\)/],
     ['the reset start', /main\.onclick=function\(\)\{sendOtp\(root,this\);\};setActions\(root,'reg'\)/],
     ['the reset OTP step', /main\.onclick=function\(\)\{verifyOtp\(root,this\);\};setActions\(root,''\)/],
