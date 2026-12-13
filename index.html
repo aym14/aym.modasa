@@ -10403,15 +10403,13 @@ body.ns2026 #wsDock button{position:relative}
 /* ---------- Mobile: every function opens as its own full-screen page ----------
    On phones (and small tablets) any non-root view becomes a separate
    full-screen page of its own: white, edge-to-edge, with a sticky page
-   header (Back button + page title) and the bottom dock hidden. Root
-   pages (home / party dashboard) keep the dock as before. Combined with
-   the full-page modals above, every function a user opens on mobile is
-   a full-screen page. Desktop is unchanged. */
+   header (Back button + page title). The bottom dock remains pinned and
+   reachable while the page content scrolls beneath it. Desktop is unchanged. */
 .ns-pagebar{display:none}
 @media (max-width:1023.98px){
-  body.ns2026.ns-mpage #wsDock{display:none!important}
   body.ns2026.ns-mpage .ns-online-pill{bottom:16px!important}
   body.ns2026.ns-mpage .view-section.active{min-height:100dvh}
+  body.ns2026.ns-fullscreen-view #app .view-section.active{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
   body.ns2026 .view-section.active .ns-pagebar{
     display:none;
   }
@@ -11395,7 +11393,7 @@ input[id^="gcOldG"][id$="Replace"]:checked{ background-color: #E65100 !important
  હેડરની પાછળ સંતાઈ જાય (આ સુધારો બધા મોડલને લાગુ પડે) */
   @media (max-width:1023.98px){
     body.ns2026 .modal-overlay, body.ns2026 .entry-modal-overlay{ z-index:1500!important; }
-    body.ns2026 .ns-dock, body.ns2026 #wsDock{ z-index:1400!important; }
+    body.ns2026 .ns-dock, body.ns2026 #wsDock{ z-index:1460!important; }
     body #toastContainer{ z-index:1600!important; }
   }
   @media (max-width:1023.98px){
@@ -49279,8 +49277,6 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
   body.ns-fullscreen-view #app .sidebar,
   body.ns-fullscreen-view #app .sidebar-backdrop,
   body.ns-fullscreen-view #app .sidebar-toggle,
-  body.ns-fullscreen-view #app #wsDock,
-  body.ns-fullscreen-view #app .ws-mobile-nav,
   body.ns-fullscreen-view #app .ns-online-pill {
     display: none !important;
   }
