@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const tomb = fs.readFileSync(path.join(root, 'modules/aym-v113.js'), 'utf8');
 const partyCloud = fs.readFileSync(path.join(root, 'party-cloud.js'), 'utf8');
-const sql = fs.readFileSync(path.join(root, 'supabase/migrations/202612090002_aym_global_ledger_reset.sql'), 'utf8');
+const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261213164707_aym_global_ledger_reset.sql'), 'utf8');
 
 assert(/create or replace function public\.aym_global_ledger_reset\(p_organization_id uuid\)/i.test(sql), 'organization-scoped reset RPC exists');
 assert(/m\.auth_user_id = actor[\s\S]*m\.role = 'admin'[\s\S]*m\.is_active = true/i.test(sql), 'reset is restricted to the active Admin membership');
