@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+R3Gx9T71y9gaBPiWorQavjlYAAqCeg/KMce3/J/QdE=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-/xfiJt/akYYs+v6zKAGYyICwJUbr7atNJHQ9kfMrdbE=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2GUEILPIdYMy18FtBsXfOslIv3ebGD0PcBvFL0zkxm4=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-o4DTGpcb/A6kZY3ZUwQrWgVv+SESIZfWZ1uB7i6iOHI=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-qNX3EJPX876HgV2LB5FsejplM21dMOEcuJ2G5tTqw/4=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs=' 'sha256-yfdLloaqxI8AhP1090aZ3+bwVuuR781w+Cj3kAAyQu4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+R3Gx9T71y9gaBPiWorQavjlYAAqCeg/KMce3/J/QdE=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-/xfiJt/akYYs+v6zKAGYyICwJUbr7atNJHQ9kfMrdbE=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2GUEILPIdYMy18FtBsXfOslIv3ebGD0PcBvFL0zkxm4=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-RRMxxNgTeTTHoIg5WMwYrEf5iHGdQ2EZPhQqh0gCWvs=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-o4DTGpcb/A6kZY3ZUwQrWgVv+SESIZfWZ1uB7i6iOHI=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-qNX3EJPX876HgV2LB5FsejplM21dMOEcuJ2G5tTqw/4=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-storage-warning-styles">
 #aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .aym-storage-warn__icon{margin-top:2px}
@@ -12491,8 +12491,8 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="logo" id="headerLogo">
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
-<span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span>
-<span class="sub"><span class="aym-sub-text">Smart Ledger</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.178</span></span>
+<div class="brand-title-line"><span class="title" id="logoTitle">Ansar Yuva Mandal - Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.178</span></div>
+<span class="sub"><span class="aym-sub-text">Smart Ledger</span></span>
 </div>
 </div>
 <div class="header-actions"><button type="button" class="ws-launch" id="wsOpenSearch" aria-label="વિકલ્પ શોધો" aria-haspopup="dialog"><i class="fas fa-search" aria-hidden="true"></i><span class="ws-search-label">વિકલ્પ શોધો</span><kbd>Ctrl K</kbd></button>
@@ -33361,14 +33361,14 @@ var APP = { version: '1.2.178', code: 178 };
   .aym-ver-dot{width:8px;height:8px;border-radius:50%;background:#22A06B;display:inline-block;margin-left:auto;flex:0 0 8px}
   .aym-ver-dot.has-update{background:#D9A62E;box-shadow:0 0 0 3px rgba(217,166,46,.22)}
   /* જ્યાં “SMART LEDGER” છુપાય ત્યાં પણ વર્ઝન દેખાવું જોઈએ */
-  body.ns2026 .header .logo .brand .sub:has(.aym-ver-chip),body.ns2026 .header .logo .brand .sub.aym-has-version-chip{
-    display:flex!important;align-items:center;gap:6px;max-width:100%;
+  body.ns2026 .header .logo .brand .brand-title-line:has(.aym-ver-chip),body.ns2026 .header .logo .brand .brand-title-line.aym-has-version-chip{
+    display:block!important;max-width:100%;
   }
-  .header .logo .brand .sub .aym-ver-chip{margin-left:0}
+  .header .logo .brand .brand-title-line .aym-ver-chip{margin-left:10px}
   @media (max-width:360px){
     .aym-ver-chip{font-size:var(--fs-micro,.625rem);padding:2px 8px;margin-left:0}
     .aym-sub-text{display:none!important}
-    body.ns2026 .header .logo .brand .sub:has(.aym-ver-chip),body.ns2026 .header .logo .brand .sub.aym-has-version-chip{display:flex!important;margin-top:3px!important}
+    body.ns2026 .header .logo .brand .brand-title-line:has(.aym-ver-chip),body.ns2026 .header .logo .brand .brand-title-line.aym-has-version-chip{display:block!important;margin-top:0!important}
     .aym-ver-nav{margin:10px 4px 4px;padding:8px 10px;font-size:11.5px}
   }
   /* ---- v1.2.150 · the Party's main page, tidied --------------------------
@@ -33389,7 +33389,7 @@ var APP = { version: '1.2.178', code: 178 };
   body:has(#viewPartyDashboard.active),body.aym-party-dashboard-active .ws-pagebar #accountTabsHome{display:none!important}
   body .header .logo .brand{overflow:visible!important;min-width:0!important}
   body .header .logo .brand .sub{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:nowrap!important;overflow:visible!important;white-space:nowrap!important;max-width:none!important}
-  body .header .logo .brand .sub .aym-ver-chip{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}
+  body .header .logo .brand .brand-title-line .aym-ver-chip{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}
   @media (max-width:1023.98px){
     body .header .logo .brand .title{-webkit-line-clamp:2!important;line-clamp:2!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;white-space:normal!important;overflow-wrap:anywhere!important}
     body .header .logo .brand .sub .aym-sub-text{display:none!important}
@@ -51541,6 +51541,17 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   body.ns2026 #app:not(.is-hidden) > .header .logo .brand{
     min-width:0!important;flex:1 1 auto!important;text-align:left!important;align-items:flex-start!important
   }
+  body.ns2026 #app:not(.is-hidden) > .header .logo .brand-title-line{
+    display:block!important;width:100%!important;max-width:100%!important;overflow:visible!important;line-height:1.2!important
+  }
+  body.ns2026 #app:not(.is-hidden) > .header .logo .brand-title-line .title{
+    display:inline!important;max-width:100%!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+    -webkit-line-clamp:unset!important;line-clamp:none!important;vertical-align:baseline!important
+  }
+  body.ns2026 #app:not(.is-hidden) > .header .logo .brand-title-line .aym-ver-chip{
+    display:inline-flex!important;align-items:center!important;margin-left:10px!important;vertical-align:middle!important;
+    white-space:nowrap!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important
+  }
   body.ns2026 #app:not(.is-hidden) > .header .logo .brand .title{
     display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;
     max-width:100%!important;white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;
@@ -55353,7 +55364,7 @@ body #settingsAccounts .aq-group-hint {
     }
   }
   function sync() {
-    var versionSubs = document.querySelectorAll('.header .logo .brand .sub');
+    var versionSubs = document.querySelectorAll('.header .logo .brand .brand-title-line');
     for (var i = 0; i < versionSubs.length; i++) mark(versionSubs[i], 'aym-has-version-chip', !!versionSubs[i].querySelector('.aym-ver-chip'));
     var autoRows = document.querySelectorAll('#settingsModal .cloud-config .field-row');
     for (var j = 0; j < autoRows.length; j++) mark(autoRows[j], 'aym-has-auto-sync-toggle', !!autoRows[j].querySelector('.auto-sync-toggle'));
