@@ -9,7 +9,7 @@
  *   - the login card paints the deep-green accent palette (--cn-teal family) again, read from
  *     computed styles so the app's global !important cascade cannot silently neutralise it;
  *   - the white framed login logo stays 104px;
- *   - the Party registration dialog paints green (step badge, primary button, link).
+ *   - the Party registration flow paints green and exposes its E+H navigation (back, dots, close).
  *
  * Run: node tools/auth-palette.test.cjs          (jsdom required)
  */
@@ -98,23 +98,25 @@ if (logo) {
 /* Party mobile login + registration dialog — the user wants its green back. */
 try {
   w.eval(partyAuth);
-  w.AYMPartyPasswordLogin.register('9016674770');
+  w.AYMPartyPasswordLogin.register('');
   const overlay = d.getElementById('aymMobileEmailOtpOverlay');
   if (!overlay) fail('party registration dialog did not render');
-  const step = overlay && overlay.querySelector('.step-pill');
-  if (!step || !step.textContent.trim()) fail('party registration step badge did not render');
-  if (step) {
-    const cs = w.getComputedStyle(step);
-    assertGreen('party registration step badge', 'color', cs.color);
-    /* #e0f2ef is a pale mint — too low-saturation for the hue check — so pin it exactly. */
-    if (cs.backgroundColor !== 'rgb(224, 242, 239)') fail('party registration step badge background changed: ' + cs.backgroundColor);
+  const card = overlay && overlay.querySelector('.card[data-reg-flow="1"]');
+  const head = card && card.querySelector('.reg-head');
+  if (!head) fail('E+H registration header did not render');
+  if (head) {
+    if (head.querySelector('[data-reg-back]')?.textContent.trim() !== '← લોગિન') fail('first registration step must return to login');
+    if (!head.querySelectorAll('.reg-dots i').length) fail('registration progress dots missing');
+    if (!head.querySelector('[data-reg-close]')) fail('registration close (✕) missing');
   }
+  const stepWrap = overlay && overlay.querySelector('.step-wrap');
+  if (!stepWrap || w.getComputedStyle(stepWrap).display !== 'none') fail('the old step pill must be hidden on registration');
   const main = overlay && overlay.querySelector('[data-main]');
   if (!main) fail('party registration primary button missing');
   if (main) assertGreen('party registration primary button', 'backgroundColor', w.getComputedStyle(main).backgroundColor);
   const set = overlay && overlay.querySelector('[data-set]');
-  if (!set) fail('party registration forgotten-password link missing');
-  if (set) assertGreen('party registration forgotten-password link', 'color', w.getComputedStyle(set).color);
+  if (!set || !set.hidden) fail('forgot-password must not be offered inside registration');
+  if (!overlay.querySelector('.reg-foot-hint')) fail('Esc / phone-back hint missing');
 } catch (e) {
   fail('party registration dialog could not be exercised: ' + e.message);
 }

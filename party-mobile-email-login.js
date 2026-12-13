@@ -2,7 +2,8 @@
 (function(){
   'use strict';
   var overlayId='aymMobileEmailOtpOverlay';
-  var state={mobile:'',email:'',config:null,emailSession:null,regForm:null,partyRef:''};
+  var suppressRegistrationPop=false;
+  var state={mobile:'',email:'',config:null,emailSession:null,regForm:null,partyRef:'',regCandidates:[],regNav:null};
   function partyAuthRead(){
     try{if(typeof window.aymPartyAuthRead==='function')return window.aymPartyAuthRead();}catch(e){}
     var value=null;try{value=JSON.parse(sessionStorage.getItem('aym_phone_auth_v1')||'null');}catch(e){}
@@ -32,7 +33,7 @@
   }
   function overlayCss(){
     var s='#'+overlayId;
-    return '<style>'+s+'{position:fixed;inset:0;z-index:2147483000;background:#10201f99;display:grid;place-items:center;padding:16px;font-size:15px;font-family:var(--font,system-ui,sans-serif);line-height:1.55;color:#24332f}'+s+' .card{box-sizing:border-box;width:min(480px,100%);max-height:92vh;overflow-y:auto;background:var(--white,#f7faf8);border:1px solid var(--line-soft,rgba(0,0,0,.09));border-radius:var(--radius,18px);padding:22px;box-shadow:var(--elev-3,0 18px 44px -10px rgba(0,0,0,.45))}'+s+' h2{margin:0 0 8px;font-size:1.22rem}'+s+' p{line-height:1.5;color:#5b6b64;margin:6px 0}'+s+' label{display:block;font-weight:700;margin:11px 0 5px;font-size:14px}'+s+' input,'+s+' textarea{box-sizing:border-box;width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--line-input,#75908a);border-radius:var(--radius-sm,10px);background:var(--white,#fff);font:inherit;transition:border-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1)}'+s+' textarea{min-height:66px;resize:vertical}'+s+' .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;align-items:center}'+s+' button{border:0;border-radius:var(--radius-sm,10px);padding:11px 15px;min-height:44px;font-weight:750;cursor:pointer;background:#087f70;color:white;font:inherit;touch-action:manipulation;transition:background-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1),transform .17s cubic-bezier(.2,.7,.3,1)}'+s+' button.secondary{background:#e7eeea;color:#263b34}'+s+' button.link{background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px}'+s+' button.link.party-login-email-door{padding-left:0}'+s+' button:disabled{opacity:.55;cursor:wait;box-shadow:none;transform:none;filter:saturate(.55)}'+s+' .error{color:#a33131;min-height:1.4em;margin-top:8px;overflow-wrap:anywhere;font-weight:600}'+s+' .error.is-success{color:#087f70}'+s+' .note{font-size:13px}'+s+' .step-pill{display:inline-block;background:#e0f2ef;color:#065f53;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}'+s+' .verified-box{background:#e6f6f3;border:1px solid #b3e2d9;color:#0b5d51;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;margin:8px 0}'+s+' button:hover{background:#067063}'+s+' button.secondary:hover{background:#d9e6e0}'+s+' button.link:hover{color:#035148;text-decoration:none}'+s+' button:active{transform:translateY(1px) scale(.99)}'+s+' input:focus,'+s+' textarea:focus{outline:none;border-color:#087f70;box-shadow:0 0 0 3px rgba(8,127,112,.16)}'+s+' button:focus-visible,'+s+' input:focus-visible,'+s+' textarea:focus-visible,'+s+' a:focus-visible{outline:2px solid #087f70;outline-offset:2px}@media (hover:hover){'+s+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(4,80,70,.26)}}@media (prefers-reduced-motion:reduce){'+s+' button,'+s+' button:hover,'+s+' input,'+s+' textarea{transition:none !important;transform:none !important}}'+ACTION_CSS+'</style>';
+    return '<style>'+s+'{position:fixed;inset:0;z-index:2147483000;background:#10201f99;display:grid;place-items:center;padding:16px;font-size:15px;font-family:var(--font,system-ui,sans-serif);line-height:1.55;color:#24332f}'+s+' .card{box-sizing:border-box;width:min(480px,100%);max-height:92vh;overflow-y:auto;background:var(--white,#f7faf8);border:1px solid var(--line-soft,rgba(0,0,0,.09));border-radius:var(--radius,18px);padding:22px;box-shadow:var(--elev-3,0 18px 44px -10px rgba(0,0,0,.45))}'+s+' h2{margin:0 0 8px;font-size:1.22rem}'+s+' p{line-height:1.5;color:#5b6b64;margin:6px 0}'+s+' label{display:block;font-weight:700;margin:11px 0 5px;font-size:14px}'+s+' input,'+s+' textarea{box-sizing:border-box;width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--line-input,#75908a);border-radius:var(--radius-sm,10px);background:var(--white,#fff);font:inherit;transition:border-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1)}'+s+' textarea{min-height:66px;resize:vertical}'+s+' .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;align-items:center}'+s+' button{border:0;border-radius:var(--radius-sm,10px);padding:11px 15px;min-height:44px;font-weight:750;cursor:pointer;background:#087f70;color:white;font:inherit;touch-action:manipulation;transition:background-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1),transform .17s cubic-bezier(.2,.7,.3,1)}'+s+' button.secondary{background:#e7eeea;color:#263b34}'+s+' button.link{background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px}'+s+' button.link.party-login-email-door{padding-left:0}'+s+' button:disabled{opacity:.55;cursor:wait;box-shadow:none;transform:none;filter:saturate(.55)}'+s+' .error{color:#a33131;min-height:1.4em;margin-top:8px;overflow-wrap:anywhere;font-weight:600}'+s+' .error.is-success{color:#087f70}'+s+' .note{font-size:13px}'+s+' .step-pill{display:inline-block;background:#e0f2ef;color:#065f53;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}'+s+' .verified-box{background:#e6f6f3;border:1px solid #b3e2d9;color:#0b5d51;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;margin:8px 0}'+s+' button:hover{background:#067063}'+s+' button.secondary:hover{background:#d9e6e0}'+s+' button.link:hover{color:#035148;text-decoration:none}'+s+' button:active{transform:translateY(1px) scale(.99)}'+s+' input:focus,'+s+' textarea:focus{outline:none;border-color:#087f70;box-shadow:0 0 0 3px rgba(8,127,112,.16)}'+s+' button:focus-visible,'+s+' input:focus-visible,'+s+' textarea:focus-visible,'+s+' a:focus-visible{outline:2px solid #087f70;outline-offset:2px}@media (hover:hover){'+s+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(4,80,70,.26)}}@media (prefers-reduced-motion:reduce){'+s+' button,'+s+' button:hover,'+s+' input,'+s+' textarea{transition:none !important;transform:none !important}}'+ACTION_CSS+REG_CSS+'</style>';
   }
   /* દરેક પગથિયે ફક્ત એનાં જ બટન (v1.2.183 — વિકલ્પ D).
      કાર્ડમાં ચારેય બટન હંમેશા DOM માં રહે, પણ `.actions` માં દેખાય ફક્ત ત્રણ:
@@ -47,6 +48,25 @@
     '.actions button[data-action][data-active="1"]:hover{background:transparent;color:#035148;text-decoration:none;box-shadow:none}',
     '@media (max-width:520px){.actions button[data-main]{width:100%;flex:1 1 100%}}'
   ].map(function (rule) { return '#' + overlayId + ' ' + rule; }).join('');
+  var REG_CSS = [
+    '#' + overlayId + ' .card[data-reg-flow="1"]{padding-top:14px}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .step-wrap{display:none}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-height:36px}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-back{border:0;border-radius:8px;background:transparent;color:#087064;padding:6px 8px;font:inherit;font-size:13px;font-weight:750;line-height:1.2;cursor:pointer;white-space:nowrap}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-back:hover,' + '#' + overlayId + ' .card[data-reg-flow="1"] .reg-close:hover{background:#e7eeea}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-dots{display:flex;justify-content:center;align-items:center;gap:6px;flex:1}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-dots i{display:block;width:7px;height:7px;border-radius:99px;background:#cbd8d2}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-dots i.done{background:#7fbdb0}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-dots i.now{width:18px;background:#087f70}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-close{width:35px;height:35px;border:0;border-radius:9px;background:transparent;color:#314a41;font-size:19px;cursor:pointer}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .actions{display:flex;flex-direction:column;align-items:stretch;gap:4px}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .actions [data-cancel]{display:none}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .actions [hidden]{display:none!important}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .actions [data-main]{order:2;width:100%;min-width:0;flex:1 1 100%}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .actions [data-action][data-active="1"]{order:1;align-self:flex-start}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-foot-hint{margin:9px 0 0;text-align:center;color:#788780;font-size:11px}',
+    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-foot-hint kbd{font:inherit;background:#eef3f1;border-radius:4px;padding:1px 4px}'
+  ].join('');
   /* બટન દેખાડવાનો એક જ રસ્તો — `hidden` થી નહીં, `data-active` થી. */
   function setActions(root, active) {
     if (!root) return;
@@ -70,9 +90,9 @@
     var partyPassword=r.querySelector('#aymPartyPassword');partyPassword.minLength=6;partyPassword.maxLength=128;
     var fields=r.querySelector('.fields');
     if(fields)fields.insertAdjacentHTML('beforeend','<button type="button" class="link party-login-email-door" data-email-door>ઈમેલથી લોગિન કરવું છે?</button>');
-    r.addEventListener('click',function(e){if(e.target===r||e.target.closest('[data-cancel]'))remove();});
+    r.addEventListener('click',function(e){if(e.target===r||e.target.closest('[data-cancel]')){if(state.regNav&&state.regNav.active&&state.regNav.root===r)closeRegistration(r,true);else remove();}});
     r.addEventListener('keydown',function(e){
-      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();remove();return;}
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(state.regNav&&state.regNav.active&&state.regNav.root===r)closeRegistration(r,true);else remove();return;}
       if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&e.target&&e.target.tagName==='INPUT'){
         var main=r.querySelector('[data-main]');
         if(main&&!main.hidden&&!main.disabled){e.preventDefault();main.click();}
@@ -156,6 +176,116 @@
     var wrap=root.querySelector('.step-wrap');
     if(!wrap)return;
     wrap.innerHTML=text?'<span class="step-pill">'+esc(text)+'</span>':'';
+  }
+  function registrationStage(root,stage){
+    var nav=state.regNav;
+    if(!nav||!nav.active||nav.root!==root){
+      nav={active:true,root:root,flow:String(Date.now())+'-'+Math.random().toString(36).slice(2),stage:'',depth:0,supported:!!(window.history&&typeof window.history.pushState==='function')};
+      state.regNav=nav;
+    }
+    if(nav.stage!==stage){
+      if(nav.supported){
+        try{
+          var nextDepth=nav.depth+1;
+          var entry=window.history.state&&typeof window.history.state==='object'?Object.assign({},window.history.state):{};
+          entry.aymPartyRegistration={flow:nav.flow,stage:stage,depth:nextDepth};
+          window.history.pushState(entry,'',window.location.href);
+          nav.depth=nextDepth;
+        }catch(_){nav.supported=false;}
+      }
+      nav.stage=stage;
+    }
+    paintRegistrationChrome(root,stage);
+  }
+  function paintRegistrationChrome(root,stage){
+    var card=root&&root.querySelector('.card');if(!card)return;
+    card.setAttribute('data-reg-flow','1');
+    var head=card.querySelector('.reg-head');
+    if(!head){
+      head=document.createElement('div');head.className='reg-head';
+      head.innerHTML='<button type="button" class="reg-back" data-reg-back>← લોગિન</button><span class="reg-dots" aria-label="રજિસ્ટ્રેશન પ્રગતિ"></span><button type="button" class="reg-close" data-reg-close aria-label="રજિસ્ટ્રેશન બંધ કરો">✕</button>';
+      var wrap=card.querySelector('.step-wrap');
+      card.insertBefore(head,wrap||card.firstChild);
+      head.querySelector('[data-reg-back]').onclick=function(){registrationBack(root);};
+      head.querySelector('[data-reg-close]').onclick=function(){closeRegistration(root,true);};
+    }
+    var back=head.querySelector('[data-reg-back]');
+    if(back)back.textContent=stage==='mobile'?'← લોગિન':'← પાછળ';
+    var current=stage==='otp'?2:stage==='form'?1:0;
+    var dots=head.querySelector('.reg-dots');
+    if(dots)dots.innerHTML=[0,1,2].map(function(i){var cls=i<current?'done':i===current?'now':'';return '<i class="'+cls+'"></i>';}).join('');
+    var actions=card.querySelector('.actions');
+    if(actions&&!card.querySelector('.reg-foot-hint')){
+      var hint=document.createElement('p');hint.className='reg-foot-hint';hint.innerHTML=state.regNav&&state.regNav.supported?'↩ બંધ કરવા <kbd>Esc</kbd> કે ફોનનું ← પણ ચાલશે':'↩ બંધ કરવા <kbd>Esc</kbd> દબાવો';
+      actions.insertAdjacentElement('afterend',hint);
+    }
+  }
+  function captureRegistrationForm(root){
+    if(!root||!root.querySelector('#aymRegName'))return;
+    var f=state.regForm||{};
+    f.name=String((root.querySelector('#aymRegName')||{}).value||'').trim();
+    f.fatherName=String((root.querySelector('#aymRegFather')||{}).value||'').trim();
+    f.birthDate=String((root.querySelector('#aymRegBirth')||{}).value||'').trim();
+    f.address=String((root.querySelector('#aymRegAddress')||{}).value||'').trim();
+    f.occupation=String((root.querySelector('#aymRegOccupation')||{}).value||'').trim();
+    f.email=String((root.querySelector('#aymRegEmail')||{}).value||'').trim().toLowerCase();
+    f.mobile=state.mobile;
+    f.partyRef=state.partyRef;
+    state.regForm=f;
+  }
+  function closeRegistration(root,rewind){
+    var nav=state.regNav;
+    if(nav&&nav.active&&nav.root===root){
+      var depth=nav.depth||0;
+      nav.active=false;nav.root=null;
+      if(rewind&&nav.supported&&depth>0){
+        suppressRegistrationPop=true;
+        try{window.history.go(-depth);}catch(_){suppressRegistrationPop=false;}
+        window.setTimeout(function(){suppressRegistrationPop=false;},700);
+      }
+    }
+    remove();
+  }
+  function renderRegistrationStage(root,stage){
+    var nav=state.regNav;
+    if(nav&&nav.root===root)nav.stage=stage;
+    if(stage==='mobile')startRegistrationFlow(root,state.mobile||'',true);
+    else if(stage==='choose')renderPartyChooser(root,state.mobile||'',state.regCandidates||[]);
+    else if(stage==='form')renderRegistrationFormStep(root);
+    else if(stage==='otp')renderRegistrationPasswordStep(root);
+    else closeRegistration(root,false);
+  }
+  function registrationBack(root){
+    var nav=state.regNav;if(!nav||!nav.active)return;
+    captureRegistrationForm(root);
+    if(nav.supported&&nav.depth>0){
+      try{window.history.back();return;}catch(_){nav.supported=false;}
+    }
+    if(nav.stage==='mobile'){closeRegistration(root,false);return;}
+    if(nav.stage==='otp'){renderRegistrationStage(root,'form');return;}
+    if(nav.stage==='form'&&(state.regCandidates||[]).length){renderRegistrationStage(root,'choose');return;}
+    renderRegistrationStage(root,'mobile');
+  }
+  function registrationPopstate(event){
+    var nav=state.regNav;
+    if(suppressRegistrationPop){suppressRegistrationPop=false;event.stopImmediatePropagation();return;}
+    if(!nav||!nav.active)return;
+    event.stopImmediatePropagation();
+    captureRegistrationForm(nav.root);
+    var marker=event.state&&event.state.aymPartyRegistration;
+    if(marker&&marker.flow===nav.flow){
+      nav.depth=Number(marker.depth)||0;
+      nav.stage=String(marker.stage||'mobile');
+      renderRegistrationStage(nav.root,nav.stage);
+      return;
+    }
+    /* Back from the first registration step reaches the ordinary login page, not
+       the app's separate view-history handler. */
+    closeRegistration(nav.root,false);
+  }
+  if(!window.__aymPartyRegistrationPopstate){
+    window.__aymPartyRegistrationPopstate=true;
+    window.addEventListener('popstate',registrationPopstate,true);
   }
   async function postJson(url,headers,body){
     var response=await fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body)});
@@ -363,7 +493,8 @@
   /* ======================================================================
      NEW 3-STEP PARTY REGISTRATION FLOW (Mobile Verify -> Form -> Email OTP + Password)
      ====================================================================== */
-  function startRegistrationFlow(root,prefillMobile){
+  function startRegistrationFlow(root,prefillMobile,preserveDraft){
+    if(!preserveDraft){state.regForm=null;state.regCandidates=[];}
     state.partyRef='';
     showError(root,'');
     setStepBadge(root,'સ્ટેપ 1 / 3 — મોબાઇલ વેરિફિકેશન');
@@ -372,14 +503,17 @@
       '<p class="note">એડમિને તમારી પાર્ટીમાં લખેલો 10 અંકનો મોબાઇલ નંબર નાખીને સૌ પ્રથમ વેરિફાઇ કરો.</p>'+
       '<label for="aymRegMobile">મોબાઇલ નંબર *</label>'+
       '<input id="aymRegMobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10 અંકનો મોબાઇલ નંબર" value="'+esc(prefillMobile||'')+'">';
+    state.mobile=norm(prefillMobile)||state.mobile||'';
+    state.regCandidates=[];
+    registrationStage(root,'mobile');
     var regBtn=root.querySelector('[data-reg]');if(regBtn)regBtn.hidden=true;
-    var setBtn=root.querySelector('[data-set]');
-    if(setBtn){setBtn.hidden=false;setBtn.textContent='પાસવર્ડ ભૂલાયો?';setBtn.onclick=function(){var mEl=root.querySelector('#aymRegMobile');startOtpFlow(root,mEl?mEl.value:'');};}
+    var setBtn=root.querySelector('[data-set]');if(setBtn)setBtn.hidden=true;
     var main=root.querySelector('[data-main]');
+    main.hidden=false;
     main.disabled=false;
     main.textContent='મોબાઇલ વેરિફાઇ કરો';
     main.onclick=function(){verifyRegistrationMobile(root,this);};
-    setActions(root,'set');
+    setActions(root,'');
     retranslate(root);
     setTimeout(function(){var el=root.querySelector('#aymRegMobile');if(el)el.focus();},25);
   }
@@ -391,7 +525,10 @@
      OTP to that record's e-mail still has to arrive before anything is written. */
   function renderPartyChooser(root,mobile,candidates,handlers){
     showError(root,'');
+    state.mobile=norm(mobile)||state.mobile||'';
+    state.regCandidates=candidates||[];
     setStepBadge(root,(handlers&&handlers.badge)||'સ્ટેપ 1 / 3 — તમારો રેકોર્ડ પસંદ કરો');
+    registrationStage(root,'choose');
     root.querySelector('h2').textContent='તમે કયા રેકોર્ડ છો?';
     var rows=candidates.map(function(c,index){
       return '<button type="button" data-pick="'+esc(String(c.party_ref||''))+'">'+
@@ -414,12 +551,10 @@
         verifyRegistrationMobile(root,main||btn,ref);
       };
     });
-    var back=(handlers&&typeof handlers.back==='function')?handlers.back:function(){startRegistrationFlow(root,mobile);};
-    var main=root.querySelector('[data-main]');
-    if(main){main.disabled=false;main.textContent='← મોબાઇલ બદલો';main.onclick=back;}
-    var setBtn=root.querySelector('[data-set]');
-    if(setBtn){setBtn.hidden=!!(handlers&&handlers.hideSetLink);setBtn.textContent='← મોબાઇલ બદલો';setBtn.onclick=back;}
+    var main=root.querySelector('[data-main]');if(main)main.hidden=true;
+    var setBtn=root.querySelector('[data-set]');if(setBtn)setBtn.hidden=true;
     var regBtn=root.querySelector('[data-reg]');if(regBtn)regBtn.hidden=true;
+    setActions(root,'');
     retranslate(root);
   }
 
@@ -428,6 +563,7 @@
     var mobile=norm(inputEl&&inputEl.value)||norm(state.mobile);
     showError(root,'');
     if(mobile.length!==10){showError(root,'યોગ્ય 10 અંકનો મોબાઇલ નંબર નાખો.');return;}
+    if(state.regForm&&state.regForm.mobile!==mobile)state.regForm=null;
     state.mobile=mobile;
     button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';
     try{
@@ -440,6 +576,8 @@
       }
       state.partyRef=String((res&&res.party_ref)||((res&&res.party&&res.party.ref)||'')||chosen||'');
       var p=(res&&res.party)||{};
+      var previousForm=state.regForm||{};
+      var keepDraft=String(previousForm.mobile||'')===mobile&&String(previousForm.partyRef||'')===String(state.partyRef||'');
       /* v1.2.129: the pre-OTP prefill is masked by the server ("Rameshbhai P.",
          "r***@gmail.com", no address) — anything it hands back is a hint, never the
          real value. maskText() strips the mask back to nothing so a masked name can
@@ -447,12 +585,13 @@
          Party types the real detail. */
       state.regForm={
         mobile:mobile,
-        name:unmaskText(p.name),
-        fatherName:unmaskText(p.fatherName),
-        birthDate:validBirthDate(p.birthDate)?String(p.birthDate).trim():'',
-        address:unmaskText(p.address),
-        occupation:unmaskText(p.occupation),
-        email:unmaskText(p.email),
+        partyRef:state.partyRef,
+        name:keepDraft?String(previousForm.name||''):unmaskText(p.name),
+        fatherName:keepDraft?String(previousForm.fatherName||''):unmaskText(p.fatherName),
+        birthDate:keepDraft?String(previousForm.birthDate||''):(validBirthDate(p.birthDate)?String(p.birthDate).trim():''),
+        address:keepDraft?String(previousForm.address||''):unmaskText(p.address),
+        occupation:keepDraft?String(previousForm.occupation||''):unmaskText(p.occupation),
+        email:keepDraft?String(previousForm.email||''):unmaskText(p.email),
         hint:{
           name:String(p.name||'').trim(),
           fatherName:String(p.fatherName||'').trim(),
@@ -463,7 +602,7 @@
     }catch(e){
       var errMap={
         party_mobile_not_found:'આ મોબાઇલ નંબર મંડળના પાર્ટી રેકોર્ડમાં મળ્યો નથી. પહેલા એડમિન પાસે તમારી પાર્ટીમાં મોબાઇલ નંબર લખાવી Cloud Sync કરાવો.',
-        party_already_registered:'આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયેલું છે. મોબાઇલ અને પાસવર્ડથી લૉગિન કરો, અથવા નીચે “પાસવર્ડ ભૂલાયો?” દબાવો.',
+        party_already_registered:'આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયું છે. લોગિન કાર્ડ પર “પાસવર્ડ ભૂલાયો?” પસંદ કરીને ઈમેલ OTPથી નવો પાસવર્ડ બનાવો.',
         party_mobile_ambiguous:'આ મોબાઇલ નંબર એકથી વધુ પાર્ટી રેકોર્ડમાં નોંધાયેલો છે. એડમિન પાસે duplicate નંબર સુધારાવો.',
         invalid_party_reference:'તમે પસંદ કરેલો રેકોર્ડ હવે મળતો નથી. મોબાઇલ નંબર ફરી વેરિફાઇ કરો.',
         too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.'
@@ -479,6 +618,7 @@
     var maxBirth=new Date().toISOString().slice(0,10);
     showError(root,'');
     setStepBadge(root,'સ્ટેપ 2 / 3 — રજિસ્ટ્રેશન ફોર્મ');
+    registrationStage(root,'form');
     root.querySelector('h2').textContent='પાર્ટી રજિસ્ટ્રેશન ફોર્મ ભરો';
     root.querySelector('.fields').innerHTML=
       '<div class="verified-box">✅ મોબાઇલ નંબર વેરિફાઇ થયો: +91 '+esc(f.mobile)+'</div>'+
@@ -495,15 +635,15 @@
       '<input id="aymRegOccupation" type="text" maxlength="120" placeholder="ધંધો / નોકરી" value="'+esc(f.occupation)+'">'+
       '<label for="aymRegEmail">ઈમેલ આઇડી *</label>'+
       '<input id="aymRegEmail" type="email" inputmode="email" autocomplete="email" maxlength="160" required placeholder="'+esc(hintOr(h.email,'ઉદાહરણ: yourname@gmail.com'))+'" value="'+esc(f.email)+'">'+
-      '<p class="note">ઈમેલ આઇડી ફરજિયાત છે — આ જ ઈમેલ પર OTP આવશે, OTP ચકાસ્યા પછી તમે તમારો પોતાનો પાસવર્ડ બનાવશો અને એ જ ઈમેલથી પાસવર્ડ ભૂલાય તો પાછો મેળવી શકશો. (Spam/Junk ફોલ્ડર પણ ચકાસશો.)</p>';
+      '<p class="note">આ ઈમેલ પર OTP આવશે. ચકાસ્યા પછી તમે તમારો Party પાસવર્ડ બનાવશો.</p>';
     var regBtn=root.querySelector('[data-reg]');if(regBtn)regBtn.hidden=true;
-    var setBtn=root.querySelector('[data-set]');
-    if(setBtn){setBtn.hidden=false;setBtn.textContent='← મોબાઇલ બદલો';setBtn.onclick=function(){startRegistrationFlow(root,f.mobile);};}
+    var setBtn=root.querySelector('[data-set]');if(setBtn)setBtn.hidden=true;
     var main=root.querySelector('[data-main]');
+    main.hidden=false;
     main.disabled=false;
     main.textContent='ફોર્મ સબમિટ કરો';
     main.onclick=function(){submitRegistrationFormStep(root,this);};
-    setActions(root,'set');
+    setActions(root,'');
     retranslate(root);
     setTimeout(function(){
       var firstEmpty=!f.name?'#aymRegName':!f.fatherName?'#aymRegFather':!f.birthDate?'#aymRegBirth':!f.address?'#aymRegAddress':'#aymRegEmail';
@@ -537,7 +677,7 @@
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError(root,'સાચું ઈમેલ આઇડી (Email ID) લખો.');return;}
 
     var prevHint=(state.regForm&&state.regForm.hint)||{};
-    state.regForm={mobile:state.mobile,name:name,fatherName:fatherName,birthDate:birthDate,address:address,occupation:occupation,email:email,hint:prevHint};
+    state.regForm={mobile:state.mobile,partyRef:state.partyRef,name:name,fatherName:fatherName,birthDate:birthDate,address:address,occupation:occupation,email:email,hint:prevHint};
     state.email=email;
     button.disabled=true;button.textContent='સબમિટ કરી OTP મોકલાય છે…';
     try{
@@ -559,7 +699,7 @@
     }catch(e){
       var formErrMap={
         party_email_taken:'આ ઈમેલ આઇડી બીજી પાર્ટીમાં પહેલેથી વપરાયેલ છે. કૃપા કરીને તમારું અલગ ઈમેલ આઇડી નાખો.',
-        party_already_registered:'આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયેલું છે.',
+        party_already_registered:'આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયું છે. લોગિન કાર્ડ પર “પાસવર્ડ ભૂલાયો?” પસંદ કરીને ઈમેલ OTPથી નવો પાસવર્ડ બનાવો.',
         party_mobile_not_found:'આ મોબાઇલ નંબર પાર્ટી રેકોર્ડમાં મળ્યો નથી.',
         invalid_registration_fields:'કૃપા કરીને ફોર્મની તમામ વિગતો અને ઈમેલ સાચી રીતે ભરો.',
         otp_rate_limited:'ઘણા OTP પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',
@@ -574,6 +714,7 @@
     var f=state.regForm||{};
     showError(root,'');
     setStepBadge(root,'સ્ટેપ 3 / 3 — ઈમેલ OTP ચકાસો અને પાસવર્ડ બનાવો');
+    registrationStage(root,'otp');
     root.querySelector('h2').textContent='તમારો Party પાસવર્ડ બનાવો';
     root.querySelector('.fields').innerHTML=
       '<div class="verified-box">📩 ફોર્મ સબમિટ થયું! OTP મોકલ્યો: '+esc(f.email)+'</div>'+
@@ -598,9 +739,9 @@
         }finally{regBtn.disabled=false;}
       };
     }
-    var setBtn=root.querySelector('[data-set]');
-    if(setBtn){setBtn.hidden=false;setBtn.textContent='← ઈમેલ / ફોર્મ સુધારો';setBtn.onclick=function(){renderRegistrationFormStep(root);};}
+    var setBtn=root.querySelector('[data-set]');if(setBtn)setBtn.hidden=true;
     var main=root.querySelector('[data-main]');
+    main.hidden=false;
     main.disabled=false;
     main.textContent='OTP ચકાસો અને પાસવર્ડ બનાવો';
     main.onclick=function(){completeRegistrationStep(root,this);};
@@ -637,7 +778,7 @@
       });
       if(result&&result.requires_login){
         showError(root,'✅ રજિસ્ટ્રેશન અને પાસવર્ડ તૈયાર! હવે તમારા મોબાઇલ અને પાસવર્ડથી લૉગિન કરો.',true);
-        setTimeout(function(){remove();var uEl=document.getElementById('loginUsername');if(uEl)uEl.value=f.mobile;},1200);
+        setTimeout(function(){closeRegistration(root,true);var uEl=document.getElementById('loginUsername');if(uEl)uEl.value=f.mobile;},1200);
         return;
       }
       var auth=result.session||{},user=result.user||{},party=result.party||{};
@@ -649,7 +790,7 @@
       var compErrMap={
         invalid_code:'ઈમેલ OTP ખોટો છે અથવા સમય પૂરો થયો છે. “OTP ફરી મોકલો” દબાવી નવો કોડ નાખો.',
         party_email_taken:'આ ઈમેલ આઇડી બીજી પાર્ટીમાં વપરાયેલ છે.',
-        party_already_registered:'આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયેલું છે.',
+        party_already_registered:'આ મોબાઇલ નંબરનું રજિસ્ટ્રેશન પહેલેથી થયું છે. લોગિન કાર્ડ પર “પાસવર્ડ ભૂલાયો?” પસંદ કરીને ઈમેલ OTPથી નવો પાસવર્ડ બનાવો.',
         party_mobile_not_found:'આ મોબાઇલ નંબર પાર્ટી રેકોર્ડમાં મળ્યો નથી. એડમિનને જાણ કરો.',
         too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી પ્રયાસ કરો.',
         invalid_request:'નાખેલી વિગતો અધૂરી છે. પાસવર્ડ 8 થી 64 અક્ષરનો અને OTP 6 થી 10 અંકનો હોવો જોઈએ — ફરી તપાસો.',
