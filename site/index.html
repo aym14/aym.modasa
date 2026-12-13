@@ -8151,7 +8151,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
 }
 .gc-signatures {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 24px;
   margin-top: 70px;
   padding: 0 10px
@@ -13065,6 +13065,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
             <div class="loan-form-sec">
               <div class="loan-form-sec-title"><i class="fas fa-file-signature"></i> સહી</div>
               <div class="gc-signatures">
+                <div class="gc-sign-box gc-sign-box--borrower">લોન લેનારની સહી</div>
                 <div class="gc-sign-box">પ્રમુખ સહી</div>
                 <div class="gc-sign-box">ઉપ-પ્રમુખ સહી</div>
                 <div class="gc-sign-box">સેક્રેટરી સહી</div>
