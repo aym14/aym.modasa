@@ -366,13 +366,17 @@ function validateFormFields(input: Record<string, unknown>) {
   const occupation = String(input.occupation || '').trim();
   const email = String(input.email || '').trim().toLowerCase();
 
+  /* The e-mail is a required field of Party self-registration: it is the inbox
+     the OTP goes to, and the password is only set once that OTP is accepted.
+     A blank address is therefore refused here, for every action that carries
+     the form — a Party cannot register with a mobile number alone. */
   if (
     name.length < 3 || name.length > 160 ||
     fatherName.length < 2 || fatherName.length > 160 ||
     !isValidBirthDate(birthDate) ||
     address.length < 2 || address.length > 300 ||
     occupation.length > 120 ||
-    (email !== '' && (!EMAIL_RE.test(email) || email.endsWith('@login.aym.invalid')))
+    !email || !EMAIL_RE.test(email) || email.endsWith('@login.aym.invalid')
   ) {
     return null;
   }
@@ -443,7 +447,7 @@ async function handle(request: Request): Promise<Response> {
     if (action === 'submit_form') {
       if (
         tooMany('reg-sf-mob:' + mobile, 6, 15 * 60_000) ||
-        (fields.email !== '' && tooMany('reg-sf-mail:' + fields.email, 6, 15 * 60_000)) ||
+        tooMany('reg-sf-mail:' + fields.email, 6, 15 * 60_000) ||
         tooMany('reg-sf-ip:' + ipKey(ip), 25, 15 * 60_000)
       ) {
         return json({ error: 'otp_rate_limited' }, 429);
@@ -460,10 +464,6 @@ async function handle(request: Request): Promise<Response> {
       if (await isAlreadyRegistered(url, serviceKey, target.organization_id, target.party_ref)) {
         return json({ error: 'party_already_registered' }, 409);
       }
-
-      /* No e-mail is required any more: the Party's mobile number is the
-         identity. An admin can add an e-mail later from the ledger. */
-      if (!fields.email) return json({ ok: true, email: '', skip_otp: true });
 
       /* An address this record already publishes is this Party's own address,
          even when another record copies it: he chose the record, and the OTP
@@ -493,9 +493,9 @@ async function handle(request: Request): Promise<Response> {
     // action === 'complete_registration'
     const token = String(input?.token || '').replace(/\D/g, '');
     const password = String(input?.password || '');
-    /* A token is only needed when the Party chose to publish an e-mail. */
-    const emailNeedsProof = String(fields.email || '') !== '';
-    if ((emailNeedsProof && (token.length < 6 || token.length > 10)) || password.length < 8 || password.length > 64) {
+    /* The address is always proved: the password is only written once the OTP
+       mailed to it comes back. */
+    if (token.length < 6 || token.length > 10 || password.length < 8 || password.length > 64) {
       return json({ error: 'invalid_request' }, 400);
     }
 
@@ -518,41 +518,39 @@ async function handle(request: Request): Promise<Response> {
       return json({ error: 'party_already_registered' }, 409);
     }
 
-    if (emailNeedsProof) {
-      const ownAddress = String(target.email || '').trim().toLowerCase();
-      const ownersInLedger = emailSet.get(fields.email);
-      if (ownersInLedger && fields.email !== ownAddress) {
-        for (const id of ownersInLedger) {
-          if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
-        }
+    const ownAddress = String(target.email || '').trim().toLowerCase();
+    const ownersInLedger = emailSet.get(fields.email);
+    if (ownersInLedger && fields.email !== ownAddress) {
+      for (const id of ownersInLedger) {
+        if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
       }
-      if (fields.email !== ownAddress && await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
-        return json({ error: 'party_email_taken' }, 409);
-      }
-
-      // Verify OTP sent to the Party's entered Email ID.
-      const verifyResp = await fetch(url + '/auth/v1/verify', {
-        method: 'POST',
-        headers: { apikey: publishable, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: fields.email, token, type: 'email' }),
-      });
-      const verified = await verifyResp.json().catch(() => null);
-      if (
-        !verifyResp.ok ||
-        !verified?.access_token ||
-        !verified?.user?.id ||
-        String(verified.user.email || '').trim().toLowerCase() !== fields.email
-      ) {
-        return json({ error: 'invalid_code' }, 400);
-      }
-
-      // Revoke the temporary e-mail OTP token: the Party signs in with the
-      // separate internal password account, never with this session.
-      fetch(url + '/auth/v1/logout', {
-        method: 'POST',
-        headers: { apikey: publishable, Authorization: 'Bearer ' + verified.access_token },
-      }).catch(() => {});
     }
+    if (fields.email !== ownAddress && await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
+      return json({ error: 'party_email_taken' }, 409);
+    }
+
+    // Verify OTP sent to the Party's entered Email ID.
+    const verifyResp = await fetch(url + '/auth/v1/verify', {
+      method: 'POST',
+      headers: { apikey: publishable, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: fields.email, token, type: 'email' }),
+    });
+    const verified = await verifyResp.json().catch(() => null);
+    if (
+      !verifyResp.ok ||
+      !verified?.access_token ||
+      !verified?.user?.id ||
+      String(verified.user.email || '').trim().toLowerCase() !== fields.email
+    ) {
+      return json({ error: 'invalid_code' }, 400);
+    }
+
+    // Revoke the temporary e-mail OTP token: the Party signs in with the
+    // separate internal password account, never with this session.
+    fetch(url + '/auth/v1/logout', {
+      method: 'POST',
+      headers: { apikey: publishable, Authorization: 'Bearer ' + verified.access_token },
+    }).catch(() => {});
 
     // Persist profile + verified email into the ledger snapshot atomically (rebuilds portal projection).
     const rpcResp = await fetch(url + '/rest/v1/rpc/aym_complete_party_mobile_registration', {
