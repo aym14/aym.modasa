@@ -559,8 +559,8 @@ assert.equal(crBody.party.email, 'newmember@gmail.com');
 assert.equal(crBody.session.access_token, 'a');
 console.log('PASS: party-mobile-registration (verify_mobile, submit_form OTP, OTP-gated password creation)');
 
-// 5b. A Party with no e-mail at all: registration must not demand one (the mobile
-//     number is the identity), and the OTP gate must be skipped, not faked.
+// 5b. The e-mail is now a REQUIRED field: a registration without one is refused
+//     for both actions, no OTP is invented and nothing is written to the ledger.
 snapshotRows[0].parties.push({ id: 'p-mobile-only', name: 'Kishanbhai Solanki', mobile: '9700000001' });
 accountExists = false;
 const rpcBefore = regRpcCalls;
@@ -571,9 +571,9 @@ r = await post(h, {
   name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
   occupation: 'Farmer', email: '',
 });
-assert.equal(r.status, 200, 'submit_form accepts a Party with no e-mail');
-assert.deepEqual(await r.json(), { ok: true, email: '', skip_otp: true }, 'and says the OTP step is skipped');
-assert.equal(sentOtp, otpBeforeMobileOnly, 'no OTP is sent when there is no address to send it to');
+assert.equal(r.status, 400, 'submit_form refuses a blank e-mail');
+assert.equal((await r.json()).error, 'invalid_registration_fields');
+assert.equal(sentOtp, otpBeforeMobileOnly, 'no OTP is dispatched for a blank address');
 assert.equal(adminUsersCreated, adminBeforeMobileOnly, 'no throw-away Auth user is created for an empty address');
 
 r = await post(h, {
@@ -581,19 +581,28 @@ r = await post(h, {
   name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
   occupation: 'Farmer', email: '', token: '', password: 'MyPartyPassword123',
 });
-assert.equal(r.status, 200, 'complete_registration works without any OTP token');
-assert.equal(regRpcCalls, rpcBefore + 1, 'the ledger is written once');
-const mobileOnlyBody = await r.json();
-assert.equal(mobileOnlyBody.ok, true);
-assert.equal(mobileOnlyBody.party.email, '', 'no address is invented for the Party');
+assert.equal(r.status, 400, 'complete_registration refuses a blank e-mail too');
+assert.equal(regRpcCalls, rpcBefore, 'the ledger is never written without a verified address');
 
-// But a Party that DOES type an address still has to prove it.
+// The address that IS given has to be proved, and a missing OTP is refused.
 r = await post(h, {
   action: 'complete_registration', mobile: '9700000001',
   name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
   occupation: 'Farmer', email: 'kishan@gmail.com', token: '', password: 'MyPartyPassword123',
 });
 assert.equal(r.status, 400, 'an address without an OTP is refused');
+assert.equal((await r.json()).error, 'invalid_request');
+
+// ...and with the OTP the whole registration completes with a real address.
+r = await post(h, {
+  action: 'submit_form', mobile: '9700000001',
+  name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
+  occupation: 'Farmer', email: 'kishan@gmail.com',
+});
+assert.equal(r.status, 200, 'a filled form with an address sends its OTP');
+assert.equal((await r.json()).email, 'kishan@gmail.com');
+assert.equal(sentOtp, otpBeforeMobileOnly + 1, 'exactly one OTP goes to the address');
+
 // 5c. An address that already exists in Auth (an interrupted sign-up, or a reset
 //     that kept its account) must be reused, not reported as an internal error.
 aliasCreateFails = true;
@@ -606,12 +615,12 @@ authUsersOnDisk = [{ id: 'leftover-u1', email: aliasOfTarget }];
 r = await post(h, {
   action: 'complete_registration', mobile: '9700000001',
   name: 'Kishanbhai Solanki', fatherName: 'Bharatbhai Solanki', birthDate: '1988-03-21', address: 'Modasa',
-  occupation: 'Farmer', email: '', token: '', password: 'MyPartyPassword123',
+  occupation: 'Farmer', email: 'kishan@gmail.com', token: '123456', password: 'MyPartyPassword123',
 });
 assert.equal(r.status, 200, 'an existing Auth address does not fail the registration');
 assert.equal((await r.json()).ok, true);
 aliasCreateFails = false;
-console.log('PASS: party-mobile-registration (mobile-only registration, optional e-mail)');
+console.log('PASS: party-mobile-registration (e-mail is required and OTP-proved, no mobile-only path)');
 
 /* 5d. The same mobile in the live snapshot AND in a pre-sync / pre-zero backup
    is ONE Party, not a duplicate. Regression: the ledger was re-created, the
@@ -682,19 +691,22 @@ assert.equal((await r.json()).error, 'invalid_party_reference');
 
 /* A stale page that never learned to choose is still answered the old way. */
 r = await post(h, { action: 'submit_form', mobile: '9016674771', name: 'A B', fatherName: 'X Y', birthDate: '1991-01-01', address: 'Modasa', email: '' });
+assert.equal(r.status, 400, 'a blank e-mail is refused before the ambiguity is even considered');
+assert.equal((await r.json()).error, 'invalid_registration_fields');
+r = await post(h, { action: 'submit_form', mobile: '9016674771', name: 'A B', fatherName: 'X Y', birthDate: '1991-01-01', address: 'Modasa', email: 'ab@example.com' });
 assert.equal(r.status, 409, 'without a choice the write is still ambiguous');
 assert.equal((await r.json()).error, 'party_mobile_ambiguous');
 
 /* ...and the chosen record is the one the registration writes, through every
-   step: no e-mail on either record, so no OTP is needed, but the ledger row must
-   carry p-b and nothing else. */
+   step: the ledger row must carry p-b and nothing else, and the address the
+   Party types there is proved by OTP like any other. */
 const beforeChoice = regRpcBodies.length;
-r = await post(h, { action: 'submit_form', mobile: '9016674771', party_ref: 'p-b', name: 'C D', fatherName: 'X Y', birthDate: '1993-04-12', address: 'Modasa', email: '' });
+r = await post(h, { action: 'submit_form', mobile: '9016674771', party_ref: 'p-b', name: 'C D', fatherName: 'X Y', birthDate: '1993-04-12', address: 'Modasa', email: 'cd@example.com' });
 assert.equal(r.status, 200, 'the chosen record submits');
-assert.equal((await r.json()).skip_otp, true);
+assert.equal((await r.json()).email, 'cd@example.com');
 r = await post(h, {
   action: 'complete_registration', mobile: '9016674771', party_ref: 'p-b',
-  name: 'C D', fatherName: 'X Y', birthDate: '1993-04-12', address: 'Modasa', email: '', password: 'MyPartyPassword123',
+  name: 'C D', fatherName: 'X Y', birthDate: '1993-04-12', address: 'Modasa', email: 'cd@example.com', token: '123456', password: 'MyPartyPassword123',
 });
 assert.equal(r.status, 200, 'and completes against the chosen record');
 const chosenWrite = regRpcBodies[regRpcBodies.length - 1];

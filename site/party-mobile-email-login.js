@@ -465,9 +465,9 @@
       '<input id="aymRegAddress" type="text" maxlength="300" required placeholder="ગામ / વિસ્તાર / શહેર" value="'+esc(f.address)+'">'+
       '<label for="aymRegOccupation">વ્યવસાય (વૈકલ્પિક)</label>'+
       '<input id="aymRegOccupation" type="text" maxlength="120" placeholder="ધંધો / નોકરી" value="'+esc(f.occupation)+'">'+
-      '<label for="aymRegEmail">ઈમેલ આઇડી (વૈકલ્પિક)</label>'+
-      '<input id="aymRegEmail" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="'+esc(hintOr(h.email,'ઉદાહરણ: yourname@gmail.com'))+'" value="'+esc(f.email)+'">'+
-      '<p class="note">ઈમેલ નાખવો ફરજિયાત નથી — તમારો મોબાઇલ નંબર જ તમારી ઓળખ છે. ઈમેલ નાખો તો OTP થી ચકાસવો પડશે.</p>';
+      '<label for="aymRegEmail">ઈમેલ આઇડી *</label>'+
+      '<input id="aymRegEmail" type="email" inputmode="email" autocomplete="email" maxlength="160" required placeholder="'+esc(hintOr(h.email,'ઉદાહરણ: yourname@gmail.com'))+'" value="'+esc(f.email)+'">'+
+      '<p class="note">ઈમેલ આઇડી ફરજિયાત છે — આ જ ઈમેલ પર OTP આવશે, OTP ચકાસ્યા પછી તમે તમારો પોતાનો પાસવર્ડ બનાવશો અને એ જ ઈમેલથી પાસવર્ડ ભૂલાય તો પાછો મેળવી શકશો. (Spam/Junk ફોલ્ડર પણ ચકાસશો.)</p>';
     var regBtn=root.querySelector('[data-reg]');if(regBtn)regBtn.hidden=true;
     var setBtn=root.querySelector('[data-set]');
     if(setBtn){setBtn.hidden=false;setBtn.textContent='← મોબાઇલ બદલો';setBtn.onclick=function(){startRegistrationFlow(root,f.mobile);};}
@@ -504,14 +504,15 @@
     if(fatherName.length<2){showError(root,'પિતા / વાલીનું નામ લખો.');return;}
     if(!validBirthDate(birthDate)){showError(root,'સાચી જન્મ તારીખ પસંદ કરો (1900 પહેલાંની કે ભવિષ્યની તારીખ ન ચાલે).');return;}
     if(address.length<2){showError(root,'સરનામું લખો.');return;}
-    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError(root,'સાચું ઈમેલ આઇડી (Email ID) લખો, અથવા ઈમેલ ખાલી રાખો.');return;}
+    if(!email){showError(root,'ઈમેલ આઇડી ફરજિયાત છે — વગર ઈમેલ OTP મોકલી શકાય નહીં.');return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showError(root,'સાચું ઈમેલ આઇડી (Email ID) લખો.');return;}
 
     var prevHint=(state.regForm&&state.regForm.hint)||{};
     state.regForm={mobile:state.mobile,name:name,fatherName:fatherName,birthDate:birthDate,address:address,occupation:occupation,email:email,hint:prevHint};
     state.email=email;
-    button.disabled=true;button.textContent=email?'સબમિટ કરી OTP મોકલાય છે…':'સબમિટ થઈ રહ્યું છે…';
+    button.disabled=true;button.textContent='સબમિટ કરી OTP મોકલાય છે…';
     try{
-      var submitted=await regApi({
+      await regApi({
         action:'submit_form',
         mobile:state.mobile,
         party_ref:state.partyRef||'',
@@ -522,7 +523,9 @@
         occupation:occupation,
         email:email
       });
-      if(!email||submitted&&submitted.skip_otp){renderRegistrationPasswordStep(root,{skipOtp:true});return;}
+      /* The address is part of the registration now, so step 3 always waits for
+         the OTP that was just mailed: the Party's own password is only set once
+         he proves he owns that inbox. */
       renderRegistrationPasswordStep(root);
     }catch(e){
       var formErrMap={
@@ -538,26 +541,22 @@
     }
   }
 
-  function renderRegistrationPasswordStep(root,options){
-    var f=state.regForm||{},skipOtp=!!(options&&options.skipOtp)||!f.email;
+  function renderRegistrationPasswordStep(root){
+    var f=state.regForm||{};
     showError(root,'');
-    setStepBadge(root,'સ્ટેપ 3 / 3 — '+(skipOtp?'પાસવર્ડ બનાવો':'પાસવર્ડ બનાવો અને ઈમેલ OTP ચકાસો'));
+    setStepBadge(root,'સ્ટેપ 3 / 3 — ઈમેલ OTP ચકાસો અને પાસવર્ડ બનાવો');
     root.querySelector('h2').textContent='તમારો Party પાસવર્ડ બનાવો';
     root.querySelector('.fields').innerHTML=
-      (skipOtp
-        ? '<div class="verified-box">✅ વિગતો સ્વીકારાઈ ગઈ. હવે ફક્ત પાસવર્ડ બનાવો.</div>'+
-          '<p class="note">તમારો મોબાઇલ નંબર જ તમારી ઓળખ છે — ઈમેલની જરૂર નથી. પાસવર્ડ બનાવો અને તરત લોગિન થઈ જશો.</p>'
-        : '<div class="verified-box">📩 ફોર્મ સબમિટ થયું! OTP મોકલ્યો: '+esc(f.email)+'</div>'+
-          '<p class="note">તમારા ઈમેલ આઇડી પર આવેલો OTP (6 થી 10 અંક) નાખો અને તમારો મનપસંદ Party પાસવર્ડ બનાવો. (Spam/Junk ફોલ્ડર પણ ચકાસશો.)</p>')+
+      '<div class="verified-box">📩 ફોર્મ સબમિટ થયું! OTP મોકલ્યો: '+esc(f.email)+'</div>'+
+      '<p class="note">તમારા ઈમેલ આઇડી પર આવેલો OTP (6 થી 10 અંક) નાખો અને તમારો મનપસંદ Party પાસવર્ડ બનાવો. OTP ચકાસ્યા પછી જ પાસવર્ડ સેવ થશે. (Spam/Junk ફોલ્ડર પણ ચકાસશો.)</p>'+
+      '<label for="aymRegOtp">ઈમેલ પર આવેલ OTP કોડ *</label>'+
+      '<input id="aymRegOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="ઈમેલમાં આવેલ 6 થી 10 અંકનો OTP">'+
       '<label for="aymRegNewPw">નવો Party પાસવર્ડ બનાવો (ઓછામાં ઓછા 8 અક્ષર) *</label>'+
       '<input id="aymRegNewPw" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="ઓછામાં ઓછા 8 અક્ષરનો પાસવર્ડ">'+
       '<label for="aymRegConfirmPw">પાસવર્ડ ફરી લખો (કન્ફર્મ) *</label>'+
-      '<input id="aymRegConfirmPw" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="એ જ પાસવર્ડ ફરી લખો">'+
-      (skipOtp?'':'<label for="aymRegOtp">ઈમેલ પર આવેલ OTP કોડ *</label>'+
-      '<input id="aymRegOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="ઈમેલમાં આવેલ 6 થી 10 અંકનો OTP">');
+      '<input id="aymRegConfirmPw" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="એ જ પાસવર્ડ ફરી લખો">';
     var regBtn=root.querySelector('[data-reg]');
-    if(regBtn&&skipOtp){regBtn.hidden=true;}
-    else if(regBtn){
+    if(regBtn){
       regBtn.hidden=false;
       regBtn.textContent='OTP ફરી મોકલો';
       regBtn.onclick=async function(){
@@ -574,10 +573,10 @@
     if(setBtn){setBtn.hidden=false;setBtn.textContent='← ઈમેલ / ફોર્મ સુધારો';setBtn.onclick=function(){renderRegistrationFormStep(root);};}
     var main=root.querySelector('[data-main]');
     main.disabled=false;
-    main.textContent=skipOtp?'પાસવર્ડ બનાવો':'OTP ચકાસો અને પાસવર્ડ બનાવો';
+    main.textContent='OTP ચકાસો અને પાસવર્ડ બનાવો';
     main.onclick=function(){completeRegistrationStep(root,this);};
     retranslate(root);
-    setTimeout(function(){var el=root.querySelector('#aymRegNewPw');if(el)el.focus();},25);
+    setTimeout(function(){var el=root.querySelector('#aymRegOtp');if(el)el.focus();},25);
   }
 
   async function completeRegistrationStep(root,button){
@@ -588,7 +587,7 @@
     showError(root,'');
     if(pw.length<8||pw.length>64){showError(root,'પાસવર્ડ 8 થી 64 અક્ષરનો રાખો.');return;}
     if(pw!==pw2){showError(root,'બંને પાસવર્ડ સરખા નથી. ફરી તપાસો.');return;}
-    if(f.email&&(token.length<6||token.length>10)){showError(root,'ઈમેલ પર આવેલો 6 થી 10 અંકનો OTP કોડ નાખો.');return;}
+    if(token.length<6||token.length>10){showError(root,'ઈમેલ પર આવેલો 6 થી 10 અંકનો OTP કોડ નાખો.');return;}
 
     button.disabled=true;button.textContent='ચકાસીને પાસવર્ડ બનાવાય છે…';
     try{
