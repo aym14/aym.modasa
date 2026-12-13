@@ -32,6 +32,10 @@ assert.ok((html.match(/\d*\.?\d+vh\b/g) || []).length >= (html.match(/\d*\.?\d+d
 assert.match(html, /@media screen and \(max-width: 360px\)/, '360px micro-layout is present');
 assert.match(html, /@media screen and \(max-width: 320px\)/, '320px micro-layout is present');
 assert.match(html, /font-size:\s*16px\s*!important/, 'mobile inputs avoid iOS auto-zoom');
+assert.match(html, /#lfApplicationDetailsSection\{order:1!important\}[\s\S]*?#lfApplicantSection\{order:2!important\}/, 'mobile Application Details appears before Applicant Details');
+assert.match(html, /\.lf-applicant-grid > \.loan-applicant-photo-column\{[\s\S]*?grid-column:1\/-1!important;grid-row:auto!important/, 'the mobile photo/signature layout targets its semantic class and stays inside the applicant grid');
+assert.match(html, /\.lf-applicant-grid > \.form-group\{grid-column:1\/-1!important;width:100%!important/, 'mobile borrower and guardian fields each use the full form width');
+assert.doesNotMatch(html, /#loanFormPaper \.lf-applicant-grid > div\[style\*="grid-column:3"\]/, 'mobile applicant layout does not depend on a missing inline grid style');
 assert.match(html, /i\.className = 'fas fa-user aym-font-probe';/);
 assert.doesNotMatch(html, /i\.style\.cssText = 'position:absolute;left:-9999px;top:0;font-size:16px'/);
 assert.match(html, /\.aym-font-probe\s*\{[^}]*position:\s*absolute;[^}]*left:\s*-9999px;[^}]*top:\s*0;[^}]*font-size:\s*16px;/);
@@ -55,7 +59,7 @@ for (const fallback of [
 assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
 assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
 assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
-assert.match(worker, /v1\.2\.178-forms-available-guarantors-1/, 'the service-worker shell cache is bumped so installed clients fetch the Available Guarantors Form task');
+assert.match(worker, /v1\.2\.178-mobile-loan-application-layout-1/, 'the service-worker shell cache is bumped so installed clients fetch the corrected mobile loan-form layout');
 
 /* Parse each executable inline script after the ES2018 compatibility pass. */
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {

@@ -51455,10 +51455,10 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   html body #loanFormPaper .loan-form-body{padding:10px 10px 14px!important;background:#f1f6f3!important}
   html body #loanFormPaper .loan-form-body{display:flex!important;flex-direction:column!important}
   html body #loanFormPaper .loan-note-special{order:0!important}
-  html body #loanFormPaper #lfApplicantSection{order:1!important}
-  html body #loanFormPaper .loan-form-plan-selector{order:2!important}
-  html body #loanFormPaper #lfGuarantorsSection{order:3!important}
-  html body #loanFormPaper #lfApplicationDetailsSection{order:4!important}
+  html body #loanFormPaper #lfApplicationDetailsSection{order:1!important}
+  html body #loanFormPaper #lfApplicantSection{order:2!important}
+  html body #loanFormPaper .loan-form-plan-selector{order:3!important}
+  html body #loanFormPaper #lfGuarantorsSection{order:4!important}
   html body #loanFormPaper #lfTermsSection{order:5!important}
   html body #loanFormPaper #lfApplicantDeclarationSection{order:6!important}
   html body #loanFormPaper #lfGuarantorDeclarationSection{order:7!important}
@@ -51478,19 +51478,22 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   html body #loanFormPaper .loan-compact-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
   html body #loanFormPaper .loan-compact-grid .form-group:nth-child(5){grid-column:1/-1!important}
   html body #loanFormPaper .loan-compact-grid label{font-size:.67rem!important;line-height:1.3!important;white-space:normal!important}
-  html body #loanFormPaper .lf-applicant-grid{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
-  html body #loanFormPaper .lf-applicant-grid > div[style*="grid-column:3"]{
-    display:grid!important;grid-template-columns:94px minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;align-items:center!important;
-    grid-column:1/-1!important;grid-row:auto!important;gap:5px 10px!important;width:100%!important;margin:2px 0!important;padding:0!important
+  html body #loanFormPaper .lf-applicant-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important;min-width:0!important}
+  html body #loanFormPaper .lf-applicant-grid > .form-group{grid-column:1/-1!important;width:100%!important;min-width:0!important}
+  html body #loanFormPaper .lf-applicant-grid > .loan-applicant-photo-column{
+    display:grid!important;grid-template-columns:94px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-items:center!important;
+    grid-column:1/-1!important;grid-row:auto!important;gap:6px 10px!important;width:100%!important;margin:2px 0!important;padding:0!important
   }
-  html body #loanFormPaper .lf-applicant-grid > div[style*="grid-column:3"] > label{grid-column:1/-1!important;text-align:left!important;font-size:.63rem!important}
-  html body #loanFormPaper .loan-photo-box{grid-column:1!important;grid-row:2!important;width:94px!important;min-height:112px!important;padding:6px!important;font-size:.58rem!important}
+  html body #loanFormPaper .loan-applicant-photo-column > .loan-photo-column-label{grid-column:1/-1!important;grid-row:1!important;text-align:left!important;font-size:.7rem!important}
+  html body #loanFormPaper .loan-photo-box{grid-column:1!important;grid-row:2!important;width:94px!important;min-height:112px!important;padding:6px!important;font-size:.62rem!important}
   html body #loanFormPaper .loan-photo-box i{font-size:1.1rem!important}
   html body #loanFormPaper .loan-photo-box img{max-height:100px!important}
-  html body #loanFormPaper .loan-sign-below-photo{grid-column:2!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:center!important;
-    width:auto!important;min-height:48px!important;padding:7px!important;border:1px dashed #d4b56b!important;border-radius:10px!important;font-size:.67rem!important;text-align:center!important}
+  html body #loanFormPaper .loan-applicant-photo-column .loan-sign-below-photo{grid-column:2!important;grid-row:2!important;display:flex!important;align-items:center!important;justify-content:center!important;
+    width:auto!important;min-height:48px!important;padding:7px!important;border:1px dashed #d4b56b!important;border-radius:10px!important;font-size:.72rem!important;text-align:center!important}
+  html body #loanFormPaper .lf-applicant-grid .loan-applicant-address-field,
+  html body #loanFormPaper .lf-applicant-grid .loan-applicant-reason-field{grid-column:1/-1!important;width:100%!important}
   html body #loanFormPaper .form-group{min-width:0!important;margin-bottom:0!important}
-  html body #loanFormPaper .form-group label{font-size:.69rem!important;line-height:1.35!important}
+  html body #loanFormPaper .form-group label{font-size:.75rem!important;line-height:1.4!important;text-transform:none!important;letter-spacing:normal!important}
   html body #loanFormPaper input:not([type=checkbox]):not([type=radio]):not([type=file]),
   html body #loanFormPaper select,
   html body #loanFormPaper textarea{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;padding:9px 10px!important;border-radius:10px!important;font-size:16px!important}
