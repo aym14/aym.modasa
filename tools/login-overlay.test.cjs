@@ -62,10 +62,9 @@ setTimeout(() => {
     if (!appBeforeLogin || !appBeforeLogin.classList.contains('is-hidden') || appBeforeLogin.hasAttribute('style')) problems.push('the app must start hidden with the shared class, not an inline display style');
     const overlayBeforeLogin = d.getElementById('loginOverlay');
     if (!overlayBeforeLogin || overlayBeforeLogin.classList.contains('is-hidden') || overlayBeforeLogin.hasAttribute('style')) problems.push('the login overlay must be initially visible without inline visibility styles');
-    const partyOtpNote = d.querySelector('.ns-party-otp-note');
     const partyModeAtStart=d.getElementById('loginFormBlock')?.dataset.role==='party';
-    if (!partyOtpNote || partyOtpNote.classList.contains('is-hidden')===partyModeAtStart || partyOtpNote.hasAttribute('style')) problems.push('the Party OTP help note must follow the selected login mode by class');
-    const visibleLoginControls=['loginUsernameGroup','loginPasswordGroup','loginRegisterPartyLink','loginCreatePartyLink','loginPartyHelpLink','loginSubmitBtn'];
+    if (d.querySelector('.ns-party-otp-note')) problems.push('the compact login card must not repeat identifier/password helper copy');
+    const visibleLoginControls=['loginUsernameGroup','loginPasswordGroup','loginRegisterPartyLink','loginCreatePartyLink','loginSubmitBtn'];
     if (!partyModeAtStart) visibleLoginControls.push('loginForgotLink');
     for (const id of visibleLoginControls) {
       const control=d.getElementById(id);
