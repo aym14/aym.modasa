@@ -98,5 +98,12 @@ fs.writeFileSync(POLICY, JSON.stringify(policy, null, 2) + '\n');
 fs.writeFileSync(HTML, nextHtml);
 fs.writeFileSync(SERVER, nextServer);
 const rootHtml = path.join(ROOT, 'index.html');
-if (fs.existsSync(rootHtml)) fs.writeFileSync(rootHtml, nextHtml);
+/* The root copy is canonical: it is what `tools/build-site.cjs` mirrors into site/.
+   Writing nextHtml into it would quietly throw away any root edit made after the
+   last build — the version bump and the page copy live there too. */
+if (fs.existsSync(rootHtml)) {
+  const rootText = fs.readFileSync(rootHtml, 'utf8');
+  if (rootText === html) fs.writeFileSync(rootHtml, nextHtml);
+  else console.log('· root index.html is out of step with site/index.html — not overwriting it; run node tools/build-site.cjs first');
+}
 console.log('✓ wrote ' + list.length + ' hash(es) for ' + blocks.length + ' inline block(s) to site/csp-policy.json, the page meta and the server header');

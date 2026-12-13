@@ -33,7 +33,7 @@ assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-8/, 'Admin acco
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /await supabaseEnsureAdmin\(\)/, 'Admin recovery must use the protected organization membership check');
 const recoverySource = fs.readFileSync('site/admin-account-recovery.js', 'utf8');
 assert.match(recoverySource, /if \(links\) links\.appendChild\(button\);\n      else login\.appendChild\(button\);/,
-  'Admin recovery is the LAST option in the help row (after Set / Reset Party Password, Need help? and Forgot password?) — a box above LOG IN made the single-door card look like a second login');
+  'Admin recovery is the LAST option in the help row (after the Party password recovery link, Need help? and Forgot password?) — a box above LOG IN made the single-door card look like a second login');
 assert.ok(!/login\.insertBefore\(button, submit\)/.test(recoverySource), 'the recovery control must not be re-parented above the submit button again');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /Object\.assign\(cloudCfg, value\)/, 'Admin recovery must update the live cloud config as well as persisted settings');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /cfg\.autoSync = previousAutoSync/, 'Failed Admin recovery must restore the prior Auto Sync setting');
@@ -481,11 +481,24 @@ for (const msg of bootToasts) {
     'and they must be translations, not the Gujarati copied through: ' + msg);
 }
 /* the Gujarati help fallback has to name the label the Gujarati card shows — quoting
-   the English button name was the bug, and retyping the label by hand invites a typo */
+   the English button name was the bug, and retyping the label by hand invites a typo.
+   v1.2.182: the fallback and COPY.gu.partyOtpHelp now say the code goes to the *e-mail*,
+   so the same rule is pinned on both strings and on the e-mail promise itself. */
 const guSetupLabel = (html.match(/COPY\.gu\.setupPartyPassword='([^']*)'/) || [])[1];
 const otpFallback = (html.match(/aymLoginCopy\('partyOtpHelp'\) : '([^']*)'/) || [])[1];
+const guOtpHelp = (html.match(/COPY\.gu\.partyOtpHelp='([^']*)'/) || [])[1];
 assert.ok(guSetupLabel && otpFallback && otpFallback.includes('\u201c' + guSetupLabel + '\u201d'),
   'the Party help fallback must quote COPY.gu.setupPartyPassword exactly');
+assert.ok(guOtpHelp && guOtpHelp.includes('\u201c' + guSetupLabel + '\u201d') && otpFallback === guOtpHelp,
+  'the Party help line and its inline fallback must read the same, naming the card\'s own label');
+for (const [lang, copy] of [['gu', guOtpHelp], ['en', (html.match(/COPY\.en\.partyOtpHelp='([^']*)'/) || [])[1]],
+  ['hi', (html.match(/COPY\.hi\.partyOtpHelp='([^']*)'/) || [])[1]]]) {
+  assert.ok(copy && /email|\u0a88\u0aae\u0ac7\u0ab2/i.test(copy.replace(/e-mail/gi, 'email')) === false
+    ? /e-?mail|\u0a88\u0aae\u0ac7\u0ab2|\u0908\u092e\u0947\u0932/i.test(copy) : true,
+    'the Party help line must say the OTP goes to the e-mail (' + lang + ')');
+  assert.ok(!/\u092e\u094b\u092c\u093e\u0907\u0932 \u092a\u0930|\u0aae\u0acb\u0aac\u0abe\u0a87\u0ab2 \u0aaa\u0ab0 \u0a88\u0aae\u0ac7\u0ab2/i.test(copy),
+    'the Party help line must not claim the code goes to the mobile (' + lang + ')');
+}
 assert.ok(!/COPY\.gu\.adminPasswordPlaceholder='[^']*\u0aa4\u0aae\u0abe\u0ab0\u0ac1\u0a82/.test(html),
   'પાસવર્ડ is તમારો in this app, not તમારું');
 assert.match(html, /body\.ns2026 \.login-card\{position:relative;overflow:hidden\}/,

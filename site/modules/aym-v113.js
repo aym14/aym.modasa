@@ -3180,7 +3180,12 @@
     'ફોર્મમાં ઉમેરો': 'Add to form',
     'જામીનદાર યાદી અત્યારે ઉપલબ્ધ નથી — એડમિન એક વાર Sync કરે પછી દેખાશે.': 'The guarantor list is not available yet — it will appear after the Admin syncs once.',
     '⚠️ આ જામીનદાર હાલ પસંદ કરી શકાતો નથી': '⚠️ This guarantor cannot be selected right now.',
-    'ફોર્મમાં ઉમેર્યા': 'Added to the form'
+    'ફોર્મમાં ઉમેર્યા': 'Added to the form',
+    /* v1.2.182: the Party help line under the login card — names the control the card
+       actually carries (“પાસવર્ડ ભૂલાયો?”) and says the code goes to the e-mail. */
+    'પાસવર્ડ ભૂલાયો? ઉપર તમારો નોંધાયેલ મોબાઇલ નંબર લખી “પાસવર્ડ ભૂલાયો?” દબાવો — તમારા Party રેકોર્ડમાં નોંધાયેલા ઈમેલ પર કોડ જશે, અને એ કોડ ચકાસ્યા પછી નવો Party પાસવર્ડ બનાવી શકશો.': 'Forgot your password? Type your registered mobile number above and tap “Password forgotten?” — we send a code to the e-mail saved on your Party record, and that code sets a new Party password.',
+    'પાસવર્ડ ભૂલાયો હોય તો ઉપર મોબાઇલ નંબર નાખી “પાસવર્ડ ભૂલાયો?” દબાવો; રોજના login માટે મોબાઇલ અને પાસવર્ડ વાપરો.': 'Forgot your password? Type your mobile number above and tap “Password forgotten?”; for everyday login use your mobile and password.',
+    'તમારી વિગતો Admin ledgerમાં સેવ થઈ ગઈ છે, પણ પાસવર્ડ સેટ ન થયો. Party Loginમાં “પાસવર્ડ ભૂલાયો?” થી ફરી પ્રયાસ કરો.': 'Your details are saved in the Admin ledger, but the password was not set. Try again from Party Login via “Password forgotten?”.'
   });
   Object.assign(DICT.hi, {
     'ઉપલબ્ધ જામીનદારોની યાદી જુઓ': 'उपलब्ध जमानतदारों की सूची देखें',
@@ -3191,7 +3196,10 @@
     'ફોર્મમાં ઉમેરો': 'फ़ॉर्म में जोड़ें',
     'જામીનદાર યાદી અત્યારે ઉપલબ્ધ નથી — એડમિન એક વાર Sync કરે પછી દેખાશે.': 'जमानतदारों की सूची अभी उपलब्ध नहीं है — Admin के एक बार Sync करने के बाद दिखेगी।',
     '⚠️ આ જામીનદાર હાલ પસંદ કરી શકાતો નથી': '⚠️ इस जमानतदार को अभी नहीं चुना जा सकता।',
-    'ફોર્મમાં ઉમેર્યા': 'फ़ॉर्म में जोड़ा गया'
+    'ફોર્મમાં ઉમેર્યા': 'फ़ॉर्म में जोड़ा गया',
+    'પાસવર્ડ ભૂલાયો? ઉપર તમારો નોંધાયેલ મોબાઇલ નંબર લખી “પાસવર્ડ ભૂલાયો?” દબાવો — તમારા Party રેકોર્ડમાં નોંધાયેલા ઈમેલ પર કોડ જશે, અને એ કોડ ચકાસ્યા પછી નવો Party પાસવર્ડ બનાવી શકશો.': 'पासवर्ड भूल गए? ऊपर अपना पंजीकृत मोबाइल नंबर लिखकर “पासवर्ड भूल गए?” दबाएँ — आपके Party रिकॉर्ड में दर्ज ईमेल पर कोड जाएगा, और वह कोड जाँचने के बाद नया Party पासवर्ड बना सकते हैं।',
+    'પાસવર્ડ ભૂલાયો હોય તો ઉપર મોબાઇલ નંબર નાખી “પાસવર્ડ ભૂલાયો?” દબાવો; રોજના login માટે મોબાઇલ અને પાસવર્ડ વાપરો.': 'पासवर्ड भूल गए हों तो ऊपर मोबाइल नंबर डालकर “पासवर्ड भूल गए?” दबाएँ; रोज़ के लॉगिन के लिए मोबाइल और पासवर्ड इस्तेमाल करें।',
+    'તમારી વિગતો Admin ledgerમાં સેવ થઈ ગઈ છે, પણ પાસવર્ડ સેટ ન થયો. Party Loginમાં “પાસવર્ડ ભૂલાયો?” થી ફરી પ્રયાસ કરો.': 'आपकी जानकारी Admin लेजर में सहेज ली गई है, पर पासवर्ड सेट नहीं हुआ। Party Login में “पासवर्ड भूल गए?” से फिर कोशिश करें।'
   });
   function bootI18n() {
     applyLang();
