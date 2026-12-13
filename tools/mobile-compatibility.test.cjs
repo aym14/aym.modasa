@@ -59,7 +59,8 @@ for (const fallback of [
 assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
 assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
 assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
-assert.match(worker, /v1\.2\.178-mobile-loan-application-layout-1/, 'the service-worker shell cache is bumped so installed clients fetch the corrected mobile loan-form layout');
+assert.match(worker, /v1\.2\.178-loan-header-contrast-1/, 'the service-worker shell cache is bumped so installed clients fetch the high-contrast loan-form header');
+assert.match(html, /#loanFormPaper \.loan-form-logo-title\{[\s\S]*?-webkit-text-fill-color:#fff!important;background:none!important;background-image:none!important/, 'the mobile organization name beside the logo has explicit high contrast and no gradient text fill');
 
 /* Parse each executable inline script after the ES2018 compatibility pass. */
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
