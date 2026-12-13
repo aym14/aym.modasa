@@ -12,6 +12,11 @@ const worker = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
 
 assert.match(html, /<meta name="color-scheme" content="light">/, 'phone browsers must not force a dark page palette');
 assert.match(html, /id="aym-mobile-compatibility"/, 'the final head contains the mobile CSS compatibility layer');
+assert.doesNotMatch(html, /body\.ns2026\.ns-mpage\s+#wsDock\s*\{\s*display\s*:\s*none\s*!important/, 'mobile pages keep the bottom dock available');
+assert.doesNotMatch(html, /body\.ns-fullscreen-view\s+#app\s+#wsDock\s*,/, 'fullscreen pages do not hide the dock by ID');
+assert.doesNotMatch(html, /body\.ns-fullscreen-view\s+#app\s+\.ws-mobile-nav\s*,/, 'fullscreen pages do not hide the dock by class');
+assert.match(html, /body\.ns2026\.ns-fullscreen-view\s+#app\s+\.view-section\.active\s*\{\s*padding-bottom:\s*calc\(94px\s*\+\s*env\(safe-area-inset-bottom,0px\)\)!important/, 'fullscreen mobile content scrolls clear of the pinned dock');
+assert.match(html, /body\.ns2026\s+\.ns-dock,\s*body\.ns2026\s+#wsDock\s*\{\s*z-index:1460!important/, 'the dock layers above the fullscreen page');
 assert.doesNotMatch(html, /Opened via style\.display = 'flex'/, 'fullscreen modal CSS documentation must describe class-based visibility');
 assert.match(html, /overflow-x:\s*hidden\s*!important;\s*overflow-x:\s*clip\s*!important/, 'the old overflow fallback comes before clip');
 assert.ok((html.match(/-webkit-backdrop-filter\s*:/g) || []).length >= 20, 'WebKit blur declarations are present');
