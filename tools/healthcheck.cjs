@@ -480,25 +480,7 @@ for (const msg of bootToasts) {
   assert.ok(parts[1].split('"')[0] !== msg && parts[2].split('"')[0] !== msg,
     'and they must be translations, not the Gujarati copied through: ' + msg);
 }
-/* the Gujarati help fallback has to name the label the Gujarati card shows — quoting
-   the English button name was the bug, and retyping the label by hand invites a typo.
-   v1.2.182: the fallback and COPY.gu.partyOtpHelp now say the code goes to the *e-mail*,
-   so the same rule is pinned on both strings and on the e-mail promise itself. */
-const guSetupLabel = (html.match(/COPY\.gu\.setupPartyPassword='([^']*)'/) || [])[1];
-const otpFallback = (html.match(/aymLoginCopy\('partyOtpHelp'\) : '([^']*)'/) || [])[1];
-const guOtpHelp = (html.match(/COPY\.gu\.partyOtpHelp='([^']*)'/) || [])[1];
-assert.ok(guSetupLabel && otpFallback && otpFallback.includes('\u201c' + guSetupLabel + '\u201d'),
-  'the Party help fallback must quote COPY.gu.setupPartyPassword exactly');
-assert.ok(guOtpHelp && guOtpHelp.includes('\u201c' + guSetupLabel + '\u201d') && otpFallback === guOtpHelp,
-  'the Party help line and its inline fallback must read the same, naming the card\'s own label');
-for (const [lang, copy] of [['gu', guOtpHelp], ['en', (html.match(/COPY\.en\.partyOtpHelp='([^']*)'/) || [])[1]],
-  ['hi', (html.match(/COPY\.hi\.partyOtpHelp='([^']*)'/) || [])[1]]]) {
-  assert.ok(copy && /email|\u0a88\u0aae\u0ac7\u0ab2/i.test(copy.replace(/e-mail/gi, 'email')) === false
-    ? /e-?mail|\u0a88\u0aae\u0ac7\u0ab2|\u0908\u092e\u0947\u0932/i.test(copy) : true,
-    'the Party help line must say the OTP goes to the e-mail (' + lang + ')');
-  assert.ok(!/\u092e\u094b\u092c\u093e\u0907\u0932 \u092a\u0930|\u0aae\u0acb\u0aac\u0abe\u0a87\u0ab2 \u0aaa\u0ab0 \u0a88\u0aae\u0ac7\u0ab2/i.test(copy),
-    'the Party help line must not claim the code goes to the mobile (' + lang + ')');
-}
+assert.ok(!html.includes('class="ns-party-otp-note'), 'the removed helper note must not return to the compact login card');
 assert.ok(!/COPY\.gu\.adminPasswordPlaceholder='[^']*\u0aa4\u0aae\u0abe\u0ab0\u0ac1\u0a82/.test(html),
   'પાસવર્ડ is તમારો in this app, not તમારું');
 assert.match(html, /body\.ns2026 \.login-card\{position:relative;overflow:hidden\}/,
@@ -507,21 +489,20 @@ assert.match(html, /body\.ns2026 \.login-card::before\{\n    content:"";position
   "the accent bar drops the older rule's bottom rounding instead of overriding it twice");
 console.log('PASS: login card (one registration door, keyed labels, honest accent)');
 
-/* "બધી મદદ લિંક એક જ લીટીમાં" — the row's order is what makes the Party pair read as a
-   pair, and the one-line layout only works while the CSS classes and the measuring script
-   agree with each other, so both halves are pinned together. */
+/* Keep only the account-specific setup/reset routes in the login row. Help, the obsolete
+   mobile-verification shortcut and QR explainer were removed; Admin restore is injected by its
+   own module. */
 const linkRow = html.slice(html.indexOf('<div class="login-links">'), html.indexOf('</div>', html.indexOf('<div class="login-links">')));
 const rowOrder = (linkRow.match(/id="(login\w+)"/g) || []).map((s) => s.slice(4, -1));
-assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginCreatePartyLink', 'loginPartyHelpLink', 'loginVerifyPartyLink', 'loginForgotLink'],
-  'the help row must read password → help (registration moved above LOG IN), got ' + rowOrder.join(' · '));
-/* v1.2.124 moved the two options around, v1.2.126 put the Party registration where it reads
-   best — straight under LOG IN, above the password-help note — and let the row separate its own
-   options in CSS.  Pinned because these are DOM-order facts the recovery module cannot re-derive. */
+assert.deepEqual(rowOrder, ['loginCreateAdminLink', 'loginCreatePartyLink', 'loginForgotLink', 'loginVerifyPartyLink'],
+  'the row must contain only first-Admin setup and account-specific password recovery, got ' + rowOrder.join(' · '));
+/* Party registration stays immediately under LOG IN. The old OTP helper sentence duplicated
+   the identifier and password field labels, so the compact card omits it. */
 const ctaAt = html.indexOf('class="ns-party-register-cta"');
-assert.ok(ctaAt > html.indexOf('id="loginSubmitBtn"') && ctaAt < html.indexOf('class="ns-party-otp-note'),
-  'the Party registration box has to sit between LOG IN and the “Forgot your password?” note');
-assert.ok(html.includes('class="ns-party-otp-note is-hidden"') && html.includes("otpNote.classList.toggle('is-hidden', !isPartyLogin)"),
-  'Party OTP helper visibility must be driven by the shared hidden class');
+assert.ok(ctaAt > html.indexOf('id="loginSubmitBtn"') && ctaAt < html.indexOf('<div class="login-links">'),
+  'the Party registration box has to sit directly beneath the main login action');
+assert.ok(!html.includes('class="ns-party-otp-note'),
+  'the compact login card must not repeat the identifier/password helper sentence');
 assert.ok(html.includes("dashboard.classList.toggle('is-hidden', !(admin || viewer))") && !html.includes("dashboard.style.display = admin || viewer ? '' : 'none'"),
   'dashboard role visibility must use the shared hidden class');
 assert.ok(html.includes("addModuleBtn.classList.toggle('is-hidden', !admin)") && !html.includes("addModuleBtn.style.display = admin ? '' : 'none'"),
@@ -653,7 +634,9 @@ const cardAt = html.lastIndexOf('<', html.indexOf('id="loginCard"'));
 const cardEnd = html.indexOf('<div class="login-footer"', cardAt);
 assert.ok(cardAt > 0 && cardEnd > cardAt, 'the login card has to stay a region of its own');
 const cardControls = html.slice(cardAt, cardEnd).match(/<a\b[^>]*>/g) || [];
-assert.equal(cardControls.length, 11, 'the card has 11 options to keep reachable, found ' + cardControls.length);
+assert.equal(cardControls.length, 10, 'the compact card keeps only needed account actions plus one hidden compatibility control, found ' + cardControls.length);
+assert.ok(!html.includes('id="loginPartyHelpLink"') && !html.includes('class="ns-party-qr-details"'),
+  'the nonessential Help and Party QR links must not occupy the login card');
 for (const control of cardControls) {
   const click = handlers.handlerOf(control, ayHandlerTable, 'click');
   const keydown = handlers.handlerOf(control, ayHandlerTable, 'keydown');
