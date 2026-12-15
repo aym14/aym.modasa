@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+RFT2tHdpiyHIMY80vVQ5PPJMer4PPZtH6boEguF0Tw=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3IMmlnNt0eCS1A6t2BeaUnGbh6QxaxeLDEQ+UdOJnsU=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-JTmRu8X9acSZ1O/yLa7Yqj0I47gmXe1eYdBTzzkeNm8=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-YCCL/HgB/2Zsr3cV71qfIxniUP0mFSBMU1eiRPLd+Ds=' 'sha256-ZzaUefS0V/nXIf6CiuYDJ3h3fpkxrUdaIK1wSq3D0Fk=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-o4DTGpcb/A6kZY3ZUwQrWgVv+SESIZfWZ1uB7i6iOHI=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/+u4pid2cmPDqzuw3CEuFQ8RBbt8OvchJowlsEMBbC8=' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-JTmRu8X9acSZ1O/yLa7Yqj0I47gmXe1eYdBTzzkeNm8=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MBgxgL6qRbP1qxSTYdk70k6fMcWpYqb3A9NIXJEVqzs=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-QgCcD1Lt5Tm0jwj52FDj92vTaRcTZ0SroA/Kr3RM6DM=' 'sha256-SEtL6rISDDMCbOSdfqZ19GBhrhxK6y8xCcrdZfTeDHk=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-ZzaUefS0V/nXIf6CiuYDJ3h3fpkxrUdaIK1wSq3D0Fk=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-o4DTGpcb/A6kZY3ZUwQrWgVv+SESIZfWZ1uB7i6iOHI=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4=' 'sha256-yMHFWfL8eqgHazPp6u2zOAaXnkeo0H05qAlHJZQOHPs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-storage-warning-styles">
 #aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .aym-storage-warn__icon{margin-top:2px}
@@ -11084,29 +11084,26 @@ body.ns2026 #wsDock button{position:relative}
 }
 </style>
 <style id="aymUpdateStyle">
-/* ---------- બૂટ સ્પ્લેશ (મોબાઇલ એપ સ્ટાર્ટઅપ) ----------
-   સિસ્ટમ (WebAPK) સ્પ્લેશ સાથે એક જ દેખાવ: એ જ ફ્લેટ રંગ #0B2222, એ જ સફેદ ચોરસ ચોકઠું,
-   એ જ લોગોનું કદ અને એ જ જગ્યાએ નામ. કાર્ડ માટે કોઈ pop-in એનિમેશન નહીં — પહેલી ફ્રેમથી સ્થિર.
-   ચોકઠું 17.8vw અને નામ 6.1vw = સિસ્ટમના 192px/48px કેપ (1080px સ્ક્રીન પર). */
-#aymBootSplash{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:2147483000;display:block;
-  background:#0B2222;color:#fff;font-family:var(--font,system-ui,sans-serif);
-  text-align:center;padding:0;pointer-events:auto;transition:opacity .3s ease,visibility .3s ease;
+/* ---------- બૂટ સ્પ્લેશ (મોબાઇલ એપ સ્ટાર્ટઅપ) ---------- */
+#aymBootSplash{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;background:linear-gradient(165deg,#0B2222 0%,#173A3A 46%,#0E7569 100%);color:#fff;font-family:var(--font,system-ui,sans-serif);
+  text-align:center;padding:24px;pointer-events:auto;transition:opacity .3s ease,visibility .3s ease;
   animation:aymBsFallback .3s ease 6s forwards}
 #aymBootSplash.out{opacity:0;visibility:hidden;pointer-events:none}
-#aymBootSplash .aym-bs-mark{position:absolute;left:50%;top:48%;width:17.8vw;height:17.8vw;max-width:96px;max-height:96px;
-  transform:translate(-50%,-50%);border-radius:2px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#aymBootSplash .aym-bs-mark img{width:49%;height:49%;object-fit:contain;display:block}
-#aymBootSplash .aym-bs-name{position:absolute;left:0;right:0;top:57.2%;font-size:min(6.1vw,32px);line-height:1;font-weight:800;letter-spacing:.2px}
-#aymBootSplash .aym-bs-sub{position:absolute;left:0;right:0;top:64.6%;font-size:clamp(12px,1.2vw,15px);font-weight:700;letter-spacing:2.6px;text-transform:uppercase;color:#B9E6D9;opacity:0;animation:aymBsSub .35s ease .25s forwards}
-#aymBootSplash .aym-bs-spin{position:absolute;left:0;right:0;top:70.6%;display:flex;justify-content:center;gap:6px;opacity:0;animation:aymBsSub .35s ease .25s forwards}
+#aymBootSplash .aym-bs-mark{width:clamp(136px,16vw,172px);height:clamp(136px,16vw,172px);border-radius:clamp(30px,4vw,40px);background:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 18px 38px rgba(0,0,0,.32);overflow:hidden;animation:aymBsPop .5s cubic-bezier(.2,.9,.2,1) both}
+#aymBootSplash .aym-bs-mark img{width:100%;height:100%;object-fit:contain;display:block}
+#aymBootSplash .aym-bs-name{font-size:clamp(22px,2.4vw,30px);line-height:1.25;font-weight:850;letter-spacing:.2px;margin-top:10px}
+#aymBootSplash .aym-bs-sub{font-size:clamp(12px,1.2vw,15px);font-weight:700;letter-spacing:2.6px;text-transform:uppercase;color:#B9E6D9;opacity:.9}
+#aymBootSplash .aym-bs-spin{display:flex;gap:6px;margin-top:14px}
 #aymBootSplash .aym-bs-spin span{width:7px;height:7px;border-radius:50%;background:#B9E6D9;opacity:.35;animation:aymBsDot 1s ease-in-out infinite}
 #aymBootSplash .aym-bs-spin span:nth-child(2){animation-delay:.14s}
 #aymBootSplash .aym-bs-spin span:nth-child(3){animation-delay:.28s}
 @keyframes aymBsDot{0%,100%{opacity:.28;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
-@keyframes aymBsSub{from{opacity:0}to{opacity:.9}}
+@keyframes aymBsPop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 @keyframes aymBsFallback{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media print{#aymBootSplash{display:none!important}}
-@media (prefers-reduced-motion:reduce){#aymBootSplash *,#aymBootSplash{animation:none!important}#aymBootSplash .aym-bs-sub{opacity:.9}#aymBootSplash .aym-bs-spin{opacity:1}}
+@media (prefers-reduced-motion:reduce){#aymBootSplash *,#aymBootSplash{animation:none!important}}
 /* ---------- એપ અપડેટ પટ્ટી ---------- */
 #aymUpdateBar{position:fixed;z-index:99998;left:10px;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));
   background:#fff8e6;border:1px solid #eccf8b;border-radius:14px;box-shadow:0 12px 28px rgba(120,88,10,.22);
@@ -12405,7 +12402,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.187</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.188</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -12502,7 +12499,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <div class="logo" id="headerLogo">
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
-<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.187</span></span></span></div>
+<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.188</span></span></span></div>
 <span class="sub"><span class="aym-sub-text">Smart Ledger</span></span>
 </div>
 </div>
@@ -25642,7 +25639,7 @@ window.AYMLoanCore = (function () {
   /* સ્વ-ચકાસણી: ટેસ્ટ અને સેટિંગ્સ સ્ક્રીન બંને પૂછી શકે કે ઢાંચો કેવો છે */
   function audit() {
     return {
-      version: '1.2.187', stages: STAGES.slice(),
+      version: '1.2.188', stages: STAGES.slice(),
       cloudStatuses: Object.keys(CLOUD_LABEL), ledgerStatuses: Object.keys(LEDGER_LABEL),
       finalStatuses: FINAL.slice(),
       plans: (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS.length : 0,
@@ -25650,7 +25647,7 @@ window.AYMLoanCore = (function () {
     };
   }
   return {
-    version: '1.2.187', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
+    version: '1.2.188', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
     STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, stage: stage, stageLabel: stageLabel, isFinal: isFinal,
     movesFor: movesFor, canBook: canBook, planIndexForAmount: planIndexForAmount,
     LADDER: LADDER, LADDER_LABEL: LADDER_LABEL, ladder: ladder,
@@ -32005,7 +32002,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
    3) સેટિંગ્સ → અપડેટ માં જાતે તપાસી શકાય + લિંક સેટ કરી શકાય
  બધું try/catch માં — એપના બીજા કામમાં દખલ નહીં. */
 (function () {
-var APP = { version: '1.2.187', code: 187 };
+var APP = { version: '1.2.188', code: 188 };
   window.AYM_APP = APP;
   /* Android એપમાં મૂળ લિંક મૂકવી હોય તો અહીં લખો (ખાલી = એપ જ્યાં છે ત્યાં version.json) */
   window.AYM_UPDATE_URL = '';
@@ -33562,9 +33559,9 @@ var APP = { version: '1.2.187', code: 187 };
     setTimeout(function(){ try{ el.parentNode && el.parentNode.removeChild(el); }catch(e){} }, 420);
   }
   window.aymHideBootSplash=hide;
-  if(document.readyState==='complete'||document.readyState==='interactive'){ setTimeout(hide,380); }
-  else { document.addEventListener('DOMContentLoaded',function(){ setTimeout(hide,380); },{once:true}); }
-  window.addEventListener('load',function(){ setTimeout(hide,420); },{once:true});
+  if(document.readyState==='complete'||document.readyState==='interactive'){ setTimeout(hide,80); }
+  else { document.addEventListener('DOMContentLoaded',function(){ setTimeout(hide,80); },{once:true}); }
+  window.addEventListener('load',function(){ setTimeout(hide,120); },{once:true});
   setTimeout(hide,5000);
 })();
 </script>
@@ -35338,11 +35335,11 @@ var APP = { version: '1.2.187', code: 187 };
 }
 </style>
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.187",
-  "code": 187,
+  "version": "1.2.188",
+  "code": 188,
   "date": "2026-12-15",
-  "notes": "v1.2.187 — બૂટ સ્પ્લેશ હવે સિસ્ટમ સ્પ્લેશ જેવો જ: ફ્લેટ #0B2222 બેકગ્રાઉન્ડ, એ જ સફેદ ચોરસ ચોકઠું/લોગો/નામનું કદ અને જગ્યા, pop-in એનિમેશન બંધ, SMART LEDGER + ટપકાં 0.25 સેકન્ડે ધીમે આવે, અને સ્પ્લેશ ~0.4 સેકન્ડ રહે. v1.2.186 — સ્પ્લેશ મેળ: manifest.json નું પૃષ્ઠભૂમિ/થીમ રંગ #0B2222 અને નામ એપના બૂટ સ્પ્લેશ જેવું જ — સિસ્ટમ સ્પ્લેશ અને એપનો બૂટ સ્પ્લેશ એક જ સ્પ્લેશ ચાલુ હોય એવો ભાસ થાય; theme-color પણ એ જ રંગ. v1.2.185 — Party Registration સરળ કર્યું: E+H back/progress/close header, browser/phone back, OTP resend યથાવત્, અને રજિસ્ટ્રેશનમાં પાસવર્ડ ભૂલાયો લિંક દૂર; ફોર્મ draft પાછું જતાં જળવાય. v1.2.184 — લોગિન કાર્ડ સરળ કર્યું: લોગિન, Party રજિસ્ટ્રેશન અને જરૂરી password/account recovery જ રાખ્યાં; બિનજરૂરી Help/QR અને ઓળખ/OTPની પુનરાવર્તિત નોંધો દૂર કરી. Admin account restore (ઈમેલ OTP) યથાવત, અને નવો Admin વિકલ્પ ફક્ત પહેલું Admin ખાતું ન હોય ત્યારે જ. v1.2.183 — Party login card: each step now shows only its own buttons (Close, one secondary link, full-width primary), so the main button no longer drops half-width below the line on a phone. v1.2.182 — the Party help line under the card now names the control it actually has (“પાસવર્ડ ભૂલાયો?”) instead of the long-removed Set / Reset Party Password control; the old text also wrongly said the OTP goes to the mobile, when it goes to the registered e-mail. v1.2.179 — Party self-registration now asks for the e-mail ID as a REQUIRED field: the form refuses a blank address, the server refuses it again, and step 3 is always “verify the e-mail OTP, then set your own password”. The old mobile-only path that skipped the OTP is gone, so every registered Party has a verified e-mail to recover the password with. Party email save uses a targeted Supabase CAS write and verifies the canonical snapshot read-back. Self-hosted serverના CAS writes હવે એક જ સમયે એક જ થાય છે; SSE માટે URLમાં access tokenને બદલે એક-વખત ticket છે; SMS webhook HTTPS હોવું જરૂરી છે. લોનની સીડી હવે સ્ક્રીન પર દેખાય છે — ડ્રાફ્ટ · મોકલેલી · મંજૂર · લેજરમાં · હપ્તા · પૂરી, હાલનું પગથિયું ભરેલું; એટલે “અરજી મંજૂર થઈ” અને “લોન લેજરમાં ચાલુ થઈ” વચ્ચેનો ફરક ફોર્મ ખોલતાં જ દેખાય. યાદીમાં બેજ હવે સંગ્રહનો શબ્દ નહીં, સીડીનું પગથિયું કહે છે (Pending/Accepted ને બદલે “મંજૂરી બાકી”, “હપ્તા ચાલુ”), લેજરના ફોર્મનું નામ “લોન ખાતું” થયું અને લોનનાં ૫૫ ફંક્શન હવે ત્રણ થરમાં ગણાય છે — સ્ક્રીન, સંગ્રહ, નિયમ. v1.2.174 — લોનને એક જ ઢાંચો (AYMLoanCore): એક સીડી, એક શબ્દાવલી, એક બુકિંગ દરવાજો — ડ્રાફ્ટથી પૂરી થયેલી સુધીની એક જ સીડી, એક જ શબ્દાવલી અને લેજરમાં નાખવાનો એક જ દરવાજો (AYMLoanCore), એટલે પાર્ટીની સ્ક્રીન, એડમિનનું કાર્ડ અને લેજર હવે એક જ લોનને એક જ નામ આપે છે; એડમિનની યાદી “લોન ખાતાં” અને પાર્ટીની “તમારી લોન” કહે છે, સાથે એક લીટી કે પાર્ટીની ઓનલાઇન અરજી ક્યાં દેખાય છે. v1.2.173 — એડમિન મંજૂર કરે ત્યારે લોન ખરેખર લેજરમાં આવે છે — અગાઉ બુકિંગ જૂની “pending” સ્થિતિ સાથે માંગતું, એટલે લોન બનતી નહોતી અને ખાલી ફોર્મ ખૂલી જતું; એક જ અરજી હવે બે વાર લેજરમાં નથી નાખાતી (લેજર પોતે પણ જુએ છે કે એ અરજી પહેલેથી બુક થઈ છે) અને નિષ્ફળ ગયેલી ક્લાઉડ-નોંધ ફરી દબાવતાં સુધરી જાય છે; લેજરમાં નાખ્યા પછી અરજી સર્વર પર “લેજરમાં નાખેલી” થઈ જાય છે, એટલે એ “બાકી” રહીને બીજી લોનનું નિમંત્રણ નથી આપતી; ફોન પર આંગળીથી કરેલી સહી હવે ખરેખર સેવ થાય છે અને એડમિનના લેજર ફોર્મ સુધી પહોંચે છે (અગાઉ ખાનું જ ખૂલતું નહોતું), ફોર્મ ખોલતાં સહી ભૂંસાતી નથી અને “✍️ સહી કરો” બટન પણ રહે છે; જામીન ફેરફારની અરજી “લેજર ફોર્મમાં ખોલો” થી હવે ખરેખર ભરાઈને ખૂલે છે — જૂના જામીનનું ☑ અને નવા જામીનની વિગત સાથે. v1.2.172 — પાર્ટીની ઓનલાઇન લોન અરજી લેજરની “લોન અરજીઓ” યાદીમાં પણ દેખાય છે, યાદીની ઉપર એક કાર્ડમાં ફોર્મ નંબર, તારીખ, નામ, રકમ અને સ્થિતિ સાથે.",
-  "versionCode": 187
+  "notes": "v1.2.188 — બૂટ સ્પ્લેશ ફરી v1.2.186 જેવો: ગ્રેડિયન્ટ #0B2222→#173A3A→#0E7569, ગોળ સફેદ કાર્ડ (136–172px) + શૅડો, pop-in, SMART LEDGER + ત્રણ ટપકાં; manifest માં ડાર્ક #0B2222 અને “Ansar Yuva Mandal - Modasa” એમ જ. v1.2.187 — બૂટ સ્પ્લેશ હવે સિસ્ટમ સ્પ્લેશ જેવો જ: ફ્લેટ #0B2222 બેકગ્રાઉન્ડ, એ જ સફેદ ચોરસ ચોકઠું/લોગો/નામનું કદ અને જગ્યા, pop-in એનિમેશન બંધ, SMART LEDGER + ટપકાં 0.25 સેકન્ડે ધીમે આવે, અને સ્પ્લેશ ~0.4 સેકન્ડ રહે. v1.2.186 — સ્પ્લેશ મેળ: manifest.json નું પૃષ્ઠભૂમિ/થીમ રંગ #0B2222 અને નામ એપના બૂટ સ્પ્લેશ જેવું જ — સિસ્ટમ સ્પ્લેશ અને એપનો બૂટ સ્પ્લેશ એક જ સ્પ્લેશ ચાલુ હોય એવો ભાસ થાય; theme-color પણ એ જ રંગ. v1.2.185 — Party Registration સરળ કર્યું: E+H back/progress/close header, browser/phone back, OTP resend યથાવત્, અને રજિસ્ટ્રેશનમાં પાસવર્ડ ભૂલાયો લિંક દૂર; ફોર્મ draft પાછું જતાં જળવાય. v1.2.184 — લોગિન કાર્ડ સરળ કર્યું: લોગિન, Party રજિસ્ટ્રેશન અને જરૂરી password/account recovery જ રાખ્યાં; બિનજરૂરી Help/QR અને ઓળખ/OTPની પુનરાવર્તિત નોંધો દૂર કરી. Admin account restore (ઈમેલ OTP) યથાવત, અને નવો Admin વિકલ્પ ફક્ત પહેલું Admin ખાતું ન હોય ત્યારે જ. v1.2.183 — Party login card: each step now shows only its own buttons (Close, one secondary link, full-width primary), so the main button no longer drops half-width below the line on a phone. v1.2.182 — the Party help line under the card now names the control it actually has (“પાસવર્ડ ભૂલાયો?”) instead of the long-removed Set / Reset Party Password control; the old text also wrongly said the OTP goes to the mobile, when it goes to the registered e-mail. v1.2.179 — Party self-registration now asks for the e-mail ID as a REQUIRED field: the form refuses a blank address, the server refuses it again, and step 3 is always “verify the e-mail OTP, then set your own password”. The old mobile-only path that skipped the OTP is gone, so every registered Party has a verified e-mail to recover the password with. Party email save uses a targeted Supabase CAS write and verifies the canonical snapshot read-back. Self-hosted serverના CAS writes હવે એક જ સમયે એક જ થાય છે; SSE માટે URLમાં access tokenને બદલે એક-વખત ticket છે; SMS webhook HTTPS હોવું જરૂરી છે. લોનની સીડી હવે સ્ક્રીન પર દેખાય છે — ડ્રાફ્ટ · મોકલેલી · મંજૂર · લેજરમાં · હપ્તા · પૂરી, હાલનું પગથિયું ભરેલું; એટલે “અરજી મંજૂર થઈ” અને “લોન લેજરમાં ચાલુ થઈ” વચ્ચેનો ફરક ફોર્મ ખોલતાં જ દેખાય. યાદીમાં બેજ હવે સંગ્રહનો શબ્દ નહીં, સીડીનું પગથિયું કહે છે (Pending/Accepted ને બદલે “મંજૂરી બાકી”, “હપ્તા ચાલુ”), લેજરના ફોર્મનું નામ “લોન ખાતું” થયું અને લોનનાં ૫૫ ફંક્શન હવે ત્રણ થરમાં ગણાય છે — સ્ક્રીન, સંગ્રહ, નિયમ. v1.2.174 — લોનને એક જ ઢાંચો (AYMLoanCore): એક સીડી, એક શબ્દાવલી, એક બુકિંગ દરવાજો — ડ્રાફ્ટથી પૂરી થયેલી સુધીની એક જ સીડી, એક જ શબ્દાવલી અને લેજરમાં નાખવાનો એક જ દરવાજો (AYMLoanCore), એટલે પાર્ટીની સ્ક્રીન, એડમિનનું કાર્ડ અને લેજર હવે એક જ લોનને એક જ નામ આપે છે; એડમિનની યાદી “લોન ખાતાં” અને પાર્ટીની “તમારી લોન” કહે છે, સાથે એક લીટી કે પાર્ટીની ઓનલાઇન અરજી ક્યાં દેખાય છે. v1.2.173 — એડમિન મંજૂર કરે ત્યારે લોન ખરેખર લેજરમાં આવે છે — અગાઉ બુકિંગ જૂની “pending” સ્થિતિ સાથે માંગતું, એટલે લોન બનતી નહોતી અને ખાલી ફોર્મ ખૂલી જતું; એક જ અરજી હવે બે વાર લેજરમાં નથી નાખાતી (લેજર પોતે પણ જુએ છે કે એ અરજી પહેલેથી બુક થઈ છે) અને નિષ્ફળ ગયેલી ક્લાઉડ-નોંધ ફરી દબાવતાં સુધરી જાય છે; લેજરમાં નાખ્યા પછી અરજી સર્વર પર “લેજરમાં નાખેલી” થઈ જાય છે, એટલે એ “બાકી” રહીને બીજી લોનનું નિમંત્રણ નથી આપતી; ફોન પર આંગળીથી કરેલી સહી હવે ખરેખર સેવ થાય છે અને એડમિનના લેજર ફોર્મ સુધી પહોંચે છે (અગાઉ ખાનું જ ખૂલતું નહોતું), ફોર્મ ખોલતાં સહી ભૂંસાતી નથી અને “✍️ સહી કરો” બટન પણ રહે છે; જામીન ફેરફારની અરજી “લેજર ફોર્મમાં ખોલો” થી હવે ખરેખર ભરાઈને ખૂલે છે — જૂના જામીનનું ☑ અને નવા જામીનની વિગત સાથે. v1.2.172 — પાર્ટીની ઓનલાઇન લોન અરજી લેજરની “લોન અરજીઓ” યાદીમાં પણ દેખાય છે, યાદીની ઉપર એક કાર્ડમાં ફોર્મ નંબર, તારીખ, નામ, રકમ અને સ્થિતિ સાથે.",
+  "versionCode": 188
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
