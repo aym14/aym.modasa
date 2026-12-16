@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "​",
-  "short_name": "​",
+  "name": "Ansar Yuva Mandal - Modasa",
+  "short_name": "Ansar Yuva Mandal - Modasa",
   "description": "Ansar Yuva Mandal, Modasa - Smart Ledger",
   "lang": "en",
   "dir": "ltr",
@@ -35,7 +35,7 @@
       "purpose": "any"
     },
     {
-      "src": "./icons/app-icon-maskable-512-v193.png",
+      "src": "./icons/app-icon-maskable-512-v194.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
