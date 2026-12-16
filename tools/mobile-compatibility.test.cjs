@@ -10,11 +10,9 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
 
-assert.match(html, /<meta name="color-scheme" content="only light">/, 'phone browsers must not force a dark page palette (only light is the opt-out)');
-assert.match(html, /:root\s*\{\s*color-scheme:\s*only light;\s*\}/, 'the root declares color-scheme: only light so Chromium auto-dark leaves the page alone');
-assert.match(html, /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{\s*color-scheme:\s*only light;\s*\}\s*\}/, 'Samsung Internet skips force-dark only when a prefers-color-scheme rule exists');
-assert.match(html, /window\.BUILTIN_LOGO_BOOT="data:image\/png;base64,/, 'the boot splash uses its own square logo so no letterbox bars show inside the round card');
-assert.match(html, /getElementById\("aymBootLogo"\)\.src=window\.BUILTIN_LOGO_BOOT\|\|window\.BUILTIN_LOGO/, 'the boot logo falls back to the regular logo when the square copy is absent');
+assert.match(html, /getElementById\(\"aymBootLogo\"\)\.src=window\.BUILTIN_LOGO\|\|\"\"/, 'the boot splash uses the original v1.2.186 logo asset');
+assert.doesNotMatch(html, /BUILTIN_LOGO_BOOT/, 'the later square-logo splash experiment is removed');
+assert.doesNotMatch(html, /<meta name=\"color-scheme\" content=\"only light\">|:root\s*\{\s*color-scheme:\s*only light;/, 'the later forced-light splash workaround is removed');
 assert.match(html, /id="aym-mobile-compatibility"/, 'the final head contains the mobile CSS compatibility layer');
 assert.match(html, /body\.ns2026\s+#app:not\(\.is-hidden\)\s*>\s*\.header\s+\.logo\s+\.icon\s*\{\s*display:flex!important/, "the mobile header reveals the organization's logo beside its name");
 assert.match(html, /\.header\s+\.logo\s+\.icon\s+img\s*\{[^}]*object-fit:contain!important/, 'the whole logo is visible without being cropped in the compact mark');
@@ -63,7 +61,7 @@ for (const fallback of [
 assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
 assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
 assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
-assert.match(worker, /v1\.2\.194-splash-sequence-label-1/, 'the service-worker shell cache is bumped so installed clients fetch the new login-card button layout');
+assert.match(worker, /v1\.2\.195-restore-v186-splash-1/, 'the service-worker shell cache is bumped so installed clients fetch the new login-card button layout');
 assert.match(html, /#loanFormPaper \.loan-form-logo-title,\s*html body #gcFormPaper \.loan-form-logo-title\s*\{[\s\S]*?-webkit-text-fill-color:#fff!important;background:none!important;background-image:none!important/, 'the mobile organization names beside both loan and guarantor-change logos have explicit high contrast without gradient text fill');
 
 /* Parse each executable inline script after the ES2018 compatibility pass. */
