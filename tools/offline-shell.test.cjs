@@ -8,7 +8,7 @@ const source = fs.readFileSync('site/sw.js', 'utf8');
 const urls = [...html.matchAll(/src="(\.\/[^"\s]+\.js\?v=[^"]+)"/g), ...cloud.matchAll(/script\.src='(\.\/party-requests\.js\?v=[^']+)'/g)].map(m => m[1]);
 assert.equal(urls.length, 5, 'all versioned app scripts must be identified');
 assert.match(html, /__AYM_SINGLE_FILE_NO_SW = !\/\^https\?:\$\//, 'only hosted apps may register the worker');
-assert.match(source, /APP_SHELL = \[[\s\S]*?\.\/icons\/app-icon-maskable-512-v196\.png/, 'the original maskable splash icon is included in the app shell');
+assert.match(source, /APP_SHELL = \[[\s\S]*?\.\/icons\/app-icon-maskable-512-v196\.png/, 'the v1.2.196 system-splash icon is included in the app shell');
 const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 assert.ok(manifest.icons.some(icon => icon.src === './icons/app-icon-maskable-512-v196.png' && icon.purpose === 'maskable'), 'the manifest points to the new system-only maskable icon URL');
 assert.equal(manifest.name, 'Ansar Yuva Mandal - Modasa');
