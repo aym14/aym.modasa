@@ -207,16 +207,16 @@ check('root and site copies are byte-identical', () => {
 
 /* ------------------------------------------------------------------ 9. one version everywhere */
 
-check('the version is 1.2.199 in every mouth', () => {
-  assert(pkg.version === '1.2.199', 'package.json says ' + pkg.version);
-  assert(/var APP = \{ version: '1\.2\.199', code: 199 \};/.test(html), 'APP version/code not bumped');
+check('the version is 1.2.200 in every mouth', () => {
+  assert(pkg.version === '1.2.200', 'package.json says ' + pkg.version);
+  assert(/var APP = \{ version: '1\.2\.200', code: 200 \};/.test(html), 'APP version/code not bumped');
   const reported = JSON.parse(html.match(/<script type="application\/json" id="aymVersionJson">([\s\S]*?)<\/script>/)[1]);
   assert(reported.version === pkg.version, 'aymVersionJson version does not match package.json');
   assert(Number(reported.code) === Number(pkg.version.split('.')[2]), 'aymVersionJson code must equal the patch number');
   assert(Number(reported.versionCode) === Number(reported.code), 'versionCode must equal code');
-  assert((html.match(/> v1\.2\.199<\/span>/g) || []).length >= 2, 'the version chips are not bumped');
-  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.199-[^']+'/.test(sw), 'the service worker cache must be bumped when the app shell changes');
-  assert(/v1\.2\.199/.test(sw.slice(0, 400)), 'the service worker note is not updated');
+  assert((html.match(/> v1\.2\.200<\/span>/g) || []).length >= 2, 'the version chips are not bumped');
+  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.200-[^']+'/.test(sw), 'the service worker cache must be bumped when the app shell changes');
+  assert(/v1\.2\.200/.test(sw.slice(0, 400)), 'the service worker note is not updated');
 });
 
 /* ------------------------------------------------------------------ summary */
