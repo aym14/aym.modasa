@@ -8,6 +8,7 @@ const source = fs.readFileSync('site/sw.js', 'utf8');
 const urls = [...html.matchAll(/src="(\.\/[^"\s]+\.js\?v=[^"]+)"/g), ...cloud.matchAll(/script\.src='(\.\/party-requests\.js\?v=[^']+)'/g)].map(m => m[1]);
 assert.equal(urls.length, 5, 'all versioned app scripts must be identified');
 assert.match(html, /__AYM_SINGLE_FILE_NO_SW = !\/\^https\?:\$\//, 'only hosted apps may register the worker');
+assert.match(source, /APP_SHELL = \[[^\]]*\.\/icons\/app-icon-maskable-512\.png/, 'the dedicated maskable splash icon is included in the install cache');
 async function run(fail) {
  const handlers = {}, added = [], deleted = []; let skipped = false;
  const cache = {add: async req => {added.push(req.url); if(req.url===fail) throw Error('offline');}};
