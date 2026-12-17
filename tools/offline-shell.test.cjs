@@ -8,8 +8,8 @@ const source = fs.readFileSync('site/sw.js', 'utf8');
 const urls = [...html.matchAll(/src="(\.\/[^"\s]+\.js\?v=[^"]+)"/g), ...cloud.matchAll(/script\.src='(\.\/party-requests\.js\?v=[^']+)'/g)].map(m => m[1]);
 assert.equal(urls.length, 5, 'all versioned app scripts must be identified');
 assert.match(html, /__AYM_SINGLE_FILE_NO_SW = !\/\^https\?:\$\//, 'only hosted apps may register the worker');
-assert.match(html, /<link rel="manifest" href="\.\/manifest\.json\?v=1\.2\.202">/, 'the updated manifest gets a fresh URL');
-assert.match(source, /\.\/manifest\.json\?v=1\.2\.202/, 'the versioned manifest is precached');
+assert.match(html, /<link rel="manifest" href="\.\/manifest\.json\?v=1\.2\.203">/, 'the updated manifest gets a fresh URL');
+assert.match(source, /\.\/manifest\.json\?v=1\.2\.203/, 'the versioned manifest is precached');
 assert.match(source, /APP_SHELL = \[[\s\S]*?\.\/icons\/app-icon-maskable-512-v202\.png/, 'the v1.2.202 ICC full-bleed system-splash logo is included in the app shell');
 const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 assert.ok(manifest.icons.some(icon => icon.src === './icons/app-icon-maskable-512-v202.png' && icon.purpose === 'maskable'), 'the manifest points to the new system-splash icon URL');
@@ -17,9 +17,9 @@ assert.equal(manifest.name, '\u200B', 'manifest name is visually blank for the s
 assert.equal(manifest.short_name, '\u200B', 'launcher label is also intentionally visually blank');
 const appHtml = fs.readFileSync('site/index.html', 'utf8');
 assert.match(appHtml, /background:linear-gradient\(165deg,#0B2222 0%,#173A3A 46%,#0E7569 100%\)/, 'the 165deg boot-splash gradient is preserved on the reveal layer');
-assert.match(appHtml, /animation:aymBsCard \.52s/, 'the boot-splash seamless card handoff animation is present');
-assert.match(appHtml, /animation:aymBsSheen \.5s/, 'the boot-splash diagonal light sheen animation is present');
-assert.match(appHtml, /minHold=reduced\?120:1050/, 'the boot-splash holds ~1.05s for animation and 120ms for reduced motion');
+assert.match(appHtml, /animation:aymBsCard 1\.2s/, 'the boot-splash seamless card handoff animation is present');
+assert.match(appHtml, /animation:aymBsSheen 1\.6s ease-in-out 2\.25s infinite/, 'the boot-splash continuous soft diagonal glint animation is present');
+assert.match(appHtml, /minHold=reduced\?120:3900/, 'the boot-splash holds ~3.9s for animation and 120ms for reduced motion');
 assert.match(appHtml, /schedule\(80\)/, 'the DOM-ready boot-splash hide scheduler is wired');
 assert.match(appHtml, /schedule\(120\)/, 'the load boot-splash hide scheduler is wired');
 async function run(fail) {
