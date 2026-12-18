@@ -27,19 +27,37 @@
   }
   function esc(value){return String(value||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function norm(value){var d=String(value||'').replace(/\D/g,'');return d.length>=10?d.slice(-10):'';}
+  function loginText(en,gu,hi){var lang='en';try{lang=localStorage.getItem('aym_lang_v1')||'en';}catch(_){}return lang==='gu'?gu:(lang==='hi'?hi:en);}
   function remove(){var e=document.getElementById(overlayId);if(e)e.remove();}
   function retranslate(root){
     try{if(typeof window.aymRetranslate==='function')window.aymRetranslate(root||document.getElementById(overlayId));}catch(_){}
   }
   function overlayCss(){
     var s='#'+overlayId;
-    return '<style>'+s+'{position:fixed;inset:0;z-index:2147483000;background:#10201f99;display:grid;place-items:center;padding:16px;font-size:15px;font-family:var(--font,system-ui,sans-serif);line-height:1.55;color:#24332f}'+s+' .card{box-sizing:border-box;width:min(480px,100%);max-height:92vh;overflow-y:auto;background:var(--white,#f7faf8);border:1px solid var(--line-soft,rgba(0,0,0,.09));border-radius:var(--radius,18px);padding:22px;box-shadow:var(--elev-3,0 18px 44px -10px rgba(0,0,0,.45))}'+s+' h2{margin:0 0 8px;font-size:1.22rem}'+s+' p{line-height:1.5;color:#5b6b64;margin:6px 0}'+s+' label{display:block;font-weight:700;margin:11px 0 5px;font-size:14px}'+s+' input,'+s+' textarea{box-sizing:border-box;width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--line-input,#75908a);border-radius:var(--radius-sm,10px);background:var(--white,#fff);font:inherit;transition:border-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1)}'+s+' textarea{min-height:66px;resize:vertical}'+s+' .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;align-items:center}'+s+' button{border:0;border-radius:var(--radius-sm,10px);padding:11px 15px;min-height:44px;font-weight:750;cursor:pointer;background:#087f70;color:white;font:inherit;touch-action:manipulation;transition:background-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1),transform .17s cubic-bezier(.2,.7,.3,1)}'+s+' button.secondary{background:#e7eeea;color:#263b34}'+s+' button.link{background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px}'+s+' button.link.party-login-email-door{padding-left:0}'+s+' button:disabled{opacity:.55;cursor:wait;box-shadow:none;transform:none;filter:saturate(.55)}'+s+' .error{color:#a33131;min-height:1.4em;margin-top:8px;overflow-wrap:anywhere;font-weight:600}'+s+' .error.is-success{color:#087f70}'+s+' .note{font-size:13px}'+s+' .step-pill{display:inline-block;background:#e0f2ef;color:#065f53;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}'+s+' .verified-box{background:#e6f6f3;border:1px solid #b3e2d9;color:#0b5d51;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;margin:8px 0}'+s+' button:hover{background:#067063}'+s+' button.secondary:hover{background:#d9e6e0}'+s+' button.link:hover{color:#035148;text-decoration:none}'+s+' button:active{transform:translateY(1px) scale(.99)}'+s+' input:focus,'+s+' textarea:focus{outline:none;border-color:#087f70;box-shadow:0 0 0 3px rgba(8,127,112,.16)}'+s+' button:focus-visible,'+s+' input:focus-visible,'+s+' textarea:focus-visible,'+s+' a:focus-visible{outline:2px solid #087f70;outline-offset:2px}@media (hover:hover){'+s+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(4,80,70,.26)}}@media (prefers-reduced-motion:reduce){'+s+' button,'+s+' button:hover,'+s+' input,'+s+' textarea{transition:none !important;transform:none !important}}'+ACTION_CSS+REG_CSS+'</style>';
+    return '<style>'+s+'{position:fixed;inset:0;z-index:2147483000;background:#10201f99;display:grid;place-items:center;padding:16px;font-size:15px;font-family:var(--font,system-ui,sans-serif);line-height:1.55;color:#24332f}'+s+' .card{box-sizing:border-box;width:min(480px,100%);max-height:92vh;overflow-y:auto;background:var(--white,#f7faf8);border:1px solid var(--line-soft,rgba(0,0,0,.09));border-radius:var(--radius,18px);padding:22px;box-shadow:var(--elev-3,0 18px 44px -10px rgba(0,0,0,.45))}'+s+' h2{margin:0 0 8px;font-size:1.22rem}'+s+' p{line-height:1.5;color:#5b6b64;margin:6px 0}'+s+' label{display:block;font-weight:700;margin:11px 0 5px;font-size:14px}'+s+' input,'+s+' textarea{box-sizing:border-box;width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--line-input,#75908a);border-radius:var(--radius-sm,10px);background:var(--white,#fff);font:inherit;transition:border-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1)}'+s+' textarea{min-height:66px;resize:vertical}'+s+' .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;align-items:center}'+s+' button{border:0;border-radius:var(--radius-sm,10px);padding:11px 15px;min-height:44px;font-weight:750;cursor:pointer;background:#087f70;color:white;font:inherit;touch-action:manipulation;transition:background-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1),transform .17s cubic-bezier(.2,.7,.3,1)}'+s+' button.secondary{background:#e7eeea;color:#263b34}'+s+' button.link{background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px}'+s+' button.link.party-login-email-door{padding-left:0}'+s+' button:disabled{opacity:.55;cursor:wait;box-shadow:none;transform:none;filter:saturate(.55)}'+s+' .error{color:#a33131;min-height:1.4em;margin-top:8px;overflow-wrap:anywhere;font-weight:600}'+s+' .error.is-success{color:#087f70}'+s+' .note{font-size:13px}'+s+' .step-pill{display:inline-block;background:#e0f2ef;color:#065f53;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}'+s+' .verified-box{background:#e6f6f3;border:1px solid #b3e2d9;color:#0b5d51;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;margin:8px 0}'+s+' button:hover{background:#067063}'+s+' button.secondary:hover{background:#d9e6e0}'+s+' button.link:hover{color:#035148;text-decoration:none}'+s+' button:active{transform:translateY(1px) scale(.99)}'+s+' input:focus,'+s+' textarea:focus{outline:none;border-color:#087f70;box-shadow:0 0 0 3px rgba(8,127,112,.16)}'+s+' button:focus-visible,'+s+' input:focus-visible,'+s+' textarea:focus-visible,'+s+' a:focus-visible{outline:2px solid #087f70;outline-offset:2px}@media (hover:hover){'+s+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(4,80,70,.26)}}@media (prefers-reduced-motion:reduce){'+s+' button,'+s+' button:hover,'+s+' input,'+s+' textarea{transition:none !important;transform:none !important}}'+RESET_CSS+ACTION_CSS+REG_CSS+'</style>';
   }
   /* દરેક પગથિયે ફક્ત એનાં જ બટન (v1.2.183 — વિકલ્પ D).
      કાર્ડમાં ચારેય બટન હંમેશા DOM માં રહે, પણ `.actions` માં દેખાય ફક્ત ત્રણ:
      ડાબે “બંધ કરો”, વચ્ચે એ પગથિયાનું એક ગૌણ વિકલ્પ (લિંક તરીકે), નીચે પૂરી પહોળાઈમાં
      મુખ્ય બટન. પહેલાં ચારેય એક જ લીટીમાં જમણે ગોઠવાતાં અને ભીડ થતાં મુખ્ય બટન નીચે પડીને
      અડધી પહોળાઈ લેતું — સ્ક્રીનશોટમાં એ જ દેખાયું હતું. */
+  var RESET_CSS = [
+    '#' + overlayId + ' .card[data-reset-flow="1"]{padding:18px 22px 22px}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;margin:0 0 16px}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-back{border:0;background:transparent;color:#087064;padding:6px 0;font:inherit;font-weight:750;cursor:pointer;white-space:nowrap}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-dots{display:flex;align-items:center;justify-content:center;gap:7px;flex:1}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-dots i{display:block;width:8px;height:8px;border-radius:50%;background:#cbd8d2}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-dots i.done{background:#78b8aa}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-dots i.now{width:22px;border-radius:99px;background:#087f70}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-close{width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:#314a41;font-size:25px;line-height:1;cursor:pointer}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-close:hover{background:#e7eeea}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .step-wrap{margin-bottom:8px}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .actions{display:flex;flex-direction:column;align-items:stretch;gap:6px}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .actions [data-cancel]{display:none}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .actions [data-main]{order:2;width:100%;min-width:0;flex:1 1 100%}',
+    '#' + overlayId + ' .card[data-reset-flow="1"] .actions [data-action][data-active="1"]{order:1;align-self:flex-start}',
+    '@media (max-width:520px){#' + overlayId + ' .card[data-reset-flow="1"]{padding:16px!important} #' + overlayId + ' .card[data-reset-flow="1"] .actions [data-main]{width:100%}}'
+  ].join('');
   var ACTION_CSS = [
     '.actions button[data-action]{display:none}',
     '.actions button[data-cancel]{display:inline-flex;margin-right:auto;order:1}',
@@ -176,6 +194,25 @@
     var wrap=root.querySelector('.step-wrap');
     if(!wrap)return;
     wrap.innerHTML=text?'<span class="step-pill">'+esc(text)+'</span>':'';
+  }
+  function renderResetHeader(root,step){
+    var card=root.querySelector('.card'),wrap=root.querySelector('.step-wrap');
+    if(!card||!wrap)return;
+    card.dataset.resetFlow='1';card.dataset.resetStage=String(step);delete card.dataset.resetChooser;
+    var backText=loginText('← Login','← લોગિન','← लॉगिन');
+    var closeText=loginText('Close','બંધ કરો','बंद करें');
+    var stageName=loginText(step===1?'Mobile':step===2?'Verify code':'New password',step===1?'મોબાઇલ':step===2?'કોડ ચકાસો':'નવો પાસવર્ડ',step===1?'मोबाइल':step===2?'कोड जाँचें':'नया पासवर्ड');
+    var dots='<div class="reset-dots" role="img" aria-label="'+esc(loginText('Step '+step+' of 3','પગથિયું '+step+' / ૩','चरण '+step+' / ३'))+'">';
+    for(var i=1;i<=3;i++)dots+='<i class="'+(i===step?'now':i<step?'done':'')+'"></i>';
+    dots+='</div>';
+    wrap.innerHTML='<div class="reset-head" data-no-i18n><button type="button" class="reset-back" data-reset-back aria-label="'+esc(loginText('Back to login','લૉગિન પર પાછા','लॉगिन पर वापस'))+'">'+esc(backText)+'</button>'+dots+'<button type="button" class="reset-close" data-reset-close aria-label="'+esc(closeText)+'" title="'+esc(closeText)+'">×</button></div><span class="step-pill" data-no-i18n>'+esc(loginText('Password set / reset · '+stageName,'પાસવર્ડ સેટ / રીસેટ · '+stageName,'पासवर्ड सेट / रीसेट · '+stageName))+'</span>';
+    root.querySelector('[data-reset-back]').onclick=function(){
+      if(step===1&&card.dataset.resetChooser==='1'){startOtpFlow(root,state.mobile,true);return;}
+      if(step===1){remove();return;}
+      if(step===2){startOtpFlow(root,state.mobile,true);return;}
+      showEmailOtpStep(root,null,true);
+    };
+    root.querySelector('[data-reset-close]').onclick=remove;
   }
   function registrationStage(root,stage){
     var nav=state.regNav;
@@ -528,8 +565,15 @@
     state.mobile=norm(mobile)||state.mobile||'';
     state.regCandidates=candidates||[];
     setStepBadge(root,(handlers&&handlers.badge)||'સ્ટેપ 1 / 3 — તમારો રેકોર્ડ પસંદ કરો');
-    registrationStage(root,'choose');
-    root.querySelector('h2').textContent='તમે કયા રેકોર્ડ છો?';
+    if(handlers&&handlers.resetFlow){
+      renderResetHeader(root,1);root.querySelector('.card').dataset.resetChooser='1';
+      root.querySelector('.fields').setAttribute('data-no-i18n','');
+      root.querySelector('h2').textContent=loginText('Choose your Party record','તમારો Party રેકોર્ડ પસંદ કરો','अपना Party रिकॉर्ड चुनें');
+      root.querySelector('h2').setAttribute('data-no-i18n','');
+    }else{
+      registrationStage(root,'choose');
+      root.querySelector('h2').textContent='તમે કયા રેકોર્ડ છો?';
+    }
     var rows=candidates.map(function(c,index){
       return '<button type="button" data-pick="'+esc(String(c.party_ref||''))+'">'+
         '<b>'+esc(String(c.name||'').trim()||('રેકોર્ડ '+(index+1)))+'</b>'+
@@ -810,18 +854,29 @@
      ====================================================================== */
   /* The OTP screen itself: reached from a number with ONE record and from a
      number several records share, once the Party has picked his own. */
-  function showEmailOtpStep(root,button){
-      setStepBadge(root,'પાસવર્ડ રીસેટ — ઈમેલ OTP');
-      root.querySelector('h2').textContent='ઈમેલ ચકાસો';
-      root.querySelector('.fields').innerHTML='<p>જો આ મોબાઇલ નંબર નોંધાયેલો હશે અને તેના રેકોર્ડમાં ઈમેલ હશે તો તેના પર OTP મોકલાયો છે. જો ઈમેલ ન હોય તો કોડ નહીં આવે — એ સ્થિતિમાં એડમિન પાસે પોતાની Partyમાં ઈમેલ ઉમેરાવો, અથવા એડમિનને પાસવર્ડ રીસેટ કરવા કહો.  આવેલ OTP (6 થી 10 અંક) નાખો. OTP ચકાસ્યા પછી તરત નવો Party પાસવર્ડ બનાવવાનો વિકલ્પ આવશે.</p><label for="aymEmailOtp">ઈમેલ OTP</label><input id="aymEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="ઈમેલમાં આવેલ કોડ">';
-      var main=root.querySelector('[data-main]');main.textContent='ઈમેલ ચકાસો';main.onclick=function(){verifyOtp(root,this);};setActions(root,'');
-      var set=root.querySelector('[data-set]');set.hidden=true;
-      var reg=root.querySelector('[data-reg]');if(reg)reg.hidden=true;
-      if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
+  function resendResetOtp(root,button){
+    showError(root,'');button.disabled=true;
+    state.config=state.config||null;
+    cfg().then(function(c){state.config=c;return otp({action:'send',mobile:state.mobile,party_ref:state.partyRef||''});}).then(function(){
+      showError(root,loginText('A new code was sent to the email on your Party record.','તમારા Party રેકોર્ડના ઈમેલ પર નવો કોડ મોકલ્યો છે.','आपके Party रिकॉर्ड के ईमेल पर नया कोड भेजा गया है।'),true);
+      var code=root.querySelector('#aymEmailOtp');if(code)code.value='';
+    }).catch(function(e){showResetError(root,e,button);}).finally(function(){button.disabled=false;});
+  }
+  function showEmailOtpStep(root,button,restart){
+      renderResetHeader(root,2);
+      var title=loginText('Verify your email','ઈમેલ ચકાસો','ईमेल की पुष्टि करें');
+      root.querySelector('h2').textContent=title;root.querySelector('h2').setAttribute('data-no-i18n','');
+      var fields=root.querySelector('.fields');fields.setAttribute('data-no-i18n','');
+      var help=restart?loginText('The previous code was already verified. Send a new code if you need to return to this step.','પહેલાનો કોડ ચકાસાઈ ગયો છે. આ પગથિયે પાછા આવવા નવો કોડ મંગાવો.','पिछला कोड सत्यापित हो चुका है। इस चरण पर लौटने के लिए नया कोड मँगाएँ।'):loginText('Enter the verification code sent to the email on your Party record.','તમારા Party રેકોર્ડના ઈમેલ પર મોકલેલો ચકાસણી કોડ નાખો.','अपने Party रिकॉर्ड के ईमेल पर भेजा गया सत्यापन कोड डालें।');
+      fields.innerHTML='<p class="note">'+esc(help)+'</p><label for="aymEmailOtp">'+esc(loginText('Email verification code','ઈમેલ ચકાસણી કોડ','ईमेल सत्यापन कोड'))+'</label><input id="aymEmailOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]{6,10}" placeholder="'+esc(loginText('Enter the code from your email','ઈમેલમાં આવેલ કોડ નાખો','ईमेल में आया कोड डालें'))+'">';
+      var main=root.querySelector('[data-main]');main.hidden=false;main.textContent=loginText('Verify code','કોડ ચકાસો','कोड सत्यापित करें');main.onclick=function(){verifyOtp(root,this);};setActions(root,'reg');
+      var resend=root.querySelector('[data-reg]');if(resend){resend.hidden=false;resend.textContent=loginText('Resend code','ફરી કોડ મોકલો','कोड फिर भेजें');resend.onclick=function(){resendResetOtp(root,this);};}
+      var set=root.querySelector('[data-set]');if(set)set.hidden=true;
+      if(button){button.disabled=false;button.textContent=loginText('Send email code','ઈમેલ કોડ મોકલો','ईमेल कोड भेजें');}
       retranslate(root);
       var otpEl=root.querySelector('#aymEmailOtp');if(otpEl)otpEl.focus();
   }
-  var resetSendMessages={party_mobile_ambiguous:'આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. નીચેમાંથી તમારો રેકોર્ડ પસંદ કરો.',party_email_not_configured:'આ Partyમાં હજી ઈમેલ રજિસ્ટર થયો નથી. “નવું રજિસ્ટ્રેશન” પર ક્લિક કરો.',otp_rate_limited:'ઘણા OTP પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',otp_unavailable:'ઈમેલ OTP સેવા હાલ ઉપલબ્ધ નથી. Supabase Auth અને email template તપાસો.'};
+  var resetSendMessages={party_mobile_ambiguous:'આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. નીચેમાંથી તમારો રેકોર્ડ પસંદ કરો.',party_email_not_configured:loginText('This Party record has no email address. Ask the Admin to add and sync one before resetting the password.','આ Party રેકોર્ડમાં ઈમેલ નથી. પાસવર્ડ રીસેટ પહેલાં Adminને ઈમેલ ઉમેરવા અને Sync કરવા કહો.','इस Party रिकॉर्ड में ईमेल नहीं है। पासवर्ड रीसेट से पहले Admin से ईमेल जोड़कर Sync करने को कहें।'),otp_rate_limited:'ઘણા OTP પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',otp_unavailable:'ઈમેલ OTP સેવા હાલ ઉપલબ્ધ નથી. Supabase Auth અને email template તપાસો.'};
   function showResetError(root,e,button){
     showError(root,resetSendMessages[e&&e.code]||(e&&e.status?'OTP મોકલી શકાયો નથી (સેવા ભૂલ '+e.status+').':'OTP મોકલી શકાયો નથી. નોંધાયેલ mobile અને ઈમેલ તપાસો.'));
     if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
@@ -839,11 +894,9 @@
         if(e&&e.code==='party_already_registered')registered=true;else throw e;
       }
       if(!registered&&res&&res.status==='eligible'&&!String((res.party||{}).email||'').trim()){
-        var p=res.party||{};
         state.partyRef=String(res.party_ref||state.partyRef||'');
-        state.regForm={mobile:mobile,name:'',fatherName:'',birthDate:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
-        if(button){button.disabled=false;button.textContent='ઈમેલ OTP મોકલો';}
-        renderRegistrationFormStep(root);
+        if(button)button.disabled=false;
+        showError(root,loginText('This Party record has no email address. Ask the Admin to add and sync one before resetting the password.','આ Party રેકોર્ડમાં ઈમેલ નથી. પાસવર્ડ રીસેટ પહેલાં Adminને ઈમેલ ઉમેરવા અને Sync કરવા કહો.','इस Party रिकॉर्ड में ईमेल नहीं है। पासवर्ड रीसेट से पहले Admin से ईमेल जोड़कर Sync करने को कहें।'));
         return;
       }
       if(res&&res.party_ref)state.partyRef=String(res.party_ref);
@@ -859,7 +912,7 @@
     }
   }
   function resetChooserHandlers(root,mobile,button){
-    return {badge:'પાસવર્ડ રીસેટ — તમારો રેકોર્ડ પસંદ કરો',hideSetLink:true,
+    return {badge:'તમારો રેકોર્ડ પસંદ કરો',hideSetLink:true,resetFlow:true,
       pick:function(ref){resumeReset(root,mobile,ref,button);},
       back:function(){startOtpFlow(root,mobile);}};
   }
@@ -879,11 +932,8 @@
         }
         if(checkRes&&checkRes.status==='eligible'&&!String((checkRes.party||{}).email||'').trim()){
           button.disabled=false;
-          var p=checkRes.party||{};
           state.partyRef=String(checkRes.party_ref||'');
-          /* Masked server reply: only the hint is shown, never stored as input. */
-          state.regForm={mobile:mobile,name:'',fatherName:'',birthDate:'',address:'',occupation:'',email:'',hint:{name:String(p.name||'').trim(),fatherName:String(p.fatherName||'').trim(),email:''}};
-          renderRegistrationFormStep(root);
+          showError(root,loginText('This Party record has no email address. Ask the Admin to add and sync one before resetting the password.','આ Party રેકોર્ડમાં ઈમેલ નથી. પાસવર્ડ રીસેટ પહેલાં Adminને ઈમેલ ઉમેરવા અને Sync કરવા કહો.','इस Party रिकॉर्ड में ईमेल नहीं है। पासवर्ड रीसेट से पहले Admin से ईमेल जोड़कर Sync करने को कहें।'));
           return;
         }
         if(checkRes&&checkRes.party_ref)state.partyRef=String(checkRes.party_ref);
@@ -902,10 +952,12 @@
       var result=await otp({action:'verify',mobile:state.mobile,token:token,party_ref:state.partyRef||''}),session=result.session||{},user=result.user||{};
       if(!session.access_token||!session.refresh_token||!user.id||!user.email)throw new Error('invalid_code');
       state.emailSession=session;state.email=String(user.email||'').trim().toLowerCase();
-      setStepBadge(root,'પાસવર્ડ રીસેટ — નવો પાસવર્ડ');
-      root.querySelector('h2').textContent='ઈમેલ ચકાસાઈ ગયો — પાસવર્ડ બનાવો';
-      root.querySelector('.fields').innerHTML='<p>હવે તમારો Party પાસવર્ડ બનાવો. આગળથી Party Loginમાં આ જ મોબાઇલ અને પાસવર્ડ વાપરો. આ પાસવર્ડ Admin loginથી અલગ છે.</p><label for="aymNewPartyPassword">નવો Party પાસવર્ડ</label><input id="aymNewPartyPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="ઓછામાં ઓછા 8 અક્ષર"><label for="aymConfirmPartyPassword">પાસવર્ડ ફરી લખો</label><input id="aymConfirmPartyPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="પાસવર્ડની પુષ્ટિ">';
-      button.disabled=false;button.textContent='Party પાસવર્ડ સેટ કરો';button.onclick=function(){setPassword(root,this);};retranslate(root);root.querySelector('#aymNewPartyPassword').focus();
+      renderResetHeader(root,3);
+      var title=loginText('Create a new Party password','નવો Party પાસવર્ડ બનાવો','नया Party पासवर्ड बनाएँ');
+      root.querySelector('h2').textContent=title;root.querySelector('h2').setAttribute('data-no-i18n','');
+      var fields=root.querySelector('.fields');fields.setAttribute('data-no-i18n','');
+      fields.innerHTML='<p class="note">'+esc(loginText('Choose a new password for Party sign-in. It is separate from the Admin password.','Party Login માટે નવો પાસવર્ડ બનાવો. આ Admin પાસવર્ડથી અલગ છે.','Party Login के लिए नया पासवर्ड बनाएँ। यह Admin पासवर्ड से अलग है।'))+'</p><label for="aymNewPartyPassword">'+esc(loginText('New Party password','નવો Party પાસવર્ડ','नया Party पासवर्ड'))+'</label><input id="aymNewPartyPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="'+esc(loginText('At least 8 characters','ઓછામાં ઓછા 8 અક્ષર','कम से कम 8 अक्षर'))+'"><label for="aymConfirmPartyPassword">'+esc(loginText('Confirm password','પાસવર્ડ ફરી લખો','पासवर्ड की पुष्टि करें'))+'</label><input id="aymConfirmPartyPassword" type="password" autocomplete="new-password" minlength="8" maxlength="64" placeholder="'+esc(loginText('Enter the same password again','એ જ પાસવર્ડ ફરી લખો','वही पासवर्ड फिर डालें'))+'">';
+      button.disabled=false;button.textContent=loginText('Set Party password','Party પાસવર્ડ સેટ કરો','Party पासवर्ड सेट करें');button.onclick=function(){setPassword(root,this);};var resend=root.querySelector('[data-reg]');if(resend)resend.hidden=true;setActions(root,'');retranslate(root);root.querySelector('#aymNewPartyPassword').focus();
     }catch(e){
       var verifyMessages={party_mobile_ambiguous:'આ મોબાઇલ એકથી વધુ Party રેકોર્ડમાં છે. મોબાઇલ ફરી નાખો — પછી તમારો રેકોર્ડ પસંદ કરવાની યાદી આવશે.',invalid_code:'OTP ખોટો છે અથવા તેની સમયમર્યાદા પૂરી થઈ છે. ફરીથી OTP મંગાવીને પ્રયાસ કરો.'};
       showError(root,verifyMessages[e&&e.code]||(e&&e.status?'ઈમેલ verification સેવા તરફથી ભૂલ ('+e.status+') આવી.':'OTP verify થઈ શક્યો નથી. ફરીથી OTP મંગાવો અને પ્રયાસ કરો.'));button.disabled=false;button.textContent='ઈમેલ ચકાસો';retranslate(root);
@@ -940,16 +992,19 @@
     }
   }
   function currentMobile(){var input=document.getElementById('loginUsername');return input&&input.value||'';}
-  function startOtpFlow(root,prefill){
-    state.partyRef='';
+  function startOtpFlow(root,prefill,preservePartyRef){
+    if(!preservePartyRef)state.partyRef='';
+    state.emailSession=null;
     showError(root,'');
-    setStepBadge(root,'પાસવર્ડ સેટ / રીસેટ');
-    root.querySelector('h2').textContent='પાસવર્ડ સેટ / રીસેટ';
-    root.querySelector('.fields').innerHTML='<p class="note">નોંધાયેલ મોબાઇલ નાખો. ચકાસણી કોડ તે રેકોર્ડના ઈમેલ પર મોકલાશે. (જો હજી રજિસ્ટ્રેશન ન કર્યું હોય તો નીચે “નવું રજિસ્ટ્રેશન” દબાવો.)</p><label for="aymMobile">નોંધાયેલ મોબાઇલ નંબર</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 અંકનો નંબર" value="'+esc(prefill||'')+'">';
-    var main=root.querySelector('[data-main]');main.disabled=false;main.textContent='ઈમેલ OTP મોકલો';main.onclick=function(){sendOtp(root,this);};setActions(root,'reg');
-    root.querySelector('[data-set]').hidden=true;
-    var reg=root.querySelector('[data-reg]');
-    if(reg){reg.hidden=false;reg.textContent='નવું રજિસ્ટ્રેશન';reg.onclick=function(){var mEl=root.querySelector('#aymMobile');startRegistrationFlow(root,mEl?mEl.value:'');};}
+    renderResetHeader(root,1);
+    var title=loginText('Password set / reset','પાસવર્ડ સેટ / રીસેટ','पासवर्ड सेट / रीसेट');
+    root.querySelector('h2').textContent=title;
+    root.querySelector('h2').setAttribute('data-no-i18n','');
+    var fields=root.querySelector('.fields');fields.setAttribute('data-no-i18n','');
+    fields.innerHTML='<p class="note">'+esc(loginText('Enter the mobile number registered to your Party account. A verification code will be sent to the email on that record.','તમારા Party ખાતામાં નોંધાયેલ મોબાઇલ નંબર નાખો. ચકાસણી કોડ તે રેકોર્ડના ઈમેલ પર મોકલાશે.','अपने Party खाते में दर्ज मोबाइल नंबर डालें। सत्यापन कोड उस रिकॉर्ड के ईमेल पर भेजा जाएगा।'))+'</p><label for="aymMobile">'+esc(loginText('Registered mobile number','નોંધાયેલ મોબાઇલ નંબર','पंजीकृत मोबाइल नंबर'))+'</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="'+esc(loginText('10-digit mobile number','10 અંકનો નંબર','10 अंकों का मोबाइल नंबर'))+'" value="'+esc(prefill||'')+'">';
+    var main=root.querySelector('[data-main]');main.hidden=false;main.disabled=false;main.textContent=loginText('Send email code','ઈમેલ કોડ મોકલો','ईमेल कोड भेजें');main.onclick=function(){sendOtp(root,this);};setActions(root,'');
+    var set=root.querySelector('[data-set]');if(set)set.hidden=true;
+    var reg=root.querySelector('[data-reg]');if(reg)reg.hidden=true;
     retranslate(root);
     setTimeout(function(){var el=root.querySelector('#aymMobile');if(el)el.focus();},20);
   }

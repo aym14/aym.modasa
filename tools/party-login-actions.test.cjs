@@ -60,6 +60,19 @@ check('the dialog stylesheet carries the option-D rules', () => {
   return 'six rules, one order';
 });
 
+check('password reset uses a three-step navigation header and omits registration', () => {
+  assert(/function renderResetHeader\(root,step\)/.test(SRC), 'reset header renderer is missing');
+  assert(/data-reset-back/.test(SRC) && /data-reset-close/.test(SRC), 'reset header needs back and close controls');
+  assert(/reset-dots/.test(SRC) && /for\(var i=1;i<=3;i\+\+\)/.test(SRC), 'reset header needs three progress indicators');
+  assert(/if\(step===1\)\{remove\(\);return;\}/.test(SRC), 'step 1 back must return to login');
+  assert(/if\(step===2\)\{startOtpFlow\(root,state\.mobile,true\);return;\}/.test(SRC), 'step 2 back must return to mobile input');
+  const resetStart=SRC.slice(SRC.indexOf('function startOtpFlow'),SRC.indexOf('function loginEntry'));
+  assert(!/નવું રજિસ્ટ્રેશન|New registration/.test(resetStart) && /if\(reg\)reg\.hidden=true/.test(resetStart), 'reset start must hide the unrelated registration choice');
+  assert(/Enter the mobile number registered to your Party account/.test(resetStart), 'reset instructions need explicit natural-language English');
+  assert(/તમારા Party ખાતામાં નોંધાયેલ મોબાઇલ નંબર/.test(resetStart), 'reset instructions need Gujarati copy');
+  return 'back · 3 dots · close; registration omitted';
+});
+
 check('one switch shows the step’s actions', () => {
   assert(/function setActions\(root, active\)/.test(SRC), 'setActions must exist');
   const body = (SRC.match(/function setActions\(root, active\) \{[\s\S]*?\n  \}/) || [''])[0];
@@ -75,8 +88,8 @@ check('every step names its own actions', () => {
     ['registration step 1', /main\.onclick=function\(\)\{verifyRegistrationMobile\(root,this\);\};\s*\n\s*setActions\(root,''\)/],
     ['the registration form', /main\.onclick=function\(\)\{submitRegistrationFormStep\(root,this\);\};\s*\n\s*setActions\(root,''\)/],
     ['the e-mail OTP + password step', /main\.onclick=function\(\)\{completeRegistrationStep\(root,this\);\};\s*\n\s*setActions\(root,'reg'\)/],
-    ['the reset start', /main\.onclick=function\(\)\{sendOtp\(root,this\);\};setActions\(root,'reg'\)/],
-    ['the reset OTP step', /main\.onclick=function\(\)\{verifyOtp\(root,this\);\};setActions\(root,''\)/],
+    ['the reset start has no unrelated registration action', /main\.onclick=function\(\)\{sendOtp\(root,this\);\};setActions\(root,''\)/],
+    ['the reset OTP step exposes resend and verify actions', /main\.onclick=function\(\)\{verifyOtp\(root,this\);\};setActions\(root,'reg'\)/],
   ];
   for (const [label, pattern] of wanted) assert(pattern.test(SRC), label + ' does not choose its own buttons');
   return wanted.length + ' steps';
