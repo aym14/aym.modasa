@@ -60,6 +60,16 @@ check('the dialog stylesheet carries the option-D rules', () => {
   return 'six rules, one order';
 });
 
+check('reset dialog has clear EN/GU/HI copy and a valid mobile full-width rule', () => {
+  assert(/Enter the mobile number registered to your Party account\. We will send a verification code to the email on that record\./.test(SRC),
+    'reset instructions need natural English, not machine-translated Gujarati');
+  assert(/તમારા Party ખાતામાં નોંધાયેલો મોબાઇલ નંબર નાખો/.test(SRC), 'reset instructions retain Gujarati');
+  assert(/अपने Party खाते में दर्ज मोबाइल नंबर डालें/.test(SRC), 'reset instructions retain Hindi');
+  assert(SRC.includes("if (rule.indexOf('@media ') === 0) return rule.replace('{.actions', '{#' + overlayId + ' .actions');"),
+    'the mobile media rule must be emitted inside its media query, scoped to this dialog');
+  return 'localized reset copy + mobile primary action';
+});
+
 check('one switch shows the step’s actions', () => {
   assert(/function setActions\(root, active\)/.test(SRC), 'setActions must exist');
   const body = (SRC.match(/function setActions\(root, active\) \{[\s\S]*?\n  \}/) || [''])[0];
