@@ -1,0 +1,20 @@
+#!/usr/bin/env node
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+const styleStart = html.indexOf('<style id="aymUpdateStyle">');
+const css = html.slice(styleStart, html.indexOf('</style>', styleStart));
+const controllerStart = html.indexOf('var finished=false, fallbackTimer=0;');
+const controllerEnd = html.indexOf('</script>', controllerStart);
+assert.notEqual(controllerStart, -1, 'splash lifecycle controller exists');
+const controller = html.slice(controllerStart, controllerEnd);
+assert.match(css, /transition:opacity \.24s ease,visibility \.24s ease/);
+assert.doesNotMatch(css, /aymBsFallback|animation:aymBsFallback/);
+assert.match(css, /prefers-reduced-motion:reduce[\s\S]*?transition:none!important/);
+assert.match(controller, /window\.addEventListener\('load'/, 'normal dismissal waits for page load');
+assert.match(controller, /setTimeout\(hide,8000\)/, 'stalled load has a bounded fallback');
+assert.match(controller, /clearTimeout\(fallbackTimer\)/, 'successful load cancels the fallback');
+assert.match(controller, /window\.aymHideBootSplash=hide/);
+assert.doesNotMatch(controller, /3900|5000|6000/, 'old fixed splash holds/fallbacks are gone');
+console.log('PASS: splash handoff is readiness-driven, bounded, reduced-motion aware, and idempotent');
