@@ -61,7 +61,7 @@ for (const fallback of [
 assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
 assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
 assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
-assert.match(worker, /v1\.2\.203-icc-splash-glint-1/, 'the service-worker shell cache is bumped so installed clients fetch the updated ICC logo icons, boot splash, and manifest');
+assert.match(worker, /v1\.2\.204-name-label-1/, 'the service-worker shell cache is bumped so installed clients fetch the updated ICC logo icons, boot splash, and manifest');
 assert.match(html, /#loanFormPaper \.loan-form-logo-title,\s*html body #gcFormPaper \.loan-form-logo-title\s*\{[\s\S]*?-webkit-text-fill-color:#fff!important;background:none!important;background-image:none!important/, 'the mobile organization names beside both loan and guarantor-change logos have explicit high contrast without gradient text fill');
 
 /* Parse each executable inline script after the ES2018 compatibility pass. */
