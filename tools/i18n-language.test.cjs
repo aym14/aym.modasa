@@ -491,6 +491,9 @@ function partyCorpus() {
     if (!fs.existsSync(file)) continue;
     const src = fs.readFileSync(file, 'utf8');
     for (const m of src.matchAll(/'([^'\n]{4,180})'|"([^"\n]{4,180})"|`([^`\n]{4,180})`/g)) {
+      const lineStart = src.lastIndexOf('\n', m.index) + 1;
+      const prefixOnLine = src.slice(lineStart, m.index);
+      if (prefixOnLine.lastIndexOf('loginText(') > prefixOnLine.lastIndexOf(')')) continue; /* explicit EN/GU/HI triplets are localized in the caller, not dictionary fallback copy */
       let value = (m[1] || m[2] || m[3] || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
       if (!value || value.length < 4 || !GU.test(value)) continue;
       if (/[[\]{}()<>|\\=;]|\bfunction\b|=>|querySelector|getElementById|localStorage|\.join|\.split|\.replace|\.map\(/.test(value)) continue;
