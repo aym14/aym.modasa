@@ -47,7 +47,10 @@
     '.actions button[data-action][data-active="1"]{display:inline-flex;order:2;background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px;min-height:36px;font-weight:700}',
     '.actions button[data-action][data-active="1"]:hover{background:transparent;color:#035148;text-decoration:none;box-shadow:none}',
     '@media (max-width:520px){.actions button[data-main]{width:100%;flex:1 1 100%}}'
-  ].map(function (rule) { return '#' + overlayId + ' ' + rule; }).join('');
+  ].map(function (rule) {
+    if (rule.indexOf('@media ') === 0) return rule.replace('{.actions', '{#' + overlayId + ' .actions');
+    return '#' + overlayId + ' ' + rule;
+  }).join('');
   var REG_CSS = [
     '#' + overlayId + ' .card[data-reg-flow="1"]{padding-top:14px}',
     '#' + overlayId + ' .card[data-reg-flow="1"] .step-wrap{display:none}',
@@ -943,13 +946,15 @@
   function startOtpFlow(root,prefill){
     state.partyRef='';
     showError(root,'');
-    setStepBadge(root,'પાસવર્ડ સેટ / રીસેટ');
-    root.querySelector('h2').textContent='પાસવર્ડ સેટ / રીસેટ';
-    root.querySelector('.fields').innerHTML='<p class="note">નોંધાયેલ મોબાઇલ નાખો. ચકાસણી કોડ તે રેકોર્ડના ઈમેલ પર મોકલાશે. (જો હજી રજિસ્ટ્રેશન ન કર્યું હોય તો નીચે “નવું રજિસ્ટ્રેશન” દબાવો.)</p><label for="aymMobile">નોંધાયેલ મોબાઇલ નંબર</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 અંકનો નંબર" value="'+esc(prefill||'')+'">';
-    var main=root.querySelector('[data-main]');main.disabled=false;main.textContent='ઈમેલ OTP મોકલો';main.onclick=function(){sendOtp(root,this);};setActions(root,'reg');
+    var title=loginText('Set / reset Party password','Party પાસવર્ડ સેટ / રીસેટ','Party पासवर्ड सेट / रीसेट');
+    var help=loginText('Enter the mobile number registered to your Party account. We will send a verification code to the email on that record. If you have not registered yet, choose “New registration” below.','તમારા Party ખાતામાં નોંધાયેલો મોબાઇલ નંબર નાખો. ચકાસણી કોડ તે રેકોર્ડના ઈમેલ પર મોકલીશું. હજી રજિસ્ટ્રેશન ન કર્યું હોય તો નીચે “નવું રજિસ્ટ્રેશન” પસંદ કરો.','अपने Party खाते में दर्ज मोबाइल नंबर डालें। सत्यापन कोड उस रिकॉर्ड के ईमेल पर भेजा जाएगा। अगर आपने अभी तक रजिस्ट्रेशन नहीं किया है, तो नीचे “नया रजिस्ट्रेशन” चुनें।');
+    setStepBadge(root,title);
+    root.querySelector('h2').textContent=title;
+    root.querySelector('.fields').innerHTML='<p class="note">'+esc(help)+'</p><label for="aymMobile">'+esc(loginText('Registered mobile number','નોંધાયેલ મોબાઇલ નંબર','पंजीकृत मोबाइल नंबर'))+'</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="'+esc(loginText('10-digit mobile number','10 અંકનો મોબાઇલ નંબર','10 अंकों का मोबाइल नंबर'))+'" value="'+esc(prefill||'')+'">';
+    var main=root.querySelector('[data-main]');main.disabled=false;main.textContent=loginText('Send email code','ઈમેલ કોડ મોકલો','ईमेल कोड भेजें');main.onclick=function(){sendOtp(root,this);};setActions(root,'reg');
     root.querySelector('[data-set]').hidden=true;
     var reg=root.querySelector('[data-reg]');
-    if(reg){reg.hidden=false;reg.textContent='નવું રજિસ્ટ્રેશન';reg.onclick=function(){var mEl=root.querySelector('#aymMobile');startRegistrationFlow(root,mEl?mEl.value:'');};}
+    if(reg){reg.hidden=false;reg.textContent=loginText('New registration','નવું રજિસ્ટ્રેશન','नया रजिस्ट्रेशन');reg.onclick=function(){var mEl=root.querySelector('#aymMobile');startRegistrationFlow(root,mEl?mEl.value:'');};}
     retranslate(root);
     setTimeout(function(){var el=root.querySelector('#aymMobile');if(el)el.focus();},20);
   }
