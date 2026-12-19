@@ -20,15 +20,16 @@ assert.match(limitations, /Party refresh tokens are stored in tab-scoped `sessio
 assert.match(cloud, /window\.aymPartyAuthRead=partyAuthRead/, 'shared cloud consumers read the same Party session');
 assert.match(html, /window\.aymPhoneAuthRead=phoneAuthRead/, 'page boot consumers read the tab-scoped session');
 const smsPartyLogin = html.slice(html.indexOf('function loginWithPhoneCandidate(candidate)'), html.indexOf('function stepLoginOtp(prefill)'));
-assert.match(smsPartyLogin, /window\.aymPartyReadOnlyCloud = true;[\s\S]*savePhoneAuthSession\(true\);[\s\S]*loginAs\(user, 'SMS OTP'\);\s*close\(\);/, 'Party login keeps the OTP panel visible until loginAs succeeds, preventing a blank screen if session setup throws');
+assert.match(smsPartyLogin, /window\.aymPartyReadOnlyCloud = true;[\s\S]*savePhoneAuthSession\(true\)[\s\S]*loginAs\(user, 'SMS OTP'\);[\s\S]*Party persisted session read-back did not match[\s\S]*close\(\);/, 'SMS Party login keeps the OTP panel visible until active and persisted session read-backs succeed');
+assert.match(smsPartyLogin, /call\('persistAll'\)!==true/, 'SMS Party login must abort when ledger persistence fails');
 const cloudLogin = html.slice(html.indexOf('function loginAs(u, via)'), html.indexOf('function stepForgot(prefill)'));
 assert.match(cloudLogin, /var initAppNow = G\('initApp'\);[\s\S]*initAppNow\(\);[\s\S]*u\.role === 'party'[\s\S]*viewPartyDashboard[\s\S]*classList\.add\('active'\)[\s\S]*updatePartyDashboard[\s\S]*catch \(bootError\)[\s\S]*updatePartyDashboard/, 'Party login reasserts its dashboard after successful startup and recovers if startup throws');
 assert.match(cloudLogin, /\[0, 250\]\.forEach[\s\S]*activeSession\.role !== 'party'[\s\S]*appRoot\.classList\.remove\('is-hidden'\)[\s\S]*loginRoot\.classList\.add\('is-hidden'\)[\s\S]*dashboard\.classList\.add\('active'\)/, 'Party dashboard is reasserted after mobile browsers finish delayed startup work using shared visibility classes');
 assert.match(cloudLogin, /immediatePartyDash\.classList\.add\('active'\)[\s\S]*requestAnimationFrame\(schedulePartyInit\)[\s\S]*if \(af && p && !\(u\.role === 'party' && window\.aymPartyReadOnlyCloud\)\)/, 'the Party home gets a paint opportunity before legacy startup/table rendering');
-const cloudAdoption = html.slice(html.indexOf('function adoptPartyCloud(row,auth)'), html.indexOf('window.AYMPO ='));
-assert.match(cloudAdoption, /loginAs\(user,'Email Cloud'\);close\(\)/, 'verified-email dialog stays open until cloud Party session setup returns, preventing a white screen on setup failure');
+const cloudAdoption = html.slice(html.indexOf('function commitPartyCloud(row,auth,config,tx)'), html.indexOf('function adoptPartyCloud(row,auth)'));
+assert.match(html, /adoptPartyRow: function\(row,auth,config\)\{\s*return adoptPartyCloud\(row,auth,config\);/, 'the public adoption API must use the transactional commit');
+assert.match(cloudAdoption, /loginAs\(user,'Email Cloud'\);[\s\S]*Party active session read-back did not match[\s\S]*close\(\);/, 'the verified-email dialog stays open until the active Party session read-back succeeds');
 assert.match(cloudAdoption, /setTimeout\(function\(\)[\s\S]*refreshPartyViews\(\);[\s\S]*\},250\)/, 'secondary Party panels are refreshed after login yields to the browser');
-assert.match(cloudAdoption, /loginAs\(user,'Email Cloud'\);close\(\)/, 'verified-email dialog stays open until cloud Party session setup returns, preventing a white screen on setup failure');
 assert.doesNotMatch(cloudLogin, /call\('initApp'\)/, 'Party login never routes dashboard startup through the swallow-errors compatibility bridge');
 
 class Store {
@@ -60,4 +61,46 @@ assert.deepEqual(JSON.parse(tab.getItem('aym_phone_auth_v1')), { refresh_token: 
 assert.equal(local.getItem('aym_phone_auth_v1'), null, 'writes never persist the refresh token');
 api.remove();
 assert.equal(tab.getItem('aym_phone_auth_v1'), null, 'sign-out clears tab session');
-console.log('PASS: Party refresh-token storage is tab-scoped, migration/rotation/sign-out behave, and no persistent writes remain');
+const nullTab = new Store({ aym_phone_auth_v1: 'null' });
+const legacyLocal = new Store({ aym_phone_auth_v1: JSON.stringify(oldToken) });
+const nullApi = helpers(legacyLocal, nullTab);
+assert.deepEqual(JSON.parse(JSON.stringify(nullApi.read())), oldToken, 'JSON null in tab storage must not hide a legacy session');
+assert.equal(legacyLocal.getItem('aym_phone_auth_v1'), null, 'the literal-null migration must remove the legacy copy');
+assert.deepEqual(JSON.parse(nullTab.getItem('aym_phone_auth_v1')), oldToken, 'the literal-null migration must write and verify the tab copy');
+const malformedTab = new Store({ aym_phone_auth_v1: '{broken json' });
+const malformedLocal = new Store({ aym_phone_auth_v1: JSON.stringify(oldToken) });
+assert.equal(helpers(malformedLocal, malformedTab).read(), null, 'malformed tab auth must fail closed instead of falling through to another copy');
+assert.equal(malformedLocal.getItem('aym_phone_auth_v1'), JSON.stringify(oldToken), 'a failed read must not destroy the prior auth evidence');
+
+const cloudStart = cloud.indexOf("  var PARTY_AUTH_KEY='aym_phone_auth_v1';");
+const cloudEnd = cloud.indexOf('  function session()', cloudStart);
+assert.ok(cloudStart >= 0 && cloudEnd > cloudStart, 'Party cloud auth storage helpers are present');
+function cloudHelpers(localStore, tabStore) {
+  const context = { localStorage: localStore, sessionStorage: tabStore, window: {} };
+  vm.runInNewContext(`${cloud.slice(cloudStart, cloudEnd)}\nglobalThis.api={peek:partyAuthPeek,read:partyAuthRead,write:partyAuthWrite,remove:partyAuthRemove};`, context);
+  return context.api;
+}
+const cloudLocal = new Store({ aym_phone_auth_v1: JSON.stringify(oldToken) });
+const cloudTab = new Store();
+const cloudApi = cloudHelpers(cloudLocal, cloudTab);
+assert.deepEqual(JSON.parse(JSON.stringify(cloudApi.read())), oldToken, 'the cloud helper must preserve a valid legacy session during migration');
+assert.equal(cloudLocal.getItem('aym_phone_auth_v1'), null, 'cloud migration must remove the persistent copy');
+assert.deepEqual(JSON.parse(cloudTab.getItem('aym_phone_auth_v1')), oldToken, 'cloud migration must preserve the tab copy');
+const orgToken = { portal: 'ORG', refresh_token: 'legacy-org-refresh', supabaseUrl: 'https://party.test', publishableKey: 'key' };
+const orgLocal = new Store({ aym_phone_auth_v1: JSON.stringify(orgToken) });
+const orgTab = new Store({ aym_phone_auth_v1: 'null' });
+assert.deepEqual(JSON.parse(JSON.stringify(cloudHelpers(orgLocal, orgTab).read())), orgToken, 'legacy portal: ORG and literal-null tab migration must remain compatible');
+assert.equal(orgLocal.getItem('aym_phone_auth_v1'), null, 'the legacy ORG session must migrate out of persistent storage');
+const cloudMalformedLocal = new Store({ aym_phone_auth_v1: JSON.stringify(oldToken) });
+const cloudMalformedTab = new Store({ aym_phone_auth_v1: '{broken json' });
+assert.equal(cloudHelpers(cloudMalformedLocal, cloudMalformedTab).read(), null, 'malformed cloud tab auth must fail closed');
+assert.equal(cloudMalformedLocal.getItem('aym_phone_auth_v1'), JSON.stringify(oldToken), 'a malformed cloud read must not destroy prior evidence');
+const stickyLocal = new Store({ aym_phone_auth_v1: JSON.stringify({ refresh_token: 'stale' }) });
+stickyLocal.removeItem = () => {};
+const stickyTab = new Store({ aym_phone_auth_v1: JSON.stringify(oldToken) });
+assert.equal(cloudHelpers(stickyLocal, stickyTab).read(), null, 'a failed persistent-copy removal must not be reported as a valid read');
+const ghostTab = new Store();ghostTab.setItem = () => {};
+assert.equal(cloudHelpers(new Store(), ghostTab).write({ refresh_token: 'rotated' }), false, 'a no-op auth write must fail read-back');
+const removeTab = new Store({ aym_phone_auth_v1: JSON.stringify(oldToken) });removeTab.removeItem = () => {};
+assert.equal(cloudHelpers(new Store(), removeTab).remove(), false, 'a no-op auth removal must fail read-back');
+console.log('PASS: Party refresh-token storage is tab-scoped, legacy migration/rotation/sign-out and read-back failures behave safely');

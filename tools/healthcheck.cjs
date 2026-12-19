@@ -49,8 +49,9 @@ assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party se
 assert.match(html, /aym_org_members\?select=organization_id,role,is_active[\s\S]*?role=eq\.admin/, 'Admin authorization must require active organization Admin membership');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /function clearLocalLedgerSession\(\)\{try\{localStorage\.removeItem\('fm_session_v1'\)/, 'successful Party login must clear stale local ledger sessions');
-assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /clearLocalLedgerSession\(\);\s*partyAuthWrite\(\{access_token:auth\.access_token/, 'Party login must save its cloud session for reload');
-assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /partyAuthWrite\(\{[\s\S]{0,700}localStorage\.setItem\('aym_login_door_v1','party'\)/, 'a Party login must also say which door this browser is behind, or the Admin page will adopt the Party session again');
+assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /if\(!clearLocalLedgerSession\(\)\)throw new Error\('party_session_storage_failed'\);/, 'Party login must check removal of the stale local ledger session');
+assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /var savedAuth=\{access_token:auth\.access_token,refresh_token:auth\.refresh_token[\s\S]{0,700}if\(!partyAuthWrite\(savedAuth\)\)throw new Error\('party_session_storage_failed'\);/, 'Party login must save and verify its cloud session for reload');
+assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /if\(!partyAuthWrite\(savedAuth\)\)[\s\S]{0,700}localStorage\.setItem\('aym_login_door_v1','party'\)/, 'a Party login must also say which door this browser is behind, or the Admin page will adopt the Party session again');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /cache:'no-store'/, 'Party ledger projection must be fetched fresh from the network');
 assert.ok(html.indexOf("usernameField.type = 'text'") > 0, 'the single identity field stays a text box, so a username or a mobile number both fit');
 assert.match(html, /window\.AYMPartyPasswordLogin\.login\(mobile, pw/, 'Party login must submit inline without opening a login dialog');
@@ -66,7 +67,7 @@ assert.ok(!/buttonCopy = isPartyLogin \? 'partyLoginButton'/.test(html), 'the su
 assert.ok(!/passwordCopy = isPartyLogin/.test(html) && !/copyKey = isPartyLogin/.test(html), 'labels do not flip to Party wording under one door');
 assert.match(html, /x\.role === 'admin' && byKey\(x\)/, 'the login resolves the Admin door from the account, not from a tab');
 assert.match(html, /localStorage\.setItem\('aym_login_door_v1', u\.role === 'admin' \? 'admin' : 'party'\)/, 'every successful login records its door');
-assert.match(html, /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return;/, 'a Party restore must refuse to run behind an Admin door');
+assert.match(html, /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return Promise\.resolve\(false\);/, 'a Party restore must refuse to run behind an Admin door');
 assert.match(html, /currentSession && currentSession\.role === 'party'/, 'log-out must follow the session role, not a page flag');
 const partyPasswordAuth = fs.readFileSync('supabase/functions/party-password-auth/index.ts', 'utf8');
 assert.match(partyPasswordAuth, /findTarget\(url, serviceKey, mobile\)/, 'Party password login must resolve the registered mobile server-side');
@@ -189,25 +190,35 @@ async function emailRegression(){
  const start=html.indexOf('  // Email-only Party verification.');
  const end=html.indexOf('  window.AYMPO = {',start);
  assert.ok(start>0&&end>start);
- const requests=[];const saved=new Map();
- const c={URL,URLSearchParams,Date,location:{href:'https://example.com/ledger/'},S:{},localStorage:{setItem:(k,v)=>saved.set(k,v),getItem:k=>saved.get(k),removeItem:k=>saved.delete(k)},isEmail:s=>s.includes('@'),partyCandidateEmail:c=>c.user.email,normalizePhoneLoginMobile:()=>'+919000000000',btnBusy:()=>{},phoneAuthConfig:async()=>({}),phoneAuthRequest:async(cfg,path,payload)=>{requests.push({path,payload});return {};},loginText:en=>en,err:()=>{},esc:s=>s};
+ const requests=[];const saved=new Map(),tab=new Map();
+ const storage=map=>({setItem:(k,v)=>map.set(k,String(v)),getItem:k=>map.has(k)?map.get(k):null,removeItem:k=>map.delete(k)});
+ const c={URL,URLSearchParams,Date,location:{href:'https://example.com/ledger/'},S:{},localStorage:storage(saved),sessionStorage:storage(tab),isEmail:s=>s.includes('@'),partyCandidateEmail:c=>c.user.email,normalizePhoneLoginMobile:()=>'+919000000000',btnBusy:()=>{},phoneAuthConfig:async()=>({}),phoneAuthRequest:async(cfg,path,payload)=>{requests.push({path,payload});return {};},loginText:en=>en,err:()=>{},esc:s=>s};
  c.nMail=s=>String(s||'').trim().toLowerCase();
  vm.createContext(c);vm.runInContext(html.slice(start,end),c);
  vm.runInContext('stepPhoneOtp = function(){};',c);
  await c.beginDualPartyOtp({user:{id:'party-user',role:'party',email:'party@example.com'},party:{id:'party'}},null);
  assert.equal(requests.length,1);assert.equal(requests[0].payload.email,'party@example.com');assert.ok(!('phone' in requests[0].payload));
- const auth={access_token:'x',refresh_token:'y',user:{email:'party@example.com',email_confirmed_at:'2026-11-09'}};
+ const auth={access_token:'x',refresh_token:'y',user:{id:'auth-p1',email:'party@example.com',email_confirmed_at:'2026-11-09'}};
  assert.equal(c.partyEmailIdentity(auth,'party@example.com'),true);
  assert.equal(c.partyEmailIdentity(auth,'other@example.com'),false);
  assert.equal(c.partyEmailIdentity({...auth,user:{email:'party@example.com'}},'party@example.com'),false);
  const state={entries:[{id:'private-admin-entry'}],messages:[{private:true}]};
- Object.assign(c,{window:{},setTimeout:()=>0,G:()=>({}),SET:(k,v)=>{state[k]=v;},savePhoneAuthSession:()=>{},close:()=>{},loginAs:(u,via)=>{assert.equal(u.role,'party');assert.equal(via,'Email Cloud');},toast:()=>{},q:()=>null});
- c.S.email='party@example.com';
+ Object.assign(c,{window:{},setTimeout:()=>0,G:(k,fallback)=>Object.prototype.hasOwnProperty.call(state,k)?state[k]:fallback,SET:(k,v)=>{state[k]=v;return true;},savePhoneAuthSession:()=>{},close:()=>{},loginAs:(u,via)=>{assert.equal(u.role,'party');assert.equal(via,'Email Cloud');state.currentSession={userId:u.id,role:u.role,loggedAt:'2026-01-01T00:00:00Z'};},toast:()=>{},q:()=>null,call:()=>{}});
+ let tx=null;
+ c.beginPartyHandoff=()=>{tx={done:false};c.window.__aymSessionTransitionBlocked=true;return tx;};
+ c.window.AYMSessionTransaction={
+  active:()=>tx&&!tx.done?tx:null,
+  run:(t,work)=>Promise.resolve().then(()=>work(t)).then(value=>{t.done=true;c.window.__aymSessionTransitionBlocked=false;return value;},error=>{t.done=true;c.window.__aymSessionTransitionBlocked=false;throw error;}),
+  write:(store,key,value)=>{store.setItem(key,String(value));if(store.getItem(key)!==String(value))throw new Error('storage read-back failed');return true;},
+  remove:(store,key)=>{store.removeItem(key);if(store.getItem(key)!==null)throw new Error('storage remove failed');return true;},
+  copy:value=>value
+ };
+ c.S.email='party@example.com';c.S.phoneAuthConfig={url:'https://party.test',key:'key'};
  const row={organization_id:'org',sync_key:'main',party_ref:'p1',email:'party@example.com',data:{parties:[{id:'p1',name:'Own Party'}],entries:[{id:'own'}],users:[{role:'admin'}]}};
- c.adoptPartyCloud(row,auth);
+ await c.adoptPartyCloud(row,auth);
  assert.equal(state.entries.length,1);assert.equal(state.entries[0].id,'own');assert.equal(state.users[0].role,'party');assert.equal(state.messages.length,0);assert.equal(c.window.aymPartyReadOnlyCloud,true);
- assert.throws(()=>c.adoptPartyCloud({...row,party_ref:'wrong'},auth),/identity mismatch/);
- console.log('PASS: email-only requests and verified-email identity matching');
+ await assert.rejects(c.adoptPartyCloud({...row,party_ref:'wrong'},auth),/identity mismatch/);
+ console.log('PASS: email-only requests, verified-email identity matching, and awaited Party adoption');
 }
 emailRegression().catch(error=>{console.error(error);process.exitCode=1;});
 
@@ -733,8 +744,8 @@ const partyBeatJs = fs.readFileSync('site/party-cloud.js', 'utf8');
 assert.match(partyBeatJs, /table: 'aym_sync_beat'/, 'the Party portal has to watch the beat table, never a data table');
 assert.match(partyBeatJs, /\/realtime\/v1\/websocket\?apikey=/, 'the Party channel uses the same Realtime websocket endpoint');
 assert.match(partyBeatJs, /filter: 'party_ref=eq\.' \+ c\.partyRef/, 'a party subscription is scoped to its own party_ref');
-assert.match(partyBeatJs, /filter: 'organization_id=eq\.' \+ c\.org \+ '&scope=eq\.ledger'/,
-  'an Admin save bumps the ledger-scope beat, so the Party half needs that second filter - a Postgres filter cannot say "or"');
+assert.match(partyBeatJs, /filter: 'organization_id=eq\.' \+ c\.org \+ '&scope=eq\.ledger&sync_key=eq\.' \+ c\.syncKey/,
+  'an Admin save bumps the ledger-scope beat, and the subscription names the exact org, scope and sync key');
 assert.match(partyBeatJs, /private: false/, 'the party topic is not per-subscriber, so the free tier can deliver it');
 const beatSendFn = (partyBeatJs.match(/function beatSend[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(beatSendFn.length > 120, 'beatSend() has to stay a whole function for this guard to mean anything');
@@ -743,8 +754,8 @@ assert.match(beatSendFn, /beat\.sock\.readyState !== 1/,
 const beatHeartFn = (partyBeatJs.match(/function beatHeart[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(beatHeartFn.length > 200, 'beatHeart() has to stay extractable for this guard');
 assert.match(beatHeartFn, /readyState !== 1/, 'the heartbeat checks the socket is open before writing to it, and asks for a new one when it is not');
-assert.match(partyBeatJs, /var mark = scope \+ '\|' \+ String\(rec\.party_ref \|\| ''\) \+ '\|' \+ String\(rec\.revision \|\| ''\);/,
-  'the dedup stamp is scope + party_ref + revision: two members or two scopes on one phone must not silence each other');
+assert.match(partyBeatJs, /var mark = scope \+ '\|' \+ String\(rec\.party_ref \|\| ''\) \+ '\|' \+ String\(rec\.sync_key \|\| ''\) \+ '\|' \+ String\(rec\.revision \|\| ''\) \+ '\|' \+ c\.sig;/,
+  'the dedup stamp contains the complete beat key and login signature: another member, ledger or login cannot silence this one');
 assert.match(partyBeatJs, /if \(mark === beat\.seen\) return false;/,
   'the same beat twice must not pull the Party ledger twice');
 assert.match(partyBeatJs, /log_level=warn/, 'no debug-level socket logs on a member phone');

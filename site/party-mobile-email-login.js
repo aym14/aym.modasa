@@ -4,6 +4,14 @@
   var overlayId='aymMobileEmailOtpOverlay';
   var suppressRegistrationPop=false;
   var state={mobile:'',email:'',config:null,emailSession:null,regForm:null,partyRef:'',regCandidates:[],regNav:null};
+  function partyAuthPeek(){
+    try{if(typeof window.aymPartyAuthPeek==='function')return window.aymPartyAuthPeek();}catch(e){}
+    var value=null,raw=null;
+    try{raw=sessionStorage.getItem('aym_phone_auth_v1');value=raw===null?null:JSON.parse(raw);}catch(e){return null;}
+    if(value)return value;
+    try{raw=localStorage.getItem('aym_phone_auth_v1');value=raw===null?null:JSON.parse(raw);}catch(e){return null;}
+    return value;
+  }
   function partyAuthRead(){
     try{if(typeof window.aymPartyAuthRead==='function')return window.aymPartyAuthRead();}catch(e){}
     var value=null;try{value=JSON.parse(sessionStorage.getItem('aym_phone_auth_v1')||'null');}catch(e){}
@@ -14,6 +22,55 @@
   function partyAuthWrite(value){
     try{if(typeof window.aymPartyAuthWrite==='function')return window.aymPartyAuthWrite(value);}catch(e){}
     try{sessionStorage.setItem('aym_phone_auth_v1',JSON.stringify(value));localStorage.removeItem('aym_phone_auth_v1');return true;}catch(e){return false;}
+  }
+  function storageValue(storage,key){
+    try{return {ok:true,value:storage.getItem(key)};}catch(e){return {ok:false,value:null};}
+  }
+  function areaValue(area,key){try{return storageValue(window[area],key);}catch(e){return {ok:false,value:null};}}
+  function restoreStorageValue(storage,key,saved){
+    /* An unreadable snapshot is not proof that rollback restored the prior
+       session. Report that honestly; never claim success by leaving it alone. */
+    if(!saved||!saved.ok)return false;
+    try{
+      if(saved.value===null)storage.removeItem(key);else storage.setItem(key,saved.value);
+      var actual=storage.getItem(key);
+      return actual===saved.value;
+    }catch(e){return false;}
+  }
+  function restoreAreaValue(area,key,saved){try{return restoreStorageValue(window[area],key,saved);}catch(e){return false;}}
+  function copyHandoffValue(value){try{return value===undefined?undefined:JSON.parse(JSON.stringify(value));}catch(e){return value;}}
+  function partyHandoffSnapshot(){
+    var snapshot={
+      ok:true,
+      tabAuth:areaValue('sessionStorage','aym_phone_auth_v1'),
+      localAuth:areaValue('localStorage','aym_phone_auth_v1'),
+      door:areaValue('localStorage','aym_login_door_v1'),
+      ledgerSession:areaValue('localStorage','fm_session_v1'),
+      supabaseSession:areaValue('localStorage','aym_supabase_ledger_session_v1'),
+      partyFlag:window.aymPartyReadOnlyCloud,
+      transitionBlocked:window.__aymSessionTransitionBlocked===true,
+      supabaseAuth:copyHandoffValue(window.aymSupabaseLedgerAuth),
+      supabaseAuthorized:window.aymSupabaseCloudAuthorized
+    };
+    ['tabAuth','localAuth','door','ledgerSession','supabaseSession'].forEach(function(k){if(!snapshot[k].ok)snapshot.ok=false;});
+    return snapshot;
+  }
+  function restorePartyHandoff(snapshot){
+    if(!snapshot)return false;
+    var ok=snapshot.ok!==false;
+    ok=restoreAreaValue('sessionStorage','aym_phone_auth_v1',snapshot.tabAuth)&&ok;
+    ok=restoreAreaValue('localStorage','aym_phone_auth_v1',snapshot.localAuth)&&ok;
+    ok=restoreAreaValue('localStorage','aym_login_door_v1',snapshot.door)&&ok;
+    ok=restoreAreaValue('localStorage','fm_session_v1',snapshot.ledgerSession)&&ok;
+    ok=restoreAreaValue('localStorage','aym_supabase_ledger_session_v1',snapshot.supabaseSession)&&ok;
+    window.aymSupabaseLedgerAuth=copyHandoffValue(snapshot.supabaseAuth);
+    window.aymSupabaseCloudAuthorized=snapshot.supabaseAuthorized;
+    window.aymPartyReadOnlyCloud=snapshot.partyFlag;
+    window.__aymSessionTransitionBlocked=snapshot.transitionBlocked===true;
+    /* Restoring an old false value after a failed rollback would reopen the
+       generic providers over an uncertain mixture of identities. */
+    if(!ok)window.__aymSessionTransitionBlocked=true;
+    return ok;
   }
 
   function cfg(){
@@ -165,7 +222,7 @@
       if(!password){showError(r,'તમારો Party પાસવર્ડ નાખો.');return;}
       state.mobile='';state.email=email;button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';retranslate(r);
       signIn(r,password).catch(function(e){
-        var messages={invalid_party_credentials:'ઈમેલ અથવા પાસવર્ડ ખોટો છે, અથવા હજી રજિસ્ટ્રેશન બાકી છે.',too_many_attempts:'ઘણા પ્રયાસ થયા છે. 15 મિનિટ પછી પ્રયાસ કરો.',party_record_not_synced:'પાસવર્ડ સ્વીકારાયો, પણ Party રેકોર્ડ મળ્યો નથી. Adminએ Sync કરવું પડશે.',party_data_forbidden:'પાસવર્ડ સ્વીકારાયો, પણ Party data access મંજૂર નથી.'};
+        var messages={invalid_party_credentials:'ઈમેલ અથવા પાસવર્ડ ખોટો છે, અથવા હજી રજિસ્ટ્રેશન બાકી છે.',too_many_attempts:'ઘણા પ્રયાસ થયા છે. 15 મિનિટ પછી પ્રયાસ કરો.',party_record_not_synced:'પાસવર્ડ સ્વીકારાયો, પણ Party રેકોર્ડ મળ્યો નથી. Adminએ Sync કરવું પડશે.',party_data_forbidden:'પાસવર્ડ સ્વીકારાયો, પણ Party data access મંજૂર નથી.',party_session_adoption_failed:'Party ખાતું ખોલી શકાયું નથી. ફરી પ્રયાસ કરો.'};
         showError(r,messages[e&&e.code]||(e&&e.status?'લોગિન સેવા ભૂલ ('+e.status+').':'સર્વર સાથે જોડાણ ન થયું.'));
         button.disabled=false;button.textContent='લોગિન કરો';retranslate(r);
       });
@@ -178,15 +235,21 @@
   async function loginWithMobile(root,button){
     var mobile=norm(root.querySelector('#aymMobile').value),password=String(root.querySelector('#aymPartyPassword').value||'');
     showError(root,'');
-    if(mobile.length!==10){showError(root,'યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર નાખો.');return;}
-    if(password.length<6){showError(root,'તમારો Party પાસવર્ડ નાખો (ઓછામાં ઓછા 6 અક્ષર).');return;}
+    if(mobile.length!==10){showError(root,'યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર નાખો.');return false;}
+    if(password.length<6){showError(root,'તમારો Party પાસવર્ડ નાખો (ઓછામાં ઓછા 6 અક્ષર).');return false;}
     button.disabled=true;button.textContent='ચકાસાઈ રહ્યું છે…';
     try{
       /* Sign in first. A separate registration lookup must not gate a valid
          Party password: it reads the synced ledger, which can lag the Auth
          account. If no Party account exists, loginFromMain shows the explicit
          registration guidance instead of silently replacing the login screen. */
-      await loginFromMain(mobile,password,button);
+      var result=await loginFromMain(mobile,password,button,root);
+      /* A false result is a failed login, not a successful handoff. Keep the
+         dialog open and make sure its own live region explains the failure. */
+      var errorEl=root&&root.querySelector?root.querySelector('.error'):null;
+      if(!result&&root&&root.isConnected&&(!errorEl||!errorEl.textContent))
+        showError(root,'લોગિન થઈ શક્યો નથી. વિગતો તપાસીને ફરી પ્રયાસ કરો.');
+      return result;
     }finally{button.disabled=false;button.textContent='લોગિન કરો';}
   }
 
@@ -364,7 +427,7 @@
     return text||fallback;
   }
   function authLogout(c,access){if(access)fetch(c.url+'/auth/v1/logout',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+access}}).catch(function(){});}
-  function clearLocalLedgerSession(){try{localStorage.removeItem('fm_session_v1');}catch(_){} }
+  function clearLocalLedgerSession(){try{localStorage.removeItem('fm_session_v1');return localStorage.getItem('fm_session_v1')===null;}catch(_){return false;} }
   function pickLivePartyRow(rows){
     if(!Array.isArray(rows)||!rows.length)return null;
     var live=rows.filter(function(r){return r&&!/_(presync|prezero)/i.test(String(r.sync_key||''));});
@@ -373,32 +436,75 @@
     return pool[0]||null;
   }
 
-  async function finalizeAuthenticatedPartySession(c,auth,user,party,root){
-    var response=await fetch(c.url+'/rest/v1/rpc/aym_my_party_data',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+auth.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
-    var rows=await response.json().catch(function(){return null;});
-    if(!response.ok||!Array.isArray(rows)){var dataError=new Error('party_data_forbidden');dataError.status=response.status;dataError.code='party_data_forbidden';throw dataError;}
-    var matches=rows.filter(function(row){return String(row.organization_id)===String(party.organization_id)&&String(row.party_ref)===String(party.party_ref);});
-    var chosen=pickLivePartyRow(matches);
-    var partyData=chosen&&chosen.data;
-    var partyRow=partyData&&Array.isArray(partyData.parties)&&partyData.parties.find(function(p){return p&&String(p.id)===String(party.party_ref);});
-    if(!partyRow){var syncErr=new Error('party_record_not_synced');syncErr.code='party_record_not_synced';throw syncErr;}
-    var mobile10Digits=norm(party.mobile||partyRow.mobile);
-    var partyEmail=String(party.email||partyRow.email||'').trim().toLowerCase();
-    try{if(typeof window.supabaseClearSession==='function')window.supabaseClearSession();}catch(_){}
-    clearLocalLedgerSession();
-    partyAuthWrite({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:mobile10Digits?'+91'+mobile10Digits:'',email:partyEmail,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key});
-    try{localStorage.setItem('aym_login_door_v1','party');}catch(_){}
+  async function finalizeAuthenticatedPartySession(c,auth,user,party,root,knownRow){
+    var fullAuth=Object.assign({},auth,{user:user,authMode:'party_password'});
+    function validatedRow(rows){
+      var matches=(Array.isArray(rows)?rows:[]).filter(function(row){return row&&String(row.organization_id)===String(party.organization_id)&&String(row.party_ref)===String(party.party_ref);});
+      var chosen=pickLivePartyRow(matches),partyData=chosen&&chosen.data;
+      var partyRow=partyData&&Array.isArray(partyData.parties)&&partyData.parties.find(function(p){return p&&String(p.id)===String(party.party_ref);});
+      if(!partyRow){var syncErr=new Error('party_record_not_synced');syncErr.code='party_record_not_synced';throw syncErr;}
+      return chosen;
+    }
+    /* A factory is intentional: AYMPO begins its transaction before invoking
+       this function, so the scoped network read is inside the isolation window. */
+    var rowFactory=function(){
+      if(knownRow)return Promise.resolve().then(function(){return validatedRow([knownRow]);});
+      return fetch(c.url+'/rest/v1/rpc/aym_my_party_data',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+auth.access_token,'Content-Type':'application/json'},body:'{}',cache:'no-store'}).then(function(response){
+        return response.json().catch(function(){return null;}).then(function(rows){
+          if(!response.ok||!Array.isArray(rows)){var dataError=new Error('party_data_forbidden');dataError.status=response.status;dataError.code='party_data_forbidden';throw dataError;}
+          return validatedRow(rows);
+        });
+      });
+    };
     if(root)showError(root,'✅ સફળ! Party ખાતું ખોલી રહ્યા છીએ…',true);
     if(window.AYMPO&&typeof window.AYMPO.adoptPartyRow==='function'){
-      remove();
-      var fullAuth=Object.assign({},auth,{user:user});
-      window.AYMPO.adoptPartyRow(chosen,fullAuth,c);
+      var adopted;
+      try{
+        adopted=await window.AYMPO.adoptPartyRow(rowFactory,fullAuth,c);
+        if(adopted===false){var adoptError=new Error('party_session_adoption_failed');adoptError.code='party_session_adoption_failed';throw adoptError;}
+      }catch(e){
+        /* AYMPO owns the complete runtime/storage transaction and has already
+           rolled it back. A second, smaller rollback here could overwrite that
+           result or clear its fail-closed guard after a rollback failure. */
+        var failure=e instanceof Error?e:new Error(String(e||'party_session_adoption_failed'));
+        if(!failure.code)failure.code='party_session_adoption_failed';
+        if(failure.rollbackFailed)window.__aymSessionTransitionBlocked=true;
+        throw failure;
+      }
+      try{if(root){if(root.parentNode)root.remove();}else remove();}catch(_){}
       try{if(window.AYMPartyCloud&&typeof window.AYMPartyCloud.pushConnect==='function')window.AYMPartyCloud.pushConnect();}catch(_){}
       try{if(window.AYMPartyCloud&&typeof window.AYMPartyCloud.syncLive==='function')setTimeout(function(){window.AYMPartyCloud.syncLive(false,true);},300);}catch(_){}
       return true;
     }
-    setTimeout(function(){location.reload();},250);
-    return true;
+
+    /* Older hosts without AYMPO use a reload handoff. Only this path needs the
+       mobile snapshot; the real AYMPO path above owns the whole transaction. */
+    var handoff=partyHandoffSnapshot();
+    if(!handoff.ok){var snapshotError=new Error('party_session_storage_failed');snapshotError.code='party_session_storage_failed';throw snapshotError;}
+    window.__aymSessionTransitionBlocked=true;window.aymPartyReadOnlyCloud=true;
+    try{
+      var chosen=await rowFactory(),partyData=chosen&&chosen.data;
+      var partyRow=partyData&&Array.isArray(partyData.parties)&&partyData.parties.find(function(p){return p&&String(p.id)===String(party.party_ref);});
+      var mobile10Digits=norm(party.mobile||partyRow.mobile),partyEmail=String(party.email||partyRow.email||'').trim().toLowerCase();
+      var savedAuth={access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Number(auth.expires_at)||Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:mobile10Digits?'+91'+mobile10Digits:'',email:partyEmail,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key};
+      if(!clearLocalLedgerSession())throw new Error('party_session_storage_failed');
+      localStorage.removeItem('aym_supabase_ledger_session_v1');
+      if(localStorage.getItem('aym_supabase_ledger_session_v1')!==null)throw new Error('party_session_storage_failed');
+      window.aymSupabaseLedgerAuth=null;window.aymSupabaseCloudAuthorized=false;
+      if(!partyAuthWrite(savedAuth))throw new Error('party_session_storage_failed');
+      var persisted=JSON.parse(sessionStorage.getItem('aym_phone_auth_v1')||'null');
+      if(!persisted||persisted.access_token!==savedAuth.access_token||persisted.refresh_token!==savedAuth.refresh_token||localStorage.getItem('aym_phone_auth_v1')!==null)throw new Error('party_session_storage_failed');
+      localStorage.setItem('aym_login_door_v1','party');
+      if(localStorage.getItem('aym_login_door_v1')!=='party')throw new Error('party_session_storage_failed');
+      /* Keep generic providers closed until the reload creates a fresh runtime.
+         There is no safe in-place Admin/Party transition on this legacy path. */
+      setTimeout(function(){location.reload();},250);
+      return true;
+    }catch(e){
+      var restoredFallback=restorePartyHandoff(handoff),fallbackFailure=e instanceof Error?e:new Error(String(e||'party_session_adoption_failed'));
+      if(!restoredFallback){fallbackFailure.code='party_session_rollback_failed';fallbackFailure.rollbackFailed=true;}else if(!fallbackFailure.code)fallbackFailure.code='party_session_adoption_failed';
+      throw fallbackFailure;
+    }
   }
 
   async function tryCloudAdminLogin(identity,passwordValue,button,opts){
@@ -464,15 +570,13 @@
     var chosen=pickLivePartyRow(matches);
     if(!chosen){authLogout(c,auth.access_token);var mappingError=new Error('Party record mapping failed.');mappingError.code='party_record_not_synced';throw mappingError;}
     var partyMobile='';(chosen.data&&chosen.data.parties||[]).forEach(function(p){if(String(p.id||'')===String(chosen.party_ref||''))partyMobile=norm(p.mobile);});
-    clearLocalLedgerSession();
-    partyAuthWrite({access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:Date.now()+Number(auth.expires_in||3600)*1000,user_id:user.id,phone:partyMobile?'+91'+partyMobile:'',email:state.email,portal:true,authMode:'party_password',supabaseUrl:c.url,publishableKey:c.key});
-    try{localStorage.setItem('aym_login_door_v1','party');}catch(_){}
-    showError(root,'Party ખાતું ખોલી રહ્યા છીએ…',true);
-    setTimeout(function(){location.reload();},250);
+    await finalizeAuthenticatedPartySession(c,auth,user,{organization_id:chosen.organization_id,party_ref:chosen.party_ref,mobile:partyMobile,email:state.email},root,chosen);
+    return true;
   }
 
-  async function loginFromMain(mobileValue,passwordValue,button){
-    var mobile=norm(mobileValue),password=String(passwordValue||''),error=document.getElementById('loginError');
+  async function loginFromMain(mobileValue,passwordValue,button,root){
+    var mobile=norm(mobileValue),password=String(passwordValue||''),
+      error=(root&&typeof root.querySelector==='function'?root.querySelector('.error'):null)||document.getElementById('loginError');
     if(error)error.textContent='';
     if(mobile.length!==10){if(error)error.textContent='યોગ્ય 10 અંકનો નોંધાયેલ મોબાઇલ નંબર લખો.';return false;}
     if(!password){if(error)error.textContent='તમારો પાસવર્ડ લખો.';return false;}
@@ -485,7 +589,7 @@
         var auth=result.session||{},user=result.user||{},party=result.party||{};
         if(!auth.access_token||!auth.refresh_token||!user.id||!user.app_metadata||user.app_metadata.aym_party_login!==true||!party.organization_id||!party.party_ref){authLogout(c,auth.access_token);throw new Error('invalid_party_credentials');}
         if(button)button.innerHTML='ક્લાઉડથી બધો ડેટા આવી રહ્યો છે…';
-        await finalizeAuthenticatedPartySession(c,auth,user,party,null);
+        await finalizeAuthenticatedPartySession(c,auth,user,party,root||null);
         if(error)error.textContent='';
         return true;
       }catch(pe){
@@ -496,13 +600,16 @@
       if(partyErr&&(partyErr.code==='invalid_party_credentials'||partyErr.message==='invalid_party_credentials'||partyErr.status===401)){
         var adminOk=await tryCloudAdminLogin({mobile:mobile},password,button,{keepButton:true,silentError:true});
         if(adminOk){
+          /* Admin fallback owns the app handoff too; do not leave the Party
+             dialog covering the Admin dashboard. */
+          if(root&&root.parentNode)root.remove();
           if(error)error.textContent='';
           return true;
         }
       }
       throw partyErr;
     }catch(e){
-      var messages={too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',invalid_party_credentials:'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે. (નવા પાર્ટી સભ્ય હો તો નીચે “નવું પાર્ટી રજિસ્ટ્રેશન” પર ક્લિક કરો.)',party_data_forbidden:'લોગિન થયું, પરંતુ Party ledger access મળ્યો નથી. Admin પાસે Sync અને permissions ચકાસાવો.',party_record_not_synced:'Party record synced નથી. Admin પાસે Partyની વિગતો Sync કરાવો.'};
+      var messages={too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',invalid_party_credentials:'મોબાઇલ નંબર અથવા પાસવર્ડ ખોટો છે. (નવા પાર્ટી સભ્ય હો તો નીચે “નવું પાર્ટી રજિસ્ટ્રેશન” પર ક્લિક કરો.)',party_data_forbidden:'લોગિન થયું, પરંતુ Party ledger access મળ્યો નથી. Admin પાસે Sync અને permissions ચકાસાવો.',party_record_not_synced:'Party record synced નથી. Admin પાસે Partyની વિગતો Sync કરાવો.',party_session_adoption_failed:'Party ખાતું ખોલી શકાયું નથી. પેજ બંધ કર્યા વગર ફરી પ્રયાસ કરો.'};
       if(error)error.textContent=messages[e&&e.code]||messages[e&&e.message]||(e&&e.status?'લોગિન સેવા તરફથી ભૂલ ('+e.status+') આવી.':'લોગિન માટે સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.');
       return false;
     }finally{if(button){button.disabled=false;button.innerHTML=oldHtml||'લોગિન કરો';}}
@@ -520,7 +627,8 @@
         invalid_party_credentials:'ઈમેલ અથવા પાસવર્ડ ખોટો છે, અથવા હજી રજિસ્ટ્રેશન બાકી છે. નીચે “નવું રજિસ્ટ્રેશન” અથવા “પાસવર્ડ ભૂલાયો?” વાપરો.',
         party_email_ambiguous:'આ ઈમેલ એકથી વધુ Party રેકોર્ડમાં છે. Adminએ duplicate Party રેકોર્ડ સુધારવા પડશે.',
         party_record_not_synced:'પાસવર્ડ સ્વીકારાયો, પણ Party રેકોર્ડ મળ્યો નથી. Adminએ Partyની વિગતો Sync કરવી પડશે.',
-        party_data_forbidden:'પાસવર્ડ સ્વીકારાયો, પણ Party data access મંજૂર નથી. Adminએ Supabase Party mapping અને permissions તપાસવા પડશે.'
+        party_data_forbidden:'પાસવર્ડ સ્વીકારાયો, પણ Party data access મંજૂર નથી. Adminએ Supabase Party mapping અને permissions તપાસવા પડશે.',
+        party_session_adoption_failed:'Party ખાતું ખોલી શકાયું નથી. ફરી પ્રયાસ કરો.'
       };
       var message=messages[e&&e.code]||(e&&e.status===401?messages.invalid_party_credentials:(e&&e.status?'લોગિન સેવા તરફથી ભૂલ ('+e.status+') આવી.':'લોગિન માટે સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.'));
       showError(root,message);button.disabled=false;button.textContent='લોગિન કરો';
@@ -1008,7 +1116,18 @@
     retranslate(root);
     setTimeout(function(){var el=root.querySelector('#aymMobile');if(el)el.focus();},20);
   }
-  function loginEntry(value){return shell(value&&String(value).indexOf('@')>=0?value:'');}
+  function loginEntry(value){
+    var raw=String(value==null?'':value).trim();
+    if(raw.indexOf('@')>=0){
+      var root=shell('');
+      emailDoorOverlay(root);
+      var emailRoot=document.getElementById(overlayId);
+      var emailInput=emailRoot&&emailRoot.querySelector('#aymPartyEmail');
+      if(emailInput)emailInput.value=raw.toLowerCase();
+      return emailRoot||root;
+    }
+    return shell(norm(raw));
+  }
   function setupEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startOtpFlow(root,mobile);if(mobile.length===10)sendOtp(root,root.querySelector('[data-main]'));}
   function registerEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startRegistrationFlow(root,mobile);if(mobile.length===10)verifyRegistrationMobile(root,root.querySelector('[data-main]'));return root;}
   window.AYMPartyPasswordLogin={open:loginEntry,setup:setupEntry,register:registerEntry,login:loginFromMain};
@@ -1026,10 +1145,20 @@
     var setup=document.getElementById('loginCreatePartyLink');
     if(setup&&!setup.dataset.aymSetupBound){setup.dataset.aymSetupBound='1';setup.onclick=function(){setupEntry(currentMobile());};}
     if(!window.__aymPartyPasswordRestoreStarted){
-      var saved={};try{saved=partyAuthRead()||{};}catch(_){}
+      var saved={};try{saved=partyAuthPeek()||{};}catch(_){}
       if(saved.portal&&typeof api.restorePartyCloud==='function'){
         window.__aymPartyPasswordRestoreStarted=true;
-        api.restorePartyCloud();
+        try{
+          var restoration=api.restorePartyCloud();
+          /* This caller may own the shared started flag and suppress the Party
+             cloud boot timer. It must therefore own the truthy-fulfillment
+             follow-up too; false and rejection remain quiet and fail closed. */
+          Promise.resolve(restoration).then(function(restored){
+            if(!restored)return;
+            try{if(window.AYMPartyCloud&&typeof window.AYMPartyCloud.pushConnect==='function')window.AYMPartyCloud.pushConnect();}catch(_){}
+            try{if(window.AYMPartyCloud&&typeof window.AYMPartyCloud.syncLive==='function')setTimeout(function(){try{window.AYMPartyCloud.syncLive(false,true);}catch(_){}},300);}catch(_){}
+          },function(){});
+        }catch(_){}
       }
     }
   }

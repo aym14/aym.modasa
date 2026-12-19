@@ -516,6 +516,7 @@ function partySandbox(flags) {
       getItem: (k) => k === 'fm_cloud_config_v1' ? (f.cfgRaw !== undefined ? f.cfgRaw : (f.cfg ? JSON.stringify(f.cfg) : null))
         : (k === 'aym_phone_auth_v1' && !f.noStore) ? JSON.stringify(Object.assign({
         supabaseUrl: 'https://acme.supabase.co', publishableKey: 'pk-anon', portal: ORG,
+        user_id: '11111111-1111-4111-8111-111111111111',
         access_token: 'tok-party', expires_at: f.expired ? Date.now() - 1 : Date.now() + 3600000
       }, f.saved || {})) : null,
       setItem: () => {}, removeItem: () => {},
@@ -538,7 +539,13 @@ function partySandbox(flags) {
       : (f.role === null ? null : { role: f.role, id: PARTY_REF, userId: 'cloud:' + ORG + ':default:' + PARTY_REF })),
     config: () => ({ url: 'https://acme.supabase.co', key: 'pk-anon' }),
     partyAuthRead: () => { try { return JSON.parse(tabStore.get('aym_phone_auth_v1') || sb.localStorage.getItem('aym_phone_auth_v1') || 'null'); } catch (_) { return null; } },
-    partyToken: async () => { sb.__tokens.push(1); return f.tokenFail ? (() => { throw new Error('gone'); })() : { auth: { access_token: 'tok-rotated' } }; },
+    partyToken: async () => {
+      sb.__tokens.push(1);
+      if (f.tokenFail) throw new Error('gone');
+      /* The real helper checks partyAuthWrite(saved) before it fulfills. */
+      f.saved = Object.assign({}, f.saved || {}, { access_token: 'tok-rotated' });
+      return { auth: { access_token: 'tok-rotated' } };
+    },
     broadcastChange: (tag) => { sb.__bc.push(String(tag)); },
     syncLive: (force, silent, wake) => { sb.__live.push({ force, silent, wake }); return Promise.resolve(false); },
     __sockets: [], __closed: [], __live: [], __bc: [], __tokens: [], __timers: [], __intervals: [],
@@ -554,6 +561,17 @@ const partyFlush = (sb) => sb.__timers.splice(0).forEach((t) => t.fn());
 const partyFrame = (sb, msg) => beatRun(sb, 'b.beatMessage({ data: ' + JSON.stringify(JSON.stringify(msg)) + ' })');
 const partyRec = (over) => Object.assign({ scope: 'party', organization_id: ORG, party_ref: PARTY_REF, revision: 1 }, over || {});
 const partyBeat = (sb, over) => partyFrame(sb, { event: 'postgres_changes', payload: { data: { record: partyRec(over) } } });
+const makePartyIdentity = (syncKey, partyRef, authUser, token, expiresAt, loggedAt) => ({
+  session: { role: 'party', id: partyRef, partyId: partyRef, userId: 'cloud:' + ORG + ':' + syncKey + ':' + partyRef, loggedAt: loggedAt || 'login-1' },
+  auth: {
+    supabaseUrl: 'https://acme.supabase.co', publishableKey: 'pk-anon', portal: ORG,
+    user_id: authUser, access_token: token, refresh_token: 'refresh-' + token, expires_at: expiresAt
+  }
+});
+const usePartyIdentity = (sb, identity) => {
+  sb.session = () => identity.session;
+  sb.partyAuthRead = () => identity.auth;
+};
 
 check('a Party session gets its own wss endpoint, keyed by its party_ref',
   (() => {
@@ -569,7 +587,7 @@ check('the Party half watches both beats that can mean news for it, and nothing 
     return sock.frames[0].event === 'phx_join' && Array.isArray(pc) && pc.length === 2 &&
       pc.every((x) => x.table === 'aym_sync_beat' && x.schema === 'public' && x.event === '*') &&
       pc[0].filter === 'party_ref=eq.' + PARTY_REF &&
-      pc[1].filter === 'organization_id=eq.' + ORG + '&scope=eq.ledger' &&
+      pc[1].filter === 'organization_id=eq.' + ORG + '&scope=eq.ledger&sync_key=eq.default' &&
       sock.frames[0].payload.config.private === false &&
       sock.frames[0].payload.config.broadcast.ack === false;
   })());
@@ -597,13 +615,19 @@ check('a socket, a session or a bridge that is not there means no channel - and 
     const expired = beatRun(partySandbox({ expired: true }), 'b.beatCreds()');
     const localId = beatRun(partySandbox({ userId: 'phone-9825000000' }), 'b.beatCreds()');
     const junkOrg = beatRun(partySandbox({ userId: 'cloud:ixpigzyecddpzxkedlso:default:' + PARTY_REF }), 'b.beatCreds()');
+    const customKey = beatRun(partySandbox({ userId: 'cloud:' + ORG + ':name with spaces:' + PARTY_REF }), 'b.beatCreds()');
+    const wrongPortal = beatRun(partySandbox({ saved: { portal: '00000000-0000-4000-8000-000000000000' } }), 'b.beatCreds()');
+    const currentPortal = beatRun(partySandbox({ saved: { portal: true } }), 'b.beatCreds()');
+    const wrongKey = beatRun(partySandbox({ saved: { publishableKey: 'pk-other' } }), 'b.beatCreds()');
+    const noAuthUser = beatRun(partySandbox({ saved: { user_id: '' } }), 'b.beatCreds()');
     const httpUrl = (() => {
       const sb = partySandbox({ saved: { supabaseUrl: 'http://acme.supabase.co' } });
       sb.config = () => ({ url: 'http://acme.supabase.co', key: 'pk-anon' });
       return beatRun(sb, 'b.beatCreds()');
     })();
     const noWs = (() => { const sb = partySandbox(); sb.WebSocket = undefined; return beatRun(sb, 'b.beatConnect()'); })();
-    return !noSess && !admin && !noBridge && !noStore && !expired && !localId && !junkOrg && !httpUrl && noWs === false;
+    return !noSess && !admin && !noBridge && !noStore && !expired && !localId && !junkOrg && !customKey &&
+      !wrongPortal && !!currentPortal && !wrongKey && !noAuthUser && !httpUrl && noWs === false;
   })());
 check('the state the Party screen can read goes off - retry - live without anyone touching it',
   (() => {
@@ -641,16 +665,19 @@ check('the same revision twice is not news, and two beats in one frame are one p
 check('a ledger-scope beat is the member own snapshot moving, so it pulls too',
   (() => {
     const sb = partySandbox(); partyConnect(sb);
-    partyBeat(sb, { scope: 'ledger', party_ref: '', revision: 9 });
+    partyBeat(sb, { scope: 'ledger', party_ref: '', sync_key: 'default', revision: 9 });
     partyFlush(sb);
     return sb.__live.length === 1 && sb.b.beat.seen.indexOf('ledger|') === 0;
   })());
-check('another member, another organization, or an unknown scope cannot make this phone work',
+check('another member, organization, sync key, malformed composite key, or unknown scope cannot make this phone work',
   (() => {
     const sb = partySandbox(); partyConnect(sb);
     partyBeat(sb, { party_ref: '999999' });
     partyBeat(sb, { organization_id: '00000000-0000-4000-8000-000000000000' });
-    partyBeat(sb, { scope: 'ledger', party_ref: '', organization_id: '00000000-0000-4000-8000-000000000000' });
+    partyBeat(sb, { scope: 'ledger', party_ref: '', sync_key: 'default', organization_id: '00000000-0000-4000-8000-000000000000' });
+    partyBeat(sb, { scope: 'ledger', party_ref: '', sync_key: 'private', revision: 10 });
+    partyBeat(sb, { scope: 'ledger', party_ref: PARTY_REF, sync_key: 'default', revision: 11 });
+    partyBeat(sb, { scope: 'party', party_ref: PARTY_REF, sync_key: 'default', revision: 12 });
     partyBeat(sb, { scope: 'other' });
     partyFrame(sb, { event: 'postgres_changes', payload: { data: { record: { scope: 'party', organization_id: ORG, party_ref: '999999', revision: 3 } } } });
     partyFrame(sb, { event: 'phx_reply', ref: 99, payload: { status: 'ok' } });
@@ -683,7 +710,7 @@ check('a socket that is not open is never written to, and nothing throws',
 check('the frame is never trusted for content - only the revision stamp is read from it',
   (() => {
     const sb = partySandbox(); partyConnect(sb);
-    partyBeat(sb, { revision: 7, data: { amount: 999999 }, sync_key: 'default' });
+    partyBeat(sb, { revision: 7, data: { amount: 999999 } });
     partyFlush(sb);
     const handled = beatRun(sb, 'b.beatHandle({ data: { record: { scope: "party", organization_id: "' + ORG +
       '", party_ref: "' + PARTY_REF + '", revision: 8, data: { x: 1 } } } })');
@@ -743,6 +770,95 @@ const partyBeatChecks = async () => {
   for (let i = 1; i <= 6; i++) partyBeat(burst, { revision: 100 + i });
   partyFlush(burst);
   check('six beats in one breath are still exactly one read-only pull', burst.__live.length === 1 && sock4.frames.length === 1);
+
+  async function refreshRace(rejectStale) {
+    const race = partySandbox();
+    let identity = makePartyIdentity('default', PARTY_REF, '11111111-1111-4111-8111-111111111111', 'tok-a', Date.now() + 60000);
+    usePartyIdentity(race, identity);
+    let settle;
+    race.partyToken = () => new Promise((resolve, reject) => { settle = { resolve, reject }; });
+    partyConnect(race);
+    beatRun(race, 'b.beatHeart()');
+    if (!settle) return false;
+    identity = makePartyIdentity('private', '2022587415', '22222222-2222-4222-8222-222222222222', 'tok-b', Date.now() + 3600000);
+    usePartyIdentity(race, identity);
+    beatRun(race, 'b.beatConnect()');
+    const socketB = race.__sockets[1];
+    if (!socketB || !socketB.onopen) return false;
+    socketB.onopen();
+    if (rejectStale) settle.reject(new Error('stale A refresh'));
+    else settle.resolve({ auth: { access_token: 'tok-a-rotated' } });
+    await new Promise((r) => setRawTimeout(r, 5));
+    return race.__sockets.length === 2 && socketB.readyState === 1 && race.__closed.length === 1 &&
+      race.b.beat.badUntil === 0 && !socketB.frames.some((x) => x.event === 'access_token');
+  }
+  check('refresh A fulfilling after B connects cannot write A credentials to B',
+    await refreshRace(false));
+  check('refresh A rejecting after B connects cannot close or quarantine B',
+    await refreshRace(true));
+
+  const rotations = partySandbox();
+  const rotationIdentity = makePartyIdentity('default', PARTY_REF, '11111111-1111-4111-8111-111111111111', 'tok-old', Date.now() + 60000, 'login-R');
+  usePartyIdentity(rotations, rotationIdentity);
+  const rotationSock = partyConnect(rotations), refreshes = [];
+  rotations.partyToken = () => {
+    let resolve, reject;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    refreshes.push({ promise, resolve, reject });
+    return promise;
+  };
+  beatRun(rotations, 'b.beatHeart()'); beatRun(rotations, 'b.beatHeart()');
+  Object.assign(rotationIdentity.auth, { access_token: 'tok-new', refresh_token: 'refresh-new', expires_at: Date.now() + 3600000 });
+  refreshes[0].resolve({ auth: { access_token: 'tok-new' }, saved: rotationIdentity.auth });
+  await new Promise((r) => setRawTimeout(r, 5));
+  refreshes[1].reject(new Error('stale same-login refresh'));
+  await new Promise((r) => setRawTimeout(r, 5));
+  check('a stale same-login refresh rejection cannot close a socket renewed by a newer rotation',
+    refreshes.length === 2 && rotationSock.readyState === 1 && rotations.__closed.length === 0 && rotations.b.beat.badUntil === 0 &&
+      rotationSock.frames.filter((x) => x.event === 'access_token' && x.payload.access_token === 'tok-new').length === 1);
+
+  const keyed = partySandbox(), keyedIdentity = makePartyIdentity('default', PARTY_REF, '11111111-1111-4111-8111-111111111111', 'tok-key', Date.now() + 3600000, 'login-K');
+  let configKey = 'pk-anon';
+  usePartyIdentity(keyed, keyedIdentity);
+  keyed.config = () => ({ url: 'https://acme.supabase.co', key: configKey });
+  partyConnect(keyed);
+  Object.assign(keyedIdentity.auth, { publishableKey: 'pk-new' }); configKey = 'pk-new';
+  beatRun(keyed, 'b.beatConnect()');
+  check('a publishable-key rotation replaces the socket and invalidates the old configuration signature',
+    keyed.__sockets.length === 2 && keyed.__closed.length === 1 && /apikey=pk-new/.test(keyed.__sockets[1].url) && /pk-new$/.test(keyed.b.beat.cfg.sig));
+
+  const relogin = partySandbox();
+  let reloginIdentity = makePartyIdentity('default', PARTY_REF, '11111111-1111-4111-8111-111111111111', 'tok-same', Date.now() + 3600000, 'login-A');
+  usePartyIdentity(relogin, reloginIdentity);
+  partyConnect(relogin);
+  reloginIdentity = makePartyIdentity('default', PARTY_REF, '11111111-1111-4111-8111-111111111111', 'tok-same', Date.now() + 3600000, 'login-B');
+  usePartyIdentity(relogin, reloginIdentity);
+  beatRun(relogin, 'b.beatConnect()');
+  check('a new login generation replaces the socket even for the same Party and auth user',
+    relogin.__sockets.length === 2 && relogin.__closed.length === 1 && relogin.b.beat.cfg.sig.indexOf('login-B') !== -1);
+
+  const stale = partySandbox();
+  let staleIdentity = makePartyIdentity('default', PARTY_REF, '11111111-1111-4111-8111-111111111111', 'tok-a', Date.now() + 3600000);
+  usePartyIdentity(stale, staleIdentity);
+  const socketA = partyConnect(stale);
+  const oldMessage = socketA.onmessage, oldOpen = socketA.onopen;
+  oldMessage({ data: JSON.stringify({ event: 'postgres_changes', payload: { data: { record: partyRec({ revision: 201 }) } } }) });
+  const oldDelayed = stale.__timers.find((t) => t.ms === 220);
+  staleIdentity = makePartyIdentity('private', '2022587415', '22222222-2222-4222-8222-222222222222', 'tok-b', Date.now() + 3600000);
+  usePartyIdentity(stale, staleIdentity);
+  beatRun(stale, 'b.beatConnect()');
+  const currentB = stale.__sockets[1];
+  if (currentB && currentB.onopen) currentB.onopen();
+  oldMessage({ data: JSON.stringify({ event: 'postgres_changes', payload: { data: { record: partyRec({ revision: 202 }) } } }) });
+  if (oldOpen) oldOpen();
+  if (oldDelayed) oldDelayed.fn();
+  check('stale socket open/message handlers and delayed work cannot act for replacement identity B',
+    !!oldDelayed && stale.__sockets.length === 2 && stale.__live.length === 0 && stale.__bc.length === 0 &&
+      currentB.frames.length === 1 && currentB.frames[0].event === 'phx_join');
+  currentB.onmessage({ data: JSON.stringify({ event: 'postgres_changes', payload: { data: { record: partyRec({ party_ref: '2022587415', revision: 203 }) } } }) });
+  partyFlush(stale);
+  check('the replacement identity still receives its own beat after stale callbacks are rejected',
+    stale.__live.length === 1 && stale.__bc.length === 1);
 };
 
 check('the Party poll feeds the socket too, so a channel lost in a call comes back by itself',
@@ -770,10 +886,12 @@ check('the Party-entry read never pre-sets the busy flag it needs cleared',
 check('a Party device that is already inside does not pull twice',
   /if \(window\.aymPartyReadOnlyCloud\) return false;/.test(html) &&
   /\(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\);/.test(html));
-check('the Party-entry read is quiet, and speaks only when the payload moved',
+check('the Party-entry read uses scoped restoration, never the generic Admin pull',
   (() => {
     const enter = (html.match(/function nsPartyEnterPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
-    return /nsFullPull\(true, true\)/.test(enter) && enter.split('showToast(').length - 1 === 1;
+    return enter.length > 0 && /nsPartyEntering\(\)/.test(enter) &&
+      /window\.AYMPO\.restorePartyCloud\(\)/.test(enter) &&
+      !/nsFullPull|nsCloudPullReady|getCloudDataPayload|showToast/.test(enter);
   })());
 check('the Party portal keeps its own 3.5s poll beside the channel',
   /\}, 3500\);/.test(PCL_SRC) && /setInterval\(function \(\) \{[\s\S]{0,40}document\.hidden[\s\S]{0,80}\}, 3500\);/.test(PCL_SRC));
@@ -889,7 +1007,7 @@ function oneDoorChecks() {
   check('an Admin login clears the Party session it would otherwise inherit',
     /window\.aymPartyReadOnlyCloud = false;[\s\S]{0,180}window\.aymPhoneAuthRemove/.test(html));
   check('a Party restore refuses to run while the Admin door is the last one used',
-    /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return;/.test(html));
+    /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return Promise\.resolve\(false\);/.test(html));
   check('log-out follows the session role, not a page flag left behind by an adoption',
     /var partyDoor = !!\(window\.aymPartyReadOnlyCloud && typeof currentSession !== 'undefined' && currentSession && currentSession\.role === 'party'\);/.test(html));
   check('the Party registration link stays visible through the shared visibility class',
@@ -1120,7 +1238,7 @@ function anyDeviceMobileCloudLoginChecks() {
     !/!party\.email\)/.test(partyJs) &&
     /pickLivePartyRow\(matches\)/.test(partyJs));
   check('authenticated Party session adopts live cloud data immediately when AYMPO.adoptPartyRow is available',
-    /window\.AYMPO\.adoptPartyRow\(chosen,fullAuth,c\)/.test(partyJs) &&
+    /adopted=await window\.AYMPO\.adoptPartyRow\(rowFactory,fullAuth,c\)/.test(partyJs) &&
     /adoptPartyRow:\s*function\(row,auth,config\)/.test(html));
   check('cloud Admin login pulls and merges the full ledger immediately before opening the dashboard',
     /window\.aymCompleteCloudAdminLogin\s*=\s*async function/.test(html) &&
