@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-64xBkiSpliZXhGB+ChKwE9HOWzpwPcsC6FsW/NirdrM=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-IinhxnB8a9sR4BdQDRrerlaxoFGATjCcj6+skSv2Tgk=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-JTmRu8X9acSZ1O/yLa7Yqj0I47gmXe1eYdBTzzkeNm8=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Oj74OO/CTbPnUCtN+PzfWN9oPGLUaokjYwKxfln+AU8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-ZzaUefS0V/nXIf6CiuYDJ3h3fpkxrUdaIK1wSq3D0Fk=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-hjpYYx4CKaOxLRA/7/+XoNiqzt3aMhxIKqDNtM2Gahk=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-o4DTGpcb/A6kZY3ZUwQrWgVv+SESIZfWZ1uB7i6iOHI=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-vhL7P1hR5tEUxC4qaT3bvUwsPhk9OSIjwUPudxf0hWc=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-64xBkiSpliZXhGB+ChKwE9HOWzpwPcsC6FsW/NirdrM=' 'sha256-7kUHrFbrPAdYfmLNl7wgr8asYnmTWYJM3U/sA/VSwBU=' 'sha256-83Ig/PbTte2CLH4nHXC+y3JkoUMghSHuD/zQIwJZDm8=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-ZzaUefS0V/nXIf6CiuYDJ3h3fpkxrUdaIK1wSq3D0Fk=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-e90lX4ke6F/SUSJT27A4UMzFqGv7MALKUzqE25dXQVs=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-nSR6AN4Zqbh3BSPXT5FU9OpzMwzNDChHoa77A56OLz8=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-qv40JPHic/Nbgo+TDW5NjkE1l+L7/U30+wF+9+7ptxQ=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-vhL7P1hR5tEUxC4qaT3bvUwsPhk9OSIjwUPudxf0hWc=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-storage-warning-styles">
 #aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .aym-storage-warn__icon{margin-top:2px}
@@ -14079,6 +14079,26 @@ const LedgerEvents = (() => {
 // SOURCE: src/features/cloud.js
 /** cloud feature. State is supplied by the shared runtime; no startup side effects here. */
 LedgerFeatures.cloud = Object.create(null);
+/* Shared by the original cloud feature and the later sync enhancer. The
+   enhancer is an IIFE, so its private Party helper cannot protect these
+   earlier legacy provider functions on its own. */
+window.aymPartySyncBlocked = function () {
+  if (window.aymPartyReadOnlyCloud === true || window.__aymSessionTransitionBlocked === true) return true;
+  var door, tabRaw, localRaw, saved = null;
+  try { door = localStorage.getItem('aym_login_door_v1'); } catch (_) { return true; }
+  try { tabRaw = sessionStorage.getItem('aym_phone_auth_v1'); } catch (_) { return true; }
+  try { localRaw = localStorage.getItem('aym_phone_auth_v1'); } catch (_) { return true; }
+  try { saved = tabRaw === null ? null : JSON.parse(tabRaw); } catch (_) { return true; }
+  if (!saved && localRaw !== null) {
+    try { saved = JSON.parse(localRaw); } catch (_) { return true; }
+  }
+  /* A Party door with missing/malformed auth is an incomplete transition, not
+     permission to bootstrap the organization's full Admin ledger. An explicit
+     Admin door, however, remains authoritative over stale, well-formed Party
+     auth so a refused Party login cannot disable the existing Admin session.
+     The active Party flag/transition checks above always take precedence. */
+  return door === 'party' || (door !== 'admin' && !!(saved && saved.portal));
+};
 LedgerFeatures.cloud.loadCloudConfig = function () {
   const defaults = {
     provider: 'supabase',
@@ -14252,31 +14272,49 @@ LedgerFeatures.cloud.supabaseAuthHeaders = function () {
   return { 'apikey': cloudCfg.supabaseAnonKey, 'Content-Type': 'application/json' };
 };
 LedgerFeatures.cloud.supabaseRefreshSession = async function () {
+  const stopIfParty = function () {
+    if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) throw new Error('Party portal sync stopped');
+  };
+  stopIfParty();
   const saved = supabaseLoadSession();
   if (!saved || !saved.refresh_token) throw new Error('Supabaseમાં ફરી સાઇન ઇન કરો.');
   const response = await fetch(supabaseBaseUrl() + '/auth/v1/token?grant_type=refresh_token', {
     method: 'POST', headers: supabaseAuthHeaders(), body: JSON.stringify({ refresh_token: saved.refresh_token })
   });
+  stopIfParty();
   const data = await response.json().catch(() => ({}));
+  stopIfParty();
   if (!response.ok) { supabaseClearSession(); throw new Error(data.msg || data.message || 'Supabase session refresh નિષ્ફળ (' + response.status + ').'); }
   return supabaseSaveSession(data);
 };
 LedgerFeatures.cloud.supabaseEnsureAdmin = async function () {
+  const stopIfParty = function () {
+    if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) throw new Error('Party portal sync stopped');
+  };
+  stopIfParty();
   let session = supabaseLoadSession();
   if (!session || !session.access_token) throw new Error('પહેલા Supabase Admin accountથી Sign in કરો.');
-  if (session.expires_at && session.expires_at < Date.now() + 60000) session = await supabaseRefreshSession();
+  if (session.expires_at && session.expires_at < Date.now() + 60000) {
+    session = await supabaseRefreshSession();
+    stopIfParty();
+  }
   const authHeaders = { apikey: cloudCfg.supabaseAnonKey, Authorization: 'Bearer ' + session.access_token };
   const userResp = await fetch(supabaseBaseUrl() + '/auth/v1/user', { headers: authHeaders, cache: 'no-store' });
+  stopIfParty();
   const user = await userResp.json().catch(() => ({}));
+  stopIfParty();
   if (!userResp.ok || !user.id) { supabaseClearSession(); throw new Error('Supabase સાઇન-ઇન સમાપ્ત થયું. ફરી Sign in કરો.'); }
   const membershipUrl = supabaseBaseUrl() + '/rest/v1/aym_org_members?select=organization_id,role,is_active&auth_user_id=eq.' + encodeURIComponent(user.id) + '&is_active=eq.true&role=eq.admin';
   const memberResp = await fetch(membershipUrl, { headers: supabaseHeaders(), cache: 'no-store' });
+  stopIfParty();
   const members = await memberResp.json().catch(() => []);
+  stopIfParty();
   if (!memberResp.ok) throw new Error('Organization Admin પરવાનગી તપાસી શકાઈ નહીં (' + memberResp.status + '). Migration લાગુ કરો.');
   const wanted = String(cloudCfg.supabaseOrganizationId || '').trim();
   const matches = Array.isArray(members) ? members.filter(m => !wanted || m.organization_id === wanted) : [];
   if (!matches.length) throw new Error('આ Supabase account માટે પસંદ કરેલી સંસ્થામાં સક્રિય Admin membership નથી.');
   if (!wanted && matches.length > 1) throw new Error('એકથી વધુ સંસ્થાના Admin છો. Settingsમાં Organization ID પસંદ કરો.');
+  stopIfParty();
   cloudCfg.supabaseOrganizationId = matches[0].organization_id;
   cloudCfg.supabaseAdminEmail = user.email || cloudCfg.supabaseAdminEmail || '';
   saveCloudConfig(cloudCfg);
@@ -14515,6 +14553,9 @@ LedgerFeatures.cloud.supabaseDisconnectAdmin = async function () {
   showToast('Supabaseમાંથી Sign out થયું.');
 };
 LedgerFeatures.cloud.supabaseHeaders = function () {
+  /* Authorized Admin table/RPC callers also use this helper directly. Check at
+     header creation, immediately before their fetch, not only at function entry. */
+  if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) throw new Error('Party portal sync stopped');
   const session = supabaseAuthState();
   if (!session || !session.access_token) throw new Error('Supabase Admin સાઇન ઇન જરૂરી છે.');
   return {
@@ -14524,18 +14565,26 @@ LedgerFeatures.cloud.supabaseHeaders = function () {
   };
 };
 LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt) {
+  const stopIfParty = function () {
+    if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) throw new Error('Party portal sync stopped');
+  };
+  stopIfParty();
   const auth = await supabaseEnsureAdmin();
+  stopIfParty();
   await nsCheckGlobalResetEpoch(auth);
+  stopIfParty();
   if (!payload || typeof payload !== 'object') throw new Error('Invalid ledger payload.');
   payload._meta = payload._meta && typeof payload._meta === 'object' ? payload._meta : {};
   payload._meta.globalResetEpoch = String(window.__aymGlobalResetEpoch || '');
   /* Resolve before writing: a drifted name must not create a second, empty row
      next to the real ledger. Same name for the CAS filter and the payload. */
   const syncKey = await nsResolveSupabaseSyncKey(auth);
+  stopIfParty();
   const table = /^[a-z][a-z0-9_]*$/i.test(cloudCfg.supabaseTable || '') ? cloudCfg.supabaseTable : 'aym_cloud_ledger_snapshots';
   // Compare-and-swap prevents a stale device from overwriting newer data.
   if (expectedUpdatedAt === undefined) {
     const previous = await supabaseFetchRow();
+    stopIfParty();
     expectedUpdatedAt = previous ? previous.updated_at : null;
   }
   const filter = '?organization_id=eq.' + encodeURIComponent(auth.organizationId) + '&sync_key=eq.' + encodeURIComponent(syncKey);
@@ -14545,18 +14594,22 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
      sync_key is part of that filter, so it can never be written under one name
      and read under another. */
   const url = supabaseBaseUrl() + '/rest/v1/' + encodeURIComponent(table) + (expectedUpdatedAt === null ? '' : filter + '&updated_at=eq.' + encodeURIComponent(expectedUpdatedAt));
+  stopIfParty();
   const response = await fetch(url, {
     method: expectedUpdatedAt === null ? 'POST' : 'PATCH',
     headers: { ...supabaseHeaders(), Prefer: 'return=representation' },
     body: JSON.stringify({ organization_id: auth.organizationId, sync_key: syncKey, data: payload, updated_at: new Date().toISOString(), updated_by: auth.user.id })
   });
+  stopIfParty();
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
+    stopIfParty();
     const error = new Error(body.message || body.details || 'Supabase સેવ નિષ્ફળ (' + response.status + ').');
     if (response.status === 409 && body.code === '23505') error.syncConflict = true;
     throw error;
   }
   const saved = await response.json();
+  stopIfParty();
   if (!Array.isArray(saved) || saved.length !== 1) {
     const error = new Error('બીજા ડિવાઇસએ Ledger બદલ્યું છે. ફરી મર્જ કરો.');
     error.syncConflict = true;
@@ -14748,16 +14801,26 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
     } catch(e) { nsSyncKeyNote(want); return want; }
   }
 LedgerFeatures.cloud.supabaseFetchRow = async function () {
+  const stopIfParty = function () {
+    if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) throw new Error('Party portal sync stopped');
+  };
+  stopIfParty();
   const auth = await supabaseEnsureAdmin();
+  stopIfParty();
   await nsCheckGlobalResetEpoch(auth);
+  stopIfParty();
   const table = /^[a-z][a-z0-9_]*$/i.test(cloudCfg.supabaseTable || '') ? cloudCfg.supabaseTable : 'aym_cloud_ledger_snapshots';
   /* order first: without it PostgREST is free to hand back any row, and a
      duplicated (organization_id, sync_key) pair would read as "old data". */
   const syncKey = await nsResolveSupabaseSyncKey(auth);
+  stopIfParty();
   const query = '?select=data,updated_at&organization_id=eq.' + encodeURIComponent(auth.organizationId) + '&sync_key=eq.' + encodeURIComponent(syncKey) + '&order=updated_at.desc&limit=1';
+  stopIfParty();
   const response = await fetch(supabaseBaseUrl() + '/rest/v1/' + encodeURIComponent(table) + query, { headers: supabaseHeaders(), cache: 'no-store' });
-  if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.message || body.details || 'Supabase data લાવી શકાઈ નહીં (' + response.status + ').'); }
+  stopIfParty();
+  if (!response.ok) { const body = await response.json().catch(() => ({})); stopIfParty(); throw new Error(body.message || body.details || 'Supabase data લાવી શકાઈ નહીં (' + response.status + ').'); }
   const rows = await response.json();
+  stopIfParty();
   return Array.isArray(rows) && rows.length ? rows[0] : null;
 };
 LedgerFeatures.cloud.restoreSidebarSections = function () {
@@ -14815,6 +14878,10 @@ LedgerFeatures.cloud.applyCloudData = function (data) {
   return true;
 };
 LedgerFeatures.cloud.syncPushToCloud = async function () {
+  const stopIfParty = function () {
+    if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) throw new Error('Party portal sync stopped');
+  };
+  stopIfParty();
   if (!isAdmin()) {
     showToast('🔒');
     return;
@@ -14837,13 +14904,15 @@ LedgerFeatures.cloud.syncPushToCloud = async function () {
           const payload = getCloudDataPayload();
           payload._meta.pushedAt = new Date().toISOString();
           await supabaseUpsert(payload);
+          stopIfParty();
           break;
         } catch (casErr) {
           if (!casErr || !casErr.syncConflict || attempt >= 3) throw casErr;
           appendSyncLog('Push collided with another device — merging and retrying (' + attempt + '/3)', 'info');
           const remote = await supabaseFetchRow();
+          stopIfParty();
           if (remote && remote.data) {
-            applyCloudData(remote.data);
+            if (!applyCloudData(remote.data)) throw new Error('Cloud apply was refused');
             persistAll();
           }
         }
@@ -14857,6 +14926,7 @@ LedgerFeatures.cloud.syncPushToCloud = async function () {
       showToast('☁️ ક્લાઉડ પર મોકલ્યું');
       /* the other devices of the same organization hear about it too - but only the ones whose
          owner turned that notice on, and only "the ledger changed", never what changed */
+      stopIfParty();
       try {
         if (window.aymPushNotify) window.aymPushNotify.send('ledger');
       } catch (pe) {}
@@ -14877,6 +14947,7 @@ LedgerFeatures.cloud.syncPushToCloud = async function () {
   appendSyncLog('Push → JSONBin', 'info');
   try {
     const payload = getCloudDataPayload();
+    stopIfParty();
     const resp = await fetch('https://api.jsonbin.io/v3/b/' + cloudCfg.binId, {
       method: 'PUT',
       headers: {
@@ -14885,6 +14956,7 @@ LedgerFeatures.cloud.syncPushToCloud = async function () {
       },
       body: JSON.stringify(payload)
     });
+    stopIfParty();
     if (!resp.ok) {
       const t = await resp.text().catch(() => '');
       const msg = 'HTTP ' + resp.status + (t ? ' — ' + t.slice(0, 160) : '');
@@ -14907,6 +14979,10 @@ LedgerFeatures.cloud.syncPushToCloud = async function () {
   }
 };
 LedgerFeatures.cloud.syncPullFromCloud = async function (silent) {
+  const stopIfParty = function () {
+    if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) throw new Error('Party portal sync stopped');
+  };
+  stopIfParty();
   if (!isAdmin()) {
     if (!silent) showToast('🔒');
     return;
@@ -14923,6 +14999,7 @@ LedgerFeatures.cloud.syncPullFromCloud = async function (silent) {
     }
     try {
       const row = await supabaseFetchRow();
+      stopIfParty();
       if (!row || !row.data) {
         if (!silent) showToast('⚠️ ડેટા નથી');
         setSyncStatus('idle', 'તૈયાર');
@@ -14969,11 +15046,13 @@ LedgerFeatures.cloud.syncPullFromCloud = async function (silent) {
     appendSyncLog('Pull ← JSONBin', 'info');
   }
   try {
+    stopIfParty();
     const resp = await fetch('https://api.jsonbin.io/v3/b/' + cloudCfg.binId + '/latest', {
       headers: {
         'X-Master-Key': cloudCfg.apiKey
       }
     });
+    stopIfParty();
     if (!resp.ok) {
       const _t = await resp.text().catch(() => '');
       const _m = 'HTTP ' + resp.status + (_t ? ' — ' + _t.slice(0, 160) : '');
@@ -14981,9 +15060,10 @@ LedgerFeatures.cloud.syncPullFromCloud = async function (silent) {
       throw new Error(_m);
     }
     const result = await resp.json();
+    stopIfParty();
     const data = result.record;
     if (!data) throw new Error('Invalid');
-    applyCloudData(data);
+    if (!applyCloudData(data)) throw new Error('Invalid');
     persistAll();
     cloudCfg.lastSync = new Date().toISOString();
     cloudCfg.lastSyncTs = Date.now();
@@ -17405,6 +17485,9 @@ LedgerFeatures.loanForms.resumeLoanBalanceRefresh = function () {
 /** identity feature. State is supplied by the shared runtime; no startup side effects here. */
 LedgerFeatures.identity = Object.create(null);
 LedgerFeatures.identity.isAdmin = function () {
+  /* A saved Party door wins even if an older Admin session is still being
+     restored. Generic Admin callers must not use that stale session. */
+  if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) return false;
   return currentSession && currentSession.role === 'admin';
 };
 LedgerFeatures.identity.isViewer = function () {
@@ -17638,7 +17721,7 @@ LedgerFeatures.identity.recordLogin = function (user) {
     time: new Date().toISOString()
   });
   if (loginHistory.length > 200) loginHistory = loginHistory.slice(-200);
-  save(S.loginHistory, loginHistory);
+  return save(S.loginHistory, loginHistory);
 };
 LedgerFeatures.identity.getLoginRole = function () {
   return (()=>{var _$;return (_$=$('#loginFormBlock'))==null||(_$=_$.dataset)==null?void 0:_$.role;})() === 'party' ? 'party' : 'admin';
@@ -18281,7 +18364,7 @@ LedgerFeatures.identity.doResetPassword = function () {
   showToast('🔑 પાસવર્ડ રીસેટ થયો!');
 };
 LedgerFeatures.identity.persistSession = function () {
-  save(S.session, currentSession);
+  return save(S.session, currentSession);
 };
 
 // SOURCE: src/features/settings.js
@@ -25797,6 +25880,9 @@ window.sidebarAction = LedgerFeatures.shell.sidebarAction;
    window, so every one of those gates failed: the Party's loan tile did nothing
    and the form never reached the Admin. This accessor is the single answer. */
 window.CS = function () { return currentSession || null; };
+/* External Party/Admin modules must use the same guarded role decision as the
+   page itself; a missing global used to make every Admin wrapper refuse. */
+window.isAdmin = function () { return LedgerFeatures.identity.isAdmin(); };
 window.openReportsGenerator = LedgerFeatures.reports.openReportsGenerator;
 window.handlePartyGroupSort = LedgerFeatures.settings.handlePartyGroupSort;
 window.togglePartyGroupExpand = LedgerFeatures.settings.togglePartyGroupExpand;
@@ -26540,7 +26626,7 @@ scheduleLoanBalanceRefresh();
 
    યાદી બહારનું નામ ચૂપચાપ નકામું ન જાય — એ ખોટું નામ છે, એટલે પહેલી વાર
    console.warn થાય. ફક્ત નીચેનાં નામ જ લખી શકાય (બાકીનાં read-only):
-     currentSession, messages, guarantorChangeForms, logoSettings,
+     currentSession, messages, loginHistory, guarantorChangeForms, logoSettings,
      reportColSettings, LOAN_PLANS, LOAN_TERMS, GC_TERMS,
      entries, parties, users, categories, moduleRecords, customModules,
      loanForms
@@ -26598,6 +26684,7 @@ var LedgerRuntime = (function () {
   var WRITERS = {
     currentSession: function (v) { currentSession = v; },
     messages: function (v) { messages = v; },
+    loginHistory: function (v) { loginHistory = v; },
     guarantorChangeForms: function (v) { guarantorChangeForms = v; },
     logoSettings: function (v) { logoSettings = v; },
     reportColSettings: function (v) { reportColSettings = v; },
@@ -26656,6 +26743,208 @@ var LedgerRuntime = (function () {
   });
 })();
 try { window.LedgerRuntime = LedgerRuntime; } catch (_) {}
+
+/* A login handoff is a transaction, not a sequence of best-effort storage
+   writes.  The bridge is the one place that can snapshot both the private
+   ledger state and the storage used by the older provider implementations.
+   PartyOnboard adds its private OTP state through the optional hooks. */
+window.AYMSessionTransaction = (function () {
+  'use strict';
+  var active = null;
+  var runtimeNames = ['entries', 'parties', 'categories', 'users', 'currentSession', 'messages', 'loginHistory',
+    'guarantorChangeForms', 'logoSettings', 'reportColSettings', 'LOAN_PLANS', 'LOAN_TERMS',
+    'GC_TERMS', 'moduleRecords', 'customModules', 'loanForms', 'activeFilters'];
+  var globalNames = ['aymPartyReadOnlyCloud', 'aymSupabaseLedgerAuth', 'aymSupabaseCloudAuthorized',
+    'aymGuarantorDirectory', 'aymAccounts', 'aymSectionKinds', '__aymSessionTransitionBlocked'];
+  var extraLocalKeys = ['aym_phone_auth_v1', 'aym_login_door_v1', 'aym_supabase_ledger_session_v1',
+    'fm_push_pending_v1', 'fm_cloud_config_v1', 'fm_sync_log_v1', 'fm_section_kinds_v1',
+    'fm_entry_view_default_v1', 'fm_loan_settings_v1', 'aym_member_fee_config_v1',
+    'aym_party_email_pending_v1', 'aym_sb_cfg_v1', 'aym_license_config_v1', 'aym_cloud_push_v1118',
+    'aym_supabase_primary_v1281'];
+
+  function copy(value, seen) {
+    if (value === null || typeof value !== 'object') return value;
+    seen = seen || [];
+    if (seen.indexOf(value) >= 0) throw new Error('Session snapshot contains a circular value.');
+    var nextSeen = seen.concat([value]);
+    if (Array.isArray(value)) return value.map(function (item) { return copy(item, nextSeen); });
+    if (typeof Set !== 'undefined' && value instanceof Set) {
+      var set = new Set(); value.forEach(function (item) { set.add(copy(item, nextSeen)); }); return set;
+    }
+    if (typeof Map !== 'undefined' && value instanceof Map) {
+      var map = new Map(); value.forEach(function (item, key) { map.set(copy(key, nextSeen), copy(item, nextSeen)); }); return map;
+    }
+    var out = {};
+    Object.keys(value).forEach(function (key) { out[key] = copy(value[key], nextSeen); });
+    return out;
+  }
+  function localKeys() {
+    var keys = extraLocalKeys.slice();
+    var names = LedgerRuntime.read('S', {}) || {};
+    Object.keys(names).forEach(function (name) {
+      if (typeof names[name] === 'string') keys.push(names[name]);
+    });
+    return keys.filter(function (key, index) { return keys.indexOf(key) === index; });
+  }
+  function readValues(storage, keys) {
+    var values = {};
+    keys.forEach(function (key) { values[key] = storage.getItem(key); });
+    return values;
+  }
+  function capture(options) {
+    var runtime = {}, globals = {};
+    runtimeNames.forEach(function (name) {
+      var value = LedgerRuntime.read(name, undefined);
+      runtime[name] = { reference: value, value: copy(value) };
+    });
+    globalNames.forEach(function (name) {
+      globals[name] = { present: Object.prototype.hasOwnProperty.call(window, name), value: copy(window[name]) };
+    });
+    var snapshot = {
+      local: readValues(localStorage, localKeys()),
+      session: readValues(sessionStorage, ['aym_phone_auth_v1']),
+      runtime: runtime,
+      globals: globals,
+      extra: null
+    };
+    if (options && typeof options.capture === 'function') snapshot.extra = options.capture();
+    return snapshot;
+  }
+  function restoreValues(storage, values) {
+    var ok = true;
+    Object.keys(values).forEach(function (key) {
+      try {
+        var current = storage.getItem(key), wanted = values[key];
+        if (current === wanted) return;
+        /* Remove a changed value first so a quota failure cannot prevent the
+           old, usually smaller, session from being put back. */
+        if (current !== null) storage.removeItem(key);
+        if (wanted === null) {
+          if (storage.getItem(key) !== null) ok = false;
+        } else {
+          storage.setItem(key, wanted);
+          if (storage.getItem(key) !== wanted) ok = false;
+        }
+      } catch (_) { ok = false; }
+    });
+    return ok;
+  }
+  function restore(snapshot, options) {
+    var ok = restoreValues(localStorage, snapshot.local) && true;
+    ok = restoreValues(sessionStorage, snapshot.session) && ok;
+    Object.keys(snapshot.runtime).forEach(function (name) {
+      var saved = snapshot.runtime[name];
+      try {
+        if (name === 'activeFilters') {
+          var target = saved.reference;
+          if (target && typeof target === 'object') {
+            Object.keys(target).forEach(function (key) { delete target[key]; });
+            Object.keys(saved.value || {}).forEach(function (key) { target[key] = copy(saved.value[key]); });
+          }
+        } else if (LedgerRuntime.write(name, copy(saved.value)) === false) ok = false;
+      } catch (_) { ok = false; }
+    });
+    Object.keys(snapshot.globals).forEach(function (name) {
+      var saved = snapshot.globals[name];
+      try {
+        if (saved.present) window[name] = copy(saved.value);
+        else delete window[name];
+      } catch (_) { ok = false; }
+    });
+    if (options && typeof options.restore === 'function') {
+      try { options.restore(snapshot.extra); } catch (_) { ok = false; }
+    }
+    return ok;
+  }
+  function error(code, cause) {
+    var e = cause instanceof Error ? cause : new Error(String(cause && cause.message || cause || code));
+    if (!e.code) e.code = code;
+    return e;
+  }
+  function begin(options) {
+    /* A set guard without an active owner is an uncertain prior rollback, not
+       permission for another identity transition to clear it. */
+    if (active || window.__aymSessionTransitionBlocked === true) throw error('session_transition_in_progress');
+    var opts = options || {};
+    var snapshot;
+    try { snapshot = capture(opts); } catch (e) { throw error('session_snapshot_failed', e); }
+    var tx = { snapshot: snapshot, options: opts, done: false, promise: null };
+    active = tx;
+    window.__aymSessionTransitionBlocked = true;
+    return tx;
+  }
+  function rollback(tx, cause) {
+    if (!tx || tx.done) return error(tx && tx.options && tx.options.code || 'session_transition_failed', cause);
+    var ok = false;
+    try { ok = restore(tx.snapshot, tx.options); } catch (_) { ok = false; }
+    tx.done = true;
+    var failure = error(tx.options && tx.options.code || 'session_transition_failed', cause);
+    if (!ok) {
+      /* Never turn an uncertain rollback into a successful Admin handoff. */
+      window.__aymSessionTransitionBlocked = true;
+      failure.code = tx.options && tx.options.rollbackCode || 'session_rollback_failed';
+      failure.rollbackFailed = true;
+      active = tx;
+    } else {
+      active = null;
+    }
+    return failure;
+  }
+  function reset(tx, cause) {
+    /* A ledger chooser stays open after a refused selection. Restore every
+       partial write but keep the same transaction pending so the user can
+       retry; this is not a successful commit and must not release the guard. */
+    if (!tx || active !== tx || tx.done) throw error('session_transition_in_progress', cause);
+    var ok = false;
+    try { ok = restore(tx.snapshot, tx.options); } catch (_) { ok = false; }
+    if (!ok) {
+      tx.done = true;active = tx;window.__aymSessionTransitionBlocked = true;
+      var failure = error(tx.options && tx.options.rollbackCode || 'session_rollback_failed', cause);
+      failure.code = tx.options && tx.options.rollbackCode || 'session_rollback_failed';
+      failure.rollbackFailed = true;
+      throw failure;
+    }
+    window.__aymSessionTransitionBlocked = true;
+    return true;
+  }
+  function complete(tx) {
+    if (!tx || active !== tx || tx.done) throw error('session_transition_in_progress');
+    tx.done = true;
+    active = null;
+    window.__aymSessionTransitionBlocked = false;
+    return true;
+  }
+  function run(tx, work) {
+    if (!tx || tx.done || active !== tx) return Promise.reject(error('session_transition_in_progress'));
+    var result = Promise.resolve().then(function () { return work(tx); });
+    tx.promise = result.then(function (value) {
+      if (value === false) throw error(tx.options && tx.options.code || 'session_transition_failed');
+      try { complete(tx); } catch (e) { throw rollback(tx, e); }
+      return value === undefined ? true : value;
+    }, function (cause) { throw rollback(tx, cause); });
+    /* A throw from complete() must use the same rollback path as a work error. */
+    tx.promise = tx.promise.catch(function (cause) {
+      if (active === tx && !tx.done) throw rollback(tx, cause);
+      throw cause;
+    });
+    return tx.promise;
+  }
+  function write(storage, key, value) {
+    storage.setItem(key, String(value));
+    if (storage.getItem(key) !== String(value)) throw error('session_storage_failed');
+    return true;
+  }
+  function remove(storage, key) {
+    storage.removeItem(key);
+    if (storage.getItem(key) !== null) throw error('session_storage_failed');
+    return true;
+  }
+  return Object.freeze({
+    begin: begin, run: run, complete: complete, rollback: rollback, reset: reset,
+    write: write, remove: remove, copy: copy,
+    active: function () { return active; }
+  });
+})();
 </script>
 <script>
 /* A downloaded file has no worker; hosted builds include sw.js. */
@@ -27713,12 +28002,19 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   }
   /* નિષ્ફળ પુશ પછી થોડી વારે પોતે ફરી પ્રયાસ — ઝડપથી, પછી ધીમે. */
   function nsPushRetrySchedule(){
+    /* A Party portal never inherits an Admin retry loop. Clear a timer that
+       was armed before login as well as refusing new ones. */
+    if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) {
+      if (nsPushRetryTimer) { clearTimeout(nsPushRetryTimer); nsPushRetryTimer = null; }
+      return;
+    }
     if (nsPushRetryTimer) return;
     var wait = NS_RETRY_MS[Math.min(nsPushRetryCount, NS_RETRY_MS.length - 1)];
     nsPushRetryCount++;
     nsPushRetryTimer = setTimeout(function(){
       nsPushRetryTimer = null;
       try {
+        if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return;
         if (!nsPushPending) return;
         if (typeof navigator !== 'undefined' && navigator.onLine === false) { nsPushRetrySchedule(); return; }
         Promise.resolve(nsFullPush()).then(function(ok){
@@ -27794,8 +28090,17 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     return { record: rec, sha: j.sha || '' };
   }
   function nsSessionOn(){ try { return !window.__aymRestoreRecoveryBlocked && typeof currentSession !== 'undefined' && !!currentSession; } catch(e) { return false; } }
+  /* A Cloud Party has its own authenticated RLS projection (AYMPartyCloud).
+     The generic ledger sync is for Admin devices and the pre-login account
+     bootstrap; it must never replace or publish a Party's scoped projection.
+     The saved portal check also covers the short restore/login window before
+     adoptPartyCloud sets window.aymPartyReadOnlyCloud. */
+  function nsPartyPortalOn(){
+    return typeof window.aymPartySyncBlocked === 'function' ? window.aymPartySyncBlocked() : true;
+  }
   function nsCloudConfigured(){
     try {
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
       if (typeof cloudCfg === 'undefined' || !cloudCfg) return false;
       var p = cloudCfg.provider || 'jsonbin';
       if (p === 'supabase') return !!(cloudCfg.supabaseUrl && cloudCfg.supabaseAnonKey && supabaseLoadSession());
@@ -27806,6 +28111,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   }
   function nsCloudReady(){
     try {
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
       if (window.__aymRestoreRecoveryBlocked) return false;
       if (typeof cloudCfg === 'undefined' || !cloudCfg) return false;
       if (!cloudCfg.autoSync) return false;
@@ -27854,6 +28160,9 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     if (typeof LedgerFeatures !== 'undefined' && LedgerFeatures.cloud && typeof LedgerFeatures.cloud.applyCloudData === 'function' && !LedgerFeatures.cloud.applyCloudData.__nsWrapped) {
       var nsOrigApply = LedgerFeatures.cloud.applyCloudData;
       var nsWrappedApply = function(data){
+        /* Keep the isolation at the apply boundary too: older provider
+           helpers and restore callers can reach this wrapper directly. */
+        if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
         nsSuppressUntil = Date.now() + 10000;
         nsCloudPersistPending = true;
         var nsApplyResult = nsOrigApply.apply(this, arguments);
@@ -27900,6 +28209,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
      pull can never overwrite fresh unsynced edits on this device. */
   function nsCloudEnabled(){
     try {
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
       if (typeof cloudCfg === 'undefined' || !cloudCfg || !cloudCfg.autoSync) return false;
       var p = cloudCfg.provider || 'jsonbin';
        if (p === 'supabase') return !!(cloudCfg.supabaseUrl && cloudCfg.supabaseAnonKey && supabaseLoadSession());
@@ -27961,6 +28271,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
      wrapper retries once — a created admin can sign in on any device. */
   async function nsLoginCloudPull(){
     if (nsSyncBusy || !nsCloudPullReady()) return false;
+    if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
     nsSyncBusy = true;
     var okDone = false;
     try {
@@ -28175,6 +28486,10 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     return out;
   }
   function nsApplyDataLocal(data){
+    /* A pull may have started before Party login and finish afterwards. Check
+       at apply time as well as at fetch time so that late response cannot
+       overwrite the authenticated Party projection. */
+    if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
     nsCloudPersistPending = true; /* mark the following persist as cloud-applied: no echo push */
     var applied = false;
     try {
@@ -28193,6 +28508,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   /* Merge a fetched cloud record into this device (used by every pull). */
   async function nsMergeApply(rec){
     try {
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
       if (!rec || typeof rec !== 'object') return false;
       var local = (typeof getCloudDataPayload === 'function') ? getCloudDataPayload() : null;
       var merged = local ? nsMerge3(local, rec, nsBase) : rec;
@@ -28209,37 +28525,50 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     } catch(e) { return false; }
   }
   async function nsFetchCloudRecord(){
-    var p = cloudCfg.provider || 'jsonbin';
-    if (p === 'github') {
-      var g = await nsGhGetRecord();
-      if (!g || !g.record) return null;
-      var gm = g.record._meta || {};
-      return { record: g.record, sha: g.sha || '', ts: Date.parse(gm.exportedAt || gm.pushedAt || '') || 0 };
+    /* This helper is exported for targeted Admin tools too. Keep the Party
+       boundary here, not only in the higher-level pull functions. */
+    if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
+    try {
+      var p = cloudCfg.provider || 'jsonbin';
+      if (p === 'github') {
+        var g = await nsGhGetRecord();
+        if (!g || !g.record) return null;
+        var gm = g.record._meta || {};
+        return { record: g.record, sha: g.sha || '', ts: Date.parse(gm.exportedAt || gm.pushedAt || '') || 0 };
+      }
+      if (p === 'server') {
+        var sc = nsServerCfg();
+        var sr = await fetch(sc.url + '/api/data/' + encodeURIComponent(sc.key), { headers: { 'X-Access-Key': sc.token } });
+        if (sr.status === 404) return null;
+        if (!sr.ok) throw new Error('Server HTTP ' + sr.status);
+        var sj = await sr.json();
+        if (!sj || !sj.record) return null;
+        return { record: sj.record, updatedAt: sj.updatedAt || null, ts: Date.parse(sj.updatedAt || '') || 0 };
+      }
+      if (p === 'supabase') {
+        var srow = await supabaseFetchRow();
+        if (!srow || !srow.data) return null;
+        return { record: srow.data, updatedAt: srow.updated_at, ts: Date.parse(srow.updated_at || '') || 0 };
+      }
+      var jr = await fetch('https://api.jsonbin.io/v3/b/' + cloudCfg.binId + '/latest', { headers: { 'X-Master-Key': cloudCfg.apiKey } });
+      if (jr.status === 404) return null;
+      if (!jr.ok) throw new Error('JSONBin HTTP ' + jr.status);
+      var jj = await jr.json();
+      var rec = jj && jj.record;
+      if (!rec) return null;
+      var jm = rec._meta || {};
+      return { record: rec, ts: Date.parse(jm.exportedAt || jm.pushedAt || '') || 0 };
+    } finally {
+      /* Do not hand a response to a caller if Party login won the race while
+         the request was in flight. The request itself cannot be recalled. */
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
     }
-    if (p === 'server') {
-      var sc = nsServerCfg();
-      var sr = await fetch(sc.url + '/api/data/' + encodeURIComponent(sc.key), { headers: { 'X-Access-Key': sc.token } });
-      if (sr.status === 404) return null;
-      if (!sr.ok) throw new Error('Server HTTP ' + sr.status);
-      var sj = await sr.json();
-      if (!sj || !sj.record) return null;
-      return { record: sj.record, updatedAt: sj.updatedAt || null, ts: Date.parse(sj.updatedAt || '') || 0 };
-    }
-    if (p === 'supabase') {
-      var srow = await supabaseFetchRow();
-      if (!srow || !srow.data) return null;
-      return { record: srow.data, updatedAt: srow.updated_at, ts: Date.parse(srow.updated_at || '') || 0 };
-    }
-    var jr = await fetch('https://api.jsonbin.io/v3/b/' + cloudCfg.binId + '/latest', { headers: { 'X-Master-Key': cloudCfg.apiKey } });
-    if (jr.status === 404) return null;
-    if (!jr.ok) throw new Error('JSONBin HTTP ' + jr.status);
-    var jj = await jr.json();
-    var rec = jj && jj.record;
-    if (!rec) return null;
-    var jm = rec._meta || {};
-    return { record: rec, ts: Date.parse(jm.exportedAt || jm.pushedAt || '') || 0 };
   }
   async function nsPutCloudRecord(record, sha, expectedUpdatedAt){
+    /* Targeted Admin writers use this same boundary. Refuse both a Party-mode
+       entry and a write that settles after the portal transition. */
+    if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
+    try {
     var p = cloudCfg.provider || 'jsonbin';
     record._meta = record._meta || {};
     record._meta.pushedAt = new Date().toISOString();
@@ -28286,6 +28615,9 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     var jresp = await fetch('https://api.jsonbin.io/v3/b/' + cloudCfg.binId, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': cloudCfg.apiKey }, body: JSON.stringify(record) });
     if (!jresp.ok) throw new Error('JSONBin HTTP ' + jresp.status);
     return { ok: true, casVerified: false, updatedAt: null };
+    } finally {
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
+    }
   }
   /* Merge-push: fetch fresh cloud data, merge with local changes, apply
       the merged result here, then upload it. Supabase is Admin-only. */
@@ -28307,6 +28639,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     } catch(e) { return false; }
   }
   async function nsFullPush(force){
+    if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
     if (nsSyncBusy || !nsSessionOn() || (!force && !nsCloudEnabled())) return false;
     if ((cloudCfg.provider || 'jsonbin') === 'supabase' && !nsAdminOn()) return false;
     nsSyncBusy = true;
@@ -28328,7 +28661,11 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       var rounds = 0, merged = null, localLast = null, verified = false;
       while (rounds < 3) {
         rounds++;
+        if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
         var got = await nsFetchCloudRecord();
+        /* Do not merge or publish a Party projection if login completed while
+           this Admin sync was waiting for the cloud. */
+        if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
         if (got && got.record) nsSawLedger = true;
         if (got && got.updatedAt) nsLastKnownCloudUpdatedAt = String(got.updatedAt);
         localLast = getCloudDataPayload();
@@ -28351,7 +28688,9 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
         }
         var putRes = null;
         try {
+          if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
           putRes = await nsPutCloudRecord(merged, got ? got.sha : '', got ? got.updatedAt : null);
+          if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
         } catch (writeError) {
           if (writeError.syncConflict && rounds < 3) continue;
           throw writeError;
@@ -28363,6 +28702,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
         }
         /* ચકાસણી (JSONBin / GitHub જેવા non-CAS providers માટે): */
         var check = await nsFetchCloudRecord();
+        if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
         if (!check || !check.record) throw new Error('Cloudમાં લખ્યા પછી સેવ થયું એ ચકાસી શકાઈ નથી. ફરી પ્રયાસ કરો.');
         if (check && check.record && nsFingerprint(check.record) !== nsFingerprint(merged)) {
           try { await new Promise(function(r){ setTimeout(r, 350); }); } catch(e) {}
@@ -28374,6 +28714,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
         break;
       }
       if (!verified) throw new Error('Cloud Sync પૂર્ણ થયાની ખાતરી થઈ નથી. ફરી પ્રયાસ કરો.');
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
       nsBaseSave(merged);
       nsNoteSynced();
       try { if (window.aymBroadcastLiveSync) window.aymBroadcastLiveSync('admin_push'); } catch(e) {}
@@ -28394,26 +28735,31 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
           try { showToast('✅ Supabase Sync થયું; ⚠️ GitHub backup નિષ્ફળ'); } catch(e) {}
         }
       }
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
       if (force && (cloudCfg.provider || 'jsonbin') !== 'supabase') { try { showToast('✅ Cloud Sync થયું'); } catch(e) {} }
       ok = true;
       /* v1.2.141: આ પુશ સફળ — હવે બાકી કંઈ નથી. */
       try { nsPendingClear(); } catch(eOk) {}
     } catch(e) {
-      try { nsSetPill('error'); } catch(e2) {}
-      try {
-        var syncErrorText = String(e && e.message || 'અજાણી ભૂલ');
-        setSyncStatus('error', 'નિષ્ફળ');
-        if (force) {
-          appendSyncLog('Cloud Sync ભૂલ: ' + syncErrorText, 'err');
-          showToast('❌ ' + syncErrorText);
-        } else nsRecordBackgroundSyncError('Cloud Sync', e);
-      } catch(e2) {}
+      /* Party login cancels an older Admin sync quietly; it is not an error
+         on the Party dashboard and must not arm another generic push. */
+      if (typeof nsPartyPortalOn !== 'function' || !nsPartyPortalOn()) {
+        try { nsSetPill('error'); } catch(e2) {}
+        try {
+          var syncErrorText = String(e && e.message || 'અજાણી ભૂલ');
+          setSyncStatus('error', 'નિષ્ફળ');
+          if (force) {
+            appendSyncLog('Cloud Sync ભૂલ: ' + syncErrorText, 'err');
+            showToast('❌ ' + syncErrorText);
+          } else nsRecordBackgroundSyncError('Cloud Sync', e);
+        } catch(e2) {}
+      }
     }
     nsSyncBusy = false;
     /* v1.2.141: નિષ્ફળ જાય તો પણ ફેરફાર ફોનમાં સલામત છે — હવે એ વાત યાદ રહે,
        પટ્ટી પર દેખાય, અને થોડી વારે પોતે ફરી પ્રયાસ થાય. */
     if (!ok && nsSessionOn()) {
-      try { nsPendingSet(true); nsPushRetrySchedule(); } catch(ePend) {}
+      try { if (typeof nsPartyPortalOn !== 'function' || !nsPartyPortalOn()) { nsPendingSet(true); nsPushRetrySchedule(); } } catch(ePend) {}
     }
     /* ડિલીટ કરેલી પાર્ટી ક્લાઉડમાંથી પૂરી સાફ કરો — સિંક પૂરો થયા પછી જ. */
     if (ok && (cloudCfg.provider || 'jsonbin') === 'supabase' && typeof window.aymPurgeDeletedParties === 'function') {
@@ -28465,6 +28811,8 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
           ? verified.record.parties.find(function(item){ return item && String(item.id) === String(partyId); })
           : null;
         if (verifiedParty && String(verifiedParty.email || '').trim().toLowerCase() === normalizedEmail) {
+          if ((typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) || !nsAdminOn())
+            throw new Error('Party portal sync stopped');
           nsBaseSave(verified.record);
           nsNoteSynced();
           try { if (window.aymBroadcastLiveSync) window.aymBroadcastLiveSync('admin_push'); } catch(e) {}
@@ -28635,23 +28983,20 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     try {
       if (window.aymPartyReadOnlyCloud) return false;           /* already inside */
       var saved = null;
-      try { saved = window.aymPhoneAuthRead ? window.aymPhoneAuthRead() : JSON.parse(sessionStorage.getItem('aym_phone_auth_v1') || 'null'); } catch(e) {}
+      try { saved = window.aymPhoneAuthPeek ? window.aymPhoneAuthPeek() : JSON.parse(sessionStorage.getItem('aym_phone_auth_v1') || 'null'); } catch(e) {}
       var phone = !!(saved && saved.portal && saved.access_token);
       return phone && !nsSessionOn();
     } catch(e) { return false; }
   }
   function nsPartyEnterPull(){
     try {
-      if (nsSyncBusy || !nsCloudPullReady()) return false;
-      nsLastPullTs = Date.now();
-      var before = '';
-      try { before = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null); } catch(e0) {}
-      return Promise.resolve(nsFullPull(true, true)).then(function(got){
-        try {
-          var after = nsFingerprint(typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null);
-          if (got && before && after && before !== after) showToast('☁️ પાર્ટી પોર્ટલને લેટેસ્ટ ડેટા મળી ગયો');
-        } catch(e1) {}
-        return !!got;
+      /* Party entry is an authenticated, scoped RPC restore, never the
+         generic Admin-ledger pull. The shared restore promise also joins a
+         restore already started by the mobile/Party boot modules. */
+      if (!nsPartyEntering()) return false;
+      if (!window.AYMPO || typeof window.AYMPO.restorePartyCloud !== 'function') return false;
+      return Promise.resolve(window.AYMPO.restorePartyCloud()).then(function(){
+        return window.aymPartyReadOnlyCloud === true;
       }, function(){ return false; });
     } catch(e) { return false; }
   }
@@ -28694,12 +29039,15 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   /* Merge-pull: fetch cloud data and merge it in (never a blind replace,
      so unsynced local work survives); local extras are pushed up next. */
   async function nsFullPull(force, quiet){
+    if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
     if (nsSyncBusy || (!force && !nsCloudEnabled())) return false;
     nsSyncBusy = true;
     var ok = false;
     if (force && !quiet) { try { setSyncStatus('syncing', 'ક્લાઉડથી લવાય છે…'); appendSyncLog('Cloud Pull શરૂ', 'info'); } catch(e) {} }
     try {
       var got = await nsFetchCloudRecord();
+      /* Login may have completed while this request was in flight. */
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
       if (got && got.updatedAt) nsLastKnownCloudUpdatedAt = String(got.updatedAt);
       if (got && got.record) {
         ok = await nsMergeApply(got.record);
@@ -28723,13 +29071,17 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
         if (force && !quiet) { try { setSyncStatus('idle', 'ડેટા નથી'); showToast('ℹ️ Cloudમાં હજી ડેટા નથી'); } catch(e) {} }
       }
     } catch(e) {
-      try {
-        nsSetPill('error');
-        setSyncStatus('error', 'નિષ્ફળ');
-        if (force) { appendSyncLog('Cloud Pull ભૂલ: ' + (e.message || 'અજાણી ભૂલ'), 'err'); if (!quiet) showToast('❌ ' + (e.message || 'Cloud Pull નિષ્ફળ')); }
-        else nsRecordBackgroundSyncError('Cloud Pull', e);
-        nsSetCloudAttention('error', String(e && e.message || ''));
-      } catch(e2) {}
+      /* A Party login during the request is a normal cancellation, not a
+         sync failure to show on the newly opened dashboard. */
+      if (typeof nsPartyPortalOn !== 'function' || !nsPartyPortalOn()) {
+        try {
+          nsSetPill('error');
+          setSyncStatus('error', 'નિષ્ફળ');
+          if (force) { appendSyncLog('Cloud Pull ભૂલ: ' + (e.message || 'અજાણી ભૂલ'), 'err'); if (!quiet) showToast('❌ ' + (e.message || 'Cloud Pull નિષ્ફળ')); }
+          else nsRecordBackgroundSyncError('Cloud Pull', e);
+          nsSetCloudAttention('error', String(e && e.message || ''));
+        } catch(e2) {}
+      }
     }
     nsSyncBusy = false;
     return ok;
@@ -28755,7 +29107,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
 
   function nsEnsureServerSse(){
     try {
-      if (!nsServerMode() || !nsServerReady() || typeof EventSource !== 'function') {
+      if ((typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) || !nsServerMode() || !nsServerReady() || typeof EventSource !== 'function') {
         if (nsServerSse) { try { nsServerSse.close(); } catch(_) {} nsServerSse = null; }
         nsServerSseKey = '';
         nsServerSsePromise = null;
@@ -29139,6 +29491,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   };
 
   async function nsPeekCloudNeedsPull(){
+    if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return false;
     var p = cloudCfg.provider || 'jsonbin';
     if (p === 'supabase' && nsAdminOn()) {
       try {
@@ -29233,11 +29586,14 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
      આ ચારેય ક્ષણે કંઈ દબાવવાની જરૂર નહીં. */
   function nsFlushPendingPush(wait){
     try {
+      if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return;
       if (!nsPushPending) return;
       if (!nsSessionOn() || !nsCloudReady()) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       setTimeout(function(){
         try {
+          /* Login may have changed role while this Admin flush was waiting. */
+          if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) return;
           if (!nsPushPending || !nsCloudReady()) return;
           Promise.resolve(nsFullPush()).then(function(ok){ if (!ok) nsPushRetrySchedule(); }, function(){ nsPushRetrySchedule(); });
         } catch(e) {}
@@ -29374,13 +29730,15 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
      Built-in handlers stay untouched; only provider === 'server' is routed
      to the server here. Push stays admin-only, every device can receive. */
   async function nsSrvPush(){
-    if (!nsAdminOn()) { try { showToast('🔒'); } catch(e) {} return; }
+    if (nsPartyPortalOn() || !nsAdminOn()) { try { showToast('🔒'); } catch(e) {} return; }
     if (!nsServerReady()) { try { showToast('⚠️ સર્વર URL નાખો'); } catch(e) {} return; }
     try { setSyncStatus('syncing', 'મોકલાય છે…'); } catch(e) {}
     try {
       var payload = getCloudDataPayload();
       var c = nsServerCfg();
+      if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
       var r = await fetch(c.url + '/api/data/' + encodeURIComponent(c.key), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Access-Key': c.token }, body: JSON.stringify({ record: payload }) });
+      if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
       if (!r.ok) throw new Error('Server HTTP ' + r.status);
       nsNoteSynced();
       try { if (typeof appendSyncLog === 'function') appendSyncLog('Push → Server OK', 'ok'); } catch(e) {}
@@ -29394,13 +29752,16 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     }
   }
   async function nsSrvPull(silent){
-    if (!nsAdminOn()) { if (!silent) { try { showToast('🔒'); } catch(e) {} } return; }
+    if (nsPartyPortalOn() || !nsAdminOn()) { if (!silent) { try { showToast('🔒'); } catch(e) {} } return; }
     if (!nsServerReady()) { if (!silent) { try { showToast('⚠️ સર્વર URL નાખો'); } catch(e) {} } return; }
     if (!silent) { try { setSyncStatus('syncing', 'લાવાય છે…'); } catch(e) {} }
     var c = nsServerCfg();
+    if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
     var r = await fetch(c.url + '/api/data/' + encodeURIComponent(c.key), { headers: { 'X-Access-Key': c.token } });
+    if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
     if (!r.ok) throw new Error('Server HTTP ' + r.status);
     var j = await r.json();
+    if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
     if (!j || !j.record) {
       if (!silent) { try { showToast('⚠️ Server પર ડેટા નથી'); } catch(e) {} }
       try { setSyncStatus('idle', 'તૈયાર'); } catch(e) {}
@@ -29417,7 +29778,7 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
   }
   /* ---------- GitHub provider (data saved in a private GitHub repo) ---------- */
   async function nsGhPush(){
-    if (!nsAdminOn()) { try { showToast('🔒'); } catch(e) {} return; }
+    if (nsPartyPortalOn() || !nsAdminOn()) { try { showToast('🔒'); } catch(e) {} return; }
     if (!nsGhReady()) { try { showToast('⚠️ GitHub Token/Owner/Repo નાખો'); } catch(e) {} return; }
     try { setSyncStatus('syncing', 'મોકલાય છે…'); } catch(e) {}
     try {
@@ -29426,16 +29787,20 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
       var encoded = nsB64Encode(JSON.stringify(payload));
       var sha = '';
       try { var cur = await nsGhGetRecord(); if (cur) sha = cur.sha || ''; } catch(e) {}
+      if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
       var attempt = 0, doneOk = false, lastErr = null;
       while (attempt < 2 && !doneOk) {
         attempt++;
         var body = { message: 'Smart Ledger sync ' + new Date().toISOString(), content: encoded, branch: c.branch };
         if (sha) body.sha = sha;
+        if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
         var r = await fetch(nsGhUrl(c), { method: 'PUT', headers: nsGhHeaders(c), body: JSON.stringify(body) });
+        if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
         if (r.ok) { doneOk = true; break; }
         lastErr = new Error(r.status === 401 ? 'GitHub Token ખોટો છે (401)' : r.status === 404 ? 'GitHub Repo મળ્યો નહીં (404) — Repo બનાવો' : 'GitHub HTTP ' + r.status);
         if ((r.status === 409 || r.status === 422) && attempt < 2) {
           try { var again = await nsGhGetRecord(); sha = again ? (again.sha || '') : ''; } catch(e) {}
+          if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
           continue;
         }
         throw lastErr;
@@ -29453,10 +29818,12 @@ window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
     }
   }
   async function nsGhPull(silent){
-    if (!nsAdminOn()) { if (!silent) { try { showToast('🔒'); } catch(e) {} } return; }
+    if (nsPartyPortalOn() || !nsAdminOn()) { if (!silent) { try { showToast('🔒'); } catch(e) {} } return; }
     if (!nsGhReady()) { if (!silent) { try { showToast('⚠️ GitHub Token/Owner/Repo નાખો'); } catch(e) {} } return; }
     if (!silent) { try { setSyncStatus('syncing', 'લાવાય છે…'); } catch(e) {} }
+    if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
     var got = await nsGhGetRecord();
+    if (nsPartyPortalOn()) throw new Error('Party portal sync stopped');
     if (!got || !got.record) {
       if (!silent) { try { showToast('⚠️ GitHub પર ડેટા નથી — પહેલા Push કરો'); } catch(e) {} }
       try { setSyncStatus('idle', 'તૈયાર'); } catch(e) {}
@@ -39332,11 +39699,27 @@ var APP = { version: '1.2.205', code: 205 };
   }
 
   function installMiscHooks() {
+    function dataChangeOwner() {
+      try { return window.AYMSessionTransaction && typeof window.AYMSessionTransaction.active === 'function' ? window.AYMSessionTransaction.active() : null; }
+      catch (e) { return null; }
+    }
+    function dataChangeCallbackValid(owner) {
+      try {
+        /* A data:changed event emitted by a login persist must not migrate or
+           render after that login commits, rolls back, or yields to a newer one. */
+        if (window.AYMSessionTransaction && typeof window.AYMSessionTransaction.active === 'function' && window.AYMSessionTransaction.active() !== owner) return false;
+        if (owner || window.__aymSessionTransitionBlocked === true) return false;
+        if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) return false;
+        return true;
+      } catch (e) { return false; }
+    }
     try {
       if (window.LedgerEvents && LedgerEvents.on) {
         LedgerEvents.on('data:changed', function () {
-          setTimeout(function () { try { migrate(); } catch (e) {} }, 60);
+          var owner = dataChangeOwner();
+          setTimeout(function () { if (!dataChangeCallbackValid(owner)) return; try { migrate(); } catch (e) {} }, 60);
           setTimeout(function () {
+            if (!dataChangeCallbackValid(owner)) return;
             var m = document.getElementById('partyAccountsModal');
             if (m && !m.classList.contains('is-hidden')) { try { paRender(); } catch (e) {} }
             try { var mod = getMod(currentModuleId); if (isDistModule(mod)) renderDistModule(mod); } catch (e) {}
@@ -39573,7 +39956,13 @@ var APP = { version: '1.2.205', code: 205 };
     ca.length = 0; C.forEach(function (x) { ca.push(x); });
     ma.length = 0; M.forEach(function (x) { ma.push(x); });
   }
-  function saveAccounts() { try { localStorage.setItem(KEY, JSON.stringify(window.aymAccounts || [])); } catch (e) {} }
+  function saveAccounts() {
+    try {
+      var serialized = JSON.stringify(window.aymAccounts || []);
+      localStorage.setItem(KEY, serialized);
+      return localStorage.getItem(KEY) === serialized;
+    } catch (e) { return false; }
+  }
   function sig() {
     return JSON.stringify((window.aymAccounts || []).map(function (a) {
       return [a.id, a.name, a.type, a.mode, a.givenCatId, a.recoveryCatId, a.penaltyCatId, a.kind, a.icon, a.note || '', a.groupName || '', !!a.distBehaviour];
@@ -39589,11 +39978,13 @@ var APP = { version: '1.2.205', code: 205 };
   function reconcile(force) {
     if (uiDirty) { toLegacy(); uiDirty = false; }
     else fromLegacy();
-    var sg = sig(), changed = sg !== lastSig;
-    if (changed) { lastSig = sg; saveAccounts(); }
-    else if (force) saveAccounts();
+    var sg = sig(), changed = sg !== lastSig, saved = true;
+    /* Keep lastSig unchanged after a refused write so a later pass retries. */
+    if (changed) { saved = saveAccounts(); if (saved) lastSig = sg; }
+    else if (force) saved = saveAccounts();
     if (force || (changed && panelVisible())) render();
     status();
+    return saved;
   }
   function refreshApp() {
     try { refreshAllSelects(); } catch (e) {}
@@ -40306,8 +40697,12 @@ var APP = { version: '1.2.205', code: 205 };
   try {
     var basePersist = LedgerFeatures.storage.persistAll;
     LedgerFeatures.storage.persistAll = function () {
-      var r = basePersist.apply(this, arguments);
-      try { reconcile(); } catch (e) {}
+      var r = basePersist.apply(this, arguments), reconciled = false;
+      try { reconciled = reconcile(); } catch (e) { reconciled = false; }
+      /* Ordinary Admin saves keep reconciliation best-effort. A login handoff,
+         however, must not commit after its post-write derived-state save failed;
+         returning false sends the whole transition through its snapshot rollback. */
+      if (window.__aymSessionTransitionBlocked === true && reconciled === false) return false;
       return r;
     };
   } catch (e) {}
@@ -44923,15 +45318,36 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
   /* Native Supabase Phone Auth: OTPs are generated and verified by Supabase,
      never generated in this browser. A phone must match a local Party record. */
   var PHONE_AUTH_KEY = 'aym_phone_auth_v1';
-  function phoneAuthRead(){
-    var value=null;try{value=JSON.parse(sessionStorage.getItem(PHONE_AUTH_KEY)||'null');}catch(e){}
-    if(value){try{localStorage.removeItem(PHONE_AUTH_KEY);}catch(e){}return value;}
-    try{value=JSON.parse(localStorage.getItem(PHONE_AUTH_KEY)||'null');if(value){sessionStorage.setItem(PHONE_AUTH_KEY,JSON.stringify(value));localStorage.removeItem(PHONE_AUTH_KEY);return value;}}catch(e){}
-    return null;
+  function phoneAuthPeek(){
+    var value=null,raw=null;
+    try{raw=sessionStorage.getItem(PHONE_AUTH_KEY);value=raw===null?null:JSON.parse(raw);}catch(e){return null;}
+    if(value)return value;
+    try{raw=localStorage.getItem(PHONE_AUTH_KEY);value=raw===null?null:JSON.parse(raw);}catch(e){return null;}
+    return value;
   }
-  function phoneAuthWrite(value){try{sessionStorage.setItem(PHONE_AUTH_KEY,JSON.stringify(value));localStorage.removeItem(PHONE_AUTH_KEY);return true;}catch(e){return false;}}
-  function phoneAuthRemove(){try{sessionStorage.removeItem(PHONE_AUTH_KEY);}catch(e){}try{localStorage.removeItem(PHONE_AUTH_KEY);}catch(e){}}
-  window.aymPhoneAuthRead=phoneAuthRead;window.aymPhoneAuthRemove=phoneAuthRemove;
+  function phoneAuthRead(){
+    var value=null,tabRaw=null,localRaw=null;
+    try{tabRaw=sessionStorage.getItem(PHONE_AUTH_KEY);localRaw=localStorage.getItem(PHONE_AUTH_KEY);}catch(e){return null;}
+    try{value=tabRaw===null?null:JSON.parse(tabRaw);}catch(e){return null;}
+    if(value){
+      try{localStorage.removeItem(PHONE_AUTH_KEY);if(localStorage.getItem(PHONE_AUTH_KEY)!==null)return null;}catch(e){return null;}
+      return value;
+    }
+    /* JSON "null" is not a tab session; it must not hide a legacy value. */
+    try{value=localRaw===null?null:JSON.parse(localRaw);}catch(e){return null;}
+    if(!value)return null;
+    try{
+      var serialized=JSON.stringify(value);
+      sessionStorage.setItem(PHONE_AUTH_KEY,serialized);localStorage.removeItem(PHONE_AUTH_KEY);
+      if(sessionStorage.getItem(PHONE_AUTH_KEY)!==serialized||localStorage.getItem(PHONE_AUTH_KEY)!==null)return null;
+    }catch(e){return null;}
+    return value;
+  }
+  function phoneAuthWrite(value){
+    var serialized;try{serialized=JSON.stringify(value);sessionStorage.setItem(PHONE_AUTH_KEY,serialized);if(sessionStorage.getItem(PHONE_AUTH_KEY)!==serialized)return false;localStorage.removeItem(PHONE_AUTH_KEY);if(localStorage.getItem(PHONE_AUTH_KEY)!==null)return false;return true;}catch(e){return false;}
+  }
+  function phoneAuthRemove(){var ok=true;try{sessionStorage.removeItem(PHONE_AUTH_KEY);if(sessionStorage.getItem(PHONE_AUTH_KEY)!==null)ok=false;}catch(e){ok=false;}try{localStorage.removeItem(PHONE_AUTH_KEY);if(localStorage.getItem(PHONE_AUTH_KEY)!==null)ok=false;}catch(e){ok=false;}return ok;}
+  window.aymPhoneAuthPeek=phoneAuthPeek;window.aymPhoneAuthRead=phoneAuthRead;window.aymPhoneAuthRemove=phoneAuthRemove;
   function loginLang() {
     try { var v = localStorage.getItem('aym_lang_v1') || 'en'; return v === 'gu' || v === 'hi' ? v : 'en'; }
     catch (e) { return 'en'; }
@@ -44983,16 +45399,16 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
   }
   function savePhoneAuthSession(asParty) {
     var a = S.phoneAuth, c = S.phoneAuthConfig;
-    if (!a || !a.access_token || !a.refresh_token || !c) return;
+    if (!a || !a.access_token || !a.refresh_token || !c) return false;
     /* `portal` decides whether the Party half of the app may restore this session, so the flow
        that is signing in states it — a page-global left over from an earlier adoption used to
        make an Admin session look like a Party one (and the reverse lost a Party session). */
     var isPartyDoor = asParty === true || asParty === false ? asParty === true : !!window.aymPartyReadOnlyCloud;
-    try { phoneAuthWrite({
-      access_token: a.access_token, refresh_token: a.refresh_token,
-      expires_at: Date.now() + Number(a.expires_in || 3600) * 1000,
-      user_id: a.user && a.user.id || '', phone: S.mobile, email:S.email, portal:isPartyDoor, supabaseUrl: c.url, publishableKey: c.key
-    }); } catch (e) {}
+    var saved={access_token: a.access_token, refresh_token: a.refresh_token,
+      expires_at: Number(a.expires_at)||Date.now() + Number(a.expires_in || 3600) * 1000,
+      user_id: a.user && a.user.id || '', phone: S.mobile, email:S.email, portal:isPartyDoor, supabaseUrl: c.url, publishableKey: c.key};
+    if(a.authMode)saved.authMode=a.authMode;
+    return phoneAuthWrite(saved);
   }
   function signOutPhone() {
     var saved = null;
@@ -45118,10 +45534,14 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     return q('#aympoBody');
   }
   function close() {
+    var handoffCancel=S.handoffCancel;S.handoffCancel=null;
     var ov = q('#aympoOverlay');
     if (ov) ov.classList.remove('on');
     clearInterval(S.timer);
     document.body.classList.remove('aym-scroll-locked');
+    /* Closing a multi-ledger chooser cancels its pending transaction. The
+       successful commit clears this callback before calling close(). */
+    if(handoffCancel){try{handoffCancel();}catch(_){}}
   }
   function body() { return q('#aympoBody'); }
   function setSteps(list, activeIdx) {
@@ -45749,7 +46169,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
         S.phoneAuth = phoneResult;
       }
       clearInterval(S.timer); btnBusy(btn, false);
-      loginWithPhoneCandidate(S.phoneSelectedCandidate || S.phoneCandidates[0]);
+      await loginWithPhoneCandidate(S.phoneSelectedCandidate || S.phoneCandidates[0]);
     } catch (e) {
       btnBusy(btn, false);
       qa('#aympoPhoneOtpBoxes input').forEach(function (box) { box.classList.add('bad'); });
@@ -45774,30 +46194,56 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     });
   }
 
-  function loginWithPhoneCandidate(candidate) {
+  async function loginWithPhoneCandidate(candidate) {
     if (!candidate || !candidate.party) return err(loginText('Party record was not found on this device. Ask the Admin to sync the Party list.', 'આ ડિવાઇસમાં Partyની વિગત નથી. એડમિનને Party યાદી sync કરવા કહો.', 'इस डिवाइस पर Party रिकॉर्ड नहीं मिला। Admin से Party सूची sync करने को कहें।'));
     var user = candidate.user;
     if (!user) return err(loginText('A Party login is not set up for this member. Ask your Admin to create it first.', 'આ સભ્યનું Party લોગિન તૈયાર નથી. એડમિનને પહેલાં લોગિન બનાવવાનું કહો.', 'इस सदस्य का Party लॉगिन तैयार नहीं है। Admin से पहले लॉगिन बनाने को कहें।'));
-    user.email = S.email;
-    // Admin-provided email is linked contact data, not proof of mailbox ownership.
-    user.authProvider = 'supabase-phone';
-    user.authUserId = S.phoneAuth && S.phoneAuth.user && S.phoneAuth.user.id || '';
-    // Email verification does not verify ownership of a mobile number.
-    candidate.party.email = S.email;
-    persist();
-    S.userId = user.id;
-    // Mark this browser as the Party portal before initApp runs. The global flag
-    // selects the scoped cloud ledger/dashboard; the auth payload separately
-    // records the portal bit for reloads.
-    window.aymPartyReadOnlyCloud = true;
-    try { localStorage.setItem('aym_login_door_v1', 'party'); } catch (e) {}
-    savePhoneAuthSession(true);
-    // Keep the OTP panel visible until loginAs has successfully committed the
-    // session and exposed the app shell. If session storage or bridge setup
-    // throws, the verifier catch can then show an error instead of leaving a
-    // white page with both the OTP panel and app hidden.
-    loginAs(user, 'SMS OTP');
-    close();
+    var tx=beginPartyHandoff();
+    return window.AYMSessionTransaction.run(tx,function(){
+      var existing=G('currentSession',null);
+      if(existing&&existing.role==='admin')throw partyHandoffError('party_session_requires_logout','Sign out of the Admin account before opening a Party account.');
+      if(existing&&existing.role==='party'&&String(existing.userId||'')!==String(user.id||''))throw partyHandoffError('party_session_requires_logout','Sign out of this Party account before opening another Party account.');
+      user.email = S.email;
+      // Admin-provided email is linked contact data, not proof of mailbox ownership.
+      user.authProvider = 'supabase-phone';
+      user.authUserId = S.phoneAuth && S.phoneAuth.user && S.phoneAuth.user.id || '';
+      // Email verification does not verify ownership of a mobile number.
+      candidate.party.email = S.email;
+      var storageKeys=G('S',{})||{};
+      /* persistAll() refuses Party-projection writes. The transition guard is
+         already closed, so temporarily clear only the projection flag while
+         saving the candidate, then restore it before loginAs(). */
+      window.aymPartyReadOnlyCloud=false;
+      if(call('persistAll')!==true)throw partyHandoffError('party_session_commit_failed','Party ledger state could not be persisted.');
+      var identityReadBack=false;
+      try{
+        var persistedUsers=JSON.parse(localStorage.getItem(storageKeys.users||'fm_users_v3')||'null');
+        var persistedParties=JSON.parse(localStorage.getItem(storageKeys.parties||'fm_parties_v19')||'null');
+        identityReadBack=JSON.stringify(persistedUsers)===JSON.stringify(G('users',[]))&&JSON.stringify(persistedParties)===JSON.stringify(G('parties',[]));
+      }catch(e){}
+      if(!identityReadBack)throw partyHandoffError('party_session_commit_failed','Party ledger read-back did not match.');
+      S.userId = user.id;
+      window.aymPartyReadOnlyCloud = true;
+      window.AYMSessionTransaction.write(localStorage,'aym_login_door_v1','party');
+      if(!savePhoneAuthSession(true))throw partyHandoffError('party_session_storage_failed','Party session storage could not be committed.');
+      // Keep the OTP panel visible until every active/persisted session
+      // read-back succeeds. run() restores the snapshot on any failure.
+      loginAs(user, 'SMS OTP');
+      var active=G('currentSession',null);
+      if(!active||active.role!=='party'||String(active.userId||'')!==String(user.id||''))throw partyHandoffError('party_session_commit_failed','Party active session read-back did not match.');
+      var sessionKey=storageKeys.session||'fm_session_v1',persistedSession=null;
+      try{persistedSession=JSON.parse(localStorage.getItem(sessionKey)||'null');}catch(e){throw partyHandoffError('party_session_commit_failed','Party persisted session could not be read.');}
+      if(!persistedSession||persistedSession.role!=='party'||String(persistedSession.userId||'')!==String(user.id||'')||persistedSession.loggedAt!==active.loggedAt)throw partyHandoffError('party_session_commit_failed','Party persisted session read-back did not match.');
+      var historyReadBack=false;
+      try{
+        var runtimeHistory=G('loginHistory',[]),persistedHistory=JSON.parse(localStorage.getItem(storageKeys.loginHistory||'fm_login_history_v1')||'null');
+        var latestHistory=Array.isArray(runtimeHistory)?runtimeHistory[runtimeHistory.length-1]:null;
+        historyReadBack=Array.isArray(runtimeHistory)&&Array.isArray(persistedHistory)&&!!latestHistory&&String(latestHistory.userId||'')===String(user.id||'')&&latestHistory.role==='party'&&JSON.stringify(persistedHistory)===JSON.stringify(runtimeHistory);
+      }catch(e){}
+      if(!historyReadBack)throw partyHandoffError('party_session_commit_failed','Party login history read-back did not match.');
+      close();
+      return true;
+    });
   }
 
   function stepLoginOtp(prefill) {
@@ -45839,17 +46285,38 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       userId: u.id, username: u.username, name: u.name, role: u.role,
       partyId: u.partyId, loggedAt: new Date().toISOString(), via: via || 'password', authProvider: via === 'Email Cloud' ? 'supabase-party-cloud' : via === 'Email OTP' ? 'supabase-email' : via === 'SMS + Email OTP' ? 'supabase-phone-email' : (via === 'SMS OTP' ? 'supabase-phone' : undefined), authUserId: S.phoneAuth && S.phoneAuth.user ? S.phoneAuth.user.id : undefined, verifiedMobile: via === 'SMS + Email OTP' || via === 'SMS OTP' ? S.mobile : undefined, verifiedEmail: via === 'Email Cloud' || via === 'Email OTP' || via === 'SMS + Email OTP' ? S.email : undefined
     };
-    SET('currentSession', cs);
-    if (via !== 'Email Cloud') call('persistSession');
-    if (via !== 'Email Cloud') { try { call('recordLogin', u); } catch (e) {} }
+    var sessionWrite = SET('currentSession', cs);
+    if (sessionWrite === false) throw new Error('Active session could not be committed.');
+    if (via === 'Email Cloud') {
+      var committedSession = G('currentSession', null);
+      if (!committedSession || committedSession.role !== 'party' || String(committedSession.userId || '') !== String(u.id || '')) throw new Error('Party active session read-back did not match.');
+    }
+    function runSmsWriter(name, arg, message) {
+      /* call() intentionally swallows legacy login errors, but the transactional
+         SMS handoff must not mistake a refused session/history write for success. */
+      try {
+        var writer = G(name);
+        if (typeof writer !== 'function' || writer(arg) === false) throw new Error(message);
+      } catch (e) { throw partyHandoffError('party_session_commit_failed', message); }
+    }
+    if (via !== 'Email Cloud') {
+      if (via === 'SMS OTP') runSmsWriter('persistSession', undefined, 'Party session storage could not be committed.');
+      else call('persistSession');
+    }
+    if (via !== 'Email Cloud') {
+      if (via === 'SMS OTP') runSmsWriter('recordLogin', u, 'Party login history could not be committed.');
+      else { try { call('recordLogin', u); } catch (e) {} }
+    }
     var ov = q('#loginOverlay'); if (ov) ov.classList.add('is-hidden');
     var app = q('#app'); if (app) app.classList.remove('is-hidden');
     document.body.classList.remove('aym-scroll-locked');
     call('updateUserBadge'); call('updateAdminButtons');
     function runAppInitializer() {
-      if (u.role === 'party' && window.aymPartyReadOnlyCloud) {
+      if (u.role === 'party') {
         var activePartySession = G('currentSession');
-        if (!activePartySession || activePartySession.role !== 'party' || String(activePartySession.userId || '') !== String(u.id || '')) return;
+        /* Check even when rollback restored the Party flag to false. Otherwise
+           a stale Party callback could fall through and initialize as Admin. */
+        if (window.aymPartyReadOnlyCloud !== true || !activePartySession || activePartySession.role !== 'party' || String(activePartySession.userId || '') !== String(u.id || '') || activePartySession.loggedAt !== cs.loggedAt) return;
       }
       try {
         // Do not route this through call(): its compatibility wrapper swallows
@@ -45918,7 +46385,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
         setTimeout(function () {
           try {
             var activeSession = G('currentSession');
-            if (!activeSession || activeSession.role !== 'party' || String(activeSession.partyId || '') !== String(u.partyId || '')) return;
+            if (!activeSession || activeSession.role !== 'party' || String(activeSession.userId || '') !== String(u.id || '') || activeSession.loggedAt !== cs.loggedAt || window.aymPartyReadOnlyCloud !== true) return;
             var appRoot = document.getElementById('app'), loginRoot = document.getElementById('loginOverlay');
             if (appRoot) appRoot.classList.remove('is-hidden');
             if (loginRoot) loginRoot.classList.add('is-hidden');
@@ -46562,24 +47029,46 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     }catch(e){toast(e.message||'Email verification failed.');}
   }
 
-  async function finishPartyCloudLogin(auth){
-    if(!window.AYMPartyCloud) throw new Error('Party cloud module unavailable. Reload online.');
-    var records=await window.AYMPartyCloud.rows(S.phoneAuthConfig,auth);
-    if(!records.length) throw new Error('આ લોગિન સાથે કોઈ Party હિસાબ જોડાયેલો નથી. એડમિને તમારી Party વિગતો Sync કરવી પડશે.');
-    var liveRecords=records.filter(function(r){return r&&!/_(presync|prezero)/i.test(String(r.sync_key||''));});
-    if(liveRecords.length)records=liveRecords;
-    if(records.length>1){
-      var byParty={};
-      records.forEach(function(r){
-        var k=String(r.organization_id||'')+':'+String(r.party_ref||'');
-        if(!byParty[k]||String(r.updated_at||'')>String(byParty[k].updated_at||''))byParty[k]=r;
+  async function finishPartyCloudLogin(auth,existingTx){
+    var tx=existingTx,owned=!tx;
+    if(owned)tx=beginPartyHandoff();
+    var work=async function(){
+      if(!window.AYMPartyCloud) throw new Error('Party cloud module unavailable. Reload online.');
+      var config=S.phoneAuthConfig;
+      var records=await window.AYMPartyCloud.rows(config,auth);
+      if(!records.length) throw new Error('આ લોગિન સાથે કોઈ Party હિસાબ જોડાયેલો નથી. એડમિને તમારી Party વિગતો Sync કરવી પડશે.');
+      var liveRecords=records.filter(function(r){return r&&!/_(presync|prezero)/i.test(String(r.sync_key||''));});
+      if(liveRecords.length)records=liveRecords;
+      if(records.length>1){
+        var byParty={};
+        records.forEach(function(r){
+          var k=String(r.organization_id||'')+':'+String(r.party_ref||'');
+          if(!byParty[k]||String(r.updated_at||'')>String(byParty[k].updated_at||''))byParty[k]=r;
+        });
+        records=Object.keys(byParty).map(function(k){return byParty[k];});
+      }
+      if(records.length===1)return commitPartyCloud(records[0],auth,config,tx);
+      return new Promise(function(resolve,reject){
+        var b=open('Choose your Party ledger','Only ledgers authorized for your verified email are listed.');
+        b.innerHTML=records.map(function(r,i){var p=r.data&&r.data.parties&&r.data.parties[0]||{};return '<button type="button" class="aympo-btn" data-cloud-party="'+i+'">'+esc(p.name||r.party_ref)+'</button>';}).join('')+'<div class="aympo-err" id="aympoErr"></div>';
+        var buttons=qa('[data-cloud-party]',b);
+        var cancelSelection=function(){reject(partyHandoffError('party_session_adoption_cancelled','Party ledger selection was cancelled.'));};
+        S.handoffCancel=cancelSelection;
+        buttons.forEach(function(button){button.onclick=function(){
+          if(window.AYMSessionTransaction.active()!==tx)return;
+          S.handoffCancel=null;buttons.forEach(function(b){b.disabled=true;});err('');
+          try{resolve(commitPartyCloud(records[Number(this.dataset.cloudParty)],auth,config,tx));}
+          catch(e){
+            /* Keep the chooser usable, but only after the partial selection has
+               been rolled back. The original run() remains pending for retry. */
+            try{window.AYMSessionTransaction.reset(tx,e);}catch(resetFailure){reject(resetFailure);return;}
+            buttons.forEach(function(b){b.disabled=false;});S.handoffCancel=cancelSelection;
+            err(esc(phoneAuthMessage(e)));
+          }
+        };});
       });
-      records=Object.keys(byParty).map(function(k){return byParty[k];});
-    }
-    if(records.length===1){adoptPartyCloud(records[0],auth);return;}
-    var b=open('Choose your Party ledger','Only ledgers authorized for your verified email are listed.');
-    b.innerHTML=records.map(function(r,i){var p=r.data&&r.data.parties&&r.data.parties[0]||{};return '<button type="button" class="aympo-btn" data-cloud-party="'+i+'">'+esc(p.name||r.party_ref)+'</button>';}).join('');
-    qa('[data-cloud-party]',b).forEach(function(button){button.onclick=function(){adoptPartyCloud(records[Number(this.dataset.cloudParty)],auth);};});
+    };
+    return owned?window.AYMSessionTransaction.run(tx,work):work();
   }
   /* A Cloud Party projection is the complete truth for that member: their own
      entries, their loan applications with the guarantor block, the loan payment
@@ -46623,28 +47112,85 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     try{if(typeof setSyncStatus==='function')setSyncStatus('synced','Live Sync');}catch(_){}
     try{if(window.aymUpdateSimpleBackupStatus)window.aymUpdateSimpleBackupStatus();}catch(_){}
   }
-  function adoptPartyCloud(row,auth){
-    var data=row&&row.data,p=data&&data.parties&&data.parties[0],separate=isSeparatePartyAuth(auth);
+  function partyHandoffError(code,message){
+    var e=new Error(message||code);e.code=code;return e;
+  }
+  function partyHandoffOptions(){
+    var names=['step','mode','mobile','email','partyId','partyName','userId','name','father','address','occupation','otp','expireAt','resendAt','tries','channel','phoneCandidates','phoneAuth','phoneAuthConfig','phoneSelectedCandidate','emailAuth','newEmail','backTo','phoneIntent','phoneAccountCreated','handoffCancel'];
+    return {
+      code:'party_session_adoption_failed',rollbackCode:'party_session_rollback_failed',
+      capture:function(){var out={};names.forEach(function(n){out[n]=window.AYMSessionTransaction.copy(S[n]);});return out;},
+      restore:function(saved){if(!saved)throw new Error('Party OTP snapshot missing.');names.forEach(function(n){S[n]=window.AYMSessionTransaction.copy(saved[n]);});}
+    };
+  }
+  function beginPartyHandoff(){
+    var tx=window.AYMSessionTransaction.begin(partyHandoffOptions());
+    /* begin() closes generic providers through the transition guard. The Party
+       projection flag itself is set only by commit, after the scoped row and
+       session read-backs succeed; persistAll() must remain usable before then. */
+    S.handoffCancel=null;
+    return tx;
+  }
+  function commitPartyCloud(row,auth,config,tx){
+    if(!tx||tx.done||window.AYMSessionTransaction.active()!==tx)throw partyHandoffError('party_session_adoption_failed','Party session transition is not active.');
+    var data=row&&row.data,parties=data&&Array.isArray(data.parties)?data.parties:[];
+    var p=parties.find(function(item){return item&&String(item.id)===String(row&&row.party_ref||'');});
+    var separate=isSeparatePartyAuth(auth);
     /* `aym_party_portal.email` is the Party's portal KEY, not an address: the
        identity check is the RLS row that reached us (its party_ref) plus the
        Party id inside it. A Party no longer needs an e-mail to sign in. */
     var ownMail=nMail(p&&p.email);
-    if(!auth||!auth.access_token||!auth.refresh_token||!auth.user||!auth.user.email_confirmed_at||!p||String(p.id)!==String(row.party_ref))throw new Error('Party identity mismatch.');
-    S.email=ownMail;
+    if(!row||!row.organization_id||!row.sync_key||!row.party_ref||!auth||!auth.access_token||!auth.refresh_token||!auth.user||!auth.user.id||!auth.user.email_confirmed_at||!p)throw partyHandoffError('party_identity_mismatch','Party identity mismatch.');
+    if(!config||!config.url||!config.key)throw partyHandoffError('party_session_config_missing','Party cloud configuration is missing.');
+    var userId='cloud:'+row.organization_id+':'+row.sync_key+':'+row.party_ref;
+    var existing=G('currentSession',null);
+    /* A valid Admin (or a different Party) must be explicitly logged out before
+       a new identity can replace it. A failed login therefore cannot destroy a
+       valid existing session, and two Party projections cannot be merged. */
+    if(existing&&existing.role==='admin')throw partyHandoffError('party_session_requires_logout','Sign out of the Admin account before opening a Party account.');
+    if(existing&&existing.role==='party'&&String(existing.userId||'')!==userId){
+      /* SMS/Email OTP originally created a local Party id. Restoration may
+         upgrade that same local partyId to its scoped cloud identity, but two
+         different parties (or two different cloud ledgers) are never merged. */
+      var localId=String(existing.userId||'');
+      var sameLocalParty=localId.indexOf('cloud:')!==0&&String(existing.partyId||'')===String(p.id||'');
+      if(!sameLocalParty)throw partyHandoffError('party_session_requires_logout','Sign out of this Party account before opening another Party account.');
+    }
+    var expiresAt=Number(auth.expires_at)||Date.now()+Number(auth.expires_in||3600)*1000;
+    var savedAuth={access_token:auth.access_token,refresh_token:auth.refresh_token,expires_at:expiresAt,user_id:auth.user.id,phone:p.mobile||'',email:ownMail,portal:true,supabaseUrl:String(config.url).replace(/\/+$/,''),publishableKey:config.key};
+    if(auth.authMode)savedAuth.authMode=auth.authMode;else if(separate)savedAuth.authMode='party_password';
+    var transaction=window.AYMSessionTransaction;
+    /* All operations in this block are checked and synchronous. If any one
+       fails, run() restores the complete snapshot before the dialog reopens. */
+    transaction.remove(localStorage,'fm_session_v1');
+    transaction.remove(localStorage,'aym_supabase_ledger_session_v1');
+    window.aymSupabaseLedgerAuth=null;window.aymSupabaseCloudAuthorized=false;
+    transaction.write(sessionStorage,'aym_phone_auth_v1',JSON.stringify(savedAuth));
+    transaction.remove(localStorage,'aym_phone_auth_v1');
+    transaction.write(localStorage,'aym_login_door_v1','party');
+    S.email=ownMail;S.phoneAuthConfig=config;S.phoneAuth=auth;S.emailAuth=auth;S.mobile=p.mobile||'';
     applyPartyProjection(data);
-    var user={id:'cloud:'+row.organization_id+':'+row.sync_key+':'+row.party_ref,role:'party',partyId:p.id,name:p.name||'Party',username:p.mobile||S.email,email:S.email,authProvider:'supabase-party-cloud',emailVerified:true};
-    SET('users',[user]);S.phoneAuth=auth;S.emailAuth=auth;S.mobile=p.mobile||'';
+    var user={id:userId,role:'party',partyId:p.id,name:p.name||'Party',username:p.mobile||S.email,email:S.email,authProvider:'supabase-party-cloud',emailVerified:true};
+    if(SET('users',[user])===false)throw partyHandoffError('party_session_commit_failed','Party user state could not be committed.');
     window.aymPartyReadOnlyCloud=true;
-    var storageKeys=G('S',{});if(storageKeys.session)localStorage.removeItem(storageKeys.session);
-    try{if(typeof supabaseClearSession==='function')supabaseClearSession();}catch(sc){}
-    try{localStorage.setItem('aym_login_door_v1','party');}catch(e){}
-    savePhoneAuthSession(true);
     var pwField=q('#loginPassword');if(pwField)pwField.value='';
     var errField=q('#loginError');if(errField)errField.textContent='';
+    /* Verify the persisted shape before exposing the app shell. Email Cloud
+       intentionally has no fm_session_v1: its tab-scoped auth is the restore
+       credential, while the active in-memory session is checked by loginAs. */
+    var persisted=JSON.parse(sessionStorage.getItem('aym_phone_auth_v1')||'null');
+    if(!persisted||persisted.portal!==true||persisted.access_token!==savedAuth.access_token||persisted.refresh_token!==savedAuth.refresh_token||persisted.user_id!==savedAuth.user_id||localStorage.getItem('aym_login_door_v1')!=='party'||localStorage.getItem('fm_session_v1')!==null||localStorage.getItem('aym_supabase_ledger_session_v1')!==null)throw partyHandoffError('party_session_commit_failed','Party session read-back did not match.');
     // Do not dismiss the verified-email dialog until the Party session has been
     // committed and the app shell is visible. If session setup fails, the OTP
     // verifier still has a live dialog in which to report the error.
-    loginAs(user,'Email Cloud');close();
+    S.handoffCancel=null;
+    loginAs(user,'Email Cloud');
+    var active=G('currentSession',null);
+    if(!active||active.role!=='party'||String(active.userId||'')!==userId)throw partyHandoffError('party_session_commit_failed','Party active session read-back did not match.');
+    /* Every session read-back is complete before the verified-email dialog is
+       dismissed. Delayed initializers also carry this exact login generation. */
+    close();
+    var loginGeneration=active.loggedAt;
     /* A Cloud Party reads their own books; only the write path is hidden.
        Messages and the guarantor-change form are served by the projection and
        the secured online inbox, so both stay reachable. */
@@ -46655,14 +47201,22 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     // Refresh secondary Party panels after the dashboard is on screen.
     setTimeout(function(){
       var active=G('currentSession');
-      if(active&&active.role==='party'&&String(active.userId||'')===String(user.id||''))refreshPartyViews();
+      if(active&&active.role==='party'&&String(active.userId||'')===String(user.id||'')&&active.loggedAt===loginGeneration)refreshPartyViews();
     },250);
     toast('તમારો પોતાનો cloud હિસાબ મળ્યો. આ view ફક્ત વાંચવા માટે છે.');
+    return true;
+  }
+  function adoptPartyCloud(row,auth){
+    var config=arguments[2],tx=arguments[3],owned=!tx;
+    try{if(!tx)tx=beginPartyHandoff();}catch(e){return Promise.reject(e);}
+    var work=function(){return Promise.resolve().then(function(){return typeof row==='function'?row():row;}).then(function(resolved){return commitPartyCloud(resolved,auth,config||S.phoneAuthConfig,tx);});};
+    /* A caller that already owns a transaction (restore/OTP) wraps this work in
+       AYMSessionTransaction.run itself; the public API owns one otherwise. */
+    return owned?window.AYMSessionTransaction.run(tx,work):work();
   }
   window.AYMPO = {
     adoptPartyRow: function(row,auth,config){
-      if(config)S.phoneAuthConfig=config;
-      adoptPartyCloud(row,auth);
+      return adoptPartyCloud(row,auth,config);
     },
     createPartyRegistrationInvite: async function(tokenHash){
       if(typeof isAdmin!=='function'||!isAdmin())throw new Error('Admin sign-in required.');
@@ -46702,7 +47256,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       var authResponse=await fetch(config.url+'/auth/v1/user',{headers:{apikey:config.key,Authorization:'Bearer '+auth.access_token},cache:'no-store'});
       var authUser=await authResponse.json().catch(function(){return null;});
       if(!authResponse.ok||!partyEmailIdentity(Object.assign({},auth,{user:authUser}),authUser&&authUser.email))throw new Error('Verified session expired. Sign in again.');
-      auth.user=authUser;S.phoneAuth=auth;S.emailAuth=auth;S.phoneAuthConfig=config;S.email=nMail(authUser.email);if(refreshed)savePhoneAuthSession();
+      auth.user=authUser;S.phoneAuth=auth;S.emailAuth=auth;S.phoneAuthConfig=config;S.email=nMail(authUser.email);if(refreshed&&!savePhoneAuthSession())throw new Error('Party session could not be saved. Sign in again.');
       var identity=String(current.userId||'').split(':');
       if(identity.length<4||identity[0]!=='cloud')throw new Error('Party ledger identity is invalid.');
       var org=identity[1],partyRef=identity[identity.length-1],syncKey=identity.slice(2,-1).join(':');
@@ -46727,25 +47281,37 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(result&&result.message||'Could not update request ('+response.status+').');}
       return true;
     },
-    restorePartyCloud: async function(){
-      var existingSession=G('currentSession');
+    restorePartyCloud: function(){
+      var existingSession=G('currentSession',null);
       /* Keep Admin sessions untouched, but refresh an already-open Party portal
          from the authenticated RPC on every app launch. This prevents a QR-opened
          app from continuing to show yesterday's local Party snapshot. */
-      if(existingSession&&existingSession.role!=='party')return;
-      var saved;try{saved=phoneAuthRead();}catch(e){}
-      if(!saved||!saved.portal)return;
+      if(existingSession&&existingSession.role!=='party')return Promise.resolve(false);
+      var saved;try{saved=phoneAuthPeek();}catch(e){saved=null;}
+      if(!saved||!saved.portal)return Promise.resolve(false);
       /* an Admin signed in on this browser: their session must not open a Party dashboard */
-      try{if(localStorage.getItem('aym_login_door_v1')==='admin')return;}catch(de){}
-      try{
-        var config=await phoneAuthConfig();if(saved.supabaseUrl!==config.url||saved.publishableKey!==config.key)return;
+      try{if(localStorage.getItem('aym_login_door_v1')==='admin')return Promise.resolve(false);}catch(de){return Promise.resolve(false);}
+      var tx;
+      try{tx=beginPartyHandoff();}catch(e){return Promise.reject(e);}
+      return window.AYMSessionTransaction.run(tx,async function(){
+        /* The migrating read is inside the snapshot boundary. */
+        saved=phoneAuthRead();
+        if(!saved||!saved.portal)throw partyHandoffError('party_session_storage_failed','Party session storage could not be read.');
+        var config=await phoneAuthConfig();
+        if(saved.supabaseUrl!==config.url||saved.publishableKey!==config.key)throw partyHandoffError('party_session_config_changed','Party cloud configuration changed. Sign in again.');
         var auth=saved;
         if(!saved.expires_at||saved.expires_at<Date.now()+60000)auth=await phoneAuthRequest(config,'token?grant_type=refresh_token',{refresh_token:saved.refresh_token});
-        var response=await fetch(config.url+'/auth/v1/user',{headers:{apikey:config.key,Authorization:'Bearer '+auth.access_token},cache:'no-store'});var user=await response.json();
-        if(!response.ok)throw new Error('Session expired. Sign in again.');auth.user=user;
-        if(!partyEmailIdentity(auth,user.email))throw new Error('Verified email required.');
-        S.email=nMail(user.email);S.phoneAuthConfig=config;S.phoneAuth=auth;S.emailAuth=auth;await finishPartyCloudLogin(auth);
-      }catch(e){phoneAuthRemove();toast(e.message||'Party cloud sign-in failed.');}
+        var during=G('currentSession',null);
+        if(during&&during.role!=='party')throw partyHandoffError('party_session_requires_logout','The active account changed during Party restoration.');
+        var response=await fetch(config.url+'/auth/v1/user',{headers:{apikey:config.key,Authorization:'Bearer '+auth.access_token},cache:'no-store'}),user=await response.json().catch(function(){return null;});
+        if(!response.ok||!user){var expired=partyHandoffError('party_session_expired','Session expired. Sign in again.');expired.status=response.status;throw expired;}
+        auth.user=user;
+        if(!partyEmailIdentity(auth,user.email))throw partyHandoffError('party_identity_mismatch','Verified email required.');
+        var beforeCommit=G('currentSession',null);
+        if(beforeCommit&&beforeCommit.role!=='party')throw partyHandoffError('party_session_requires_logout','The active account changed during Party restoration.');
+        S.email=nMail(user.email);S.phoneAuthConfig=config;S.phoneAuth=auth;S.emailAuth=auth;
+        return finishPartyCloudLogin(auth,tx);
+      }).catch(function(e){toast(e&&e.message||'Party cloud sign-in failed.');return false;});
     },
     clearAfterGlobalReset: function(){
       ['entries','parties','categories','loanForms','moduleRecords','customModules','messages','guarantorChangeForms'].forEach(function(k){ SET(k, []); });
@@ -46763,9 +47329,13 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     },
     applyPartyLiveRow: function(row){
       var cs=G('currentSession');
-      if(!cs||cs.role!=='party'||!window.aymPartyReadOnlyCloud||!row||!row.data)return false;
-      var data=row.data,p=data.parties&&data.parties[0];
-      if(!p||String(p.id)!==String(row.party_ref))return false;
+      if(window.__aymSessionTransitionBlocked===true||!cs||cs.role!=='party'||!window.aymPartyReadOnlyCloud||!row||!row.data)return false;
+      var parts=String(cs.userId||cs.id||'').split(':');
+      if(parts[0]==='cloud'){
+        if(parts.length<4||String(row.organization_id||'')!==parts[1]||String(row.sync_key||'')!==parts.slice(2,-1).join(':')||String(row.party_ref||'')!==parts[parts.length-1])return false;
+      }else if(!cs.partyId||String(cs.partyId)!==String(row.party_ref||''))return false;
+      var data=row.data,parties=Array.isArray(data.parties)?data.parties:[],p=parties.find(function(item){return item&&String(item.id)===String(row.party_ref||'');});
+      if(!p)return false;
       applyPartyProjection(data);
       cs.name=p.name||cs.name;
       window.aymPartyLastLiveSyncAt=row.updated_at||new Date().toISOString();
@@ -46787,6 +47357,25 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     loginAs: loginAs,
     live: live,
     smsLive: smsLive
+  };
+
+  /* Boot, bfcache and visibility handlers can all ask for the same Party
+     restoration. Share the in-flight promise so a slow auth/RPC read cannot
+     be duplicated and an older response cannot win a race with a newer one. */
+  var aymPartyRestoreOriginal = window.AYMPO.restorePartyCloud;
+  window.AYMPO.restorePartyCloud = function () {
+    if (window.__aymPartyCloudRestorePromise) return window.__aymPartyCloudRestorePromise;
+    var self = this, args = arguments, promise;
+    /* Invoke the original now, not in a later microtask: its transaction must
+       close generic providers before any boot timer or visibility handler runs. */
+    try { promise = Promise.resolve(aymPartyRestoreOriginal.apply(self, args)); }
+    catch (e) { promise = Promise.reject(e); }
+    window.__aymPartyCloudRestorePromise = promise;
+    var clear = function () {
+      if (window.__aymPartyCloudRestorePromise === promise) window.__aymPartyCloudRestorePromise = null;
+    };
+    promise.then(clear, clear);
+    return promise;
   };
 
   setTimeout(handlePartyEmailLink, 1000);

@@ -136,6 +136,10 @@ function makeEnv(o) {
     showToast: () => {},
     cloudCfg: { provider: 'supabase', autoSync: true },
     currentSession: { role: 'admin' },
+    /* The extracted real nsPartyPortalOn() fails closed when this shared guard
+       is absent. Supply the role boundary explicitly: ordinary Admin by default,
+       with a separate Party-blocked control below. */
+    aymPartySyncBlocked: () => !!opt.partyBlocked,
     nsSessionOn: () => true,
     nsCloudReady: () => opt.ready !== false,
     nsCloudPullReady: () => true,
@@ -226,6 +230,18 @@ check('નિષ્ફળ પુશ પછી પોતે ફરી પ્ર�
   assert(env.timers[0].ms > firstMs,
     'the next retry must back off, got ' + env.timers[0].ms + 'ms after ' + firstMs + 'ms');
 });
+check('Party portal inherits no Admin retry timer or retry push', async () => {
+  const env = makeEnv({ stored: { fm_push_pending_v1: '1' }, partyBlocked: true });
+  env.sb.nsPendingLoad();
+  env.failedPush();
+  env.sb.nsPushRetrySchedule();
+  assert(env.timers.length === 0, 'a Party retry timer must not be armed, got ' + env.timers.length);
+  env.sb.nsFlushPendingPush(0);
+  env.runTimers();
+  await new Promise((r) => setImmediate(r));
+  assert(env.pushCount() === 0, 'a Party flush must not inherit an Admin push, got ' + env.pushCount());
+});
+
 check('ઓનલાઇન થતાં બાકીનું પુશ પોતે શરૂ થાય (કંઈ દબાવવા વગર)', async () => {
   const env = makeEnv({ stored: { fm_push_pending_v1: '1' } });
   env.sb.nsPendingLoad();

@@ -78,21 +78,50 @@
   }
   window.aymPartyErrorText = friendly;
   var PARTY_AUTH_KEY='aym_phone_auth_v1';
-  function partyAuthRead(){
-    var value=null;
-    try{value=JSON.parse(sessionStorage.getItem(PARTY_AUTH_KEY)||'null');}catch(e){}
-    if(value){try{localStorage.removeItem(PARTY_AUTH_KEY);}catch(e){}return value;}
-    /* One-time compatibility migration for sessions created by older releases.
-       The refresh token is removed from persistent storage as soon as it is read. */
-    try{
-      var legacy=JSON.parse(localStorage.getItem(PARTY_AUTH_KEY)||'null');
-      if(legacy){sessionStorage.setItem(PARTY_AUTH_KEY,JSON.stringify(legacy));localStorage.removeItem(PARTY_AUTH_KEY);return legacy;}
-    }catch(e){}
-    return null;
+  function partyAuthPeek(){
+    var value=null,raw=null;
+    try{raw=sessionStorage.getItem(PARTY_AUTH_KEY);value=raw===null?null:JSON.parse(raw);}catch(e){return null;}
+    if(value)return value;
+    try{raw=localStorage.getItem(PARTY_AUTH_KEY);value=raw===null?null:JSON.parse(raw);}catch(e){return null;}
+    return value;
   }
-  function partyAuthWrite(value){try{sessionStorage.setItem(PARTY_AUTH_KEY,JSON.stringify(value));localStorage.removeItem(PARTY_AUTH_KEY);return true;}catch(e){return false;}}
-  function partyAuthRemove(){try{sessionStorage.removeItem(PARTY_AUTH_KEY);}catch(e){}try{localStorage.removeItem(PARTY_AUTH_KEY);}catch(e){}}
-  window.aymPartyAuthRead=partyAuthRead;window.aymPartyAuthWrite=partyAuthWrite;window.aymPartyAuthRemove=partyAuthRemove;
+  function partyAuthRead(){
+    var value=null,tabRaw=null,localRaw=null;
+    try{tabRaw=sessionStorage.getItem(PARTY_AUTH_KEY);localRaw=localStorage.getItem(PARTY_AUTH_KEY);}catch(e){return null;}
+    try{value=tabRaw===null?null:JSON.parse(tabRaw);}catch(e){return null;}
+    if(value){
+      try{localStorage.removeItem(PARTY_AUTH_KEY);if(localStorage.getItem(PARTY_AUTH_KEY)!==null)return null;}catch(e){return null;}
+      return value;
+    }
+    /* One-time compatibility migration for sessions created by older releases.
+       JSON "null" is not a tab session and must not hide the legacy value.
+       Malformed/unreadable data and failed read-backs fail closed rather than
+       falling through to another provider with a different role. */
+    try{value=localRaw===null?null:JSON.parse(localRaw);}catch(e){return null;}
+    if(!value)return null;
+    try{
+      var serialized=JSON.stringify(value);
+      sessionStorage.setItem(PARTY_AUTH_KEY,serialized);localStorage.removeItem(PARTY_AUTH_KEY);
+      if(sessionStorage.getItem(PARTY_AUTH_KEY)!==serialized||localStorage.getItem(PARTY_AUTH_KEY)!==null)return null;
+    }catch(e){return null;}
+    return value;
+  }
+  function partyAuthWrite(value){
+    var serialized;
+    try{
+      serialized=JSON.stringify(value);sessionStorage.setItem(PARTY_AUTH_KEY,serialized);
+      if(sessionStorage.getItem(PARTY_AUTH_KEY)!==serialized)return false;
+      localStorage.removeItem(PARTY_AUTH_KEY);if(localStorage.getItem(PARTY_AUTH_KEY)!==null)return false;
+      return true;
+    }catch(e){return false;}
+  }
+  function partyAuthRemove(){
+    var ok=true;
+    try{sessionStorage.removeItem(PARTY_AUTH_KEY);if(sessionStorage.getItem(PARTY_AUTH_KEY)!==null)ok=false;}catch(e){ok=false;}
+    try{localStorage.removeItem(PARTY_AUTH_KEY);if(localStorage.getItem(PARTY_AUTH_KEY)!==null)ok=false;}catch(e){ok=false;}
+    return ok;
+  }
+  window.aymPartyAuthPeek=partyAuthPeek;window.aymPartyAuthRead=partyAuthRead;window.aymPartyAuthWrite=partyAuthWrite;window.aymPartyAuthRemove=partyAuthRemove;
   function session(){try{return (typeof window.CS==='function'&&window.CS())||window.currentSession||null;}catch(e){return null;}}
   function config(){
     var saved=partyAuthRead()||{};
@@ -102,22 +131,58 @@
 
   var verifiedCache = { token: '', user: null, verifiedAt: 0 };
 
+  function partySyncIdentity(current){
+    var value=current||{};
+    /* Keep primitives, not the mutable currentSession object: a login may
+       replace or edit that object while this operation is awaiting I/O. */
+    return {
+      role:String(value.role||''),userId:String(value.userId||''),id:String(value.id||''),
+      partyId:String(value.partyId||''),loggedAt:String(value.loggedAt||''),authUserId:String(value.authUserId||'')
+    };
+  }
+  function partySyncCancelled(current){
+    if(window.__aymSessionTransitionBlocked===true)return true;
+    var latest=session(),expected=partySyncIdentity(current),actual=partySyncIdentity(latest);
+    if(!latest||actual.role!=='party'||!window.aymPartyReadOnlyCloud)return true;
+    return expected.role!==actual.role||expected.userId!==actual.userId||expected.id!==actual.id||
+      expected.partyId!==actual.partyId||expected.loggedAt!==actual.loggedAt||expected.authUserId!==actual.authUserId;
+  }
+  function partyAuthVersion(saved){
+    var value=saved||{};
+    return JSON.stringify([value.user_id,value.email,value.phone,value.access_token,value.refresh_token,
+      value.expires_at,value.portal,value.supabaseUrl,value.publishableKey,value.authMode]);
+  }
+
   async function partyToken(forceVerify){
-    var saved=partyAuthRead()||{};
+    var owner=partySyncIdentity(session()),saved=null,authVersion='';
+    if(partySyncCancelled(owner))throw new Error('Party cloud session changed. Sign in again.');
+    saved=partyAuthRead()||{};authVersion=partyAuthVersion(saved);
+    if(owner.authUserId&&String(saved.user_id||'')!==owner.authUserId)throw new Error('Party cloud session changed. Sign in again.');
+    function cancelled(){
+      return partySyncCancelled(owner)||partyAuthVersion(partyAuthPeek())!==authVersion;
+    }
     var cfg=config();if(!saved.portal||!saved.refresh_token||saved.supabaseUrl!==cfg.url||saved.publishableKey!==cfg.key)throw new Error('Party cloud session missing. Sign in again.');
+    if(cancelled())throw new Error('Party cloud session changed. Sign in again.');
     var auth={access_token:saved.access_token,refresh_token:saved.refresh_token,expires_in:Math.max(1,Math.floor(((saved.expires_at||0)-Date.now())/1000))};
     var refreshed=false;
     if(!saved.expires_at||saved.expires_at<Date.now()+60000){
       var tokenResponse=await fetch(cfg.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:saved.refresh_token})});
-      auth=await tokenResponse.json().catch(function(){return null;});if(!tokenResponse.ok||!auth||!auth.access_token)throw new Error('Party cloud session expired. Sign in again.');
+      if(cancelled())throw new Error('Party cloud session changed. Sign in again.');
+      auth=await tokenResponse.json().catch(function(){return null;});
+      if(cancelled())throw new Error('Party cloud session changed. Sign in again.');
+      if(!tokenResponse.ok||!auth||!auth.access_token)throw new Error('Party cloud session expired. Sign in again.');
       saved.access_token=auth.access_token;saved.refresh_token=auth.refresh_token||saved.refresh_token;saved.expires_at=Date.now()+Number(auth.expires_in||3600)*1000;
-      partyAuthWrite(saved);
-      refreshed=true;
+      if(!partyAuthWrite(saved))throw new Error('Party cloud session could not be saved. Sign in again.');
+      authVersion=partyAuthVersion(saved);refreshed=true;
     }
     if (!forceVerify && !refreshed && verifiedCache.token === auth.access_token && verifiedCache.user && Date.now() - verifiedCache.verifiedAt < 5 * 60 * 1000) {
+      if(cancelled())throw new Error('Party cloud session changed. Sign in again.');
       return { cfg: cfg, auth: auth, user: verifiedCache.user, saved: saved };
     }
-    var check=await fetch(cfg.url+'/auth/v1/user',{headers:{apikey:cfg.key,Authorization:'Bearer '+auth.access_token},cache:'no-store'}),user=await check.json().catch(function(){return null;});
+    var check=await fetch(cfg.url+'/auth/v1/user',{headers:{apikey:cfg.key,Authorization:'Bearer '+auth.access_token},cache:'no-store'});
+    if(cancelled())throw new Error('Party cloud session changed. Sign in again.');
+    var user=await check.json().catch(function(){return null;});
+    if(cancelled())throw new Error('Party cloud session changed. Sign in again.');
     var emailSession=!!(user&&user.email_confirmed_at&&String(user.email||'').trim().toLowerCase()===String(saved.email||'').trim().toLowerCase());
     var partyPasswordSession=!!(user&&user.email_confirmed_at&&user.app_metadata&&user.app_metadata.aym_party_login===true);
     if(!check.ok||!user||String(user.id||'')!==String(saved.user_id||'')||(!emailSession&&!partyPasswordSession))throw new Error('Verified Party session required. Sign in again.');
@@ -138,6 +203,7 @@
     });
     if(!response.ok)return false;
     var epoch=String(await response.json().catch(function(){return '';} )||'');
+    if(partySyncCancelled(current))return false;
     var seen=null;
     try{seen=localStorage.getItem(PARTY_RESET_SEEN_PREFIX+orgId);}catch(e){}
     if(epoch && seen!==epoch){
@@ -152,6 +218,8 @@
 
   var partySyncState = {
     busy: false,
+    owner: null,
+    identity: '',
     booted: false,
     selfWriteUntil: 0,
     portalUpdatedAt: '',
@@ -176,17 +244,30 @@
   }
 
   async function syncLive(force, silent, wake) {
-    var current = session();
-    if (!current || current.role !== 'party' || !window.aymPartyReadOnlyCloud) return false;
+    if (window.__aymSessionTransitionBlocked === true) return false;
+    var active = session();
+    if (!active || active.role !== 'party' || !window.aymPartyReadOnlyCloud) return false;
+    var current = partySyncIdentity(active),identity = JSON.stringify(current);
+    if (partySyncState.identity !== identity) {
+      /* Timestamps and boot state from A must never suppress B's first read. */
+      partySyncState.identity = identity;
+      partySyncState.booted = false;partySyncState.selfWriteUntil = 0;
+      partySyncState.portalUpdatedAt = '';partySyncState.formsUpdatedAt = '';partySyncState.requestsUpdatedAt = '';
+      partySyncState.lastCheckTs = 0;
+    }
     if (partySyncState.busy) return false;
     if (!force && !wake && Date.now() - partySyncState.lastCheckTs < 1200) return false;   /* only a wake-up signal may jump the throttle */
-    partySyncState.busy = true;
+    var owner = {};
+    partySyncState.owner = owner;partySyncState.busy = true;
     partySyncState.lastCheckTs = Date.now();
     var updated = false;
     try {
       var state = await partyToken(false);
+      if (partySyncCancelled(current)) return false;
       if (await checkPartyGlobalReset(state, current)) return false;
+      if (partySyncCancelled(current)) return false;
       var meta = force ? null : await fetchPartySyncState(state);
+      if (partySyncCancelled(current)) return false;
       var remotePortalTs = meta && meta.portal_updated_at ? String(meta.portal_updated_at) : '';
       var remoteFormsTs = meta && meta.forms_updated_at ? String(meta.forms_updated_at) : '';
       var remoteReqsTs = meta && meta.requests_updated_at ? String(meta.requests_updated_at) : '';
@@ -194,6 +275,7 @@
       var needPortalPull = force || !meta || !partySyncState.booted || (remotePortalTs && remotePortalTs !== partySyncState.portalUpdatedAt);
       if (needPortalPull) {
         var list = await rows(state.cfg, state.auth);
+        if (partySyncCancelled(current)) return false;
         var parts = String(current.userId || current.id || '').split(':');
         var matched = null;
         if (parts.length >= 4 && parts[0] === 'cloud') {
@@ -202,7 +284,10 @@
             return String(r.organization_id) === orgId && String(r.sync_key) === syncKey && String(r.party_ref) === pRef;
           });
         }
-        if (!matched && list.length === 1) matched = list[0];
+        /* A single row is not proof of identity. Only a local session may use
+           that fallback, and only for the same partyId; cloud sessions always
+           require the full organization/sync-key/party match above. */
+        if (!matched && list.length === 1 && parts[0] !== 'cloud' && String(current.partyId || '') === String(list[0] && list[0].party_ref || '')) matched = list[0];
         if (matched) {
           var prevPortalTs = partySyncState.portalUpdatedAt;
           partySyncState.portalUpdatedAt = String(matched.updated_at || remotePortalTs || new Date().toISOString());
@@ -246,7 +331,8 @@
     } catch (_) {
       return false;
     } finally {
-      partySyncState.busy = false;
+      /* A late A continuation must not unlock a newer B operation. */
+      if (partySyncState.owner === owner) { partySyncState.busy = false; partySyncState.owner = null; }
     }
   }
 
@@ -266,9 +352,13 @@
     beats: 0, hiddenSince: 0 };
   var BEAT_ORG = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   var BEAT_REF = /^[A-Za-z0-9_-]{1,120}$/;
+  /* Realtime filter values are not a safe place for arbitrary sync-name text.
+     An unusual name keeps the 3.5s/60s polling path instead of weakening the filter. */
+  var BEAT_SYNC_KEY = /^[A-Za-z0-9_-]{1,80}$/;
 
   function beatCreds() {
     try {
+      if (window.__aymSessionTransitionBlocked === true) return null;
       if (typeof WebSocket !== 'function') return null;
       var current = session();
       if (!current || current.role !== 'party' || !window.aymPartyReadOnlyCloud) return null;
@@ -283,18 +373,24 @@
       if (!saved.portal || !saved.access_token || !saved.publishableKey) return null;
       if (saved.expires_at && Number(saved.expires_at) < Date.now()) return null;
       var cfg = config();
-      if (!cfg.key || String(cfg.url) !== String(saved.supabaseUrl || '').replace(/\/+$/, '')) return null;
+      if (!cfg.key || String(cfg.url) !== String(saved.supabaseUrl || '').replace(/\/+$/, '') || String(saved.publishableKey || '') !== String(cfg.key)) return null;
       var parts = String(current.userId || current.id || '').split(':');
       if (parts.length < 4 || parts[0] !== 'cloud') return null;
       var org = String(parts[1]).toLowerCase(), pRef = String(parts[parts.length - 1]);
-      if (!BEAT_ORG.test(org) || !BEAT_REF.test(pRef)) return null;
+      var syncKey = parts.slice(2, -1).join(':'), authUserId = String(saved.user_id || '');
+      if (!BEAT_ORG.test(org) || !BEAT_REF.test(pRef) || !BEAT_SYNC_KEY.test(syncKey) || !BEAT_REF.test(authUserId)) return null;
+      /* Current writers store portal:true; older ones stored the org UUID. */
+      if (saved.portal !== true && String(saved.portal || '').toLowerCase() !== org) return null;
+      if (current.authUserId && String(current.authUserId) !== authUserId) return null;
+      if (current.partyId && String(current.partyId) !== pRef) return null;
       var base = String(cfg.url).replace(/\/+$/, '');
       if (!/^https:\/\//i.test(base)) return null;
       return {
-        org: org, partyRef: pRef, token: String(saved.access_token), expiresAt: Number(saved.expires_at) || 0,
+        org: org, syncKey: syncKey, partyRef: pRef, authUserId: authUserId,
+        token: String(saved.access_token), refreshToken: String(saved.refresh_token || ''), expiresAt: Number(saved.expires_at) || 0,
         ws: base.replace(/^https:/i, 'wss:') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(String(cfg.key)) + '&vsn=1.0.0&log_level=warn',
         topic: 'realtime:aym_party_beat_' + pRef.slice(0, 24),
-        sig: org + '|' + pRef + '|' + base
+        sig: org + '|' + syncKey + '|' + pRef + '|' + authUserId + '|' + String(current.loggedAt || '') + '|' + base + '|' + String(cfg.key)
       };
     } catch (e) { return null; }
   }
@@ -321,7 +417,7 @@
   function beatClose() {
     try { if (beat.timer) { clearInterval(beat.timer); beat.timer = null; } } catch (e) {}
     var sock = beat.sock;
-    beat.sock = null; beat.cfg = null; beat.joinRef = 0; beat.joined = false;
+    beat.sock = null; beat.cfg = null; beat.joinRef = 0; beat.joined = false; beat.pending = false;
     try {
       if (sock) { sock.onopen = null; sock.onmessage = null; sock.onerror = null; sock.onclose = null; sock.close(); }
     } catch (e) {}
@@ -335,8 +431,11 @@
     if (Date.now() < beat.nextTryAt) return false;
     try {
       var sock = new WebSocket(c.ws);
-      beat.sock = sock; beat.cfg = c; beat.joinRef = 0; beat.joined = false;
+      beat.sock = sock; beat.cfg = c; beat.joinRef = 0; beat.joined = false; beat.pending = false;
       sock.onopen = function () {
+        if (beat.sock !== sock) return;
+        var latest = beatCreds();
+        if (!latest || latest.sig !== c.sig || latest.token !== c.token) { beatClose(); return; }
         beat.fails = 0;
         beat.joinRef = beatSend(c.topic, 'phx_join', {
           config: {
@@ -347,17 +446,17 @@
              ledger row (an Admin save) - a Postgres filter string cannot say "or" */
           postgres_changes: [
             { event: '*', schema: 'public', table: 'aym_sync_beat', filter: 'party_ref=eq.' + c.partyRef },
-            { event: '*', schema: 'public', table: 'aym_sync_beat', filter: 'organization_id=eq.' + c.org + '&scope=eq.ledger' }
+            { event: '*', schema: 'public', table: 'aym_sync_beat', filter: 'organization_id=eq.' + c.org + '&scope=eq.ledger&sync_key=eq.' + c.syncKey }
           ]
           },
           access_token: c.token
         });
       };
-      sock.onmessage = beatMessage;
-      sock.onerror = function () { beat.fails++; };
+      sock.onmessage = function (ev) { if (beat.sock === sock) beatMessage(ev, sock); };
+      sock.onerror = function () { if (beat.sock === sock) beat.fails++; };
       sock.onclose = function () {
         if (beat.sock !== sock) return;
-        beat.sock = null; beat.cfg = null; beat.joined = false;
+        beat.sock = null; beat.cfg = null; beat.joined = false; beat.pending = false;
         /* backoff: 2s, 4s, 8s ... capped at five minutes; the poll covers the gap */
         beat.nextTryAt = Date.now() + Math.min(300000, 2000 * Math.pow(2, Math.min(7, beat.fails++)));
       };
@@ -365,7 +464,7 @@
       beat.opens++;
       return true;
     } catch (e) {
-      beat.sock = null; beat.cfg = null;
+      beat.sock = null; beat.cfg = null; beat.pending = false;
       return false;
     }
   }
@@ -380,12 +479,22 @@
     beatSend('phoenix', 'heartbeat', {});
     try {
       if (c.expiresAt && c.expiresAt < Date.now() + 600000) {
+        var pendingSock = beat.sock, pendingSig = c.sig, pendingToken = c.token, pendingRefreshToken = c.refreshToken;
         partyToken(false).then(function (state) {
           try {
-            if (state && state.auth && state.auth.access_token && beat.cfg) beatSend(beat.cfg.topic, 'access_token', { access_token: state.auth.access_token });
+            /* A refresh that began for one identity must never write its token
+               to a socket that has since connected for another identity. */
+            if (beat.sock !== pendingSock || !beat.cfg || beat.cfg.sig !== pendingSig) return;
+            var latest = beatCreds();
+            if (!latest || latest.sig !== pendingSig || !state || !state.auth || !state.auth.access_token || latest.token !== state.auth.access_token) return;
+            beatSend(beat.cfg.topic, 'access_token', { access_token: state.auth.access_token });
           } catch (e) {}
         }, function () {
-          /* the session is gone: stop knocking, the poll says it out loud where it belongs */
+          /* Only the identity and token generation that owned the failed refresh
+             may quarantine its socket; a newer rotation invalidates this rejection. */
+          if (beat.sock !== pendingSock || !beat.cfg || beat.cfg.sig !== pendingSig) return;
+          var current = beatCreds();
+          if (!current || current.sig !== pendingSig || current.token !== pendingToken || current.refreshToken !== pendingRefreshToken) return;
           beatClose(); beat.badUntil = Date.now() + 600000;
         });
       }
@@ -393,8 +502,9 @@
     return true;
   }
 
-  function beatMessage(ev) {
+  function beatMessage(ev, sock) {
     try {
+      if (sock && beat.sock !== sock) return;
       var msg = JSON.parse((ev && ev.data) || 'null');
       if (!msg || typeof msg !== 'object') return;
       var kind = String(msg.event || '');
@@ -410,31 +520,39 @@
   }
 
   function beatHandle(p) {
+    var pending = null, owned = false;
     try {
-      var c = beat.cfg;
-      if (!c) return false;
+      var c = beat.cfg, latest = beatCreds();
+      if (!c || !beat.sock || !latest || latest.sig !== c.sig) return false;
       var data = (p && p.data) ? p.data : p;
-      var rec = (data && data.record) ? data.record : null;
-      if (rec) {
-        var scope = String(rec.scope || 'party');
-        if (scope !== 'party' && scope !== 'ledger') return false;
-        if (rec.organization_id && String(rec.organization_id).toLowerCase() !== c.org) return false;
-        if (scope === 'party' && rec.party_ref && String(rec.party_ref) !== c.partyRef) return false;
-        var mark = scope + '|' + String(rec.party_ref || '') + '|' + String(rec.revision || '');
-        if (mark === beat.seen) return false;                          /* the same beat twice means nothing new */
-        beat.seen = mark;
-      }
+      var rec = data && (data.record || data.old_record);
+      if (!rec || typeof rec !== 'object') return false;
+      var scope = String(rec.scope || '');
+      if (scope !== 'party' && scope !== 'ledger') return false;
+      if (String(rec.organization_id || '').toLowerCase() !== c.org) return false;
+      /* Match the complete composite beat key, not merely its organization.
+         Party-status rows have no sync key; ledger rows have no Party ref. */
+      if (scope === 'party' && (String(rec.party_ref || '') !== c.partyRef || String(rec.sync_key || '') !== '')) return false;
+      if (scope === 'ledger' && (String(rec.party_ref || '') !== '' || String(rec.sync_key || '') !== c.syncKey)) return false;
+      var mark = scope + '|' + String(rec.party_ref || '') + '|' + String(rec.sync_key || '') + '|' + String(rec.revision || '') + '|' + c.sig;
+      if (mark === beat.seen) return false;                            /* the same beat twice means nothing new */
+      beat.seen = mark;
       beat.beats++;
       if (beat.pending) return true;
-      beat.pending = true;
+      pending = { sock: beat.sock, sig: c.sig };
+      beat.pending = pending; owned = true;
       /* a few rows land together (status + note) -> still exactly one refresh */
       setTimeout(function () {
+        if (beat.pending !== pending) return;
         beat.pending = false;
+        if (beat.sock !== pending.sock || !beat.cfg || beat.cfg.sig !== pending.sig) return;
+        var current = beatCreds();
+        if (!current || current.sig !== pending.sig) return;
         try { broadcastChange('party_beat'); } catch (e) {}
         try { syncLive(false, false, true); } catch (e) {}
       }, 220);
       return true;
-    } catch (e) { beat.pending = false; return false; }
+    } catch (e) { if (owned && beat.pending === pending) beat.pending = false; return false; }
   }
 
   /* ---- Phone notices for a Party device (v1.2.120) -------------------------------------
@@ -760,7 +878,8 @@
   setTimeout(function(){
     if(!location.hash.includes('access_token=')&&!window.__aymPartyPasswordRestoreStarted&&window.AYMPO&&window.AYMPO.restorePartyCloud){
       window.__aymPartyPasswordRestoreStarted=true;
-      window.AYMPO.restorePartyCloud().then(function(){
+      window.AYMPO.restorePartyCloud().then(function(restored){
+        if(!restored)return;
         beat.badUntil = 0; try { beatConnect(); } catch (be) {}
         setTimeout(function(){ syncLive(false, true); }, 800);
       }).catch(function(){});
