@@ -53,8 +53,10 @@ check('એકાઉન્ટ ટૅબ એડમિનની છે — પા�
     'the decision must also reach the stylesheet as a body class');
   assert(html.includes('body.aym-party-session .ws-pagebar #accountTabsHome{display:none!important}'),
     'a rule with enough specificity must hide the tabs');
-  assert(html.includes('body:has(#viewPartyDashboard.active),body.aym-party-dashboard-active .ws-pagebar #accountTabsHome{display:none!important}'),
+  assert(html.includes('body:has(#viewPartyDashboard.active) .ws-pagebar #accountTabsHome,body.aym-party-dashboard-active .ws-pagebar #accountTabsHome{display:none!important}'),
     'the Party dashboard on screen must never carry the tabs, including without :has() support');
+  assert(!html.includes('body:has(#viewPartyDashboard.active),'),
+    'the :has(#viewPartyDashboard.active) selector must never hide the body element');
   assert(/document\.body\.classList\.toggle\('aym-party-session', !admin\)/.test(syncChrome),
     'Party role visibility must be represented by a body class');
   assert(/const admin = isAdmin\(\)/.test(syncChrome), 'the decision must come from the role');

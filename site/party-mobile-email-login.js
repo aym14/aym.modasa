@@ -615,6 +615,29 @@
     }finally{if(button){button.disabled=false;button.innerHTML=oldHtml||'લોગિન કરો';}}
   }
 
+  async function loginEmailFromMain(emailValue,passwordValue,button,root){
+    var email=String(emailValue||'').trim().toLowerCase(),password=String(passwordValue||''),
+      error=(root&&typeof root.querySelector==='function'?root.querySelector('.error'):null)||document.getElementById('loginError');
+    if(error)error.textContent='';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){if(error)error.textContent='યોગ્ય નોંધાયેલ ઈમેલ નાખો.';return false;}
+    if(!password){if(error)error.textContent='તમારો પાસવર્ડ લખો.';return false;}
+    var oldHtml=button&&button.innerHTML;if(button){button.disabled=true;button.innerHTML='ચકાસાઈ રહ્યું છે…';}
+    try{
+      var c=state.config||await cfg();state.config=c;
+      var result=await postJson(c.url+'/functions/v1/party-password-auth',{'apikey':c.key,'Content-Type':'application/json'},{action:'login',email:email,password:password});
+      var auth=result.session||{},user=result.user||{},party=result.party||{};
+      if(!auth.access_token||!auth.refresh_token||!user.id||!user.email_confirmed_at||!user.app_metadata||user.app_metadata.aym_party_login!==true||!party.organization_id||!party.party_ref){authLogout(c,auth.access_token);throw new Error('invalid_party_credentials');}
+      if(button)button.innerHTML='ક્લાઉડથી બધો ડેટા આવી રહ્યો છે…';
+      await finalizeAuthenticatedPartySession(c,auth,user,party,root||null);
+      if(error)error.textContent='';
+      return true;
+    }catch(e){
+      var messages={too_many_attempts:'ઘણા પ્રયાસ થયા છે. થોડી વાર પછી ફરી પ્રયાસ કરો.',invalid_party_credentials:'ઈમેલ અથવા પાસવર્ડ ખોટો છે. (એકથી વધુ Party માટે મોબાઇલ નંબરથી લોગિન કરો.)',party_data_forbidden:'લોગિન થયું, પરંતુ Party ledger access મળ્યો નથી. Admin પાસે Sync અને permissions ચકાસાવો.',party_record_not_synced:'Party record synced નથી. Admin પાસે Partyની વિગતો Sync કરાવો.',party_session_adoption_failed:'Party ખાતું ખોલી શકાયું નથી. પેજ બંધ કર્યા વગર ફરી પ્રયાસ કરો.'};
+      if(error)error.textContent=messages[e&&e.code]||messages[e&&e.message]||(e&&e.status?'લોગિન સેવા તરફથી ભૂલ ('+e.status+') આવી.':'લોગિન માટે સર્વર સાથે જોડાણ ન થયું. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો.');
+      return false;
+    }finally{if(button){button.disabled=false;button.innerHTML=oldHtml||'લોગિન કરો';}}
+  }
+
   async function login(root,button){
     var email=String(root.querySelector('#aymPartyEmail').value||'').trim().toLowerCase(),password=String(root.querySelector('#aymPartyPassword').value||'');
     showError(root,'');
@@ -1130,7 +1153,7 @@
   }
   function setupEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startOtpFlow(root,mobile);if(mobile.length===10)sendOtp(root,root.querySelector('[data-main]'));}
   function registerEntry(value){var mobile=value&&String(value).indexOf('@')<0?norm(value):'',root=shell('');startRegistrationFlow(root,mobile);if(mobile.length===10)verifyRegistrationMobile(root,root.querySelector('[data-main]'));return root;}
-  window.AYMPartyPasswordLogin={open:loginEntry,setup:setupEntry,register:registerEntry,login:loginFromMain};
+  window.AYMPartyPasswordLogin={open:loginEntry,setup:setupEntry,register:registerEntry,login:loginFromMain,loginEmail:loginEmailFromMain};
   window.aymTryCloudAdminLogin=tryCloudAdminLogin;
   function install(){
     var api=window.AYMPO;if(!api)return;
