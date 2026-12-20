@@ -1156,7 +1156,7 @@
   window.AYMPartyPasswordLogin={open:loginEntry,setup:setupEntry,register:registerEntry,login:loginFromMain,loginEmail:loginEmailFromMain};
   window.aymTryCloudAdminLogin=tryCloudAdminLogin;
   function install(){
-    var api=window.AYMPO;if(!api)return;
+    var api=window.AYMPO;if(!api)return false;
     if(!api.loginWithPhone||!api.loginWithPhone.__aymSeparatePassword){
       loginEntry.__aymSeparatePassword=true;
       api.loginWithPhone=loginEntry;api.loginWithOtp=loginEntry;
@@ -1184,6 +1184,13 @@
         }catch(_){}
       }
     }
+    return !!(regLink && setup);
   }
-  install();setInterval(function(){if(!document.hidden)install();},500);
+  if(!install()){
+    var attempts=0;
+    var installTimer=window.setInterval(function(){
+      attempts++;
+      if(install()||attempts>=40)window.clearInterval(installTimer);
+    },250);
+  }
 })();

@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-64xBkiSpliZXhGB+ChKwE9HOWzpwPcsC6FsW/NirdrM=' 'sha256-7+HcGgz5VPQctpGN8+0HOn5EALInAY/VaGhtlJFXTCE=' 'sha256-83Ig/PbTte2CLH4nHXC+y3JkoUMghSHuD/zQIwJZDm8=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-VLSgEk/8b78VSHO6lny0iLZ90i6iMLMkfydq33nlnLA=' 'sha256-XHIkjThub2rFCTQYN/MkMElOjw54NQnMcYoKMH4ek3k=' 'sha256-ZzaUefS0V/nXIf6CiuYDJ3h3fpkxrUdaIK1wSq3D0Fk=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-e90lX4ke6F/SUSJT27A4UMzFqGv7MALKUzqE25dXQVs=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-iwuGbZsgIR7o7cK/7n2g5PAMzvpLVbPTbpVXwAYMsX4=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-nSR6AN4Zqbh3BSPXT5FU9OpzMwzNDChHoa77A56OLz8=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-vhL7P1hR5tEUxC4qaT3bvUwsPhk9OSIjwUPudxf0hWc=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM=' 'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-64xBkiSpliZXhGB+ChKwE9HOWzpwPcsC6FsW/NirdrM=' 'sha256-83Ig/PbTte2CLH4nHXC+y3JkoUMghSHuD/zQIwJZDm8=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY=' 'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg=' 'sha256-PQmZETiTgVxPhJ6cUwNBbK9eHFyfJOjc1Yg9N8Kjo4A=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-ZzaUefS0V/nXIf6CiuYDJ3h3fpkxrUdaIK1wSq3D0Fk=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k=' 'sha256-e90lX4ke6F/SUSJT27A4UMzFqGv7MALKUzqE25dXQVs=' 'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-h8zo2g6LnNCTGVYqBv0HLFXBs9nnhxnuQUNGYYzDUh4=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-nSR6AN4Zqbh3BSPXT5FU9OpzMwzNDChHoa77A56OLz8=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-qusS/HQvPXvKMWSW7LuPbHD20CxmZitsjaphe4Zm1so=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-xJQ2UKY4eekZS6Si76sAcNO1iN8lxPMymB5kRG5SAs4=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-storage-warning-styles">
 #aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .aym-storage-warn__icon{margin-top:2px}
@@ -16337,11 +16337,11 @@ LedgerFeatures.loanForms.renderLoanPlansTable = /* LOAN FORM */
 function () {
   const tb = document.getElementById('loanPlansTbody');
   if (!tb) return;
-  tb.innerHTML = LOAN_PLANS.map((p, i) => `<tr tabindex="${(()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfBorrowerName'))==null?void 0:_document$getElementB.disabled;})() ? -1 : 0}" data-plan-idx="${i}" data-aym-click="1d942391" data-aym-args="${encodeURIComponent(JSON.stringify([i]))}"><td>₹${p.amount.toLocaleString('en-IN')}</td><td>₹${p.fileCharge.toLocaleString('en-IN')}</td><td>${p.installments}</td><td>₹${p.installmentAmount.toLocaleString('en-IN')}</td><td>${p.lastAmount ? '₹' + p.lastAmount.toLocaleString('en-IN') : '---'}</td><td>${esc(p.land || '---')}</td></tr>`).join('');
+  tb.innerHTML = LOAN_PLANS.map((p, i) => `<tr tabindex="${(()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfBorrowerName'))==null?void 0:_document$getElementB.disabled;})() ? -1 : 0}" data-plan-idx="${i}" data-aym-click="1d942391" data-aym-args="${encodeURIComponent(JSON.stringify([i]))}"><td>₹${(Number(p.amount) || 0).toLocaleString('en-IN')}</td><td>₹${(Number(p.fileCharge) || 0).toLocaleString('en-IN')}</td><td>${Number(p.installments) || 0}</td><td>₹${(Number(p.installmentAmount) || 0).toLocaleString('en-IN')}</td><td>${Number(p.lastAmount) > 0 ? '₹' + Number(p.lastAmount).toLocaleString('en-IN') : '---'}</td><td>${esc(p.land || '---')}</td></tr>`).join('');
   const mobilePicker = document.getElementById('loanPlanMobileSelect');
   if (mobilePicker) {
     const placeholder = mobilePicker.options.length ? mobilePicker.options[0].outerHTML : '<option value="">-- લોન રકમ પસંદ કરો --</option>';
-    mobilePicker.innerHTML = placeholder + LOAN_PLANS.map((p, i) => `<option value="${i}">₹${p.amount.toLocaleString('en-IN')} · ${p.installments} × ₹${p.installmentAmount.toLocaleString('en-IN')}</option>`).join('');
+    mobilePicker.innerHTML = placeholder + LOAN_PLANS.map((p, i) => `<option value="${i}">₹${(Number(p.amount) || 0).toLocaleString('en-IN')} · ${Number(p.installments) || 0} × ₹${(Number(p.installmentAmount) || 0).toLocaleString('en-IN')}</option>`).join('');
     mobilePicker.value = selectedLoanPlanIdx >= 0 && selectedLoanPlanIdx < LOAN_PLANS.length ? String(selectedLoanPlanIdx) : '';
   }
 };
@@ -16359,16 +16359,16 @@ LedgerFeatures.loanForms.selectLoanPlan = function (i) {
   const sumEl = document.getElementById('lfSelectedPlanSummary');
   if (sumEl) {
     sumEl.classList.add('show');
-    sumEl.innerHTML = `<i class="fas fa-check-circle loan-selected-plan-icon"></i> પસંદ કરેલી લોન: <b class="loan-selected-plan-amount">₹${p.amount.toLocaleString('en-IN')}</b> · ફાઇલ ચાર્જ: <b class="loan-selected-plan-fee">₹${p.fileCharge.toLocaleString('en-IN')}</b> · <b>${p.installments}</b> હપ્તા × <b>₹${p.installmentAmount.toLocaleString('en-IN')}</b>${p.lastAmount ? ' · છેલ્લો: <b>₹' + p.lastAmount.toLocaleString('en-IN') + '</b>' : ''}`;
+    sumEl.innerHTML = `<i class="fas fa-check-circle loan-selected-plan-icon"></i> પસંદ કરેલી લોન: <b class="loan-selected-plan-amount">₹${(Number(p.amount) || 0).toLocaleString('en-IN')}</b> · ફાઇલ ચાર્જ: <b class="loan-selected-plan-fee">₹${(Number(p.fileCharge) || 0).toLocaleString('en-IN')}</b> · <b>${Number(p.installments) || 0}</b> હપ્તા × <b>₹${(Number(p.installmentAmount) || 0).toLocaleString('en-IN')}</b>${Number(p.lastAmount) > 0 ? ' · છેલ્લો: <b>₹' + Number(p.lastAmount).toLocaleString('en-IN') + '</b>' : ''}`;
   }
 };
 LedgerFeatures.loanForms.updateLoanDeclaration = function () {
   const name = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfBorrowerName'))==null?void 0:_document$getElementB.value;})() || '.................';
   const plan = selectedLoanPlanIdx >= 0 && selectedLoanPlanIdx < LOAN_PLANS.length ? LOAN_PLANS[selectedLoanPlanIdx] : null;
-  const amt = plan ? '₹' + plan.amount.toLocaleString('en-IN') : '.......................';
-  const inst = plan ? plan.installments : '...........';
-  const instAmt = plan ? '₹' + plan.installmentAmount.toLocaleString('en-IN') : '.......................';
-  const lastAmt = plan && plan.lastAmount ? '₹' + plan.lastAmount.toLocaleString('en-IN') : plan ? '---' : '.......................';
+  const amt = plan ? '₹' + (Number(plan.amount) || 0).toLocaleString('en-IN') : '.......................';
+  const inst = plan ? Number(plan.installments) || 0 : '...........';
+  const instAmt = plan ? '₹' + (Number(plan.installmentAmount) || 0).toLocaleString('en-IN') : '.......................';
+  const lastAmt = plan && Number(plan.lastAmount) > 0 ? '₹' + Number(plan.lastAmount).toLocaleString('en-IN') : plan ? '---' : '.......................';
   const g1Name = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG1Name'))==null?void 0:_document$getElementB.value.trim();})() || '.......................';
   const g2Name = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('lfG2Name'))==null?void 0:_document$getElementB.value.trim();})() || '.......................';
   const set = (id, v) => {
@@ -16549,7 +16549,7 @@ LedgerFeatures.loanForms.loadLoanFormIntoUI = function (f) {
     if (selectedLoanPlanIdx >= 0) {
       const p = LOAN_PLANS[selectedLoanPlanIdx];
       sumEl.classList.add('show');
-      sumEl.innerHTML = `<i class="fas fa-check-circle loan-selected-plan-icon"></i> પસંદ કરેલી લોન: <b class="loan-selected-plan-amount">₹${p.amount.toLocaleString('en-IN')}</b> · ફાઇલ ચાર્જ: <b class="loan-selected-plan-fee">₹${p.fileCharge.toLocaleString('en-IN')}</b> · <b>${p.installments}</b> હપ્તા × <b>₹${p.installmentAmount.toLocaleString('en-IN')}</b>${p.lastAmount ? ' · છેલ્લો: <b>₹' + p.lastAmount.toLocaleString('en-IN') + '</b>' : ''}`;
+      sumEl.innerHTML = `<i class="fas fa-check-circle loan-selected-plan-icon"></i> પસંદ કરેલી લોન: <b class="loan-selected-plan-amount">₹${(Number(p.amount) || 0).toLocaleString('en-IN')}</b> · ફાઇલ ચાર્જ: <b class="loan-selected-plan-fee">₹${(Number(p.fileCharge) || 0).toLocaleString('en-IN')}</b> · <b>${Number(p.installments) || 0}</b> હપ્તા × <b>₹${(Number(p.installmentAmount) || 0).toLocaleString('en-IN')}</b>${Number(p.lastAmount) > 0 ? ' · છેલ્લો: <b>₹' + Number(p.lastAmount).toLocaleString('en-IN') + '</b>' : ''}`;
     } else {
       sumEl.classList.remove('show');
       sumEl.innerHTML = '';
@@ -17299,11 +17299,11 @@ LedgerFeatures.loanForms.renderSettingsLoan = function () {
   const tbody = document.getElementById('loanSlabsSettingsBody');
   if (tbody) {
     tbody.innerHTML = LOAN_PLANS.length === 0 ? '<tr><td colspan="7" class="settings-loan-slabs-empty-cell">કોઈ સ્લેબ નથી — નીચે ઉમેરો</td></tr>' : LOAN_PLANS.map((p, i) => `<tr id="ls-row-${i}">
-          <td class="settings-loan-amount-cell">₹${(p.amount || 0).toLocaleString('en-IN')}</td>
-          <td class="settings-loan-money-cell">₹${(p.fileCharge || 0).toLocaleString('en-IN')}</td>
-          <td class="settings-loan-count-cell">${p.installments || 0}</td>
-          <td class="settings-loan-money-cell">₹${(p.installmentAmount || 0).toLocaleString('en-IN')}</td>
-          <td class="settings-loan-money-cell">${p.lastAmount ? '₹' + p.lastAmount.toLocaleString('en-IN') : '---'}</td>
+          <td class="settings-loan-amount-cell">₹${(Number(p.amount) || 0).toLocaleString('en-IN')}</td>
+          <td class="settings-loan-money-cell">₹${(Number(p.fileCharge) || 0).toLocaleString('en-IN')}</td>
+          <td class="settings-loan-count-cell">${Number(p.installments) || 0}</td>
+          <td class="settings-loan-money-cell">₹${(Number(p.installmentAmount) || 0).toLocaleString('en-IN')}</td>
+          <td class="settings-loan-money-cell">${Number(p.lastAmount) > 0 ? '₹' + Number(p.lastAmount).toLocaleString('en-IN') : '---'}</td>
           <td class="settings-loan-centered-cell">${esc(p.land || '---')}</td>
           <td class="settings-loan-actions-cell">
             <button class="btn btn-edit btn-xs" data-aym-click="55558f8c" data-aym-args="${encodeURIComponent(JSON.stringify([i]))}" title="Edit"><i class="fas fa-pen"></i></button>
@@ -17358,7 +17358,7 @@ LedgerFeatures.loanForms.startEditLoanSlab = function (i) {
   const tr = document.getElementById('ls-row-' + i);
   if (!tr) return;
   tr.classList.add('settings-loan-editing-row');
-  const inp = (id, v, t, s, mn) => `<input type="${t}" class="settings-loan-edit-input" id="${id}" value="${v}" ${s ? `step="${s}"` : ''} ${mn !== undefined ? `min="${mn}"` : ''}>`;
+  const inp = (id, v, t, s, mn) => `<input type="${t}" class="settings-loan-edit-input" id="${id}" value="${esc(v)}" ${s ? `step="${s}"` : ''} ${mn !== undefined ? `min="${mn}"` : ''}>`;
   tr.innerHTML = `<td>${inp('es_amt_' + i, p.amount, 'number', '0.01', 0)}</td><td>${inp('es_fc_' + i, p.fileCharge, 'number', '0.01', 0)}</td><td>${inp('es_inst_' + i, p.installments, 'number', '1', 1)}</td><td>${inp('es_iamt_' + i, p.installmentAmount, 'number', '0.01', 0)}</td><td>${inp('es_last_' + i, p.lastAmount, 'number', '0.01', 0)}</td><td><input type="text" id="es_land_${i}" class="settings-loan-edit-input" value="${esc(p.land || '')}"></td><td class="settings-loan-edit-actions"><button class="btn btn-success btn-xs" data-aym-click="604ded67" data-aym-args="${encodeURIComponent(JSON.stringify([i]))}" title="Save"><i class="fas fa-save"></i></button><button class="btn btn-ghost btn-xs settings-loan-edit-cancel" data-aym-click="cca76af5" title="Cancel"><i class="fas fa-times"></i></button></td>`;
 };
 LedgerFeatures.loanForms.saveEditLoanSlab = function (i) {
@@ -20452,15 +20452,15 @@ LedgerFeatures.shell.openSMSApp = function (phone, text) {
         showToast('📋 કોપી થયું — WhatsApp/SMS માં પેસ્ટ કરો');
         const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
         if (confirm('WhatsApp માં આ સંદેશ મોકલવા ખોલવું?')) {
-          window.open(waUrl, '_blank');
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
       }).catch(() => {
         const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-        window.open(waUrl, '_blank');
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
       });
     } catch (e) {
       const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-      window.open(waUrl, '_blank');
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
     return;
   }
@@ -20934,7 +20934,7 @@ LedgerFeatures.accounts.refreshEntryModulePanel = function () {
           selIdx = m2;
         }
         const planOpts = '<option value="">-- લોન સ્લેબ પસંદ કરો --</option>' + LOAN_PLANS.map((pl, pi) =>
-          `<option value="${pi}" ${pi === selIdx ? 'selected' : ''}>₹${(pl.amount || 0).toLocaleString('en-IN')} · ${pl.installments || 0} હપ્તા × ₹${(pl.installmentAmount || 0).toLocaleString('en-IN')}${pl.lastAmount ? ' + છેલ્લો ₹' + Number(pl.lastAmount).toLocaleString('en-IN') : ''} · ફાઇલ ₹${(pl.fileCharge || 0).toLocaleString('en-IN')}</option>`).join('');
+          `<option value="${pi}" ${pi === selIdx ? 'selected' : ''}>₹${(Number(pl.amount) || 0).toLocaleString('en-IN')} · ${Number(pl.installments) || 0} હપ્તા × ₹${(Number(pl.installmentAmount) || 0).toLocaleString('en-IN')}${Number(pl.lastAmount) > 0 ? ' + છેલ્લો ₹' + Number(pl.lastAmount).toLocaleString('en-IN') : ''} · ફાઇલ ₹${(Number(pl.fileCharge) || 0).toLocaleString('en-IN')}</option>`).join('');
         const selPlan = selIdx >= 0 && LOAN_PLANS[selIdx] ? LOAN_PLANS[selIdx] : null;
         const planInfo = selPlan
           ? '✅ સ્લેબ પ્રમાણે: ' + esc(selPlan.installments + ' હપ્તા · માસિક ₹' + fmtAmt(selPlan.installmentAmount) + (selPlan.lastAmount ? ' · છેલ્લો ₹' + fmtAmt(selPlan.lastAmount) : '') + ' · ફાઇલ ચાર્જ ₹' + fmtAmt(selPlan.fileCharge)) + ' — સેવ કરતાં લોનનો હિસાબ રેકોર્ડ આપોઆપ બનશે'
@@ -22060,9 +22060,9 @@ LedgerFeatures.entries.shareEntryReceipt = function (id) {
   const waNumber = mobile ? mobile.replace(/^\+91/, '91') : '';
   const waUrl = (waNumber ? 'https://wa.me/' + waNumber + '?text=' : 'https://wa.me/?text=') + encodeURIComponent(text);
   if (navigator.share) {
-    navigator.share({ title: 'રસીદ', text }).catch(() => { try { window.open(waUrl, '_blank'); } catch (err) {} });
+    navigator.share({ title: 'રસીદ', text }).catch(() => { try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (err) {} });
   } else {
-    try { window.open(waUrl, '_blank'); } catch (err) { showToast('⚠️ Share ઉપલબ્ધ નથી'); }
+    try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (err) { showToast('⚠️ Share ઉપલબ્ધ નથી'); }
   }
 };
 /* ===== QR features: Join Link QR, member passbook card, camera scanner ===== */
@@ -32468,7 +32468,7 @@ var APP = { version: '1.2.205', code: 205 };
           return;
         }
       } catch (e) {}
-      try { window.open(apk, '_blank'); return; } catch (e) {}
+      try { window.open(apk, '_blank', 'noopener,noreferrer'); return; } catch (e) {}
     }
     /* વેબ / PWA — નવી ફાઇલ મેળવીને રિલોડ */
     reloading = true;
@@ -34804,10 +34804,11 @@ var APP = { version: '1.2.205', code: 205 };
     try{ if(C.applyPrintExtras) C.applyPrintExtras(root,cfg); }catch(e){}
     root.id='ledgerPreviewRoot';
     var ov=document.createElement('div'); ov.id='ledgerPreviewOverlay';
-    ov.innerHTML='<div class="lpx-bar"><b>પૂર્વાવલોકન · '+(cfg.title||'પ્રિન્ટ')+'</b>'+
+    ov.innerHTML='<div class="lpx-bar"><b class="lpx-title"></b>'+
       '<div><button type="button" class="lpx-primary" id="lpxPrint">પ્રિન્ટ કરો</button> '+
       '<button type="button" id="lpxClose">બંધ કરો</button></div></div>'+
       '<div class="lpx-scroll"><div class="lpx-paper"></div></div>';
+    ov.querySelector('.lpx-title').textContent='પૂર્વાવલોકન · '+String(cfg.title||'પ્રિન્ટ');
     ov.querySelector('.lpx-paper').appendChild(root);
     document.body.appendChild(ov);
     ov.querySelector('#lpxClose').onclick=function(){ ov.remove(); };
@@ -42892,7 +42893,11 @@ body #settingsModal #settingsNoResults[hidden]{
     var span = head.querySelector('span:not(.dot)');
     if (span) {
       span.className = 'la-brand-txt';
-      span.innerHTML = '<b>' + S.title + '</b><small>' + org.replace(/[<>&]/g, '') + '</small>';
+      var brand = document.createElement('b');
+      brand.textContent = String(S.title || '');
+      var organization = document.createElement('small');
+      organization.textContent = org;
+      span.replaceChildren(brand, organization);
     }
     head.dataset.laDone = '1';
   }
@@ -45571,15 +45576,29 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
   function err(msg) {
     var el = q('#aympoErr');
     if (!el) return;
-    if (!msg) { el.className = 'aympo-err'; el.innerHTML = ''; return; }
+    el.replaceChildren();
+    if (!msg) { el.className = 'aympo-err'; return; }
     el.className = 'aympo-err on';
-    el.innerHTML = '<i class="fas fa-circle-exclamation"></i><span>' + msg + '</span>';
+    var icon = document.createElement('i');
+    icon.className = 'fas fa-circle-exclamation';
+    icon.setAttribute('aria-hidden', 'true');
+    var text = document.createElement('span');
+    text.textContent = String(msg);
+    el.appendChild(icon);
+    el.appendChild(text);
   }
   function ok(msg) {
     var el = q('#aympoErr');
     if (!el) return;
     el.className = 'aympo-ok on';
-    el.innerHTML = '<i class="fas fa-circle-check"></i><span>' + msg + '</span>';
+    el.replaceChildren();
+    var icon = document.createElement('i');
+    icon.className = 'fas fa-circle-check';
+    icon.setAttribute('aria-hidden', 'true');
+    var text = document.createElement('span');
+    text.textContent = String(msg);
+    el.appendChild(icon);
+    el.appendChild(text);
   }
   function btnBusy(b, on, label) {
     if (!b) return;
@@ -45666,7 +45685,29 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     var party = partyByMobile(m);
     if (!party) return err('આ નંબર સભ્ય યાદીમાં નથી. એડમિનને કહો કે પહેલા તમને પાર્ટી તરીકે ઉમેરે.');
     var ex = userOfParty(party.id) || userByMobile(m);
-    if (ex) return err('આ નંબરનું એકાઉન્ટ પહેલેથી બનેલું છે. <a data-go="login" href="#">લોગિન કરો</a> કે પાસવર્ડ ભૂલી ગયા હોય તો <a data-go="reset" href="#">રીસેટ</a> કરો.');
+    if (ex) {
+      S.mobile = m; S.partyId = party.id; S.userId = ex.id; S.email = nMail(ex.email || party.email || '');
+      err('આ નંબરનું એકાઉન્ટ પહેલેથી બનેલું છે.');
+      var errorText = q('#aympoErr span');
+      if (errorText) {
+        errorText.appendChild(document.createTextNode(' '));
+        var loginLink = document.createElement('a');
+        loginLink.href = '#'; loginLink.textContent = 'લોગિન કરો';
+        loginLink.addEventListener('click', function (event) {
+          event.preventDefault(); close();
+          if (S.email && window.AYMPartyPasswordLogin) window.AYMPartyPasswordLogin.open(S.email);
+          else stepPhoneLogin(S.mobile.replace('+91', ''));
+        });
+        errorText.appendChild(loginLink);
+        errorText.appendChild(document.createTextNode(' કે પાસવર્ડ ભૂલી ગયા હોય તો '));
+        var resetLink = document.createElement('a');
+        resetLink.href = '#'; resetLink.textContent = 'રીસેટ';
+        resetLink.addEventListener('click', function (event) { event.preventDefault(); stepForgot(S.mobile.replace('+91', '')); });
+        errorText.appendChild(resetLink);
+        errorText.appendChild(document.createTextNode(' કરો.'));
+      }
+      return;
+    }
     S.mobile = m; S.partyId = party.id; S.partyName = party.name || '';
     stepForm(party);
   }
@@ -45767,7 +45808,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       stepOtp();
     } catch (e) {
       btnBusy(btn, false);
-      err(esc(mailError(e)));
+      err(mailError(e));
     }
   }
 
@@ -45940,7 +45981,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       localStorage.removeItem(EMAIL_PENDING_KEY);stepInviteDone();
     }catch(e){
       var message=e&&e.saved?'તમારી વિગતો Admin ledgerમાં સેવ થઈ ગઈ છે, પણ પાસવર્ડ સેટ ન થયો. Party Loginમાં “પાસવર્ડ ભૂલાયો?” થી ફરી પ્રયાસ કરો.':(e&&e.message==='Party mobile or email already exists in this ledger.'?'આ મોબાઇલ અથવા ઈમેલ આ ledgerમાં પહેલેથી છે. Party Loginમાં લોગિન અથવા પાસવર્ડ રીસેટ કરો.':(e&&e.message||'રજિસ્ટ્રેશન સેવ થઈ શક્યું નહીં. Invite link અને ઈન્ટરનેટ તપાસો.'));
-      err(esc(message));btnBusy(btn,false);
+      err(message);btnBusy(btn,false);
     }
   }
   function stepInviteDone(){
@@ -46068,7 +46109,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       if (candidates.length > 1) stepPhoneAccountChoice();
       else await beginDualPartyOtp(candidates[0], btn);
     } catch (e) {
-      err(esc(phoneAuthMessage(e)));
+      err(phoneAuthMessage(e));
     }
   }
 
@@ -46093,7 +46134,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       stepPhoneOtp();
     } catch (e) {
       btnBusy(btn, false);
-      err(esc(loginText('Could not send the mobile OTP. Check the Supabase SMS Auth provider and try again. ', 'મોબાઇલ OTP મોકલી શકાયો નથી. Supabase SMS Auth provider તપાસીને ફરી પ્રયાસ કરો. ', 'मोबाइल OTP नहीं भेजा जा सका। Supabase SMS Auth provider जाँचें और फिर कोशिश करें।') + phoneAuthMessage(e)));
+      err(loginText('Could not send the mobile OTP. Check the Supabase SMS Auth provider and try again. ', 'મોબાઇલ OTP મોકલી શકાયો નથી. Supabase SMS Auth provider તપાસીને ફરી પ્રયાસ કરો. ', 'मोबाइल OTP नहीं भेजा जा सका। Supabase SMS Auth provider जाँचें और फिर कोशिश करें।') + phoneAuthMessage(e));
     }
   }
 
@@ -46166,7 +46207,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       btnBusy(btn, false);
       qa('#aympoPhoneOtpBoxes input').forEach(function (box) { box.value = ''; });
       startPhoneResendTimer();
-    } catch (e) { btnBusy(btn, false); err(esc(loginText('Could not resend the mobile OTP. ', 'મોબાઇલ OTP ફરી મોકલી શકાયો નથી. ', 'मोबाइल OTP फिर नहीं भेजा जा सका। ') + phoneAuthMessage(e))); }
+    } catch (e) { btnBusy(btn, false); err(loginText('Could not resend the mobile OTP. ', 'મોબાઇલ OTP ફરી મોકલી શકાયો નથી. ', 'मोबાઇલ OTP फिर नहीं भेजा जा सका। ') + phoneAuthMessage(e)); }
   }
 
   async function verifyPhoneLoginOtp(btn) {
@@ -46190,7 +46231,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
       btnBusy(btn, false);
       qa('#aympoPhoneOtpBoxes input').forEach(function (box) { box.classList.add('bad'); });
       setTimeout(function () { qa('#aympoPhoneOtpBoxes input').forEach(function (box) { box.classList.remove('bad'); }); }, 800);
-      err(esc(phoneAuthMessage(e)) + ' (' + Math.max(0, 5 - S.tries) + ')');
+      err(phoneAuthMessage(e) + ' (' + Math.max(0, 5 - S.tries) + ')');
     }
   }
 
@@ -47005,7 +47046,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     S.mode='phoneLogin';S.phoneSelectedCandidate=candidate;S.email=partyCandidateEmail(candidate);S.userId=candidate.user.id;S.mobile=normalizePhoneLoginMobile(candidate.user.mobile||candidate.party.mobile);S.phoneAuth=null;S.emailAuth=null;S.tries=0;
     btnBusy(btn,true);
     try {S.phoneAuthConfig=await phoneAuthConfig();emailPendingSave();await phoneAuthRequest(S.phoneAuthConfig,'otp?redirect_to='+encodeURIComponent(emailRedirect()),{email:S.email,create_user:true});S.expireAt=Date.now()+3600000;S.resendAt=Date.now()+60000;btnBusy(btn,false);stepPhoneOtp();}
-    catch(e){btnBusy(btn,false);err(esc(phoneAuthMessage(e)));}
+    catch(e){btnBusy(btn,false);err(phoneAuthMessage(e));}
   }
   function stepPhoneOtp() {
     var b=open(loginText('Check your email','તમારો ઇમેલ તપાસો','अपना ईमेल देखें'),maskEmail(S.email));
@@ -47026,7 +47067,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
     if(S.tries>=5)return err('Request a new email before trying again.');
     S.tries++;btnBusy(btn,true);
     try{var auth=await phoneAuthRequest(S.phoneAuthConfig,'verify',{email:S.email,token:code,type:'email'});if(!partyEmailIdentity(auth,S.email))throw new Error('Verified email does not match the Party account.');S.emailAuth=auth;S.phoneAuth=auth;await finishPartyCloudLogin(auth);localStorage.removeItem(EMAIL_PENDING_KEY);}
-    catch(e){err(esc(phoneAuthMessage(e)));}finally{btnBusy(btn,false);}
+    catch(e){err(phoneAuthMessage(e));}finally{btnBusy(btn,false);}
   }
   async function handlePartyEmailLink(){
     var hash=new URLSearchParams(location.hash.slice(1)),access=hash.get('access_token'),refresh=hash.get('refresh_token');
@@ -47079,7 +47120,7 @@ body.ns2026 .aympo-opt small{color:var(--ns-muted);font-size:.78rem}
                been rolled back. The original run() remains pending for retry. */
             try{window.AYMSessionTransaction.reset(tx,e);}catch(resetFailure){reject(resetFailure);return;}
             buttons.forEach(function(b){b.disabled=false;});S.handoffCancel=cancelSelection;
-            err(esc(phoneAuthMessage(e)));
+    err(phoneAuthMessage(e));
           }
         };});
       });
@@ -52988,7 +53029,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   body #settingsModal .settings-section-heading > .la-header-party-controls { gap:5px !important; }
 }
 </style>
- <script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-23"></script>
+<script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-24"></script>
  <script defer src="./admin-account-recovery.js?v=admin-recovery-8"></script>
 <style id="settings-options-compact-preview-v1">
 @media screen {

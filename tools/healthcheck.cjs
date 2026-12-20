@@ -53,6 +53,17 @@ assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /if\(!
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /var savedAuth=\{access_token:auth\.access_token,refresh_token:auth\.refresh_token[\s\S]{0,700}if\(!partyAuthWrite\(savedAuth\)\)throw new Error\('party_session_storage_failed'\);/, 'Party login must save and verify its cloud session for reload');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /if\(!partyAuthWrite\(savedAuth\)\)[\s\S]{0,700}localStorage\.setItem\('aym_login_door_v1','party'\)/, 'a Party login must also say which door this browser is behind, or the Admin page will adopt the Party session again');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /cache:'no-store'/, 'Party ledger projection must be fetched fresh from the network');
+const partyErrorStart = html.indexOf('function err(msg)');
+const partyErrorEnd = html.indexOf('function ok(msg)', partyErrorStart);
+const partyErrorRenderer = partyErrorStart >= 0 && partyErrorEnd > partyErrorStart ? html.slice(partyErrorStart, partyErrorEnd) : '';
+assert.match(partyErrorRenderer, /text\.textContent = String\(msg\)/, 'Party server errors must render as text, not executable HTML');
+assert.ok(!partyErrorRenderer.includes('innerHTML'), 'Party error rendering must not reintroduce an HTML sink');
+assert.match(html, /loginLink\.addEventListener\('click'[\s\S]{0,300}AYMPartyPasswordLogin\.open/, 'the existing-account login action must open the current Party login flow');
+assert.match(html, /resetLink\.addEventListener\('click'[\s\S]{0,200}stepForgot/, 'the existing-account reset action must start the password reset flow');
+const partyLoginSource = fs.readFileSync('site/party-mobile-email-login.js', 'utf8');
+assert.match(partyLoginSource, /if\(!install\(\)\)[\s\S]{0,300}attempts>=40/, 'Party login installation retries must be bounded');
+assert.ok(!/install\(\);setInterval\(/.test(partyLoginSource), 'Party login must not poll the installer forever');
+assert.ok(!/window\.open\((?:waUrl|apk),\s*'_blank'\)/.test(html), 'external tabs must not retain opener access');
 assert.ok(html.indexOf("usernameField.type = 'text'") > 0, 'the single identity field stays a text box, so a username or a mobile number both fit');
 assert.match(html, /window\.AYMPartyPasswordLogin\.login\(mobile, pw/, 'Party login must submit inline without opening a login dialog');
 /* one door (v1.2.121) with one identity field (v1.2.122): the card asks for the mobile or the
