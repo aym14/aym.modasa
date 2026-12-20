@@ -26,7 +26,7 @@ supabase/
   functions/<name>/       Edge Functions (Deno).  _shared/ holds the common plumbing
 server/index.mjs          optional self-hosted Node server (static + /api/*)
 tools/                    the entire test suite (no dependencies, no framework)
-docs are in Gujarati: README-GU*, CODE-AUDIT-GU.md, LOGIN-STRUCTURE-GU.md, PARTY-EMAIL-GU.md
+docs are in Gujarati: README-GU*, LOGIN-STRUCTURE-GU.md, PARTY-EMAIL-GU.md
 ```
 
 ### Run the tests
