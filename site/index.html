@@ -53799,6 +53799,13 @@ html body.ns2026 #settingsModal input[type="file"] {
   box-sizing: border-box !important;
 }
 
+/* Hidden file inputs (e.g. #aymExcelFile) must stay hidden: the blanket rule
+   above would otherwise override .is-hidden — ID beats class when both carry
+   !important — and expose a second native "Choose File" row next to the app's
+   own upload button. Specificity (1,2,3) > (1,1,3), both !important. */
+html body #settingsModal input[type="file"].is-hidden,
+html body.ns2026 #settingsModal input[type="file"].is-hidden{display:none!important}
+
 html body #settingsModal input[type="file"]::file-selector-button,
 html body.ns2026 #settingsModal input[type="file"]::file-selector-button {
   height: 32px !important;
