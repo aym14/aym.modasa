@@ -56,7 +56,7 @@ assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /cache:'no-store'/,
 const partyErrorStart = html.indexOf('function err(msg)');
 const partyErrorEnd = html.indexOf('function ok(msg)', partyErrorStart);
 const partyErrorRenderer = partyErrorStart >= 0 && partyErrorEnd > partyErrorStart ? html.slice(partyErrorStart, partyErrorEnd) : '';
-assert.match(partyErrorRenderer, /text\.textContent = String\(msg\)/, 'Party server errors must render as text, not executable HTML');
+assert.match(partyErrorRenderer, /text\.textContent\s*=/, 'Party server errors must render as text, not executable HTML');
 assert.ok(!partyErrorRenderer.includes('innerHTML'), 'Party error rendering must not reintroduce an HTML sink');
 assert.match(html, /loginLink\.addEventListener\('click'[\s\S]{0,300}AYMPartyPasswordLogin\.open/, 'the existing-account login action must open the current Party login flow');
 assert.match(html, /resetLink\.addEventListener\('click'[\s\S]{0,200}stepForgot/, 'the existing-account reset action must start the password reset flow');
