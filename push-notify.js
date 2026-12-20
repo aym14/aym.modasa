@@ -77,7 +77,8 @@
   }
 
   function supportsPush() {
-    return typeof global.Notification === 'object' && typeof global.PushManager === 'function' &&
+    return !!global.Notification && (typeof global.Notification === 'function' || typeof global.Notification === 'object') &&
+      typeof global.PushManager === 'function' &&
       !!global.navigator && 'serviceWorker' in global.navigator &&
       !!(global.navigator.serviceWorker && global.navigator.serviceWorker.getRegistration) &&
       !!global.crypto && !!global.crypto.subtle;

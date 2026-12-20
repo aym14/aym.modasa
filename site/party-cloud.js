@@ -815,11 +815,14 @@
        the full lists are only read when the answer really changed. A chat request
        counts while nobody has looked at it (new), a loan or guarantor application
        while it is still on the desk (pending or reviewing). */
-    var adminCtx={at:0,org:'',headers:null};
+    var adminCtx={at:0,org:'',token:'',headers:null};
     async function adminContext(){
-      if(adminCtx.headers&&Date.now()-adminCtx.at<60000)return adminCtx;
+      var liveHeaders=window.supabaseHeaders();
+      var liveToken=String((liveHeaders&&liveHeaders.Authorization)||'');
+      if(adminCtx.headers&&adminCtx.token===liveToken&&Date.now()-adminCtx.at<60000)return adminCtx;
       var auth=await window.supabaseEnsureAdmin();
-      adminCtx={at:Date.now(),org:String(auth.organizationId||''),headers:window.supabaseHeaders()};
+      var freshHeaders=window.supabaseHeaders();
+      adminCtx={at:Date.now(),org:String(auth.organizationId||''),token:String((freshHeaders&&freshHeaders.Authorization)||''),headers:freshHeaders};
       return adminCtx;
     }
     api.countAdminPartyInbox=async function(){
@@ -871,7 +874,7 @@
   }
   function loadMobileEmailLogin(){
     if(document.querySelector('script[data-aym-mobile-email-login]'))return;
-    var script=document.createElement('script');script.src='./party-mobile-email-login.js?v=party-mobile-door-2';script.async=true;script.dataset.aymMobileEmailLogin='1';document.head.appendChild(script);
+    var script=document.createElement('script');script.src='./party-mobile-email-login.js?v=mobile-password-login-23';script.async=true;script.dataset.aymMobileEmailLogin='1';document.head.appendChild(script);
   }
   loadRequestUi();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadMobileEmailLogin,{once:true});else loadMobileEmailLogin();

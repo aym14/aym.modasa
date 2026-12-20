@@ -168,9 +168,6 @@
     var send = document.getElementById('aymAdminRecoverySend');
     send.disabled = true;
     try {
-      cfg.provider = 'supabase';
-      cfg.supabaseAdminEmail = email;
-      save(cfg);
       var response = await fetch(String(cfg.supabaseUrl).replace(/\/+$/, '') + '/auth/v1/otp', {
         method: 'POST',
         headers: { apikey: cfg.supabaseAnonKey, 'Content-Type': 'application/json' },
@@ -178,6 +175,9 @@
       });
       var result = await response.json().catch(function () { return {}; });
       if (!response.ok) throw new Error(result.msg || result.message || 'Email OTP મોકલી શકાયો નહીં (' + response.status + ').');
+      cfg.provider = 'supabase';
+      cfg.supabaseAdminEmail = email;
+      save(cfg);
       document.getElementById('aymAdminRecoveryOtpWrap').hidden = false;
       document.getElementById('aymAdminRecoveryVerify').hidden = false;
       setStatus('OTP મોકલ્યો. emailમાંથી code દાખલ કરો.', false);
@@ -194,6 +194,10 @@
     var previousAutoSync = null;
     var email = String(document.getElementById('aymAdminRecoveryEmail').value || '').trim().toLowerCase();
     var otp = String(document.getElementById('aymAdminRecoveryOtp').value || '').replace(/\D/g, '');
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+      setStatus('Cloud configuration નથી. જૂના Admin deviceમાંથી વિશ્વાસપાત્ર Join QRથી આ device જોડો.', true);
+      return;
+    }
     if (!/^\d{6,10}$/.test(otp)) { setStatus('Emailમાં આવેલો 6 થી 10 અંકનો OTP દાખલ કરો.', true); return; }
     var verify = document.getElementById('aymAdminRecoveryVerify');
     verify.disabled = true;

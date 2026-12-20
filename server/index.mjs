@@ -3,12 +3,14 @@ import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { gzip as gzipCallback } from 'node:zlib';
+import { brotliCompress as brotliCallback, constants as zlibConstants, gzip as gzipCallback } from 'node:zlib';
 import { promisify } from 'node:util';
 import { isIP } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
 const gzipAsync = promisify(gzipCallback);
+const brotliAsync = promisify(brotliCallback);
+const scryptAsync = promisify(crypto.scrypt);
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -55,16 +57,16 @@ function safeTokenEquals(expected, candidate) {
   return crypto.timingSafeEqual(sha256Buffer(expected), sha256Buffer(candidate));
 }
 
-function hashSecret(secret, saltHex = crypto.randomBytes(16).toString('hex')) {
-  const derived = crypto.scryptSync(String(secret), Buffer.from(saltHex, 'hex'), 64).toString('hex');
+async function hashSecret(secret, saltHex = crypto.randomBytes(16).toString('hex')) {
+  const derived = (await scryptAsync(String(secret), Buffer.from(saltHex, 'hex'), 64)).toString('hex');
   return `${saltHex}:${derived}`;
 }
 
-function verifySecret(stored, candidate) {
+async function verifySecret(stored, candidate) {
   if (typeof stored !== 'string' || !stored.includes(':') || typeof candidate !== 'string') return false;
   const [saltHex, expectedHex] = stored.split(':');
   if (!saltHex || !expectedHex) return false;
-  const actual = crypto.scryptSync(candidate, Buffer.from(saltHex, 'hex'), 64);
+  const actual = await scryptAsync(candidate, Buffer.from(saltHex, 'hex'), 64);
   const expected = Buffer.from(expectedHex, 'hex');
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
@@ -488,13 +490,17 @@ export function createAppServer(options = {}) {
     }
     const webhookUrl = String(options.emailOtpWebhookUrl ?? process.env.EMAIL_OTP_WEBHOOK_URL ?? '').trim();
     const webhookSecret = String(options.emailOtpWebhookSecret ?? process.env.EMAIL_OTP_WEBHOOK_SECRET ?? '').trim();
-    if (!/^https?:\/\//i.test(webhookUrl)) {
+    let webhook;
+    try { webhook = new URL(webhookUrl); } catch (_) { return { ok: false, status: 503, error: 'otp_unavailable' }; }
+    if (webhook.protocol !== 'https:' || webhook.username || webhook.password) {
       return { ok: false, status: 503, error: 'otp_unavailable' };
     }
     const headers = { 'Content-Type': 'application/json' };
     if (webhookSecret) headers['X-Webhook-Secret'] = webhookSecret;
-    const resp = await fetchImpl(webhookUrl, {
+    const resp = await fetchImpl(webhook.toString(), {
       method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10_000),
       headers,
       body: JSON.stringify({
         to: email,
@@ -854,19 +860,22 @@ export function createAppServer(options = {}) {
         return sendJson(req, res, 400, { error: 'invalid_signup_fields' });
       }
 
-      const admins = await loadAdmins();
-      const key = username.toLowerCase();
-      const existed = Boolean(admins[key]);
-      admins[key] = {
-        username,
-        name,
-        role: 'admin',
-        passwordHash: hashSecret(password),
-        securityQuestion,
-        securityAnswerHash: hashSecret(securityAnswer),
-        updatedAt: new Date().toISOString(),
-      };
-      await writeJsonAtomic(adminsFile, admins);
+      const existed = await withDataWriteLock('_admins', async () => {
+        const admins = await loadAdmins();
+        const key = username.toLowerCase();
+        const alreadyExists = Boolean(admins[key]);
+        admins[key] = {
+          username,
+          name,
+          role: 'admin',
+          passwordHash: await hashSecret(password),
+          securityQuestion,
+          securityAnswerHash: await hashSecret(securityAnswer),
+          updatedAt: new Date().toISOString(),
+        };
+        await writeJsonAtomic(adminsFile, admins);
+        return alreadyExists;
+      });
       return sendJson(req, res, existed ? 200 : 201, { ok: true, created: !existed, updated: existed });
     }
 
@@ -884,7 +893,7 @@ export function createAppServer(options = {}) {
 
       const admins = await loadAdmins();
       const account = admins[key];
-      if (!account || !verifySecret(account.passwordHash, password)) {
+      if (!account || !(await verifySecret(account.passwordHash, password))) {
         return sendJson(req, res, 401, { error: 'invalid_credentials' });
       }
 
@@ -1014,11 +1023,15 @@ export function createAppServer(options = {}) {
         if (tooMany(`preg-sf-m:${mobile}`, 6, 15 * 60_000) || tooMany(`preg-sf-e:${email}`, 6, 15 * 60_000) || tooMany(`preg-sf-ip:${ip}`, 25, 15 * 60_000)) {
           return sendJson(req, res, 429, { error: 'otp_rate_limited' });
         }
+        const now = Date.now();
+        if (pendingPartyOtps.size > 1000) {
+          for (const [k, item] of pendingPartyOtps) if (item.expiresAt <= now) pendingPartyOtps.delete(k);
+        }
         const otpCode = String(crypto.randomInt(100000, 1000000));
         pendingPartyOtps.set(mobile, {
           email,
-          codeHash: hashSecret(otpCode),
-          expiresAt: Date.now() + 10 * 60_000,
+          codeHash: await hashSecret(otpCode),
+          expiresAt: now + 10 * 60_000,
           attempts: 0,
         });
         const sent = await dispatchEmailOtp(email, otpCode, name);
@@ -1040,47 +1053,58 @@ export function createAppServer(options = {}) {
         return sendJson(req, res, 400, { error: 'invalid_code' });
       }
       pending.attempts += 1;
-      if (pending.attempts > 5 || !verifySecret(pending.codeHash, token)) {
+      if (pending.attempts > 5 || !(await verifySecret(pending.codeHash, token))) {
         if (pending.attempts >= 5) pendingPartyOtps.delete(mobile);
         return sendJson(req, res, 400, { error: 'invalid_code' });
       }
       pendingPartyOtps.delete(mobile);
 
-      let nowIso = new Date().toISOString();
-      await withDataWriteLock(target.syncKey, async () => {
-        const rawLedger = JSON.parse(await fs.readFile(target.filePath, 'utf8'));
-        const priorMs = rawLedger?.updatedAt ? Date.parse(rawLedger.updatedAt) : NaN;
-        nowIso = new Date(Math.max(Date.now(), Number.isFinite(priorMs) ? priorMs + 1 : 0)).toISOString();
-        rawLedger.record.parties = (rawLedger.record.parties || []).map((p) => {
-          if (String(p?.id || '') !== target.party_ref) return p;
-          return {
-            ...p,
-            name,
-            mobile: '+91' + mobile,
-            email,
-            fatherName,
-            guardianName: fatherName,
-            birthDate,
-            address,
-            occupation,
-            registeredAt: nowIso,
-            updatedAt: nowIso,
-          };
+      const passwordHash = await hashSecret(password);
+      const alreadyRegistered = await withDataWriteLock('_party_accounts', async () => {
+        const latestAccounts = await loadPartyAccounts();
+        if (latestAccounts[identityKey]) return true;
+        let nowIso = new Date().toISOString();
+        await withDataWriteLock(target.syncKey, async () => {
+          const rawLedger = JSON.parse(await fs.readFile(target.filePath, 'utf8'));
+          if (!rawLedger || typeof rawLedger.record !== 'object' || rawLedger.record === null) {
+            throw new Error('storage_read_failed');
+          }
+          const priorMs = rawLedger?.updatedAt ? Date.parse(rawLedger.updatedAt) : NaN;
+          nowIso = new Date(Math.max(Date.now(), Number.isFinite(priorMs) ? priorMs + 1 : 0)).toISOString();
+          rawLedger.record.parties = (rawLedger.record.parties || []).map((p) => {
+            if (String(p?.id || '') !== target.party_ref) return p;
+            return {
+              ...p,
+              name,
+              mobile: '+91' + mobile,
+              email,
+              fatherName,
+              guardianName: fatherName,
+              birthDate,
+              address,
+              occupation,
+              registeredAt: nowIso,
+              updatedAt: nowIso,
+            };
+          });
+          rawLedger.updatedAt = nowIso;
+          await writeJsonAtomic(target.filePath, rawLedger);
+          updateMetaAndNotify(target.syncKey, rawLedger.record, nowIso);
         });
-        rawLedger.updatedAt = nowIso;
-        await writeJsonAtomic(target.filePath, rawLedger);
-        updateMetaAndNotify(target.syncKey, rawLedger.record, nowIso);
+        latestAccounts[identityKey] = {
+          syncKey: target.syncKey,
+          party_ref: target.party_ref,
+          mobile: '+91' + mobile,
+          email,
+          passwordHash,
+          updatedAt: nowIso,
+        };
+        await writeJsonAtomic(partyAccountsFile, latestAccounts);
+        return false;
       });
-
-      accounts[identityKey] = {
-        syncKey: target.syncKey,
-        party_ref: target.party_ref,
-        mobile: '+91' + mobile,
-        email,
-        passwordHash: hashSecret(password),
-        updatedAt: nowIso,
-      };
-      await writeJsonAtomic(partyAccountsFile, accounts);
+      if (alreadyRegistered) {
+        return sendJson(req, res, 409, { error: 'party_already_registered' });
+      }
 
       return sendJson(req, res, 200, {
         ok: true,
@@ -1111,7 +1135,7 @@ export function createAppServer(options = {}) {
       const target = matches[0];
       const accounts = await loadPartyAccounts();
       const acct = accounts[`${target.syncKey}:${target.party_ref}`];
-      if (!acct || !verifySecret(acct.passwordHash, password)) {
+      if (!acct || !(await verifySecret(acct.passwordHash, password))) {
         return sendJson(req, res, 401, { error: 'invalid_party_credentials' });
       }
       return sendJson(req, res, 200, {
@@ -1128,7 +1152,7 @@ export function createAppServer(options = {}) {
     return sendJson(req, res, 404, { error: 'not_found' });
   }
 
-  const staticAssetCache = new Map(); // filePath -> { key, etag, gzip }
+  const staticAssetCache = new Map(); // filePath -> { key, etag, br, gzip }
   const COMPRESSIBLE_EXT = /\.(?:html|js|mjs|json|css|svg|txt|webmanifest)$/i;
 
   async function handleStatic(req, res, pathname) {
@@ -1142,6 +1166,12 @@ export function createAppServer(options = {}) {
     try {
       decoded = decodeURIComponent(pathname || '/');
     } catch (_) {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Bad Request');
+      return;
+    }
+
+    if (decoded.includes('\0')) {
       res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Bad Request');
       return;
@@ -1170,6 +1200,7 @@ export function createAppServer(options = {}) {
         ETag: etag,
         Vary: 'Accept-Encoding',
         'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Content-Security-Policy': CONTENT_SECURITY_POLICY,
       };
       const inm = String(req.headers['if-none-match'] || '');
@@ -1178,24 +1209,33 @@ export function createAppServer(options = {}) {
         res.end();
         return;
       }
-      const acceptsGzip = /\bgzip\b/i.test(String(req.headers['accept-encoding'] || ''));
-      const canCompress = acceptsGzip && finalStat.size >= 1024 && COMPRESSIBLE_EXT.test(ext);
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      const acceptsBrotli = /\bbr\b/i.test(acceptEncoding);
+      const acceptsGzip = /\bgzip\b/i.test(acceptEncoding);
+      const canCompress = (acceptsBrotli || acceptsGzip) && finalStat.size >= 1024 && COMPRESSIBLE_EXT.test(ext);
       if (canCompress) {
         let cached = staticAssetCache.get(finalFile);
         if (!cached || cached.key !== cacheKey) {
-          const raw = await fs.readFile(finalFile);
-          const gz = await gzipAsync(raw, { level: 6 });
-          cached = { key: cacheKey, etag, gzip: gz };
+          cached = { key: cacheKey, etag, br: null, gzip: null };
           if (staticAssetCache.size >= 32) staticAssetCache.delete(staticAssetCache.keys().next().value);
           staticAssetCache.set(finalFile, cached);
         }
+        const encoding = acceptsBrotli ? 'br' : 'gzip';
+        let compressed = cached[encoding];
+        if (!compressed) {
+          const raw = await fs.readFile(finalFile);
+          compressed = encoding === 'br'
+            ? await brotliAsync(raw, { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 5 } })
+            : await gzipAsync(raw, { level: 6 });
+          cached[encoding] = compressed;
+        }
         res.writeHead(200, {
           ...baseHeaders,
-          'Content-Encoding': 'gzip',
-          'Content-Length': cached.gzip.length,
+          'Content-Encoding': encoding,
+          'Content-Length': compressed.length,
         });
         if (req.method === 'HEAD') res.end();
-        else res.end(cached.gzip);
+        else res.end(compressed);
         return;
       }
       const data = await fs.readFile(finalFile);
