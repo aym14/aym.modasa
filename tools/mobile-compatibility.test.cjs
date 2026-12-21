@@ -59,9 +59,15 @@ for (const fallback of [
   '.aym-party-dashboard-active', '.aym-has-auto-sync-toggle',
   '.aym-has-loan-form-editor', '.aym-has-gc-editor', '.aym-messages-active'
 ]) assert.ok(html.includes(fallback), `:has() fallback class ${fallback} is wired`);
-assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
+/* The compat script moved into modules/aym-mobile-compatibility.js (monolith
+   extraction slice 11): assert the wiring, then check the module source for
+   the guarded dialog path and the ES2018 rule. */
+assert.match(html, /<script id="aym-mobile-compatibility-js" src="\.\/modules\/aym-mobile-compatibility\.js">/, 'compat module stays wired into the page');
+const compatSource = fs.readFileSync(path.join(root, 'site', 'modules', 'aym-mobile-compatibility.js'), 'utf8');
+assert.match(compatSource, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
 assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
 assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
+assert.doesNotMatch(compatSource, /\?\.|\.at\(/, 'the extracted compat module also avoids optional chaining and Array.at');
 assert.ok(worker.includes('v' + pkg.version + '-'), 'the service-worker shell cache must carry the current package.json version (v' + pkg.version + '-) so installed clients fetch the updated Party login');
 assert.match(html, /#loanFormPaper \.loan-form-logo-title,\s*html body #gcFormPaper \.loan-form-logo-title\s*\{[\s\S]*?-webkit-text-fill-color:#fff!important;background:none!important;background-image:none!important/, 'the mobile organization names beside both loan and guarantor-change logos have explicit high contrast without gradient text fill');
 
@@ -72,8 +78,7 @@ for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi))
   assert.doesNotThrow(() => new vm.Script(match[2]), 'inline script parses without unsupported optional chaining syntax');
 }
 
-const shimMatch = /<script id="aym-mobile-compatibility-js">([\s\S]*?)<\/script>/.exec(html);
-assert.ok(shimMatch, 'the runtime fallback-class shim is present');
+assert.ok(html.includes('<script id="aym-mobile-compatibility-js" src="./modules/aym-mobile-compatibility.js">'), 'the runtime fallback-class shim is present and wired');
 const dom = new JSDOM(`<!doctype html><body class="ns2026 aym-fs-scroll-lock">
   <div class="header"><div class="logo"><div class="brand"><div class="brand-title-line"><span class="title">AYM</span><span class="aym-ver-chip"></span></div><span class="sub">Smart Ledger</span></div></div></div>
   <div class="settings-sidebar"><nav id="settingsNav" class="ws-menu-open"></nav></div>
@@ -85,7 +90,7 @@ const dom = new JSDOM(`<!doctype html><body class="ns2026 aym-fs-scroll-lock">
   <label class="aympo-opt"><input type="checkbox" checked></label>
   <dialog id="wsSearchDialog"></dialog>
 </body>`, { runScripts: 'outside-only' });
-dom.window.eval(shimMatch[1]);
+dom.window.eval(compatSource);
 const doc = dom.window.document;
 for (const [selector, cls] of [
   ['.header .brand .brand-title-line', 'aym-has-version-chip'],
