@@ -134,9 +134,12 @@ check('4. Form section (#viewLoanForm) shows loan application forms & statuses �
 });
 
 check('5. Messages section (#viewMessages) is pure Party-Admin chat — no loan notices, no form buttons, no non-chat requests', () => {
-  const aym128Start = html.indexOf('<script id="aym128-js">');
-  const aym128End = html.indexOf('</script>', aym128Start);
-  const aym128 = html.slice(aym128Start, aym128End);
+  /* The aym128 block moved into modules/aym128.js (monolith extraction
+     slice 9): slice the module source so these assertions keep their real
+     meaning — an empty html slice would make them pass vacuously. */
+  assert(html.includes('<script id="aym128-js" src="./modules/aym128.js">'),
+    'aym128 module must stay wired into the page');
+  const aym128 = fs.readFileSync('modules/aym128.js', 'utf8');
   assert(!/aymNotice/.test(aym128) || /oldNotice\.remove\(\)/.test(aym128), '#aymNotice loan banner must not be painted in Messages');
   assert(!/pendingLoans\(\)/.test(aym128) && !/scanNewLoans/.test(aym128), 'pending loan forms must not inflate unread message counts or inject synthetic messages');
 
