@@ -6,7 +6,8 @@ const html = fs.readFileSync('site/index.html', 'utf8');
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
 assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
-const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aympoScript.js', 'utf8');
+if(!html.includes('<script id="aymplScript" src="./modules/aymplScript.js"></script>')) throw new Error('aymplScript module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aympoScript.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aymplScript.js', 'utf8');
 if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
 
 /* CSP પછી markup પર handler નહીં, ફક્ત `data-aym-*` આઈડી છે — એટલે "આ element શું કરે છે"
@@ -656,9 +657,9 @@ assert.ok(printIsolationSource.includes("el.classList.add('is-hidden')") && prin
 assert.ok(!printIsolationSource.includes("setProperty('display','none'"), 'print isolation must not add inline display visibility');
 assert.ok(tnSrc.includes("if (emailOtp) emailOtp.classList.add('is-hidden')") && tnSrc.includes("sms.classList.add('is-hidden')") && tnSrc.includes("oldForgot.classList.toggle('is-hidden', partyMode)"),
   'obsolete login OTP links must use class-based visibility by login mode');
-assert.ok(html.includes("if (!me) { btn.classList.add('is-hidden'); return; }") && html.includes("btn.classList.remove('is-hidden');"),
+assert.ok(tnSrc.includes("if (!me) { btn.classList.add('is-hidden'); return; }") && html.includes("btn.classList.remove('is-hidden');"),
   'linked-Party account switcher visibility must use the shared hidden class');
-assert.ok(html.includes("box.className = 'aympl-hint is-hidden';") && html.includes("box.classList.remove('is-hidden');") && !html.includes("box.style.display = 'block'"),
+assert.ok(tnSrc.includes("box.className = 'aympl-hint is-hidden';") && html.includes("box.classList.remove('is-hidden');") && !html.includes("box.style.display = 'block'"),
   'duplicate-mobile hint visibility must use the shared hidden class');
 assert.ok(html.includes('.is-viewer-hidden{display:none!important}') && html.includes("b.classList.toggle('is-viewer-hidden', viewer && !protectedView)") && !html.includes("b.style.display = 'none'"),
   'viewer-only action visibility must use a dedicated CSS class without inline display');
