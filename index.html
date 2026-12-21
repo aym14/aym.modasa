@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-qusS/HQvPXvKMWSW7LuPbHD20CxmZitsjaphe4Zm1so=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-y0++SM/5+U1LZ814859Oa/SMu16Q2r4UuQr3LCJV6uc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-qusS/HQvPXvKMWSW7LuPbHD20CxmZitsjaphe4Zm1so=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-y0++SM/5+U1LZ814859Oa/SMu16Q2r4UuQr3LCJV6uc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-storage-warning-styles">
 #aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .aym-storage-warn__icon{margin-top:2px}
@@ -32271,54 +32271,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 
 @media (prefers-reduced-motion:reduce){body #settingsModal .q4.aymui-syncgrid > .field-row{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
-<script id="aymuiScript">
-/* =====================================================================
-   AYM UI v1 — ક્લાઉડ સિંકના ચાર સ્વિચ એક લાઇનમાં
-   ---------------------------------------------------------------------
- એપમાં “ઓટો સિંક / દરરોજ બેકઅપ / તરત સિંક / ઓટો SMS” ચાર .field-row છે.
- તેઓ જે ગ્રિડમાં બેઠા છે એને અમે ઓળખીને (ફક્ત એ જ ગ્રિડને) class આપીએ છીએ —
- બીજા કોઈ વિભાગને અસર થતી નથી.
-   ===================================================================== */
-(function () {
-  'use strict';
-  if (window.AYMUI) return;
-
-  var IDS = ['cloudAutoSync', 'autoBackupEnabled', 'cloudRealtime', 'autoSMSOnEntry'];
-
-  function rows() {
-    var out = [];
-    for (var i = 0; i < IDS.length; i++) {
-      var el = document.getElementById(IDS[i]);
-      if (!el) return null;
-      var row = el.closest ? el.closest('.field-row') : null;
-      if (!row) return null;
-      out.push(row);
-    }
-    return out;
-  }
-
-  function mark() {
-    var r = rows();
-    if (!r) return;
-    var parent = r[0].parentNode;
-    if (!parent) return;
-    /* ચારેય એક જ માતૃ-એલિમેન્ટમાં જ હોય તો જ */
-    for (var i = 1; i < r.length; i++) if (r[i].parentNode !== parent) return;
-    /* એ ગ્રિડમાં બીજું કંઈ ન હોય તો જ — નહીં તો બીજા કોષ બગડે */
-    if (parent.children.length !== 4) { parent.classList.remove('aymui-syncgrid'); return; }
-    if (!parent.classList.contains('aymui-syncgrid')) parent.classList.add('aymui-syncgrid');
-  }
-
-  window.AYMUI = { version: '1.0', syncRow: mark };
-
-  mark();
-  window.addEventListener('load', function () { mark(); setTimeout(mark, 600); });
-  [150, 500, 1200, 2500, 5000].forEach(function (ms) { setTimeout(function () { try { mark(); } catch (e) {} }, ms); });
-  /* સેટિંગ ખૂલે/બદલાય ત્યારે પણ ગોઠવો */
-  setInterval(function () { try { mark(); } catch (e) {} }, 1500);
-})();
-
-</script>
+<script id="aymuiScript" src="./modules/aymuiScript.js"></script>
 <!-- AYM_PARTY_FULLSCREEN_START -->
 <style id="aymPartyFullscreenStyle">
   /* =========================================================================
