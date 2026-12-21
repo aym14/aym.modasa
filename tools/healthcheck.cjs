@@ -7,7 +7,8 @@ const html = fs.readFileSync('site/index.html', 'utf8');
    same content set the single html source had. */
 assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
 if(!html.includes('<script id="aymplScript" src="./modules/aymplScript.js"></script>')) throw new Error('aymplScript module must stay wired into the page');
-const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aympoScript.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aymplScript.js', 'utf8');
+if(!html.includes('<script id="aym124-js" src="./modules/aym124.js"></script>')) throw new Error('aym124 module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aympoScript.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aymplScript.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aym124.js', 'utf8');
 if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
 
 /* CSP પછી markup પર handler નહીં, ફક્ત `data-aym-*` આઈડી છે — એટલે "આ element શું કરે છે"
@@ -610,8 +611,8 @@ assert.ok(html.includes('.pcs-sign-field-label{display:block;font-size:12px;marg
   'print signature field classes must preserve their layout and control styling');
 assert.ok(/\.pcs-sign-hint\s*\{[^}]*font-size:\s*11\.5px[^}]*margin:\s*6px 0 0/.test(html),
   'print signature hint class must retain its compact styling');
-const cloudSizeStart=html.indexOf('function addCloudSize(){');
-const cloudSizeSource=html.slice(cloudSizeStart,html.indexOf('\n  function boot()',cloudSizeStart));
+const cloudSizeStart=tnSrc.indexOf('function addCloudSize(){');
+const cloudSizeSource=tnSrc.slice(cloudSizeStart,tnSrc.indexOf('\n  function boot()',cloudSizeStart));
 assert.ok(cloudSizeSource.includes("box.className='aym-cloud-size'") && !cloudSizeSource.includes('box.style.cssText'),
   'cloud data size badge styling must use its stylesheet class');
 assert.ok(/\.aym-cloud-size\s*\{[^}]*padding:\s*10px 12px;[^}]*border-radius:\s*12px;[^}]*font-size:\s*12\.5px/.test(html),
@@ -628,9 +629,9 @@ assert.ok(mixedNoteSource.includes("box.className = 'aym-unique-provider-note'")
   'cloud provider warning note must use its stylesheet class');
 assert.ok(/\.aym-unique-provider-note\s*\{[^}]*padding:\s*9px 12px;[^}]*background:\s*#FFF6E5;[^}]*font:\s*600 12\.5px\/1\.6/.test(html),
   'cloud provider warning note class must retain its warning-card styling');
-const cardsButtonStart=html.indexOf('function addCardsButton(){');
-const cardsButtonEnd=html.indexOf('/* Native browser pagination',cardsButtonStart);
-const cardsButtonSource=html.slice(cardsButtonStart,cardsButtonEnd);
+const cardsButtonStart=tnSrc.indexOf('function addCardsButton(){');
+const cardsButtonEnd=tnSrc.indexOf('/* Native browser pagination',cardsButtonStart);
+const cardsButtonSource=tnSrc.slice(cardsButtonStart,cardsButtonEnd);
 assert.ok(cardsButtonSource.includes("b.className='btn btn-primary aym-cards-print-button'") && !cardsButtonSource.includes('b.style.cssText'),
   'member cards print button spacing must use its stylesheet class');
 assert.ok(/\.aym-cards-print-button\s*\{\s*margin:\s*10px 0 0\s*\}/.test(html),
