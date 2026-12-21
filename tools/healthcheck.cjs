@@ -545,7 +545,12 @@ assert.ok(html.includes("!el.classList.contains('is-hidden') && getComputedStyle
   'keyboard overlay handling must query class/computed visibility, not inline display');
 assert.ok(!html.includes("el.style.display === 'flex'") && !html.includes("child.style.display === 'flex'"),
   'keyboard overlay handling must not depend on inline display');
-assert.ok(html.includes("catch (e) { return !node.classList.contains('is-hidden'); }"),
+/* The login-overlay fallback lives in modules/esc-steps.js since monolith
+   extraction slice 4: assert the wiring, then check the module source. */
+assert.ok(html.includes('<script id="esc-steps" src="./modules/esc-steps.js">'),
+  'esc-steps module must stay wired into the page');
+const escStepsSource=fs.readFileSync('site/modules/esc-steps.js','utf8');
+assert.ok(escStepsSource.includes("catch (e) { return !node.classList.contains('is-hidden'); }"),
   'login overlay visibility fallback must query the shared hidden class');
 const allowedNavigationStart=html.indexOf('function allowedNavigation(id)');
 const allowedNavigationSource=html.slice(allowedNavigationStart,html.indexOf('\n  function actions()',allowedNavigationStart));
@@ -593,9 +598,10 @@ assert.ok(cardsButtonSource.includes("b.className='btn btn-primary aym-cards-pri
   'member cards print button spacing must use its stylesheet class');
 assert.ok(/\.aym-cards-print-button\s*\{\s*margin:\s*10px 0 0\s*\}/.test(html),
   'member cards print button class must retain its spacing');
-const escPillStart=html.indexOf('function pill(text)');
-const escPillEnd=html.indexOf('/* ==================================================================\n     1. સેટિંગ',escPillStart);
-const escPillSource=html.slice(escPillStart,escPillEnd);
+/* pill() moved with the same block — slice the module source (read above). */
+const escPillStart=escStepsSource.indexOf('function pill(text)');
+const escPillEnd=escStepsSource.indexOf('/* ==================================================================\n     1. સેટિંગ',escPillStart);
+const escPillSource=escStepsSource.slice(escPillStart,escPillEnd);
 assert.ok(escPillSource.includes("chip.className = 'la-esc-chip'") && escPillSource.includes("chip.classList.add('is-visible')") && escPillSource.includes("chip.classList.remove('is-visible')"),
   'Escape status chip visibility must use its CSS state class');
 assert.ok(!escPillSource.includes('.style.'), 'Escape status chip must not use inline styles');

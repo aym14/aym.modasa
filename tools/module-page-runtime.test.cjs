@@ -1265,8 +1265,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const profileSettingsSource=html.slice(html.indexOf('LedgerFeatures.identity.ensureProfileSettings = function'),html.indexOf('LedgerFeatures.identity.resetUserPassword = function'));
   assert.match(profileSettingsSource, /tab\.classList\.toggle\('is-hidden', !isAdmin\(\)\)/);
   assert.doesNotMatch(profileSettingsSource, /tab\.style\.display/);
-  const layerStepStart=html.indexOf('function layerStep()');
-  const layerStepSource=html.slice(layerStepStart,html.indexOf('function stepSheet()',layerStepStart));
+  /* layerStep moved out of index.html into modules/esc-steps.js (monolith
+     extraction slice 4): slice it there, and assert the wiring too. */
+  assert.match(html,/<script id="esc-steps" src="\.\/modules\/esc-steps\.js">/);
+  const escStepsSource=fs.readFileSync('site/modules/esc-steps.js','utf8');
+  const layerStepStart=escStepsSource.indexOf('function layerStep()');
+  const layerStepSource=escStepsSource.slice(layerStepStart,escStepsSource.indexOf('function stepSheet()',layerStepStart));
   assert.match(layerStepSource,/root\.classList\.add\('is-hidden'\)/);
   assert.doesNotMatch(layerStepSource,/root\.style\.display/);
   const genericModalCloseStart=html.indexOf('function nsCloseModalEl(m)');
