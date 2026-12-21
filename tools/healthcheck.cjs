@@ -538,9 +538,14 @@ assert.ok(html.includes("n.classList.toggle('is-hidden', !isAdmin())") && !html.
   'workspace search controls must use class-based Admin visibility');
 assert.ok(html.includes("createAdminLink.classList.toggle('is-hidden', !(role === 'admin' && !users.some(user => user && user.role === 'admin')))"),
   'first-Admin registration link visibility must use the shared hidden class');
-assert.ok(html.includes("li.classList.toggle('is-hidden', !show)") && !html.includes("li.style.display = show ? '' : 'none'"),
+/* These three snippets live in modules/look-a.js since monolith extraction
+   slice 8 — assert the wiring, then check the module source. */
+assert.ok(html.includes('<script id="look-a-js" src="./modules/look-a.js">'),
+  'look-a module must stay wired into the page');
+const lookASource=fs.readFileSync('site/modules/look-a.js','utf8');
+assert.ok(lookASource.includes("li.classList.toggle('is-hidden', !show)") && !html.includes("li.style.display = show ? '' : 'none'"),
   'settings member filters must hide list items with the shared hidden class');
-assert.ok(html.includes("oldSearch.classList.add('is-hidden')") && html.includes("oldCount.classList.add('is-hidden')"),
+assert.ok(lookASource.includes("oldSearch.classList.add('is-hidden')") && lookASource.includes("oldCount.classList.add('is-hidden')"),
   'superseded Party settings search elements must be hidden by class');
 const updateDotPaintStart=html.indexOf('function paint() {',html.indexOf('function dotNode(create)'));
 const updateDotPaintSource=html.slice(updateDotPaintStart,html.indexOf('/* ---------- 4. ક્યારે ક્યારે તપાસવું ---------- */',updateDotPaintStart));

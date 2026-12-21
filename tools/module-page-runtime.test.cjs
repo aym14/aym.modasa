@@ -17,9 +17,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  assert.match(partySearchSource,/li\.classList\.toggle\('is-hidden', !hit\)/);
  assert.doesNotMatch(partySearchSource,/li\.style\.(?:removeProperty|setProperty)\('display'/);
  assert.match(html,/\.is-hidden\{display:none!important\}/);
- const decoratePartiesStart=html.indexOf('function decorateParties() {');
- const decoratePartiesEnd=html.indexOf('/* ---------- 7.',decoratePartiesStart);
- const decoratePartiesSource=html.slice(decoratePartiesStart,decoratePartiesEnd);
+ /* decorateParties moved into modules/look-a.js (monolith extraction slice
+    8): assert the wiring, then slice the module source. */
+ assert.match(html,/<script id="look-a-js" src="\.\/modules\/look-a\.js">/);
+ const lookASource=fs.readFileSync('site/modules/look-a.js','utf8');
+ const decoratePartiesStart=lookASource.indexOf('function decorateParties() {');
+ const decoratePartiesEnd=lookASource.indexOf('/* ---------- 7.',decoratePartiesStart);
+ const decoratePartiesSource=lookASource.slice(decoratePartiesStart,decoratePartiesEnd);
  assert.ok(decoratePartiesSource.includes("mob.classList.add('la-mob-empty')"));
  assert.doesNotMatch(decoratePartiesSource,/mob\.style\.opacity/);
  assert.match(html,/body #settingsModal #partySettingsList \.la-cell\.la-mob-empty\s*\{\s*opacity:\s*\.5;\s*\}/);
