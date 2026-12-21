@@ -654,7 +654,11 @@ async function verifyLoginGenerationGuard(html) {
 }
 
 function verifyDataChangeTransitionCallback(html) {
-  const source = sourceBlock(html, '  function installMiscHooks() {', "    wrapWin('aymSetLang'");
+  /* installMiscHooks moved into modules/aym-dist-fixpack.js (monolith
+     extraction slice 17): audit the site/ mirror of the module source
+     (this test's root is the site/ build output). */
+  const distMod = fs.readFileSync(path.join(root, 'modules', 'aym-dist-fixpack.js'), 'utf8');
+  const source = sourceBlock(distMod, '  function installMiscHooks() {', "    wrapWin('aymSetLang'");
   assert(source, 'the distribution data-change listener must be present');
   const timers = [];
   let listener = null, active = null, blocked = false, party = false;

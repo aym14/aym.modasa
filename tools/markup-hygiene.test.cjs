@@ -596,7 +596,11 @@ check('every password / key field declares its autocomplete', () => {
 
 /* 3 ------------------------------------------------------------------ */
 check('every header cell in a <thead> is scoped', () => {
-  const heads = html.match(/<thead\b[^>]*>[\s\S]*?<\/thead>/gi) || [];
+  /* Table markup also lives in JS modules now (monolith extraction): audit
+     the page + every site/modules/*.js source, same content set as before. */
+  const auditSource = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules'))
+    .filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
+  const heads = auditSource.match(/<thead\b[^>]*>[\s\S]*?<\/thead>/gi) || [];
   assert(heads.length >= 20, 'the audit expects the tables to still be there (' + heads.length + ')');
   const bad = [];
   for (const region of heads) {

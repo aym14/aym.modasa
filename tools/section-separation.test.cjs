@@ -85,10 +85,13 @@ check('2. Ledger picker (nsOpenModuleSheet) lists every ledger without collapsin
 });
 
 check('3. હિસાબ વિભાગ (#partyAccountsModal / PA) renders ledgers & entries only — zero loanForms', () => {
-  const paStart = html.indexOf('var PA = { pid:');
-  const paEnd = html.indexOf('function boot() {', paStart);
+  /* var PA moved into modules/aym-dist-fixpack.js (monolith extraction
+     slice 17): audit the module source, root files (this test reads ROOT). */
+  const distMod = fs.readFileSync(path.join(ROOT, 'modules', 'aym-dist-fixpack.js'), 'utf8');
+  const paStart = distMod.indexOf('var PA = { pid:');
+  const paEnd = distMod.indexOf('function boot() {', paStart);
   assert(paStart > 0 && paEnd > paStart, 'PA ledger overview block must exist');
-  const paCode = html.slice(paStart, paEnd);
+  const paCode = distMod.slice(paStart, paEnd);
 
   assert(!/\bloanForms\b/.test(paCode) && !/\bloanFormsArr\b/.test(paCode),
     'PA ledger modal must never read or display loanForms');
