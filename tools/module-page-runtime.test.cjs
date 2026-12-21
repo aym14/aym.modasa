@@ -65,6 +65,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  assert.match(html,/\.print-numeric-cell\s*\{\s*text-align:right!important\s*\}/);
  const dom=new JSDOM(html,{url:'https://example.invalid/aym.modasa/index.html',runScripts:'dangerously',resources:resource('site'),pretendToBeVisual:true,virtualConsole:new VirtualConsole(),beforeParse(w){w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});w.scrollTo=()=>{};w.confirm=()=>true;}});
  const w=dom.window,d=w.document;
+ /* builtin-logo-js is now an early parser-blocking external module (slice 18):
+    jsdom returns from construction with a partial document (parse paused at
+    the module tag). Wait for load so the full DOM exists before asserts. */
+ await new Promise((resolve)=>{ if(d.readyState==='complete') return resolve(); w.addEventListener('load',resolve); setTimeout(resolve,8000); });
  try {
   assert.match(html, /<html lang="en">/);
   const auditUiStart=html.indexOf('function auditUI(){');
