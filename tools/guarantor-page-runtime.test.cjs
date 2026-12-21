@@ -195,9 +195,13 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   assert.ok(gcDeleteButton && gcDeleteButton.classList.contains('is-hidden') && !gcDeleteButton.hasAttribute('style'));
   assert.match(Array.from(d.querySelectorAll('style')).map(style=>style.textContent).join('\n'), /\.loan-info-grid\.loan-info-grid-three-column\s*\{\s*grid-template-columns:\s*1fr 1fr 1fr\s*\}/);
   assert.match(Array.from(d.querySelectorAll('style')).map(style=>style.textContent).join('\n'), /\.loan-compact-grid\.gc-form-header-grid\s*\{\s*grid-template-columns:\s*1fr 1fr 2fr\s*\}/);
-  const gcReviewStart=html.indexOf('var reviewedGcList = function ()');
-  const gcReviewEnd=html.indexOf('reviewedGcList.__aymReview',gcReviewStart);
-  const gcReviewSource=html.slice(gcReviewStart,gcReviewEnd);
+  /* reviewedGcList moved into modules/aym-loan-fixpack.js (monolith
+     extraction slice 16): assert the wiring, then slice the module. */
+  assert.match(html,/<script id="aym-loan-fixpack" src=".\/modules\/aym-loan-fixpack.js">/);
+  const loanFixSrc = fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8');
+  const gcReviewStart=loanFixSrc.indexOf('var reviewedGcList = function ()');
+  const gcReviewEnd=loanFixSrc.indexOf('reviewedGcList.__aymReview',gcReviewStart);
+  const gcReviewSource=loanFixSrc.slice(gcReviewStart,gcReviewEnd);
   assert.ok(gcReviewStart >= 0 && gcReviewEnd > gcReviewStart && gcReviewSource.includes("'gc-review-status gc-review-status--' + reviewState") && gcReviewSource.includes("'gc-review-action--approve'") && gcReviewSource.includes("'gc-review-action--reject'"));
   assert.ok(!gcReviewSource.includes('.style.cssText'), 'guarantor review badges and buttons must use stylesheet classes');
   assert.match(html, /\.gc-review-status--approved\s*\{[^}]*background:\s*#e5f4ec/);

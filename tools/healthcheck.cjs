@@ -96,8 +96,11 @@ assert.ok(html.includes('<script id="aym-pagebar-actions-v1-2-26" src="./modules
   'aym-pagebar-actions module must stay wired into the page');
 assert.match(fs.readFileSync('site/modules/aym-pagebar-actions.js', 'utf8'), /if \(editor && ownerIsEditor\) continue;/, 'full-screen Party form actions must remain inside the editor overlay');
 assert.match(html, /ફોટો અહીં અપલોડ કરો/, 'loan photo upload instructions must use the correct Gujarati label');
-assert.match(html, /if \(node\) node\.textContent = typeof window\.aymTranslate === 'function' \? window\.aymTranslate\(value\) : value;/, 'dynamic guarantor declaration text must follow the selected language');
-assert.ok(html.includes('guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace('), 'English guarantor declaration must avoid a duplicated subject');
+/* The declaration's aymTranslate wiring moved into
+   modules/aym-loan-fixpack.js (monolith extraction slice 16). */
+assert.match(fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8'), /if \(node\) node\.textContent = typeof window\.aymTranslate === 'function' \? window\.aymTranslate\(value\) : value;/, 'dynamic guarantor declaration text must follow the selected language');
+/* The English-declaration subject fix moved into modules/aym-loan-fixpack.js. */
+assert.ok(fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8').includes('guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace('), 'English guarantor declaration must avoid a duplicated subject');
 const v113Source = fs.readFileSync('site/modules/aym-v113.js', 'utf8');
 const appSource = `${html}\n${v113Source}`;
 assert.ok(v113Source.includes("DICT.en['આથી'] = 'Hereby,';") && v113Source.includes("DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';"), 'initial English translation must render the assembled guarantor declaration coherently');
@@ -139,7 +142,9 @@ assert.match(partyTest, /Directory must keep a clean member selectable/, 'the Pa
 for (const readmeFile of ['README-GU.md', 'site/README-GU.md']) {
   assert.match(fs.readFileSync(readmeFile, 'utf8'), /supabase\/tests\/party-portal\.sql/, `${readmeFile} must document the Party projection SQL test`);
 }
-assert.match(html, /અમો બંને જામીનદારોએ અન્સાર યુવા મંડળની લોનની શરતો વાંચીને સમજીને લોન લેનારના જામીન થઈએ છીએ': 'we, the two guarantors/, 'two-guarantor English declaration must be translated as one complete sentence');
+/* The guarantor declaration lives in modules/aym-loan-fixpack.js since
+   monolith extraction slice 16. */
+assert.match(fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8'), /અમો બંને જામીનદારોએ અન્સાર યુવા મંડળની લોનની શરતો વાંચીને સમજીને લોન લેનારના જામીન થઈએ છીએ': 'we, the two guarantors/, 'two-guarantor English declaration must be translated as one complete sentence');
 assert.match(html, /const fallbackMobile = user\.username && String\(user\.username\)\.indexOf\('@'\) < 0 \? user\.username : '';/, 'Party email usernames must not appear in the mobile field');
 const migration = fs.readFileSync('supabase/migrations/202611140002_party_invite_self_registration.sql', 'utf8');
 assert.match(migration, /security definer/i, 'registration RPC must enforce server-side authorization');
