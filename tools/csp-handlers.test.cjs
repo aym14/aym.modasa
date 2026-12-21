@@ -25,7 +25,12 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
-const appSource = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
+/* Generated data-aym-* markup can live in any extracted module (excel-import
+   and later slices), so scan every site module alongside the page. */
+const appSource = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules'))
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8'))
+  .join('\n');
 const { keyOf, callKeyOf } = require('./csp-handlers-migrate.cjs');
 
 const checks = [];

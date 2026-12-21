@@ -107,13 +107,18 @@ const resetEntryForm = body('LedgerFeatures.shell.resetForm = function', 'Ledger
 assert.ok(resetEntryForm.includes("$('#cancelEditBtn').classList.add('is-hidden')"));
 const populateEntryForm = body('LedgerFeatures.shell.populateForm = function', 'LedgerFeatures.shell.cancelEdit = function');
 assert.ok(populateEntryForm.includes("$('#cancelEditBtn').classList.remove('is-hidden')"));
-const excelImport = body('function handleFile(file) {', 'function renderPreview() {');
+/* The Excel/CSV importer moved out of index.html into
+   modules/excel-import-js.js (monolith extraction slice 6): assert the
+   wiring, then slice the module source. CSS checks below stay on html. */
+assert.match(html, /<script id="excel-import-js" src="\.\/modules\/excel-import-js\.js">/);
+const excelSource = fs.readFileSync('modules/excel-import-js.js', 'utf8');
+const excelImport = bodyIn(excelSource, 'function handleFile(file) {', 'function renderPreview() {');
 assert.ok(excelImport.includes('class="aym-excel-import-loading"'));
 assert.ok(excelImport.includes('class="aym-excel-import-error"'));
 assert.doesNotMatch(excelImport, /style=/);
 assert.match(html, /\.aym-excel-import-loading\s*\{[^}]*font-size:\s*\.8rem;[^}]*color:\s*#5b6b68;[^}]*margin:\s*8px 0/s);
 assert.match(html, /\.aym-excel-import-error\s*\{[^}]*background:\s*#FDECEC;[^}]*border:\s*1px solid #E7B4B4;[^}]*border-radius:\s*10px;[^}]*padding:\s*10px 12px;[^}]*color:\s*#9B2C2C;[^}]*font-size:\s*\.8rem/s);
-const excelPreview = body('function renderPreview() {', 'function fmt(n) {');
+const excelPreview = bodyIn(excelSource, 'function renderPreview() {', 'function fmt(n) {');
 assert.ok(excelPreview.includes('class="aym-excel-import-summary"'));
 for (const state of ['valid','skipped','totals']) assert.ok(excelPreview.includes('aym-excel-import-chip--' + state));
 const excelPreviewSummary = excelPreview.slice(excelPreview.indexOf('var head ='), excelPreview.indexOf('var rowsHtml ='));
@@ -134,7 +139,7 @@ assert.doesNotMatch(excelPreview,/style=/);
 for (const className of ['aym-excel-preview-skipped-item','aym-excel-preview-more','aym-excel-preview-skipped-summary','aym-excel-preview-skipped-list','aym-excel-preview-actions','aym-excel-preview-skip-duplicates']) assert.ok(excelPreview.includes(className));
 assert.match(html, /#aymExcelPreview \.aym-excel-preview-actions\s*\{\s*display:flex;\s*gap:8px;\s*flex-wrap:wrap;\s*margin-top:12px;\s*\}/);
 assert.match(html, /#aymExcelPreview \.aym-excel-preview-skip-duplicates input\s*\{\s*width:16px;\s*height:16px;\s*\}/);
-const excelImportResult = body('window.aymExcelImport = function () {', 'window.aymExcelReset = function () {');
+const excelImportResult = bodyIn(excelSource, 'window.aymExcelImport = function () {', 'window.aymExcelReset = function () {');
 assert.ok(excelImportResult.includes('aym-excel-import-result--success') && excelImportResult.includes('aym-excel-import-result--failure'));
 assert.doesNotMatch(excelImportResult,/style=/);
 assert.match(html, /\.aym-excel-import-result\s*\{\s*border-radius:10px;\s*padding:12px;\s*font-size:\.82rem;\s*\}/);
