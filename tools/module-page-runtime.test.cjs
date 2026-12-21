@@ -9,7 +9,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
 assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
-const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js','utf8');
+const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js','utf8') + '\n' + fs.readFileSync('site/modules/aympoScript.js','utf8');
  const paModule=fs.readFileSync('site/modules/aym-v113.js','utf8');
  const editorOpenStart=paModule.indexOf('function editorOpen() {');
  const editorOpenEnd=paModule.indexOf('var prevStatus = {}',editorOpenStart);
@@ -32,14 +32,14 @@ const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js','
  assert.ok(decoratePartiesSource.includes("mob.classList.add('la-mob-empty')"));
  assert.doesNotMatch(decoratePartiesSource,/mob\.style\.opacity/);
  assert.match(html,/body #settingsModal #partySettingsList \.la-cell\.la-mob-empty\s*\{\s*opacity:\s*\.5;\s*\}/);
- assert.ok(html.includes("inp.classList.add('party-search-readonly')"));
+ assert.ok(tnSrc.includes("inp.classList.add('party-search-readonly')"));
  assert.doesNotMatch(html,/inp\.style\.opacity/);
  const ensureHintStart=html.indexOf('function ensureHint(mobSel) {');
  const ensureHintEnd=html.indexOf('/* નવી પાર્ટી બન્યા પછી:',ensureHintStart);
  const ensureHintSource=html.slice(ensureHintStart,ensureHintEnd);
  assert.doesNotMatch(ensureHintSource,/\.style\./);
  assert.match(html,/\.aympl-hint\{[^}]*flex:0 0 100% !important;width:100% !important;max-width:100%;box-sizing:border-box/s);
- assert.equal((html.match(/bar\.dataset\.s = s;/g)||[]).length,2);
+ assert.equal((tnSrc.match(/bar\.dataset\.s = s;/g)||[]).length,2);
  assert.doesNotMatch(html,/bar\.style\.width/);
  for (const [strength,width] of [[1,'25%'],[2,'50%'],[3,'75%'],[4,'100%']]) assert.ok(html.includes('.aympo-meter span[data-s="'+strength+'"]{width:'+width+'}'));
  const versionScriptStart=html.indexOf("var IDS = ['aymVerChip'");

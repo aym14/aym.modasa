@@ -39,6 +39,11 @@ function assert(condition, message) {
 }
 
 const html = read('site/index.html');
+/* AYM PartyOnboard block moved into modules/aympoScript.js (monolith
+   extraction slice 20): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
+const tnSrc = html + '\n' + read('site/modules/aympoScript.js');
 const rootHtml = read('index.html');
 
 console.log('Party header — the sync dot without the pill');
@@ -48,7 +53,7 @@ check('પાર્ટી હોય ત્યારે જ બેજ ડોટ-�
     html.includes("badge.classList.toggle('is-dot-only', !!window.aymPartyReadOnlyCloud)"),
     'setSyncStatus must switch the dot-only state from the Party flag'
   );
-  assert(/window\.aymPartyReadOnlyCloud\s*=\s*true/.test(html), 'the Party flag must still be set when a Party signs in');
+  assert(/window\.aymPartyReadOnlyCloud\s*=\s*true/.test(tnSrc), 'the Party flag must still be set when a Party signs in');
   return 'flag single source of truth';
 });
 

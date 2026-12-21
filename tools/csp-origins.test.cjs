@@ -146,8 +146,10 @@ check('font-src ખાલી છે, કારણ કે બધા ફોન્�
 
 check('યુઝર-કોન્ફિગર SMS ગેટવે અલગ નોંધાયેલો છે (ને ફક્ત ત્યાં જ)', () => {
   const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  /* Custom gateway path moved into modules/aympoScript.js (slice 20). */
+  const poSrc = html + '\n' + fs.readFileSync(path.join(SITE, 'modules', 'aympoScript.js'), 'utf8');
   /* Custom gateway નું URL કન્ફિગમાંથી આવે છે — એટલે એ connect-src ની સ્થિર યાદીમાં હોઈ જ ન શકે. */
-  if (!/c\.provider\s*===\s*'custom'/.test(html)) throw new Error("કસ્ટમ SMS ગેટવેનો રસ્તો મળ્યો નહીં — બદલાયો હોય તો આ ચેક સુધારો");
+  if (!/c\.provider\s*===\s*'custom'/.test(poSrc)) throw new Error("કસ્ટમ SMS ગેટવેનો રસ્તો મળ્યો નહીં — બદલાયો હોય તો આ ચેક સુધારો");
   if (!/_connect_src_user_configured/.test(JSON.stringify(listed))) {
     throw new Error('policy ફાઇલમાં યુઝર-કોન્ફિગર રસ્તાની નોંધ ખોવાઈ ગઈ — CSP સમયે એ ભૂલવાય જ નહીં');
   }

@@ -72,7 +72,7 @@ async function waitFor(predicate, label, timeout = 5000) {
 function sourceBlock(html, from, to) {
   /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19):
      audit page + module — the same content set the single html source had. */
-  const src = html + '\n' + fs.readFileSync(path.join(root, 'modules', 'ns2026-topnav-js.js'), 'utf8');
+  const src = html + '\n' + fs.readFileSync(path.join(root, 'modules', 'ns2026-topnav-js.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'modules', 'aympoScript.js'), 'utf8');
   const start = src.indexOf(from);
   // A missing start supports the intentional unfixed-baseline A/B run. Once a
   // block exists, however, a missing terminator is a broken test extraction and

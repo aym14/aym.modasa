@@ -35,7 +35,7 @@ function stripComments(src) {
     .replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');
 }
 
-const code = stripComments(html);
+const code = stripComments(html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aympoScript.js'), 'utf8')); /* aympo block moved in slice 20 */
 
 /* ---- bridge ની યાદીઓ વાંચો ---- */
 function listOf(name) {

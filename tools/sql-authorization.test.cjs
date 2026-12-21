@@ -330,9 +330,14 @@ check('the registration asks for a birth date, and only a real one', () => {
   assert(/grant execute on function public\.aym_register_party_by_invite\(text,text,text,text,text,text,date\) to authenticated/.test(sql),
     'execute is granted to authenticated only');
   const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
-  assert(/id="aympoBirth"|'aympoBirth'/.test(html), 'the form asks for it');
-  assert(/function validBirth\(value\)/.test(html) && /if\(!validBirth\(birth\)\)return err/.test(html), 'and refuses a typo in Gujarati before sending');
-  assert(/p_birth_date:profile\.birthDate\|\|null/.test(html), 'the RPC body carries the field');
+/* AYM PartyOnboard block moved into modules/aympoScript.js (monolith
+   extraction slice 20): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aympoScript.js'), 'utf8');
+  assert(/id="aympoBirth"|'aympoBirth'/.test(tnSrc), 'the form asks for it');
+  assert(/function validBirth\(value\)/.test(tnSrc) && /if\(!validBirth\(birth\)\)return err/.test(tnSrc), 'and refuses a typo in Gujarati before sending');
+  assert(/p_birth_date:profile\.birthDate\|\|null/.test(tnSrc), 'the RPC body carries the field');
   return 'asked once, validated twice, granted narrowly';
 });
 

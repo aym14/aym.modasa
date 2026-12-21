@@ -43,7 +43,7 @@ const html = read('site/index.html');
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
 assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
-const tnSrc = html + '\n' + read('site/modules/ns2026-topnav-js.js');
+const tnSrc = html + '\n' + read('site/modules/ns2026-topnav-js.js') + '\n' + read('site/modules/aympoScript.js');
 const rootHtml = read('index.html');
 const requests = read('site/party-requests.js');
 const loadBody = html.slice(html.indexOf('LedgerFeatures.messages.loadMessages = function () {'),
@@ -215,7 +215,7 @@ check('દરેક ના પાડવાનું કારણ ગુજરા
     assert(at > 0 && end > at, fn + ' must exist');
     assert(cloud.slice(at, end).includes('friendly('), fn + ' must answer in Gujarati, not in the database\'s English');
   });
-  assert(/aymPartyErrorText\(aymRegMsg\)/.test(html), 'registration refusals too');
+  assert(/aymPartyErrorText\(aymRegMsg\)/.test(tnSrc), 'registration refusals too');
   return 'every refusal speaks Gujarati';
 });
 

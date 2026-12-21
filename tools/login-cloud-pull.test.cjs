@@ -41,7 +41,7 @@ const html = fs.readFileSync(file, 'utf8');
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
 if(!html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>')) throw new Error('ns2026-topnav module must stay wired into the page');
-const tnSrc = html + '\n' + fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
+const tnSrc = html + '\n' + fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'aympoScript.js'), 'utf8');
 /* CSP પછી markup પર `onchange=` નહીં — handler ટોચના ટેબલમાં છે. એટલે handler
    પરખવા એક જ સાધન (જૂનું સ્વરૂપ પણ સમજે છે, એટલે નિયમ એ જ રહે). */
 const handlers = require('./html-handlers.cjs');
@@ -1012,7 +1012,7 @@ function oneDoorChecks() {
   check('an Admin login clears the Party session it would otherwise inherit',
     /window\.aymPartyReadOnlyCloud = false;[\s\S]{0,180}window\.aymPhoneAuthRemove/.test(html));
   check('a Party restore refuses to run while the Admin door is the last one used',
-    /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return Promise\.resolve\(false\);/.test(html));
+    /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return Promise\.resolve\(false\);/.test(tnSrc));
   check('log-out follows the session role, not a page flag left behind by an adoption',
     /var partyDoor = !!\(window\.aymPartyReadOnlyCloud && typeof currentSession !== 'undefined' && currentSession && currentSession\.role === 'party'\);/.test(html));
   check('the Party registration link stays visible through the shared visibility class',
@@ -1252,13 +1252,13 @@ function anyDeviceMobileCloudLoginChecks() {
     /pickLivePartyRow\(matches\)/.test(partyJs));
   check('authenticated Party session adopts live cloud data immediately when AYMPO.adoptPartyRow is available',
     /adopted=await window\.AYMPO\.adoptPartyRow\(rowFactory,fullAuth,c\)/.test(partyJs) &&
-    /adoptPartyRow:\s*function\(row,auth,config\)/.test(html));
+    /adoptPartyRow:\s*function\(row,auth,config\)/.test(tnSrc));
   check('cloud Admin login pulls and merges the full ledger immediately before opening the dashboard',
     /window\.aymCompleteCloudAdminLogin\s*=\s*async function/.test(tnSrc) &&
     /var row = await supabaseFetchRow\(\);[\s\S]{0,160}await nsMergeApply\(row\.data\);/.test(tnSrc) &&
     /window\.aymTryCloudAdminLogin\(/.test(html));
   check('finishPartyCloudLogin filters backup snapshots so a Party opens its live ledger directly',
-    /var liveRecords=records\.filter\(function\(r\)\{return r&&!\/_\(presync\|prezero\)\/i\.test\(String\(r\.sync_key\|\|''\)\);\}\);/.test(html));
+    /var liveRecords=records\.filter\(function\(r\)\{return r&&!\/_\(presync\|prezero\)\/i\.test\(String\(r\.sync_key\|\|''\)\);\}\);/.test(tnSrc));
 }
 anyDeviceMobileCloudLoginChecks();
 
