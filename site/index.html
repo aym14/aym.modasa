@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-2GAAss5gOIINb145BeJn05V4HsQhWke7hgsedZ4w1vs=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-64xBkiSpliZXhGB+ChKwE9HOWzpwPcsC6FsW/NirdrM=' 'sha256-83Ig/PbTte2CLH4nHXC+y3JkoUMghSHuD/zQIwJZDm8=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e90lX4ke6F/SUSJT27A4UMzFqGv7MALKUzqE25dXQVs=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-nSR6AN4Zqbh3BSPXT5FU9OpzMwzNDChHoa77A56OLz8=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-qusS/HQvPXvKMWSW7LuPbHD20CxmZitsjaphe4Zm1so=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g=' 'sha256-y0++SM/5+U1LZ814859Oa/SMu16Q2r4UuQr3LCJV6uc=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk=' 'sha256-2GAAss5gOIINb145BeJn05V4HsQhWke7hgsedZ4w1vs=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-64xBkiSpliZXhGB+ChKwE9HOWzpwPcsC6FsW/NirdrM=' 'sha256-83Ig/PbTte2CLH4nHXC+y3JkoUMghSHuD/zQIwJZDm8=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY=' 'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c=' 'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE=' 'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s=' 'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg=' 'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8=' 'sha256-e90lX4ke6F/SUSJT27A4UMzFqGv7MALKUzqE25dXQVs=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8=' 'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ=' 'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM=' 'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU=' 'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ=' 'sha256-nSR6AN4Zqbh3BSPXT5FU9OpzMwzNDChHoa77A56OLz8=' 'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4=' 'sha256-qusS/HQvPXvKMWSW7LuPbHD20CxmZitsjaphe4Zm1so=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk=' 'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8=' 'sha256-y0++SM/5+U1LZ814859Oa/SMu16Q2r4UuQr3LCJV6uc=' 'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <style id="aym-storage-warning-styles">
 #aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .aym-storage-warn__icon{margin-top:2px}
@@ -40252,129 +40252,7 @@ body #settingsModal .cloud-provider-tabs>button{
 
 </style>
 <!-- ===== PATCH Q: સાત સુધારા (script) ===== -->
-<script id="settings-q-js">
-/* ============================================================
-   PATCH Q — JS ભાગ
-   1) વાંચવા/વાપરવાની સુવિધા: સ્વિચ-સેલને પૂરી પહોળાઈમાંથી કાઢી 3જી કોલમ
-   2) નવું ખાતું: નામ લખતાં જ “નેક્સ્ટ તૈયાર” પટ્ટી + નીચેની પટ્ટી હાઇલાઇટ
-   6) ક્લાઉડ: ચાર સ્વિચને એક જ લાઇનના ખાનામાં ગોઠવો
-   ============================================================ */
-(function () {
-  'use strict';
-
-  /* ---------- 1. વાંચવા અને વાપરવાની સુવિધા ---------- */
-  function a11y() {
-    var card = document.getElementById('aymAccessibilityCard');
-    if (!card) return;
-    var chk = card.querySelector('.aym-a11y-check');
-    if (chk) {
-      chk.classList.remove('ws-wide');
-      chk.classList.add('ws-cell');
-    }
-  }
-
-  /* ---------- 6. ક્લાઉડ: 4 સ્વિચ એક લાઇનમાં ---------- */
-  function cloudFour() {
-    var pan = document.getElementById('settingsCloud');
-    if (!pan) return;
-    var stale = [].slice.call(pan.querySelectorAll('.q4'));
-    for (var i = 0; i < stale.length; i++) {
-      if (!stale[i].querySelector('.field-row')) stale[i].parentNode.removeChild(stale[i]);
-    }
-    if (pan.querySelector('.q4')) return;
-    var rows = [].slice.call(pan.querySelectorAll('.cloud-config .field-row')).filter(function (r) {
-      return r.querySelector('.auto-sync-toggle');
-    });
-    if (rows.length < 2) return;
-    var box = document.createElement('div');
-    box.className = 'q4';
-    rows[0].parentNode.insertBefore(box, rows[0]);
-    rows.forEach(function (r) { box.appendChild(r); });
-  }
-
-  /* ---------- 2. નવું ખાતું: નામ પછી નેક્સ્ટ ---------- */
-  function wiz() {
-    var nameEl = document.getElementById('acctName');
-    var foot = document.getElementById('wizFoot');
-    if (!nameEl || !foot) return;
-    var hint = document.getElementById('wizNameHint');
-
-    var chip = document.getElementById('qNextChip');
-    if (!chip) {
-      chip = document.createElement('div');
-      chip.id = 'qNextChip';
-      chip.className = 'q-next-chip';
-      var anchor = hint || nameEl;
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(chip, anchor.nextSibling);
-    }
-
-    function refresh() {
-      var nm = (nameEl.value || '').trim();
-      var bad = false;
-      try { bad = !!(nm && window.wizTaken && window.wizTaken(nm)); } catch (e) { bad = false; }
-      var ready = !!nm && !bad;
-      chip.classList.toggle('on', ready);
-      if (ready) {
-        chip.textContent = '✅ “' + nm + '” તૈયાર — નીચેની પટ્ટીમાં “આગળ ➡️” દબાવો (Enter પણ ચાલશે). વિગત પછીના પગલાંમાં ભરાશે.';
-      }
-      foot.classList.toggle('q-ready', ready);
-    }
-
-    if (!nameEl.dataset.qNext) {
-      nameEl.dataset.qNext = '1';
-      nameEl.addEventListener('input', refresh);
-      nameEl.addEventListener('keyup', refresh);
-    }
-    refresh();
-  }
-
-  /* ---------- પ્રોવાઇડર ટૅબ: ફોન પર ટૂંકા નામ ---------- */
-  var SHORT = { jsonbin: 'JSONBIN', server: 'SERVER', github: 'GITHUB' };
-  function fitTabs() {
-    var tabs = document.querySelectorAll('.cloud-provider-tabs > button');
-    if (!tabs.length) return;
-    var small = window.innerWidth <= 700;
-    Array.prototype.forEach.call(tabs, function (b) {
-      if (!b.dataset.fullHtml) b.dataset.fullHtml = b.innerHTML;
-      var key = b.dataset.provider || '';
-      if (small) {
-        var short = SHORT[key] || (b.textContent.trim().split(/\s+/)[0] || '');
-        if (b.textContent.trim() !== short) b.textContent = short;
-      } else if (b.innerHTML !== b.dataset.fullHtml) {
-        b.innerHTML = b.dataset.fullHtml;
-      }
-    });
-  }
-
-  function run() {
-    fitTabs();
-    a11y();
-    cloudFour();
-    wiz();
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
-
-  var t = null;
-  function later() {
-    if (t) return;
-    t = setTimeout(function () { t = null; run(); }, 120);
-  }
-  document.addEventListener('click', later, true);
-  document.addEventListener('input', later, true);
-  window.addEventListener('resize', later);
-  try {
-    var mq = window.matchMedia('(max-width: 700px)');
-    if (mq.addEventListener) mq.addEventListener('change', later);
-    else if (mq.addListener) mq.addListener(later);
-  } catch (e) {}
-  try {
-    new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
-  } catch (e) {}
-})();
-
-</script>
+<script id="settings-q-js" src="./modules/settings-q.js"></script>
 <!-- ===== PATCH S: નામનું ખાનું મીડિયમ + બાજુમાં બટન (style) ===== -->
 <style id="settings-s-css">
 /* ============================================================
@@ -40417,77 +40295,7 @@ body #settingsModal .q-name-row>.q-inline-next i{font-size:.66rem}
 
 </style>
 <!-- ===== PATCH S: નામનું ખાનું મીડિયમ + બાજુમાં બટન (script) ===== -->
-<script id="settings-s-js">
-/* ============================================================
-   PATCH S — Category/નામનું ખાનું મીડિયમ + એ જ લાઇનમાં બાજુમાં બટન
-   ============================================================ */
-(function () {
-  'use strict';
-
-  function build() {
-    var nameEl = document.getElementById('acctName');
-    if (!nameEl) return;
-    var fld = nameEl.closest ? nameEl.closest('.wiz-fld') : nameEl.parentNode;
-    if (!fld) return;
-
-    /* ---- એક જ લાઇનનો ખાનો: [ નામનું ખાનું (મીડિયમ) ] [ આગળ ➡️ ] ---- */
-    var row = fld.querySelector('.q-name-row');
-    if (!row) {
-      row = document.createElement('div');
-      row.className = 'q-name-row';
-      nameEl.parentNode.insertBefore(row, nameEl);
-      row.appendChild(nameEl);
-    }
-
-    var btn = document.getElementById('qInlineNext');
-    if (btn && btn.parentNode !== row) row.appendChild(btn);
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = 'qInlineNext';
-      btn.className = 'q-inline-next';
-      btn.innerHTML = 'આગળ <i class="fas fa-arrow-right" aria-hidden="true"></i>';
-      btn.setAttribute('aria-label', 'આગળનું પગલું');
-      btn.addEventListener('click', function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        try { window.aymWizNext(); } catch (e) {}
-      });
-      row.appendChild(btn);
-    }
-
-    function refresh() {
-      var nm = (nameEl.value || '').trim();
-      var taken = false;
-      try { taken = !!(nm && window.wizTaken && window.wizTaken(nm)); } catch (e) { taken = false; }
-      btn.classList.toggle('on', !!nm && !taken);
-    }
-
-    if (!nameEl.dataset.qRow) {
-      nameEl.dataset.qRow = '1';
-      nameEl.addEventListener('input', refresh);
-      nameEl.addEventListener('keyup', refresh);
-    }
-    refresh();
-
-    var chip = document.getElementById('qNextChip');
-    if (chip) chip.classList.remove('on');
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
-  else build();
-
-  var t = null;
-  function later() {
-    if (t) return;
-    t = setTimeout(function () { t = null; build(); }, 120);
-  }
-  document.addEventListener('click', later, true);
-  document.addEventListener('input', later, true);
-  try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-})();
-
-</script>
+<script id="settings-s-js" src="./modules/settings-s.js"></script>
 <!-- ===== PATCH T: પટ્ટીના બટન નામ/પસંદગી પછી (style) ===== -->
 <style id="settings-t-css">
 /* ============================================================
@@ -40521,67 +40329,7 @@ body #settingsModal #wizFoot .acct-btn{
 
 </style>
 <!-- ===== PATCH T: પટ્ટીના બટન નામ/પસંદગી પછી (script) ===== -->
-<script id="settings-t-js">
-/* ============================================================
-   PATCH T — નીચેની પટ્ટી નામ લખ્યા / પસંદગી કર્યા પછી જ દેખાય,
- અને “સાફ કરો” બટન પટ્ટીમાંથી કાઢી નાખ્યું
-   ============================================================ */
-(function () {
-  'use strict';
-
-  function stepNow() {
-    var pane = document.querySelector('.acct-form .wiz-pane.on');
-    var n = pane ? Number(pane.getAttribute('data-wstep')) : 0;
-    if (!n || isNaN(n)) {
-      var sub = document.getElementById('wizStepSub');
-      var m = sub && String(sub.textContent).match(/\d+/);
-      n = m ? Number(m[0]) : 1;
-    }
-    return n;
-  }
-
-  function ready(n) {
-    if (n >= 4) return true;
-    /* પગલું 1 પર પટ્ટીની જરૂર નહીં — “આગળ ➡️” બટન નામની બાજુમાં જ છે */
-    if (n === 1) return false;
-    if (n === 2) return !!document.querySelector('#wizTypeIncome.on, #wizTypeExpense.on');
-    if (n === 3) return !!document.querySelector('#wizSecSingle.on, #wizSecPair.on');
-    return true;
-  }
-
-  function run() {
-    var ft = document.getElementById('wizFoot');
-    if (!ft) return;
-
-    /* “સાફ કરો” બટન પટ્ટીમાંથી કાઢી નાખો */
-    Array.prototype.forEach.call(ft.querySelectorAll('button'), function (b) {
-      if (/સાફ\s*કરો/.test(b.textContent || '')) b.classList.add('q-clear-btn');
-    });
-
-    var n = stepNow();
-    if (n > 5) { ft.classList.remove('q-hide', 'q-show', 'q-back-hide'); return; }
-
-    var ok = ready(n);
-    ft.classList.toggle('q-hide', !ok);
-    ft.classList.toggle('q-show', ok);
-    ft.classList.toggle('q-back-hide', n === 1);
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
-  else run();
-
-  var t = null;
-  function later() {
-    if (t) return;
-    t = setTimeout(function () { t = null; run(); }, 120);
-  }
-  document.addEventListener('click', later, true);
-  document.addEventListener('input', later, true);
-  document.addEventListener('keyup', later, true);
-  try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-})();
-
-</script>
+<script id="settings-t-js" src="./modules/settings-t.js"></script>
 <style id="look-a-2026">
 /* =====================================================================
    LOOK A — “લાઇટ કમાન્ડ સેન્ટર” (દેખાવ + ઢાંચો; ડેટા/કાર્યમાં ફેરફાર નહીં)
