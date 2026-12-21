@@ -47,11 +47,13 @@ function assert(condition, message) { if (!condition) throw new Error(message); 
  * ------------------------------------------------------------------ */
 
 function between(startMark, endMark) {
-  const i = HTML.indexOf(startMark);
+  /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19). */
+  const PAGE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
+  const i = PAGE.indexOf(startMark);
   assert(i >= 0, 'start anchor missing from site/index.html: ' + startMark.slice(0, 60));
-  const j = HTML.indexOf(endMark, i);
+  const j = PAGE.indexOf(endMark, i);
   assert(j > i, 'end anchor missing after ' + startMark.slice(0, 40) + ': ' + endMark);
-  return HTML.slice(i, j + endMark.length);
+  return PAGE.slice(i, j + endMark.length);
 }
 function before(startMark, endMark) {
   const i = HTML.indexOf(startMark);

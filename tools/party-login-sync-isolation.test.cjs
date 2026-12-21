@@ -70,14 +70,17 @@ async function waitFor(predicate, label, timeout = 5000) {
 }
 
 function sourceBlock(html, from, to) {
-  const start = html.indexOf(from);
+  /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19):
+     audit page + module — the same content set the single html source had. */
+  const src = html + '\n' + fs.readFileSync(path.join(root, 'modules', 'ns2026-topnav-js.js'), 'utf8');
+  const start = src.indexOf(from);
   // A missing start supports the intentional unfixed-baseline A/B run. Once a
   // block exists, however, a missing terminator is a broken test extraction and
   // must fail rather than silently skipping every assertion in that block.
   if (start < 0) return null;
-  const end = html.indexOf(to, start + from.length);
+  const end = src.indexOf(to, start + from.length);
   if (end <= start) throw new Error('missing source terminator for: ' + from);
-  return html.slice(start, end);
+  return src.slice(start, end);
 }
 
 function verifySavedPortalGuard(html) {

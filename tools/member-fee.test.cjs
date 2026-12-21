@@ -5,6 +5,11 @@ const vm = require('vm');
 const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
 /* The fee engine block moved into modules/aym-member-fee-engine.js (monolith
    extraction slice 12): assert the wiring, then read the module. feeSrc keeps
    the pre-extraction content set (page + engine) for the mixed CSS/JS checks. */
@@ -17,9 +22,9 @@ const dueCardStart=feeEngine.indexOf('function renderLedgerDueCard() {');
 const dueCardSource=feeEngine.slice(dueCardStart,feeEngine.indexOf('function renderPartyAccountsCardHtml(',dueCardStart));
 assert(dueCardStart >= 0 && dueCardSource.includes("host.classList.add('is-hidden')") && dueCardSource.includes("host.classList.remove('is-hidden')"), 'ledger fee due card visibility must use the shared hidden class');
 assert(!dueCardSource.includes('host.style.display'), 'ledger fee due card must not use inline display visibility');
-const memberFeeViewStart = html.indexOf('function nsRenderMemberFee(){');
-const memberFeeViewEnd = html.indexOf("if (typeof window.openCustomModule === 'function' && window.openCustomModule.__nsWrapped)", memberFeeViewStart);
-const memberFeeView = html.slice(memberFeeViewStart, memberFeeViewEnd);
+const memberFeeViewStart = tnSrc.indexOf('function nsRenderMemberFee(){');
+const memberFeeViewEnd = tnSrc.indexOf("if (typeof window.openCustomModule === 'function' && window.openCustomModule.__nsWrapped)", memberFeeViewStart);
+const memberFeeView = tnSrc.slice(memberFeeViewStart, memberFeeViewEnd);
 assert(memberFeeViewStart >= 0 && memberFeeViewEnd > memberFeeViewStart, 'member fee view renderer must exist');
 assert(!memberFeeView.includes('.style.display'), 'member fee view visibility must use classes, not inline display styles');
 assert(memberFeeView.includes('<div class="ns-fee-table-wrap"><table class="ns-fee-table">'), 'member fee table uses the named horizontal-scroll wrapper');

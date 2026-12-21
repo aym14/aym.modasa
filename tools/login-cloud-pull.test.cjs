@@ -37,16 +37,21 @@ const vm = require('node:vm');
 
 const file = path.join(__dirname, '..', 'site', 'index.html');
 const html = fs.readFileSync(file, 'utf8');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+if(!html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>')) throw new Error('ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
 /* CSP પછી markup પર `onchange=` નહીં — handler ટોચના ટેબલમાં છે. એટલે handler
    પરખવા એક જ સાધન (જૂનું સ્વરૂપ પણ સમજે છે, એટલે નિયમ એ જ રહે). */
 const handlers = require('./html-handlers.cjs');
 const table = handlers.handlersTable(html);
 
 const cut = (from, to, label) => {
-  const start = html.indexOf(from);
-  const end = html.indexOf(to, start + from.length);
-  if (start < 0 || end < 0) throw new Error(`${label} must stay extractable from site/index.html`);
-  return html.slice(start, end);
+  const start = tnSrc.indexOf(from);
+  const end = tnSrc.indexOf(to, start + from.length);
+  if (start < 0 || end < 0) throw new Error(`${label} must stay extractable from site/index.html (page + ns2026-topnav-js)`);
+  return tnSrc.slice(start, end);
 };
 
 const configBlock = cut(
@@ -110,35 +115,35 @@ check('the pull helper keeps its read-only rationale comment',
 
 /* ---- 2. wiring: the gates are used at every call site ---- */
 check('the login-screen pull is gated on the pull helper, not Auto Sync',
-  /async function nsLoginCloudPull\(\)\{\s*\n\s*if \(nsSyncBusy \|\| !nsCloudPullReady\(\)\) return false;/.test(html));
+  /async function nsLoginCloudPull\(\)\{\s*\n\s*if \(nsSyncBusy \|\| !nsCloudPullReady\(\)\) return false;/.test(tnSrc));
 check('the periodic check keeps running for the login screen without Auto Sync',
-  /if \(!nsCloudEnabled\(\) && !nsCloudPullReady\(\)\) return;/.test(html));
+  /if \(!nsCloudEnabled\(\) && !nsCloudPullReady\(\)\) return;/.test(tnSrc));
 /* the rule changed in v1.2.136: reading is safe (a merge that writes nothing), so
    a logged-in device follows the cloud with the switch on OR off; only pushing
    still needs Auto Sync, and nsFullPush keeps that guard of its own */
 check('a logged-in device follows the cloud whether or not Auto Sync is on',
-  /var shouldPull = forceFull === true \? true : await nsPeekCloudNeedsPull\(\);/.test(html) &&
+  /var shouldPull = forceFull === true \? true : await nsPeekCloudNeedsPull\(\);/.test(tnSrc) &&
   !/if \(!nsCloudEnabled\(\) && forceFull !== true\) return;/.test(html));
 check('…and the read is never a write: the push keeps its own Auto Sync guard',
-  /if \(nsSyncBusy \|\| !nsSessionOn\(\) \|\| \(!force && !nsCloudEnabled\(\)\)\) return false;/.test(html));
+  /if \(nsSyncBusy \|\| !nsSessionOn\(\) \|\| \(!force && !nsCloudEnabled\(\)\)\) return false;/.test(tnSrc));
 check('…and a read that brought real data says so, instead of looking like nothing happened',
-  /showToast\('☁️ ક્લાઉડનો નવો ડેટા આવી ગયો'\)/.test(html));
+  /showToast\('☁️ ક્લાઉડનો નવો ડેટા આવી ગયો'\)/.test(tnSrc));
 check('a failed first login on a fresh device pulls the accounts',
-  /if \(!logged && nsCloudPullReady\(\)\)/.test(html));
+  /if \(!logged && nsCloudPullReady\(\)\)/.test(tnSrc));
 check('a successful login re-arms the boot pull and reads the newest ledger immediately',
-  /\} else if \(logged\) \{[\s\S]{0,600}nsEnableAutoSyncOnLogin\(\);[\s\S]{0,600}nsBootArm\(\); setTimeout\(function\(\)\{ try \{ nsBootPull\(\); \}[\s\S]{0,200}nsAutoPullCheck\(true\);/.test(html));
+  /\} else if \(logged\) \{[\s\S]{0,600}nsEnableAutoSyncOnLogin\(\);[\s\S]{0,600}nsBootArm\(\); setTimeout\(function\(\)\{ try \{ nsBootPull\(\); \}[\s\S]{0,200}nsAutoPullCheck\(true\);/.test(tnSrc));
 check('…and a pull left over from before the login cannot swallow it',
-  /nsBootArm\(\); setTimeout\(function\(\)\{ try \{ nsBootPull\(\); \}/.test(html));
+  /nsBootArm\(\); setTimeout\(function\(\)\{ try \{ nsBootPull\(\); \}/.test(tnSrc));
 check('the cloud fetch is retried against the pulled accounts',
-  /var got = await nsLoginCloudPull\(\);[\s\S]{0,260}if \(!logged && got\) r = await nsOrigDoLogin\.apply\(this, arguments\);/.test(html));
+  /var got = await nsLoginCloudPull\(\);[\s\S]{0,260}if \(!logged && got\) r = await nsOrigDoLogin\.apply\(this, arguments\);/.test(tnSrc));
 check('the failure hint tells the user which side to check',
-  /ક્લાઉડમાંથી પણ લવી શકાયું નહીં/.test(html));
+  /ક્લાઉડમાંથી પણ લવી શકાયું નહીં/.test(tnSrc));
 check('a normal push still needs Auto Sync and a session',
-  /if \(nsSyncBusy \|\| !nsSessionOn\(\) \|\| \(!force && !nsCloudEnabled\(\)\)\) return false;/.test(html));
+  /if \(nsSyncBusy \|\| !nsSessionOn\(\) \|\| \(!force && !nsCloudEnabled\(\)\)\) return false;/.test(tnSrc));
 check('a push with nothing of its own publishes no revision',
-  /if \(got && got\.record && nsFingerprint\(merged\) === nsFingerprint\(got\.record\)\) \{/.test(html));
+  /if \(got && got\.record && nsFingerprint\(merged\) === nsFingerprint\(got\.record\)\) \{/.test(tnSrc));
 check('user accounts ride along in the synced payload (fresh device must be able to log in)',
-  /d\.users = users/.test(html));
+  /d\.users = users/.test(tnSrc));
 
 const bootBlock = cut('  async function nsBootPull(){', '  window.aymRefreshLatestNow', 'the boot pull');
 const gateAt = bootBlock.indexOf('if (!nsAdminOn())');
@@ -148,7 +153,7 @@ check('the boot pull reaches the login screen before the Admin-only gate',
 check('so the login card no longer needs a one-tap cloud fetch',
   !/id="loginCloudPullLink"/.test(html));
 check('the Party tab, the public QR and a Party cloud session stay out of it',
-  /function nsLoginScreenPullAllowed\(\)\{[\s\S]{0,520}get\('login'\) === 'party'\) return false;[\s\S]{0,300}dataset\.role === 'party'\) return false;[\s\S]{0,160}aymPartyReadOnlyCloud/.test(html));
+  /function nsLoginScreenPullAllowed\(\)\{[\s\S]{0,520}get\('login'\) === 'party'\) return false;[\s\S]{0,300}dataset\.role === 'party'\) return false;[\s\S]{0,160}aymPartyReadOnlyCloud/.test(tnSrc));
 check('a pre-login pull that brought accounts says so out loud',
   /if \(nsAcctsNow > nsAcctsBefore\) showToast\('/.test(bootBlock));
 const modeFn = cut('LedgerFeatures.identity.setLoginFormMode = function (mode) {',
@@ -157,17 +162,17 @@ check('choosing the Admin tab re-arms that pull instead of waiting for a failed 
   /window\.aymArmLoginScreenPull\(\)/.test(modeFn) &&
   /if \(role === 'admin' && !\(typeof currentSession !== 'undefined' && currentSession\)\)/.test(modeFn));
 check('that fetch only needs the provider to be configured',
-  /window\.aymLoginScreenPull = async function\(\)\{[\s\S]{0,260}if \(!nsCloudConfigured\(\)\) \{/.test(html));
+  /window\.aymLoginScreenPull = async function\(\)\{[\s\S]{0,260}if \(!nsCloudConfigured\(\)\) \{/.test(tnSrc));
 check('it tells a Supabase device to verify the email OTP first',
-  /Supabaseમાં Email OTP ચકાસ્યા પછી ડેટા આપોઆપ લવાશે/.test(html));
+  /Supabaseમાં Email OTP ચકાસ્યા પછી ડેટા આપોઆપ લવાશે/.test(tnSrc));
 check('it tells a GitHub/JSONBin device without settings to use the Join link',
-  /Admin device નો Join link ખોલો અથવા Repo \+ Token ભરો/.test(html));
+  /Admin device નો Join link ખોલો અથવા Repo \+ Token ભરો/.test(tnSrc));
 check('it reports what arrived so a stale device is obvious',
-  /'✅ ક્લાઉડથી ' \+ entryCount \+ ' એન્ટ્રી અને ' \+ accountCount \+ ' એકાઉન્ટ લવાયાં — હવે લોગીન કરો\.'/.test(html));
+  /'✅ ક્લાઉડથી ' \+ entryCount \+ ' એન્ટ્રી અને ' \+ accountCount \+ ' એકાઉન્ટ લવાયાં — હવે લોગીન કરો\.'/.test(tnSrc));
 check('a verified Supabase Admin session pulls immediately',
   /showToast\('✅ Supabase Admin જોડાયું'\);\s*\/\*[\s\S]{0,420}await window\.aymLoginScreenPull\(\);/.test(html));
 check('an already-logged-in device uses the full forced pull instead',
-  /if \(typeof currentSession !== 'undefined' && currentSession\) return await nsAutoPullCheck\(true\);/.test(html));
+  /if \(typeof currentSession !== 'undefined' && currentSession\) return await nsAutoPullCheck\(true\);/.test(tnSrc));
 
 /* ---- 3. behaviour: run the shipped boot pull, don't just read it ----
    The order of the gates inside nsBootPull is the whole point of the round, so the
@@ -273,13 +278,13 @@ check('while the line is busy it keeps waiting at 900 ms first',
   (() => { const r = runBusy(3, false); return r.timers.length === 1 && r.timers[0] === 900 && r.late === false; })());
 
 /* the idle tick may read, but it must never write */
-const idleTick = (html.match(/async function nsIdlePullTick\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+const idleTick = (tnSrc.match(/async function nsIdlePullTick\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 check('the slow check forces a quiet pull and never schedules a push',
   /await nsFullPull\(true, true\)/.test(idleTick) && !/nsSchedulePush/.test(idleTick));
 check('…and the report only comes when the payload really changed',
   /nsIdleBefore !== nsIdleAfter/.test(idleTick) && idleTick.split('showToast(').length - 1 === 1);
 check('it is wired to a 60-second heartbeat',
-  /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(html));
+  /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(tnSrc));
 
 
 /* ---- 7. the Supabase wake-up signal: it may only make a pull happen sooner ---- */
@@ -880,15 +885,15 @@ check('that slow read is read-only: it never submits, never broadcasts a write',
    first cut of the Party-entry read shipped */
 check('the Party-entry read never pre-sets the busy flag it needs cleared',
   (() => {
-    const enter = (html.match(/function nsPartyEnterPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+    const enter = (tnSrc.match(/function nsPartyEnterPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
     return enter.length > 0 && !/nsSyncBusy\s*=\s*true/.test(enter);
   })());
 check('a Party device that is already inside does not pull twice',
   /if \(window\.aymPartyReadOnlyCloud\) return false;/.test(html) &&
-  /\(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\);/.test(html));
+  /\(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\);/.test(tnSrc));
 check('the Party-entry read uses scoped restoration, never the generic Admin pull',
   (() => {
-    const enter = (html.match(/function nsPartyEnterPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+    const enter = (tnSrc.match(/function nsPartyEnterPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
     return enter.length > 0 && /nsPartyEntering\(\)/.test(enter) &&
       /window\.AYMPO\.restorePartyCloud\(\)/.test(enter) &&
       !/nsFullPull|nsCloudPullReady|getCloudDataPayload|showToast/.test(enter);
@@ -906,12 +911,12 @@ check('the side-car carries a fresh cache tag, and the service worker still prec
 
 /* ---- static pins: the poll paths and the DB contract ---- */
 check('the polling wake-ups stay in place beside the channel - 3.5s peek and 60s idle check',
-  /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\);/.test(html) &&
-  /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(html));
+  /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\);/.test(tnSrc) &&
+  /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(tnSrc));
 check('the signal cannot write: no push path appears anywhere in the beat client',
   !/nsSchedulePush|syncPushToCloud|supabaseUpsert|nsPersistNow/.test(beatBlock));
 check('the channel is wired from the peek, so it re-opens after a sleep',
-  /var auth = await supabaseEnsureAdmin\(\);\s*\n\s*try \{ nsBeatConnect\(\); \}/.test(html));
+  /var auth = await supabaseEnsureAdmin\(\);\s*\n\s*try \{ nsBeatConnect\(\); \}/.test(tnSrc));
 const setupFn = (html.match(/setupRealtimeSync = function \(\) \{[\s\S]*?\n\};/) || [''])[0];
 check('the old force-off of the switch is gone from setupRealtimeSync',
   setupFn.length > 200 && !/^\s*cloudCfg\.realtime = false;$/m.test(setupFn));
@@ -1090,9 +1095,9 @@ const driftBlock = cut('  /* ---- Which row is this ledger on? ---', 'LedgerFeat
 const pushBlock = cut('  function nsHasOwnLedger(payload){', '  async function nsFullPush(force){', 'the own-ledger test');
 /* nsFullPush itself, up to the next top-level function in the same closure */
 const fullPushFn = (() => {
-  const start = html.indexOf('  async function nsFullPush(force){');
-  const end = html.indexOf('  function nsPullAfterPush', start) > 0 ? html.indexOf('  function nsPullAfterPush', start) : html.indexOf('\n  function ', start + 40);
-  return html.slice(start, end > start ? end : start + 6000);
+  const start = tnSrc.indexOf('  async function nsFullPush(force){');
+  const end = tnSrc.indexOf('  function nsPullAfterPush', start) > 0 ? tnSrc.indexOf('  function nsPullAfterPush', start) : tnSrc.indexOf('\n  function ', start + 40);
+  return tnSrc.slice(start, end > start ? end : start + 6000);
 })();
 
 function driftSandbox(rows, cfg) {
@@ -1249,8 +1254,8 @@ function anyDeviceMobileCloudLoginChecks() {
     /adopted=await window\.AYMPO\.adoptPartyRow\(rowFactory,fullAuth,c\)/.test(partyJs) &&
     /adoptPartyRow:\s*function\(row,auth,config\)/.test(html));
   check('cloud Admin login pulls and merges the full ledger immediately before opening the dashboard',
-    /window\.aymCompleteCloudAdminLogin\s*=\s*async function/.test(html) &&
-    /var row = await supabaseFetchRow\(\);[\s\S]{0,160}await nsMergeApply\(row\.data\);/.test(html) &&
+    /window\.aymCompleteCloudAdminLogin\s*=\s*async function/.test(tnSrc) &&
+    /var row = await supabaseFetchRow\(\);[\s\S]{0,160}await nsMergeApply\(row\.data\);/.test(tnSrc) &&
     /window\.aymTryCloudAdminLogin\(/.test(html));
   check('finishPartyCloudLogin filters backup snapshots so a Party opens its live ledger directly',
     /var liveRecords=records\.filter\(function\(r\)\{return r&&!\/_\(presync\|prezero\)\/i\.test\(String\(r\.sync_key\|\|''\)\);\}\);/.test(html));

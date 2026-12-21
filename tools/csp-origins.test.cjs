@@ -27,7 +27,8 @@ const ROOT = path.resolve(__dirname, '..');
 const SITE = path.join(ROOT, 'site');
 const POLICY = path.join(SITE, 'csp-policy.json');
 
-const files = ['index.html', 'sw.js', ...fs.readdirSync(SITE).filter((f) => f.endsWith('.js'))];
+const files = ['index.html', 'sw.js', ...fs.readdirSync(SITE).filter((f) => f.endsWith('.js')),
+  ...fs.readdirSync(path.join(SITE, 'modules')).filter((f) => f.endsWith('.js')).map((f) => 'modules/' + f)];
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
 /* જે origin કોઈ ચોક્કસ નિર્દેશમાં જાય છે, એ દરેક અહીં ભેગું થાય. */

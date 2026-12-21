@@ -20,6 +20,11 @@ const assert = require('assert');
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const html = read('site/index.html');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'modules', 'ns2026-topnav-js.js'), 'utf8');
 const requests = read('site/party-requests.js');
 const v113 = read('site/modules/aym-v113.js');
 
@@ -67,9 +72,9 @@ check('1. Top navigation separates લેજર પસંદ કરો, ફો�
 });
 
 check('2. Ledger picker (nsOpenModuleSheet) lists every ledger without collapsing names or mixing forms/reports', () => {
-  const start = html.indexOf('function nsOpenModuleSheet(){');
+  const start = tnSrc.indexOf('function nsOpenModuleSheet(){');
   assert(start > 0, 'nsOpenModuleSheet must exist');
-  const body = html.slice(start, start + 3000);
+  const body = tnSrc.slice(start, start + 3000);
 
   assert(/openPartyAccounts\(\)/.test(body), 'Ledger picker must open હિસાબ વિભાગ (ledger-wise summary)');
   assert(/sidebarAction\('module:'\s*\+\s*b\.getAttribute\('data-ns-module'\)\)/.test(body), 'Ledger picker must list every customModule ledger');
@@ -77,9 +82,9 @@ check('2. Ledger picker (nsOpenModuleSheet) lists every ledger without collapsin
   assert(!/sidebarAction\('loanForm'\)/.test(body), 'Ledger picker must not list loan application forms');
   assert(!/sidebarAction\('reports'\)/.test(body), 'Ledger picker must not list reports');
 
-  const relabelStart = html.indexOf('function nsRelabelModules(){');
-  const relabelEnd = html.indexOf('function nsSyncActiveNav(){', relabelStart);
-  const relabelBody = html.slice(relabelStart, relabelEnd);
+  const relabelStart = tnSrc.indexOf('function nsRelabelModules(){');
+  const relabelEnd = tnSrc.indexOf('function nsSyncActiveNav(){', relabelStart);
+  const relabelBody = tnSrc.slice(relabelStart, relabelEnd);
   assert(!/'સભ્ય ફી'\s*:\s*'લોન'/.test(relabelBody), 'nsRelabelModules must preserve each ledger’s real name');
   return 'all ledgers · real names · no forms';
 });

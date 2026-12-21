@@ -22,7 +22,9 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
 const MODULE_SOURCE = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
-const CODE = HTML + '\n' + MODULE_SOURCE;
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19). */
+const TOPNAV_SOURCE = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
+const CODE = HTML + '\n' + MODULE_SOURCE + '\n' + TOPNAV_SOURCE;
 const handlers = require('./html-handlers.cjs');
 const HANDLERS = handlers.handlersTable(HTML);
 
@@ -120,7 +122,7 @@ check('Make main જે નામ વાપરે છે એ બધાં window
 
   for (const name of used) {
     /* window.<name> = <name> — એ જ લીટી ફાઇલમાં હોવી જોઈએ */
-    const exposed = new RegExp('window\\.' + name + '\\s*=\\s*' + name + '\\b').test(HTML);
+    const exposed = new RegExp('window\\.' + name + '\\s*=\\s*' + name + '\\b').test(CODE);
     assert(exposed, 'Make main calls ' + name + '() but the page never does window.' + name + ' = ' + name +
       ' — the button will say "sync engine missing"');
   }

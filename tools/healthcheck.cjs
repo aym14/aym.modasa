@@ -2,6 +2,11 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync('site/index.html', 'utf8');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js', 'utf8');
 
 /* CSP પછી markup પર handler નહીં, ફક્ત `data-aym-*` આઈડી છે — એટલે "આ element શું કરે છે"
    પૂછવા માટે એક જ સાધન (બંને સ્વરૂપ સમજે છે, જૂનું `onclick=` પણ). */
@@ -105,7 +110,7 @@ const v113Source = fs.readFileSync('site/modules/aym-v113.js', 'utf8');
 const appSource = `${html}\n${v113Source}`;
 assert.ok(v113Source.includes("DICT.en['આથી'] = 'Hereby,';") && v113Source.includes("DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';"), 'initial English translation must render the assembled guarantor declaration coherently');
 assert.ok(html.includes('id="navAvailableGuarantors"') && html.includes('id="viewAvailableGuarantors"') && html.includes('id="availGcResults"') && html.includes('data-avail-select-party='), 'Available Guarantors must be a selectable standalone task under Form');
-assert.ok(html.includes("var sig = role + '|party-tasks-v5|' + (window.aymPartyCanReview ? 'review|' : '') + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
+assert.ok(tnSrc.includes("var sig = role + '|party-tasks-v5|' + (window.aymPartyCanReview ? 'review|' : '') + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
 assert.ok(!fs.readFileSync('site/party-requests.js', 'utf8').includes("querySelectorAll('[data-ns-task=\"availableGuarantors\"]')"), 'Party request UI must not reference a removed standalone Available Guarantors task');
 assert.ok(html.includes("['fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.classList.add('is-hidden');});"), 'read-only Party portal must hide only the write path');
 assert.ok(!html.includes("'navMessages','navGuarantorChange','fabAddEntry'") && html.includes("'navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navAvailableGuarantors', 'navGuarantorChange'"), 'read-only Party and Viewer navigation exposes the Form task alongside loan and guarantor forms');
@@ -116,7 +121,7 @@ assert.match(html, /function applyPartyProjection\(data\)\{/, 'Party projection 
 assert.match(html, /__aymPartySent/, 'unsent Party replies must survive a live pull');
 assert.match(html, /deliveredVia: 'party-request'/, 'Cloud Party message replies must use the secured request RPC');
 assert.match(v113Source, /window\.aymStampUpdatedScan = function/, 'updatedAt must be stamped on every local write');
-assert.match(html, /if \(!nsInCloudPersist && typeof window\.aymStampUpdatedScan === 'function'\)/, 'cloud-applied data must not be re-stamped as a local edit');
+assert.match(tnSrc, /if \(!nsInCloudPersist && typeof window\.aymStampUpdatedScan === 'function'\)/, 'cloud-applied data must not be re-stamped as a local edit');
 assert.ok(html.includes("const source = !$('#profileModal').classList.contains('is-hidden') ? 'profile'"), 'profile save must read only the visible editor using class-based visibility');
 assert.match(html, /window\.AYMPO\.changePartyPassword\(newPw\)/, 'Party profile save must be able to change the cloud password');
 assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /loanRecordId: form\.loanRecordId \|\| ''/, 'guarantor request must carry the loan identity');
@@ -265,7 +270,7 @@ assert.ok(fs.existsSync('supabase/migrations/202611280002_aym_fast_sync_and_part
 assert.ok(html.includes('window.aymOpenBackupDetailsModal = async function'), 'Latest Backup Details viewer must be present for Admin and Party');
 assert.ok(html.includes('window.aymBuildLatestBackupObject = async function'), 'Live Cloud-first Backup builder must be present');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /aym_my_party_sync_state/, 'Party portal must poll lightweight sync state RPC');
-assert.ok(html.includes('/rest/v1/rpc/aym_admin_sync_state'), 'Admin must poll lightweight sync state RPC');
+assert.ok(tnSrc.includes('/rest/v1/rpc/aym_admin_sync_state'), 'Admin must poll lightweight sync state RPC');
 assert.ok(!html.includes("fetch('./api/auth/"), 'relative ./api/auth/ calls must not exist directly');
 assert.ok(!html.includes("fetch('./api/sms/send'"), 'relative ./api/sms/send calls must not exist directly');
 console.log('PASS: root/site parity, Party Mobile-First Registration, Supabase Entry SMS, and Server API URL resolution');
@@ -274,13 +279,13 @@ console.log('PASS: root/site parity, Party Mobile-First Registration, Supabase E
    It used to hand off to a body-level modal, which read as "the QR went off to
    the main dashboard". The in-app "Scan Join QR" scanner is removed as well —
    the other phone's own camera opens the link, so no camera permission is needed. */
-assert.ok(html.includes('id="nsJoinQrHost"'), 'the Join QR must render inside the Cloud Sync panel');
-assert.match(html, /id="nsJoinQrBtn"[^>]*aria-expanded="false" aria-controls="nsJoinQrHost"/, 'Create Join QR must control the inline host');
-assert.match(html, /getElementById\('nsJoinQrBtn'\);\s*\n\s*if \(qb\) qb\.addEventListener\('click', function\(\)\{ try \{ window\.aymJoinQrToggle\(\)/, 'the Create Join QR button must toggle the inline host instead of the dashboard modal');
-assert.match(html, /window\.aymJoinQrRender = function\(\)\{[\s\S]{0,900}getElementById\('nsJoinQrImage'\)/, 'the Join QR must be drawn into the panel host');
+assert.ok(tnSrc.includes('id="nsJoinQrHost"'), 'the Join QR must render inside the Cloud Sync panel');
+assert.match(tnSrc, /id="nsJoinQrBtn"[^>]*aria-expanded="false" aria-controls="nsJoinQrHost"/, 'Create Join QR must control the inline host');
+assert.match(tnSrc, /getElementById\('nsJoinQrBtn'\);\s*\n\s*if \(qb\) qb\.addEventListener\('click', function\(\)\{ try \{ window\.aymJoinQrToggle\(\)/, 'the Create Join QR button must toggle the inline host instead of the dashboard modal');
+assert.match(tnSrc, /window\.aymJoinQrRender = function\(\)\{[\s\S]{0,900}getElementById\('nsJoinQrImage'\)/, 'the Join QR must be drawn into the panel host');
 for (const gone of ['nsJoinScanBtn', "openQrScanner('join')", 'qrJoinManualBlock', 'qrJoinManualInput', 'fmQrJoinManualPick', 'scanJoinLabel'])
   assert.ok(!html.includes(gone), `the in-app Join-QR scanner must be gone (${gone})`);
-assert.ok(html.includes("if (!host) { try { if (typeof window.openJoinQr === 'function') window.openJoinQr(); }"), 'the modal may only stay as a fallback when Settings was never built');
+assert.ok(tnSrc.includes("if (!host) { try { if (typeof window.openJoinQr === 'function') window.openJoinQr(); }"), 'the modal may only stay as a fallback when Settings was never built');
 console.log('PASS: Join QR stays inside Cloud Sync; in-app Join-QR scanner removed');
 
 /* Admin's Party-request inbox is a tile in the Home task menu now. It used to be a
@@ -305,60 +310,60 @@ assert.ok(!partyUi.includes("'{position:fixed;z-index:9990;right:20px;bottom:92p
 assert.match(partyUi, /var cachedPill = document\.getElementById\(buttonId\);\s*\n\s*if \(cachedPill\) cachedPill\.remove\(\);/,
   'a Party mount must drop a pill left by a cached build instead of keeping it');
 assert.ok(!/partyButton\.textContent/.test(partyUi), 'no role may label a corner pill any more');
-assert.ok(html.includes("nsTaskTile('partyRequests', 'fa-inbox'"),
+assert.ok(tnSrc.includes("nsTaskTile('partyRequests', 'fa-inbox'"),
   'the Admin Home task menu must carry the Party-request inbox tile');
-assert.ok(html.includes("else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),
+assert.ok(tnSrc.includes("else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),
   'the Party-request tile must open the inbox');
-assert.ok(html.includes("(act === 'messages' || act === 'partyRequests' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-task-badge"),
+assert.ok(tnSrc.includes("(act === 'messages' || act === 'partyRequests' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-task-badge"),
   'the inbox tile needs a badge slot for the waiting count');
-assert.ok(html.includes("(act === 'myForms' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-forms-badge></span>' : '')"),
+assert.ok(tnSrc.includes("(act === 'myForms' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-forms-badge></span>' : '')"),
   'the Party form count badge must start hidden with the shared class');
-assert.match(html, /reqBadge\.classList\.toggle\('is-hidden', nInbox <= 0\)/, 'the inbox badge must use class-based visibility');
-assert.match(html, /formsBadge\.classList\.toggle\('is-hidden', !nForms\)/, 'the application count badge must use class-based visibility');
-assert.ok(html.includes('panel.querySelector(\'[data-ns-task="messages"] [data-ns-task-badge]\')'),
+assert.match(tnSrc, /reqBadge\.classList\.toggle\('is-hidden', nInbox <= 0\)/, 'the inbox badge must use class-based visibility');
+assert.match(tnSrc, /formsBadge\.classList\.toggle\('is-hidden', !nForms\)/, 'the application count badge must use class-based visibility');
+assert.ok(tnSrc.includes('panel.querySelector(\'[data-ns-task="messages"] [data-ns-task-badge]\')'),
   'the unread-message badge must stay scoped to the messages tile');
 assert.ok(html.includes('.ns-task-tile.ns-task-alert{'), 'the inbox tile keeps the pill attention cue');
-assert.match(html, /window\.aymAdminInboxCount = totalPending;\s*\n(?:\s*[^\n]*\n){0,3}\s*try \{ if \(window\.AYMPartyRequests && window\.AYMPartyRequests\.paintInboxBadge\)/,
+assert.match(tnSrc, /window\.aymAdminInboxCount = totalPending;\s*\n(?:\s*[^\n]*\n){0,3}\s*try \{ if \(window\.AYMPartyRequests && window\.AYMPartyRequests\.paintInboxBadge\)/,
   'the Cloud Sync peek must paint the tile count as soon as it knows it');
-assert.ok(html.includes("'|i:' + nsInboxCount"), 'the Home grid must re-render when the waiting count changes');
+assert.ok(tnSrc.includes("'|i:' + nsInboxCount"), 'the Home grid must re-render when the waiting count changes');
 console.log('PASS: Admin Party-request pill replaced by a Home task tile with the waiting count');
 
 /* "પેજ ખોલીએ / રીફ્રેશ કરીએ તો લેટેસ્ટ ડેટા આવી જાય" — the refresh path has to
    actually attempt a pull (again and again until it lands), must not need the Auto Sync
    switch for a read-only pull, and must name the reason out loud when it cannot. */
-assert.ok(html.includes('async function nsBootPull()'), 'the page-open pull must be its own retrying step');
-assert.ok(html.includes('if (nsBootTries++ < 8) { setTimeout(nsBootPull, 900); return false; }'),
+assert.ok(tnSrc.includes('async function nsBootPull()'), 'the page-open pull must be its own retrying step');
+assert.ok(tnSrc.includes('if (nsBootTries++ < 8) { setTimeout(nsBootPull, 900); return false; }'),
   'a busy moment must re-arm the attempt, not drop it');
-assert.ok(html.includes('pulled = await nsFullPull(true, true)'), 'the boot pull must force the read-only pull past Auto Sync, quietly');
-assert.ok(html.includes('async function nsFullPull(force, quiet)'), 'nsFullPull needs the quiet flag so a refresh does not toast');
-assert.match(html, /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/,
+assert.ok(tnSrc.includes('pulled = await nsFullPull(true, true)'), 'the boot pull must force the read-only pull past Auto Sync, quietly');
+assert.ok(tnSrc.includes('async function nsFullPull(force, quiet)'), 'nsFullPull needs the quiet flag so a refresh does not toast');
+assert.match(tnSrc, /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/,
   'a page open must schedule the pull at once');
-assert.ok(html.includes('else setTimeout(nsBootPull, 250);'), 'a late script must still pull when the DOM is ready');
+assert.ok(tnSrc.includes('else setTimeout(nsBootPull, 250);'), 'a late script must still pull when the DOM is ready');
 /* a bfcache restore re-arms the pull, and a Party phone arriving reads the
    ledger instead of the login-screen fetch (its poll cannot see a ledger save) */
-assert.match(html, /if \(ev && ev\.persisted\) \{ nsBootArm\(\); setTimeout\(function\(\)\{ if \(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\); \}, 120\); \}/, 
+assert.match(tnSrc, /if \(ev && ev\.persisted\) \{ nsBootArm\(\); setTimeout\(function\(\)\{ if \(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\); \}, 120\); \}/, 
   'a bfcache restore (back into the app) must re-arm the pull');
 assert.ok(!html.includes("setTimeout(function(){ nsAutoPullCheck(true); }, 900);"),
   'the old single-shot boot attempt must be gone');
-assert.ok(html.includes("if (!nsAdminOn() || window.aymPartyReadOnlyCloud) { nsClearCloudAttention(); return; }"),
+assert.ok(tnSrc.includes("if (!nsAdminOn() || window.aymPartyReadOnlyCloud) { nsClearCloudAttention(); return; }"),
   'the notice is Admin-side; a Party device must not be nagged');
-assert.ok(html.includes("id = 'aymSyncAttention'") && html.includes("setAttribute('role', 'alert')"),
+assert.ok(tnSrc.includes("id = 'aymSyncAttention'") && tnSrc.includes("setAttribute('role', 'alert')"),
   'the reason shows up as an alert strip with a stable id');
-const cloudAttentionUi = html.slice(html.indexOf('function nsSetCloudAttention(state, detail){'), html.indexOf('function nsClearCloudAttention(){'));
+const cloudAttentionUi = tnSrc.slice(tnSrc.indexOf('function nsSetCloudAttention(state, detail){'), tnSrc.indexOf('function nsClearCloudAttention(){'));
 assert.ok(cloudAttentionUi.length > 0 && !/\.style\./.test(cloudAttentionUi), 'cloud-attention UI uses stylesheet classes, not runtime inline styles');
 for (const selector of ['.aym-sync-attention__message', '.aym-sync-attention__action', '.aym-sync-attention__dismiss']) {
   assert.ok(html.includes(selector), 'cloud-attention stylesheet selector missing: ' + selector);
 }
-assert.ok(html.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
-assert.ok(html.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
+assert.ok(tnSrc.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
+assert.ok(tnSrc.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
 assert.ok(html.includes("&order=updated_at.desc&limit=1'"), 'the ledger read must take the newest row for the slot');
 /* …and a page that stays open is not left behind: the slow read-only check covers the
    Auto Sync-off device, and a boot pull that found the line busy retries once after a minute. */
-assert.ok(/setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(html),
+assert.ok(/setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(tnSrc),
   'the 60-second read-only check has to be wired');
-assert.ok(/if \(!nsSessionOn\(\) \|\| nsCloudEnabled\(\)\) return false;/.test(html),
+assert.ok(/if \(!nsSessionOn\(\) \|\| nsCloudEnabled\(\)\) return false;/.test(tnSrc),
   'the slow check must stay out of the way while the 3.5s peek is already running');
-assert.ok(/if \(!nsBootLateQueued\) \{[\s\S]{0,180}\}, 60000\);/.test(html),
+assert.ok(/if \(!nsBootLateQueued\) \{[\s\S]{0,180}\}, 60000\);/.test(tnSrc),
   'a boot pull that found syncing in progress retries once after 60 seconds');
 console.log('PASS: page open / refresh pulls the latest data, keeps pulling while the page is open, and names why it could not');
 
@@ -379,7 +384,7 @@ assert.ok(html.includes("if (window.aymPartyBackupBlocked() || !isAdmin()) retur
   'the backup-details modal (and its file-inspection route) is closed to Party too');
 assert.ok(!html.includes("nsTaskTile('backup', 'fa-cloud-arrow-down'"),
   "the Party home grid must have lost its બેકઅપ tile");
-assert.ok(html.includes("nsTaskTile('backup', 'fa-cloud-upload-alt'"), 'the Admin home grid keeps its backup tile');
+assert.ok(tnSrc.includes("nsTaskTile('backup', 'fa-cloud-upload-alt'"), 'the Admin home grid keeps its backup tile');
 const navBackupTag = (html.match(/<button[^>]*\bid="navBackup"[^>]*>/) || [''])[0];
 const navRestoreTag = (html.match(/<button[^>]*\bid="navRestore"[^>]*>/) || [''])[0];
 assert.ok(handlers.calls(handlers.codeOf(navBackupTag, ayHandlerTable), 'sidebarAction') &&
@@ -395,7 +400,7 @@ assert.ok(html.includes('id="aymBackupAdminOnlyNote"') && html.includes('body.ns
 assert.ok(html.includes('    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) return;\n    if (last && Date.now() - last < 7 * DAY) return;'),
   'the 7-day backup nag must stop on a Party device');
 assert.ok(html.includes("btns[0].onclick = null;"), 'the storage-full banner must not offer a backup button to Party');
-const partyGrid = html.slice(html.indexOf('  function nsPartyTasksSync(role){'), html.indexOf('  var nsHomeGridSig ='));
+const partyGrid = tnSrc.slice(tnSrc.indexOf('  function nsPartyTasksSync(role){'), tnSrc.indexOf('  var nsHomeGridSig ='));
 for (const leak of ['cloudBackup', 'cloudRestore', 'aymOpenBackupDetailsModal', "sidebarAction('backup')"])
   assert.ok(!partyGrid.includes(leak), 'the Party home grid must not reference ' + leak);
 console.log('PASS: Party devices cannot take a backup or restore from one; Admin keeps both');
@@ -472,7 +477,7 @@ assert.ok(editPartyFn.includes('window.nsFetchCloudRecord()') && /savedEmail !==
   'a successful push is not enough: the edited Party email must be read back from the cloud ledger before success is reported');
 assert.ok(editPartyFn.includes('window.nsSavePartyEmail(id, email)'),
   'if the generic merge push misses the email, the editor must retry it through a targeted snapshot write');
-const directPartyEmailSave = html.slice(html.indexOf('async function nsSavePartyEmail(partyId, email){'), html.indexOf('/* ---------- "ક્લાઉડ સાથે વાત થઈ નથી"'));
+const directPartyEmailSave = tnSrc.slice(tnSrc.indexOf('async function nsSavePartyEmail(partyId, email){'), tnSrc.indexOf('/* ---------- "ક્લાઉડ સાથે વાત થઈ નથી"'));
 assert.ok(directPartyEmailSave.includes("await nsPutCloudRecord(record, '', current.updatedAt)") && directPartyEmailSave.includes('nsBaseSave(verified.record)'),
   'the targeted Party email write must use snapshot CAS and update the verified sync base');
 assert.ok(editPartyFn.includes('ત્યાં સુધી OTP નહીં આવે') && editPartyFn.includes('OTP મંગાવશો નહીં'),
@@ -494,15 +499,15 @@ assert.ok(/<input type="password" id="loginPassword"[^>]*autocomplete="current-p
    screen on its own, ahead of the Admin-only gate, and says what it brought. */
 assert.ok(!/id="loginCloudPullLink"/.test(html),
   'the login card must not carry a manual cloud link — opening the page does it');
-const bootFn = (html.match(/  async function nsBootPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+const bootFn = (tnSrc.match(/  async function nsBootPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(bootFn.includes('nsLoginScreenPullAllowed()') && bootFn.indexOf('nsLoginScreenPullAllowed()') < bootFn.indexOf('if (!nsAdminOn())'),
   'the pre-login pull has to run ahead of the Admin gate, or a fresh device waits for a login');
-const allowFn = (html.match(/function nsLoginScreenPullAllowed\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+const allowFn = (tnSrc.match(/function nsLoginScreenPullAllowed\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(/get\('login'\) === 'party'\) return false;/.test(allowFn) && /dataset\.role === 'party'\) return false;/.test(allowFn) && /aymPartyReadOnlyCloud/.test(allowFn),
   'the gate stands down on the public QR, the Party tab and a Party cloud device — the Admin ledger is not their business');
 /* the pull is only worth having if the Admin tab actually triggers it: a fresh device
    opens on the Party tab, so tapping "Admin" has to re-arm the boot pull right there. */
-assert.ok(/window\.aymArmLoginScreenPull = function\(\)\{ try \{ nsBootArm\(\); nsBootPull\(\); \}/.test(html) &&
+assert.ok(/window\.aymArmLoginScreenPull = function\(\)\{ try \{ nsBootArm\(\); nsBootPull\(\); \}/.test(tnSrc) &&
   /if \(role === 'admin' && !\(typeof currentSession !== 'undefined' && currentSession\)\) window\.aymArmLoginScreenPull\(\);/.test(html),
   'tapping the Admin tab must re-arm the pre-login pull, not wait for a failed login');
 assert.ok(/if \(pulled && nsFreshBefore && nsFreshAfter && nsFreshBefore !== nsFreshAfter\)/.test(bootFn),
@@ -771,7 +776,7 @@ assert.match(beatSql, /set search_path = ''/, 'a security-definer trigger has to
 assert.match(beatSql, /enable row level security/, 'the beat table is read through row level security, like every other aym_ table');
 assert.match(beatSql, /references public\.aym_organizations\(id\) on delete cascade/, 'a beat belongs to exactly one organization');
 assert.ok(!/data jsonb/.test(beatSql), 'a beat carries ids, never a payload copy');
-const beatJs = (html.match(/var nsBeatSocket = null,[\s\S]*?async function nsPeekCloudNeedsPull/) || [''])[0];
+const beatJs = (tnSrc.match(/var nsBeatSocket = null,[\s\S]*?async function nsPeekCloudNeedsPull/) || [''])[0];
 assert.ok(beatJs.length > 3000, 'the beat client has to stay extractable from site/index.html by this guard');
 assert.match(beatJs, /\/realtime\/v1\/websocket\?apikey=/, 'the channel is the Supabase Realtime websocket endpoint');
 assert.match(beatJs, /table: 'aym_sync_beat'/, 'the subscription has to name the beat table, not a ledger table');
@@ -780,9 +785,9 @@ assert.ok(!/fetch\(|supabaseUpsert|nsSchedulePush|syncPushToCloud/.test(beatJs),
   'the wake-up signal may never write, push or fetch by itself - it only arms the existing pull');
 assert.match(beatJs, /readyState !== 1/, 'a socket that is not open must not be sent on');
 assert.match(beatJs, /nsBeatSeen/, 'the same beat twice must not pull the ledger twice');
-assert.match(html, /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\);/,
+assert.match(tnSrc, /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\);/,
   'the 3.5s peek is the fallback: a push channel may not replace it');
-assert.match(html, /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/,
+assert.match(tnSrc, /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/,
   'the read-only 60s check stays in place even with the channel on');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /\}, 3500\);/,
   'the Party poll stays as the fallback beside its own beat subscription - a push channel may not replace it');

@@ -5,6 +5,11 @@ const resource=require('./local-resource-loader.cjs');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  const html=fs.readFileSync('site/index.html','utf8');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js','utf8');
  const paModule=fs.readFileSync('site/modules/aym-v113.js','utf8');
  const editorOpenStart=paModule.indexOf('function editorOpen() {');
  const editorOpenEnd=paModule.indexOf('var prevStatus = {}',editorOpenStart);
@@ -103,8 +108,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   assert.match(html, /\.aympl-net-balance--neutral\s*\{\s*color:var\(--gray-500,#888277\)\s*\}/);
   assert.match(html, /\.aympl-net-balance--credit\s*\{\s*color:var\(--income,#0F7B3A\)\s*\}/);
   assert.match(html, /\.aympl-net-balance--due\s*\{\s*color:var\(--expense,#B13E3E\)\s*\}/);
-  assert.match(html, /'<div class="cloud-server-test-row"><button type="button" class="btn btn-secondary btn-sm" id="serverTestConnBtn">/);
-  assert.match(html, /<button type="button" class="btn btn-sm cloud-provider-test-button--spaced" id="ghTestConnBtn">/);
+  assert.match(tnSrc, /'<div class="cloud-server-test-row"><button type="button" class="btn btn-secondary btn-sm" id="serverTestConnBtn">/);
+  assert.match(tnSrc, /<button type="button" class="btn btn-sm cloud-provider-test-button--spaced" id="ghTestConnBtn">/);
   assert.doesNotMatch(html, /serverTestConnBtn[^<]{0,80}style=|ghTestConnBtn[^<]{0,80}style=/);
   assert.match(html, /\.cloud-server-test-row\s*\{\s*display:\s*flex;\s*gap:\s*8px;\s*flex-wrap:\s*wrap;\s*margin:\s*8px 0\s*\}/);
   assert.match(html, /\.cloud-provider-test-button--spaced\s*\{\s*margin-left:\s*6px\s*\}/);
@@ -210,7 +215,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const fixModuleSidebarSource=distModSrc.slice(distModSrc.indexOf('  function fixSidebarLabels()'),distModSrc.indexOf('  var PA =',distModSrc.indexOf('  function fixSidebarLabels()')));
   assert.doesNotMatch(fixModuleSidebarSource, /btn\.style\.display/);
   assert.match(fixModuleSidebarSource, /btn\.classList\.remove\('is-hidden'\)/);
-  const namespaceModuleRelabelSource=html.slice(html.indexOf('  function nsRelabelModules()'),html.indexOf("  if (typeof window.renderSidebarModules === 'function'",html.indexOf('  function nsRelabelModules()')));
+  const namespaceModuleRelabelSource=tnSrc.slice(tnSrc.indexOf('  function nsRelabelModules()'),tnSrc.indexOf("  if (typeof window.renderSidebarModules === 'function'",tnSrc.indexOf('  function nsRelabelModules()')));
   assert.doesNotMatch(namespaceModuleRelabelSource, /btn\.style\.display/);
   assert.match(namespaceModuleRelabelSource, /btn\.classList\.remove\('is-hidden'\)/);
   const cleanDistChromeSource=distModSrc.slice(distModSrc.indexOf('  function cleanDistChrome()'),distModSrc.indexOf('  function ensureBar('));
@@ -496,7 +501,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   assert.match(html, /\.settings-total-entries-count \{ font-size:\.5rem; color:var\(--gray-500\); margin-left:8px; font-family:var\(--font\); \}/);
   assert.match(html, /<div class="modal-overlay is-hidden" id="quickPartyModal" role="dialog" aria-modal="true" aria-label="નવી પાર્ટી">/);
   assert.match(html, /<div class="modal-overlay is-hidden" id="quickCategoryModal" role="dialog" aria-modal="true" aria-label="નવી કેટેગરી"><div class="modal quick-category-modal-dialog">/);
-  assert.match(html, /function nsOpenModalEl\(\)\{[\s\S]*?!m\.classList\.contains\('is-hidden'\) && getComputedStyle\(m\)\.display !== 'none'[\s\S]*?\n  \}/);
+  assert.match(tnSrc, /function nsOpenModalEl\(\)\{[\s\S]*?!m\.classList\.contains\('is-hidden'\) && getComputedStyle\(m\)\.display !== 'none'[\s\S]*?\n  \}/);
   assert.doesNotMatch(html, /m\.style\.display === 'flex' \|\| getComputedStyle\(m\)\.display === 'flex'/);
   assert.match(html, /\.quick-category-modal-dialog \{ max-width:380px; \}/);
   assert.match(html, /<div class="modal-overlay is-hidden" id="joinQrModal" role="dialog" aria-modal="true" data-aym-click="3428ca53">/);
@@ -599,7 +604,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
      set the single html source had before extraction. */
   assert.match(html, /<script id="one-provider-2026" src="\.\/modules\/one-provider-2026\.js">/);
   assert.match(html, /<script id="supabase-primary-github-backup-v1282" src="\.\/modules\/supabase-github-backup\.js">/);
-  const cloudSrc = html + '\n' + fs.readFileSync('site/modules/one-provider-2026.js','utf8') + '\n' + fs.readFileSync('site/modules/supabase-github-backup.js','utf8');
+  const cloudSrc = html + '\n' + fs.readFileSync('site/modules/one-provider-2026.js','utf8') + '\n' + fs.readFileSync('site/modules/supabase-github-backup.js','utf8') + '\n' + tnSrc.slice(tnSrc.indexOf('\n')+1);
   assert.match(cloudSrc, /row\.classList\.toggle\('is-hidden', own !== p\)/);
   assert.match(cloudSrc, /if \(el\) el\.classList\.add\('is-hidden'\);/);
   assert.match(cloudSrc, /blk\.className = 'cloud-config-shell is-hidden';/);
@@ -1304,8 +1309,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const layerStepSource=escStepsSource.slice(layerStepStart,escStepsSource.indexOf('function stepSheet()',layerStepStart));
   assert.match(layerStepSource,/root\.classList\.add\('is-hidden'\)/);
   assert.doesNotMatch(layerStepSource,/root\.style\.display/);
-  const genericModalCloseStart=html.indexOf('function nsCloseModalEl(m)');
-  const genericModalCloseSource=html.slice(genericModalCloseStart,html.indexOf('/* ---------- Mobile full-screen pages',genericModalCloseStart));
+  const genericModalCloseStart=tnSrc.indexOf('function nsCloseModalEl(m)');
+  const genericModalCloseSource=tnSrc.slice(genericModalCloseStart,tnSrc.indexOf('/* ---------- Mobile full-screen pages',genericModalCloseStart));
   assert.match(genericModalCloseSource,/m\.classList\.add\('is-hidden'\)/);
   assert.doesNotMatch(genericModalCloseSource,/m\.style\.display/);
   /* aymMobileBack moved out of index.html into modules/aym122.js (first

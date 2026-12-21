@@ -35,6 +35,11 @@ function assert(condition, message) {
 }
 
 const html = read('site/index.html');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + read('site/modules/ns2026-topnav-js.js');
 const rootHtml = read('index.html');
 const syncChrome = html.slice(html.indexOf('LedgerFeatures.shell.syncPartyChrome = function'),
   html.indexOf('LedgerFeatures.shell.switchView = function'));
@@ -47,7 +52,7 @@ check('એકાઉન્ટ ટૅબ એડમિનની છે — પા�
     'Party role must not set inline visibility styles on the account tabs');
   assert(html.includes('body.ns2026 .ws-pagebar #accountTabsHome.is-hidden{display:none!important}'),
     'the hidden class must beat the mobile layout display rule');
-  assert(html.includes("accTabs.classList.toggle('is-hidden', !(home && home.classList.contains('active')));"),
+  assert(tnSrc.includes("accTabs.classList.toggle('is-hidden', !(home && home.classList.contains('active')));"),
     'account tabs must use the shared hidden class outside Home');
   assert(/document\.body\.classList\.toggle\('aym-party-session', !admin\)/.test(syncChrome),
     'the decision must also reach the stylesheet as a body class');
@@ -64,9 +69,9 @@ check('એકાઉન્ટ ટૅબ એડમિનની છે — પા�
 });
 
 check('ડોકના role આધારિત બટનો class થી દેખાય/છુપાય', () => {
-  const from = html.indexOf('function nsDockSync(){');
-  const to = html.indexOf('/* ---------- Party dashboard:', from);
-  const source = html.slice(from, to);
+  const from = tnSrc.indexOf('function nsDockSync(){');
+  const to = tnSrc.indexOf('/* ---------- Party dashboard:', from);
+  const source = tnSrc.slice(from, to);
   assert(from >= 0 && to > from, 'dock sync function missing');
   assert(source.includes("addDockBtn.classList.toggle('is-hidden', !canAddEntry)"), 'Add-entry dock button must use the shared hidden class');
   assert(source.includes("mod.classList.toggle('is-hidden', !show)") && source.includes("msg.classList.toggle('is-hidden', !show)"), 'Party dock navigation buttons must use the shared hidden class');

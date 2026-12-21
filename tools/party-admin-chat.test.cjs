@@ -39,6 +39,11 @@ function assert(condition, message) {
 }
 
 const html = read('site/index.html');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + read('site/modules/ns2026-topnav-js.js');
 const rootHtml = read('index.html');
 const requests = read('site/party-requests.js');
 const loadBody = html.slice(html.indexOf('LedgerFeatures.messages.loadMessages = function () {'),
@@ -125,7 +130,7 @@ check('એડમિનને પાર્ટીની હિલચાલ ૪ સ
   assert(/function adminLiveTick\(force\)/.test(requests) && /now - adminLiveAt < 4000/.test(requests),
     'the Admin half must tick every four seconds and only on a change');
   assert(/window\.aymAdminPartyBeat = function \(force\)/.test(requests), 'the beat must reach it');
-  assert(/window\.aymAdminPartyBeat\(true\)/.test(html), 'a realtime ring must refresh immediately');
+  assert(/window\.aymAdminPartyBeat\(true\)/.test(tnSrc), 'a realtime ring must refresh immediately');
   assert(/window\.aymRefreshPartyReqFeed = function \(force\)/.test(html), 'an open conversation must be redrawn');
   return 'live for the Admin';
 });
@@ -256,8 +261,8 @@ check('એડમિને અરજી ખોલે ત્યારે ભરે
 });
 
 check('પાર્ટી પોતાની મોકલેલી અરજી ડેસબોર્ડ પર જ જુએ, અને નિર્ણય કોણે કર્યો એ પણ', () => {
-  assert(/if \(window\.aymPartyReadOnlyCloud\) html \+= nsTaskTile\('myForms'/.test(html), 'the dashboard has a tile for his own applications');
-  assert(/act === 'myForms'.*showMyStatus/.test(html), 'and the tile opens that list');
+  assert(/if \(window\.aymPartyReadOnlyCloud\) html \+= nsTaskTile\('myForms'/.test(tnSrc), 'the dashboard has a tile for his own applications');
+  assert(/act === 'myForms'.*showMyStatus/.test(tnSrc), 'and the tile opens that list');
   const deliver = requests.slice(requests.indexOf('window.aymprDeliverPartyForm = function'), requests.indexOf('Never run the local Admin ledger save'));
   assert(deliver.includes('showPartyMyStatus()'), 'a form just sent must land on the list, not on a silent home screen');
   const cloud = read('site/party-cloud.js');
@@ -282,7 +287,7 @@ check('એડમિન પોતાના ભરોસાપાત્ર સભ�
     assert(cloud.includes('api.' + fn), fn + ' must exist');
   });
   assert(/window\.aymReviewerOpen = showReviewerInbox;/.test(requests), 'and the reviewer gets a screen');
-  assert(/if \(window\.aymPartyCanReview\) html \+= nsTaskTile\('reviewForms'/.test(html), 'the tile appears only when the server said so');
+  assert(/if \(window\.aymPartyCanReview\) html \+= nsTaskTile\('reviewForms'/.test(tnSrc), 'the tile appears only when the server said so');
   assert(/data-open-reviewers/.test(requests), 'the Admin has the appointment screen');
   const screen = requests.slice(requests.indexOf('async function showReviewerInbox('), requests.indexOf('window.aymReviewerOpen = showReviewerInbox;'));
   assert(!screen.includes('openApplicationInLedger'), 'a reviewer decides; the ledger entry stays the Admin\'s work');
