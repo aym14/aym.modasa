@@ -552,8 +552,13 @@ assert.ok(lookASource.includes("li.classList.toggle('is-hidden', !show)") && !ht
   'settings member filters must hide list items with the shared hidden class');
 assert.ok(lookASource.includes("oldSearch.classList.add('is-hidden')") && lookASource.includes("oldCount.classList.add('is-hidden')"),
   'superseded Party settings search elements must be hidden by class');
-const updateDotPaintStart=html.indexOf('function paint() {',html.indexOf('function dotNode(create)'));
-const updateDotPaintSource=html.slice(updateDotPaintStart,html.indexOf('/* ---------- 4. ક્યારે ક્યારે તપાસવું ---------- */',updateDotPaintStart));
+/* The update-dot painter moved into modules/la-dynamic-badges.js (monolith
+   extraction slice 14): assert the wiring, then slice the module source. */
+assert.ok(html.includes('<script id="la-dynamic-badges" src="./modules/la-dynamic-badges.js">'),
+  'la-dynamic-badges module must stay wired into the page');
+const badgeSource=fs.readFileSync('site/modules/la-dynamic-badges.js','utf8');
+const updateDotPaintStart=badgeSource.indexOf('function paint() {',badgeSource.indexOf('function dotNode(create)'));
+const updateDotPaintSource=badgeSource.slice(updateDotPaintStart,badgeSource.indexOf('/* ---------- 4. ક્યારે ક્યારે તપાસવું ---------- */',updateDotPaintStart));
 assert.ok(updateDotPaintSource.includes("d.classList.toggle('on', v.has)"), 'update badge visibility must use the on class');
 assert.ok(!updateDotPaintSource.includes('d.style.removeProperty(\'display\')'), 'update badge must not mutate inline display');
 assert.ok(html.includes("!el.classList.contains('is-hidden') && getComputedStyle(el).display !== 'none'") && html.includes("!child.classList.contains('is-hidden') && getComputedStyle(child).display !== 'none'"),

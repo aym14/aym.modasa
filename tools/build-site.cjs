@@ -9,6 +9,9 @@ const files = [
   'index.html', 'sw.js', 'manifest.json', 'licensing-config.json',
   'admin-account-recovery.js', 'party-cloud.js', 'party-mobile-email-login.js',
   'party-requests.js', 'push-notify.js', 'vendor/js/jspdf.umd.min.js', 'modules/aym-v113.js', 'modules/guarantor-atomic-core.js', 'modules/aym122.js', 'modules/print-js.js', 'modules/aym123.js', 'modules/esc-steps.js', 'modules/ledger-print-function.js', 'modules/excel-import-js.js', 'modules/aym-pagebar-actions.js', 'modules/look-a.js', 'modules/aym128.js', 'modules/login-language-qr.js', 'modules/aym-mobile-compatibility.js', 'modules/aym-member-fee-engine.js', 'modules/settings-q.js', 'modules/settings-s.js', 'modules/settings-t.js',
+ 'modules/ns2026-enhancer.js', 'modules/ns-mobile-fixpack.js', 'modules/la-dynamic-badges.js',
+ 'modules/ledger-print-relax.js', 'modules/aym-version-js.js', 'modules/settings-home-search-language.js',
+ 'modules/responsive-v1-2-17.js',
   'icons/app-icon-192.png', 'icons/app-icon-512.png', 'icons/app-icon-maskable-512-v202.png',
 ];
 for (const rel of files) {
