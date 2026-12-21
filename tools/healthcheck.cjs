@@ -607,8 +607,14 @@ assert.ok(escPillSource.includes("chip.className = 'la-esc-chip'") && escPillSou
 assert.ok(!escPillSource.includes('.style.'), 'Escape status chip must not use inline styles');
 assert.ok(/\.la-esc-chip\.is-visible\s*\{[^}]*opacity:\s*1;/.test(html) && html.includes('.la-esc-chip__key'),
   'Escape status chip animation and key label must be stylesheet-backed');
-const printIsolationStart=html.indexOf('function isolatePrintRoot(root)');
-const printIsolationSource=html.slice(printIsolationStart,html.indexOf('window.ledgerPrintIsolate=isolatePrintRoot',printIsolationStart));
+/* isolatePrintRoot moved out of index.html into
+   modules/ledger-print-function.js (monolith extraction slice 5): assert the
+   wiring, then slice the module source. */
+assert.ok(html.includes('<script id="ledger-print-function" src="./modules/ledger-print-function.js">'),
+  'ledger-print-function module must stay wired into the page');
+const ledgerPrintSource=fs.readFileSync('site/modules/ledger-print-function.js','utf8');
+const printIsolationStart=ledgerPrintSource.indexOf('function isolatePrintRoot(root)');
+const printIsolationSource=ledgerPrintSource.slice(printIsolationStart,ledgerPrintSource.indexOf('window.ledgerPrintIsolate=isolatePrintRoot',printIsolationStart));
 assert.ok(printIsolationSource.includes("el.classList.add('is-hidden')") && printIsolationSource.includes("if(!rec.wasClassHidden) el.classList.remove('is-hidden')"),
   'print isolation must hide sibling chrome with a restorable hidden class');
 assert.ok(!printIsolationSource.includes("setProperty('display','none'"), 'print isolation must not add inline display visibility');

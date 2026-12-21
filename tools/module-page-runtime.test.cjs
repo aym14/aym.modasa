@@ -47,9 +47,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  assert.ok(updateBarSource.includes("bar.classList.add('au-quiet')"));
  assert.doesNotMatch(updateBarSource,/bar\.style\.pointerEvents/);
  assert.match(html,/#aymUpdateBar\.au-quiet\s*\{\s*pointer-events:none\s*\}/);
- const printPolishStart=html.indexOf('function polishPrintClone(clone){');
- const printPolishEnd=html.indexOf('function exactLabelPass(clone){',printPolishStart);
- const printPolishSource=html.slice(printPolishStart,printPolishEnd);
+  /* polishPrintClone/exactLabelPass moved into
+     modules/ledger-print-function.js (monolith extraction slice 5). */
+  assert.match(html,/<script id="ledger-print-function" src="\.\/modules\/ledger-print-function\.js">/);
+  const ledgerPrintSource=fs.readFileSync('site/modules/ledger-print-function.js','utf8');
+  const printPolishStart=ledgerPrintSource.indexOf('function polishPrintClone(clone){');
+  const printPolishEnd=ledgerPrintSource.indexOf('function exactLabelPass(clone){',printPolishStart);
+ const printPolishSource=ledgerPrintSource.slice(printPolishStart,printPolishEnd);
  for (const cls of ['print-no-bottom-border','print-no-repeating-background','print-numeric-cell']) assert.ok(printPolishSource.includes("classList.add('"+cls+"')"));
  assert.doesNotMatch(printPolishSource,/\.style\./);
  assert.match(html,/\.print-no-bottom-border\s*\{\s*border-bottom:0!important\s*\}/);

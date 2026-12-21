@@ -11,8 +11,13 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   await wait(4500);
   const source=fs.readFileSync('site/index.html','utf8');
   assert.equal((source.match(/class="report-total-row"/g)||[]).length,2);
-  assert.ok(source.includes("return '<tr'+(_pend?' class=\"ledger-print-entry-pending\"':'')+'><td>'+"));
-  assert.match(source, /wrapD\.innerHTML='<table class="ledger-print-entry-table"><thead>/);
+  /* The print row/table builders moved into
+     modules/ledger-print-function.js (monolith extraction slice 5): check the
+     module source for them; report-total-row markup and CSS stay in the page. */
+  assert.match(source,/<script id="ledger-print-function" src="\.\/modules\/ledger-print-function\.js">/);
+  const ledgerPrintSource=fs.readFileSync('site/modules/ledger-print-function.js','utf8');
+  assert.ok(ledgerPrintSource.includes("return '<tr'+(_pend?' class=\"ledger-print-entry-pending\"':'')+'><td>'+"));
+  assert.match(ledgerPrintSource, /wrapD\.innerHTML='<table class="ledger-print-entry-table"><thead>/);
   assert.match(source, /\.ledger-print-entry-table\s*\{\s*width:\s*100%;\s*border-collapse:\s*collapse;\s*font-size:\s*\.6rem;\s*\}/);
   assert.match(source, /\.ledger-print-entry-pending\s*\{\s*color:\s*#9A6A00;\s*\}/);
   assert.doesNotMatch(source, /_pend\?' style="color:#9A6A00;"/);

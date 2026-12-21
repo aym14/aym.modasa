@@ -187,7 +187,10 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   assert.ok(!gcTermsBody.classList.contains('is-hidden'));
   w.toggleGcTerms();
   assert.ok(gcTermsBody.classList.contains('is-hidden'));
-  assert.match(html, /clone\.querySelectorAll\('#lfTermsBody,#gcTermsBody'\)\.forEach\(function\(el\)\{el\.classList\.remove\('is-hidden'\);\}\);/);
+  /* The clone terms cleanup lives in modules/ledger-print-function.js since
+     monolith extraction slice 5 — assert the wiring, then match the module. */
+  assert.match(html,/<script id="ledger-print-function" src="\.\/modules\/ledger-print-function\.js">/);
+  assert.match(fs.readFileSync('site/modules/ledger-print-function.js','utf8'), /clone\.querySelectorAll\('#lfTermsBody,#gcTermsBody'\)\.forEach\(function\(el\)\{el\.classList\.remove\('is-hidden'\);\}\);/);
   const gcDeleteButton=d.getElementById('btnGcDelete');
   assert.ok(gcDeleteButton && gcDeleteButton.classList.contains('is-hidden') && !gcDeleteButton.hasAttribute('style'));
   assert.match(Array.from(d.querySelectorAll('style')).map(style=>style.textContent).join('\n'), /\.loan-info-grid\.loan-info-grid-three-column\s*\{\s*grid-template-columns:\s*1fr 1fr 1fr\s*\}/);

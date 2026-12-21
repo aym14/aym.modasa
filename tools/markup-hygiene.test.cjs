@@ -109,8 +109,13 @@ check('ledger print layout does not repeat identical masthead and photo-box decl
 });
 
 check('official print logo sizing comes from print CSS, not generated style attributes', () => {
-  const start = html.indexOf('function stampLogoOnForm(');
-  const end = html.indexOf('function prepareLoanFormPrint(', start);
+  /* stampLogoOnForm moved into modules/ledger-print-function.js (monolith
+     extraction slice 5): assert the wiring, then slice the module source. */
+  assert(html.includes('<script id="ledger-print-function" src="./modules/ledger-print-function.js">'),
+    'the ledger-print-function module must stay wired into the page');
+  const ledgerPrint = fs.readFileSync('site/modules/ledger-print-function.js', 'utf8');
+  const start = ledgerPrint.indexOf('function stampLogoOnForm(');
+  const end = ledgerPrint.indexOf('function prepareLoanFormPrint(', start);
   assert(start >= 0 && end > start, 'the official-form logo stamping function must stay');
   const stamp = html.slice(start, end);
   assert(!/\.style\b|setAttribute\(['\"]style['\"]/.test(stamp), 'print-logo stamping must not generate inline style attributes');
