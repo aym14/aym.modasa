@@ -84,7 +84,12 @@ const partyPasswordAuth = fs.readFileSync('supabase/functions/party-password-aut
 assert.match(partyPasswordAuth, /findTarget\(url, serviceKey, mobile\)/, 'Party password login must resolve the registered mobile server-side');
 assert.match(partyPasswordAuth, /findTargetByEmail\(url, serviceKey, email\)/, 'the Party email/password screen must resolve a unique registered email server-side');
 assert.match(partyPasswordAuth, /if \(!mobile && targets\.length !== 1\)/, 'shared Party email addresses must not select an arbitrary account');
-assert.match(html, /if \(editor && ownerIsEditor\) continue;/, 'full-screen Party form actions must remain inside the editor overlay');
+/* The pagebar relocation guard moved into
+   modules/aym-pagebar-actions.js (monolith extraction slice 7): assert the
+   wiring, then match the module source. */
+assert.ok(html.includes('<script id="aym-pagebar-actions-v1-2-26" src="./modules/aym-pagebar-actions.js">'),
+  'aym-pagebar-actions module must stay wired into the page');
+assert.match(fs.readFileSync('site/modules/aym-pagebar-actions.js', 'utf8'), /if \(editor && ownerIsEditor\) continue;/, 'full-screen Party form actions must remain inside the editor overlay');
 assert.match(html, /ફોટો અહીં અપલોડ કરો/, 'loan photo upload instructions must use the correct Gujarati label');
 assert.match(html, /if \(node\) node\.textContent = typeof window\.aymTranslate === 'function' \? window\.aymTranslate\(value\) : value;/, 'dynamic guarantor declaration text must follow the selected language');
 assert.ok(html.includes('guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace('), 'English guarantor declaration must avoid a duplicated subject');
