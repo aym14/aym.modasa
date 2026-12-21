@@ -582,10 +582,17 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   assert.match(html, /<div id="supabaseConfigBlock" class="cloud-config-shell is-hidden">/);
   assert.match(html, /<div id="jsonbinConfigBlock" class="cloud-config-shell is-hidden">/);
   assert.match(html, /\.cloud-config-shell \{ display:none!important; \}/);
-  assert.match(html, /row\.classList\.toggle\('is-hidden', own !== p\)/);
-  assert.match(html, /if \(el\) el\.classList\.add\('is-hidden'\);/);
-  assert.match(html, /blk\.className = 'cloud-config-shell is-hidden';/);
-  assert.doesNotMatch(html, /(?:row|jb|sb|blk)\.style\.(?:display|setProperty|removeProperty)/);
+  /* The cloud-config provider rows moved into modules/one-provider-2026.js
+     and modules/supabase-github-backup.js (monolith extraction slice 15):
+     assert the wiring, then check the page + both modules — the same content
+     set the single html source had before extraction. */
+  assert.match(html, /<script id="one-provider-2026" src="\.\/modules\/one-provider-2026\.js">/);
+  assert.match(html, /<script id="supabase-primary-github-backup-v1282" src="\.\/modules\/supabase-github-backup\.js">/);
+  const cloudSrc = html + '\n' + fs.readFileSync('site/modules/one-provider-2026.js','utf8') + '\n' + fs.readFileSync('site/modules/supabase-github-backup.js','utf8');
+  assert.match(cloudSrc, /row\.classList\.toggle\('is-hidden', own !== p\)/);
+  assert.match(cloudSrc, /if \(el\) el\.classList\.add\('is-hidden'\);/);
+  assert.match(cloudSrc, /blk\.className = 'cloud-config-shell is-hidden';/);
+  assert.doesNotMatch(cloudSrc, /(?:row|jb|sb|blk)\.style\.(?:display|setProperty|removeProperty)/);
   assert.match(html, /class="auto-sync-toggle settings-cloud-github-backup-toggle"><input type="checkbox" id="githubBackupEnabled"/);
   assert.match(html, /\.settings-cloud-github-backup-toggle \{ margin:8px 0 12px; \}/);
   assert.equal((html.match(/class="action-row settings-cloud-auth-actions" data-cloud-owner="supabase"/g)||[]).length,2);
