@@ -7,6 +7,18 @@ const cloud = fs.readFileSync('site/party-cloud.js', 'utf8');
 const source = fs.readFileSync('site/sw.js', 'utf8');
 const urls = [...html.matchAll(/src="(\.\/[^"\s]+\.js\?v=[^"]+)"/g), ...cloud.matchAll(/script\.src='(\.\/party-requests\.js\?v=[^']+)'/g)].map(m => m[1]);
 assert.equal(urls.length, 5, 'all versioned app scripts must be identified');
+/* Plain (unversioned) local script tags must be in APP_SHELL too: install
+   only force-fetches paths it knows, so a module left out of the shell is
+   simply missing in the installed app's offline copy. Each monolith-extraction
+   slice adds one plain script tag, so this check rides along with all of them. */
+const plainSrcs = [...html.matchAll(/<script[^>]*\ssrc="(\.\/[^"?]+\.js)"/g)].map(m => m[1]);
+assert.ok(plainSrcs.length >= 4, 'expected the four plain local script tags, got: ' + plainSrcs.join(', '));
+const shellStart = source.indexOf('APP_SHELL = [');
+assert.ok(shellStart > 0, 'APP_SHELL must exist in sw.js');
+const shellText = source.slice(shellStart, source.indexOf('];', shellStart));
+for (const src of plainSrcs) {
+  assert.ok(shellText.includes(`'${src}'`), `APP_SHELL must precache the plain script ${src}`);
+}
 assert.match(html, /__AYM_SINGLE_FILE_NO_SW = !\/\^https\?:\$\//, 'only hosted apps may register the worker');
 assert.match(html, /<link rel="manifest" href="\.\/manifest\.json\?v=1\.2\.205">/, 'the updated manifest gets a fresh URL');
 assert.match(source, /\.\/manifest\.json\?v=1\.2\.205/, 'the versioned manifest is precached');

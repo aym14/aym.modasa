@@ -558,9 +558,13 @@ const partyFullscreenSource=html.slice(partyFullscreenStart,partyFullscreenEnd);
 assert.ok(partyFullscreenSource.includes("el && !el.classList.contains('is-hidden') && getComputedStyle(el).display !== 'none'"),
   'Party fullscreen editor visibility must query class/computed display');
 assert.ok(!partyFullscreenSource.includes('el.style.display'), 'Party fullscreen editor visibility must not depend on inline display');
-const signFieldsStart=html.indexOf('function buildSignFields()');
-const signFieldsEnd=html.indexOf('/* ================= મોબાઇલ એન્ટ્રી કાર્ડ',signFieldsStart);
-const signFieldsSource=html.slice(signFieldsStart,signFieldsEnd);
+/* buildSignFields moved out of index.html into modules/aym123.js (monolith
+   extraction slice 3): slice it there, and assert the wiring too. */
+assert.match(html,/<script id="aym123-js" src="\.\/modules\/aym123\.js">/);
+const aym123Source=fs.readFileSync('site/modules/aym123.js','utf8');
+const signFieldsStart=aym123Source.indexOf('function buildSignFields()');
+const signFieldsEnd=aym123Source.indexOf('/* ================= મોબાઇલ એન્ટ્રી કાર્ડ',signFieldsStart);
+const signFieldsSource=aym123Source.slice(signFieldsStart,signFieldsEnd);
 assert.ok(signFieldsSource.includes("hint.className='pcs-sign-hint'") && !signFieldsSource.includes('hint.style.cssText'),
   'print signature hint styling must use its stylesheet class');
 assert.ok(signFieldsSource.includes('class="pcs-sign-field-label"') && signFieldsSource.includes('class="pcs-sign-field-input"') && !/style=/.test(signFieldsSource),

@@ -207,16 +207,24 @@ check('root and site copies are byte-identical', () => {
 
 /* ------------------------------------------------------------------ 9. one version everywhere */
 
-check('the version is 1.2.205 in every mouth', () => {
-  assert(pkg.version === '1.2.205', 'package.json says ' + pkg.version);
-  assert(/var APP = \{ version: '1\.2\.205', code: 205 \};/.test(html), 'APP version/code not bumped');
+check('the version is the same in every mouth', () => {
+  /* No literal version here on purpose: a release must not have to edit this
+     test. package.json is the source of truth; every other mouth has to agree
+     with it (that is what used to break — a chip sixteen releases behind). */
+  const rx = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const v = rx(pkg.version);
+  const patch = Number(pkg.version.split('.')[2]);
+  const app = /var APP = \{ version: '([^']+)', code: (\d+) \};/.exec(html);
+  assert(app, 'the APP declaration is missing');
+  assert(app[1] === pkg.version, 'APP says ' + app[1] + ' but package.json says ' + pkg.version);
+  assert(Number(app[2]) === patch, 'APP code must equal the patch number, got ' + app[2]);
   const reported = JSON.parse(html.match(/<script type="application\/json" id="aymVersionJson">([\s\S]*?)<\/script>/)[1]);
   assert(reported.version === pkg.version, 'aymVersionJson version does not match package.json');
-  assert(Number(reported.code) === Number(pkg.version.split('.')[2]), 'aymVersionJson code must equal the patch number');
+  assert(Number(reported.code) === patch, 'aymVersionJson code must equal the patch number');
   assert(Number(reported.versionCode) === Number(reported.code), 'versionCode must equal code');
-  assert((html.match(/> v1\.2\.205<\/span>/g) || []).length >= 2, 'the version chips are not bumped');
-  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.205-[^']+'/.test(sw), 'the service worker cache must be bumped when the app shell changes');
-  assert(/v1\.2\.205/.test(sw.slice(0, 400)), 'the service worker note is not updated');
+  assert((html.match(new RegExp('> v' + v + '<\\/span>', 'g')) || []).length >= 2, 'the version chips must carry v' + pkg.version);
+  assert(new RegExp("CACHE_NAME = CACHE_PREFIX \\+ 'v" + v + "-[^']+'").test(sw), 'the service worker cache must carry v' + pkg.version);
+  assert(sw.slice(0, 400).includes('v' + pkg.version), 'the service worker note is not updated');
 });
 
 /* ------------------------------------------------------------------ summary */

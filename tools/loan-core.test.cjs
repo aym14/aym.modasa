@@ -81,7 +81,8 @@ const core = sb.AYMLoanCore;
 
 check('the core ships and says which release it is', () => {
   assert(core, 'window.AYMLoanCore was not created');
-  assert(core.version === '1.2.205', 'the core does not name its release: ' + core.version);
+  const pkg = JSON.parse(read('package.json'));
+  assert(core.version === pkg.version, 'the core says ' + core.version + ' but package.json says ' + pkg.version);
   return core.version;
 });
 
@@ -621,7 +622,7 @@ check('both copies of each file are one file', () => {
 
 check('npm test runs this file', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert(/loan-core\.test\.cjs/.test(pkg.scripts.test), 'the new guard is not wired into npm test');
+  assert(/loan-core\.test\.cjs/.test(pkg.scripts['test:all'] || pkg.scripts.test), 'the new guard is not wired into npm test');
   return 'wired in';
 });
 

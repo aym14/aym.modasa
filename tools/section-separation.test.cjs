@@ -169,7 +169,7 @@ check('6. Root and site/ files stay byte-identical and wired into npm test', () 
   assert.strictEqual(read('party-requests.js'), requests, 'party-requests.js and site/party-requests.js must match');
   assert.strictEqual(read('modules/aym-v113.js'), v113, 'modules/aym-v113.js and site/modules/aym-v113.js must match');
   const pkg = JSON.parse(read('package.json'));
-  assert(String(pkg.scripts.test || '').includes('section-separation.test.cjs'), 'package.json must run tools/section-separation.test.cjs');
+  assert(String(pkg.scripts['test:all'] || pkg.scripts.test || '').includes('section-separation.test.cjs'), 'package.json must run tools/section-separation.test.cjs');
   return 'mirrored & wired';
 });
 

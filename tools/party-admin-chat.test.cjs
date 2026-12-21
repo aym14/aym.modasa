@@ -352,7 +352,7 @@ check('root અને site — બંને પાનાં/મોડ્યુ�
 
 check('package.json આ ફાઇલ npm test માં ચલાવે છે', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert(String((pkg.scripts && pkg.scripts.test) || '').includes('party-admin-chat.test.cjs'),
+  assert(String((pkg.scripts && (pkg.scripts['test:all'] || pkg.scripts.test)) || '').includes('party-admin-chat.test.cjs'),
     'npm test does not run tools/party-admin-chat.test.cjs');
   return 'wired into npm test';
 });

@@ -381,7 +381,7 @@ check('a Party written in English is stored in capitals, and a Gujarati name is 
 check('package.json runs this file as part of npm test', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert(
-    String(pkg.scripts && pkg.scripts.test || '').includes('sql-authorization.test.cjs'),
+    String(pkg.scripts && (pkg.scripts['test:all'] || pkg.scripts.test) || '').includes('sql-authorization.test.cjs'),
     'npm test does not run tools/sql-authorization.test.cjs'
   );
   return 'wired into npm test';

@@ -87,7 +87,7 @@ check('root અને site — બંને પાનાંમાં એક જ 
 check('package.json આ ફાઇલ npm test માં ચલાવે છે', () => {
   const pkg = JSON.parse(read('package.json'));
   assert(
-    String((pkg.scripts && pkg.scripts.test) || '').includes('party-sync-dot.test.cjs'),
+    String((pkg.scripts && (pkg.scripts['test:all'] || pkg.scripts.test)) || '').includes('party-sync-dot.test.cjs'),
     'npm test does not run tools/party-sync-dot.test.cjs'
   );
   return 'wired into npm test';

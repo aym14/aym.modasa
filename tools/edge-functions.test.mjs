@@ -10,6 +10,8 @@ let sentOtp = 0;
 let accountExists = false;
 let isAdminMember = true;
 let fast2smsCalls = 0;
+let webhookCalls = 0;
+let lastWebhookOpts = null;
 let regRpcCalls = 0;
 let regRpcBodies = [];
 let otpFirstAttempt422 = false;
@@ -47,6 +49,11 @@ globalThis.fetch = async (u, opts = {}) => {
   if (u.includes('fast2sms.com/dev/bulkV2')) {
     fast2smsCalls++;
     return new Response(JSON.stringify({ return: true }));
+  }
+  if (u.includes('sms.example.test')) {
+    webhookCalls++;
+    lastWebhookOpts = opts;
+    return new Response('{}');
   }
   if (purgeFixture) {
     const P = purgeFixture;
@@ -417,7 +424,30 @@ env.FAST2SMS_API_KEY = 'f2s-secret';
 r = await post(h, { to: '+919999999999', message: 'Receipt #1' }, { authorization: 'Bearer t' });
 assert.equal(r.status, 200, 'entry-sms dispatches via configured Fast2SMS key');
 assert.equal(fast2smsCalls, 1);
-console.log('PASS: entry-sms (Admin auth, unconfigured notice, Fast2SMS dispatch)');
+
+// webhook rules — the same ones the self-hosted server enforces (server/index.mjs).
+env.AYM_SMS_PROVIDER = 'webhook';
+env.AYM_SMS_WEBHOOK_URL = 'http://sms.example.test/collect';
+r = await post(h, { to: '+919999999999', message: 'Receipt #2' }, { authorization: 'Bearer t' });
+assert.equal(r.status, 503, 'entry-sms must refuse a plain-HTTP webhook exactly like the self-hosted server');
+assert.equal(webhookCalls, 0, 'the HTTP destination must not be dialled');
+assert.equal((await r.json()).error, 'sms_provider_not_configured');
+
+env.AYM_SMS_WEBHOOK_URL = 'https://user:pass@sms.example.test/collect';
+r = await post(h, { to: '+919999999999', message: 'Receipt #3' }, { authorization: 'Bearer t' });
+assert.equal(r.status, 503, 'credentials embedded in the webhook URL must be refused');
+assert.equal(webhookCalls, 0, 'the credential URL must not be dialled');
+
+env.AYM_SMS_WEBHOOK_URL = 'https://sms.example.test/collect';
+r = await post(h, { to: '+919999999999', message: 'Receipt #4' }, { authorization: 'Bearer t' });
+assert.equal(r.status, 200, 'entry-sms dispatches via an HTTPS webhook');
+assert.equal(webhookCalls, 1, 'the HTTPS destination is dialled exactly once');
+assert.equal(lastWebhookOpts.redirect, 'error', 'webhook redirects must fail instead of forwarding the message body and X-Webhook-Secret');
+assert.ok(lastWebhookOpts.signal instanceof AbortSignal, 'webhook delivery must carry a timeout signal');
+assert.equal(lastWebhookOpts.headers['X-Webhook-Secret'], undefined, 'no secret is configured, so no secret header is sent');
+delete env.AYM_SMS_PROVIDER;
+delete env.AYM_SMS_WEBHOOK_URL;
+console.log('PASS: entry-sms (Admin auth, unconfigured notice, Fast2SMS dispatch, HTTPS-only webhook with redirect/timeout guards)');
 
 // 5. Mobile-First Party Self-Registration (verify_mobile -> submit_form -> complete_registration)
 h = await load('party-mobile-registration');

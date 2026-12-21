@@ -2,5 +2,8 @@ node_modules/
 server/data/
 server/.env
 supabase/.env
-.tmp-*          # temp files written by tools/lib/load-edge-function.mjs
+# temp files written by tools/lib/load-edge-function.mjs (a trailing comment on
+# the pattern line itself is NOT a comment in .gitignore — it becomes part of
+# the glob and the rule silently stops matching).
+.tmp-*
 .DS_Store

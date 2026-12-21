@@ -292,6 +292,6 @@ assert(!/^\s*begin\s*;/im.test(portalMig) && !/^\s*commit\s*;/im.test(portalMig)
 const rootHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 assert.strictEqual(rootHtml, html, 'index.html and site/index.html must be identical');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert(pkg.scripts.test.includes('tools/member-fee.test.cjs'), 'package.json test script must run member-fee.test.cjs');
+assert(String(pkg.scripts['test:all'] || pkg.scripts.test).includes('tools/member-fee.test.cjs'), 'package.json test script must run member-fee.test.cjs');
 
 console.log('✓ member-fee.test.cjs: all 11 scenarios passed (allocation, UI redesign, detail strip + remarks, Option A Ledger placement, cloud config sync, EN/HI i18n, SQL portal projection)');

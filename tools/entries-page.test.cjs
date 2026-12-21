@@ -9,7 +9,13 @@ assert.ok(filter.includes('ff.partyName && !isParty()'));
 assert.ok(filter.includes('pid ? arr.filter(e => e.partyId === pid) : []'));
 const search = body('LedgerFeatures.settings.onPartySearchInput = function', 'LedgerFeatures.settings.toggleCategoryDropdown');
 assert.ok(search.includes('if (isParty()) return'));
-const cards = body('function renderCards(){', 'var cardTimer=0;');
+/* renderCards moved out of index.html into modules/aym123.js (monolith
+   extraction slice 3): slice it there, and assert the wiring too so a missing
+   script tag cannot pass just because the file still exists. */
+assert.match(html, /<script id="aym123-js" src="\.\/modules\/aym123\.js">/);
+const aym123 = fs.readFileSync('modules/aym123.js', 'utf8');
+function bodyIn(src, start, end) { const i = src.indexOf(start); return src.slice(i, src.indexOf(end, i)); }
+const cards = bodyIn(aym123, 'function renderCards(){', 'var cardTimer=0;');
 assert.ok(cards.includes("!isParty()"));
 assert.ok(cards.includes('esc(e.id)') && cards.includes('esc(nm)') && cards.includes('esc(sub)'));
 assert.ok(html.includes('id="categoryMultiBtn" role="button" tabindex="0"'));

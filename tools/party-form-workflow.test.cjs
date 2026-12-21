@@ -211,7 +211,7 @@ check('the applied migration is never rewritten — later work rides in a new fi
 });
 
 check('npm test runs this file', () => {
-  assert(String((pkg.scripts && pkg.scripts.test) || '').includes('party-form-workflow.test.cjs'),
+  assert(String((pkg.scripts && (pkg.scripts['test:all'] || pkg.scripts.test)) || '').includes('party-form-workflow.test.cjs'),
     'npm test does not run tools/party-form-workflow.test.cjs');
   return 'wired in';
 });

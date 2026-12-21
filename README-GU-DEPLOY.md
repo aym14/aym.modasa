@@ -1,4 +1,7 @@
-# AYM Smart Ledger v1.2.133 — Supabase Sync અને GitHub Backup
+# AYM Smart Ledger — Supabase Sync અને GitHub Backup
+
+> (આ માર્ગદર્શિકા પ્રથમ v1.2.133 સમયે લખાઈ હતી; પગલાં વર્તમાન છે. હાલનું વર્ઝન
+> [`package.json`](package.json) માં, ઇતિહાસ [`CHANGELOG.md`](CHANGELOG.md) માં.)
 
 આ buildમાં **Supabase મુખ્ય ledger sync** છે. સફળ Supabase sync પછી વૈકલ્પિક રીતે GitHubના અલગ Private Repositoryમાં વધારાનો backup રાખી શકાય છે. JSONBin અને My Server બીજા provider તરીકે ઉપલબ્ધ રહે છે; એક સમયે એક મુખ્ય provider પસંદ થાય છે.
 

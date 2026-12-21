@@ -9,6 +9,7 @@ const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
 const worker = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 assert.match(html, /getElementById\(\"aymBootLogo\"\)\.src=window\.BUILTIN_LOGO\|\|\"\"/, 'the boot splash uses the original v1.2.186 logo asset');
 assert.doesNotMatch(html, /BUILTIN_LOGO_BOOT/, 'the later square-logo splash experiment is removed');
@@ -61,7 +62,7 @@ for (const fallback of [
 assert.match(html, /typeof searchDialog\.showModal !== 'function'/, 'dialog has a guarded native/fallback open path');
 assert.match(html, /ws-dialog-fallback-open/, 'unsupported dialog implementations receive a visible fallback');
 assert.doesNotMatch(html, /\?\.|\.at\(/, 'inline app JavaScript avoids optional chaining and Array.at');
-assert.match(worker, /v1\.2\.205-name-hide-4/, 'the service-worker shell cache is bumped so installed clients fetch the updated Party login');
+assert.ok(worker.includes('v' + pkg.version + '-'), 'the service-worker shell cache must carry the current package.json version (v' + pkg.version + '-) so installed clients fetch the updated Party login');
 assert.match(html, /#loanFormPaper \.loan-form-logo-title,\s*html body #gcFormPaper \.loan-form-logo-title\s*\{[\s\S]*?-webkit-text-fill-color:#fff!important;background:none!important;background-image:none!important/, 'the mobile organization names beside both loan and guarantor-change logos have explicit high contrast without gradient text fill');
 
 /* Parse each executable inline script after the ES2018 compatibility pass. */

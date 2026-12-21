@@ -225,7 +225,7 @@ check('the dashboards stay in step, and these files are one file', () => {
 });
 
 check('npm test runs this file', () => {
-  assert(String((pkg.scripts && pkg.scripts.test) || '').includes('party-form-apply-push.test.cjs'),
+  assert(String((pkg.scripts && (pkg.scripts['test:all'] || pkg.scripts.test)) || '').includes('party-form-apply-push.test.cjs'),
     'npm test does not run tools/party-form-apply-push.test.cjs');
   return 'wired in';
 });

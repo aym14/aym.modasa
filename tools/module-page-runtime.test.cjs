@@ -1273,10 +1273,22 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const genericModalCloseSource=html.slice(genericModalCloseStart,html.indexOf('/* ---------- Mobile full-screen pages',genericModalCloseStart));
   assert.match(genericModalCloseSource,/m\.classList\.add\('is-hidden'\)/);
   assert.doesNotMatch(genericModalCloseSource,/m\.style\.display/);
-  const mobileBackStart=html.indexOf('window.aymMobileBack=function(){');
-  const mobileBackSource=html.slice(mobileBackStart,html.indexOf('function boot(){',mobileBackStart));
+  /* aymMobileBack moved out of index.html into modules/aym122.js (first
+     monolith-extraction slice); assert the wiring too, so a missing script
+     tag cannot pass just because the file still exists. */
+  assert.match(html,/<script id="aym122-js" src="\.\/modules\/aym122\.js">/);
+  const aym122Source=fs.readFileSync('site/modules/aym122.js','utf8');
+  const mobileBackStart=aym122Source.indexOf('window.aymMobileBack=function(){');
+  const mobileBackSource=aym122Source.slice(mobileBackStart,aym122Source.indexOf('function boot(){',mobileBackStart));
   assert.match(mobileBackSource,/m\.classList\.add\('is-hidden'\); return true/);
   assert.doesNotMatch(mobileBackSource,/m\.style\.display/);
+  /* Execution, not just text: this page loaded the module through the same
+     resource loader the browser probes use (scripts run here — see the JSDOM
+     options above), and the delayed setupPrintPanel boot has had its 900ms. */
+  assert.equal(typeof w.aymWords,'function','modules/aym122.js must execute in the page');
+  assert.equal(w.aymWords(5),'પાંચ રૂપિયા પૂરા');
+  assert.equal(typeof w.aymMobileBack,'function');
+  assert.ok(d.getElementById('settingsPrint'),'setupPrintPanel must move the print card into Settings');
   const viewerModeSource=html.slice(html.indexOf('LedgerFeatures.identity.applyViewerMode = function'),html.indexOf('LedgerFeatures.identity.openProfile = function'));
   assert.match(viewerModeSource, /if \(el\) el\.classList\.remove\('is-hidden'\)/);
   assert.match(viewerModeSource, /wrap\.classList\.remove\('is-hidden'\)/);
