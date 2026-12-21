@@ -30,7 +30,12 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
-const appCode = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
+/* Definitions move into extracted modules (login-language-qr first), so scan
+   every site module alongside the page — same pattern as csp-handlers. */
+const appCode = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules'))
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8'))
+  .join('\n');
 /* CSP પછી markup પર `onclick=` નહીં — કોડ ટોચના AYM_HANDLERS ટેબલમાં છે. એટલે
    "આ બટન શું કરે છે" પૂછવા આ સાધન વાપરીએ (જૂનું સ્વરૂપ પણ સમજે છે). */
 const handlers = require('./html-handlers.cjs');

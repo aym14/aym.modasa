@@ -46,10 +46,15 @@ function countLinesMatching(hay, re, why) {
   if (hits.length) throw new Error(why + '\n  ' + hits.slice(0, 4).join('\n  '));
   return 0;
 }
+/* The COPY table moved into modules/login-language-qr.js (monolith
+   extraction slice 10): read it there, with a wiring assertion. */
+const LOGIN_QR_SRC = read(path.join(ROOT, 'site', 'modules', 'login-language-qr.js'));
 function copyBlock() {
-  const i = SRC.indexOf('  var COPY={');
-  if (i < 0) throw new Error('COPY table not found in site/index.html');
-  return SRC.slice(i, SRC.indexOf('function currentLang()'));
+  if (!SRC.includes('<script id="aym-login-language-qr-js-v1-2-56" src="./modules/login-language-qr.js">'))
+    throw new Error('login-language-qr module must stay wired into site/index.html');
+  const i = LOGIN_QR_SRC.indexOf('  var COPY={');
+  if (i < 0) throw new Error('COPY table not found in modules/login-language-qr.js');
+  return LOGIN_QR_SRC.slice(i, LOGIN_QR_SRC.indexOf('function currentLang()'));
 }
 function copyTable(name) {
   const blk = copyBlock();
@@ -120,7 +125,7 @@ check('login placeholders match the COPY.en table', () => {
   // Both fields have to be re-painted when the language changes.  Writing a
   // placeholder once, on the Admin/Party tab switch, is what left a Hindi hint sitting
   // in the English card.
-  const paint = SRC.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/);
+  const paint = LOGIN_QR_SRC.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/);
   if (!paint) throw new Error('paintLoginCopy not found');
   for (const id of ['loginUsername', 'loginPassword']) {
     if (!paint[0].includes("getElementById('" + id + "')")) throw new Error('a language change leaves #' + id + ' in the previous language');

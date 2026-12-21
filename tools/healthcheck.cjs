@@ -72,7 +72,12 @@ assert.match(html, /window\.AYMPartyPasswordLogin\.login\(mobile, pw/, 'Party lo
 assert.ok(!/<button class="login-tab/.test(html), 'the login card must not offer two doors again');
 assert.ok(!/id="loginMobile"/.test(html), 'the card asks for an identity once: no second mobile field next to the username field');
 assert.ok(html.indexOf('id="loginUsernameLabelText" data-aym-login-copy="usernameMobile"') > 0, 'the one identity field is labelled email, mobile or username');
-assert.ok(html.indexOf("COPY.en.usernameMobile='EMAIL / MOBILE / USERNAME'") > 0, 'the one identity label names every shape of identity (email, mobile, username), never a door');
+/* COPY/painter/fitter live in modules/login-language-qr.js since monolith
+   extraction slice 10 — assert the wiring, then check the module source. */
+assert.ok(html.includes('<script id="aym-login-language-qr-js-v1-2-56" src="./modules/login-language-qr.js">'),
+  'login-language-qr module must stay wired into the page');
+const loginQrSource=fs.readFileSync('site/modules/login-language-qr.js','utf8');
+assert.ok(loginQrSource.indexOf("COPY.en.usernameMobile='EMAIL / MOBILE / USERNAME'") > 0, 'the one identity label names every shape of identity (email, mobile, username), never a door');
 assert.ok(html.indexOf('id="partyOtpLoginBtn"') < 0, 'no hidden second login control may sit on the card, or the old wording comes back on inspect');
 assert.ok(!/buttonCopy = isPartyLogin \? 'partyLoginButton'/.test(html), 'the submit button stays "લોગિન કરો" for both doors');
 assert.ok(!/passwordCopy = isPartyLogin/.test(html) && !/copyKey = isPartyLogin/.test(html), 'labels do not flip to Party wording under one door');
@@ -705,10 +710,10 @@ assert.ok(/makeActivate\(a2\);\n        box\.appendChild\(a2\);/.test(html) &&
     /makeActivate\(sms\);\n        box\.insertBefore\(sms, box\.firstChild\);/.test(html),
   'both injected options have to go through makeActivate before they enter the row');
 console.log('PASS: every login-card option is a reachable control (role, tabindex, Enter/Space)');
-assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
-assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
+assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(loginQrSource), 'one line is a measurement, not a guess — the fitter has to exist');
+assert.ok(loginQrSource.includes("row.classList.add('is-one-line');") && loginQrSource.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');
-assert.ok(html.includes("row.classList.remove('is-one-line','is-one-line-compact');"),
+assert.ok(loginQrSource.includes("row.classList.remove('is-one-line','is-one-line-compact');"),
   'and it must give up and let the row wrap, so nothing is ever clipped');
 for (const cls of ['is-one-line', 'is-one-line-compact']) {
   const rule = new RegExp('body\\.ns2026 \\.login-card \\.login-links\\.' + cls + '\\{[^}]*\\}');
@@ -730,7 +735,7 @@ const upIdx = html.indexOf('.login-links.is-one-line a{text-transform:uppercase;
 assert.ok(upIdx > 0 && /@media\(min-width:900px\)\{[^{}]*$/.test(html.slice(Math.max(0, upIdx - 700), upIdx)),
   'the uppercase has to sit inside the \u2265900px block, so the 430px mobile card is untouched');
 
-const paintFn = (html.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+const paintFn = (loginQrSource.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(/if\(window\.aymFitLoginLinks\)window\.aymFitLoginLinks\(\);/.test(paintFn),
   'relabelling changes the row width, so paintLoginCopy itself has to re-measure (boot and resize do too)');
 console.log('PASS: login help links (Party order, measure-then-fit one-liner, 10px floor)');

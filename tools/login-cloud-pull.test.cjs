@@ -1019,7 +1019,15 @@ function oneDoorChecks() {
      second time. */
   let paintSrc;
   try {
-    paintSrc = cut('  function paintLoginCopy(language){', '\n  }\n', 'the login copy painter') + '\n  }';
+    /* paintLoginCopy moved into modules/login-language-qr.js (monolith
+       extraction slice 10): slice it there, with a wiring assertion. */
+    if (!html.includes('<script id="aym-login-language-qr-js-v1-2-56" src="./modules/login-language-qr.js">'))
+      throw new Error('login-language-qr module must stay wired into site/index.html');
+    const loginQrMod = fs.readFileSync('site/modules/login-language-qr.js', 'utf8');
+    { const ps = loginQrMod.indexOf('  function paintLoginCopy(language){');
+      const pe = loginQrMod.indexOf('\n  }\n', ps);
+      if (ps < 0 || pe < 0) throw new Error('the login copy painter must stay extractable');
+      paintSrc = loginQrMod.slice(ps, pe) + '\n  }'; }
   } catch (e) { failures.push('painter not found: ' + e.message); paintSrc = null; }
   if (paintSrc) {
     const writes = [];
