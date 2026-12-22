@@ -590,9 +590,8 @@ const allowedNavigationSource=html.slice(allowedNavigationStart,html.indexOf('\n
 assert.ok(allowedNavigationSource.includes("node.classList.contains('is-hidden') || getComputedStyle(node).display === 'none'") && allowedNavigationSource.includes("!section.classList.contains('is-hidden') && getComputedStyle(section).display !== 'none'"),
   'sidebar navigation visibility must query hidden classes and computed display');
 assert.ok(!allowedNavigationSource.includes('style.display'), 'sidebar navigation visibility must not depend on inline display');
-const partyFullscreenStart=html.indexOf('<script id="aymPartyFullscreenScript">');
-const partyFullscreenEnd=html.indexOf('</script>',partyFullscreenStart);
-const partyFullscreenSource=html.slice(partyFullscreenStart,partyFullscreenEnd);
+if(!html.includes('<script id="aymPartyFullscreenScript" src="./modules/aymPartyFullscreenScript.js"></script>')) throw new Error('aymPartyFullscreenScript module must stay wired into the page');
+const partyFullscreenSource=fs.readFileSync('site/modules/aymPartyFullscreenScript.js','utf8');
 assert.ok(partyFullscreenSource.includes("el && !el.classList.contains('is-hidden') && getComputedStyle(el).display !== 'none'"),
   'Party fullscreen editor visibility must query class/computed display');
 assert.ok(!partyFullscreenSource.includes('el.style.display'), 'Party fullscreen editor visibility must not depend on inline display');
