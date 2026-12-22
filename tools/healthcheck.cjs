@@ -606,9 +606,10 @@ assert.ok(signFieldsSource.includes("hint.className='pcs-sign-hint'") && !signFi
   'print signature hint styling must use its stylesheet class');
 assert.ok(signFieldsSource.includes('class="pcs-sign-field-label"') && signFieldsSource.includes('class="pcs-sign-field-input"') && !/style=/.test(signFieldsSource),
   'print signature field labels and inputs must use stylesheet classes');
-assert.ok(html.includes('.pcs-sign-field-label{display:block;font-size:12px;margin-bottom:3px}') && html.includes('.pcs-sign-field-input{width:100%;padding:8px 10px;border:1px solid #cfdad7;border-radius:9px;font-size:13px}'),
+const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
+assert.ok(pageCss.includes('.pcs-sign-field-label{display:block;font-size:12px;margin-bottom:3px}') && pageCss.includes('.pcs-sign-field-input{width:100%;padding:8px 10px;border:1px solid #cfdad7;border-radius:9px;font-size:13px}'),
   'print signature field classes must preserve their layout and control styling');
-assert.ok(/\.pcs-sign-hint\s*\{[^}]*font-size:\s*11\.5px[^}]*margin:\s*6px 0 0/.test(html),
+assert.ok(/\.pcs-sign-hint\s*\{[^}]*font-size:\s*11\.5px[^}]*margin:\s*6px 0 0/.test(pageCss),
   'print signature hint class must retain its compact styling');
 const cloudSizeStart=tnSrc.indexOf('function addCloudSize(){');
 const cloudSizeSource=tnSrc.slice(cloudSizeStart,tnSrc.indexOf('\n  function boot()',cloudSizeStart));

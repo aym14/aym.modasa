@@ -576,9 +576,9 @@ check('global WebKit scrollbar hiding has one source; platform fallbacks remain'
   if(!html.includes('<link rel="stylesheet" id="aym-shell-scrollbars" href="./modules/aym-shell-scrollbars.css">')) throw new Error('aym-shell-scrollbars must stay wired into the page');
   const shellCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-shell-scrollbars.css'), 'utf8');
   assert(shellCss.includes(rule), 'the early shell must retain the global scrollbar guard');
-  const brandAt = html.indexOf('<style id="aym-brand-scale-scrollbar-v1">');
-  const brandCss = html.slice(brandAt, html.indexOf('</style>', brandAt));
-  assert(brandAt > 0 && !brandCss.includes(rule), 'the brand layer must not repeat the WebKit guard');
+  if(!html.includes('<link rel="stylesheet" id="aym-brand-scale-scrollbar-v1" href="./modules/aym-brand-scale-scrollbar-v1.css">')) throw new Error('aym-brand-scale-scrollbar-v1 must stay wired into the page');
+  const brandCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-brand-scale-scrollbar-v1.css'), 'utf8');
+  assert(!brandCss.includes(rule), 'the brand layer must not repeat the WebKit guard');
   assert(brandCss.includes('html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'Firefox / legacy scrollbar fallbacks must stay');
 });
 
