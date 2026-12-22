@@ -1,0 +1,30 @@
+
+/* ============================================================
+   PATCH T — નીચેની પટ્ટી: “સાફ કરો” કાઢી નાખો, અને બાકીનાં બટન
+ ફક્ત નામ લખ્યા પછી / પસંદગી કર્યા પછી દેખાય
+   ============================================================ */
+
+/* નામ ન લખ્યું હોય (કે પસંદગી ન થઈ હોય) ત્યાં સુધી આખી પટ્ટી છુપી */
+body #settingsModal #wizFoot.q-hide{display:none!important}
+
+/* પગલું 1 પર “પાછળ” ની જરૂર નહીં */
+body #settingsModal #wizFoot.q-back-hide #wizBack{display:none!important}
+
+/* “સાફ કરો” કાઢી નાખ્યું છે */
+body #settingsModal #wizFoot .q-clear-btn{display:none!important}
+
+/* દેખાય ત્યારે પટ્ટી સાફ દેખાય */
+body #settingsModal #wizFoot.q-show{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;
+  background:#fff!important;border-top:1px solid #E6EFEC!important;
+  padding:10px 2px 6px!important;margin:14px 0 0!important;
+}
+
+/* પટ્ટીના બટન પોતાના કદમાં — એક જ બટન હોય તોય આખી લાઇન ન લે */
+body #settingsModal #wizFoot .acct-btn{
+  flex:0 0 auto!important;min-width:136px!important;max-width:220px!important;
+}
+@media (max-width:700px){
+  body #settingsModal #wizFoot .acct-btn{flex:1 1 auto!important;max-width:none!important;min-width:0!important}
+}
+
