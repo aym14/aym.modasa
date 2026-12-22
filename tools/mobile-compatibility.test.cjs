@@ -12,7 +12,8 @@ const pageCss = html + '\n' + fs.readdirSync(path.join(root, 'site', 'modules'))
 const worker = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-assert.match(pageCss, /getElementById\(\"aymBootLogo\"\)\.src=window\.BUILTIN_LOGO\|\|\"\"/, 'the boot splash uses the original v1.2.186 logo asset');
+const bootLogoJs = fs.readFileSync(path.join(root, 'site', 'modules', 'boot-logo-init.js'), 'utf8');
+assert.match(bootLogoJs, /getElementById\(\"aymBootLogo\"\)\.src=window\.BUILTIN_LOGO\|\|\"\"/, 'the boot splash uses the original v1.2.186 logo asset');
 assert.doesNotMatch(pageCss, /BUILTIN_LOGO_BOOT/, 'the later square-logo splash experiment is removed');
 assert.doesNotMatch(pageCss, /<meta name=\"color-scheme\" content=\"only light\">|:root\s*\{\s*color-scheme:\s*only light;/, 'the later forced-light splash workaround is removed');
 assert.match(pageCss, /id="aym-mobile-compatibility"/, 'the final head contains the mobile CSS compatibility layer');

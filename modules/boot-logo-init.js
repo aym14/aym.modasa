@@ -1,0 +1,1 @@
+try{window.__aymBsStart=Date.now();document.getElementById("aymBootLogo").src=window.BUILTIN_LOGO||"";}catch(e){}

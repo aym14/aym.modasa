@@ -8,7 +8,7 @@
      style-src keeps 'unsafe-inline' because the app sets style attributes at runtime.
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-xMQ4+sFnNC6PA1vrMSIlAuiphaahJrLPXRqn8uwZ5oo=' 'sha256-y0++SM/5+U1LZ814859Oa/SMu16Q2r4UuQr3LCJV6uc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-xMQ4+sFnNC6PA1vrMSIlAuiphaahJrLPXRqn8uwZ5oo=' 'sha256-y0++SM/5+U1LZ814859Oa/SMu16Q2r4UuQr3LCJV6uc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="stylesheet" id="aym-storage-warning-styles" href="./modules/aym-storage-warning-styles.css">
 <link rel="stylesheet" id="aym-shell-scrollbars" href="./modules/aym-shell-scrollbars.css">
 <script>
@@ -404,44 +404,9 @@ var AYM_HANDLERS = {
   for (var i = 0; i < EVENTS.length; i++) document.addEventListener(EVENTS[i], onAny, true);
 })();
 </script>
-<script>
-/* Block other copies of this app from modifying the shared ledger while a
-   restore journal exists. A tab that observes it must reload after recovery. */
-(function () {
-  var key = 'fm_restore_rollback_v1', proto = window.Storage && window.Storage.prototype;
-  if (!proto) return;
-  ['setItem', 'removeItem', 'clear'].forEach(function (name) {
-    var original = proto[name];
-    proto[name] = function () {
-      if (this === window.localStorage && !window.__aymRestoreOwnJournal && this.getItem(key) !== null) {
-        throw new Error('Restore in progress or recovery pending');
-      }
-      return original.apply(this, arguments);
-    };
-  });
-})();
-</script>
-<script>
-/* Remove old isolated demo state and strip its URL flag, preserving real app data. */
-(function () {
-  try {
-    var prefix = '__aym_demo_sandbox_v1__:';
-    [localStorage, sessionStorage].forEach(function (storage) {
-      for (var i = storage.length - 1; i >= 0; i--) {
-        var key = storage.key(i);
-        if (key && key.indexOf(prefix) === 0) storage.removeItem(key);
-      }
-    });
-    var url = new URL(location.href);
-    if (url.searchParams.has('demo')) {
-      url.searchParams.delete('demo');
-      history.replaceState(history.state, '', url.pathname + url.search + url.hash);
-    }
-  } catch (_) {}
-})();
-</script>
-<script>/* એપ પોતાનું વ્યૂ ખોલતાં hash ખાલી કરે છે — એટલે શરૂઆતનું hash અહીં સેવ કરીએ */window.__AYM_SINGLE_FILE_BUILD = true;
-window.__AYM_BOOT_HASH=(location.hash||'');</script>
+<script id="restore-journal-guard" src="./modules/restore-journal-guard.js"></script>
+<script id="demo-state-cleanup" src="./modules/demo-state-cleanup.js"></script>
+<script id="boot-hash-save" src="./modules/boot-hash-save.js"></script>
 <script>/* બગ-ફિક્સ: સર્વર (SMS/લોગિન) API ફક્ત ત્યારે જ કૉલ કરો જ્યારે સેલ્ફ-હોસ્ટેડ સર્વર કોન્ફિગર થયેલું હોય.
  નહીં તો સાદા GitHub Pages / એપમાં ./api/auth/... કૉલ થઈ 404/501 એરર આવે. */
 /* ---------- ડિબગિંગ લેયર: ભૂલો ચૂપચાપ ન ગુમાય, વપરાશકર્તાને ન બગડે ---------- */
@@ -9627,7 +9592,7 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after {
   <div class="aym-bs-sub">Smart Ledger</div>
   <div class="aym-bs-spin"><span></span><span></span><span></span></div>
 </div>
-<script>try{window.__aymBsStart=Date.now();document.getElementById("aymBootLogo").src=window.BUILTIN_LOGO||"";}catch(e){}</script>
+<script id="boot-logo-init" src="./modules/boot-logo-init.js"></script>
 
 <!-- LOGIN -->
 <div class="login-overlay" id="loginOverlay">
@@ -24174,10 +24139,7 @@ window.AYMSessionTransaction = (function () {
   });
 })();
 </script>
-<script>
-/* A downloaded file has no worker; hosted builds include sw.js. */
-window.__AYM_SINGLE_FILE_NO_SW = !/^https?:$/.test(location.protocol);
-</script>
+<script id="single-file-no-sw" src="./modules/single-file-no-sw.js"></script>
 <dialog class="ws-search-dialog" id="wsSearchDialog" aria-label="વિકલ્પ શોધો"><div class="ws-search-head"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="wsSearchInput" aria-label="વિકલ્પનું નામ" placeholder="લોન, જામીન, એન્ટ્રી…" autocomplete="off"><button id="wsSearchClose" type="button" aria-label="શોધ બંધ કરો">✕</button></div><div id="wsSearchResults" class="ws-search-results"></div><div class="ws-search-footer"><span id="wsSearchCount" role="status" aria-live="polite"></span> · <span data-no-i18n="true">↑ ↓</span> <span>પસંદ કરો</span> · <kbd>Enter</kbd> <span>ખોલો</span> · <kbd>Esc</kbd> <span>બંધ કરો</span></div></dialog>
 <script>
 // Presentation and navigation only. The supplied ledger's data and form handlers remain authoritative.
@@ -25338,31 +25300,7 @@ var APP = { version: '1.2.205', code: 205 };
 <link rel="stylesheet" id="aym-version-style" href="./modules/aym-version-style.css">
 <script id="aym-version-js" src="./modules/aym-version-js.js"></script>
 <!-- AYM-VERSION-END -->
-<script>/* ബൂട്ട് സ്പ്ലാഷ്: പേജ് ലോഡ് പൂർത്തിയായാൽ ഉടൻ മൃദുവായി നീക്കുക; ലോഡ് અટഞ്ഞാൽ സുരക്ഷിത timeout. */
-(function(){
-  var finished=false, fallbackTimer=0;
-  var reduceMotion=false;
-  try{ reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
-  function hide(){
-    if(finished) return;
-    finished=true;
-    if(fallbackTimer) clearTimeout(fallbackTimer);
-    var splash=document.getElementById('aymBootSplash');
-    if(!splash) return;
-    splash.classList.add('out');
-    setTimeout(function(){
-      if(splash.parentNode) splash.parentNode.removeChild(splash);
-    }, reduceMotion?0:300);
-  }
-  window.aymHideBootSplash=hide;
-  fallbackTimer=setTimeout(hide,8000);
-  if(document.readyState==='complete'){
-    setTimeout(hide,reduceMotion?0:120);
-  }else{
-    window.addEventListener('load',function(){ setTimeout(hide,reduceMotion?0:120); },{once:true});
-  }
-})();
-</script>
+<script id="boot-splash-remove" src="./modules/boot-splash-remove.js"></script>
 
 <!-- ===== સ્વ-સુધારો (self-repair): vendor/ ફોલ્ડર સાથે ન અપલોડ થાય તો પણ આઇકોન/PDF/QR ચાલે =====
  નિયમ: સ્થાનિક ફાઇલ મળે તો જ એ વપરાય; ન મળે તો જ ઇન્ટરનેટ પરથી વૈકલ્પિક નકલ લેવાય.
