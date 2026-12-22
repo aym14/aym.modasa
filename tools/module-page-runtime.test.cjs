@@ -1374,7 +1374,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   assert.match(restoreStandardSidebarSource, /navAvailableGuarantors/);
   const fabAddEntry=d.getElementById('fabAddEntry');
   assert.ok(fabAddEntry && fabAddEntry.classList.contains('is-hidden') && !fabAddEntry.hasAttribute('style'));
-  assert.match(html, /body\.ns2026 \.fab:not\(\.is-hidden\)\{display:flex!important/);
+  assert.match(pageCss, /body\.ns2026 \.fab:not\(\.is-hidden\)\{display:flex!important/);
   const fabVisibilitySource=html.slice(html.indexOf('LedgerFeatures.shell.updateFabVisibility = function'),html.indexOf('LedgerFeatures.shell.toggleSidebar = function'));
   assert.match(fabVisibilitySource, /fab\.classList\.remove\('is-hidden'\)/);
   assert.match(fabVisibilitySource, /fab\.classList\.add\('is-hidden'\)/);

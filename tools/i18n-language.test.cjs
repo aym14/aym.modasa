@@ -33,7 +33,7 @@ const html = fs.readFileSync(FILE, 'utf8');
 /* Definitions move into extracted modules (login-language-qr first), so scan
    every site module alongside the page — same pattern as csp-handlers. */
 const appCode = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules'))
-  .filter((f) => f.endsWith('.js'))
+  .filter((f) => f.endsWith('.js') || f.endsWith('.css'))
   .map((f) => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8'))
   .join('\n');
 /* CSP પછી markup પર `onclick=` નહીં — કોડ ટોચના AYM_HANDLERS ટેબલમાં છે. એટલે

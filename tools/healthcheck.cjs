@@ -666,7 +666,7 @@ assert.ok(pageCss.includes('.is-viewer-hidden{display:none!important}') && html.
   'viewer-only action visibility must use a dedicated CSS class without inline display');
 assert.ok(html.indexOf('id="loginRegisterPartyLink"') === ctaAt + html.slice(ctaAt).indexOf('id="loginRegisterPartyLink"'),
   'the registration option exists exactly once on the card, in that boxed slot');
-assert.match(html, /\.login-links > a,[^}]*\.login-links > button\{[^}]*border-radius:999px/,
+assert.match(pageCss, /\.login-links > a,[^}]*\.login-links > button\{[^}]*border-radius:999px/,
   'each option wears its own pill, so a wrapped row still reads as separate choices');
 /* and the pill must be CSS alone: v1.2.124 painted a class per repaint, which re-armed the
    MutationObserver in admin-account-recovery.js — that watches class — forever, and the login
@@ -698,7 +698,7 @@ assert.match(recoverySource2, /box\.classList\.remove\('is-hidden'\)/,
   'opening it reveals the restore box by removing the shared hidden class');
 assert.match(recoverySource2, /button\.addEventListener\('click', openPanel\);\n      wireBox\(\);/,
   'the box is static markup, so its two buttons are wired once — right after the option is inserted');
-assert.match(html, /\.ns-party-register-cta\{[^}]*cursor:pointer/,
+assert.match(pageCss, /\.ns-party-register-cta\{[^}]*cursor:pointer/,
   'the registration line is a control, so it has to answer with the LOG IN button’s pointer');
 
 /* v1.2.128 fixes the cause the cursor pin only papered over: an <a> with an onclick and no href is
@@ -740,22 +740,22 @@ assert.ok(loginQrSource.includes("row.classList.remove('is-one-line','is-one-lin
   'and it must give up and let the row wrap, so nothing is ever clipped');
 for (const cls of ['is-one-line', 'is-one-line-compact']) {
   const rule = new RegExp('body\\.ns2026 \\.login-card \\.login-links\\.' + cls + '\\{[^}]*\\}');
-  assert.ok(rule.test(html), 'the script sets .' + cls + ' but no CSS rule reads it');
+  assert.ok(rule.test(pageCss), 'the script sets .' + cls + ' but no CSS rule reads it');
 }
-assert.ok(/login-links\.is-one-line\{flex-wrap:nowrap!important/.test(html), 'the one-line row must switch wrap off');
-assert.ok(!/login-links\.is-one-line[^{]*\{[^}]*font-size:\.?[0-5][0-9]?rem/.test(html),
+assert.ok(/login-links\.is-one-line\{flex-wrap:nowrap!important/.test(pageCss), 'the one-line row must switch wrap off');
+assert.ok(!/login-links\.is-one-line[^{]*\{[^}]*font-size:\.?[0-5][0-9]?rem/.test(pageCss),
   'one-line mode may not push the labels under the 10px floor');
 /* one line keeps the labels' case, because the card is wide enough for it now.  The
    880px card plus the 43vw brand pane is at most 95vw, so it still fits a 900px window,
    and aymFitLoginLinks() gives the row back its wrap when even that is not enough. */
-assert.ok(/body\.ns2026 \.login-card\{flex:0 1 auto!important;width:min\(880px,52vw\)!important;max-width:880px!important/.test(html),
+assert.ok(/body\.ns2026 \.login-card\{flex:0 1 auto!important;width:min\(880px,52vw\)!important;max-width:880px!important/.test(pageCss),
   'the Party card has to stay wide enough to carry one uppercase help line');
-assert.ok(!/login-links\.is-one-line a\{[^}]*text-transform:none/.test(html),
+assert.ok(!/login-links\.is-one-line a\{[^}]*text-transform:none/.test(pageCss),
   'the one-line rule may not push the row out of the labels\u2019 uppercase any more');
 assert.ok(!/\.login-card\{width:min\(760px,47vw\)/.test(html),
   'the 1500px-only widening is retired \u2014 880px applies from 900px up');
-const upIdx = html.indexOf('.login-links.is-one-line a{text-transform:uppercase;letter-spacing:.06em}');
-assert.ok(upIdx > 0 && /@media\(min-width:900px\)\{[^{}]*$/.test(html.slice(Math.max(0, upIdx - 700), upIdx)),
+const upIdx = pageCss.indexOf('.login-links.is-one-line a{text-transform:uppercase;letter-spacing:.06em}');
+assert.ok(upIdx > 0 && /@media\(min-width:900px\)\{[^{}]*$/.test(pageCss.slice(Math.max(0, upIdx - 700), upIdx)),
   'the uppercase has to sit inside the \u2265900px block, so the 430px mobile card is untouched');
 
 const paintFn = (loginQrSource.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/) || [''])[0];

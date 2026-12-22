@@ -73,9 +73,11 @@ setTimeout(() => {
 /* jsdom has no layout engine, so the cursor promise is read off the shipped stylesheet */
 function cursorOf(doc, sel) {
   const style = [...doc.querySelectorAll('style')].map((x) => x.textContent).join('\n');
-  const at = style.indexOf(sel);
+  const extra = require('node:fs').readdirSync(require('node:path').join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
+  const styleAll = style + '\n' + extra;
+  const at = styleAll.indexOf(sel);
   if (at < 0) return 'rule missing';
-  const body = style.slice(at, style.indexOf('}', at));
+  const body = styleAll.slice(at, styleAll.indexOf('}', at));
   return /cursor:\s*pointer/.test(body) ? 'pointer' : 'NOT a pointer';
 }
 
