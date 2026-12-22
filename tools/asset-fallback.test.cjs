@@ -29,13 +29,15 @@ try {
 
 const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const resource = require('./local-resource-loader.cjs');
+const repairJs = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'asset-repair-loader.js'), 'utf8');
 
 /* ------------------------------------------------------------------ static checks */
 
 function repairTracksEveryExternal() {
-  const start = html.indexOf('function repair()');
-  const end = html.indexOf('function start()', start);
-  const block = start > -1 && end > start ? html.slice(start, end) : '';
+const start = repairJs.indexOf('function repair()');
+const end = repairJs.indexOf('function start()', start);
+  const block = start > -1 && end > start ? repairJs.slice(start, end) : '';
   if (!block) throw new Error('self-repair નો repair() બ્લોક મળ્યો નહીં — ફાઇલ બદલાઈ હોય તો આ ચેક સુધારો');
 
   const untracked = [];
@@ -49,10 +51,10 @@ function repairTracksEveryExternal() {
 }
 
 function warningIsABanner() {
-  const start = html.indexOf('window.aymShowAssetWarning = function');
+const start = repairJs.indexOf('window.aymShowAssetWarning = function');
   if (start < 0) throw new Error('aymShowAssetWarning બન્યું નથી');
-  const end = html.indexOf('aym:reset-asset-warning');
-  const fn = html.slice(start, end > start ? end : start + 2500);
+const end = repairJs.indexOf('aym:reset-asset-warning');
+  const fn = repairJs.slice(start, end > start ? end : start + 2500);
   if (!/setAttribute\('role',\s*'status'\)|role='status'/.test(fn)) {
     throw new Error('બેનર પર role="status" નથી — સ્ક્રીન-રીડર એ વાંચશે નહીં');
   }
@@ -69,6 +71,7 @@ function warningIsABanner() {
 async function bannerLifecycle() {
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',
+    resources: resource(path.join(ROOT, 'site')),
     virtualConsole: new VirtualConsole(),
     url: 'https://aym14.github.io/aym.modasa/',
     beforeParse(w) {

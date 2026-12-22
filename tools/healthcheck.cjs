@@ -452,7 +452,8 @@ console.log('PASS: copy hygiene (script-clean Gujarati, punctuation, one word pe
    the language it was written in instead of the language the selector chose.  All three
    are pinned here so they cannot drift back. */
 const pkgJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-const appVer = html.match(/var APP = \{ version: '([\d.]+)', code: (\d+) \};/);
+const updateSysJs = fs.readFileSync('site/modules/aym-update-system.js', 'utf8');
+const appVer = updateSysJs.match(/var APP = \{ version: '([\d.]+)', code: (\d+) \};/);
 assert.ok(appVer, 'the in-app version literal has to stay readable by this guard');
 assert.equal(appVer[1], pkgJson.version, 'the update check must compare against the version that shipped');
 assert.equal(Number(appVer[2]), Number(pkgJson.version.split('.').pop()), 'APP.code must be the shipped patch number');

@@ -214,7 +214,8 @@ check('the version is the same in every mouth', () => {
   const rx = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const v = rx(pkg.version);
   const patch = Number(pkg.version.split('.')[2]);
-  const app = /var APP = \{ version: '([^']+)', code: (\d+) \};/.exec(html);
+  const updateSysJs = fs.readFileSync('site/modules/aym-update-system.js', 'utf8');
+  const app = /var APP = \{ version: '([^']+)', code: (\d+) \};/.exec(updateSysJs);
   assert(app, 'the APP declaration is missing');
   assert(app[1] === pkg.version, 'APP says ' + app[1] + ' but package.json says ' + pkg.version);
   assert(Number(app[2]) === patch, 'APP code must equal the patch number, got ' + app[2]);

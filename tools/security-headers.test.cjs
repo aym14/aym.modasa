@@ -214,7 +214,7 @@ check('package.json, the app, the service worker and the version chip agree', ()
   const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'site', 'sw.js'), 'utf8');
 
-  assert(new RegExp("var APP = \\{ version: '" + version.replace(/\./g, '\\.') + "'").test(html),
+assert(new RegExp("var APP = \\{ version: '" + version.replace(/\./g, '\\.') + "'").test(fs.readFileSync('site/modules/aym-update-system.js', 'utf8')),
     'APP.version in site/index.html does not match package.json (' + version + ')');
   assert(new RegExp('"version": "' + version.replace(/\./g, '\\.') + '"').test(html),
     'the aymVersionJson block does not match package.json (' + version + ')');

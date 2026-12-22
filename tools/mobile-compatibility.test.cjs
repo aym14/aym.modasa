@@ -13,6 +13,7 @@ const worker = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 const bootLogoJs = fs.readFileSync(path.join(root, 'site', 'modules', 'boot-logo-init.js'), 'utf8');
+const repairJs = fs.readFileSync(path.join(root, 'site', 'modules', 'asset-repair-loader.js'), 'utf8');
 assert.match(bootLogoJs, /getElementById\(\"aymBootLogo\"\)\.src=window\.BUILTIN_LOGO\|\|\"\"/, 'the boot splash uses the original v1.2.186 logo asset');
 assert.doesNotMatch(pageCss, /BUILTIN_LOGO_BOOT/, 'the later square-logo splash experiment is removed');
 assert.doesNotMatch(pageCss, /<meta name=\"color-scheme\" content=\"only light\">|:root\s*\{\s*color-scheme:\s*only light;/, 'the later forced-light splash workaround is removed');
@@ -41,7 +42,7 @@ assert.match(pageCss, /#lfApplicationDetailsSection\{order:1!important\}[\s\S]*?
 assert.match(pageCss, /\.lf-applicant-grid > \.loan-applicant-photo-column\{[\s\S]*?grid-column:1\/-1!important;grid-row:auto!important/, 'the mobile photo/signature layout targets its semantic class and stays inside the applicant grid');
 assert.match(pageCss, /\.lf-applicant-grid > \.form-group\{grid-column:1\/-1!important;width:100%!important/, 'mobile borrower and guardian fields each use the full form width');
 assert.doesNotMatch(pageCss, /#loanFormPaper \.lf-applicant-grid > div\[style\*="grid-column:3"\]/, 'mobile applicant layout does not depend on a missing inline grid style');
-assert.match(pageCss, /i\.className = 'fas fa-user aym-font-probe';/);
+assert.match(repairJs, /i\.className = 'fas fa-user aym-font-probe';/);
 assert.doesNotMatch(pageCss, /i\.style\.cssText = 'position:absolute;left:-9999px;top:0;font-size:16px'/);
 assert.match(pageCss, /\.aym-font-probe\s*\{[^}]*position:\s*absolute;[^}]*left:\s*-9999px;[^}]*top:\s*0;[^}]*font-size:\s*16px;/);
 

@@ -54,9 +54,10 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
  assert.match(pageCss,/\.aym-ver-nav\{[^}]*cursor:pointer/s);
  assert.doesNotMatch(html,/row\.style\.cursor = 'pointer'/);
  assert.match(html,/\.studio-recent-row \{[^}]*cursor: pointer;/);
- const updateBarStart=html.indexOf('function showBar(opts) {');
- const updateBarEnd=html.indexOf('/* ---------- અપડેટ ક્રિયા ---------- */',updateBarStart);
- const updateBarSource=html.slice(updateBarStart,updateBarEnd);
+const updateSysJs=fs.readFileSync('site/modules/aym-update-system.js','utf8');
+ const updateBarStart=updateSysJs.indexOf('function showBar(opts) {');
+ const updateBarEnd=updateSysJs.indexOf('/* ---------- અપડેટ ક્રિયા ---------- */',updateBarStart);
+ const updateBarSource=updateSysJs.slice(updateBarStart,updateBarEnd);
  assert.ok(updateBarSource.includes("bar.classList.add('au-quiet')"));
  assert.doesNotMatch(updateBarSource,/bar\.style\.pointerEvents/);
  assert.match(pageCss,/#aymUpdateBar\.au-quiet\s*\{\s*pointer-events:none\s*\}/);
@@ -117,9 +118,9 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   assert.doesNotMatch(html, /serverTestConnBtn[^<]{0,80}style=|ghTestConnBtn[^<]{0,80}style=/);
   assert.match(html, /\.cloud-server-test-row\s*\{\s*display:\s*flex;\s*gap:\s*8px;\s*flex-wrap:\s*wrap;\s*margin:\s*8px 0\s*\}/);
   assert.match(html, /\.cloud-provider-test-button--spaced\s*\{\s*margin-left:\s*6px\s*\}/);
-  const updateStatusStart=html.indexOf('function setStatus(txt, ok) {');
-  const updateStatusEnd=html.indexOf('function fillAuto()',updateStatusStart);
-  const updateStatusSource=html.slice(updateStatusStart,updateStatusEnd);
+  const updateStatusStart=updateSysJs.indexOf('function setStatus(txt, ok) {');
+  const updateStatusEnd=updateSysJs.indexOf('function fillAuto()',updateStatusStart);
+  const updateStatusSource=updateSysJs.slice(updateStatusStart,updateStatusEnd);
   assert.ok(updateStatusSource.includes('au-status-neutral') && updateStatusSource.includes('au-status-error') && updateStatusSource.includes('au-status-success'));
   assert.doesNotMatch(updateStatusSource,/\.style\./);
   assert.match(pageCss, /#settingsUpdate \.au-badge\.au-status-neutral\s*\{\s*background:#EEF3F1;\s*color:#4a5c58\s*\}/);
@@ -1265,7 +1266,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   assert.ok(auNeedLink && auNeedLink.classList.contains('is-hidden') && auNeedLink.classList.contains('au-need-link') && !auNeedLink.hasAttribute('style'));
   assert.ok(auNeedLink.querySelector('.au-need-link-icon') && !auNeedLink.querySelector('.au-need-link-icon').hasAttribute('style'));
   assert.match(pageCss, /#settingsUpdate \.au-need-link\s*\{[^}]*background:#FFF7E6;[^}]*\}/);
-  assert.match(html, /nl\.classList\.toggle\('is-hidden', !\(native\(\) && !configured\)\);/);
+  assert.match(updateSysJs, /nl\.classList\.toggle\('is-hidden', !\(native\(\) && !configured\)\);/);
   const partyDetailOptions=d.getElementById('partyDetailOptions');
   assert.ok(partyDetailOptions && partyDetailOptions.classList.contains('is-hidden') && !partyDetailOptions.hasAttribute('style'));
   assert.match(html, /partyOptions\.classList\.toggle\('is-hidden', admin\)/);
