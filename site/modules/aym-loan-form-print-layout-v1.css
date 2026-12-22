@@ -1,0 +1,133 @@
+
+/* Loan form print layout: consistent A4 hierarchy, readable fields and rules. */
+@page aymA4Portrait { size: A4 portrait; margin: 9mm 9mm 10mm; }
+@media print {
+  #ledgerPrintRoot.lp-loan-continuous-flow { page: aymA4Portrait !important; }
+  #ledgerPrintRoot .lp-loan-form-print {
+    width: 100% !important; max-width: none !important; overflow: visible !important;
+    color: #172c28 !important; font-family: Arial, 'Noto Sans Gujarati', sans-serif !important;
+    font-size: 9pt !important; line-height: 1.42 !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-header {
+    margin: 0 0 4mm !important; padding: 3mm 4mm 2.5mm !important;
+    border: 1px solid #9eb8ae !important; border-top: 2mm solid #17695b !important;
+    border-bottom: 1px solid #b89445 !important; border-radius: 2mm !important;
+    background: #f5f8f6 !important; text-align: left !important;
+    break-after: avoid-page !important; page-break-after: avoid !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-logo-wrap { justify-content: flex-start !important; gap: 3mm !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-logo {
+    width: 14mm !important; height: 14mm !important; min-width: 14mm !important;
+    max-width: 14mm !important; max-height: 14mm !important; border: 1px solid #b89445 !important;
+    border-radius: 50% !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-logo-title { font-size: 14pt !important; letter-spacing: 0 !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-header-sub { margin-top: 1mm !important; font-size: 7pt !important; letter-spacing: .06em !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-form-title {
+    margin-top: 2mm !important; padding-top: 1.5mm !important; border-top: 1px solid #d3ded8 !important;
+    color: #244d43 !important; font-size: 11pt !important; letter-spacing: 0 !important; text-align: center !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-body { padding: 0 1mm !important; background: #fff !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-note-special {
+    margin: 0 0 3mm !important; padding: 2.5mm 3mm !important; border: 1px solid #d7bd78 !important;
+    border-left: 1.3mm solid #b89445 !important; border-radius: 1.5mm !important;
+    background: #fbf7e9 !important; color: #342c19 !important; font-size: 8.7pt !important; line-height: 1.45 !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-sec {
+    margin: 0 0 3mm !important; padding: 3mm !important; border: 1px solid #cbd8d2 !important;
+    border-radius: 2mm !important; background: #fff !important; box-shadow: none !important;
+    break-inside: auto !important; page-break-inside: auto !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-sec-title {
+    margin: -3mm -3mm 2.5mm !important; padding: 2mm 3mm !important;
+    border: 0 !important; border-bottom: 1px solid #c4d3cb !important; border-left: 1.2mm solid #17695b !important;
+    border-radius: 1.5mm 1.5mm 0 0 !important; background: #edf3ef !important; color: #20473e !important;
+    font-size: 9.5pt !important; line-height: 1.3 !important; letter-spacing: 0 !important;
+    break-after: avoid-page !important; page-break-after: avoid !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-sec-title i { display: none !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-compact-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 2.5mm 3mm !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .lf-applicant-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 29mm !important; gap: 2.5mm 3.5mm !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .lf-applicant-grid > div[style*="grid-column:3"] {
+    grid-row: 1 / 6 !important; grid-column: 3 !important; width: 29mm !important; margin: 0 !important; gap: 1mm !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-photo-box {
+    width: 25mm !important; min-height: 29mm !important; max-width: 25mm !important;
+    border: 1px solid #89968f !important; border-radius: 1mm !important; background: #fff !important; font-size: 7pt !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-photo-box i { display: none !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-sign-below-photo {
+    width: 27mm !important; margin-top: 3.5mm !important; padding-top: 1mm !important;
+    border-top: 1px solid #66756d !important; font-size: 7pt !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .form-group { margin: 0 !important; break-inside: avoid-page !important; page-break-inside: avoid !important; }
+  #ledgerPrintRoot .lp-loan-form-print .form-group label,
+  #ledgerPrintRoot .lp-loan-form-print .lf-applicant-grid label {
+    margin-bottom: .8mm !important; color: #53655d !important; font-size: 7.8pt !important; line-height: 1.25 !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .print-field-value {
+    min-height: 1.5em !important; padding: 0 1mm 1mm !important; border-bottom: 1px solid #87968f !important;
+    color: #17231e !important; font-size: 9.5pt !important; line-height: 1.35 !important; overflow-wrap: anywhere !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .lf-applicant-grid textarea { min-height: 1.5em !important; height: auto !important; }
+  #ledgerPrintRoot .lp-loan-form-print #lfGuarantorSlots > div {
+    margin: 0 0 2mm !important; padding: 2.5mm 3mm !important; border: 1px solid #d4ddd7 !important;
+    border-radius: 1.5mm !important; break-inside: avoid-page !important; page-break-inside: avoid !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print #lfGuarantorSlots > div > div:first-child {
+    margin-bottom: 1.5mm !important; padding-bottom: 1.2mm !important; border-bottom: 1px solid #d4ddd7 !important;
+    color: #244d43 !important; font-size: 8.5pt !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-plan-selector { margin: 0 0 3mm !important; padding: 0 !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-plan-selector > .loan-form-sec-title,
+  #ledgerPrintRoot .lp-loan-form-print .loan-form-plan-selector .loan-plans-table { display: none !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-selected-summary.show {
+    display: block !important; margin: 0 !important; padding: 2.5mm 3mm !important;
+    border: 1px solid #d2bd7c !important; border-left: 1.2mm solid #b89445 !important; border-radius: 1.5mm !important;
+    background: #fbf7e9 !important; color: #302916 !important; font-size: 9pt !important; line-height: 1.45 !important;
+    white-space: normal !important; overflow: visible !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-terms-body,
+  #ledgerPrintRoot .lp-loan-form-print .loan-terms-body.show { display: block !important; height: auto !important; overflow: visible !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-terms-list {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-auto-flow: row !important;
+    align-content: start !important; gap: 1.5mm 3mm !important; margin: 0 !important; padding: 0 !important;
+    counter-reset: term !important; font-size: 8pt !important; line-height: 1.38 !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-terms-list li {
+    min-width: 0 !important; margin: 0 !important; padding: 1.5mm 1mm 1.5mm 8mm !important;
+    border: 1px solid #dce4df !important; border-radius: 1.5mm !important; color: #17231e !important;
+    text-align: left !important; line-height: 1.38 !important; break-inside: avoid-page !important; page-break-inside: avoid !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-terms-list li::before {
+    top: 1.5mm !important; left: 1mm !important; width: 5mm !important; height: 5mm !important;
+    border: 0 !important; border-radius: 1.2mm !important; background: #e8f1ed !important; color: #17695b !important;
+    font-size: 7pt !important; font-weight: 700 !important; box-shadow: none !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-note-center {
+    margin-top: 2mm !important; padding: 2.5mm 3mm !important; border: 1px solid #d7bd78 !important;
+    border-left: 1.2mm solid #b89445 !important; border-radius: 1.5mm !important; background: #fbf7e9 !important;
+    color: #302916 !important; font-size: 8pt !important; line-height: 1.4 !important; text-align: left !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-declaration {
+    padding: 3mm 3.5mm !important; border: 1px solid #d2bd7c !important; border-left: 1.2mm solid #b89445 !important;
+    border-radius: 1.5mm !important; background: #fffdf7 !important; color: #17231e !important;
+    font-size: 9pt !important; line-height: 1.55 !important; break-inside: avoid-page !important; page-break-inside: avoid !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-declaration::before { display: none !important; }
+  #ledgerPrintRoot .lp-loan-form-print .loan-signatures {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 3mm 6mm !important; margin-top: 3mm !important;
+    break-inside: avoid-page !important; page-break-inside: avoid !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .loan-sign-box {
+    min-height: 16mm !important; margin-top: 6mm !important; padding-top: 1.2mm !important;
+    border-top: 1px solid #687970 !important; color: #34463d !important; font-size: 8pt !important; line-height: 1.3 !important;
+  }
+  #ledgerPrintRoot .lp-loan-form-print .ledger-print-footer {
+    margin-top: 3mm !important; padding-top: 1.5mm !important; border-top: 1px solid #cbd5cf !important; font-size: 7pt !important;
+  }
+}

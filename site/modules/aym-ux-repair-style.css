@@ -1,0 +1,112 @@
+
+@media screen {
+  /* ---- 1. આઇકોન સ્પષ્ટ દેખાય (કોન્ટ્રાસ્ટ + સાઇઝ) ---- */
+  .ws-setting-card > i {
+    color: #0E5C52 !important;
+    background: #DCEEE8 !important;
+    font-size: 17px !important;
+    width: 42px; height: 42px;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 42px; padding: 0 !important;
+  }
+  .ws-setting-card:hover > i { background: #CFE8E0 !important; color: #0B4A42 !important; }
+  .ws-settings-back i, .ns-nav-btn i, .account-tab i, .modal-close i, .settings-close i { opacity: 1 !important; }
+  .settings-nav button i, .settings-group summary i { color: #0E7569; width: 17px; text-align: center; }
+  .aym-ver-chip i { font-size: .82em; margin-right: 3px; opacity: .9; }
+  .sync-status { display: inline-flex; align-items: center; gap: 5px; }
+  .sync-status .sync-ico { font-size: .72rem; opacity: .95; }
+  .sync-status .dot { display: none; }
+
+  /* ---- 2. ટચ-ટાર્ગેટ ઓછામાં ઓછું 44px ---- */
+  .header-actions button, #headerLogoutBtn, .ws-launch, #wsOpenSearch,
+  .settings-close, .modal-close, .em-close, .ws-settings-back,
+  .ns-nav-btn, .account-tab, .ws-settings-menu,
+  .ns-bottom-dock button, .ws-mobile-nav button {
+    min-height: 44px;
+  }
+  .settings-close, .modal-close, .em-close { min-width: 44px; }
+
+  /* ---- 3. નાનું લખાણ વાંચવા લાયક ---- */
+  .aym-sub-text { font-size: 10.5px !important; }
+  .aym-ver-chip { font-size: 11px !important; }
+  .aym-ver-chip.is-login { font-size: 11px !important; }
+  .ws-setting-card strong { font-size: 13.5px !important; }
+  .ws-setting-card small { font-size: 11.5px !important; line-height: 1.5; }
+  .dash-label, .dash-sub, .stat-label { font-size: 10.5px !important; }
+  .studio-activity-foot, .studio-empty p { font-size: 11px !important; }
+  .cat-amt-chip, .cat-amount-chip, .category-amount-row .cat-amt-row-badge { font-size: 11.5px !important; }
+  .msg-badge { font-size: 10.5px !important; }
+  kbd { font-size: 10.5px !important; }
+  .ns-drop-title { font-size: 11.5px !important; }
+  .settings-section-heading > span { font-size: 10.5px; letter-spacing: .08em; }
+
+  /* ---- 3b. સેટિંગની યાદીમાં નામની વિગત એક હરોળમાં ભેગી ન થાય ---- */
+  .setting-list .item-info, .setting-list .item-info strong { display: block; }
+  .setting-list .item-info .mobile {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11.5px; color: #4C5A57; margin-top: 3px; line-height: 1.45;
+  }
+  .setting-list .item-info .mobile i { font-size: 10px; color: #5E7B74; width: 12px; text-align: center; }
+  .setting-list li { align-items: flex-start; }
+
+  /* ---- 4. પસંદગીના બોક્સ સ્પષ્ટ દેખાય ---- */
+  input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: #0E7569; }
+  .settings-content label { line-height: 1.6; }
+
+  /* ---- 5. કીબોર્ડથી વાપરતાં દેખાય ---- */
+  :where(button, a, [role="button"], summary, input, select, textarea):focus-visible {
+    outline: 3px solid #0E7569; outline-offset: 2px; border-radius: 8px;
+  }
+  .is-scrollable { overflow: auto; scrollbar-width: thin; }
+  .settings-panel-scroll:focus-visible, .is-scrollable:focus-visible { outline-offset: -3px; }
+  /* ---- 6. ટોસ્ટ: ભૂલ લાલ, સફળતા લીલી ---- */
+  #toastContainer .toast-error { background: #8C1D18 !important; border-color: #E9A6A0 !important; color: #fff !important; }
+  #toastContainer .toast-success { background: #0B5D53 !important; border-color: #7FD3C2 !important; color: #fff !important; }
+
+  /* ---- 7. વધુ સ્પષ્ટ લખાણ-રંગ (કોન્ટ્રાસ્ટ) ---- */
+  body #resultCount, body.ns2026 #resultCount { color: #3A4744 !important; }
+  body.ns2026 #wsDock button, body #wsDock button, body #wsDock button i,
+  body.ns2026 .ws-mobile-nav button, body .ws-mobile-nav button, body .ws-mobile-nav button i,
+  body .ws-dock-label, body #wsDockEntries span, body .ns-bottom-dock button span,
+  body .ns-bottom-dock button, body .ns-bottom-dock button i { color: #253230 !important; }
+  body.ns2026 #wsDock button[aria-current="page"], body #wsDock button[aria-current="page"], body #wsDock button.active,
+  body #wsDock button[aria-current="page"] i, body #wsDock button.active i,
+  body.ns2026 .ws-mobile-nav button[aria-current="page"], body.ns2026 .ws-mobile-nav button.active,
+  body .ws-mobile-nav button[aria-current="page"], body .ws-mobile-nav button.active,
+  body .ws-mobile-nav button[aria-current="page"] i, body .ws-mobile-nav button.active i { color: #0B5D53 !important; }
+  .hint, body .settings-search-label, body .date-range-inputs span, body .studio-activity-foot,
+  body .studio-empty p, body .settings-section-heading > span { color: #46534F !important; }
+  body .ws-settings-back, body.ns2026 .ws-settings-back { color: #0B5D53 !important; background: #DCEEE8 !important; font-size: 11.5px !important; }
+  body .danger-title, body.ns2026 .danger-title, body .badge-danger { color: #8C1D18 !important; }
+  body label[for], body .preference-card > label, body .display-motion-label,
+  body.ns2026 label[for], body.ns2026 .preference-card > label,
+  body.ns2026 #settingsModal label, body.ns2026 #settingsModal label[for],
+  body.ns2026 .settings-panel label, body.ns2026 .settings-panel label[for],
+  body #settingsModal label[for] { color: #3C4A47 !important; font-size: 11px !important; }
+  body #availGcResults div[style*="--expense"], body #availGcResults [style*="color:var(--expense)"],
+  body #availGcResults .text-danger, body #availGcResults span[style*="c24f55"],
+  body .gc-amount-due, body #loanFormsSummaryLine .summary-item { color: #8C1D18 !important; }
+  body #loanFormsSummaryLine .summary-item:nth-child(3) { color: #A84300 !important; }
+  body .form-group label, body .login-card .form-group label, body label[for="entryDate"],
+  body .field-row label, body.ns2026 .form-group label, body.ns2026 label[for="entryDate"],
+  body.ns2026 .field-row label, #entryFormModal label {
+    color: #43504D !important; font-size: 11px !important; letter-spacing: .02em;
+  }
+  body .studio-eyebrow, body .dash-eyebrow, body .msg-eyebrow,
+  body.ns2026 .studio-eyebrow, body.ns2026 .dash-eyebrow, body.ns2026 .msg-eyebrow { color: #7A5410 !important; }
+  body.ns2026 .studio-eyebrow, body.ns2026 .dash-eyebrow { font-size: 10.5px !important; }
+  /* બેજ અને ટેગનું લખાણ વધુ સ્પષ્ટ */
+  body .badge, body .badge-income, body .badge-expense, body .badge-success {
+    color: #0A5A46 !important; background: #DDF1E7 !important; font-weight: 800 !important;
+  }
+  body .badge-expense, body .badge-danger { color: #8C1D18 !important; background: #FBE6E4 !important; }
+  body .studio-transaction-text small, body.ns2026 .studio-transaction-text small,
+  body .studio-recent-row small, body.ns2026 .studio-recent-row small,
+  body .studio-transaction-text span, body .studio-activity-foot small,
+  body .studio-activity-foot, body.ns2026 .studio-activity-foot {
+    color: #4A5754 !important; font-size: 10.8px !important;
+  }
+}
+@media print {
+  .aym-ver-chip, .sync-status, #headerLogoutBtn, .ns-topnav, .ns-bottom-dock { display: none !important; }
+}

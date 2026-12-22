@@ -32,6 +32,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
+const pageCss = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 
 /* Browsers end a <script> at the first "</script", exactly like this non-greedy match:
    the escaped "<\/script>" that JS strings carry does not end it. So the remainder is
@@ -391,7 +392,7 @@ check('compact studio eyebrow font-size is set once while later spacing polish r
   assert(rules.some((rule) => /letter-spacing:\.09em!important/.test(rule)), 'the later .09em spacing polish must remain');
   assert(rules.some((rule) => /margin-bottom:2px!important/.test(rule) && /letter-spacing:\.08em!important/.test(rule)),
     'the later margin and .08em spacing polish must remain');
-  assert(/body\.ns2026 \.studio-eyebrow, body\.ns2026 \.dash-eyebrow \{ font-size: 10\.5px !important; \}/.test(html),
+  assert(/body\.ns2026 \.studio-eyebrow, body\.ns2026 \.dash-eyebrow \{ font-size: 10\.5px !important; \}/.test(pageCss),
     'the earlier 10.5px theme rule that the compact 11px rule supersedes must remain');
 });
 
