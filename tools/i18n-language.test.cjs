@@ -39,7 +39,7 @@ const appCode = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules'))
 /* CSP પછી markup પર `onclick=` નહીં — કોડ ટોચના AYM_HANDLERS ટેબલમાં છે. એટલે
    "આ બટન શું કરે છે" પૂછવા આ સાધન વાપરીએ (જૂનું સ્વરૂપ પણ સમજે છે). */
 const handlers = require('./html-handlers.cjs');
-const table = handlers.handlersTable(html);
+const table = handlers.handlersTable(html + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 
 const GU = /[\u0A80-\u0AFF]/;   /* Gujarati script */
 const DEV = /[\u0900-\u097F]/;  /* Devanagari script */

@@ -362,7 +362,7 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   const html = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19). */
 const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'site/modules/ns2026-topnav-js.js'), 'utf8');
-  const handlers = handlersModule; const table = handlers.handlersTable(html);
+  const handlers = handlersModule; const table = handlers.handlersTable(html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'delegated-events-i18n.js'), 'utf8'));
   const admin = bodyOf(tnSrc, 'window.aymPushAdminCreds = function', '\n  };');
   assert.match(admin, /cloudCfg\.provider !== 'supabase'/, 'no creds, no push, on a JSONBin or server device');
   assert.match(admin, /supabaseLoadSession\(\)/, 'the Admin accessor reads the session the cloud panel already keeps');

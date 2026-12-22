@@ -525,7 +525,7 @@ check('જૂનાં ચિહ્ન કાઢો: ૨૪ કલાકથી �
  * 7. બટન મૃત નથી: markup ના આઈડી ટેબલમાં છે ને એ જ ક્રિયા બોલાવે છે
  * ------------------------------------------------------------------ */
 check('સેટિંગ → ડેટા માં ત્રણેય બટન જોડાયેલા છે', () => {
-  const handlers = require('./html-handlers.cjs').handlersTable(HTML);
+  const handlers = require('./html-handlers.cjs').handlersTable(HTML + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
   const want = {
     '3347f865': 'aymClearDeleteMarks()',
     'bade3fb5': 'aymPurgeDeletedParties()',

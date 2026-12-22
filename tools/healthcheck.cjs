@@ -15,7 +15,7 @@ if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></scr
 /* CSP પછી markup પર handler નહીં, ફક્ત `data-aym-*` આઈડી છે — એટલે "આ element શું કરે છે"
    પૂછવા માટે એક જ સાધન (બંને સ્વરૂપ સમજે છે, જૂનું `onclick=` પણ). */
 const handlers = require('./html-handlers.cjs');
-const ayHandlerTable = handlers.handlersTable(html);
+const ayHandlerTable = handlers.handlersTable(html + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 let count = 0;
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
   if (/type=["']application\/json/.test(match[1])) JSON.parse(match[2]);
@@ -554,7 +554,7 @@ assert.ok(html.includes("dashboard.classList.toggle('is-hidden', !(admin || view
   'dashboard role visibility must use the shared hidden class');
 assert.ok(html.includes("addModuleBtn.classList.toggle('is-hidden', !admin)") && !html.includes("addModuleBtn.style.display = admin ? '' : 'none'"),
   'custom module Add button role visibility must use the shared hidden class');
-assert.ok(html.includes("n.classList.toggle('is-hidden', !isAdmin())") && !html.includes("n.style.display = isAdmin() ? '' : 'none'"),
+assert.ok(fs.readFileSync('site/modules/presentation-navigation.js','utf8').includes("n.classList.toggle('is-hidden', !isAdmin())") && !html.includes("n.style.display = isAdmin() ? '' : 'none'"),
   'workspace search controls must use class-based Admin visibility');
 assert.ok(html.includes("createAdminLink.classList.toggle('is-hidden', !(role === 'admin' && !users.some(user => user && user.role === 'admin')))"),
   'first-Admin registration link visibility must use the shared hidden class');
@@ -587,8 +587,9 @@ assert.ok(html.includes('<script id="esc-steps" src="./modules/esc-steps.js">'),
 const escStepsSource=fs.readFileSync('site/modules/esc-steps.js','utf8');
 assert.ok(escStepsSource.includes("catch (e) { return !node.classList.contains('is-hidden'); }"),
   'login overlay visibility fallback must query the shared hidden class');
-const allowedNavigationStart=html.indexOf('function allowedNavigation(id)');
-const allowedNavigationSource=html.slice(allowedNavigationStart,html.indexOf('\n  function actions()',allowedNavigationStart));
+const presentationJs=fs.readFileSync('site/modules/presentation-navigation.js','utf8');
+const allowedNavigationStart=presentationJs.indexOf('function allowedNavigation(id)');
+const allowedNavigationSource=presentationJs.slice(allowedNavigationStart,presentationJs.indexOf('\n  function actions()',allowedNavigationStart));
 assert.ok(allowedNavigationSource.includes("node.classList.contains('is-hidden') || getComputedStyle(node).display === 'none'") && allowedNavigationSource.includes("!section.classList.contains('is-hidden') && getComputedStyle(section).display !== 'none'"),
   'sidebar navigation visibility must query hidden classes and computed display');
 assert.ok(!allowedNavigationSource.includes('style.display'), 'sidebar navigation visibility must not depend on inline display');

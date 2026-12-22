@@ -34,7 +34,7 @@ const pageCss = HTML + '\n' + fs.readdirSync(path.join(__dirname, '..', 'site', 
 const CSSRC = fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 const APP_CODE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
 const handlers = require('./html-handlers.cjs');
-const table = handlers.handlersTable(HTML);
+const table = handlers.handlersTable(HTML + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 
 const LOCK = '\uD83D\uDD12 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ડિવાઇસમાં એ બંધ છે.';
 const PARTY_NOTE = 'પાર્ટી ડિવાઇસ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.';

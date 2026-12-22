@@ -23,7 +23,7 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
 const handlers = require('./html-handlers.cjs');
-const TABLE = handlers.handlersTable(HTML);
+const TABLE = handlers.handlersTable(HTML + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 
 let passed = 0;
 const failures = [];

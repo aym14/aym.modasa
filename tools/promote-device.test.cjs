@@ -26,7 +26,7 @@ const MODULE_SOURCE = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v1
 const TOPNAV_SOURCE = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
 const CODE = HTML + '\n' + MODULE_SOURCE + '\n' + TOPNAV_SOURCE;
 const handlers = require('./html-handlers.cjs');
-const HANDLERS = handlers.handlersTable(HTML);
+const HANDLERS = handlers.handlersTable(HTML + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 
 let passed = 0;
 const failures = [];
@@ -253,7 +253,7 @@ check('ટાઇલ markup માં છે અને handler ટેબલમા
   assert(/#aymPromoteCard/.test(HTML) || /id="aymPromoteCard"/.test(HTML), 'tile missing from Settings → Data');
   assert(/id="aymPromoteStatus"/.test(HTML), 'live status line missing');
   const id = '27443057';
-  assert(/"27443057": function \(event\) \{ aymPromoteThisDevice\(\) \}/.test(HTML), 'handler row missing');
+  assert(/"27443057": function \(event\) \{ aymPromoteThisDevice\(\) \}/.test(fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8')), 'handler row missing');
   assert(HTML.includes('data-aym-click="' + id + '"'), 'tile button does not use the handler id');
   assert(HANDLERS[id] && String(HANDLERS[id].code || '').includes('aymPromoteThisDevice'),
     'handler not loaded in the delegated table');

@@ -45,7 +45,7 @@ const tnSrc = html + '\n' + fs.readFileSync(path.join(__dirname, '..', 'site', '
 /* CSP પછી markup પર `onchange=` નહીં — handler ટોચના ટેબલમાં છે. એટલે handler
    પરખવા એક જ સાધન (જૂનું સ્વરૂપ પણ સમજે છે, એટલે નિયમ એ જ રહે). */
 const handlers = require('./html-handlers.cjs');
-const table = handlers.handlersTable(html);
+const table = handlers.handlersTable(html + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 
 const cut = (from, to, label) => {
   const start = tnSrc.indexOf(from);

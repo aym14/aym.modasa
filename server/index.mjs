@@ -152,7 +152,7 @@ const VALID_DATA_KEY = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/;
    a header is strictly stronger than meta (it cannot be edited by anything already on the page).
    Kept in step with site/index.html by tools/csp-policy.test.cjs. */
 export const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; " + "script-src 'self' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-xMQ4+sFnNC6PA1vrMSIlAuiphaahJrLPXRqn8uwZ5oo='; " +
+  "default-src 'self'; " + "script-src 'self' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-xMQ4+sFnNC6PA1vrMSIlAuiphaahJrLPXRqn8uwZ5oo='; " +
   "style-src 'self' 'unsafe-inline'; " + "img-src 'self' data: blob:; " +
   "font-src 'self' data:; " + "connect-src 'self' https: wss:; " +
   "object-src 'none'; " + "base-uri 'self'; " +
