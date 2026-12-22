@@ -1,0 +1,48 @@
+
+@media screen {
+  body #settingsModal .ws-settings-home-search {
+    position:sticky !important;
+    top:0 !important;
+    z-index:8 !important;
+    display:flex !important;
+    align-items:center !important;
+    gap:10px !important;
+    min-height:48px !important;
+    margin:0 0 14px !important;
+    padding:0 14px !important;
+    background:#fff !important;
+    border:1px solid var(--la-line) !important;
+    border-radius:13px !important;
+    box-shadow:var(--la-sh) !important;
+  }
+  body #settingsModal .ws-settings-home-search > i {
+    flex:0 0 auto !important;
+    color:var(--la-brand) !important;
+    font-size:15px !important;
+  }
+  body #settingsModal .ws-settings-home-search input {
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    height:44px !important;
+    padding:0 !important;
+    border:0 !important;
+    outline:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+    color:var(--la-ink) !important;
+    font-family:var(--font) !important;
+    font-size:15px !important;
+  }
+  body #settingsModal .ws-settings-home-search input::placeholder { color:var(--la-ink3) !important; }
+  body #settingsModal .ws-settings-home .ws-settings-group[hidden],
+  body #settingsModal .ws-settings-home .ws-setting-card[hidden],
+  body #settingsModal .ws-settings-home .ws-settings-home-empty[hidden] { display:none !important; }
+  body #settingsModal .ws-settings-home-empty {
+    margin:12px 0 !important;
+    padding:20px !important;
+    border:1px dashed var(--la-line) !important;
+    border-radius:13px !important;
+    color:var(--la-ink3) !important;
+    text-align:center !important;
+  }
+}

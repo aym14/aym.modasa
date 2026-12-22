@@ -446,7 +446,8 @@ check('typography polish inherits shared font smoothing and text rendering', () 
 });
 
 check('settings title layout inherits the shared heading alignment', () => {
-  const base = html.match(/<style id="settings-header-adjustment-v1-2-42">([\s\S]*?)<\/style>/);
+  if(!html.includes('<link rel="stylesheet" id="settings-header-adjustment-v1-2-42" href="./modules/settings-header-adjustment-v1-2-42.css">')) throw new Error('settings-header-adjustment must stay wired into the page');
+  const base = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'settings-header-adjustment-v1-2-42.css'), 'utf8') };
   const latest = html.match(/<style id="settings-heading-inline-title-v1-2-103">([\s\S]*?)<\/style>/);
   assert(base && latest, 'both settings heading layout layers must stay');
   const baseRule = base[1].match(/body #settingsModal \.settings-section-heading\s*\{([^}]*)\}/);
@@ -676,9 +677,11 @@ check('the UI polish layer stays inside <head>, followed only by the final mobil
     const headEnd = doc.indexOf('</head>');
     const close = doc.indexOf('</style>', at);
     assert(close < headEnd, 'the polish layer must live inside <head>');
-    const compatOpen = doc.lastIndexOf('<style id="aym-mobile-compatibility">', headEnd);
-    const compatClose = compatOpen < 0 ? -1 : doc.indexOf('</style>', compatOpen);
-    assert(compatOpen > close && compatClose < headEnd && doc.lastIndexOf('</style>', headEnd) === compatClose, 'the mobile compatibility layer must be the final <style> in <head>');
+    if(!doc.includes('<link rel="stylesheet" id="aym-mobile-compatibility" href="./modules/aym-mobile-compatibility.css">')) throw new Error('aym-mobile-compatibility must stay wired into the page');
+    const compatOpen = doc.lastIndexOf('<link rel="stylesheet" id="aym-mobile-compatibility"', headEnd);
+    assert(compatOpen > close, 'the mobile compatibility layer must come after the polish layer in <head>');
+    const afterCompat = doc.slice(doc.indexOf('>', compatOpen) + 1, headEnd);
+    assert(!/<style[\s>]/.test(afterCompat) && !/<link rel="stylesheet"/.test(afterCompat), 'the mobile compatibility layer must be the final style layer in <head>');
     const block = doc.slice(at, close).replace(/\/\*[\s\S]*?\*\//g, '');
     assert(!/content\s*:/.test(block), 'the polish layer must not inject text through content:');
     assert(!/<\/(?!style)/i.test(block) && !/<(?!\/?style)[a-z]/i.test(block), 'the polish layer must not open or close any other element');

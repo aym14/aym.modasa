@@ -12280,34 +12280,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 }
 </style>
 
-<style id="aym-mobile-compatibility">
-  /* Old WebKit/Chromium first, then the modern declaration for current phones. */
-  html, body { overflow-x: hidden !important; overflow-x: clip !important; }
-  .ws-search-dialog.ws-dialog-fallback-open {
-    display: block; position: fixed; z-index: 2000; top: 50%; left: 50%;
-    transform: translate(-50%, -50%); max-height: calc(100vh - 24px);
-    box-shadow: 0 0 0 100vmax rgba(18, 44, 39, .5), 0 28px 100px #071f3444;
-  }
-  @media screen and (max-width: 767.98px) {
-    input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
-    select, textarea { font-size: 16px !important; }
-  }
-  @media screen and (max-width: 360px) {
-    body.ns2026 .aym-mf-card { padding: 9px !important; }
-    body.ns2026 .aym-mf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }
-    body.ns2026 .aym-mf-cell { min-height: 54px; padding: 7px 4px 6px; }
-    body.ns2026 .aym-mf-cell .m-amt { font-size: .62rem; white-space: normal; overflow-wrap: anywhere; }
-    body.ns2026 .header-actions { gap: 4px !important; }
-    body.ns2026 .ws-mobile-nav { margin-right: 6px !important; margin-left: 6px !important; }
-  }
-  @media screen and (max-width: 320px) {
-    body.ns2026 .container { padding-right: 8px !important; padding-left: 8px !important; }
-    body.ns2026 .aym-mf-card { padding: 7px !important; }
-    body.ns2026 .aym-mf-grid { gap: 4px !important; }
-    body.ns2026 .aym-mf-cell .m-amt { font-size: .58rem; }
-    body.ns2026 .ws-mobile-nav { padding-right: 4px !important; padding-left: 4px !important; }
-  }
-</style>
+<link rel="stylesheet" id="aym-mobile-compatibility" href="./modules/aym-mobile-compatibility.css">
 </head>
 <body class="ns2026">
 
@@ -29437,39 +29410,7 @@ var APP = { version: '1.2.205', code: 205 };
 }</script>
 <!-- Cloudflare challenge scripts removed: stale, 404 in single-file build -->
 
-<style id="aym-a11y-inline">
-/* “વાંચવા અને વાપરવાની સુવિધા” — બધા વિકલ્પ એક જ લાઇનમાં.
- જગ્યા ઓછી હોય ત્યારે આપોઆપ નીચેની લાઇનમાં સરી જાય છે. */
-#aymAccessibilityCard .aym-a11y-row{
-  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:10px 12px!important;align-items:stretch!important;margin-top:2px!important;
-}
-#aymAccessibilityCard .aym-a11y-field{
-  min-width:0!important;
-  display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
-}
-#aymAccessibilityCard .aym-a11y-check{ min-width:0!important; }
-#aymAccessibilityCard .aym-a11y-field > label{
-  display:block!important;margin:0 0 5px!important;line-height:1.35!important;
-}
-#aymAccessibilityCard .aym-a11y-field select{
-  width:100%!important;min-width:0!important;box-sizing:border-box!important;
-}
-#aymAccessibilityCard .display-motion-label{
-  display:flex!important;align-items:center!important;gap:9px!important;
-  width:100%!important;min-height:42px!important;box-sizing:border-box!important;
-  margin:0!important;padding:9px 12px!important;line-height:1.35!important;
-}
-#aymAccessibilityCard .display-motion-label input[type="checkbox"]{ flex:0 0 auto!important; }
-/* ડેસ્કટોપ પર કાર્ડ પૂરી પહોળાઈ લે — ત્રણેય વિકલ્પ આરામથી એક લાઇનમાં */
-@media (min-width:1100px){
-  #settingsAppearance #aymAccessibilityCard{ grid-column:1 / -1!important; }
-}
-/* નાની સ્ક્રીન પર ત્રણેય વિકલ્પ એક પછી એક — અક્ષર કપાય નહીં */
-@media (max-width:700px){
-  #aymAccessibilityCard .aym-a11y-row{ grid-template-columns:1fr!important; }
-}
-</style>
+<link rel="stylesheet" id="aym-a11y-inline" href="./modules/aym-a11y-inline.css">
 
 <script id="aym-appearance-i18n" src="./modules/aym-appearance-i18n.js"></script>
 
@@ -34978,114 +34919,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 <script id="responsive-v1-2-17-inline" src="./modules/responsive-v1-2-17.js"></script>
 <script id="aym-pagebar-actions-v1-2-26" src="./modules/aym-pagebar-actions.js"></script>
 <script id="aym-fullscreen-navigation-v1-2-25" src="./modules/aym-fullscreen-navigation-v1-2-25.js"></script>
-<style id="settings-header-adjustment-v1-2-42">
-@media screen {
-  body #settingsModal .settings-section-heading {
-    display:grid !important;
-    grid-template-columns:minmax(0,1fr) 44px !important;
-    grid-template-rows:auto auto auto auto !important;
-    align-items:center !important;
-    gap:6px 12px !important;
-    width:100% !important;
-  }
-  body #settingsModal .settings-section-heading > span {
-    grid-column:1 !important;
-    grid-row:1 !important;
-    flex:none !important;
-    width:auto !important;
-    font-size:21.5px !important;
-    line-height:1.25 !important;
-    font-weight:700 !important;
-    color:var(--la-ink) !important;
-    letter-spacing:normal !important;
-    overflow:visible !important;
-    text-overflow:clip !important;
-  }
-  body #settingsModal .settings-section-heading > .aym-settings-close {
-    grid-column:2 !important;
-    grid-row:1 !important;
-    order:initial !important;
-    position:static !important;
-    justify-self:end !important;
-    align-self:center !important;
-    display:grid !important;
-    place-items:center !important;
-    width:44px !important;
-    height:44px !important;
-    min-width:44px !important;
-    flex:none !important;
-    margin:0 !important;
-    padding:0 !important;
-    border:1px solid var(--la-line) !important;
-    border-radius:12px !important;
-    background:#fff !important;
-    color:var(--la-ink2) !important;
-  }
-  body #settingsModal .settings-section-heading > h2 {
-    grid-column:1 !important;
-    grid-row:3 !important;
-    order:initial !important;
-  }
-  body #settingsModal .settings-section-heading > .ws-settings-back {
-    grid-column:2 !important;
-    grid-row:3 !important;
-    order:initial !important;
-  }
-  body #settingsModal .settings-section-heading > .la-subtitle {
-    grid-column:1 / -1 !important;
-    grid-row:4 !important;
-    order:initial !important;
-  }
-}
-</style><style id="settings-home-search-v1-2-43">
-@media screen {
-  body #settingsModal .ws-settings-home-search {
-    position:sticky !important;
-    top:0 !important;
-    z-index:8 !important;
-    display:flex !important;
-    align-items:center !important;
-    gap:10px !important;
-    min-height:48px !important;
-    margin:0 0 14px !important;
-    padding:0 14px !important;
-    background:#fff !important;
-    border:1px solid var(--la-line) !important;
-    border-radius:13px !important;
-    box-shadow:var(--la-sh) !important;
-  }
-  body #settingsModal .ws-settings-home-search > i {
-    flex:0 0 auto !important;
-    color:var(--la-brand) !important;
-    font-size:15px !important;
-  }
-  body #settingsModal .ws-settings-home-search input {
-    flex:1 1 auto !important;
-    min-width:0 !important;
-    height:44px !important;
-    padding:0 !important;
-    border:0 !important;
-    outline:0 !important;
-    background:transparent !important;
-    box-shadow:none !important;
-    color:var(--la-ink) !important;
-    font-family:var(--font) !important;
-    font-size:15px !important;
-  }
-  body #settingsModal .ws-settings-home-search input::placeholder { color:var(--la-ink3) !important; }
-  body #settingsModal .ws-settings-home .ws-settings-group[hidden],
-  body #settingsModal .ws-settings-home .ws-setting-card[hidden],
-  body #settingsModal .ws-settings-home .ws-settings-home-empty[hidden] { display:none !important; }
-  body #settingsModal .ws-settings-home-empty {
-    margin:12px 0 !important;
-    padding:20px !important;
-    border:1px dashed var(--la-line) !important;
-    border-radius:13px !important;
-    color:var(--la-ink3) !important;
-    text-align:center !important;
-  }
-}
-</style>
+<link rel="stylesheet" id="settings-header-adjustment-v1-2-42" href="./modules/settings-header-adjustment-v1-2-42.css"><link rel="stylesheet" id="settings-home-search-v1-2-43" href="./modules/settings-home-search-v1-2-43.css">
 <script id="settings-home-search-language-v1-2-43" src="./modules/settings-home-search-language.js"></script>
 <link rel="stylesheet" id="settings-party-one-line-fields" href="./modules/settings-party-one-line-fields.css">
 <style id="settings-member-search-and-compact-party-v1-2-47">
@@ -35199,19 +35033,7 @@ body #settingsModal #settingsParties .party-default-submit{height:30px!important
   body #settingsModal #settingsParties .la-toolbar>.la-count{white-space:normal!important}
 }
 </style>
-<style id="print-ledger-total-summary-v1-2-54">
-@media print{
-  #ledgerPrintRoot .ledger-print-totals{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2.5mm!important;margin:3mm 0!important;padding:2.5mm!important;border:1px solid #9aa5a5!important;border-radius:1.5mm!important;background:#fff!important;color:#111!important;break-inside:avoid!important;page-break-inside:avoid!important;font-size:8pt!important}
-  #ledgerPrintRoot .ledger-print-totals-heading{grid-column:1/-1!important;font-weight:700!important;font-size:9pt!important;padding:0 0 1.5mm!important;border-bottom:1px solid #c8cece!important}
-  #ledgerPrintRoot .ledger-print-total-cell{min-width:0!important;padding:1.5mm!important;border:1px solid #d5dada!important;overflow-wrap:anywhere!important;break-inside:avoid!important;page-break-inside:avoid!important}
-  #ledgerPrintRoot .ledger-print-total-label{font-size:7.5pt!important;color:#394646!important;font-weight:700!important;margin-bottom:1mm!important}
-  #ledgerPrintRoot .ledger-print-total-amount{display:block!important;font-size:9pt!important;color:#111!important;font-weight:800!important;margin-bottom:1mm!important}
-  #ledgerPrintRoot .ledger-print-total-words{font-size:7pt!important;line-height:1.3!important;color:#333!important;overflow-wrap:anywhere!important}
-}
-@media print and (max-width:620px){
-  #ledgerPrintRoot .ledger-print-totals{grid-template-columns:1fr!important;gap:1.5mm!important}
-}
-</style>
+<link rel="stylesheet" id="print-ledger-total-summary-v1-2-54" href="./modules/print-ledger-total-summary-v1-2-54.css">
 <style id="aym-login-language-qr-v1-2-56">
 #loginCard .aym-login-language{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 16px;padding:9px 12px;border:1px solid var(--gray-200);border-radius:11px;background:var(--gray-50);color:var(--gray-700);font-family:var(--font);font-size:.78rem}
 #loginCard .aym-login-language label{display:flex;align-items:center;gap:7px;margin:0;font-weight:700}
