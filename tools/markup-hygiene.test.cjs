@@ -204,10 +204,10 @@ check('responsive editor, app and login viewport fallbacks are single declaratio
   const desktopCss = html.slice(desktopAt, html.indexOf('</style>', desktopAt));
   const appRule = desktopCss.match(/#app\s*\{([^}]*)\}/);
   assert(desktopAt > 0 && appRule, 'the desktop app sizing rule must stay');
-  const loginAt = html.indexOf('<style id="aym-login-centered-v1">');
-  const loginCss = html.slice(loginAt, html.indexOf('</style>', loginAt));
+  if(!html.includes('<link rel="stylesheet" id="aym-login-centered-v1" href="./modules/aym-login-centered-v1.css">')) throw new Error('aym-login-centered must stay wired into the page');
+  const loginCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-login-centered-v1.css'), 'utf8');
   const loginRule = loginCss.match(/body\.ns2026 #loginOverlay\.login-overlay\s*\{([^}]*)\}/);
-  assert(loginAt > 0 && loginRule, 'the centered login sizing rule must stay');
+  assert(loginRule, 'the centered login sizing rule must stay');
   const assertPair = (block, property, important, label) => {
     const compact = block.replace(/\s+/g, '').toLowerCase();
     const suffix = important ? '!important' : '';

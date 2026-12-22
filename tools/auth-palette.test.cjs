@@ -57,7 +57,8 @@ function assertGreen(label, property, value) {
   }
 }
 
-const dom = new JSDOM(html, {
+const inlined = html.replace(/<link rel="stylesheet" id="([^"]+)" href="\.\/modules\/([^"]+)\.css">/g, (m, id, f) => '<style id="' + id + '">' + fs.readFileSync(path.join(ROOT, 'site', 'modules', f + '.css'), 'utf8') + '</style>');
+const dom = new JSDOM(inlined, {
   runScripts: 'outside-only',
   pretendToBeVisual: true,
   url: 'https://example.invalid/aym.modasa/',
@@ -130,7 +131,8 @@ if (!/el\.classList\.toggle\('is-success',!!isSuccess\)/.test(partyAuth)) fail('
 if (/el\.style\.color/.test(partyAuth)) fail('feedback still changes color inline');
 
 /* Source palettes: the centered login CSS and the dialog source must keep their greens. */
-const centeredCss = (html.split('<style id="aym-login-centered-v1">')[1] || '').split('</style>')[0];
+if(!html.includes('<link rel="stylesheet" id="aym-login-centered-v1" href="./modules/aym-login-centered-v1.css">')) throw new Error('aym-login-centered must stay wired into the page');
+const centeredCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-login-centered-v1.css'), 'utf8');
 if (!/--cn-teal:\s*#0B5652/i.test(centeredCss)) fail('centered login CSS lost --cn-teal #0B5652');
 if (!/--cn-teal-dark:\s*#084642/i.test(centeredCss)) fail('centered login CSS lost --cn-teal-dark #084642');
 if (/#3F3F46/i.test(centeredCss) || /#27272A/i.test(centeredCss)) fail('centered login CSS still carries the neutral charcoal accents');
