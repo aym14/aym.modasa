@@ -6,6 +6,7 @@ const resource = require('./local-resource-loader.cjs');
 const wait = ms => new Promise(r=>setTimeout(r,ms));
 (async () => {
  const html = fs.readFileSync('site/index.html','utf8');
+const pageCss = html + '\n' + fs.readdirSync(require('path').join(__dirname,'..','site','modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(require('path').join(__dirname,'..','site','modules',f), 'utf8')).join('\n');
  const dom = new JSDOM(html,{url:'https://example.invalid/aym.modasa/index.html',runScripts:'dangerously',resources:resource('site'),pretendToBeVisual:true,virtualConsole:new VirtualConsole(),beforeParse(w){w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});w.scrollTo=()=>{};}});
  const w=dom.window,d=w.document;
  try {
@@ -25,11 +26,11 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   assert.doesNotMatch(gcTermEditorSource,/li\.style\.(?:background|alignItems)/);
   for (const className of ['settings-inline-edit-heading','settings-inline-edit-number','settings-inline-edit-label--compact','settings-inline-edit-textarea','settings-inline-edit-actions--compact','settings-inline-edit-save','settings-inline-edit-cancel']) assert.ok(gcTermEditorSource.includes(className));
   assert.doesNotMatch(gcTermEditorSource,/settings-inline-edit-(?:heading|number|label--compact|textarea|actions--compact|save|cancel)[^>]*style=/);
-  assert.match(html, /\.settings-inline-edit-heading\s*\{\s*display:\s*flex;\s*align-items:\s*center;\s*gap:\s*6px\s*\}/);
-  assert.match(html, /\.settings-inline-edit-number\s*\{[^}]*background:\s*linear-gradient\(135deg,var\(--gold\),#D4B87A\);[^}]*width:\s*20px;[^}]*font-weight:\s*700;\s*flex-shrink:\s*0\s*\}/s);
-  assert.match(html, /\.settings-inline-edit-label--compact\s*\{\s*text-transform:\s*uppercase;\s*letter-spacing:\s*\.05em\s*\}/);
-  assert.match(html, /\.settings-inline-edit-textarea\s*\{[^}]*font-size:\s*\.72rem;[^}]*min-height:\s*60px;[^}]*resize:\s*vertical;[^}]*border:\s*1\.5px solid var\(--gold\)/s);
-  assert.match(html, /\.settings-inline-edit-actions--compact\s*\{\s*display:\s*flex;\s*gap:\s*5px;\s*justify-content:\s*flex-end\s*\}/);
+  assert.match(pageCss, /\.settings-inline-edit-heading\s*\{\s*display:\s*flex;\s*align-items:\s*center;\s*gap:\s*6px\s*\}/);
+  assert.match(pageCss, /\.settings-inline-edit-number\s*\{[^}]*background:\s*linear-gradient\(135deg,var\(--gold\),#D4B87A\);[^}]*width:\s*20px;[^}]*font-weight:\s*700;\s*flex-shrink:\s*0\s*\}/s);
+  assert.match(pageCss, /\.settings-inline-edit-label--compact\s*\{\s*text-transform:\s*uppercase;\s*letter-spacing:\s*\.05em\s*\}/);
+  assert.match(pageCss, /\.settings-inline-edit-textarea\s*\{[^}]*font-size:\s*\.72rem;[^}]*min-height:\s*60px;[^}]*resize:\s*vertical;[^}]*border:\s*1\.5px solid var\(--gold\)/s);
+  assert.match(pageCss, /\.settings-inline-edit-actions--compact\s*\{\s*display:\s*flex;\s*gap:\s*5px;\s*justify-content:\s*flex-end\s*\}/);
   assert.match(html, /const emptyNote = '<p class="avail-gc-empty-note">No fully available parties<\/p>';/);
   assert.match(html, /'<p class="avail-gc-empty-note">All parties available<\/p>'/);
   assert.match(html, /\.avail-gc-empty-note\s*\{\s*color:\s*var\(--gray-500\);\s*font-size:\s*\.78rem;\s*font-style:\s*italic;\s*padding:\s*14px;\s*text-align:\s*center\s*\}/);

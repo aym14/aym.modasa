@@ -497,7 +497,7 @@ check('workspace pagebar polish inherits the base heading color and retains resp
   assert(base && /color:\s*var\(--navy\)/.test(base[1]), 'the base pagebar heading must retain its navy color');
   const polish = html.match(/\.ws-pagebar h1\s*\{\s*font-size:\s*29px;([^}]*)\}/);
   assert(polish && !/color\s*:/i.test(polish[1]), 'the later heading polish must not repeat the base color');
-  assert(/body\.ns2026 \.ws-pagebar h1\{color:var\(--ns-teal-950\)!important/.test(html),
+  assert(/body\.ns2026 \.ws-pagebar h1\{color:var\(--ns-teal-950\)!important/.test(pageCss),
     'the higher-specificity theme heading color must remain');
   assert(/\.ws-pagebar h1\s*\{\s*font-size:\s*23px/.test(html), 'the mobile heading-size override must remain');
 });
