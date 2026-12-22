@@ -100,7 +100,7 @@ check('પાર્ટી પાનું ખૂલે ત્યારે પણ
 check('સિંક બેજ પાર્ટી પર ફક્ત ટપકું છે', () => {
   assert(/classList\.toggle\('is-dot-only', !admin\)/.test(syncChrome),
     'the Party sync badge must carry is-dot-only from the role, not from a flag left by a page');
-  assert(html.includes('#syncStatusBadge.is-dot-only .sync-ico'), 'the dot-only rule is missing');
+  assert(pageCss.includes('#syncStatusBadge.is-dot-only .sync-ico'), 'the dot-only rule is missing');
   return 'dot only';
 });
 

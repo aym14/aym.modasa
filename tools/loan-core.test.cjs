@@ -296,7 +296,7 @@ check('the list and the card speak the stage, not the storage word', () => {
     !/prev\.innerHTML = [^\n]*style=/.test(acceptSchedule), 'acceptance schedule preview must use CSS classes, not inline styling');
   assert(html.includes('.loan-accept-schedule-title') && html.includes('.loan-accept-schedule-penalty'),
     'acceptance schedule preview stylesheet classes are missing');
-  assert(/#loanAcceptModal:not\(\.is-hidden\)/.test(html), 'the acceptance modal open-state z-index selector must use its class');
+  assert(/#loanAcceptModal:not\(\.is-hidden\)/.test(pageCss), 'the acceptance modal open-state z-index selector must use its class');
   const acceptDialogMarkup = html.slice(html.indexOf('<div class="modal-overlay is-hidden" id="loanAcceptModal"'),
     html.indexOf('<div class="modal-overlay is-hidden" id="joinQrModal"'));
   assert(acceptDialogMarkup.length > 0 && !acceptDialogMarkup.includes('style='),

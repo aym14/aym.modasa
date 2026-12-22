@@ -25,7 +25,7 @@ const loanFix = fs.readFileSync('site/modules/aym-loan-fixpack.js', 'utf8');
     assert.equal((guarantorNameSource.match(/classList\.remove\('guarantor-name-conflict'\)/g)||[]).length,2);
     assert.doesNotMatch(guarantorNameSource,/nameEl\.style\.borderColor/);
     assert.match(html,/\.loan-form-guarantor-card input\.guarantor-name-conflict\s*\{\s*border-color:\s*var\(--expense\) !important\s*\}/);
-    assert.match(html, /#loanFormEditorView:not\(\.is-hidden\)/);
+    assert.match(pageCss, /#loanFormEditorView:not\(\.is-hidden\)/);
     assert.match(loanFix, /el\.className = 'payment-reminder-banner is-hidden'[\s\S]*?el\.classList\.add\('is-hidden'\)[\s\S]*?el\.classList\.remove\('is-hidden'\)/);
     const reminderStart=loanFix.indexOf('function buildReminder()');
     const reminderEnd=loanFix.indexOf('document.getElementById(\'aymLoanReminderBtn\').onclick = openLoanReport;',reminderStart);

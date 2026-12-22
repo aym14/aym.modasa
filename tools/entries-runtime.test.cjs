@@ -34,7 +34,7 @@ const tnSrc = html + '\n' + fs.readFileSync('site/modules/evmAeScript.js','utf8'
     assert.equal((html.match(/partySearchInput'\)\.classList\.add\('party-search-readonly'\)/g)||[]).length,2);
     assert.match(html, /partySearchInput'\)\.classList\.remove\('party-search-readonly'\)/);
     assert.match(html, /#partySearchInput\.party-search-readonly\s*\{\s*opacity:\s*\.6\s*\}/);
-    assert.match(html, /#entryFormModal:not\(\.is-hidden\)/);
+    assert.match(pageCss, /#entryFormModal:not\(\.is-hidden\)/);
     const modulePanelSource=html.slice(html.indexOf('LedgerFeatures.accounts.refreshEntryModulePanel = function'),html.indexOf('LedgerFeatures.accounts.canViewModuleRecord = function'));
     assert.match(modulePanelSource,/wrap\.classList\.remove\('is-hidden'\)/);
     assert.match(modulePanelSource,/wrap\.classList\.add\('is-hidden'\)/);

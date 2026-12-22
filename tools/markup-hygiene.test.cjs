@@ -222,8 +222,8 @@ check('responsive editor, app and login viewport fallbacks are single declaratio
 });
 
 check('full-screen loan editor height has one vh fallback before one dvh override', () => {
-  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aymPartyFullscreenStyle.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   const start = css.indexOf('html body #loanFormEditorView:not(.is-hidden),');
   const end = css.indexOf('html body #loanFormEditorView > .card', start);
   assert(at > 0 && start >= 0 && end > start, 'the full-screen loan editor rule must stay');
@@ -241,8 +241,8 @@ check('full-screen loan editor height has one vh fallback before one dvh overrid
 });
 
 check('full-screen profile, module and entry modals keep one height fallback each', () => {
-  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aymPartyFullscreenStyle.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the Party fullscreen stylesheet must stay');
   const rules = [
     'html body.ns2026 #profileModal:not(.is-hidden) > .modal,',
@@ -262,8 +262,8 @@ check('full-screen profile, module and entry modals keep one height fallback eac
 });
 
 check('Party OTP overlay and card keep one height fallback each', () => {
-  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aymPartyFullscreenStyle.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the Party fullscreen stylesheet must stay');
   for (const selector of [
     'html body.ns2026 #aympoOverlay.on,',

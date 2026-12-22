@@ -35,7 +35,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
  const decoratePartiesSource=lookASource.slice(decoratePartiesStart,decoratePartiesEnd);
  assert.ok(decoratePartiesSource.includes("mob.classList.add('la-mob-empty')"));
  assert.doesNotMatch(decoratePartiesSource,/mob\.style\.opacity/);
- assert.match(html,/body #settingsModal #partySettingsList \.la-cell\.la-mob-empty\s*\{\s*opacity:\s*\.5;\s*\}/);
+ assert.match(pageCss,/body #settingsModal #partySettingsList \.la-cell\.la-mob-empty\s*\{\s*opacity:\s*\.5;\s*\}/);
  assert.ok(tnSrc.includes("inp.classList.add('party-search-readonly')"));
  assert.doesNotMatch(html,/inp\.style\.opacity/);
  const ensureHintStart=tnSrc.indexOf('function ensureHint(mobSel) {');
@@ -966,13 +966,13 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   assert.doesNotMatch(distPayRenderer, /style=/);
   const modulePayOverlay=d.getElementById('modulePayModal');
   assert.ok(modulePayOverlay.classList.contains('is-hidden') && !modulePayOverlay.hasAttribute('style'));
-  assert.match(html, /html body(?:\.ns2026)? #modulePayModal:not\(\.is-hidden\)/);
+  assert.match(pageCss, /html body(?:\.ns2026)? #modulePayModal:not\(\.is-hidden\)/);
   const paymentDialog=d.querySelector('#modulePayModal > .module-pay-dialog');
   assert.ok(paymentDialog && !paymentDialog.hasAttribute('style'));
   assert.match(html, /#app\s+\.modal\.module-pay-dialog\s*\{\s*max-width:\s*440px\s*\}/);
   const moduleFormOverlay=d.getElementById('moduleFormModal');
   assert.ok(moduleFormOverlay.classList.contains('is-hidden') && !moduleFormOverlay.hasAttribute('style'));
-  assert.match(html, /html body(?:\.ns2026)? #moduleFormModal:not\(\.is-hidden\)/);
+  assert.match(pageCss, /html body(?:\.ns2026)? #moduleFormModal:not\(\.is-hidden\)/);
   const moduleFormDialog=d.querySelector('#moduleFormModal > .module-form-dialog');
   assert.ok(moduleFormDialog && !moduleFormDialog.hasAttribute('style'));
   assert.match(html, /#app\s+\.modal\.module-form-dialog\s*\{\s*max-width:\s*560px\s*\}/);
@@ -1275,7 +1275,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   assert.ok(customDateInputs && customDateInputs.classList.contains('is-hidden') && !customDateInputs.hasAttribute('style'));
   const entryPenaltyPicker=d.getElementById('entryPenaltyPicker');
   assert.ok(entryPenaltyPicker && entryPenaltyPicker.classList.contains('is-hidden') && !entryPenaltyPicker.hasAttribute('style'));
-  assert.match(html, /#entryPenaltyPicker:not\(\.is-hidden\)/);
+  assert.match(pageCss, /#entryPenaltyPicker:not\(\.is-hidden\)/);
   assert.match(html, /LedgerFeatures\.accounts\.renderEntryPenaltyPicker = function \(\) \{\s*const picker = document\.getElementById\('entryPenaltyPicker'\);\s*if \(!picker \|\| picker\.classList\.contains\('is-hidden'\)\) return;/);
   assert.match(html, /LedgerFeatures\.accounts\.openEntryPenaltyPicker = function \(index\) \{[\s\S]*?picker\.classList\.remove\('is-hidden'\);/);
   assert.match(html, /LedgerFeatures\.accounts\.closeEntryPenaltyPicker = function \(\) \{[\s\S]*?picker\.classList\.add\('is-hidden'\);/);
@@ -1520,7 +1520,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   const receiptPrintButton=d.querySelector('#viewEntryModal .view-entry-receipt-print-button');
   assert.ok(receiptPrintButton && !receiptPrintButton.hasAttribute('style'));
   assert.match(html, /\.view-entry-receipt-print-button\s*\{[^}]*position:\s*absolute;[^}]*top:\s*12px;[^}]*right:\s*48px;[^}]*z-index:\s*2;[^}]*color:\s*var\(--navy\)/s);
-  assert.match(html, /#profileModal:not\(\.is-hidden\)/);
+  assert.match(pageCss, /#profileModal:not\(\.is-hidden\)/);
   assert.match(html, /LedgerFeatures\.identity\.openProfile = function \(\) \{[\s\S]*?\$\('#profileModal'\)\.classList\.remove\('is-hidden'\);/);
   assert.match(html, /LedgerFeatures\.identity\.closeProfile = function \(\) \{\s*\$\('#profileModal'\)\.classList\.add\('is-hidden'\);/);
   assert.match(html, /const source = !\$\('#profileModal'\)\.classList\.contains\('is-hidden'\) \? 'profile'/);
@@ -1573,13 +1573,13 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   assert.ok(qrModalCloseButton && !qrModalCloseButton.hasAttribute('style'));
   const quickPartyModal=d.querySelector('#quickPartyModal');
   assert.ok(quickPartyModal && quickPartyModal.classList.contains('is-hidden') && !quickPartyModal.hasAttribute('style'));
-  assert.match(html, /#quickPartyModal:not\(\.is-hidden\)/);
+  assert.match(pageCss, /#quickPartyModal:not\(\.is-hidden\)/);
   assert.match(html, /LedgerFeatures\.settings\.quickAddParty = function \(\) \{[\s\S]*?\$\('#quickPartyModal'\)\.classList\.remove\('is-hidden'\);/);
   assert.match(html, /LedgerFeatures\.settings\.closeQuickParty = function \(\) \{\s*\$\('#quickPartyModal'\)\.classList\.add\('is-hidden'\);/);
   assert.doesNotMatch(html, /\$\('#quickPartyModal'\)\.style\.display/);
   const quickCategoryModal=d.querySelector('#quickCategoryModal');
   assert.ok(quickCategoryModal && quickCategoryModal.classList.contains('is-hidden') && !quickCategoryModal.hasAttribute('style'));
-  assert.match(html, /#quickCategoryModal:not\(\.is-hidden\)/);
+  assert.match(pageCss, /#quickCategoryModal:not\(\.is-hidden\)/);
   assert.match(html, /LedgerFeatures\.settings\.quickAddCategory = function \(\) \{[\s\S]*?\$\('#quickCategoryModal'\)\.classList\.remove\('is-hidden'\);/);
   assert.match(html, /LedgerFeatures\.settings\.closeQuickCategory = function \(\) \{[\s\S]*?\$\('#quickCategoryModal'\)\.classList\.add\('is-hidden'\);/);
   assert.doesNotMatch(html, /\$\('#quickCategoryModal'\)\.style\.display/);
