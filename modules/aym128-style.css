@@ -1,0 +1,14 @@
+
+.aym-msg-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.aym-msg-tools button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;
+ border:1px solid #dc2626;background:#fef2f2;color:#b91c1c;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.aym-msg-tools button:hover{background:#fee2e2}
+.aym-msg-tools button.aym-ghost{border-color:#94a3b8;background:#f8fafc;color:#334155}
+.aym-msg-tools button.aym-ghost:hover{background:#eef2f7}
+.aym-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;
+ padding:10px 14px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:13px}
+.aym-notice b{font-size:15px}
+.aym-notice button{padding:6px 12px;border-radius:9px;border:0;background:#0f766e;color:#fff;
+ font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+@media (max-width:640px){.aym-msg-tools button{flex:1 1 auto;justify-content:center}}
+@media print{.aym-msg-tools,.aym-notice{display:none!important}}

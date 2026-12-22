@@ -1,0 +1,7 @@
+
+#settingsParties .party-default-fields{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(105px,.8fr) minmax(0,1.6fr)!important;gap:7px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;flex:1 1 100%;align-items:center;box-sizing:border-box;padding:2px 0 5px}
+#settingsParties .party-default-fields>input,#settingsParties .party-default-fields>select{width:100%!important;min-width:0!important;max-width:none!important;min-height:38px!important;flex:initial!important;box-sizing:border-box}
+#settingsParties .party-category-field{display:flex;gap:5px;align-items:center;min-width:0}
+#settingsParties .party-category-field select{width:100%!important;min-width:0!important;flex:1 1 auto!important}
+#settingsParties .party-add-category{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important;padding:0!important;justify-content:center!important}
+@media(max-width:640px){#settingsParties .party-default-fields{grid-template-columns:150px 150px 110px 245px!important;min-width:0!important}}

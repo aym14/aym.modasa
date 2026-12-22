@@ -418,7 +418,8 @@ check('workspace header polish inherits the existing white background without di
 
 check('modal action bar keeps one base sticky rule and its mobile safe-area override', () => {
   const base = html.match(/<style id="aym-v111-fixes">([\s\S]*?)<\/style>/);
-  const later = html.match(/<style id="aym-fix-116">([\s\S]*?)<\/style>/);
+  if(!html.includes('<link rel="stylesheet" id="aym-fix-116" href="./modules/aym-fix-116.css">')) throw new Error('aym-fix-116 must stay wired into the page');
+const later = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-fix-116.css'), 'utf8') };
   assert(base && later, 'both modal action style layers must stay');
   const baseRule = base[1].match(/\.modal \.modal-actions\s*\{([^}]*)\}/);
   assert(baseRule && /position:sticky/.test(baseRule[1]) && /bottom:0/.test(baseRule[1]) &&

@@ -13139,15 +13139,7 @@ a:not(.btn):hover { text-decoration-color: var(--gold); }
 <ul class="login-history-list" id="loginHistoryList"><li class="login-history-empty">No history yet</li></ul>
 </div></div>
 
-<style id="party-type-category-fields">
-.party-default-row{display:flex;gap:6px;align-items:center;width:100%;flex-wrap:wrap}
-.party-default-row>*{flex:1 1 130px;min-width:0}
-.party-category-picker{display:flex;gap:7px;align-items:stretch}
-.party-category-picker select{flex:1 1 auto;min-width:0}
-.party-category-picker button{white-space:nowrap;min-height:38px}
-#quickPartyModal .form-group select{width:100%;min-height:40px;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;background:var(--gray-50);font:inherit}
-@media(max-width:600px){.party-category-picker{flex-wrap:wrap}.party-category-picker button{width:100%}.party-default-row>*{flex-basis:100%}}
-</style>
+<link rel="stylesheet" id="party-type-category-fields" href="./modules/party-type-category-fields.css">
 <!-- ENTRY MODAL -->
 <div class="entry-modal-overlay is-hidden" id="entryFormModal" role="dialog" aria-modal="true" aria-label="એન્ટ્રી ફોર્મ"><div class="entry-modal" id="entryModalInner">
 <div class="entry-modal-header"><div class="em-title"><span class="dot"></span> <i class="fas fa-plus-circle"></i> <span id="entryModalTitle">નવી એન્ટ્રી</span></div><div class="live-clock"><i class="fas fa-clock"></i> <span id="liveClock"></span></div><button type="button" class="em-close" data-aym-click="1b09d98c" aria-label="બંધ કરો" title="બંધ કરો"><i class="fas fa-times" aria-hidden="true"></i></button></div>
@@ -29371,23 +29363,7 @@ var APP = { version: '1.2.205', code: 205 };
 </div>
 </div>
 
-<style id="aym-fix-116">
-/* ===== v1.1.6 ફાઇનલ ફિક્સ: મોડલ સ્ક્રીનમાં બરાબર + કન્ફર્મ બટન હંમેશા દેખાય ===== */
-@media (max-width:1023.98px){
-  body.ns2026 .modal-overlay{padding:0!important;align-items:stretch!important}
-  body.ns2026 .modal-overlay .modal,
-  body.ns2026 .modal-overlay .entry-modal{
-    height:100vh!important;height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;
-    border-radius:0!important;border:0!important;
-  }
-}
-@media (min-width:1024px){
-  body.ns2026 .modal{max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important}
-}
-@media (max-width:1023.98px){
-  body.ns2026 .modal .modal-actions{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
-}
-</style>
+<link rel="stylesheet" id="aym-fix-116" href="./modules/aym-fix-116.css">
 
 <script id="aym122-js" src="./modules/aym122.js"></script>
 
@@ -29395,21 +29371,7 @@ var APP = { version: '1.2.205', code: 205 };
 
 <script id="aym124-js" src="./modules/aym124.js"></script>
 
-<style id="aym128-style">
-.aym-msg-tools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
-.aym-msg-tools button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;
- border:1px solid #dc2626;background:#fef2f2;color:#b91c1c;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.aym-msg-tools button:hover{background:#fee2e2}
-.aym-msg-tools button.aym-ghost{border-color:#94a3b8;background:#f8fafc;color:#334155}
-.aym-msg-tools button.aym-ghost:hover{background:#eef2f7}
-.aym-notice{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;
- padding:10px 14px;border-radius:12px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-size:13px}
-.aym-notice b{font-size:15px}
-.aym-notice button{padding:6px 12px;border-radius:9px;border:0;background:#0f766e;color:#fff;
- font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
-@media (max-width:640px){.aym-msg-tools button{flex:1 1 auto;justify-content:center}}
-@media print{.aym-msg-tools,.aym-notice{display:none!important}}
-</style>
+<link rel="stylesheet" id="aym128-style" href="./modules/aym128-style.css">
 <script id="aym128-js" src="./modules/aym128.js"></script>
 
 <style id="aym129-style">
@@ -32158,23 +32120,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 </style>
 <script id="aymPartyFullscreenScript" src="./modules/aymPartyFullscreenScript.js"></script>
 <!-- AYM_PARTY_FULLSCREEN_END -->
-<style id="aym-settings-mobile-reachability-fix">
-  body #settingsModal .settings-content,
-  body #settingsModal .settings-panel-section { min-height:0 !important; }
-  body #settingsModal .settings-panel-section { flex:1 1 auto !important; }
-  body #settingsModal .settings-panel-section > .settings-panel-scroll {
-    min-height:0 !important; overflow-y:auto !important; overscroll-behavior:contain;
-    padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)) !important;
-    -webkit-overflow-scrolling:touch;
-  }
-  body #settingsModal #settingsUsers .inline-add {
-    padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  @media (max-width:1023.98px) {
-    body.ns2026.aym-modal-open .ns-dock,
-    body.ns2026.aym-modal-open #wsDock { z-index:980 !important; }
-  }
-</style>
+<link rel="stylesheet" id="aym-settings-mobile-reachability-fix" href="./modules/aym-settings-mobile-reachability-fix.css">
 <style id="aym-messages-inbox-split">
   #viewMessages .msg-picker-source { display:none !important; }
   #viewMessages #msgInbox {
@@ -35253,14 +35199,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 }
 </style>
 <script id="settings-home-search-language-v1-2-43" src="./modules/settings-home-search-language.js"></script>
-<style id="settings-party-one-line-fields">
-#settingsParties .party-default-fields{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(105px,.8fr) minmax(0,1.6fr)!important;gap:7px;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;flex:1 1 100%;align-items:center;box-sizing:border-box;padding:2px 0 5px}
-#settingsParties .party-default-fields>input,#settingsParties .party-default-fields>select{width:100%!important;min-width:0!important;max-width:none!important;min-height:38px!important;flex:initial!important;box-sizing:border-box}
-#settingsParties .party-category-field{display:flex;gap:5px;align-items:center;min-width:0}
-#settingsParties .party-category-field select{width:100%!important;min-width:0!important;flex:1 1 auto!important}
-#settingsParties .party-add-category{width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important;flex:0 0 38px!important;padding:0!important;justify-content:center!important}
-@media(max-width:640px){#settingsParties .party-default-fields{grid-template-columns:150px 150px 110px 245px!important;min-width:0!important}}
-</style>
+<link rel="stylesheet" id="settings-party-one-line-fields" href="./modules/settings-party-one-line-fields.css">
 <style id="settings-member-search-and-compact-party-v1-2-47">
 @media screen{
   body #settingsModal .settings-section-heading{grid-template-columns:minmax(0,1fr) minmax(220px,1.45fr) max-content!important;box-sizing:border-box!important}
