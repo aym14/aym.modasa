@@ -25,7 +25,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
  const partySearchSource=paModule.slice(partySearchStart,partySearchEnd);
  assert.match(partySearchSource,/li\.classList\.toggle\('is-hidden', !hit\)/);
  assert.doesNotMatch(partySearchSource,/li\.style\.(?:removeProperty|setProperty)\('display'/);
- assert.match(html,/\.is-hidden\{display:none!important\}/);
+ assert.match(pageCss,/\.is-hidden\{display:none!important\}/);
  /* decorateParties moved into modules/look-a.js (monolith extraction slice
     8): assert the wiring, then slice the module source. */
  assert.match(html,/<script id="look-a-js" src="\.\/modules\/look-a\.js">/);

@@ -356,8 +356,7 @@ check('sync popover max-height keeps one legacy fallback before the dynamic-view
 });
 
 check('desktop navigation uses the later superset breakpoint for shared scroll rules', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
-  const css = styles.find((style) => style.includes('Desktop navigation: a single, aligned, scroll-safe line') && style.includes('AYM Layout Alignment & Responsive Precision Layer'));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-responsive-tidy.css'), 'utf8');
   assert(css, 'the desktop navigation and layout precision rules must stay together');
   const oldAt = css.indexOf('@media (min-width: 1024px)');
   const oldEnd = css.indexOf('/* ---------- F. Page head', oldAt);

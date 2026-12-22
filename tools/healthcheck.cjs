@@ -529,9 +529,9 @@ for (const msg of bootToasts) {
 assert.ok(!html.includes('class="ns-party-otp-note'), 'the removed helper note must not return to the compact login card');
 assert.ok(!/COPY\.gu\.adminPasswordPlaceholder='[^']*\u0aa4\u0aae\u0abe\u0ab0\u0ac1\u0a82/.test(html),
   'પાસવર્ડ is તમારો in this app, not તમારું');
-assert.match(html, /body\.ns2026 \.login-card\{position:relative;overflow:hidden\}/,
+assert.match(pageCss, /body\.ns2026 \.login-card\{position:relative;overflow:hidden\}/,
   'the login card clips its own accent bar to the rounded corner');
-assert.match(html, /body\.ns2026 \.login-card::before\{\n    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:0;/,
+assert.match(pageCss, /body\.ns2026 \.login-card::before\{\n    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:0;/,
   "the accent bar drops the older rule's bottom rounding instead of overriding it twice");
 console.log('PASS: login card (one registration door, keyed labels, honest accent)');
 

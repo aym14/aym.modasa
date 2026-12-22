@@ -415,7 +415,7 @@ check('loan applicant address span uses a CSS class', () => {
 check('loan photo file input uses the shared hidden class', () => {
   assert(/<input type="file" id="lfPhotoInput" class="is-hidden" accept="image\/\*">/.test(html),
     'loan photo file input must use the shared hidden class');
-  assert(/\.is-hidden\s*\{\s*display:\s*none!important\s*\}/s.test(html),
+  assert(/\.is-hidden\s*\{\s*display:\s*none!important\s*\}/s.test(pageCss),
     'shared hidden utility must keep the photo file input hidden');
   return 'loan photo file input is hidden with the shared class';
 });
