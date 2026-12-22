@@ -615,7 +615,7 @@ const cloudSizeStart=tnSrc.indexOf('function addCloudSize(){');
 const cloudSizeSource=tnSrc.slice(cloudSizeStart,tnSrc.indexOf('\n  function boot()',cloudSizeStart));
 assert.ok(cloudSizeSource.includes("box.className='aym-cloud-size'") && !cloudSizeSource.includes('box.style.cssText'),
   'cloud data size badge styling must use its stylesheet class');
-assert.ok(/\.aym-cloud-size\s*\{[^}]*padding:\s*10px 12px;[^}]*border-radius:\s*12px;[^}]*font-size:\s*12\.5px/.test(html),
+assert.ok(/\.aym-cloud-size\s*\{[^}]*padding:\s*10px 12px;[^}]*border-radius:\s*12px;[^}]*font-size:\s*12\.5px/.test(pageCss),
   'cloud data size badge class must retain its compact card styling');
 /* mixedNote moved into modules/one-provider-2026.js (monolith extraction
    slice 15): assert the wiring, then slice the module source. */
@@ -627,7 +627,7 @@ const mixedNoteEnd=providerSource.indexOf('/* ---- પ્રોવાઇડર �
 const mixedNoteSource=providerSource.slice(mixedNoteStart,mixedNoteEnd);
 assert.ok(mixedNoteSource.includes("box.className = 'aym-unique-provider-note'") && !mixedNoteSource.includes('box.style.cssText'),
   'cloud provider warning note must use its stylesheet class');
-assert.ok(/\.aym-unique-provider-note\s*\{[^}]*padding:\s*9px 12px;[^}]*background:\s*#FFF6E5;[^}]*font:\s*600 12\.5px\/1\.6/.test(html),
+assert.ok(/\.aym-unique-provider-note\s*\{[^}]*padding:\s*9px 12px;[^}]*background:\s*#FFF6E5;[^}]*font:\s*600 12\.5px\/1\.6/.test(pageCss),
   'cloud provider warning note class must retain its warning-card styling');
 const cardsButtonStart=tnSrc.indexOf('function addCardsButton(){');
 const cardsButtonEnd=tnSrc.indexOf('/* Native browser pagination',cardsButtonStart);

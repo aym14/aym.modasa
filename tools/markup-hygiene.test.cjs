@@ -420,7 +420,8 @@ check('workspace header polish inherits the existing white background without di
 });
 
 check('modal action bar keeps one base sticky rule and its mobile safe-area override', () => {
-  const base = html.match(/<style id="aym-v111-fixes">([\s\S]*?)<\/style>/);
+  if(!html.includes('<link rel="stylesheet" id="aym-v111-fixes" href="./modules/aym-v111-fixes.css">')) throw new Error('aym-v111-fixes must stay wired into the page');
+  const base = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v111-fixes.css'), 'utf8') };
   if(!html.includes('<link rel="stylesheet" id="aym-fix-116" href="./modules/aym-fix-116.css">')) throw new Error('aym-fix-116 must stay wired into the page');
 const later = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-fix-116.css'), 'utf8') };
   assert(base && later, 'both modal action style layers must stay');
@@ -436,7 +437,8 @@ const later = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-fix-1
 check('typography polish inherits shared font smoothing and text rendering', () => {
   const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
   const core = styles.find((css) => /^\s*body\s*\{[^}]*font-family:\s*var\(--font\)/m.test(css));
-  const polish = html.match(/<style id="aym-ui-polish">([\s\S]*?)<\/style>/);
+  if(!html.includes('<link rel="stylesheet" id="aym-ui-polish" href="./modules/aym-ui-polish.css">')) throw new Error('aym-ui-polish must stay wired into the page');
+  const polish = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-ui-polish.css'), 'utf8') };
   assert(core && polish, 'the core and typography polish style layers must stay');
   assert(/body\s*\{[^}]*-webkit-font-smoothing:\s*antialiased;[^}]*-moz-osx-font-smoothing:\s*grayscale;[^}]*text-rendering:\s*optimizeLegibility/s.test(core),
     'the shared body rule must keep font smoothing and text rendering');
@@ -519,9 +521,8 @@ check('dashboard value polish inherits the existing screen margin instead of rep
 });
 
 check('loan terms checkbox remains hidden without a second opacity declaration', () => {
-  const at = html.indexOf('<style id="aym-v111-fixes">');
-  const css = html.slice(at, html.indexOf('</style>', at));
-  assert(at > 0, 'the checkbox compatibility stylesheet must stay');
+  if(!html.includes('<link rel="stylesheet" id="aym-v111-fixes" href="./modules/aym-v111-fixes.css">')) throw new Error('aym-v111-fixes must stay wired into the page');
+  const css = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v111-fixes.css'), 'utf8');
   const rules = [...css.matchAll(/(?:^|\n)\s*\.loan-terms-toggle input\[type="checkbox"\]\s*\{([^}]*)\}/g)].map((match) => match[1]);
   const hidden = rules.find((rule) => /max-height:\s*34px/.test(rule));
   const polish = rules.find((rule) => /background-image:\s*none/.test(rule));
@@ -533,9 +534,8 @@ check('loan terms checkbox remains hidden without a second opacity declaration',
 });
 
 check('PartyLink polish does not restate identical input and switcher hover styles', () => {
-  const at = html.indexOf('<style id="aymplCss">');
-  const css = html.slice(at, html.indexOf('</style>', at));
-  assert(at > 0, 'the PartyLink stylesheet must stay');
+  if(!html.includes('<link rel="stylesheet" id="aymplCss" href="./modules/aymplCss.css">')) throw new Error('aymplCss must stay wired into the page');
+  const css = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aymplCss.css'), 'utf8');
   assert((css.match(/\.aympl-opt input\s*\{/g) || []).length === 1,
     'PartyLink input accent-color must stay in one base rule, not be restated by the polish layer');
   const inputRule = css.match(/\.aympl-opt input\s*\{([^}]*)\}/);
@@ -673,20 +673,20 @@ check('the two dead party-login copies stay deleted', () => {
 
 /* 8 ------------------------------------------------------------------ */
 check('the UI polish layer stays inside <head>, followed only by the final mobile compatibility layer', () => {
-  const OPEN = '<style id="aym-ui-polish">';
+  const OPEN = '<link rel="stylesheet" id="aym-ui-polish" href="./modules/aym-ui-polish.css">';
   for (const f of [path.join(ROOT, 'site', 'index.html'), path.join(ROOT, 'index.html')]) {
     const doc = fs.readFileSync(f, 'utf8');
     const at = doc.indexOf(OPEN);
     assert(at > 0, 'the UI polish layer must stay in site/index.html and the root copy');
     const headEnd = doc.indexOf('</head>');
-    const close = doc.indexOf('</style>', at);
-    assert(close < headEnd, 'the polish layer must live inside <head>');
+    const close = doc.indexOf('>', at) + 1;
+    assert(close <= headEnd, 'the polish layer must live inside <head>');
     if(!doc.includes('<link rel="stylesheet" id="aym-mobile-compatibility" href="./modules/aym-mobile-compatibility.css">')) throw new Error('aym-mobile-compatibility must stay wired into the page');
     const compatOpen = doc.lastIndexOf('<link rel="stylesheet" id="aym-mobile-compatibility"', headEnd);
     assert(compatOpen > close, 'the mobile compatibility layer must come after the polish layer in <head>');
     const afterCompat = doc.slice(doc.indexOf('>', compatOpen) + 1, headEnd);
     assert(!/<style[\s>]/.test(afterCompat) && !/<link rel="stylesheet"/.test(afterCompat), 'the mobile compatibility layer must be the final style layer in <head>');
-    const block = doc.slice(at, close).replace(/\/\*[\s\S]*?\*\//g, '');
+    const block = fs.readFileSync(path.join(path.dirname(f), 'modules', 'aym-ui-polish.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     assert(!/content\s*:/.test(block), 'the polish layer must not inject text through content:');
     assert(!/<\/(?!style)/i.test(block) && !/<(?!\/?style)[a-z]/i.test(block), 'the polish layer must not open or close any other element');
   }
@@ -694,8 +694,8 @@ check('the UI polish layer stays inside <head>, followed only by the final mobil
 
 /* 9 ------------------------------------------------------------------ */
 check('the polish layer retunes tokens instead of fighting the app with !important', () => {
-  const at = html.indexOf('<style id="aym-ui-polish">');
-  const block = html.slice(at, html.indexOf('</style>', at)).replace(/\/\*[\s\S]*?\*\//g, '');
+  if(!html.includes('<link rel="stylesheet" id="aym-ui-polish" href="./modules/aym-ui-polish.css">')) throw new Error('aym-ui-polish must stay wired into the page');
+  const block = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-ui-polish.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const token of ['--income:', '--expense:', '--gray-400:', '--line-input:', '--elev-1:', '--pad-card:', '--fs-label:']) {
     assert(block.includes(token), 'the polish layer should still retune ' + token);
   }
@@ -739,8 +739,12 @@ const stripFallbacks = (text) => text.replace(/var\(--[a-z0-9-]+\s*(?:,[^()]*)?\
 check('the Party modules ride on the app tokens instead of a second warm palette', () => {
   for (const id of PARTY_BLOCKS) {
     const at = html.indexOf('<style id="' + id + '">');
-    assert(at > 0, 'the ' + id + ' block must stay');
-    const block = html.slice(at, html.indexOf('</style>', at));
+    let block;
+    if (at > 0) block = html.slice(at, html.indexOf('</style>', at));
+    else {
+      assert(html.includes('<link rel="stylesheet" id="' + id + '" href="./modules/' + id + '.css">'), 'the ' + id + ' block must stay wired into the page');
+      block = fs.readFileSync(path.join(ROOT, 'site', 'modules', id + '.css'), 'utf8');
+    }
     const bare = stripFallbacks(block.replace(/\/\*[\s\S]*?\*\//g, '')).match(WARM) || [];
     assert(bare.length === 0, id + ' still hard-codes ' + bare.length + ' app-palette hex(es): ' + [...new Set(bare.map((x) => x.toUpperCase()))].slice(0, 6).join(', '));
     /* no rem size under .63rem (≈10px) in these blocks: 720 is a hair of a nudge,

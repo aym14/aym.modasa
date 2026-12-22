@@ -24,6 +24,7 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const html = read('site/index.html');
+const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
 const requests = read('site/party-requests.js');
 
 let failures = 0;
@@ -390,7 +391,7 @@ check('loan final signature grid uses a CSS class', () => {
 check('loan mobile plan picker uses the shared hidden class', () => {
   assert(/<div class="form-group loan-plans-mobile-picker is-hidden">/.test(html),
     'mobile plan picker must use the shared hidden class');
-  assert(/html body #loanFormPaper \.loan-plans-mobile-picker\{display:block!important/.test(html),
+  assert(/html body #loanFormPaper \.loan-plans-mobile-picker\{display:block!important/.test(pageCss),
     'print layout must still reveal the mobile plan picker');
   return 'loan mobile plan picker hides by class and remains available in print';
 });

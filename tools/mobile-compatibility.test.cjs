@@ -45,10 +45,10 @@ assert.doesNotMatch(pageCss, /i\.style\.cssText = 'position:absolute;left:-9999p
 assert.match(pageCss, /\.aym-font-probe\s*\{[^}]*position:\s*absolute;[^}]*left:\s*-9999px;[^}]*top:\s*0;[^}]*font-size:\s*16px;/);
 
 let insetCount = 0;
-for (const match of html.matchAll(/\binset\s*:\s*0\s*(?:!important)?/g)) {
+for (const match of pageCss.matchAll(/\binset\s*:\s*0\s*(?:!important)?/g)) {
   insetCount++;
-  const ruleStart = html.lastIndexOf('{', match.index);
-  const before = html.slice(Math.max(0, ruleStart), match.index);
+  const ruleStart = pageCss.lastIndexOf('{', match.index);
+  const before = pageCss.slice(Math.max(0, ruleStart), match.index);
   for (const side of ['top', 'right', 'bottom', 'left']) {
     assert.match(before, new RegExp(`\\b${side}\\s*:\\s*0\\s*(?:!important)?\\s*;`), `inset fallback is missing ${side} before ${match[0]}`);
   }
