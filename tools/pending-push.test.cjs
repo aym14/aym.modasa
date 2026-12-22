@@ -320,7 +320,7 @@ check('header sync icon એ જ accessible popover ખોલે અને online
     'the trigger must expose its collapsed state and controlled popover');
   assert(/<div class="sync-status-popover" id="syncStatusPopover"[^>]*role="status"[^>]*hidden>/.test(HTML),
     'the compact status popover must be hidden until requested and announced as status');
-  assert(/\.ns-online-pill/.test(HTML), 'the separate online indicator must remain in the page');
+  assert(/\.ns-online-pill/.test(CSSRC), 'the separate online indicator must remain in the page');
   assert(/body\.ns2026 \.header-actions #syncStatusBadge #syncStatusText\s*\{[^}]*clip-path:inset\(50%\)/.test(CSSRC),
     'the sync status control must stay icon-only visually while retaining its accessible text');
 });

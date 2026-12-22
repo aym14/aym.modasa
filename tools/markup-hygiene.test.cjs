@@ -199,8 +199,8 @@ check('responsive editor, app and login viewport fallbacks are single declaratio
   const entryRules = [...core.css.matchAll(/^\s*\.entry-modal\s*\{([^}]*)\}/gm)].map((m) => m[1]);
   const fullScreenEntry = entryRules.find((rule) => /max-height:\s*100vh/.test(rule));
   assert(fullScreenEntry, 'the full-screen entry modal rule must stay');
-  const desktopAt = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const desktopCss = html.slice(desktopAt, html.indexOf('</style>', desktopAt));
+  const desktopCss = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-single-file-css-v1-2-55.css'), 'utf8');
+  const desktopAt = desktopCss.length ? 1 : -1;
   const appRule = desktopCss.match(/#app\s*\{([^}]*)\}/);
   assert(desktopAt > 0 && appRule, 'the desktop app sizing rule must stay');
   if(!html.includes('<link rel="stylesheet" id="aym-login-centered-v1" href="./modules/aym-login-centered-v1.css">')) throw new Error('aym-login-centered must stay wired into the page');
@@ -280,8 +280,8 @@ check('Party OTP overlay and card keep one height fallback each', () => {
 });
 
 check('fullscreen workspace and settings rules keep one vh height fallback before the dvh override', () => {
-  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-single-file-css-v1-2-55.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the fullscreen workspace stylesheet must stay');
   const selectors = [
     'body.ns-fullscreen-view #app .view-section.active',
@@ -317,8 +317,8 @@ check('fullscreen workspace and settings rules keep one vh height fallback befor
 });
 
 check('fullscreen pagebar polish inherits base flex alignment and preserves its mobile grid', () => {
-  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-single-file-css-v1-2-55.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the fullscreen workspace stylesheet must stay');
   const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #app \.view-section\.active > \.ns-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1].replace(/\s+/g, '').toLowerCase());
   const base = rules.find((rule) => rule.includes('min-height:58px!important'));
@@ -332,8 +332,8 @@ check('fullscreen pagebar polish inherits base flex alignment and preserves its 
 });
 
 check('fullscreen message placeholder inherits desktop padding and retains the mobile override', () => {
-  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-single-file-css-v1-2-55.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the fullscreen workspace stylesheet must stay');
   const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #viewMessages \.msg-list > \.no-data\s*\{([^}]*)\}/g)].map((match) => match[1]);
   const base = rules.find((rule) => /place-items:\s*center/.test(rule));
