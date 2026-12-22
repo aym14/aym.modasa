@@ -569,10 +569,11 @@ check('PartyOnboard polish inherits step badge colors from base rules', () => {
 
 check('global WebKit scrollbar hiding has one source; platform fallbacks remain', () => {
   const rule = 'html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}';
-  assert(html.indexOf(rule) === html.lastIndexOf(rule), 'the global WebKit scrollbar rule is duplicated');
-  const shellAt = html.indexOf('<style id="aym-shell-scrollbars">');
-  const shellCss = html.slice(shellAt, html.indexOf('</style>', shellAt));
-  assert(shellAt > 0 && shellCss.includes(rule), 'the early shell must retain the global scrollbar guard');
+  const allCss = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
+  assert(allCss.indexOf(rule) === allCss.lastIndexOf(rule), 'the global WebKit scrollbar rule is duplicated');
+  if(!html.includes('<link rel="stylesheet" id="aym-shell-scrollbars" href="./modules/aym-shell-scrollbars.css">')) throw new Error('aym-shell-scrollbars must stay wired into the page');
+  const shellCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-shell-scrollbars.css'), 'utf8');
+  assert(shellCss.includes(rule), 'the early shell must retain the global scrollbar guard');
   const brandAt = html.indexOf('<style id="aym-brand-scale-scrollbar-v1">');
   const brandCss = html.slice(brandAt, html.indexOf('</style>', brandAt));
   assert(brandAt > 0 && !brandCss.includes(rule), 'the brand layer must not repeat the WebKit guard');

@@ -41,14 +41,7 @@
 #aymSyncAttention .aym-sync-attention__action{background:#fff;color:#8A5314;border:0;border-radius:8px;padding:7px 10px;font:800 12px var(--font,system-ui);cursor:pointer}
 #aymSyncAttention .aym-sync-attention__dismiss{background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer;padding:0 2px}
 </style>
-<style id="aym-shell-scrollbars">
-/* Early shell: horizontal overflow clipped and no scrollbar track painted —
-   vertical wheel, touch and keyboard scrolling stay enabled on desktop/tablet. */
-html{overflow-x:hidden!important;overflow-x:clip!important;overflow-y:auto;overscroll-behavior-x:none!important}
-body{overflow-x:hidden!important;overflow-x:clip!important;overscroll-behavior-x:none!important}
-html,body,.login-overlay,#loginOverlay{scrollbar-width:none!important;scrollbar-color:transparent transparent!important}
-html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
-</style>
+<link rel="stylesheet" id="aym-shell-scrollbars" href="./modules/aym-shell-scrollbars.css">
 <script>
 /* ======================================================================
    Delegated event handlers — CSP માટે 'unsafe-inline' ની જરૂર ન રહે
