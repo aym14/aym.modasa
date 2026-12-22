@@ -1,0 +1,148 @@
+
+@media screen {
+  /* A compact icon-only sync control; the live status name stays accessible. */
+  body.ns2026 .header-actions #syncStatusBadge {
+    box-sizing:border-box!important;
+    -webkit-appearance:none!important;appearance:none!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:0!important;
+    width:40px!important;
+    height:40px!important;
+    min-width:40px!important;
+    min-height:40px!important;
+    padding:0!important;
+    border:1px solid #DDE6E0!important;
+    border-radius:50%!important;
+    background:#F3F6F4!important;
+    color:#53645B!important;
+    box-shadow:0 2px 6px rgba(18,52,38,.06)!important;
+    font-family:var(--font,Inter,system-ui,sans-serif)!important;
+    font-size:.76rem!important;
+    font-weight:750!important;
+    line-height:1!important;
+    letter-spacing:0!important;
+    text-transform:none!important;
+    flex:0 0 40px!important;
+    animation:none!important;
+    transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease!important;
+    cursor:pointer!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge.synced {
+    background:#EAF7EF!important;
+    border-color:#BFE3CC!important;
+    color:#176346!important;
+    box-shadow:0 2px 7px rgba(20,83,45,.08)!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge.syncing {
+    background:#FFF7E3!important;
+    border-color:#F0D99F!important;
+    color:#805D10!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge.error {
+    background:#FFF0EF!important;
+    border-color:#ECC8C5!important;
+    color:#9C3430!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge #syncStatusIcon {
+    display:inline-block!important;
+    width:auto!important;
+    margin:0!important;
+    color:inherit!important;
+    font-size:1rem!important;
+    line-height:1!important;
+    opacity:1!important;
+    flex:0 0 auto!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge .dot { display:none!important; }
+  body.ns2026 .header-actions #syncStatusBadge #syncStatusText {
+    position:absolute!important;
+    display:block!important;
+    width:1px!important;
+    height:1px!important;
+    margin:-1px!important;
+    padding:0!important;
+    overflow:hidden!important;
+    clip:rect(0,0,0,0)!important;
+    clip-path:inset(50%)!important;
+    border:0!important;
+    white-space:nowrap!important;
+  }
+  body.ns2026 .header-actions #syncStatusBadge.syncing #syncStatusIcon {
+    animation:aymSyncStatusRotate 1.15s linear infinite!important;
+  }
+  @keyframes aymSyncStatusRotate { to { transform:rotate(360deg); } }
+
+  @media (max-width:1023.98px) {
+    body.ns2026 .header-actions #syncStatusBadge {
+      width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex-basis:36px!important;
+    }
+  }
+  @media (max-width:430px) {
+    body.ns2026 .header-actions #syncStatusBadge {
+      width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;flex-basis:34px!important;
+    }
+  }
+  @media (max-width:360px) {
+    body.ns2026 .header-actions #syncStatusBadge {
+      width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;flex-basis:32px!important;
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    body.ns2026 .header-actions #syncStatusBadge.syncing #syncStatusIcon { animation:none!important; }
+  }
+
+  /* Preserve the same state cues in the optional dark theme. */
+  body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge {
+    background:#1B2823!important;border-color:#374940!important;color:#C1D0C8!important;
+  }
+  body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge.synced {
+    background:#193126!important;border-color:#315B43!important;color:#B9E6C7!important;
+  }
+  body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge.syncing {
+    background:#342D1D!important;border-color:#66552B!important;color:#F0D998!important;
+  }
+  body.ns2026[data-theme="dark"] .header-actions #syncStatusBadge.error {
+    background:#392321!important;border-color:#6C3E3A!important;color:#F0B9B5!important;
+  }
+
+  .sync-status-anchor { display:inline-flex;align-items:center;flex:0 0 auto; }
+  .sync-status-popover[hidden] { display:none!important; }
+  .sync-status-popover {
+    position:fixed!important;z-index:950;display:flex;align-items:flex-start;gap:11px;
+    box-sizing:border-box;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+    overflow:auto;padding:14px 16px;border:1px solid #D7E4DC;border-radius:14px;
+    background:#FFFFFF;color:#19372C;box-shadow:0 14px 34px rgba(18,52,38,.20);
+    font-family:var(--font,Inter,system-ui,sans-serif);font-size:.82rem;font-weight:500;
+    line-height:1.5;letter-spacing:0;text-align:left;text-transform:none;
+  }
+  .sync-status-popover::before {
+    content:"";position:absolute;top:-7px;left:var(--sync-status-arrow-x,22px);width:12px;height:12px;
+    transform:translateX(-50%) rotate(45deg);background:#FFFFFF;border-left:1px solid #D7E4DC;border-top:1px solid #D7E4DC;
+  }
+  .sync-status-popover.is-above::before {
+    top:auto;bottom:-7px;transform:translateX(-50%) rotate(225deg);
+  }
+  .sync-status-popover-icon {
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;width:32px;height:32px;
+    border-radius:50%;background:#EDF3F0;color:#456157;font-size:.9rem;
+  }
+  .sync-status-popover-icon.pending,.sync-status-popover-icon.synced { background:#EAF7EF;color:#176346; }
+  .sync-status-popover-icon.syncing { background:#FFF7E3;color:#805D10; }
+  .sync-status-popover-icon.error { background:#FFF0EF;color:#9C3430; }
+  .sync-status-popover-copy { min-width:0;flex:1 1 auto; }
+  .sync-status-popover-copy strong { display:block;color:#174D39;font-size:.85rem;font-weight:800;line-height:1.35; }
+  .sync-status-popover-copy p { margin:4px 0 0;color:#52665B;font-size:.76rem;font-weight:500;line-height:1.55; }
+  body.ns2026[data-theme="dark"] .sync-status-popover {
+    background:#202B26;color:#E5EEE9;border-color:#3A4B42;box-shadow:0 14px 34px rgba(0,0,0,.42);
+  }
+  body.ns2026[data-theme="dark"] .sync-status-popover::before { background:#202B26;border-color:#3A4B42; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon { background:#27362E;color:#C1D0C8; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon.pending,
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon.synced { background:#193126;color:#B9E6C7; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon.syncing { background:#342D1D;color:#F0D998; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-icon.error { background:#392321;color:#F0B9B5; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-copy strong { color:#D9EEE1; }
+  body.ns2026[data-theme="dark"] .sync-status-popover-copy p { color:#B1C1B8; }
+}

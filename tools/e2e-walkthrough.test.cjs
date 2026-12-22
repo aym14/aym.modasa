@@ -106,7 +106,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
     assert.ok(btns.length > 0 && btns.every((b) => b.getAttribute('data-aym-click').trim().length > 0));
 
     // 13. Party dashboard white-screen selector fix intact
-    const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+    const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n') + '\n' + require('node:fs').readdirSync(require('node:path').join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
     assert.ok(!css.includes('body:has(#viewPartyDashboard.active),'));
     assert.ok(css.includes('body:has(#viewPartyDashboard.active) .ws-pagebar #accountTabsHome'));
 

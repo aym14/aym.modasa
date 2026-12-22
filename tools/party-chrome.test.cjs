@@ -35,6 +35,7 @@ function assert(condition, message) {
 }
 
 const html = read('site/index.html');
+const pageCss = html + '\n' + fs.readdirSync(require('node:path').join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(require('node:path').join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
@@ -50,15 +51,15 @@ check('એકાઉન્ટ ટૅબ એડમિનની છે — પા�
   assert(html.includes('id="accountTabsHome"'), 'the Admin account tabs are missing');
   assert(!/tabs\.style\.(setProperty|removeProperty)/.test(syncChrome),
     'Party role must not set inline visibility styles on the account tabs');
-  assert(html.includes('body.ns2026 .ws-pagebar #accountTabsHome.is-hidden{display:none!important}'),
+  assert(pageCss.includes('body.ns2026 .ws-pagebar #accountTabsHome.is-hidden{display:none!important}'),
     'the hidden class must beat the mobile layout display rule');
   assert(tnSrc.includes("accTabs.classList.toggle('is-hidden', !(home && home.classList.contains('active')));"),
     'account tabs must use the shared hidden class outside Home');
   assert(/document\.body\.classList\.toggle\('aym-party-session', !admin\)/.test(syncChrome),
     'the decision must also reach the stylesheet as a body class');
-  assert(html.includes('body.aym-party-session .ws-pagebar #accountTabsHome{display:none!important}'),
+  assert(pageCss.includes('body.aym-party-session .ws-pagebar #accountTabsHome{display:none!important}'),
     'a rule with enough specificity must hide the tabs');
-  assert(html.includes('body:has(#viewPartyDashboard.active) .ws-pagebar #accountTabsHome,body.aym-party-dashboard-active .ws-pagebar #accountTabsHome{display:none!important}'),
+  assert(pageCss.includes('body:has(#viewPartyDashboard.active) .ws-pagebar #accountTabsHome,body.aym-party-dashboard-active .ws-pagebar #accountTabsHome{display:none!important}'),
     'the Party dashboard on screen must never carry the tabs, including without :has() support');
   assert(!html.includes('body:has(#viewPartyDashboard.active),'),
     'the :has(#viewPartyDashboard.active) selector must never hide the body element');
@@ -112,10 +113,10 @@ check('પાર્ટીના ત્રણ આંકડા એડમિન ફ
 });
 
 check('વર્ઝન ચિપ કપાય નહીં, બ્રાન્ડ બે લીટી લે', () => {
-  assert(/brand-title-line \.aym-ver-chip\{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important/.test(html),
+  assert(/brand-title-line \.aym-ver-chip\{flex:0 0 auto!important;white-space:nowrap!important;overflow:visible!important/.test(pageCss),
     'the version chip must keep its own width so "v1.2.x" is never cut');
   assert(/brand-title-line\{\s*display:block!important;[^}]*overflow:visible!important/.test(html), 'the title line must let the organization name and chip wrap naturally');
-  assert(/-webkit-line-clamp:2!important[^}]*white-space:normal!important/.test(html),
+  assert(/-webkit-line-clamp:2!important[^}]*white-space:normal!important/.test(pageCss),
     'on a phone the org name must be allowed two lines instead of being clipped');
   return 'full chip · two-line brand';
 });

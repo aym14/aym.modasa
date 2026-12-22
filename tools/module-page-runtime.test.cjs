@@ -50,8 +50,8 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
  const versionBindStart=html.indexOf('  function bind() {',versionScriptStart);
  const versionBindEnd=html.indexOf('    paint(); tick();',versionBindStart);
  assert.doesNotMatch(html.slice(versionBindStart,versionBindEnd),/\.style\.cursor/);
- assert.match(html,/\.aym-ver-chip\{[^}]*cursor:pointer/s);
- assert.match(html,/\.aym-ver-nav\{[^}]*cursor:pointer/s);
+ assert.match(pageCss,/\.aym-ver-chip\{[^}]*cursor:pointer/s);
+ assert.match(pageCss,/\.aym-ver-nav\{[^}]*cursor:pointer/s);
  assert.doesNotMatch(html,/row\.style\.cursor = 'pointer'/);
  assert.match(html,/\.studio-recent-row \{[^}]*cursor: pointer;/);
  const updateBarStart=html.indexOf('function showBar(opts) {');
@@ -59,7 +59,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
  const updateBarSource=html.slice(updateBarStart,updateBarEnd);
  assert.ok(updateBarSource.includes("bar.classList.add('au-quiet')"));
  assert.doesNotMatch(updateBarSource,/bar\.style\.pointerEvents/);
- assert.match(html,/#aymUpdateBar\.au-quiet\s*\{\s*pointer-events:none\s*\}/);
+ assert.match(pageCss,/#aymUpdateBar\.au-quiet\s*\{\s*pointer-events:none\s*\}/);
   /* polishPrintClone/exactLabelPass moved into
      modules/ledger-print-function.js (monolith extraction slice 5). */
   assert.match(html,/<script id="ledger-print-function" src="\.\/modules\/ledger-print-function\.js">/);
@@ -122,9 +122,9 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   const updateStatusSource=html.slice(updateStatusStart,updateStatusEnd);
   assert.ok(updateStatusSource.includes('au-status-neutral') && updateStatusSource.includes('au-status-error') && updateStatusSource.includes('au-status-success'));
   assert.doesNotMatch(updateStatusSource,/\.style\./);
-  assert.match(html, /#settingsUpdate \.au-badge\.au-status-neutral\s*\{\s*background:#EEF3F1;\s*color:#4a5c58\s*\}/);
-  assert.match(html, /#settingsUpdate \.au-badge\.au-status-error\s*\{\s*background:#FDECEC;\s*color:#9B2C2C\s*\}/);
-  assert.match(html, /#settingsUpdate \.au-badge\.au-status-success\s*\{\s*background:#EAF5F1;\s*color:#0E7569\s*\}/);
+  assert.match(pageCss, /#settingsUpdate \.au-badge\.au-status-neutral\s*\{\s*background:#EEF3F1;\s*color:#4a5c58\s*\}/);
+  assert.match(pageCss, /#settingsUpdate \.au-badge\.au-status-error\s*\{\s*background:#FDECEC;\s*color:#9B2C2C\s*\}/);
+  assert.match(pageCss, /#settingsUpdate \.au-badge\.au-status-success\s*\{\s*background:#EAF5F1;\s*color:#0E7569\s*\}/);
   assert.doesNotMatch(html, /<html[^>]*style=/);
   assert.match(html, /html \{\s*scroll-behavior:\s*smooth;[\s\S]*?font-size:\s*16px\s*\}/);
   assert.match(html, /<div id="customModuleNote" class="custom-module-note"><\/div>/);
@@ -1264,7 +1264,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   const auNeedLink=d.querySelector('#auNeedLink');
   assert.ok(auNeedLink && auNeedLink.classList.contains('is-hidden') && auNeedLink.classList.contains('au-need-link') && !auNeedLink.hasAttribute('style'));
   assert.ok(auNeedLink.querySelector('.au-need-link-icon') && !auNeedLink.querySelector('.au-need-link-icon').hasAttribute('style'));
-  assert.match(html, /#settingsUpdate \.au-need-link\s*\{[^}]*background:#FFF7E6;[^}]*\}/);
+  assert.match(pageCss, /#settingsUpdate \.au-need-link\s*\{[^}]*background:#FFF7E6;[^}]*\}/);
   assert.match(html, /nl\.classList\.toggle\('is-hidden', !\(native\(\) && !configured\)\);/);
   const partyDetailOptions=d.getElementById('partyDetailOptions');
   assert.ok(partyDetailOptions && partyDetailOptions.classList.contains('is-hidden') && !partyDetailOptions.hasAttribute('style'));

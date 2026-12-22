@@ -3,8 +3,8 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
-const styleStart = html.indexOf('<style id="aymUpdateStyle">');
-const css = html.slice(styleStart, html.indexOf('</style>', styleStart));
+if(!html.includes('<link rel="stylesheet" id="aymUpdateStyle" href="./modules/aymUpdateStyle.css">')) throw new Error('aymUpdateStyle must stay wired into the page');
+const css = fs.readFileSync(require('node:path').join(__dirname, '..', 'modules', 'aymUpdateStyle.css'), 'utf8');
 const controllerStart = html.indexOf('var finished=false, fallbackTimer=0;');
 const controllerEnd = html.indexOf('</script>', controllerStart);
 assert.notEqual(controllerStart, -1, 'splash lifecycle controller exists');

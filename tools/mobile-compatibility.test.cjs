@@ -59,7 +59,7 @@ for (const fallback of [
   '.aym-has-checked', '.aym-menu-open', '.aym-has-version-chip',
   '.aym-party-dashboard-active', '.aym-has-auto-sync-toggle',
   '.aym-has-loan-form-editor', '.aym-has-gc-editor', '.aym-messages-active'
-]) assert.ok(html.includes(fallback), `:has() fallback class ${fallback} is wired`);
+]) assert.ok(pageCss.includes(fallback), `:has() fallback class ${fallback} is wired`);
 /* The compat script moved into modules/aym-mobile-compatibility.js (monolith
    extraction slice 11): assert the wiring, then check the module source for
    the guarded dialog path and the ES2018 rule. */

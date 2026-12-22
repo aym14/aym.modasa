@@ -24,6 +24,7 @@ const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19). */
 const PAGE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
+const CSSRC = HTML + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 
 let passed = 0;
 const failures = [];
@@ -320,7 +321,7 @@ check('header sync icon એ જ accessible popover ખોલે અને online
   assert(/<div class="sync-status-popover" id="syncStatusPopover"[^>]*role="status"[^>]*hidden>/.test(HTML),
     'the compact status popover must be hidden until requested and announced as status');
   assert(/\.ns-online-pill/.test(HTML), 'the separate online indicator must remain in the page');
-  assert(/body\.ns2026 \.header-actions #syncStatusBadge #syncStatusText\s*\{[^}]*clip-path:inset\(50%\)/.test(HTML),
+  assert(/body\.ns2026 \.header-actions #syncStatusBadge #syncStatusText\s*\{[^}]*clip-path:inset\(50%\)/.test(CSSRC),
     'the sync status control must stay icon-only visually while retaining its accessible text');
 });
 

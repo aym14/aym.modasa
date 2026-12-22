@@ -28,9 +28,10 @@ assert.ok(manifest.icons.some(icon => icon.src === './icons/app-icon-maskable-51
 assert.equal(manifest.name, '\u200B', 'manifest name is blank so the system splash shows no name (hide-trick)');
 assert.equal(manifest.short_name, 'Ansar Yuva Mandal', 'launcher label shows the short name under the icon');
 const appHtml = fs.readFileSync('site/index.html', 'utf8');
-assert.match(appHtml, /background:linear-gradient\(165deg,#0B2222 0%,#173A3A 46%,#0E7569 100%\)/, 'the 165deg boot-splash gradient is preserved on the reveal layer');
-assert.match(appHtml, /animation:aymBsCard 1\.2s/, 'the boot-splash seamless card handoff animation is present');
-assert.match(appHtml, /animation:aymBsSheen 1\.6s ease-in-out 2\.25s infinite/, 'the boot-splash continuous soft diagonal glint animation is present');
+const appCss = appHtml + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
+assert.match(appCss, /background:linear-gradient\(165deg,#0B2222 0%,#173A3A 46%,#0E7569 100%\)/, 'the 165deg boot-splash gradient is preserved on the reveal layer');
+assert.match(appCss, /animation:aymBsCard 1\.2s/, 'the boot-splash seamless card handoff animation is present');
+assert.match(appCss, /animation:aymBsSheen 1\.6s ease-in-out 2\.25s infinite/, 'the boot-splash continuous soft diagonal glint animation is present');
 assert.match(appHtml, /setTimeout\(hide,8000\)/, 'the boot-splash has a bounded fallback if page load stalls');
 assert.match(appHtml, /window\.addEventListener\('load'/, 'the boot-splash handoff waits for page load instead of a fixed long hold');
 assert.doesNotMatch(appHtml, /minHold=reduced\?120:3900|schedule\(80\)|schedule\(120\)/, 'the obsolete fixed-hold scheduler is removed');

@@ -345,10 +345,12 @@ check('fullscreen message placeholder inherits desktop padding and retains the m
 });
 
 check('sync popover max-height keeps one legacy fallback before the dynamic-viewport override', () => {
-  const ruleStart = html.indexOf('.sync-status-popover {');
-  const ruleEnd = html.indexOf('}', ruleStart);
+  if(!html.includes('<link rel="stylesheet" id="aym-sync-status-polish-v1" href="./modules/aym-sync-status-polish-v1.css">')) throw new Error('aym-sync-status-polish must stay wired into the page');
+  const syncCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-sync-status-polish-v1.css'), 'utf8');
+  const ruleStart = syncCss.indexOf('.sync-status-popover {');
+  const ruleEnd = syncCss.indexOf('}', ruleStart);
   assert(ruleStart >= 0 && ruleEnd > ruleStart, 'the sync-status popover rule must stay');
-  const rule = html.slice(ruleStart, ruleEnd);
+  const rule = syncCss.slice(ruleStart, ruleEnd);
   assert((rule.match(/max-height:\s*calc\(100vh\s*-\s*24px\)/g) || []).length === 1, 'the 100vh fallback must appear exactly once');
   assert((rule.match(/max-height:\s*calc\(100dvh\s*-\s*24px\)/g) || []).length === 1, 'the dynamic viewport override must remain exactly once');
 });
