@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync('site/index.html', 'utf8');
+const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
@@ -34,7 +35,7 @@ assert.ok(dataCheckUi.length > 0, 'data-check and diagnostic-log UI functions mu
 assert.ok(!/\.style\.(?:display|background|color|border)\s*=/.test(dataCheckUi), 'diagnostic UI state must use classes, not runtime style mutations');
 assert.ok(html.includes('class="aym-data-check-box is-hidden"') && html.includes('class="aym-error-log-box is-hidden"'), 'diagnostic panels must start hidden through a class');
 for (const selector of ['.aym-data-check-box.is-success', '.aym-data-check-box.is-warning', '.aym-data-check-box.is-error', '.aym-error-log-box', '.is-hidden']) {
-  assert.ok(html.includes(selector), 'diagnostic UI stylesheet selector missing: ' + selector);
+  assert.ok(pageCss.includes(selector), 'diagnostic UI stylesheet selector missing: ' + selector);
 }
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
 assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-8/, 'Admin account recovery must load on the login page');
@@ -355,7 +356,7 @@ assert.ok(tnSrc.includes("id = 'aymSyncAttention'") && tnSrc.includes("setAttrib
 const cloudAttentionUi = tnSrc.slice(tnSrc.indexOf('function nsSetCloudAttention(state, detail){'), tnSrc.indexOf('function nsClearCloudAttention(){'));
 assert.ok(cloudAttentionUi.length > 0 && !/\.style\./.test(cloudAttentionUi), 'cloud-attention UI uses stylesheet classes, not runtime inline styles');
 for (const selector of ['.aym-sync-attention__message', '.aym-sync-attention__action', '.aym-sync-attention__dismiss']) {
-  assert.ok(html.includes(selector), 'cloud-attention stylesheet selector missing: ' + selector);
+  assert.ok(pageCss.includes(selector), 'cloud-attention stylesheet selector missing: ' + selector);
 }
 assert.ok(tnSrc.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
 assert.ok(tnSrc.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
@@ -606,7 +607,6 @@ assert.ok(signFieldsSource.includes("hint.className='pcs-sign-hint'") && !signFi
   'print signature hint styling must use its stylesheet class');
 assert.ok(signFieldsSource.includes('class="pcs-sign-field-label"') && signFieldsSource.includes('class="pcs-sign-field-input"') && !/style=/.test(signFieldsSource),
   'print signature field labels and inputs must use stylesheet classes');
-const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
 assert.ok(pageCss.includes('.pcs-sign-field-label{display:block;font-size:12px;margin-bottom:3px}') && pageCss.includes('.pcs-sign-field-input{width:100%;padding:8px 10px;border:1px solid #cfdad7;border-radius:9px;font-size:13px}'),
   'print signature field classes must preserve their layout and control styling');
 assert.ok(/\.pcs-sign-hint\s*\{[^}]*font-size:\s*11\.5px[^}]*margin:\s*6px 0 0/.test(pageCss),
@@ -634,7 +634,7 @@ const cardsButtonEnd=tnSrc.indexOf('/* Native browser pagination',cardsButtonSta
 const cardsButtonSource=tnSrc.slice(cardsButtonStart,cardsButtonEnd);
 assert.ok(cardsButtonSource.includes("b.className='btn btn-primary aym-cards-print-button'") && !cardsButtonSource.includes('b.style.cssText'),
   'member cards print button spacing must use its stylesheet class');
-assert.ok(/\.aym-cards-print-button\s*\{\s*margin:\s*10px 0 0\s*\}/.test(html),
+assert.ok(/\.aym-cards-print-button\s*\{\s*margin:\s*10px 0 0\s*\}/.test(pageCss),
   'member cards print button class must retain its spacing');
 /* pill() moved with the same block — slice the module source (read above). */
 const escPillStart=escStepsSource.indexOf('function pill(text)');
@@ -662,7 +662,7 @@ assert.ok(tnSrc.includes("if (!me) { btn.classList.add('is-hidden'); return; }")
   'linked-Party account switcher visibility must use the shared hidden class');
 assert.ok(tnSrc.includes("box.className = 'aympl-hint is-hidden';") && html.includes("box.classList.remove('is-hidden');") && !html.includes("box.style.display = 'block'"),
   'duplicate-mobile hint visibility must use the shared hidden class');
-assert.ok(html.includes('.is-viewer-hidden{display:none!important}') && html.includes("b.classList.toggle('is-viewer-hidden', viewer && !protectedView)") && !html.includes("b.style.display = 'none'"),
+assert.ok(pageCss.includes('.is-viewer-hidden{display:none!important}') && html.includes("b.classList.toggle('is-viewer-hidden', viewer && !protectedView)") && !html.includes("b.style.display = 'none'"),
   'viewer-only action visibility must use a dedicated CSS class without inline display');
 assert.ok(html.indexOf('id="loginRegisterPartyLink"') === ctaAt + html.slice(ctaAt).indexOf('id="loginRegisterPartyLink"'),
   'the registration option exists exactly once on the card, in that boxed slot');

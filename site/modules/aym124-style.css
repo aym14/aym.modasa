@@ -1,0 +1,53 @@
+
+/* v1.2.4 — પાના નંબર, સભ્ય કાર્ડ, પરવાનગી, ઓડિટ લોગ */
+.lp-sheet{break-after:page;page-break-after:always}
+.lp-sheet:last-child{break-after:auto;page-break-after:auto}
+.lp-sheet-foot{margin-top:6px;padding-top:4px;border-top:1px solid #cfd6d4;display:flex;justify-content:space-between;
+  font-size:.58rem;color:#4a5a5a}
+.aym-cards-print-button{margin:10px 0 0}
+.aym-loan-receipt{font-family:Arial,sans-serif;padding:8px 4px;max-width:640px;margin:auto}
+.aym-loan-receipt__org{text-align:center;margin:0 0 4px;font-size:16pt}
+.aym-loan-receipt__subtitle{text-align:center;font-size:10pt;margin-bottom:14px}
+.aym-loan-receipt__table{width:100%;border-collapse:collapse;font-size:10pt}
+.aym-loan-receipt__cell{padding:5px;border:1px solid #ccc}
+.aym-loan-receipt__signature{margin-top:26px;text-align:right;font-size:9pt}
+.lp-cards{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.lp-card{border:1.4px solid #173a3a;border-radius:8px;padding:5mm;background:#fff;min-height:38mm;
+  display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid}
+.lp-card .lpc-org{font-size:.52rem;font-weight:800;color:#173a3a;letter-spacing:.02em}
+.lp-card .lpc-name{font-size:.86rem;font-weight:800;margin:2mm 0 1mm;color:#12262b;line-height:1.25}
+.lp-card .lpc-row{font-size:.56rem;color:#3d4f4f;line-height:1.45}
+.lp-card .lpc-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:2mm;
+  font-size:.5rem;color:#5b6b6b;border-top:1px dashed #b9c6c4;padding-top:1.5mm}
+/* પરવાનગી મેટ્રિક્સ */
+.aym-perm-wrap{display:flex;flex-direction:column;gap:10px}
+.aym-perm-scroll{overflow:auto;border:1px solid #e2ebe9;border-radius:12px}
+.aym-perm-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+.aym-perm-table th,.aym-perm-table td{padding:8px 10px;border-bottom:1px solid #eef3f2;text-align:center}
+.aym-perm-table th:first-child,.aym-perm-table td:first-child{text-align:left;font-weight:700;color:#22343a}
+.aym-perm-table thead th{background:#f4f8f7;font-size:11.5px;color:#33514e;font-weight:800}
+.aym-perm-table input{width:20px;height:20px}
+.aym-perm-note{font-size:11.5px;color:#5b6b6b;margin:0}
+.aym-perm-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* ઓડિટ લોગ */
+.aym-audit-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
+.aym-audit-list li{display:flex;gap:10px;align-items:flex-start;background:#f8fbfa;border:1px solid #e6efec;
+  border-radius:10px;padding:8px 10px;font-size:12.5px}
+.aym-audit-list li .au-when{font-size:11px;color:#7b8b8b;white-space:nowrap}
+.aym-audit-list li .au-who{font-weight:800;color:#173a3a}
+.aym-audit-main{flex:1}
+.au-audit-role{color:#7b8b8b}
+.aym-audit-empty{justify-content:center;color:#8a9a9a}
+.aym-audit-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* v1.2.5 — સેટિંગ શોધ + ભૂમિકા સંપાદક */
+.aym-set-search{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 8px;border:1px solid #E2EBE9;border-radius:12px;background:#fff}
+.aym-set-search i{color:#7fa6a1;font-size:12px}
+.aym-set-search input{border:0;outline:0;background:transparent;font:inherit;font-size:12.5px;width:100%}
+.aym-role-list{display:flex;flex-direction:column;gap:6px}
+.aym-role-row{display:flex;align-items:center;gap:8px;background:#F8FBFA;border:1px solid #E6EFEC;border-radius:10px;padding:6px 8px}
+.aym-role-name{flex:1;min-width:90px;border:1px solid #D9E6E2;border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px}
+.aym-role-keep{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#33514e;white-space:nowrap}
+.aym-role-tag{font-size:10px;font-weight:800;color:#7A5B12;background:#FFF3D6;border-radius:6px;padding:2px 6px}
+.aym-role-del{border:0;background:#FDE8E8;color:#B42318;border-radius:8px;width:24px;height:24px;font-weight:800;cursor:pointer}
+.aym-perm-h{margin:12px 0 4px;font-size:13px;font-weight:800;color:#22343a}

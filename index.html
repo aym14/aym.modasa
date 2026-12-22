@@ -9,38 +9,7 @@
      This same policy is served as a real header by server/index.mjs; tools/csp-policy.test.cjs
      fails if the two ever differ. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI=' 'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI=' 'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E=' 'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4=' 'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY=' 'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY=' 'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ=' 'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8=' 'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU=' 'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc=' 'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM=' 'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0=' 'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw=' 'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q=' 'sha256-xMQ4+sFnNC6PA1vrMSIlAuiphaahJrLPXRqn8uwZ5oo=' 'sha256-y0++SM/5+U1LZ814859Oa/SMu16Q2r4UuQr3LCJV6uc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'">
-<style id="aym-storage-warning-styles">
-#aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-.aym-storage-warn__icon{margin-top:2px}
-.aym-storage-warn__message{flex:1}
-#aymStorageWarn .aym-storage-warn__backup{background:#fff;color:#B3261E;border:0;border-radius:8px;padding:7px 11px;font:800 12px var(--font,system-ui);cursor:pointer}
-#aymStorageWarn .aym-storage-warn__dismiss{background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer;padding:0 2px}
-#aymStorageWarn [hidden]{display:none!important}
-#aymBackupBar.aym-backup-reminder{position:fixed;left:10px;right:10px;bottom:calc(var(--dock-h,88px) + 10px);z-index:9998;background:#FFF7E6;border:1px solid #EBCB8A;color:#7A4F00;border-radius:12px;padding:10px 12px;font:600 12.5px/1.5 var(--font,system-ui);display:flex;gap:9px;align-items:center;box-shadow:0 10px 24px rgba(0,0,0,.14)}
-.aym-backup-reminder__message{flex:1}
-#aymBackupBar .aym-backup-reminder__backup{background:#0E7569;color:#fff;border:0;border-radius:8px;padding:7px 11px;font:800 12px var(--font,system-ui);cursor:pointer;white-space:nowrap}
-#aymBackupBar .aym-backup-reminder__dismiss{background:transparent;border:0;color:#7A4F00;font-size:15px;cursor:pointer;padding:0 2px}
-.aym-data-check-box,.aym-error-log-box{margin-top:10px;padding:10px 12px;border-radius:10px;white-space:pre-wrap}
-.aym-data-check-box{font-size:12.5px;line-height:1.8}
-.aym-data-check-box.is-success{background:#EAF5F1;color:#0E7569;border:1px solid #cfe7e0}
-.aym-data-check-box.is-warning{background:#FFF7E6;color:#7A5B12;border:1px solid #F0DCB0}
-.aym-data-check-box.is-error{background:#FDECEC;color:#8B1E1E;border:1px solid #F3C9C9}
-.aym-error-log-box{background:#0f2b2a;color:#d7f0e8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;max-height:230px;overflow:auto;word-break:break-word}
-.is-hidden{display:none!important}
-.aympr-open-application-hint{color:#b26a00}
-.aympr-inbox-pending{background:#FFF3E0;color:#E65100;border:1px solid #E65100}
-.aympr-inbox-note{font-size:.72rem}
-.aympr-inbox-error{color:#a33131}
-.aympr-form-actions-bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--gray-200,#e2e2e2);background:#F4FAF8}
-.card .aympr-form-actions-bar .aympr-form-action-new{background:#087f70!important;color:#fff!important;border:0!important;border-radius:9px!important;padding:8px 12px!important;font-weight:750!important;cursor:pointer}
-.card .aympr-form-actions-bar .aympr-form-action-status{background:#fff!important;color:#087f70!important;border:1.5px solid #087f70!important;border-radius:9px!important;padding:8px 12px!important;font-weight:750!important;cursor:pointer}
-.is-viewer-hidden{display:none!important}
-.aym-loan-guardian-hint{margin-top:4px;font-size:.625rem;color:#8A6A12;background:#FFF3D2;border:1px solid #E3B757;border-radius:8px;padding:5px 8px;line-height:1.5}
-#aymSyncAttention.aym-sync-attention{position:fixed;left:0;right:0;top:0;z-index:99998;background:#8A5314;color:#fff;padding:9px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.26)}
-.aym-sync-attention__message{flex:1}
-#aymSyncAttention .aym-sync-attention__action{background:#fff;color:#8A5314;border:0;border-radius:8px;padding:7px 10px;font:800 12px var(--font,system-ui);cursor:pointer}
-#aymSyncAttention .aym-sync-attention__dismiss{background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer;padding:0 2px}
-</style>
+<link rel="stylesheet" id="aym-storage-warning-styles" href="./modules/aym-storage-warning-styles.css">
 <link rel="stylesheet" id="aym-shell-scrollbars" href="./modules/aym-shell-scrollbars.css">
 <script>
 /* ======================================================================
@@ -11400,60 +11369,7 @@ input[id^="gcOldG"][id$="Replace"]:checked{ background-color: #E65100 !important
 
 <link rel="stylesheet" id="aym123-style" href="./modules/aym123-style.css">
 
-<style id="aym124-style">
-/* v1.2.4 — પાના નંબર, સભ્ય કાર્ડ, પરવાનગી, ઓડિટ લોગ */
-.lp-sheet{break-after:page;page-break-after:always}
-.lp-sheet:last-child{break-after:auto;page-break-after:auto}
-.lp-sheet-foot{margin-top:6px;padding-top:4px;border-top:1px solid #cfd6d4;display:flex;justify-content:space-between;
-  font-size:.58rem;color:#4a5a5a}
-.aym-cards-print-button{margin:10px 0 0}
-.aym-loan-receipt{font-family:Arial,sans-serif;padding:8px 4px;max-width:640px;margin:auto}
-.aym-loan-receipt__org{text-align:center;margin:0 0 4px;font-size:16pt}
-.aym-loan-receipt__subtitle{text-align:center;font-size:10pt;margin-bottom:14px}
-.aym-loan-receipt__table{width:100%;border-collapse:collapse;font-size:10pt}
-.aym-loan-receipt__cell{padding:5px;border:1px solid #ccc}
-.aym-loan-receipt__signature{margin-top:26px;text-align:right;font-size:9pt}
-.lp-cards{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
-.lp-card{border:1.4px solid #173a3a;border-radius:8px;padding:5mm;background:#fff;min-height:38mm;
-  display:flex;flex-direction:column;justify-content:space-between;break-inside:avoid}
-.lp-card .lpc-org{font-size:.52rem;font-weight:800;color:#173a3a;letter-spacing:.02em}
-.lp-card .lpc-name{font-size:.86rem;font-weight:800;margin:2mm 0 1mm;color:#12262b;line-height:1.25}
-.lp-card .lpc-row{font-size:.56rem;color:#3d4f4f;line-height:1.45}
-.lp-card .lpc-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:2mm;
-  font-size:.5rem;color:#5b6b6b;border-top:1px dashed #b9c6c4;padding-top:1.5mm}
-/* પરવાનગી મેટ્રિક્સ */
-.aym-perm-wrap{display:flex;flex-direction:column;gap:10px}
-.aym-perm-scroll{overflow:auto;border:1px solid #e2ebe9;border-radius:12px}
-.aym-perm-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
-.aym-perm-table th,.aym-perm-table td{padding:8px 10px;border-bottom:1px solid #eef3f2;text-align:center}
-.aym-perm-table th:first-child,.aym-perm-table td:first-child{text-align:left;font-weight:700;color:#22343a}
-.aym-perm-table thead th{background:#f4f8f7;font-size:11.5px;color:#33514e;font-weight:800}
-.aym-perm-table input{width:20px;height:20px}
-.aym-perm-note{font-size:11.5px;color:#5b6b6b;margin:0}
-.aym-perm-actions{display:flex;gap:8px;flex-wrap:wrap}
-/* ઓડિટ લોગ */
-.aym-audit-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
-.aym-audit-list li{display:flex;gap:10px;align-items:flex-start;background:#f8fbfa;border:1px solid #e6efec;
-  border-radius:10px;padding:8px 10px;font-size:12.5px}
-.aym-audit-list li .au-when{font-size:11px;color:#7b8b8b;white-space:nowrap}
-.aym-audit-list li .au-who{font-weight:800;color:#173a3a}
-.aym-audit-main{flex:1}
-.au-audit-role{color:#7b8b8b}
-.aym-audit-empty{justify-content:center;color:#8a9a9a}
-.aym-audit-actions{display:flex;gap:8px;flex-wrap:wrap}
-
-/* v1.2.5 — સેટિંગ શોધ + ભૂમિકા સંપાદક */
-.aym-set-search{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 8px;border:1px solid #E2EBE9;border-radius:12px;background:#fff}
-.aym-set-search i{color:#7fa6a1;font-size:12px}
-.aym-set-search input{border:0;outline:0;background:transparent;font:inherit;font-size:12.5px;width:100%}
-.aym-role-list{display:flex;flex-direction:column;gap:6px}
-.aym-role-row{display:flex;align-items:center;gap:8px;background:#F8FBFA;border:1px solid #E6EFEC;border-radius:10px;padding:6px 8px}
-.aym-role-name{flex:1;min-width:90px;border:1px solid #D9E6E2;border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px}
-.aym-role-keep{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#33514e;white-space:nowrap}
-.aym-role-tag{font-size:10px;font-weight:800;color:#7A5B12;background:#FFF3D6;border-radius:6px;padding:2px 6px}
-.aym-role-del{border:0;background:#FDE8E8;color:#B42318;border-radius:8px;width:24px;height:24px;font-weight:800;cursor:pointer}
-.aym-perm-h{margin:12px 0 4px;font-size:13px;font-weight:800;color:#22343a}
-</style>
+<link rel="stylesheet" id="aym124-style" href="./modules/aym124-style.css">
 
 <style id="aymAccountsStyles">
 /* one unified accounts list — single column, table-like */
@@ -29225,126 +29141,7 @@ var APP = { version: '1.2.205', code: 205 };
 <link rel="stylesheet" id="aym128-style" href="./modules/aym128-style.css">
 <script id="aym128-js" src="./modules/aym128.js"></script>
 
-<style id="aym129-style">
-@media screen {
-  /* 1) સેટિંગ હેડર: 'સેટિંગ' અને '← બધા વિકલ્પો' એકબીજા સાથે અથડાય નહીં */
-  body.ns2026 .settings-section-heading,
-  .settings-section-heading {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto !important;
-    align-items: center !important;
-    column-gap: 12px !important;
-    row-gap: 3px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-  body.ns2026 .settings-section-heading > span,
-  .settings-section-heading > span {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    min-width: 0 !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
-  body.ns2026 .settings-section-heading > h2,
-  .settings-section-heading > h2 {
-    grid-column: 1 !important;
-    grid-row: 2 !important;
-    margin: 2px 0 0 !important;
-    min-width: 0 !important;
-  }
-  body.ns2026 .settings-section-heading > .ws-settings-back,
-  .settings-section-heading > .ws-settings-back {
-    grid-column: 2 !important;
-    grid-row: 1 / span 2 !important;
-    align-self: center !important;
-    justify-self: end !important;
-    margin: 0 !important;
-    min-height: 38px !important;
-    padding: 7px 14px !important;
-    border-radius: 999px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 7px !important;
-    font-weight: 700 !important;
-    border: 1px solid #BFE0D6 !important;
-    white-space: nowrap !important;
-  }
-  body.ns2026 .settings-section-heading > .ws-settings-back[hidden],
-  .settings-section-heading > .ws-settings-back[hidden],
-  #wsSettingsBack[hidden] {
-    display: none !important;
-  }
-  @media (max-width: 560px) {
-    body.ns2026 .settings-section-heading > .ws-settings-back,
-    .settings-section-heading > .ws-settings-back {
-      grid-row: 1 !important;
-      min-height: 34px !important;
-      padding: 5px 11px !important;
-    }
-    body.ns2026 .settings-section-heading > h2,
-    .settings-section-heading > h2 {
-      grid-column: 1 / -1 !important;
-      grid-row: 2 !important;
-    }
-  }
-
-  /* 2) પ્રિન્ટ અને લેટરહેડ સહિત તમામ સેટિંગ વિભાગ પૂરેપૂરા સ્ક્રોલ થાય (નીચેથી કપાય નહીં) */
-  .settings-panel-section {
-    min-height: 0 !important;
-    flex: 1 1 auto !important;
-  }
-  .settings-panel-section > .settings-panel-scroll {
-    flex: 1 1 auto !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    min-height: 0 !important;
-    padding: 2px 4px 28px 2px !important;
-    -webkit-overflow-scrolling: touch;
-  }
-  body.ns2026 .settings-panel-section .preference-card,
-  .settings-panel-section .preference-card {
-    overflow: visible !important;
-    flex-shrink: 0 !important;
-  }
-  .ws-settings-home:not([hidden]) {
-    flex: 1 1 auto !important;
-    overflow-y: auto !important;
-    min-height: 0 !important;
-    padding-bottom: 20px !important;
-  }
-  #printSettingsCard .pcs-sign-row {
-    margin-top: 14px !important;
-    gap: 10px !important;
-  }
-
-  /* 3) સાઇડબારમાં પસંદ કરેલા વિકલ્પનો આઇકોન સફેદ અને સ્પષ્ટ દેખાય */
-  body.ns2026 .settings-nav button.active i,
-  .settings-nav button.active i,
-  body.ns2026 .settings-nav button[aria-current="page"] i {
-    color: #ffffff !important;
-  }
-  @media (min-width: 769px) {
-    body.ns2026 .settings-sidebar .settings-nav {
-      margin: 4px 10px 10px !important;
-    }
-  }
-  #settingsNoResults {
-    color: #4C5A57 !important;
-  }
-
-  /* 4) ડ્રોપડાઉન (select) માં નીચેનું તીર (chevron) સ્પષ્ટ દેખાય */
-  body.ns2026 select:not([multiple]):not([size]):not(.sidebar-select) {
-    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%233C4A47' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 13px center !important;
-    background-size: 14px 14px !important;
-    padding-right: 38px !important;
-    cursor: pointer;
-  }
-}
-</style>
+<link rel="stylesheet" id="aym129-style" href="./modules/aym129-style.css">
 <script type="application/json" id="aymVersionJson">{
   "version": "1.2.205",
   "code": 205,
@@ -34843,35 +34640,7 @@ body #settingsModal .q4.aymui-syncgrid .auto-sync-toggle > span{
 <link rel="stylesheet" id="settings-header-adjustment-v1-2-42" href="./modules/settings-header-adjustment-v1-2-42.css"><link rel="stylesheet" id="settings-home-search-v1-2-43" href="./modules/settings-home-search-v1-2-43.css">
 <script id="settings-home-search-language-v1-2-43" src="./modules/settings-home-search-language.js"></script>
 <link rel="stylesheet" id="settings-party-one-line-fields" href="./modules/settings-party-one-line-fields.css">
-<style id="settings-member-search-and-compact-party-v1-2-47">
-@media screen{
-  body #settingsModal .settings-section-heading{grid-template-columns:minmax(0,1fr) minmax(220px,1.45fr) max-content!important;box-sizing:border-box!important}
-  body #settingsModal .settings-section-heading>h2{grid-column:1!important;grid-row:3!important;min-width:0!important}
-  body #settingsModal .settings-section-heading>.la-header-search{grid-column:2!important;grid-row:3!important;display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;max-width:460px!important;min-width:0!important;height:38px!important;justify-self:center!important;align-self:center!important;box-sizing:border-box!important;margin:0!important;padding:0 10px!important;background:var(--la-line2)!important;border:1px solid var(--la-line)!important;border-radius:11px!important;overflow:hidden!important}
-  body #settingsModal .settings-section-heading>.la-header-search>i{flex:0 0 auto!important;color:var(--la-ink4)!important;font-size:12.5px!important}
-  body #settingsModal .settings-section-heading>.la-header-search input{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:34px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--la-ink)!important;font:500 13px/1.3 var(--font)!important}
-  body #settingsModal .settings-section-heading>.la-header-search input::placeholder{color:var(--la-ink4)!important}
-  body #settingsModal .settings-section-heading>.la-header-search .la-clear{display:grid!important;flex:0 0 30px!important;place-items:center!important;width:30px!important;height:30px!important;margin:0!important;padding:0!important;border:1px solid var(--la-line)!important;border-radius:8px!important;background:#fff!important;color:var(--la-ink3)!important;cursor:pointer!important}
-  body #settingsModal .settings-section-heading>.aym-settings-close{grid-column:3!important;grid-row:1!important}
-  body #settingsModal .settings-section-heading>.ws-settings-back{grid-column:3!important;grid-row:3!important;max-width:100%!important;min-width:0!important;justify-self:end!important;white-space:nowrap!important}
-  body #settingsModal .settings-section-heading>.la-subtitle{grid-column:1/-1!important;grid-row:4!important}
-}
-@media(max-width:640px){
-  body #settingsModal .settings-section-heading{grid-template-columns:minmax(0,1fr) max-content!important;grid-template-rows:auto auto auto auto auto!important}
-  body #settingsModal .settings-section-heading>.aym-settings-close{grid-column:2!important;grid-row:1!important}
-  body #settingsModal .settings-section-heading>h2{grid-column:1!important;grid-row:3!important}
-  body #settingsModal .settings-section-heading>.ws-settings-back{grid-column:2!important;grid-row:3!important}
-  body #settingsModal .settings-section-heading>.la-header-search{grid-column:1/-1!important;grid-row:4!important;max-width:none!important;justify-self:stretch!important}
-  body #settingsModal .settings-section-heading>.la-subtitle{grid-column:1/-1!important;grid-row:5!important}
-}
-body #settingsModal #settingsParties .inline-add{padding:5px 2px 2px!important;gap:5px!important;margin-top:4px!important}
-body #settingsModal #settingsParties .inline-add-label{margin:0!important;font-size:10.5px!important}
-body #settingsModal #settingsParties .party-default-fields{gap:5px!important;padding:0!important}
-body #settingsModal #settingsParties .party-default-fields>input,
-body #settingsModal #settingsParties .party-default-fields>select,
-body #settingsModal #settingsParties .party-category-field select{height:34px!important;min-height:34px!important;padding:4px 8px!important;font-size:12px!important;line-height:1.2!important}
-body #settingsModal #settingsParties .party-add-category{height:34px!important;min-height:34px!important}
-</style>
+<link rel="stylesheet" id="settings-member-search-and-compact-party-v1-2-47" href="./modules/settings-member-search-and-compact-party-v1-2-47.css">
 <link rel="stylesheet" id="settings-party-toolbar-compact-v1-2-49" href="./modules/settings-party-toolbar-compact-v1-2-49.css">
 <style id="settings-member-controls-centered-v1-2-50">
 @media screen{
@@ -35513,85 +35282,7 @@ body.ns2026 .login-card .login-sub{font-size:.72rem!important;letter-spacing:.2e
   }
 }
 </style>
-<style id="settings-heading-inline-title-v1-2-103">
-@media screen {
-  body #settingsModal .settings-section-heading {
-    grid-template-columns:max-content max-content minmax(0,1fr) max-content max-content !important;
-    grid-template-rows:auto auto !important;
-    column-gap:10px !important;
-    row-gap:6px !important;
-  }
-  body #settingsModal .settings-section-heading > span {
-    grid-column:1 !important;
-    grid-row:1 !important;
-    min-width:max-content !important;
-    white-space:nowrap !important;
-  }
-  body #settingsModal .settings-section-heading > h2 {
-    grid-column:2 !important;
-    grid-row:1 !important;
-    min-width:max-content !important;
-    margin:0 !important;
-    padding-left:11px !important;
-    border-left:1px solid var(--la-line) !important;
-    overflow-wrap:anywhere !important;
-  }
-  body #settingsModal .settings-section-heading > .aym-settings-close {
-    grid-column:5 !important;
-    grid-row:1 !important;
-  }
-  body #settingsModal .settings-section-heading > .ws-settings-back {
-    grid-column:4 !important;
-    grid-row:1 !important;
-    justify-self:end !important;
-  }
-  body #settingsModal .settings-section-heading > .la-header-search,
-  body #settingsModal .settings-section-heading > .la-header-party-controls {
-    grid-column:3 !important;
-    grid-row:1 !important;
-    min-width:0 !important;
-    width:100% !important;
-    max-width:none !important;
-    justify-self:stretch !important;
-  }
-  body #settingsModal .settings-section-heading > .la-subtitle {
-    grid-column:1 / -1 !important;
-    grid-row:2 !important;
-  }
-  body #settingsModal .settings-section-heading > .la-header-party-controls {
-    flex-wrap:nowrap !important;
-    justify-content:flex-end !important;
-    gap:5px !important;
-  }
-  body #settingsModal .settings-section-heading > .la-header-party-controls > .la-header-search {
-    flex:1 1 180px !important;
-    min-width:120px !important;
-    max-width:380px !important;
-  }
-}
-@media (max-width:1050px) {
-  body #settingsModal .settings-section-heading {
-    grid-template-columns:max-content minmax(0,1fr) max-content max-content !important;
-    grid-template-rows:auto auto auto !important;
-  }
-  body #settingsModal .settings-section-heading > h2 { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; }
-  body #settingsModal .settings-section-heading > .ws-settings-back { grid-column:3 !important; grid-row:1 !important; }
-  body #settingsModal .settings-section-heading > .aym-settings-close { grid-column:4 !important; grid-row:1 !important; }
-  body #settingsModal .settings-section-heading > .la-header-search,
-  body #settingsModal .settings-section-heading > .la-header-party-controls { grid-column:1 / -1 !important; grid-row:2 !important; }
-  body #settingsModal .settings-section-heading > .la-header-party-controls { flex-wrap:wrap !important; justify-content:flex-start !important; }
-  body #settingsModal .settings-section-heading > .la-header-party-controls > .la-header-search { flex:1 1 100% !important; min-width:0 !important; max-width:none !important; }
-  body #settingsModal .settings-section-heading > .la-subtitle { grid-column:1 / -1 !important; grid-row:3 !important; }
-}
-@media (max-width:640px) {
-  body #settingsModal .settings-section-heading { column-gap:7px !important; }
-  body #settingsModal .settings-section-heading > span { font-size:16px !important; }
-  body #settingsModal .settings-section-heading > h2 { font-size:17px !important; line-height:1.25 !important; padding-left:8px !important; }
-  body #settingsModal .settings-section-heading > .aym-settings-close { width:38px !important; height:38px !important; min-width:38px !important; }
-  body #settingsModal .settings-section-heading > .ws-settings-back { padding:8px 10px !important; font-size:12px !important; white-space:nowrap !important; }
-  body #settingsModal .settings-section-heading > .la-header-party-controls { gap:5px !important; }
-}
-</style>
+<link rel="stylesheet" id="settings-heading-inline-title-v1-2-103" href="./modules/settings-heading-inline-title-v1-2-103.css">
 <script data-aym-mobile-email-login="1" src="./party-mobile-email-login.js?v=mobile-password-login-24"></script>
  <script defer src="./admin-account-recovery.js?v=admin-recovery-8"></script>
 <link rel="stylesheet" id="settings-options-compact-preview-v1" href="./modules/settings-options-compact-preview-v1.css">

@@ -13,6 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const w = dom.window, d = w.document;
   try {
     const html=fs.readFileSync('site/index.html','utf8');
+    const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
 /* loan fixpack block moved into modules/aym-loan-fixpack.js (monolith
    extraction slice 16): assert the wiring, then slice the module source. */
 if (!html.includes('<script id="aym-loan-fixpack" src="./modules/aym-loan-fixpack.js">')) throw new Error('aym-loan-fixpack module must stay wired into site/index.html');
@@ -58,7 +59,7 @@ const loanFix = fs.readFileSync('site/modules/aym-loan-fixpack.js', 'utf8');
     const loanReceiptEnd=loanFix.indexOf('function waivePenalty(rec)',loanReceiptStart);
     const loanReceiptSource=loanFix.slice(loanReceiptStart,loanReceiptEnd);
     assert.ok(loanReceiptStart >= 0 && loanReceiptEnd > loanReceiptStart && !/style=/.test(loanReceiptSource));
-    for (const cls of ['aym-loan-receipt', 'aym-loan-receipt__org', 'aym-loan-receipt__subtitle', 'aym-loan-receipt__table', 'aym-loan-receipt__cell', 'aym-loan-receipt__signature']) assert.ok(loanReceiptSource.includes(cls) && html.includes('.' + cls));
+    for (const cls of ['aym-loan-receipt', 'aym-loan-receipt__org', 'aym-loan-receipt__subtitle', 'aym-loan-receipt__table', 'aym-loan-receipt__cell', 'aym-loan-receipt__signature']) assert.ok(loanReceiptSource.includes(cls) && pageCss.includes('.' + cls));
     await wait(1500);
     const rt = w.LedgerRuntime;
     rt.write('parties',[{id:'p1',name:'Same',mobile:''},{id:'p2',name:'Same',mobile:''}]);

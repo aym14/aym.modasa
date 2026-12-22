@@ -448,7 +448,8 @@ check('typography polish inherits shared font smoothing and text rendering', () 
 check('settings title layout inherits the shared heading alignment', () => {
   if(!html.includes('<link rel="stylesheet" id="settings-header-adjustment-v1-2-42" href="./modules/settings-header-adjustment-v1-2-42.css">')) throw new Error('settings-header-adjustment must stay wired into the page');
   const base = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'settings-header-adjustment-v1-2-42.css'), 'utf8') };
-  const latest = html.match(/<style id="settings-heading-inline-title-v1-2-103">([\s\S]*?)<\/style>/);
+  if(!html.includes('<link rel="stylesheet" id="settings-heading-inline-title-v1-2-103" href="./modules/settings-heading-inline-title-v1-2-103.css">')) throw new Error('settings-heading-inline must stay wired into the page');
+  const latest = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'settings-heading-inline-title-v1-2-103.css'), 'utf8') };
   assert(base && latest, 'both settings heading layout layers must stay');
   const baseRule = base[1].match(/body #settingsModal \.settings-section-heading\s*\{([^}]*)\}/);
   const latestRule = latest[1].match(/body #settingsModal \.settings-section-heading\s*\{([^}]*)\}/);
@@ -785,8 +786,9 @@ const stripPrint = (text) => {
 };
 const adminBlock = (id) => {
   const at = html.indexOf('<style id="' + id + '">');
-  assert(at > 0, 'the ' + id + ' block must stay');
-  return html.slice(at, html.indexOf('</style>', at));
+  if (at > 0) return html.slice(at, html.indexOf('</style>', at));
+  assert(html.includes('<link rel="stylesheet" id="' + id + '" href="./modules/' + id + '.css">'), 'the ' + id + ' block must stay wired into the page');
+  return fs.readFileSync(path.join(ROOT, 'site', 'modules', id + '.css'), 'utf8');
 };
 check('એડમિન સ્ક્રીન પણ એપના token પર છે — AA લખાણ, 10px થી નાનું નહીં, reduced motion', () => {
   for (const id of ADMIN_BLOCKS) {

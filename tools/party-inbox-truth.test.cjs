@@ -191,7 +191,7 @@ check('the card is Admin-only and quiet when nothing waits', () => {
   assert(/summary-item aympr-inbox-pending/.test(fn) && !/summary-item\" style=/.test(fn), 'the pending count badge should use CSS classes');
   assert(/summary-line aympr-inbox-note/.test(fn) && !/note\.style\.fontSize/.test(fn), 'the inbox note typography should use a CSS class');
   assert(/summary-line aympr-inbox-error/.test(fn) && !/fail\.style\.color/.test(fn), 'the inbox error color should use a CSS class');
-  assert(/\.aympr-inbox-pending\{/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), 'inbox badge styling is missing from the stylesheet');
+  assert(/\.aympr-inbox-pending\{/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8') + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n')), 'inbox badge styling is missing from the stylesheet');
   assert(/__aymprLoanInboxBusy/.test(fn), 'one read at a time, or a view switch storm refetches');
 });
 

@@ -30,6 +30,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const CSSRC = fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 const APP_CODE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
 const handlers = require('./html-handlers.cjs');
 const table = handlers.handlersTable(HTML);
@@ -262,11 +263,11 @@ check('the backup-details modal is closed to Party, file inspection included', a
 check('no 7-day backup bar and no backup button in the storage banner for Party', () => {
   assert(SRC.warn.includes("el.className = 'aym-storage-warn';") && !SRC.warn.includes('style.cssText'),
     'the storage warning layout must use its stylesheet class rather than runtime inline styles');
-  assert(HTML.includes('.aym-storage-warn__backup') && HTML.includes('.aym-storage-warn__dismiss'),
+  assert(CSSRC.includes('.aym-storage-warn__backup') && CSSRC.includes('.aym-storage-warn__dismiss'),
     'the storage warning controls must have stylesheet-backed classes');
   assert(SRC.remind.includes("bar.className = 'aym-backup-reminder';") && !SRC.remind.includes('style.cssText') && !/style=/.test(SRC.remind),
     'the backup reminder must not inject runtime inline styles');
-  assert(HTML.includes('.aym-backup-reminder__backup') && HTML.includes('.aym-backup-reminder__dismiss'),
+  assert(CSSRC.includes('.aym-backup-reminder__backup') && CSSRC.includes('.aym-backup-reminder__dismiss'),
     'the backup reminder controls must have stylesheet-backed classes');
   const e = makeEnv(Object.assign({ session: party }, WITH_DATA));
   e.sb.aymBackupRemind();

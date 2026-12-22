@@ -40,6 +40,8 @@ function assert(condition, message) {
 const requests = read('party-requests.js');
 const siteRequests = read('site/party-requests.js');
 const html = read('site/index.html');
+const moduleCss = fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
+const pageCss = html + '\n' + moduleCss;
 
 check('the site copy is the same file as the root copy', () => {
   assert(requests === siteRequests, 'site/party-requests.js drifted from party-requests.js');
@@ -112,19 +114,19 @@ check('the paper form the Admin prints is untouched', () => {
 });
 
 check('the open-application hint uses a class for its emphasis', () => {
-  assert(/\.aympr-open-application-hint\{color:#b26a00\}/.test(html), 'the hint color should be defined in the shared stylesheet');
+  assert(/\.aympr-open-application-hint\{color:#b26a00\}/.test(pageCss), 'the hint color should be defined in the shared stylesheet');
   assert(!/span\.style\.color/.test(requests), 'the hint must not set its color inline');
 });
 
 check('Party form action buttons use stylesheet classes', () => {
   assert(/aympr-form-actions-bar/.test(requests), 'the injected action bar needs its class');
   assert(/aympr-form-action-new/.test(requests) && /aympr-form-action-status/.test(requests), 'both action buttons need styling classes');
-  assert(html.includes('.aympr-form-actions-bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;'), 'the action bar style is missing from shared CSS');
+  assert(pageCss.includes('.aympr-form-actions-bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;'), 'the action bar style is missing from shared CSS');
   assert(!/data-party-request-new style=|data-party-my-status style=/.test(requests), 'action buttons still contain inline styles');
 });
 
 check('Party form action buttons retain their intended computed styles under the ns2026 button theme', () => {
-  const dom = new JSDOM(html, { pretendToBeVisual: true });
+  const dom = new JSDOM(html.replace('</head>', '<style>' + moduleCss + '</style></head>'), { pretendToBeVisual: true });
   const { document, getComputedStyle } = dom.window;
   document.body.classList.add('ns2026');
   const card = document.createElement('div');

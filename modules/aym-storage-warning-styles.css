@@ -1,0 +1,31 @@
+
+#aymStorageWarn.aym-storage-warn{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B3261E;color:#fff;padding:10px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.aym-storage-warn__icon{margin-top:2px}
+.aym-storage-warn__message{flex:1}
+#aymStorageWarn .aym-storage-warn__backup{background:#fff;color:#B3261E;border:0;border-radius:8px;padding:7px 11px;font:800 12px var(--font,system-ui);cursor:pointer}
+#aymStorageWarn .aym-storage-warn__dismiss{background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer;padding:0 2px}
+#aymStorageWarn [hidden]{display:none!important}
+#aymBackupBar.aym-backup-reminder{position:fixed;left:10px;right:10px;bottom:calc(var(--dock-h,88px) + 10px);z-index:9998;background:#FFF7E6;border:1px solid #EBCB8A;color:#7A4F00;border-radius:12px;padding:10px 12px;font:600 12.5px/1.5 var(--font,system-ui);display:flex;gap:9px;align-items:center;box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.aym-backup-reminder__message{flex:1}
+#aymBackupBar .aym-backup-reminder__backup{background:#0E7569;color:#fff;border:0;border-radius:8px;padding:7px 11px;font:800 12px var(--font,system-ui);cursor:pointer;white-space:nowrap}
+#aymBackupBar .aym-backup-reminder__dismiss{background:transparent;border:0;color:#7A4F00;font-size:15px;cursor:pointer;padding:0 2px}
+.aym-data-check-box,.aym-error-log-box{margin-top:10px;padding:10px 12px;border-radius:10px;white-space:pre-wrap}
+.aym-data-check-box{font-size:12.5px;line-height:1.8}
+.aym-data-check-box.is-success{background:#EAF5F1;color:#0E7569;border:1px solid #cfe7e0}
+.aym-data-check-box.is-warning{background:#FFF7E6;color:#7A5B12;border:1px solid #F0DCB0}
+.aym-data-check-box.is-error{background:#FDECEC;color:#8B1E1E;border:1px solid #F3C9C9}
+.aym-error-log-box{background:#0f2b2a;color:#d7f0e8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.6;max-height:230px;overflow:auto;word-break:break-word}
+.is-hidden{display:none!important}
+.aympr-open-application-hint{color:#b26a00}
+.aympr-inbox-pending{background:#FFF3E0;color:#E65100;border:1px solid #E65100}
+.aympr-inbox-note{font-size:.72rem}
+.aympr-inbox-error{color:#a33131}
+.aympr-form-actions-bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--gray-200,#e2e2e2);background:#F4FAF8}
+.card .aympr-form-actions-bar .aympr-form-action-new{background:#087f70!important;color:#fff!important;border:0!important;border-radius:9px!important;padding:8px 12px!important;font-weight:750!important;cursor:pointer}
+.card .aympr-form-actions-bar .aympr-form-action-status{background:#fff!important;color:#087f70!important;border:1.5px solid #087f70!important;border-radius:9px!important;padding:8px 12px!important;font-weight:750!important;cursor:pointer}
+.is-viewer-hidden{display:none!important}
+.aym-loan-guardian-hint{margin-top:4px;font-size:.625rem;color:#8A6A12;background:#FFF3D2;border:1px solid #E3B757;border-radius:8px;padding:5px 8px;line-height:1.5}
+#aymSyncAttention.aym-sync-attention{position:fixed;left:0;right:0;top:0;z-index:99998;background:#8A5314;color:#fff;padding:9px 12px;font:600 12.5px/1.55 var(--font,system-ui);display:flex;gap:8px;align-items:flex-start;box-shadow:0 6px 18px rgba(0,0,0,.26)}
+.aym-sync-attention__message{flex:1}
+#aymSyncAttention .aym-sync-attention__action{background:#fff;color:#8A5314;border:0;border-radius:8px;padding:7px 10px;font:800 12px var(--font,system-ui);cursor:pointer}
+#aymSyncAttention .aym-sync-attention__dismiss{background:transparent;color:#fff;border:0;font-size:16px;cursor:pointer;padding:0 2px}
