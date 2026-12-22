@@ -45,7 +45,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
  assert.match(pageCss,/\.aympl-hint\{[^}]*flex:0 0 100% !important;width:100% !important;max-width:100%;box-sizing:border-box/s);
  assert.equal((tnSrc.match(/bar\.dataset\.s = s;/g)||[]).length,2);
  assert.doesNotMatch(html,/bar\.style\.width/);
- for (const [strength,width] of [[1,'25%'],[2,'50%'],[3,'75%'],[4,'100%']]) assert.ok(html.includes('.aympo-meter span[data-s="'+strength+'"]{width:'+width+'}'));
+ for (const [strength,width] of [[1,'25%'],[2,'50%'],[3,'75%'],[4,'100%']]) assert.ok(pageCss.includes('.aympo-meter span[data-s="'+strength+'"]{width:'+width+'}'));
  const versionScriptStart=html.indexOf("var IDS = ['aymVerChip'");
  const versionBindStart=html.indexOf('  function bind() {',versionScriptStart);
  const versionBindEnd=html.indexOf('    paint(); tick();',versionBindStart);
@@ -69,9 +69,9 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
  const printPolishSource=ledgerPrintSource.slice(printPolishStart,printPolishEnd);
  for (const cls of ['print-no-bottom-border','print-no-repeating-background','print-numeric-cell']) assert.ok(printPolishSource.includes("classList.add('"+cls+"')"));
  assert.doesNotMatch(printPolishSource,/\.style\./);
- assert.match(html,/\.print-no-bottom-border\s*\{\s*border-bottom:0!important\s*\}/);
- assert.match(html,/\.print-no-repeating-background\s*\{\s*background-image:none!important\s*\}/);
- assert.match(html,/\.print-numeric-cell\s*\{\s*text-align:right!important\s*\}/);
+ assert.match(pageCss,/\.print-no-bottom-border\s*\{\s*border-bottom:0!important\s*\}/);
+ assert.match(pageCss,/\.print-no-repeating-background\s*\{\s*background-image:none!important\s*\}/);
+ assert.match(pageCss,/\.print-numeric-cell\s*\{\s*text-align:right!important\s*\}/);
  const dom=new JSDOM(html,{url:'https://example.invalid/aym.modasa/index.html',runScripts:'dangerously',resources:resource('site'),pretendToBeVisual:true,virtualConsole:new VirtualConsole(),beforeParse(w){w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});w.scrollTo=()=>{};w.confirm=()=>true;}});
  const w=dom.window,d=w.document;
  /* builtin-logo-js is now an early parser-blocking external module (slice 18):
@@ -540,7 +540,7 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   assert.match(html, /<th scope="col" class="qr-passbook-amount-heading">રકમ<\/th>/);
   assert.match(html, /\.qr-passbook-amount-heading \{ text-align:right; \}/);
   assert.match(html, /<img class="mc-logo" src="\$\{esc\(logoSettings\.image\)\}" alt="Logo">/);
-  assert.match(html, /\.fm-member-card \.mc-logo\{width:auto!important;height:16mm!important;display:block;margin:0 auto 6px!important;\}/);
+  assert.match(pageCss, /\.fm-member-card \.mc-logo\{width:auto!important;height:16mm!important;display:block;margin:0 auto 6px!important;\}/);
   assert.doesNotMatch(html, /<div class="modal-actions qr-sticky-actions" style="justify-content:center;gap:8px;flex-wrap:wrap;">/);
   assert.doesNotMatch(html, /<button class="btn btn-sm" style="background:#25D366;color:#fff;border-color:#25D366;" data-aym-click="cb490c74"/);
   assert.doesNotMatch(html, /<button class="btn btn-sm" style="color:var\(--navy\);border-color:var\(--gray-300\);" data-aym-click="af1b4d16"/);
@@ -555,10 +555,10 @@ const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsW
   assert.match(html, /\.qr-scanner-actions \{ justify-content:center; \}/);
   assert.match(html, /<button type="button" class="btn btn-ghost btn-sm qr-scanner-cancel-button" data-aym-click="c6d3b25d">રદ કરો<\/button>/);
   assert.match(html, /\.qr-scanner-cancel-button \{ color:var\(--gray-600\); border-color:var\(--gray-300\); \}/);
-  assert.match(html, /#qrScannerVideo\.is-hidden\{display:none!important;\}/);
+  assert.match(pageCss, /#qrScannerVideo\.is-hidden\{display:none!important;\}/);
   assert.match(html, /if \(video\) video\.classList\.add\('is-hidden'\);[\s\S]*?async openQrScanner\(mode\) \{[\s\S]*?if \(video\) video\.classList\.remove\('is-hidden'\);/);
   assert.match(html, /if \(block\) block\.classList\.remove\('is-hidden'\);\s*\},\s*async openQrScanner\(mode\) \{[\s\S]*?if \(block\) block\.classList\.add\('is-hidden'\);/);
-  assert.match(html, /\.qr-modal-box img\.qr-image\.is-hidden\{display:none;\}/);
+  assert.match(pageCss, /\.qr-modal-box img\.qr-image\.is-hidden\{display:none;\}/);
   assert.match(html, /if \(url\) \{ img\.src = url; img\.classList\.remove\('is-hidden'\); \}\s*else \{ img\.removeAttribute\('src'\); img\.classList\.add\('is-hidden'\); \}/);
   assert.match(html, /<div class="modal quick-party-modal-dialog"><button type="button" class="modal-close" data-aym-click="94f84b7d">/);
   assert.match(html, /\.quick-party-modal-dialog \{ max-width:440px; \}/);

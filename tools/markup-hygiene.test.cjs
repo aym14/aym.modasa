@@ -79,9 +79,8 @@ check('static HTML markup uses CSS classes, not inline style attributes', () => 
 });
 
 check('global print guard inherits shared page reset without repeating it', () => {
-  const at = html.indexOf('<style id="ledger-print-styles">');
-  const end = html.indexOf('</style>', at);
-  const css = html.slice(at, end);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'ledger-print-styles.css'), 'utf8');
+  const at = css.length ? 1 : -1, end = css.length;
   assert(at > 0 && end > at, 'the ledger print stylesheet must stay');
   const firstReset = css.match(/@media print\s*\{[\s\S]*?html,body\s*\{([^}]*)\}/);
   const guardAt = css.indexOf('GLOBAL PRINT GUARD');
@@ -96,8 +95,8 @@ check('global print guard inherits shared page reset without repeating it', () =
 });
 
 check('ledger print layout does not repeat identical masthead and photo-box declarations', () => {
-  const at = html.indexOf('<style id="ledger-print-styles">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'ledger-print-styles.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the ledger print stylesheet must stay');
   const mastheads = [...css.matchAll(/#ledgerPrintRoot \.ledger-print-masthead\s*\{([^}]*)\}/g)].map((match) => match[1]);
   assert(mastheads.length >= 2 && mastheads.filter((rule) => /align-items:\s*center!important/.test(rule)).length === 1 &&
@@ -120,8 +119,8 @@ check('official print logo sizing comes from print CSS, not generated style attr
   assert(start >= 0 && end > start, 'the official-form logo stamping function must stay');
   const stamp = html.slice(start, end);
   assert(!/\.style\b|setAttribute\(['\"]style['\"]/.test(stamp), 'print-logo stamping must not generate inline style attributes');
-  const at = html.indexOf('<style id="ledger-print-styles">');
-  const printCss = html.slice(at, html.indexOf('</style>', at));
+  const printCss = fs.readFileSync(path.join(__dirname, '..', 'modules', 'ledger-print-styles.css'), 'utf8');
+  const at = printCss.length ? 1 : -1;
   for (const selector of [
     '#ledgerPrintRoot .loan-form-logo img,#ledgerPrintRoot .loan-form-logo svg',
     '#ledgerPrintRoot .ledger-print-logo-box img',
@@ -553,8 +552,8 @@ check('PartyLink polish does not restate identical input and switcher hover styl
 });
 
 check('PartyOnboard polish inherits step badge colors from base rules', () => {
-  const at = html.indexOf('<style id="aympoCss">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aympoCss.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the PartyOnboard stylesheet must stay');
   const marks = [...css.matchAll(/\.aympo-mark\s*\{([^}]*)\}/g)].map((match) => match[1]);
   const baseMark = marks.find((rule) => /font-size:15px/.test(rule));
@@ -656,7 +655,7 @@ check('dashboard label sizing appears once in each responsive density layer', ()
 });
 
 check('the profile-modal CSS block is not pasted twice any more', () => {
-  const n = (html.match(/^\.aympa-box\{/gm) || []).length;
+  const n = (pageCss.match(/^\.aympa-box\{/gm) || []).length;
   assert(n === 1, '.aympa-box{ should appear once, found ' + n);
   assert(fs.existsSync(path.join(ROOT, 'site', 'party-mobile-email-login.js')), 'the live party login file must stay');
 });

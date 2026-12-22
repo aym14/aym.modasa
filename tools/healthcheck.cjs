@@ -417,7 +417,7 @@ assert.ok(!/<button\b(?![^>]*\btype=)[^>]*>/.test(markupHtml), 'every <button> i
 assert.ok(!/<input\b[^>]*type="password"(?![^>]*autocomplete=)[^>]*>/.test(html), 'password fields need an explicit autocomplete');
 assert.ok(markupHtml.includes('<div class="evm-title-row">'), 'the entries title row is a <div>, so its toggle row is legal content');
 assert.ok(markupHtml.includes('<span class="wiz-fld"><label for="acctKind">'), 'the account-kind field carries one explicit label for one control');
-assert.ok((html.match(/^\.aympa-box\{/gm) || []).length === 1, 'the profile-modal CSS block must not be pasted twice');
+assert.ok((pageCss.match(/^\.aympa-box\{/gm) || []).length === 1, 'the profile-modal CSS block must not be pasted twice');
 assert.ok(!fs.existsSync('site/party-mobile-email-login-v8.js') && !fs.existsSync('site/party-mobile-email-login-v9.js'),
   'the two byte-identical, never-loaded party-login copies stayed deleted');
 console.log('PASS: markup and CSS hygiene (button types, autocomplete, scoped headers, no block-in-inline, no pasted-twice CSS)');

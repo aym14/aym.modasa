@@ -1,0 +1,295 @@
+
+#ledgerPrintRoot{display:none}
+@page{size:A4 portrait;margin:12mm 10mm}
+@page ledgerWide{size:A4 landscape;margin:10mm}
+@page ledgerA5{size:A5 portrait;margin:8mm}
+@page ledgerA5W{size:A5 landscape;margin:8mm}
+@media print{
+  html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  /* --- print isolation: ONLY #ledgerPrintRoot may reach the paper --- */
+  body.ledger-print-mode>*:not(#ledgerPrintRoot):not(#ledgerPreviewOverlay):not(.ledger-print-page){display:none!important}
+  body.ledger-print-mode>*:not(#ledgerPrintRoot):not(#ledgerPreviewOverlay):not(.ledger-print-page) *{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
+  body.ledger-print-mode>#app,body.ledger-print-mode>#loginOverlay,body.ledger-print-mode>#wsDock,
+  body.ledger-print-mode>.modal-overlay,body.ledger-print-mode>.entry-modal-overlay,
+  body.ledger-print-mode>#toastContainer,body.ledger-print-mode>dialog,
+  body.ledger-print-mode>[data-lp-hidden="1"]{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
+  body.ledger-print-mode>#ledgerPrintRoot,body.ledger-print-mode>.ledger-print-page{display:block!important;visibility:visible!important;height:auto!important;max-height:none!important;overflow:visible!important}
+  body.ledger-print-mode #ledgerPrintRoot,body.ledger-print-mode .ledger-print-page{display:block!important;position:static!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important;color:#000!important;font-family:Arial,'Noto Sans Gujarati',sans-serif!important;font-size:10pt!important;line-height:1.4!important;box-shadow:none!important}
+  /* Use the embedded Gujarati family consistently for the loan form on screen and on paper. */
+  #ledgerPrintRoot .loan-form-wrap,#ledgerPrintRoot .loan-form-paper,#ledgerPrintRoot .loan-form-paper *{font-family:'Noto Sans Gujarati','Noto Sans Devanagari','Inter','Nirmala UI',sans-serif!important}
+  /* BUG FIX: પહેલાં stripPrintIds() પ્રિન્ટ રૂટનો id કાઢી નાખતું હતું → પ્રિન્ટમાં ખાલી પાનું આવતું હતું.
+     id/ક્લાસ બંને પર આધાર રાખીએ છીએ, અને lp-modal-print ક્યારેય રૂટને છુપાવી ન શકે. */
+  html.lp-modal-print body.ledger-print-mode>#ledgerPrintRoot,
+  html.lp-modal-print body.ledger-print-mode>.ledger-print-page,
+  html.lp-modal-print body.ledger-print-mode #ledgerPrintRoot,
+  html.lp-modal-print body.ledger-print-mode .ledger-print-page{display:block!important;visibility:visible!important;height:auto!important;max-height:none!important;overflow:visible!important}
+  #ledgerPreviewOverlay{position:static!important;inset:auto!important;z-index:auto!important;background:#fff!important;display:block!important}
+  #ledgerPreviewOverlay .lpx-bar{display:none!important}
+  #ledgerPreviewOverlay .lpx-scroll{display:block!important;flex:none!important;overflow:visible!important;padding:0!important}
+  #ledgerPreviewOverlay .lpx-paper{display:block!important;width:100%!important;max-width:none!important;box-shadow:none!important;padding:0!important;margin:0!important;zoom:1!important;background:#fff!important}
+  #ledgerPrintRoot *{box-sizing:border-box!important;animation:none!important;transition:none!important;text-shadow:none!important;box-shadow:none!important;opacity:1!important;transform:none!important}
+  #ledgerPrintRoot ::before,#ledgerPrintRoot ::after{opacity:1!important;transform:none!important}
+  #ledgerPrintRoot,#ledgerPrintRoot *,#ledgerPrintRoot ::before,#ledgerPrintRoot ::after{color:#000!important;-webkit-text-fill-color:#000!important}
+  #ledgerPrintRoot.ledger-print-landscape{page:ledgerWide}
+  #ledgerPrintRoot.lp-paper-a5{page:ledgerA5}
+  #ledgerPrintRoot.lp-paper-a5.ledger-print-landscape{page:ledgerA5W}
+  #ledgerPrintRoot .ledger-print-orgline{font-size:8pt!important;color:#000!important;margin:2px 0 0!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+  #ledgerPrintRoot .ledger-print-wordline{margin:10px 0 0!important;padding:5px 8px!important;border:1px solid #aeb6bf!important;
+    background:#f6f8f7!important;font-size:8.5pt!important;font-weight:700!important;color:#000!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  #ledgerPrintRoot .ledger-print-signrow{display:flex!important;justify-content:space-between!important;gap:8mm!important;
+    margin:14mm 0 0!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  #ledgerPrintRoot .ledger-print-signrow .lp-sign{flex:1 1 0!important;text-align:center!important;font-size:8pt!important;
+    color:#000!important;border-top:1px solid #555!important;padding-top:4px!important}
+  #ledgerPrintRoot .ledger-print-signrow .lp-sign small{font-size:7.5pt!important;color:#000!important;display:block!important;letter-spacing:.02em!important}
+  #ledgerPrintRoot .ledger-print-masthead{border-bottom:2px solid #173a3a!important;margin:0 0 12px!important;padding:0 0 8px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important}
+  #ledgerPrintRoot .ledger-print-masthead{flex-wrap:wrap!important;row-gap:4px!important}
+  #ledgerPrintRoot .ledger-print-org{white-space:normal!important;overflow-wrap:anywhere!important}
+  #ledgerPrintRoot .ledger-print-logo{height:15mm!important;max-height:15mm!important;width:auto!important;max-width:48mm!important;object-fit:contain!important;flex:0 0 auto!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+  /* ---- A4 letterhead: logo block ---- */
+  #ledgerPrintRoot .ledger-print-logo-box{
+    flex:0 0 auto!important;width:20mm!important;height:20mm!important;min-width:20mm!important;
+    border:1px solid #173a3a!important;border-radius:2mm!important;background:#fff!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    padding:1.4mm!important;box-sizing:border-box!important;overflow:hidden!important}
+  #ledgerPrintRoot .ledger-print-logo-box img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;display:block!important}
+  #ledgerPrintRoot .ledger-print-logo-box svg{width:100%!important;height:100%!important;display:block!important}
+  #ledgerPrintRoot .ledger-print-logo-box .ledger-emblem-initials{font-family:Arial,sans-serif!important;font-weight:700!important;font-size:12pt!important;letter-spacing:.5pt!important;color:#0B1A2E!important}
+  #ledgerPrintRoot .ledger-print-footer{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+  #ledgerPrintRoot .ledger-print-footer .lpf-left{display:flex!important;align-items:center!important;gap:5px!important;font-size:7.5pt!important;color:#000!important}
+  #ledgerPrintRoot .ledger-print-footer .lpf-logo{width:6mm!important;height:6mm!important;object-fit:contain!important;display:block!important}
+  #ledgerPrintRoot .ledger-print-footer .lpf-emblem{width:6mm!important;height:6mm!important;display:block!important}
+  #ledgerPrintRoot .ledger-print-mast-text{min-width:0!important;flex:1 1 auto!important}
+  #ledgerPrintRoot .ledger-print-org{font-size:15pt!important;font-weight:700!important;color:#000!important;margin:0 0 3px!important}
+  #ledgerPrintRoot .ledger-print-title{font-size:12pt!important;font-weight:700!important;color:#000!important;margin:0!important}
+  #ledgerPrintRoot .ledger-print-subtitle{font-size:8.5pt!important;color:#000!important;margin-top:3px!important}
+  #ledgerPrintRoot .ledger-print-stamp{font-size:8pt!important;color:#000!important;text-align:right!important;white-space:normal!important;max-width:52mm!important;flex:0 0 auto!important;line-height:1.35!important}
+  #ledgerPrintRoot .ledger-print-content{width:100%!important;max-width:none!important;overflow:visible!important}
+  #ledgerPrintRoot .summary-line{background-image:none!important;border:0!important;box-shadow:none!important}
+  #ledgerPrintRoot .summary-line::before,#ledgerPrintRoot .summary-line::after{display:none!important}
+  #ledgerPrintRoot [style*="dashed"]{border-style:solid!important}
+  #ledgerPrintRoot .ledger-print-footer{border-top:1px solid #bbb!important;margin-top:12px!important;padding-top:5px!important;color:#000!important;font-size:8pt!important;text-align:right!important}
+  #ledgerPrintRoot table{width:100%!important;min-width:0!important;max-width:100%!important;border-collapse:collapse!important;table-layout:auto!important;page-break-inside:auto!important;break-inside:auto!important;font-size:8.5pt!important;color:#000!important}
+  #ledgerPrintRoot thead{display:table-header-group!important;position:static!important}
+  #ledgerPrintRoot tfoot{display:table-footer-group!important}
+  #ledgerPrintRoot tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  #ledgerPrintRoot th,#ledgerPrintRoot td{position:static!important;left:auto!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:5px 6px!important;border:1px solid #aeb6bf!important;background:#fff!important;color:#000!important;text-align:left!important;vertical-align:top!important}
+  #ledgerPrintRoot th{background:#e8eeeb!important;color:#000!important;font-weight:700!important}
+  #ledgerPrintRoot .table-wrapper{display:block!important;max-height:none!important;height:auto!important;overflow:visible!important;border:0!important;border-radius:0!important}
+  #ledgerPrintRoot .report-output{max-height:none!important;overflow:visible!important}
+  #ledgerPrintRoot .side-by-side{display:block!important;width:100%!important;max-width:none!important}
+  #ledgerPrintRoot .table-col{display:block!important;width:100%!important;min-width:0!important;max-width:none!important;margin:0 0 10px!important}
+  #ledgerPrintRoot .card,#ledgerPrintRoot .loan-form-paper,#ledgerPrintRoot .view-entry-header-card,#ledgerPrintRoot .view-entry-rows{width:100%!important;max-width:none!important;margin:0 0 8px!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important;background:#fff!important;border-color:#b8c0c8!important}
+  #ledgerPrintRoot .loan-form-paper{padding:0!important;border:0!important;border-radius:0!important}
+  #ledgerPrintRoot .loan-form-header,#ledgerPrintRoot .loan-form-sec-title{break-after:avoid!important;page-break-after:avoid!important}
+  /* official forms: white paper look (dark bands become white + border so the
+     black print text stays readable on every printer) */
+  #ledgerPrintRoot .loan-form-header{background:#fff!important;background-image:none!important;border:1px solid #173a3a!important;border-bottom:2px solid #b08d2f!important;padding:12px 14px!important}
+  #ledgerPrintRoot .loan-form-header::before{display:none!important}
+  #ledgerPrintRoot .loan-form-header::after{display:none!important}
+  #ledgerPrintRoot .loan-form-logo{background:#fff!important;border:1px solid #173a3a!important;color:#000!important;box-shadow:none!important;width:18mm!important;height:18mm!important;min-width:18mm!important;max-width:18mm!important;max-height:18mm!important;overflow:hidden!important;border-radius:2mm!important;align-items:center!important;justify-content:center!important;font-size:0!important}
+  #ledgerPrintRoot .loan-form-logo img,#ledgerPrintRoot .loan-form-logo svg{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;display:block!important}
+  #ledgerPrintRoot .loan-form-logo-wrap{gap:6mm!important;justify-content:center!important}
+  #ledgerPrintRoot .loan-form-logo-title{background:none!important;-webkit-text-fill-color:#000!important;color:#000!important;text-shadow:none!important;font-size:14pt!important}
+  #ledgerPrintRoot .loan-form-header-sub,.ledger-print-form-sub{color:#000!important;-webkit-text-fill-color:#000!important;letter-spacing:.08em!important;font-size:7.5pt!important}
+  #ledgerPrintRoot .loan-form-sec{background:#fff!important;border:1px solid #b9c0c6!important;border-radius:0!important;box-shadow:none!important}
+  #ledgerPrintRoot .loan-form-plan-selector{border:0!important;padding:0!important;margin:0 0 6px!important;background:transparent!important}
+  #ledgerPrintRoot .loan-form-plan-selector>.loan-form-sec-title,
+  #ledgerPrintRoot .loan-form-plan-selector .loan-plans-table{display:none!important}
+  #ledgerPrintRoot .loan-form-plan-selector .loan-selected-summary.show{display:block!important;margin:0!important;padding:5px 8px!important;
+    background:#fff9e8!important;border:1px solid #b08d2f!important;border-radius:0!important;color:#000!important;font-size:8.5pt!important;
+    white-space:normal!important;overflow:visible!important;box-shadow:none!important}
+  #ledgerPrintRoot .loan-form-sec-title{background:#f2f4f3!important;background-image:none!important;border-bottom:1px solid #b08d2f!important;padding:4px 8px!important}
+  #ledgerPrintRoot .loan-form-sec-title i,#ledgerPrintRoot .loan-form-sec-title strong{background:#fff!important;color:#000!important}
+  #ledgerPrintRoot .loan-note-special{background:#FBF3DC!important;background-image:none!important;border:1px solid #b08d2f!important}
+  #ledgerPrintRoot .loan-photo-box{background:#fff!important}
+  #ledgerPrintRoot .loan-form-paper{background:#fff!important;background-image:none!important}
+  #ledgerPrintRoot .loan-form-sec{break-inside:avoid-page!important;page-break-inside:avoid!important}
+  #ledgerPrintRoot .loan-photo-box{min-height:34mm!important;max-width:34mm!important;border:1px solid #777!important}
+  #ledgerPrintRoot .loan-photo-box img{display:block!important;width:100%!important;height:auto!important;max-height:42mm!important;object-fit:contain!important}
+  .print-no-bottom-border{border-bottom:0!important}
+  .print-no-repeating-background{background-image:none!important}
+  .print-numeric-cell{text-align:right!important}
+  #ledgerPrintRoot .print-field-value{display:block!important;width:100%!important;min-width:0!important;min-height:1.4em!important;padding:0 2px!important;border-bottom:1px solid #777!important;color:#000!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;vertical-align:bottom!important}
+  #ledgerPrintRoot .print-check-value{display:inline-block!important;min-width:1.2em!important;font-size:12pt!important;color:#000!important}
+  #ledgerPrintRoot .loan-form-body,#ledgerPrintRoot .loan-compact-grid,#ledgerPrintRoot .lf-applicant-grid,#ledgerPrintRoot .loan-info-grid{overflow:visible!important}
+  #ledgerPrintRoot .view-entry-row{break-inside:avoid!important;page-break-inside:avoid!important;border-bottom:1px solid #ddd!important}
+  #ledgerPrintRoot .view-entry-header-card{border:1px solid #bbb!important;padding:8px!important}
+  #ledgerPrintRoot .view-entry-actions,#ledgerPrintRoot .desktop-hint,#ledgerPrintRoot button,#ledgerPrintRoot .btn,#ledgerPrintRoot .no-print,#ledgerPrintRoot .multi-select-dropdown{display:none!important}
+  #ledgerPrintRoot img{max-width:100%!important;print-color-adjust:exact!important}
+  /* Visible print coloring: text stays black (per requirement) but semantic
+     tinted backgrounds/borders are preserved when the browser prints backgrounds. */
+  #ledgerPrintRoot,#ledgerPrintRoot *{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+  #ledgerPrintRoot th{background:#dfe7e2!important}
+  #ledgerPrintRoot .badge-income,#ledgerPrintRoot .ve-type-badge.inc{background:#E6F4EC!important;border:1px solid #6FA886!important;color:#000!important}
+  #ledgerPrintRoot .badge-expense,#ledgerPrintRoot .ve-type-badge.exp{background:#F8ECEC!important;border:1px solid #D08A8A!important;color:#000!important}
+  #ledgerPrintRoot .party-count-badge{background:#eef2f7!important;border:1px solid #b9c4d0!important;color:#000!important}
+  #ledgerPrintRoot .ve-type-badge,#ledgerPrintRoot .badge,#ledgerPrintRoot .status-badge,#ledgerPrintRoot .party-count-badge{
+    white-space:nowrap!important;padding:1px 5px!important;font-size:7.5pt!important;min-width:0!important;max-width:none!important;
+    line-height:1.45!important;display:inline-block!important;border-radius:6px!important;letter-spacing:0!important}
+  #ledgerPrintRoot .summary-placeholder{background:#FBF3DC!important;color:#000!important}
+  #ledgerPrintRoot .view-entry-header-card{background:#f4f8f5!important}
+  #ledgerPrintRoot .dash-card,#ledgerPrintRoot .card{background:#f7f9f8!important}
+  #ledgerPrintRoot .dash-card.income .dash-icon{background:#E6F4EC!important;color:#000!important;border:1px solid #6FA886!important}
+  #ledgerPrintRoot .dash-card.expense .dash-icon{background:#F8ECEC!important;color:#000!important;border:1px solid #D08A8A!important}
+  #ledgerPrintRoot .dash-card.balance{background:#17352F!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #17352F!important}
+  #ledgerPrintRoot .dash-card.balance *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+  #ledgerPrintRoot tfoot td,#ledgerPrintRoot tr.total-row td{background:#eef2ef!important;font-weight:700!important}
+  #ledgerPrintRoot .table-wrapper,#ledgerPrintRoot .report-output{background:#fff!important}
+  #ledgerPrintRoot h1,#ledgerPrintRoot h2,#ledgerPrintRoot h3,#ledgerPrintRoot h4{break-after:avoid-page!important;page-break-after:avoid!important}
+}
+
+/* ==========================================================================
+   GLOBAL PRINT GUARD
+   Stops the app shell (header, top-nav, sidebar, bottom dock, FAB, buttons,
+   filters, toast, modal chrome) from being printed — also when the print is
+   started from the browser menu / Share → Print on a mobile phone, where the
+   app's own #ledgerPrintRoot does not exist.
+   ========================================================================== */
+@media print{
+  @page{size:A4 portrait;margin:12mm 10mm}
+  html,body{color:#000!important}
+  html body .ns-topbar.ns-topbar,
+  html body .header.header,
+  html body .ns-topnav.ns-topnav,
+  html body .ns-nav-inner,
+  html body .sidebar.sidebar,
+  html body .sidebar-backdrop,
+  html body .sidebar-toggle,
+  html body #wsDock,
+  html body .ws-mobile-nav.ws-mobile-nav,
+  html body #fabAddEntry,
+  html body .fab.fab,
+  html body #toastContainer,
+  html body .toast-container,
+  html body .ns-online-pill,
+  html body .sync-status,
+  html body #syncStatusPopover,
+  html body .ws-pagebar,
+  html body .ws-breadcrumb,
+  html body .studio-page-actions,
+  html body .page-actions,
+  html body .table-filters,
+  html body .filter-bar,
+  html body .status-bar,
+  html body .view-entry-actions,
+  html body .desktop-hint,
+  html body .no-print.no-print,
+  html body .multi-select-dropdown,
+  html body .modal-close,
+  html body .qr-sticky-actions,
+  html body .inline-add,
+  html body dialog{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
+  html body button,html body .btn{display:none!important}
+  /* screen-only helpers: filters, swipe hints and row chevrons never reach paper */
+  html body .date-filter-row,html body .table-scroll-hint,html body .ns-table-scroll,
+  html body .row-chevron,html body .ns-row-chevron,html body .summary-clear{display:none!important}
+  /* count/status pills must stay readable when the phone prints without backgrounds */
+  html body .party-count-badge,html body .badge,html body .ve-type-badge,
+  html body .status-badge,html body .chip{background:#fff!important;border:1px solid #8d97a1!important;
+    color:#000!important;-webkit-text-fill-color:#000!important;box-shadow:none!important}
+  html body .app-shell{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;gap:0!important}
+  html body .main-area{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;min-width:0!important;display:block!important;position:static!important}
+  html body .main-area>*{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+  html body .table-wrapper,html body .report-output,html body .qr-passbook-table-wrap{
+    overflow:visible!important;max-height:none!important;height:auto!important;
+    border:0!important;box-shadow:none!important;border-radius:0!important}
+  html body table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important;border-collapse:collapse!important;font-size:9pt!important}
+  html body thead{display:table-header-group!important}
+  html body thead th{position:static!important;background:#e8eeeb!important;color:#000!important;-webkit-text-fill-color:#000!important;white-space:normal!important;border:1px solid #9aa5b1!important;font-size:8.5pt!important}
+  html body td{border:1px solid #c3cad2!important;color:#000!important;overflow-wrap:anywhere!important}
+  html body tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  html body .card,html body .dash-card,html body .panel,html body .modal-module{
+    box-shadow:none!important;background:#fff!important;border-color:#c3cad2!important}
+  html body .modal-overlay,html body .entry-modal-overlay{
+    position:static!important;background:#fff!important;padding:0!important;overflow:visible!important;align-items:stretch!important}
+  html body .modal{max-width:100%!important;max-height:none!important;height:auto!important;overflow:visible!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:0!important;position:static!important}
+  html body .ns-footer,
+  html body .ns-sheet,
+  html body .ns-sheet-backdrop,
+  html body #nsSheetBackdrop,
+  html body #nsModuleSheet,
+  html body #nsOnlinePill,
+  html body .ns-online-pill,
+  html body [role="dialog"]:not(#ledgerPrintRoot *),
+  html body .drawer-backdrop,
+  html body .sheet-backdrop{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
+  html body h1,html body h2,html body h3,html body h4{break-after:avoid!important;page-break-after:avoid!important;color:#000!important}
+  html body input,html body select,html body textarea{
+    background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;
+    border:0!important;border-bottom:1px solid #7a8691!important;border-radius:0!important;
+    box-shadow:none!important;appearance:none!important;-webkit-appearance:none!important;
+    padding:1px 2px!important;min-height:0!important;height:auto!important;font-size:9pt!important;
+    background-image:none!important}
+  html body input[type="checkbox"],html body input[type="radio"]{
+    appearance:auto!important;-webkit-appearance:auto!important;border:0!important;width:10pt!important;height:10pt!important}
+  html body select{padding-right:2px!important}
+  /* entrance animations freeze at their 0% state (opacity:0) when animations
+     are disabled for printing -> force full visibility of real content */
+  html body #app,html body #app *,html body #ledgerPrintRoot,html body #ledgerPrintRoot *{
+    opacity:1!important;filter:none!important;-webkit-filter:none!important;transform:none!important;
+    -webkit-text-fill-color:currentColor}
+  html body #app *,html body #ledgerPrintRoot *{animation:none!important;transition:none!important}
+  html body .view-section{position:static!important;overflow:visible!important;height:auto!important}
+  /* when an entry/receipt dialog is open, ONLY that dialog is printed */
+  html.lp-modal-print body>#app,
+  html.lp-modal-print body .app-shell,
+  html.lp-modal-print body .main-area,
+  html.lp-modal-print body .ns-topbar,
+  html.lp-modal-print body .ns-topnav,
+  html.lp-modal-print body .ns-footer,
+  html.lp-modal-print body #ledgerPrintRoot{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
+  html.lp-modal-print body>.modal-overlay,
+  html.lp-modal-print body>.entry-modal-overlay{display:block!important;position:static!important;padding:0!important;margin:0!important;background:#fff!important;overflow:visible!important}
+  html.lp-modal-print body>.modal-overlay:not(.lp-open),
+  html.lp-modal-print body>.entry-modal-overlay:not(.lp-open){display:none!important}
+  /* print-safe palette: the paper stays readable even if the browser is told
+     NOT to print background graphics (default on most phones) */
+  html body #app,html body #app *,html body .modal,html body .modal *{
+    color:#000!important;-webkit-text-fill-color:#000!important;text-shadow:none!important;
+    background-image:none!important;text-decoration-color:#000!important}
+  html body #app .view-entry-header-card,html body .modal .view-entry-header-card,
+  html body #app .dash-card,html body .modal .dash-card,
+  html body #app .card-header,html body .modal .card-header,
+  html body #app thead th,html body .modal thead th,
+  html body #app .ns-pagebar,html body .modal .ns-pagebar{
+    background:#fff!important;background-color:#fff!important;border:1px solid #9aa5b1!important}
+  html body #app .badge-income,html body #app .ve-type-badge.inc,
+  html body .modal .badge-income,html body .modal .ve-type-badge.inc{background:#EEF4F0!important;border:1px solid #7d9c8a!important}
+  html body #app .badge-expense,html body #app .ve-type-badge.exp,
+  html body .modal .badge-expense,html body .modal .ve-type-badge.exp{background:#FBF0F0!important;border:1px solid #b98b8b!important}
+  html body #app .amount-income,html body #app .amount-expense{color:#000!important;font-weight:700!important}
+  html body img{max-width:100%!important}
+  html body *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;transition:none!important}
+}
+/* ===== QR features: join QR, member passbook card, camera scanner ===== */
+.qr-modal-box{max-width:420px!important;text-align:center;}
+.qr-modal-box img.qr-image{width:min(72vw,260px);height:min(72vw,260px);background:#fff;padding:10px;border:1px solid var(--gray-200);border-radius:12px;margin:6px auto;display:block;}
+.qr-modal-box img.qr-image.is-hidden{display:none;}
+.qr-modal-box .qr-hint{font-size:.72rem;color:var(--gray-600);margin-top:8px;line-height:1.5;}
+.qr-modal-box .qr-link-text{width:100%;font-size:.62rem;word-break:break-all;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:6px;margin-top:8px;color:var(--gray-600);}
+.qr-toggle-row{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.78rem;font-weight:700;margin:8px 0 2px;flex-wrap:wrap;}
+.qr-sticky-actions{position:sticky;bottom:0;z-index:6;background:var(--white);margin:14px -20px -18px;padding:12px 20px;border-top:1px solid var(--gray-200);border-radius:0 0 var(--radius) var(--radius);box-shadow:0 -6px 14px -10px rgba(11,26,46,.35);}
+.qr-sticky-actions .btn{min-height:42px;}
+@media(max-width:1023.98px){
+  .qr-sticky-actions{margin:14px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-radius:0;}
+}
+.qr-passbook-head{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:left;}
+.qr-passbook-head .qr-mini{width:120px;height:120px;padding:6px;background:#fff;border:1px solid var(--gray-200);border-radius:10px;}
+.qr-passbook-meta{font-size:.8rem;line-height:1.7;color:var(--gray-700);}
+.qr-passbook-table-wrap{max-height:42vh;overflow:auto;margin-top:10px;border:1px solid var(--gray-200);border-radius:10px;}
+.qr-passbook-table-wrap table{width:100%;border-collapse:collapse;font-size:.72rem;}
+.qr-passbook-table-wrap th{position:sticky;top:0;background:var(--navy);color:#fff;padding:6px 8px;text-align:left;z-index:1;}
+.qr-passbook-table-wrap td{padding:5px 8px;border-bottom:1px solid var(--gray-100);}
+.qr-passbook-totals{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:.78rem;font-weight:700;}
+.qr-passbook-totals span{padding:5px 12px;border-radius:999px;background:var(--gray-50);border:1px solid var(--gray-200);}
+#qrScannerVideo{width:100%;max-width:360px;border-radius:12px;background:#0b1a2e;aspect-ratio:1;object-fit:cover;margin:8px auto;display:block;}
+#qrScannerVideo.is-hidden{display:none!important;}
+.qr-scan-status{font-size:.78rem;font-weight:700;color:var(--navy);margin:6px 0;}
+.qr-manual-block{margin-top:10px;border-top:1px dashed var(--gray-300);padding-top:10px;}
+.qr-manual-block select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--gray-300);margin-bottom:8px;}
+.fm-member-card{border:2px solid #173a3a;border-radius:10px;padding:14px;max-width:340px;margin:0 auto;text-align:center;background:#fff;}
+.fm-member-card img:not(.mc-logo){width:200px;height:200px;display:block;margin:0 auto 8px;}
+.fm-member-card .mc-logo{width:auto!important;height:16mm!important;display:block;margin:0 auto 6px!important;}
+.fm-member-card .mc-org{font-weight:800;font-size:13pt;color:#000;}
+.fm-member-card .mc-name{font-weight:700;font-size:12pt;margin-top:4px;color:#000;}
+.fm-member-card .mc-line{font-size:9.5pt;color:#000;margin-top:2px;}
