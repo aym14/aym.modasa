@@ -382,8 +382,8 @@ check('desktop navigation uses the later superset breakpoint for shared scroll r
 });
 
 check('compact studio eyebrow font-size is set once while later spacing polish remains', () => {
-  const at = html.indexOf('<style id="evmAeStyles">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'evmAeStyles.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the compact screen polish stylesheet must stay');
   const rules = [...css.matchAll(/body\.ns2026 \.studio-eyebrow\s*\{([^}]*)\}/g)].map((match) => match[1]);
   const sizeRules = rules.filter((rule) => /font-size:\s*var\(--fs-2xs,\.6875rem\)!important/.test(rule));
@@ -469,8 +469,8 @@ check('settings title layout inherits the shared heading alignment', () => {
 });
 
 check('compact dashboard pagebar polish inherits alignment from the top-nav layer', () => {
-  const topnav = html.match(/<style id="ns2026-topnav">([\s\S]*?)<\/style>/);
-  const compact = html.match(/<style id="evmAeStyles">([\s\S]*?)<\/style>/);
+  const topnav = [null, fs.readFileSync(path.join(__dirname, '..', 'modules', 'ns2026-topnav.css'), 'utf8')];
+  const compact = [null, fs.readFileSync(path.join(__dirname, '..', 'modules', 'evmAeStyles.css'), 'utf8')];
   assert(topnav && /body\.ns2026 \.ws-pagebar\{align-items:center!important\}/.test(topnav[1]),
     'the shared top-nav layer must retain centered workspace pagebar alignment');
   const rules = compact ? [...compact[1].matchAll(/body\.ns2026 \.ws-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1]) : [];
@@ -646,10 +646,10 @@ check('no block element is nested inside an inline <span> or <label>', () => {
 
 /* 6 ------------------------------------------------------------------ */
 check('dashboard label sizing appears once in each responsive density layer', () => {
-  const at = html.indexOf('<style id="evmAeStyles">');
-  const end = html.indexOf('</style>', at);
+  const block0 = fs.readFileSync(path.join(__dirname, '..', 'modules', 'evmAeStyles.css'), 'utf8');
+  const at = 1, end = block0.length + 1;
   assert(at > 0 && end > at, 'the dashboard density stylesheet must stay');
-  const block = html.slice(at, end);
+  const block = block0;
   const rule = /body\.ns2026 \.dash-card \.dash-label\{font-size:var\(--fs-micro,\.625rem\)!important\}/g;
   const count = (block.match(rule) || []).length;
   assert(count === 2, 'expected one compact label-size rule for screen and one for mobile, found ' + count);

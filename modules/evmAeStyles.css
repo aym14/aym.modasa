@@ -1,0 +1,297 @@
+
+/* ================= Entry View Mode (A + E) ================= */
+.evm-seg-wrap{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+.evm-seg{display:inline-flex;align-items:center;gap:0;padding:3px;border:1.5px solid #D8E3DE;border-radius:999px;background:#fff;box-shadow:0 2px 7px rgba(11,46,40,.07);flex:0 0 auto}
+.evm-seg-btn{display:inline-flex;align-items:center;gap:6px;border:0;outline:0;background:transparent;color:#5E716B;font-family:inherit;font-size:.66rem;font-weight:800;line-height:1;letter-spacing:.01em;padding:7px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s}
+.evm-seg-btn i{font-size:.7rem}
+.evm-seg-btn:hover{background:#EEF6F2;color:#0E7569}
+.evm-seg-btn.active,.evm-seg-btn.active:hover{background:linear-gradient(135deg,#606BE9,#4F46E5);color:#fff;box-shadow:0 3px 10px rgba(79,70,229,.3)}
+/* toggle in the card title line, right next to "Entries" */
+.card-header>.evm-title-row{display:inline-flex;align-items:center;gap:9px;min-width:0;overflow:hidden;white-space:nowrap}
+.card-header>.evm-title-row>i{flex:0 0 auto;color:#0E7569}
+.evm-title-row #reportHeading{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evm-title-row .evm-seg-wrap{margin-left:2px}
+.evm-title-row .evm-seg{padding:2px;box-shadow:0 1px 4px rgba(11,46,40,.07)}
+.evm-title-row .evm-seg-btn{padding:5px 10px;font-size:var(--fs-micro,.625rem);gap:5px}
+.evm-title-row .evm-seg-btn i{font-size:var(--fs-micro,.625rem)}
+
+/* ---- flat all-entries table ---- */
+#mainTable.evm-flat-table{min-width:920px}
+#mainTable.evm-flat-table thead th{cursor:pointer;user-select:none;white-space:nowrap;font-size:var(--fs-micro,.625rem)!important}
+#mainTable.evm-flat-table thead th:hover{background:#0A5A51!important}
+#mainTable.evm-flat-table tbody td{font-size:.7rem;white-space:nowrap}
+#mainTable.evm-flat-table tbody tr.evm-row{cursor:pointer}
+#mainTable.evm-flat-table tbody tr.evm-row:hover td{background:#E9F5F0!important}
+.evm-strong{font-weight:750}
+.evm-amount{ text-align:right; font-weight:800; }
+.evm-bc-metric-income{ color:var(--income,#0F7B3A); }
+.evm-bc-metric-expense{ color:var(--expense,#B13E3E); }
+.evm-remarks{max-width:190px;overflow:hidden;text-overflow:ellipsis;color:#5E716B!important}
+.evm-type{display:inline-block;padding:2px 8px;border-radius:999px;font-family:inherit;font-size:var(--fs-micro,.625rem);font-weight:800}
+.evm-type.evm-inc{background:var(--income-light,#E4F4EA);color:var(--income,#0F7B3A)}
+.evm-type.evm-exp{background:var(--expense-light,#FAEAEA);color:var(--expense,#B13E3E)}
+.evm-sort-ind{opacity:.55;margin-left:4px;font-size:var(--fs-micro,.625rem)}
+.evm-sort-ind.on{opacity:1;color:#FFD98A}
+
+/* ---- passbook breadcrumb ---- */
+.evm-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:2px 0 8px;padding:8px 10px;border:1px solid #CFE3D9;border-left:4px solid #0E7569;border-radius:10px;background:linear-gradient(180deg,#F4FBF7,#fff);font-family:inherit;font-size:.66rem;color:#37514B}
+.evm-breadcrumb b{color:#0B3730;font-size:.76rem}
+.evm-bc-back{display:inline-flex;align-items:center;gap:6px;border:1px solid #BFD9CE;background:#fff;color:#0E7569;border-radius:8px;padding:5px 10px;font-family:inherit;font-size:var(--fs-2xs,.6875rem);font-weight:800;cursor:pointer}
+.evm-bc-back:hover{background:#E3F2EE}
+.evm-bc-metrics{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;font-weight:700}
+
+/* ---- party action menu ---- */
+.evm-menu{position:fixed;z-index:100000;min-width:216px;max-width:270px;padding:6px;border:1px solid #D8E3DE;border-radius:12px;background:#fff;box-shadow:var(--elev-2,0 18px 45px rgba(11,46,40,.22));display:none;font-family:inherit}
+.evm-menu.open{display:block}
+.evm-menu-head{padding:7px 10px 9px;border-bottom:1px solid #EDF2EF;margin-bottom:4px;font-size:.66rem;font-weight:900;color:#0B3730;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evm-menu-head i{color:#0E7569;margin-right:5px}
+.evm-menu button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:8px;font-family:inherit;font-size:.66rem;font-weight:700;color:#37514B;cursor:pointer}
+.evm-menu button:hover{background:#EEF6F2;color:#0E7569}
+.evm-menu button i{width:15px;text-align:center;color:#0E7569}
+
+/* ---- settings: default click behaviour ---- */
+.evm-default-card{border:1.5px solid #CFE3D9;border-radius:14px;background:linear-gradient(180deg,#F7FCF9,#fff);padding:14px;margin-bottom:16px;font-family:inherit}
+.evm-card-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.evm-card-head>i{font-size:1rem;color:#0E7569;background:#E3F2EE;border-radius:10px;padding:9px}
+.evm-card-head h3{margin:0 0 3px;font-size:.78rem;font-weight:900;color:#0B3730}
+.evm-card-head p{margin:0;font-size:var(--fs-2xs,.6875rem);line-height:1.65;color:#5E716B}
+.evm-radio-list{display:flex;flex-direction:column;gap:2px}
+.evm-radio{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border:1px solid transparent;border-radius:10px;cursor:pointer}
+.evm-radio:hover{background:#F2F8F5}
+.evm-radio.selected{border-color:#BFD9CE;background:#EDF7F2}
+#settingsReports .evm-radio input[type="radio"]{appearance:none;-webkit-appearance:none;margin:1px 0 0;padding:0;flex:0 0 auto;width:18px;height:18px;min-width:18px;max-width:18px;min-height:18px;max-height:18px;border:2px solid #A8C4B9;border-radius:50%;background:#fff;box-shadow:none;cursor:pointer;position:relative}
+#settingsReports .evm-radio input[type="radio"]:checked{border-color:#0E7569;background:#fff}
+#settingsReports .evm-radio input[type="radio"]:checked::after{content:"";position:absolute;top:50%;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#0E7569}
+#settingsReports .evm-radio input[type="radio"]:focus-visible{outline:2px solid #0E7569;outline-offset:2px}
+.evm-radio-t{display:flex;flex-direction:column;gap:2px}
+.evm-radio-t b{font-size:.68rem;font-weight:800;color:#20372F}
+.evm-radio-t small{font-size:var(--fs-2xs,.6875rem);color:var(--gray-500,#65766e);line-height:1.5}
+.evm-card-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.evm-save-msg{font-size:var(--fs-micro,.625rem);font-weight:800;color:var(--income,#0F7B3A)}
+.evm-sep{border:0;border-top:1px dashed #D8E3DE;margin:16px 0}
+/* ---- બધું / રોકડ / બેંક → પેજ-બારની જમણી બાજુ ---- */
+body.ns2026 .ws-pagebar{justify-content:flex-start!important}
+body.ns2026 .ws-pagebar>div:first-child{flex:1 1 auto!important;min-width:0!important}
+body.ns2026 .ws-pagebar .studio-page-actions{order:2!important;flex:0 0 auto!important;margin-left:auto!important;margin-right:0!important}
+body.ns2026 .ws-pagebar #accountTabsHome{order:3!important;flex:0 0 auto!important;margin:0 0 0 10px!important;max-width:100%!important}
+
+/* ===== કૉમ્પેક્ટ ડેન્સિટી — બોક્સ અને લાઇનોની ઊંચાઈ ઓછી (ફક્ત સ્ક્રીન) ===== */
+@media screen{
+  /* --- મુખ્ય પાનાના KPI બોક્સ --- */
+  body.ns2026 #viewHome .dash-card,
+  body.ns2026 #viewPartyDashboard .dash-card{padding:12px 14px!important;min-height:0!important;border-radius:16px!important}
+  body.ns2026 .dash-card .dash-icon{width:32px!important;height:32px!important;border-radius:10px!important;font-size:.85rem!important;margin-bottom:6px!important}
+  body.ns2026 .dash-card .dash-label{font-size:var(--fs-micro,.625rem)!important}
+  body.ns2026 .dash-card .dash-value{font-size:clamp(1.25rem,2.1vw,1.7rem)!important;margin-top:2px!important}
+  body.ns2026 .dash-card.balance .dash-value{font-size:clamp(1.6rem,3vw,2.2rem)!important}
+
+  /* --- તાજેતરની નોંધની લાઇનો --- */
+  body.ns2026 .studio-section-head{padding:12px 14px!important}
+  body.ns2026 .studio-section-head h2{font-size:.92rem!important}
+  body.ns2026 .studio-eyebrow{margin-bottom:3px!important;font-size:var(--fs-2xs,.6875rem)!important}
+  body.ns2026 .studio-activity{padding:12px 14px!important;border-radius:16px!important}
+  body.ns2026 .studio-recent-row{padding:8px 0!important;gap:10px!important}
+  body.ns2026 .studio-transaction-icon{width:30px!important;height:30px!important;border-radius:9px!important;font-size:14px!important}
+  body.ns2026 .studio-transaction-text strong{font-size:.78rem!important}
+  body.ns2026 .studio-transaction-text small{margin-top:1px!important;font-size:var(--fs-micro,.625rem)!important}
+  body.ns2026 .studio-recent-row>strong{font-size:.78rem!important}
+  body.ns2026 .studio-activity-foot{padding:8px 14px!important;font-size:var(--fs-micro,.625rem)!important}
+
+  /* --- મેનુ — બધા ફંક્શનના ટાઇલ બોક્સ --- */
+  body.ns2026 .ns-party-tasks{padding:12px 14px!important;border-radius:16px!important}
+  body.ns2026 .ns-party-tasks-head{margin-bottom:9px!important;font-size:.86rem!important}
+  body.ns2026 .ns-home-grid{gap:8px!important}
+  body.ns2026 .ns-home-grid .ns-task-tile{min-height:0!important;padding:10px 8px!important;gap:5px!important;border-radius:13px!important}
+  body.ns2026 .ns-home-grid .ns-task-ico{width:34px!important;height:34px!important;border-radius:11px!important;font-size:.9rem!important}
+  body.ns2026 .ns-home-grid .ns-task-tile b{font-size:.74rem!important;line-height:1.25!important}
+  body.ns2026 .ns-home-grid .ns-task-tile small{font-size:var(--fs-micro,.625rem)!important;line-height:1.25!important}
+
+  /* --- એન્ટ્રી યાદી: ટેબલની લાઇનો + ફિલ્ટર પટ્ટી --- */
+  body.ns2026 table thead th{padding:8px 9px!important}
+  body.ns2026 table tbody td{padding:7px 9px!important}
+  /* host ના #mainTable નિયમો (id specificity) ઓવરરાઇડ */
+  body.ns2026 #mainTable thead th{padding:7px 9px!important;font-size:var(--fs-micro,.625rem)!important}
+  body.ns2026 #mainTable tbody td{padding:6px 9px!important}
+  body.ns2026 #mainTable{font-size:.76rem!important}
+  body.ns2026 #mainTable tbody td .party-name,
+  body.ns2026 #mainTable td:first-child{font-size:.78rem!important}
+  body.ns2026 #customModuleTable thead th{padding:7px 8px!important}
+  body.ns2026 #customModuleTable tbody td{padding:6px 8px!important}
+  body.ns2026 #viewEntries .date-filter-row{padding:9px 12px!important;gap:7px!important}
+  body.ns2026 #viewEntries .date-preset-select,
+  body.ns2026 #viewEntries #partySearchInput,
+  body.ns2026 #viewEntries .multi-select-btn{min-height:34px!important;padding-top:5px!important;padding-bottom:5px!important}
+  body.ns2026 #viewEntries .summary-line{padding:7px 12px!important;line-height:1.4!important}
+  body.ns2026 #viewEntries .card-header{padding:0 14px!important;height:40px!important;min-height:40px!important;max-height:40px!important}
+  body.ns2026 #viewEntries .card-header>span{font-size:.88rem!important}
+  body.ns2026 #mainTable.evm-flat-table thead th{font-size:var(--fs-micro,.625rem)!important}
+  body.ns2026 #mainTable.evm-flat-table tbody td{font-size:.66rem!important}
+
+  /* --- પેજ હેડર / કાર્ડ સામાન્ય --- */
+  body.ns2026 .ws-pagebar{padding-top:0!important;padding-bottom:8px!important;margin-bottom:10px!important;row-gap:6px!important}
+  body.ns2026 .ws-intro{margin:0 0 10px!important}
+
+  /* ---- બધા ટાઇટલ નાના ---- */
+  body.ns2026 .ws-pagebar h1,
+  body.ns2026 #wsPageTitle,
+  body.ns2026 .ns-page-h1{font-size:clamp(1rem,1.55vw,1.2rem)!important;line-height:1.2!important;margin-top:1px!important}
+  body.ns2026 .ws-breadcrumb{font-size:var(--fs-micro,.625rem)!important;letter-spacing:.06em!important}
+  body.ns2026 .card-header,
+  body.ns2026 .card-header>span,
+  body.ns2026 .card-header h3,
+  body.ns2026 #reportHeading,
+  body.ns2026 #reportSection .card-header>span{font-size:.72rem!important;line-height:1.28!important}
+  body.ns2026 .card-header i{font-size:.72rem!important}
+  body.ns2026 .studio-section-head h2,
+  body.ns2026 .party-recent-card .recent-title{font-size:.78rem!important;line-height:1.28!important}
+  body.ns2026 .studio-eyebrow{letter-spacing:.09em!important}
+  body.ns2026 .ns-party-tasks-head,
+  body.ns2026 .ws-hub-head h2{font-size:.74rem!important}
+  body.ns2026 .ns-party-tasks-head i,
+  body.ns2026 .studio-section-head h2 i{font-size:.8rem!important}
+  body.ns2026 .dash-card .dash-value{font-size:clamp(1.02rem,1.7vw,1.35rem)!important}
+  body.ns2026 .dash-card.balance .dash-value{font-size:clamp(1.3rem,2.4vw,1.75rem)!important}
+  /* કાર્ડ/સેટિંગ્સ/મોડલના ટાઇટલ */
+  body.ns2026 .card h2,
+  body.ns2026 .card h3,
+  body.ns2026 .preference-card h3,
+  body.ns2026 .settings-panel .settings-section-heading,
+  body.ns2026 .settings-section-heading,
+  body.ns2026 .ws-setting-card h3{font-size:.78rem!important;line-height:1.32!important}
+  body.ns2026 .settings-nav button{font-size:.68rem!important}
+  body.ns2026 .em-title,
+  body.ns2026 #entryModalTitle,
+  body.ns2026 .modal-header,
+  body.ns2026 .entry-modal-header,
+  body.ns2026 .modal h3,
+  body.ns2026 .modal-title{font-size:.8rem!important;line-height:1.28!important}
+  body.ns2026 .ns-fee-head .ns-fee-name{font-size:.78rem!important}
+  body.ns2026 .acct-card h3,
+  body.ns2026 .acct-panel summary{font-size:.74rem!important}
+  body.ns2026 .ws-tile strong{font-size:.72rem!important}
+  body.ns2026 .view-section h2{font-size:.8rem!important}
+  /* સેટિંગ્સ પેનલના મોટા ટાઇટલ */
+  body.ns2026 #settingsModal h2{font-size:.88rem!important;line-height:1.28!important}
+  body.ns2026 #settingsModal h3{font-size:.74rem!important;line-height:1.28!important}
+  body.ns2026 #settingsModal h4{font-size:.7rem!important}
+  body.ns2026 #settingsModal .acct-strip strong{font-size:.76rem!important}
+  body.ns2026 #settingsModal .settings-sidebar-head{font-size:.74rem!important}
+  body.ns2026 #settingsModal .acct-panel summary{font-size:.72rem!important}
+  body.ns2026 #settingsModal .acct-thead{font-size:var(--fs-micro,.625rem)!important}
+  body.ns2026 #settingsModal .acct-btn{font-size:.68rem!important}
+  body.ns2026 #settingsModal .aym-perm-title,
+  body.ns2026 #settingsModal .aym-sec-title{font-size:.74rem!important}
+  /* બીજાં પાનાં (રિપોર્ટ / લોન / ફોર્મ / સંદેશ) */
+  body.ns2026 .ns-report-tools-card .card-header,
+  body.ns2026 .view-section .card-header{font-size:.72rem!important}
+  body.ns2026 .report-output h2,
+  body.ns2026 .report-output h3{font-size:.78rem!important}
+  body.ns2026 .msg-title,
+  body.ns2026 .sidebar-title{font-size:.74rem!important}
+
+  /* ===== બધા હેડર એક સરખી પાતળી ઊંચાઈ (Reports Generator જેવા) ===== */
+  body.ns2026 .card-header,
+  body.ns2026 #viewEntries .card-header,
+  body.ns2026 #reportSection .card-header,
+  body.ns2026 .ns-report-tools-card .card-header{
+    display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+    height:40px!important;min-height:40px!important;max-height:40px!important;
+    padding:0 14px!important;gap:8px!important;
+    font-size:.74rem!important;line-height:1.2!important;overflow:hidden!important;
+  }
+  body.ns2026 .card-header>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.ns2026 .card-header .header-actions-right{gap:6px!important;margin-left:auto!important;flex-wrap:nowrap!important;align-items:center!important}
+  body.ns2026 .card-header .header-actions-right .btn,
+  body.ns2026 .card-header .btn{
+    min-width:30px!important;min-height:28px!important;height:28px!important;max-height:28px!important;
+    padding:0 7px!important;border-radius:9px!important;gap:2px!important;
+  }
+  body.ns2026 .card-header .header-actions-right .btn .icon,
+  body.ns2026 .card-header .btn .icon{font-size:.82rem!important;line-height:1!important}
+  body.ns2026 .card-header .header-actions-right .btn .label,
+  body.ns2026 .card-header .btn .label{font-size:var(--fs-micro,.625rem)!important;line-height:1.05!important}
+  body.ns2026 .card-header select,
+  body.ns2026 .card-header .header-actions-right select{
+    min-height:26px!important;height:26px!important;padding:1px 6px!important;font-size:var(--fs-micro,.625rem)!important;border-radius:8px!important;
+  }
+  /* એન્ટ્રી હેડરનું ટૉગલ પણ પાતળું */
+  body.ns2026 .evm-seg{padding:2px!important}
+  body.ns2026 .evm-seg-btn{padding:3px 8px!important;font-size:var(--fs-micro,.625rem)!important;gap:4px!important}
+  body.ns2026 .evm-seg-btn i{font-size:var(--fs-micro,.625rem)!important}
+  body.ns2026 .evm-title-row .evm-seg-btn{padding:4px 8px!important}
+
+  /* મુખ્ય પાનાના સેક્શન હેડર પણ એ જ ઊંચાઈ */
+  body.ns2026 .studio-section-head{
+    padding:0 14px!important;gap:8px!important;border-bottom:1px solid #EDF2EF!important;
+    height:40px!important;min-height:40px!important;max-height:40px!important;overflow:hidden!important}
+  body.ns2026 .studio-section-head h2{font-size:.76rem!important;line-height:1.2!important}
+  body.ns2026 .studio-eyebrow{margin-bottom:2px!important;letter-spacing:.08em!important}
+  body.ns2026 .studio-section-head button{min-height:26px!important;padding:3px 9px!important;font-size:var(--fs-micro,.625rem)!important;border-radius:8px!important}
+  body.ns2026 .ns-party-tasks-head{min-height:0!important;margin-bottom:8px!important}
+  /* મોડલ/એન્ટ્રી ફોર્મ હેડર */
+  body.ns2026 .entry-modal-header,
+  body.ns2026 .modal-header{padding:8px 14px!important}
+  body.ns2026 .entry-modal-header .em-title,
+  body.ns2026 .modal-header .modal-title{font-size:.78rem!important}
+  body.ns2026 .entry-modal-header .em-close,
+  body.ns2026 .modal-header .modal-close,
+  body.ns2026 .entry-modal-header .modal-close{width:30px!important;height:30px!important;min-height:0!important}
+}
+
+@media screen and (max-width:699.98px){
+  body.ns2026 .dash-card{padding:11px 12px!important;min-height:0!important;border-radius:16px!important}
+  body.ns2026 .dash-card.balance{min-height:0!important}
+  body.ns2026 .dash-card .dash-icon{width:28px!important;height:28px!important;margin-bottom:5px!important;font-size:.78rem!important}
+  body.ns2026 .dash-card .dash-label{font-size:var(--fs-micro,.625rem)!important}
+  body.ns2026 .dash-card .dash-value{font-size:1.06rem!important}
+  body.ns2026 .dash-card.balance .dash-value{font-size:1.5rem!important}
+  body.ns2026 .studio-activity{padding:11px 12px!important}
+  body.ns2026 .studio-section-head{padding:10px 12px!important}
+  body.ns2026 .studio-recent-row{padding:7px 0!important}
+  body.ns2026 .ns-home-grid .ns-task-tile{min-height:0!important;padding:9px 7px!important}
+  body.ns2026 .ns-home-grid .ns-task-ico{width:32px!important;height:32px!important;font-size:.85rem!important}
+  body.ns2026 #viewEntries .date-filter-row{padding:8px 10px!important}
+  body.ns2026 #viewEntries .summary-line{padding:6px 10px!important}
+  body.ns2026 #viewEntries .card-header{padding:0 10px!important;height:36px!important;min-height:36px!important;max-height:36px!important}
+  body.ns2026 #mainTable thead th{padding:6px 6px!important}
+  body.ns2026 #mainTable tbody td{padding:6px 6px!important}
+  /* મોબાઇલ ટાઇટલ */
+  body.ns2026 .ws-pagebar h1,
+  body.ns2026 #wsPageTitle{font-size:.96rem!important}
+  body.ns2026 .card-header,
+  body.ns2026 .card-header>span,
+  body.ns2026 #reportHeading{font-size:.7rem!important}
+  body.ns2026 .studio-section-head h2,
+  body.ns2026 .party-recent-card .recent-title,
+  body.ns2026 .ns-party-tasks-head{font-size:.72rem!important}
+  body.ns2026 .card h2,
+  body.ns2026 .card h3,
+  body.ns2026 .preference-card h3,
+  body.ns2026 .settings-panel .settings-section-heading{font-size:.72rem!important}
+  body.ns2026 .em-title,
+  body.ns2026 #entryModalTitle,
+  body.ns2026 .modal h3{font-size:.74rem!important}
+  body.ns2026 .dash-card .dash-value{font-size:.92rem!important}
+  body.ns2026 .dash-card.balance .dash-value{font-size:1.2rem!important}
+  body.ns2026 #settingsModal h2{font-size:.8rem!important}
+  body.ns2026 #settingsModal h3{font-size:.7rem!important}
+  body.ns2026 #settingsModal .acct-strip strong{font-size:.72rem!important}
+  /* મોબાઇલ: હેડર હજી પાતળા */
+  body.ns2026 .card-header,
+  body.ns2026 #viewEntries .card-header,
+  body.ns2026 .studio-section-head{
+    height:36px!important;min-height:36px!important;max-height:36px!important;padding:0 10px!important;gap:6px!important}
+  body.ns2026 .card-header .header-actions-right{gap:5px!important}
+  body.ns2026 .card-header .header-actions-right .btn,
+  body.ns2026 .card-header .btn{min-width:28px!important;min-height:26px!important;height:26px!important;max-height:26px!important;padding:0 6px!important}
+  body.ns2026 .studio-section-head button{min-height:24px!important;padding:2px 8px!important}
+}
+
+@media (max-width:720px){
+  .evm-seg-btn span.evm-lbl{display:none}
+  .evm-seg-btn{padding:6px 9px}
+  .evm-title-row .evm-seg-btn{padding:5px 8px}
+  .evm-bc-metrics{margin-left:0}
+}
+
+@media (prefers-reduced-motion:reduce){.evm-seg-btn{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}

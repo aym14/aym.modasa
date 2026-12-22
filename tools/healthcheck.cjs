@@ -326,7 +326,7 @@ assert.match(tnSrc, /reqBadge\.classList\.toggle\('is-hidden', nInbox <= 0\)/, '
 assert.match(tnSrc, /formsBadge\.classList\.toggle\('is-hidden', !nForms\)/, 'the application count badge must use class-based visibility');
 assert.ok(tnSrc.includes('panel.querySelector(\'[data-ns-task="messages"] [data-ns-task-badge]\')'),
   'the unread-message badge must stay scoped to the messages tile');
-assert.ok(html.includes('.ns-task-tile.ns-task-alert{'), 'the inbox tile keeps the pill attention cue');
+assert.ok(pageCss.includes('.ns-task-tile.ns-task-alert{'), 'the inbox tile keeps the pill attention cue');
 assert.match(tnSrc, /window\.aymAdminInboxCount = totalPending;\s*\n(?:\s*[^\n]*\n){0,3}\s*try \{ if \(window\.AYMPartyRequests && window\.AYMPartyRequests\.paintInboxBadge\)/,
   'the Cloud Sync peek must paint the tile count as soon as it knows it');
 assert.ok(tnSrc.includes("'|i:' + nsInboxCount"), 'the Home grid must re-render when the waiting count changes');
@@ -395,11 +395,11 @@ assert.ok(handlers.calls(handlers.codeOf(navBackupTag, ayHandlerTable), 'sidebar
   /sidebarAction\('backup'\)/.test(handlers.codeOf(navBackupTag, ayHandlerTable)) &&
   /sidebarAction\('restore'\)/.test(handlers.codeOf(navRestoreTag, ayHandlerTable)),
   'the desktop વધુ rows must be addressable so a role can hide them');
-assert.ok(html.includes('body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}'),
+assert.ok(pageCss.includes('body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}'),
   'Party hides the Backup Data / Restore Data rows');
-assert.ok(html.includes('<div id="aymBackupActionRow"') && html.includes('body.ns-party #aymBackupActionRow{display:none!important}'),
+assert.ok(html.includes('<div id="aymBackupActionRow"') && pageCss.includes('body.ns-party #aymBackupActionRow{display:none!important}'),
   'the Settings → Data backup/restore buttons are hidden for Party');
-assert.ok(html.includes('id="aymBackupAdminOnlyNote"') && html.includes('body.ns-party #aymBackupAdminOnlyNote{display:block!important}'),
+assert.ok(html.includes('id="aymBackupAdminOnlyNote"') && pageCss.includes('body.ns-party #aymBackupAdminOnlyNote{display:block!important}'),
   'and that card tells the Party user why instead of looking broken');
 assert.ok(html.includes('    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) return;\n    if (last && Date.now() - last < 7 * DAY) return;'),
   'the 7-day backup nag must stop on a Party device');

@@ -15,7 +15,7 @@ const tnSrc = html + '\n' + fs.readFileSync(path.join(__dirname, '..', 'site', '
    the pre-extraction content set (page + engine) for the mixed CSS/JS checks. */
 assert.ok(html.includes('<script id="aym-member-fee-engine" src="./modules/aym-member-fee-engine.js">'), 'fee engine module must stay wired into the page');
 const feeEngine = fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'aym-member-fee-engine.js'), 'utf8');
-const feeSrc = html + '\n' + feeEngine;
+const feeSrc = html + '\n' + feeEngine + '\n' + fs.readdirSync(path.join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
 assert.match(feeEngine, /wrap\.className = 'form-group is-hidden';[\s\S]*?function refreshEntryFeePanel\(\)[\s\S]*?wrap\.classList\.add\('is-hidden'\);[\s\S]*?wrap\.classList\.remove\('is-hidden'\);/);
 assert.doesNotMatch(feeEngine, /entryMemberFeePanelWrap[\s\S]{0,500}?style\.display/);
 const dueCardStart=feeEngine.indexOf('function renderLedgerDueCard() {');

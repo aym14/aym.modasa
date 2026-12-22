@@ -30,6 +30,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const pageCss = HTML + '\n' + fs.readdirSync(path.join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
 const CSSRC = fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 const APP_CODE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
 const handlers = require('./html-handlers.cjs');
@@ -304,11 +305,11 @@ check('Party UI offers no backup or restore affordance; Admin UI is untouched', 
      sidebarAction('backup') બોલાવે, ને `type` સ્પષ્ટ હોય. */
   assert(/sidebarAction\('backup'\)/.test(handlers.codeOf(navTag('navBackup'), table)) && /type="button"/.test(navTag('navBackup')), 'the hidden row keeps its handler and an explicit type');
   const css = 'body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}';
-  assert(HTML.indexOf(css) > 0, 'Party must have the two menu rows hidden by CSS');
+  assert(pageCss.indexOf(css) > 0, 'Party must have the two menu rows hidden by CSS');
   assert(HTML.indexOf('body.ns-viewer #navBackup') < 0, 'the auditor keeps its own menu rows (the ask was Party only)');
-  assert(HTML.indexOf('body.ns-party #aymBackupActionRow{display:none!important}') > 0,
+  assert(pageCss.indexOf('body.ns-party #aymBackupActionRow{display:none!important}') > 0,
     'the Settings → Data backup row must be hidden for Party');
-  assert(HTML.indexOf('body.ns-party #aymBackupAdminOnlyNote{display:block!important}') > 0,
+  assert(pageCss.indexOf('body.ns-party #aymBackupAdminOnlyNote{display:block!important}') > 0,
     'and the card must say why for Party');
   assert(HTML.indexOf('<div id="aymBackupActionRow"') > 0 && HTML.indexOf('id="aymBackupAdminOnlyNote"') > 0,
     'the Settings card hooks the row and the note by id');
