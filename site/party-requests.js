@@ -45,7 +45,7 @@
   }
   function mountPartyNotifySwitch(wrap) {
     var actions = wrap.querySelector('.aympr-actions');
-    if (!actions || actions.querySelector('#aymprPushOn')) return;
+    if (!actions || wrap.querySelector('#aymprPushOn')) return;
     actions.insertAdjacentHTML('afterend',
       '<div class="aympr-meta aympr-push-controls">' +
       '<label class="aympr-push-control"><input type="checkbox" id="aymprPushOn"> ફોન સૂચના <span id="aymprPushState">…</span></label>' +

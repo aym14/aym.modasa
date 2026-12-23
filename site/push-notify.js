@@ -254,8 +254,9 @@
         body: JSON.stringify({ kind: kind, id: id || null })
       });
       const result = await response.json().catch(function () { return null; });
+      if (!response.ok) lastSentAt[kind] = stamp;
       return { ok: response.ok, result: result };
-    } catch (e) { return { error: 'unreachable' }; }
+    } catch (e) { lastSentAt[kind] = stamp; return { error: 'unreachable' }; }
   }
 
   /* ------------------------------------------------------------- A: sound, buzz, badge
@@ -294,7 +295,11 @@
   function badge(count) {
     try {
       var n = Math.max(0, Number(count) || 0);
-      if (navigator.setAppBadge) { if (n > 0) navigator.setAppBadge(n); else navigator.clearAppBadge && navigator.clearAppBadge(); return true; }
+      if (navigator.setAppBadge) {
+        if (n > 0) Promise.resolve(navigator.setAppBadge(n)).catch(function () {});
+        else if (navigator.clearAppBadge) Promise.resolve(navigator.clearAppBadge()).catch(function () {});
+        return true;
+      }
     } catch (e) {}
     return false;
   }
@@ -333,7 +338,7 @@
         if (d.type === 'aym-notify-tap') { pullAfterTap(String(d.kind || '')); return; }
         /* sw.js posts this when the platform rotated or dropped the subscription: the page is the
            only place that still has a session to register with, so the renewal has to start here */
-        if (d.type === 'aym-notify-renew') { enable().catch(function () {}); }
+        if (d.type === 'aym-notify-renew') { repair().catch(function () {}); }
       });
     } catch (e) {}
   }

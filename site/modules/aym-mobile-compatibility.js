@@ -15,8 +15,13 @@
       this.open = false;
       this.removeAttribute('open');
       this.classList.remove('ws-dialog-fallback-open');
-      var closeEvent = document.createEvent('Event');
-      closeEvent.initEvent('close', false, false);
+      var closeEvent;
+      if (typeof Event === 'function') {
+        closeEvent = new Event('close');
+      } else {
+        closeEvent = document.createEvent('Event');
+        closeEvent.initEvent('close', false, false);
+      }
       this.dispatchEvent(closeEvent);
     };
   }

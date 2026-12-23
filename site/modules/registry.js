@@ -8666,9 +8666,7 @@ LedgerFeatures.reports.shareGeneratedReportPDF = async function () {
   const content = $('#reportOutput').innerHTML;
   if (!content || !$('#reportOutput').querySelector('table')) return showToast('⚠️ રિપોર્ટ નથી');
   const title = logoSettings.title || 'Ansar Yuva Mandal - Modasa';
-  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Inter,sans-serif;margin:12px;background:#fff}table{width:100%;border-collapse:collapse}th{background:#E8EDF3;padding:3px 5px;border:1px solid #C8C4B8;font-size:.58rem}td{padding:2px 5px;border:1px solid #DCDDD5;font-size:.6rem;line-height:1.25}</style>
-<link rel="stylesheet" id="aymKindFixStyles" href="./modules/aymKindFixStyles.css">
-</head><body><h2>${esc(title)}</h2>${content}
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Inter,sans-serif;margin:12px;background:#fff}table{width:100%;border-collapse:collapse}th{background:#E8EDF3;padding:3px 5px;border:1px solid #C8C4B8;font-size:.58rem}td{padding:2px 5px;border:1px solid #DCDDD5;font-size:.6rem;line-height:1.25}</style></head><body><h2>${esc(title)}</h2>${content}
 </body></html>`;
   const blob = new Blob([html], {
       type: 'text/html'

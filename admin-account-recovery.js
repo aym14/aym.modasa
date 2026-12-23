@@ -60,6 +60,9 @@
 
   function addUi() {
     if (painting) return;
+    var existingBtn = document.getElementById(buttonId);
+    var loginOverlay = document.getElementById('loginOverlay');
+    if (existingBtn && !existingBtn.hidden && loginOverlay && loginOverlay.classList.contains('is-hidden')) return;
     document.querySelectorAll('[data-login-role]').forEach(function (tab) {
       if (tab.dataset.aymRecoveryWatch) return;
       tab.dataset.aymRecoveryWatch = '1';
@@ -256,5 +259,16 @@
   document.addEventListener('DOMContentLoaded', addUi, { once: true });
   window.setTimeout(addUi, 250);
   window.setTimeout(addUi, 1000);
-  new MutationObserver(addUi).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['type', 'class', 'aria-selected'] });
+  var observerOpts = { childList: true, subtree: true, attributes: true, attributeFilter: ['type', 'class', 'aria-selected'] };
+  var observerTarget = document.getElementById('loginOverlay') || document.body;
+  var recoveryObserver = new MutationObserver(function () {
+    var overlay = document.getElementById('loginOverlay');
+    if (overlay && observerTarget !== overlay) {
+      recoveryObserver.disconnect();
+      observerTarget = overlay;
+      recoveryObserver.observe(overlay, observerOpts);
+    }
+    addUi();
+  });
+  recoveryObserver.observe(observerTarget, observerOpts);
 })();

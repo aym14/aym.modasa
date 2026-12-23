@@ -145,8 +145,8 @@ function tokenIsGreen(token) {
   const rgb = token.startsWith('#') ? `rgb(${parseInt(token.slice(1, 3), 16)},${parseInt(token.slice(3, 5), 16)},${parseInt(token.slice(5, 7), 16)})` : token;
   return rgbTriples(rgb).some(([r, g, b]) => isGreen(r, g, b));
 }
-if (!sourceColors(partyAuth).some(tokenIsGreen)) fail('party auth source lost its green colour');
-if (!/#087f70/i.test(partyAuth)) fail('party auth source lost the #087f70 dialog green');
+if (!sourceColors(partyAuthCss).some(tokenIsGreen)) fail('party auth stylesheet lost its green colour');
+if (!/#087f70/i.test(partyAuthCss)) fail('party auth stylesheet lost the #087f70 dialog green');
 
 w.close();
 

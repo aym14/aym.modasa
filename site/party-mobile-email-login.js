@@ -89,56 +89,7 @@
   function retranslate(root){
     try{if(typeof window.aymRetranslate==='function')window.aymRetranslate(root||document.getElementById(overlayId));}catch(_){}
   }
-  
-  /* દરેક પગથિયે ફક્ત એનાં જ બટન (v1.2.183 — વિકલ્પ D).
-     કાર્ડમાં ચારેય બટન હંમેશા DOM માં રહે, પણ `.actions` માં દેખાય ફક્ત ત્રણ:
-     ડાબે “બંધ કરો”, વચ્ચે એ પગથિયાનું એક ગૌણ વિકલ્પ (લિંક તરીકે), નીચે પૂરી પહોળાઈમાં
-     મુખ્ય બટન. પહેલાં ચારેય એક જ લીટીમાં જમણે ગોઠવાતાં અને ભીડ થતાં મુખ્ય બટન નીચે પડીને
-     અડધી પહોળાઈ લેતું — સ્ક્રીનશોટમાં એ જ દેખાયું હતું. */
-  var RESET_CSS = [
-    '#' + overlayId + ' .card[data-reset-flow="1"]{padding:18px 22px 22px}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;margin:0 0 16px}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-back{border:0;background:transparent;color:#087064;padding:6px 0;font:inherit;font-weight:750;cursor:pointer;white-space:nowrap}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-dots{display:flex;align-items:center;justify-content:center;gap:7px;flex:1}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-dots i{display:block;width:8px;height:8px;border-radius:50%;background:#cbd8d2}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-dots i.done{background:#78b8aa}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-dots i.now{width:22px;border-radius:99px;background:#087f70}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-close{width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:#314a41;font-size:25px;line-height:1;cursor:pointer}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .reset-close:hover{background:#e7eeea}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .step-wrap{margin-bottom:8px}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .actions{display:flex;flex-direction:column;align-items:stretch;gap:6px}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .actions [data-cancel]{display:none}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .actions [data-main]{order:2;width:100%;min-width:0;flex:1 1 100%}',
-    '#' + overlayId + ' .card[data-reset-flow="1"] .actions [data-action][data-active="1"]{order:1;align-self:flex-start}',
-    '@media (max-width:520px){#' + overlayId + ' .card[data-reset-flow="1"]{padding:16px!important} #' + overlayId + ' .card[data-reset-flow="1"] .actions [data-main]{width:100%}}'
-  ].join('');
-  var ACTION_CSS = [
-    '.actions button[data-action]{display:none}',
-    '.actions button[data-cancel]{display:inline-flex;margin-right:auto;order:1}',
-    '.actions button[data-main]{display:inline-flex;order:3;min-width:min(100%,240px);justify-content:center;text-align:center}',
-    '.actions button[data-action][data-active="1"]{display:inline-flex;order:2;background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px;min-height:36px;font-weight:700}',
-    '.actions button[data-action][data-active="1"]:hover{background:transparent;color:#035148;text-decoration:none;box-shadow:none}',
-    '@media (max-width:520px){.actions button[data-main]{width:100%;flex:1 1 100%}}'
-  ].map(function (rule) { return '#' + overlayId + ' ' + rule; }).join('');
-  var REG_CSS = [
-    '#' + overlayId + ' .card[data-reg-flow="1"]{padding-top:14px}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .step-wrap{display:none}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-head{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-height:36px}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-back{border:0;border-radius:8px;background:transparent;color:#087064;padding:6px 8px;font:inherit;font-size:13px;font-weight:750;line-height:1.2;cursor:pointer;white-space:nowrap}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-back:hover,' + '#' + overlayId + ' .card[data-reg-flow="1"] .reg-close:hover{background:#e7eeea}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-dots{display:flex;justify-content:center;align-items:center;gap:6px;flex:1}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-dots i{display:block;width:7px;height:7px;border-radius:99px;background:#cbd8d2}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-dots i.done{background:#7fbdb0}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-dots i.now{width:18px;background:#087f70}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-close{width:35px;height:35px;border:0;border-radius:9px;background:transparent;color:#314a41;font-size:19px;cursor:pointer}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .actions{display:flex;flex-direction:column;align-items:stretch;gap:4px}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .actions [data-cancel]{display:none}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .actions [hidden]{display:none!important}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .actions [data-main]{order:2;width:100%;min-width:0;flex:1 1 100%}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .actions [data-action][data-active="1"]{order:1;align-self:flex-start}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-foot-hint{margin:9px 0 0;text-align:center;color:#788780;font-size:11px}',
-    '#' + overlayId + ' .card[data-reg-flow="1"] .reg-foot-hint kbd{font:inherit;background:#eef3f1;border-radius:4px;padding:1px 4px}'
-  ].join('');
+  /* RESET_CSS, ACTION_CSS, REG_CSS live in modules/party-mobile-email-login.css. */
   /* બટન દેખાડવાનો એક જ રસ્તો — `hidden` થી નહીં, `data-active` થી. */
   function setActions(root, active) {
     if (!root) return;

@@ -26,6 +26,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = fs.readFileSync(path.join(ROOT, 'party-mobile-email-login.js'), 'utf8');
 const SITE = fs.readFileSync(path.join(ROOT, 'site', 'party-mobile-email-login.js'), 'utf8');
+const CSS = fs.readFileSync(path.join(ROOT, 'modules', 'party-mobile-email-login.css'), 'utf8');
+const SITE_CSS = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'party-mobile-email-login.css'), 'utf8');
 
 let failures = 0;
 function check(name, fn) {
@@ -43,19 +45,20 @@ function assert(condition, message) {
 
 check('root and site copies are the same file', () => {
   assert(SRC === SITE, 'site/party-mobile-email-login.js is not the root copy — run node tools/build-site.cjs');
+  assert(CSS === SITE_CSS, 'site/modules/party-mobile-email-login.css is not the root copy — run node tools/build-site.cjs');
   return 'byte-identical';
 });
 
 check('the dialog stylesheet carries the option-D rules', () => {
-  assert(/\.actions button\[data-action\]\{display:none\}/.test(SRC),
+  assert(/#aymMobileEmailOtpOverlay \.actions button\[data-action\]\{display:none\}/.test(CSS),
     'secondary buttons must default to hidden — that is what makes one step show one option');
-  assert(/\.actions button\[data-cancel\]\{display:inline-flex;margin-right:auto;order:1\}/.test(SRC),
+  assert(/#aymMobileEmailOtpOverlay \.actions button\[data-cancel\]\{display:inline-flex;margin-right:auto;order:1\}/.test(CSS),
     '“બંધ કરો” must sit at the left edge, always');
-  assert(/\.actions button\[data-main\]\{display:inline-flex;order:3;min-width:min\(100%,240px\)/.test(SRC),
+  assert(/#aymMobileEmailOtpOverlay \.actions button\[data-main\]\{display:inline-flex;order:3;min-width:min\(100%,240px\)/.test(CSS),
     'the primary button needs its own row and a floor width, or a long label shrinks it again');
-  assert(/\.actions button\[data-action\]\[data-active="1"\]\{display:inline-flex;order:2/.test(SRC),
+  assert(/#aymMobileEmailOtpOverlay \.actions button\[data-action\]\[data-active="1"\]\{display:inline-flex;order:2/.test(CSS),
     'the step’s one secondary option must be the only thing shown beside “બંધ કરો”');
-  assert(/@media \(max-width:520px\)\{[^}]*\.actions button\[data-main\]\{width:100%/.test(SRC),
+  assert(/@media \(max-width:520px\)\{#aymMobileEmailOtpOverlay \.actions button\[data-main\]\{width:100%/.test(CSS),
     'on a phone the primary button takes the full width');
   return 'six rules, one order';
 });

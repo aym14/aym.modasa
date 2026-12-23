@@ -253,9 +253,11 @@
       partySyncState.identity = identity;
       partySyncState.booted = false;partySyncState.selfWriteUntil = 0;
       partySyncState.portalUpdatedAt = '';partySyncState.formsUpdatedAt = '';partySyncState.requestsUpdatedAt = '';
-      partySyncState.lastCheckTs = 0;
+      partySyncState.lastCheckTs = 0;partySyncState.fails = 0;partySyncState.nextTryAt = 0;
     }
     if (partySyncState.busy) return false;
+    if (!force && !wake && typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+    if (!force && !wake && partySyncState.nextTryAt && Date.now() < partySyncState.nextTryAt) return false;
     if (!force && !wake && Date.now() - partySyncState.lastCheckTs < 1200) return false;   /* only a wake-up signal may jump the throttle */
     var owner = {};
     partySyncState.owner = owner;partySyncState.busy = true;
@@ -327,8 +329,13 @@
         }
       }
       partySyncState.booted = true;
+      partySyncState.fails = 0;
+      partySyncState.nextTryAt = 0;
       return updated || !!force;
     } catch (_) {
+      var fails = Math.min(4, Number(partySyncState.fails || 0) + 1);
+      partySyncState.fails = fails;
+      partySyncState.nextTryAt = Date.now() + Math.min(56000, 3500 * Math.pow(2, fails));
       return false;
     } finally {
       /* A late A continuation must not unlock a newer B operation. */
@@ -874,7 +881,7 @@
   }
   function loadMobileEmailLogin(){
     if(document.querySelector('script[data-aym-mobile-email-login]'))return;
-    var script=document.createElement('script');script.src='./party-mobile-email-login.js?v=mobile-password-login-23';script.async=true;script.dataset.aymMobileEmailLogin='1';document.head.appendChild(script);
+    var script=document.createElement('script');script.src='./party-mobile-email-login.js?v=mobile-password-login-24';script.async=true;script.dataset.aymMobileEmailLogin='1';document.head.appendChild(script);
   }
   loadRequestUi();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadMobileEmailLogin,{once:true});else loadMobileEmailLogin();
@@ -904,16 +911,19 @@
     beat.hiddenSince = document.hidden ? Date.now() : 0;
     if (!document.hidden) {
       beat.badUntil = 0; beat.fails = 0;
+      partySyncState.fails = 0; partySyncState.nextTryAt = 0;
       try { beatConnect(); } catch (e) {}
       setTimeout(function () { syncLive(false, false); }, 120);
     }
   });
   window.addEventListener('focus', function () {
+    partySyncState.fails = 0; partySyncState.nextTryAt = 0;
     try { beatConnect(); } catch (e) {}
     setTimeout(function () { syncLive(false, false); }, 120);
   });
   window.addEventListener('online', function () {
     beat.badUntil = 0; beat.nextTryAt = 0; beat.fails = 0;
+    partySyncState.fails = 0; partySyncState.nextTryAt = 0;
     try { beatConnect(); } catch (e) {}
     setTimeout(function () { syncLive(true, false); }, 200);
   });

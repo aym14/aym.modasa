@@ -62,6 +62,8 @@ async function hashSecret(secret, saltHex = crypto.randomBytes(16).toString('hex
   return `${saltHex}:${derived}`;
 }
 
+const DUMMY_PASSWORD_HASH = '00000000000000000000000000000000:' + '0'.repeat(128);
+
 async function verifySecret(stored, candidate) {
   if (typeof stored !== 'string' || !stored.includes(':') || typeof candidate !== 'string') return false;
   const [saltHex, expectedHex] = stored.split(':');
@@ -193,11 +195,12 @@ export function createAppServer(options = {}) {
 
   function tooMany(key, limit, windowMs) {
     const now = Date.now();
-    if (rateLimits.size > 5000) {
+    if (rateLimits.size >= 5000) {
       for (const [k, v] of rateLimits) if (v.resetAt <= now) rateLimits.delete(k);
     }
     const cur = rateLimits.get(key);
     if (!cur || cur.resetAt <= now) {
+      if (rateLimits.size >= 5000) return true;
       rateLimits.set(key, { count: 1, resetAt: now + windowMs });
       return false;
     }
@@ -299,10 +302,11 @@ export function createAppServer(options = {}) {
     res.writeHead(status, {
       ...corsHeaders(req),
       'Content-Type': 'application/json; charset=utf-8',
+      'Content-Length': Buffer.byteLength(payload),
       'Cache-Control': 'no-store',
       ...extraHeaders,
     });
-    res.end(payload);
+    res.end(req.method === 'HEAD' ? undefined : payload);
   }
 
   async function readJsonBody(req, maxBytes = MAX_JSON_BYTES) {
@@ -352,8 +356,13 @@ export function createAppServer(options = {}) {
   async function writeJsonAtomic(filePath, data, mode = 0o600) {
     await ensureDataDir();
     const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-    await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), { mode });
-    await fs.rename(tmpPath, filePath);
+    try {
+      await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), { mode });
+      await fs.rename(tmpPath, filePath);
+    } catch (err) {
+      await fs.unlink(tmpPath).catch(() => {});
+      throw err;
+    }
   }
 
   const adminsFile = path.join(dataDir, '_admins.json');
@@ -411,6 +420,7 @@ export function createAppServer(options = {}) {
      deleted and re-added (new id in the live file, old id in the backup) could
      neither register nor log in — it was reported as a duplicate number. */
   const BACKUP_KEY_RE = /_(presync|prezero)/i;
+  const ledgerPartyIndex = new Map(); // filePath -> { key, syncKey, isBackup, parties, emails }
 
   async function scanLocalLedgersForMobile(mobile10) {
     await ensureDataDir();
@@ -419,47 +429,87 @@ export function createAppServer(options = {}) {
     const backup = [];
     const liveEmails = new Map(); // email -> Set("syncKey:partyId")
     const backupEmails = new Map();
+    const seenPaths = new Set();
+
     for (const file of files) {
       if (!file.endsWith('.json') || file.startsWith('_')) continue;
       const syncKey = file.slice(0, -5);
       if (!VALID_DATA_KEY.test(syncKey)) continue;
       const filePath = path.join(dataDir, file);
-      const raw = await fs.readFile(filePath, 'utf8').catch(() => '');
-      if (!raw) continue;
-      let parsed = null;
-      try {
-        parsed = JSON.parse(raw);
-      } catch (_) {
-        continue;
-      }
-      const isBackup = BACKUP_KEY_RE.test(syncKey);
-      const matches = isBackup ? backup : live;
-      const emailOwners = isBackup ? backupEmails : liveEmails;
-      const parties = Array.isArray(parsed?.record?.parties) ? parsed.record.parties : [];
-      for (const p of parties) {
-        const ref = String(p?.id || '').trim();
-        if (!ref) continue;
-        const idKey = `${syncKey}:${ref}`;
-        const pMail = String(p?.email || '').trim().toLowerCase();
-        if (pMail) {
-          if (!emailOwners.has(pMail)) emailOwners.set(pMail, new Set());
-          emailOwners.get(pMail).add(idKey);
+      const stat = await fs.stat(filePath).catch(() => null);
+      if (!stat || !stat.isFile()) continue;
+      seenPaths.add(filePath);
+
+      const cacheKey = `${stat.size}:${Math.trunc(stat.mtimeMs)}`;
+      let indexed = ledgerPartyIndex.get(filePath);
+      if (!indexed || indexed.key !== cacheKey) {
+        const raw = await fs.readFile(filePath, 'utf8').catch(() => '');
+        if (!raw) {
+          ledgerPartyIndex.delete(filePath);
+          continue;
         }
-        const m = normalizeMobile(p?.mobile);
-        if (m && m.mobile10 === mobile10) {
+        let parsed = null;
+        try {
+          parsed = JSON.parse(raw);
+        } catch (_) {
+          ledgerPartyIndex.delete(filePath);
+          continue;
+        }
+        const isBackup = BACKUP_KEY_RE.test(syncKey);
+        const parties = [];
+        const emails = [];
+        const rawParties = Array.isArray(parsed?.record?.parties) ? parsed.record.parties : [];
+        for (const p of rawParties) {
+          const ref = String(p?.id || '').trim();
+          if (!ref) continue;
+          const idKey = `${syncKey}:${ref}`;
+          const pMail = String(p?.email || '').trim().toLowerCase();
+          if (pMail) emails.push([pMail, idKey]);
+          const m = normalizeMobile(p?.mobile);
+          if (m) {
+            parties.push({
+              mobile10: m.mobile10,
+              syncKey,
+              filePath,
+              party_ref: ref,
+              name: String(p?.name || '').trim(),
+              fatherName: String(p?.fatherName || p?.guardianName || '').trim(),
+              address: String(p?.address || '').trim(),
+              occupation: String(p?.occupation || '').trim(),
+              email: pMail,
+            });
+          }
+        }
+        indexed = { key: cacheKey, syncKey, isBackup, parties, emails };
+        ledgerPartyIndex.set(filePath, indexed);
+      }
+
+      const matches = indexed.isBackup ? backup : live;
+      const emailOwners = indexed.isBackup ? backupEmails : liveEmails;
+      for (const [pMail, idKey] of indexed.emails) {
+        if (!emailOwners.has(pMail)) emailOwners.set(pMail, new Set());
+        emailOwners.get(pMail).add(idKey);
+      }
+      for (const entry of indexed.parties) {
+        if (entry.mobile10 === mobile10) {
           matches.push({
-            syncKey,
-            filePath,
-            party_ref: ref,
-            name: String(p?.name || '').trim(),
-            fatherName: String(p?.fatherName || p?.guardianName || '').trim(),
-            address: String(p?.address || '').trim(),
-            occupation: String(p?.occupation || '').trim(),
-            email: pMail,
+            syncKey: entry.syncKey,
+            filePath: entry.filePath,
+            party_ref: entry.party_ref,
+            name: entry.name,
+            fatherName: entry.fatherName,
+            address: entry.address,
+            occupation: entry.occupation,
+            email: entry.email,
           });
         }
       }
     }
+
+    for (const cachedPath of ledgerPartyIndex.keys()) {
+      if (!seenPaths.has(cachedPath)) ledgerPartyIndex.delete(cachedPath);
+    }
+
     /* Which files own an address follows the file the Party was found in. Once
        a live file carries the number it is the whole truth, so an address only
        a backup still publishes is that Party's history, not a second owner. A
@@ -676,6 +726,9 @@ export function createAppServer(options = {}) {
       if (!configuredToken) return sendJson(req, res, 503, { error: 'server_access_token_not_configured' });
       const suppliedToken = String(req.headers['x-access-key'] || '').trim();
       if (!safeTokenEquals(configuredToken, suppliedToken)) {
+        if (tooMany(`auth-fail:${clientIp(req)}`, 30, 15 * 60_000)) {
+          return sendJson(req, res, 429, { error: 'too_many_attempts' });
+        }
         return sendJson(req, res, 401, { error: 'invalid_access_token' });
       }
 
@@ -760,6 +813,9 @@ export function createAppServer(options = {}) {
       if (!configuredToken) return sendJson(req, res, 503, { error: 'server_access_token_not_configured' });
       const suppliedToken = String(req.headers['x-access-key'] || '').trim();
       if (!safeTokenEquals(configuredToken, suppliedToken)) {
+        if (tooMany(`auth-fail:${clientIp(req)}`, 30, 15 * 60_000)) {
+          return sendJson(req, res, 429, { error: 'too_many_attempts' });
+        }
         return sendJson(req, res, 401, { error: 'invalid_access_token' });
       }
       let syncKey = '';
@@ -897,7 +953,8 @@ export function createAppServer(options = {}) {
 
       const admins = await loadAdmins();
       const account = admins[key];
-      if (!account || !(await verifySecret(account.passwordHash, password))) {
+      const passwordOk = await verifySecret(account ? account.passwordHash : DUMMY_PASSWORD_HASH, password);
+      if (!account || !passwordOk) {
         return sendJson(req, res, 401, { error: 'invalid_credentials' });
       }
 
@@ -1139,7 +1196,8 @@ export function createAppServer(options = {}) {
       const target = matches[0];
       const accounts = await loadPartyAccounts();
       const acct = accounts[`${target.syncKey}:${target.party_ref}`];
-      if (!acct || !(await verifySecret(acct.passwordHash, password))) {
+      const passwordOk = await verifySecret(acct ? acct.passwordHash : DUMMY_PASSWORD_HASH, password);
+      if (!acct || !passwordOk) {
         return sendJson(req, res, 401, { error: 'invalid_party_credentials' });
       }
       return sendJson(req, res, 200, {
@@ -1158,6 +1216,12 @@ export function createAppServer(options = {}) {
 
   const staticAssetCache = new Map(); // filePath -> { key, etag, br, gzip }
   const COMPRESSIBLE_EXT = /\.(?:html|js|mjs|json|css|svg|txt|webmanifest)$/i;
+  let cachedRealStaticDir = null;
+
+  async function getRealStaticDir() {
+    if (!cachedRealStaticDir) cachedRealStaticDir = await fs.realpath(staticDir);
+    return cachedRealStaticDir;
+  }
 
   async function handleStatic(req, res, pathname) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -1190,8 +1254,15 @@ export function createAppServer(options = {}) {
     }
 
     try {
+      const realStaticDir = await getRealStaticDir();
       const stat = await fs.stat(resolved);
       const finalFile = stat.isDirectory() ? path.join(resolved, 'index.html') : resolved;
+      const realFinalFile = await fs.realpath(finalFile);
+      if (realFinalFile !== realStaticDir && !realFinalFile.startsWith(realStaticDir + path.sep)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Forbidden');
+        return;
+      }
       const finalStat = finalFile === resolved ? stat : await fs.stat(finalFile);
       const ext = path.extname(finalFile).toLowerCase();
       const contentType = MIME_TYPES[ext] || 'application/octet-stream';
@@ -1221,7 +1292,10 @@ export function createAppServer(options = {}) {
         let cached = staticAssetCache.get(finalFile);
         if (!cached || cached.key !== cacheKey) {
           cached = { key: cacheKey, etag, br: null, gzip: null };
-          if (staticAssetCache.size >= 32) staticAssetCache.delete(staticAssetCache.keys().next().value);
+          if (staticAssetCache.size >= 200) staticAssetCache.delete(staticAssetCache.keys().next().value);
+          staticAssetCache.set(finalFile, cached);
+        } else {
+          staticAssetCache.delete(finalFile);
           staticAssetCache.set(finalFile, cached);
         }
         const encoding = acceptsBrotli ? 'br' : 'gzip';
