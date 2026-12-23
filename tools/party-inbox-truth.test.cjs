@@ -55,7 +55,7 @@ const migration = fs.existsSync(MIGRATION) ? read(MIGRATION) : '';
 const cloud = read(CLOUD);
 const requests = read(REQUESTS);
 const sw = read(SW);
-const html = read(HTML);
+const html = read(HTML).replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
 
 console.log('Party inbox truth (v1.2.173)');

@@ -38,13 +38,13 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const html = read('site/index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
 assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
 const tnSrc = html + '\n' + read('site/modules/ns2026-topnav-js.js') + '\n' + read('site/modules/aympoScript.js');
-const rootHtml = read('index.html');
+const rootHtml = read('index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 const requests = read('site/party-requests.js');
 const loadBody = html.slice(html.indexOf('LedgerFeatures.messages.loadMessages = function () {'),
   html.indexOf('LedgerFeatures.messages.sendMessage = async function () {'));

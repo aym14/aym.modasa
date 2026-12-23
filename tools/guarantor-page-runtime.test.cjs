@@ -5,7 +5,7 @@ const {JSDOM,VirtualConsole} = require('jsdom');
 const resource = require('./local-resource-loader.cjs');
 const wait = ms => new Promise(r=>setTimeout(r,ms));
 (async () => {
- const html = fs.readFileSync('site/index.html','utf8');
+ const html = fs.readFileSync('site/index.html','utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('site/modules/registry.js','utf8') + '</script>');
 const pageCss = html + '\n' + fs.readdirSync(require('path').join(__dirname,'..','site','modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(require('path').join(__dirname,'..','site','modules',f), 'utf8')).join('\n');
  const dom = new JSDOM(html,{url:'https://example.invalid/aym.modasa/index.html',runScripts:'dangerously',resources:resource('site'),pretendToBeVisual:true,virtualConsole:new VirtualConsole(),beforeParse(w){w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});w.scrollTo=()=>{};}});
  const w=dom.window,d=w.document;

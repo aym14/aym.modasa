@@ -21,7 +21,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 const handlers = require('./html-handlers.cjs');
 const TABLE = handlers.handlersTable(HTML + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 

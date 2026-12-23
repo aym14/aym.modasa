@@ -43,7 +43,7 @@ const workflowFile = sqlFiles.filter((f) => /_aym_party_form_workflow\.sql$/.tes
 const sql = workflowFile.length ? read('supabase/migrations/' + workflowFile[0]) : '';
 const cloud = read('site/party-cloud.js');
 const requests = read('site/party-requests.js');
-const html = read('site/index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 const pkg = JSON.parse(read('package.json'));
 
 console.log('Party application workflow — a number, a trail, a closed door');

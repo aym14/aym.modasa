@@ -26,7 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 const cut = (from, to, label) => {
   const start = html.indexOf(from);
   const end = html.indexOf(to, start + from.length);

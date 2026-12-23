@@ -43,7 +43,7 @@ const sql = applyFile.length ? read('supabase/migrations/' + applyFile[0]) : '';
 const edge = read('supabase/functions/push-send/index.ts');
 const cloud = read('site/party-cloud.js');
 const requests = read('site/party-requests.js');
-const html = read('site/index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 const pkg = JSON.parse(read('package.json'));
 
 const pushFn = sql.slice(
@@ -218,7 +218,7 @@ check('both sides can see where the application reached', () => {
 });
 
 check('the dashboards stay in step, and these files are one file', () => {
-  assert(read('index.html') === html, 'index.html drifted from site/');
+  assert(read('index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>') === html, 'index.html drifted from site/');
   assert(read('party-cloud.js') === cloud, 'party-cloud.js drifted from site/');
   assert(read('party-requests.js') === requests, 'party-requests.js drifted from site/');
   return 'identical';

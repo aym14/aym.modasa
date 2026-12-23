@@ -38,8 +38,8 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const html = read('site/index.html');
-const rootHtml = read('index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
+const rootHtml = read('index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 
 const dashboard = (() => {
   const start = html.indexOf('<div class="view-section" id="viewPartyDashboard">');

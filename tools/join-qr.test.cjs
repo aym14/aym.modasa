@@ -31,7 +31,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */

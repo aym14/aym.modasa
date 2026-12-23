@@ -39,7 +39,7 @@ function assert(condition, message) {
 
 const requests = read('party-requests.js');
 const siteRequests = read('site/party-requests.js');
-const html = read('site/index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 
 check('the site copy is the same file as the root copy', () => {
   assert(requests === siteRequests, 'site/party-requests.js drifted from party-requests.js');

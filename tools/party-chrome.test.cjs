@@ -34,14 +34,14 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const html = read('site/index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 const pageCss = html + '\n' + fs.readdirSync(require('node:path').join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(require('node:path').join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
 assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
 const tnSrc = html + '\n' + read('site/modules/ns2026-topnav-js.js');
-const rootHtml = read('index.html');
+const rootHtml = read('index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 const syncChrome = html.slice(html.indexOf('LedgerFeatures.shell.syncPartyChrome = function'),
   html.indexOf('LedgerFeatures.shell.switchView = function'));
 

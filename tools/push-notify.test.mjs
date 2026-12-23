@@ -359,7 +359,7 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   assert.match(party, /notifyCreds: window\.aymPushPartyCreds/, 'exported for the console, so a quiet phone can be diagnosed');
   assert.ok(bodyOf(party, 'if (statusChanged && !silent)', '}').includes("partyPushKnock('reply')"), 'an answer heard in this tab still chimes');
 
-  const html = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site/modules/registry.js'), 'utf8') + '</script>');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19). */
 const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'site/modules/ns2026-topnav-js.js'), 'utf8');
   const handlers = handlersModule; const table = handlers.handlersTable(html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'delegated-events-i18n.js'), 'utf8'));

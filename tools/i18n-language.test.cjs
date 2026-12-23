@@ -453,7 +453,7 @@ check('the distribution module falls back to the app dictionary', () => {
 check('the login screen copy stays dictionary-driven', () => {
   const keys = html.match(/data-aym-login-copy="([a-zA-Z]+)"/g) || [];
   assert(keys.length >= 10, 'expected at least 10 data-aym-login-copy slots, found ' + keys.length);
-  assert(/window\.aymLoginCopy\s*\?/.test(html), 'login markup must fall back through window.aymLoginCopy');
+  assert(/window\.aymLoginCopy\s*\?/.test(appCode), 'login markup must fall back through window.aymLoginCopy');
 });
 
 check('the appearance + language cards leak no Gujarati in English mode', () => {

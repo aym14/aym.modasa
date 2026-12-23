@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const html = fs.readFileSync('index.html', 'utf8');
+const html = fs.readFileSync('index.html', 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('modules/registry.js', 'utf8') + '</script>');
 const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
 function body(start, end) { return html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start))); }
 const filter = body('LedgerFeatures.entries.getFiltered = function', 'LedgerFeatures.entries.renderAdminTableHead');

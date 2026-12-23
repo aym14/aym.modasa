@@ -26,7 +26,7 @@ const assert = require('assert');
 
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
-const html = fs.readFileSync(FILE, 'utf8');
+const html = fs.readFileSync(FILE, 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 
 /* ટિપ્પણી કાઢી નાખો — ટિપ્પણીમાં 'eval' શબ્દ હોવો ગુનો નથી, કોડમાં હોવો ગુનો છે. */
 function stripComments(src) {

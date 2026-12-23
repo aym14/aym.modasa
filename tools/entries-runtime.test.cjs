@@ -15,7 +15,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     assert.ok(rt);
     const entryFormModal = d.getElementById('entryFormModal');
     assert.ok(entryFormModal && entryFormModal.classList.contains('is-hidden') && !entryFormModal.hasAttribute('style'));
-    const html=fs.readFileSync('site/index.html','utf8');
+    const html=fs.readFileSync('site/index.html','utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('site/modules/registry.js','utf8') + '</script>');
 const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
 if(!html.includes('<script id="evmAeScript" src="./modules/evmAeScript.js"></script>')) throw new Error('evmAeScript module must stay wired into the page');
 const tnSrc = html + '\n' + fs.readFileSync('site/modules/evmAeScript.js','utf8');

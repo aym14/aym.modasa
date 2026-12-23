@@ -1,7 +1,9 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const html = fs.readFileSync('site/index.html', 'utf8');
+const rawHtml = fs.readFileSync('site/index.html', 'utf8');
+assert.match(rawHtml, /<script id="registry" src="\.\/modules\/registry\.js"><\/script>/, 'registry module must stay wired into site/index.html');
+const html = rawHtml.replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('site/modules/registry.js', 'utf8') + '</script>');
 const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the

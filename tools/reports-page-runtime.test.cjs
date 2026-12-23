@@ -9,7 +9,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const w=dom.window,d=w.document;
  try{
   await wait(4500);
-  const source=fs.readFileSync('site/index.html','utf8');
+  const source=fs.readFileSync('site/index.html','utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('site/modules/registry.js','utf8') + '</script>');
   assert.equal((source.match(/class="report-total-row"/g)||[]).length,2);
   /* The print row/table builders moved into
      modules/ledger-print-function.js (monolith extraction slice 5): check the

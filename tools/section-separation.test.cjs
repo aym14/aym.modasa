@@ -19,7 +19,7 @@ const assert = require('assert');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const html = read('site/index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
@@ -176,7 +176,7 @@ check('5. Messages section (#viewMessages) is pure Party-Admin chat — no loan 
 });
 
 check('6. Root and site/ files stay byte-identical and wired into npm test', () => {
-  assert.strictEqual(read('index.html'), html, 'index.html and site/index.html must match');
+  assert.strictEqual(read('index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>'), html, 'index.html and site/index.html must match');
   assert.strictEqual(read('party-requests.js'), requests, 'party-requests.js and site/party-requests.js must match');
   assert.strictEqual(read('modules/aym-v113.js'), v113, 'modules/aym-v113.js and site/modules/aym-v113.js must match');
   const pkg = JSON.parse(read('package.json'));

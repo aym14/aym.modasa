@@ -38,14 +38,14 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const html = read('site/index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 const pageCss = html + '\n' + fs.readdirSync(path.join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
 /* AYM PartyOnboard block moved into modules/aympoScript.js (monolith
    extraction slice 20): assert the wiring, then check page + module — the
    same content set the single html source had. */
 if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
 const tnSrc = html + '\n' + read('site/modules/aympoScript.js');
-const rootHtml = read('index.html');
+const rootHtml = read('index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 
 console.log('Party header — the sync dot without the pill');
 

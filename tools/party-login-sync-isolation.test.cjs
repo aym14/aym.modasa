@@ -582,7 +582,7 @@ async function verifySessionTransaction(html) {
 }
 
 (async () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(root, 'modules', 'registry.js'), 'utf8') + '</script>');
   verifySavedPortalGuard(html);
   verifyAdminRoleBoundary(html);
   await verifySessionTransaction(html);

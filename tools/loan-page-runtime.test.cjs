@@ -12,7 +12,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   });
   const w = dom.window, d = w.document;
   try {
-    const html=fs.readFileSync('site/index.html','utf8');
+    const html=fs.readFileSync('site/index.html','utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('site/modules/registry.js','utf8') + '</script>');
     const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
 /* loan fixpack block moved into modules/aym-loan-fixpack.js (monolith
    extraction slice 16): assert the wiring, then slice the module source. */

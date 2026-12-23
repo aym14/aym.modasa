@@ -4,7 +4,7 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
@@ -298,7 +298,7 @@ assert(/limit 200/i.test(portalMig), 'rateHistory projection stays bounded');
 assert(!/^\s*begin\s*;/im.test(portalMig) && !/^\s*commit\s*;/im.test(portalMig), 'migration omits outer BEGIN/COMMIT');
 
 // Root and site mirror parity + wired into package.json
-const rootHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const rootHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 assert.strictEqual(rootHtml, html, 'index.html and site/index.html must be identical');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
 assert(String(pkg.scripts['test:all'] || pkg.scripts.test).includes('tools/member-fee.test.cjs'), 'package.json test script must run member-fee.test.cjs');

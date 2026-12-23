@@ -47,7 +47,9 @@ const end = repairJs.indexOf('function start()', start);
     if (!/\btrack\(/.test(block.slice(lineStart, m.index))) untracked.push(m[0] + ' (index ' + m.index + ')');
   }
   if (untracked.length) throw new Error('track() વગરની લાઇન — બ્લોક થાય તો ખબર ન પડે: ' + untracked.join(', '));
-  if (!/addEventListener\('error'/.test(html)) throw new Error('error લિસનર મળ્યું નહીં');
+  /* J4 moved the last page-level copy out of html; the self-repair listener
+     (track() → el.addEventListener('error')) lives in the module itself. */
+  if (!/addEventListener\('error'/.test(repairJs)) throw new Error('error લિસનર મળ્યું નહીં');
 }
 
 function warningIsABanner() {

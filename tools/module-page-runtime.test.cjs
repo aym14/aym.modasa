@@ -4,7 +4,7 @@ const {JSDOM,VirtualConsole}=require('jsdom');
 const resource=require('./local-resource-loader.cjs');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
- const html=fs.readFileSync('site/index.html','utf8');
+ const html=fs.readFileSync('site/index.html','utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('site/modules/registry.js','utf8') + '</script>');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
