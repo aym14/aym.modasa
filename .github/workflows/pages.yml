@@ -52,7 +52,7 @@ jobs:
       # major version Supabase runs), applies all 43 migrations in order and runs
       # supabase/tests/*.sql against them — a migration that no longer applies on
       # a fresh database, or a policy regression, fails here.  See tools/db-tests.cjs.
-      - name: SQL tests (real PostgreSQL: migrations + RLS)
+      - name: "SQL tests (real PostgreSQL: migrations + RLS)"
         run: timeout 300 npm run test:db
       - uses: actions/upload-pages-artifact@v5
         with:
