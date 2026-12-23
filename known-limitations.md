@@ -35,16 +35,21 @@ already fixed, nor be erased by deleting the row.
   install-free).
 
 * **The index is no longer a monolith.** It went **23,362 lines / 2,156,118 B (2.16 MB)**
-  down to **1,887 lines / 246,754 B (241 KB)** through the CSS slices (57 inline blocks moved to
-  `site/modules/*.css`) and J1–J7: all 16 bare inline `<script>` blocks are external `src=`
-  files (`npm run csp:hashes` now writes 0 hashes for 0 blocks), and the four inline `<style>`
+  down to **1,887 lines / 187,389 B (183 KB)** through the CSS slices (57 inline blocks moved to
+  `site/modules/*.css`) and J1–J8: all 16 bare inline `<script>` blocks are external `src=`
+  files (`npm run csp:hashes` now writes 0 hashes for 0 blocks), the four inline `<style>`
   layers that were still inside the document — vendor fonts, Font Awesome, base and theme,
   1,161,945 B — live in `modules/vendor-fonts.css`, `vendor-fontawesome.css`, `aym-base.css`
-  and `aym-theme.css`, linked in their original cascade position. What remains in the document
-  is markup (≈245 KB), 63 `src=` scripts, 60 stylesheet links over 61 CSS files, 2
-  `application/json` data islands (895 B) and the CSP meta (264 B, no hashes). Splitting the
-  body markup into fetched view fragments is the only step left, and at 241 KB it is optional.
-  Guards: `tools/markup-hygiene.test.cjs` (the vh/dvh layer checks read `modules/aym-base.css`),
+  and `aym-theme.css`, linked in their original cascade position, and the three data-URI
+  icons in the head (59,593 B of base64 SVG/PNG) live in `icons/favicon.svg`,
+  `icons/favicon-64.png` and `icons/apple-touch-icon-180.png`, precached by the service
+  worker. What remains in the document is markup (≈146 KB), 63 `src=` scripts, 60
+  stylesheet links over 61 CSS files, three 1×1 GIF placeholders (~70 B each, replaced at
+  runtime), 2 `application/json` data islands (895 B) and the CSP meta (264 B, no hashes).
+  Splitting the body markup into fetched view fragments is the only step left, and at
+  183 KB it is optional.
+  Guards: `tools/markup-hygiene.test.cjs` (the vh/dvh layer checks read
+  `modules/aym-base.css`, and check 13 keeps every icon link file-based),
   `tools/csp-hashes.test.cjs` (0/0), `tools/auth-palette.test.cjs` (inlines every
   `<link … href="./modules/*.css">` back for its computed-style checks).
 

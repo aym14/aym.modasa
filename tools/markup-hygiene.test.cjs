@@ -21,6 +21,8 @@
  *      સ્ક્રીન પર 10px થી નાનો ફોન્ટ નહીં, અને !important transition હોય તો reduced-motion guard
  *  10. પાર્ટી મૉડ્યુલ (PartyLink / PartyOnboard / Party login overlay) એપના જ token પર ચાલે છે —
  *      ગરમ palette ના bare hex બાકી ન રહે, નાના ફોન્ટ 10px થી નીચે ન જાય, અને focus-visible છે
+ *  13. J8: <head> ના icon links હંમેશાં file (`./icons/…`) પર હોય — 59,593 B નું data-URI
+ *      icon block (SVG favicon + 64px PNG + 180px apple-touch) દસ્તાવેજમાંથી નીકળી ગયું છે
  *
  * Run: node tools/markup-hygiene.test.cjs
  */
@@ -836,6 +838,22 @@ check('single </body></html> with no stray trailing bytes (keeps print page 1 cl
   assert(afterClose === '', 'stray content after </html>: ' + JSON.stringify(afterClose.slice(0, 80)));
   const rawTail = html.slice(html.lastIndexOf('</html>') + 7).trim();
   assert(rawTail === '', 'stray trailing bytes at EOF: ' + JSON.stringify(rawTail.slice(0, 80)));
+});
+
+/* J8: the three data-URI icons (59,593 B) were extracted to icons/*; every icon
+   link must stay file-based so the head keeps its 4 KB size and the service
+   worker can precache the artwork. */
+check('J8: icon links are files under ./icons/, never data: URIs', () => {
+  const iconLinks = html.match(/<link[^>]+rel="(?:icon|apple-touch-icon)"[^>]*>/g) || [];
+  assert(iconLinks.length >= 3, 'expected at least 3 icon links, got ' + iconLinks.length);
+  for (const tag of iconLinks) {
+    const href = (tag.match(/href="([^"]+)"/) || [])[1];
+    assert(href && !href.startsWith('data:'), 'icon link must be a file, not a data: URI: ' + tag.slice(0, 120));
+  }
+  for (const icon of ['icons/favicon.svg', 'icons/favicon-64.png', 'icons/apple-touch-icon-180.png']) {
+    assert(html.includes('href="./' + icon + '"'), icon + ' must be linked from the page');
+    assert(fs.existsSync(path.join(ROOT, 'site', icon)), 'site/' + icon + ' must exist (build copies it)');
+  }
 });
 
 for (const c of checks) {
