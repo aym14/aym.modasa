@@ -35,7 +35,7 @@ already fixed, nor be erased by deleting the row.
   install-free).
 
 * **The index is no longer a monolith.** It went **23,362 lines / 2,156,118 B (2.16 MB)**
-  down to **1,887 lines / 187,389 B (183 KB)** through the CSS slices (57 inline blocks moved to
+  down to **1,887 lines / 187,149 B (183 KB)** through the CSS slices (57 inline blocks moved to
   `site/modules/*.css`) and J1–J8: all 16 bare inline `<script>` blocks are external `src=`
   files (`npm run csp:hashes` now writes 0 hashes for 0 blocks), the four inline `<style>`
   layers that were still inside the document — vendor fonts, Font Awesome, base and theme,
@@ -46,6 +46,10 @@ already fixed, nor be erased by deleting the row.
   worker. What remains in the document is markup (≈146 KB), 63 `src=` scripts, 60
   stylesheet links over 61 CSS files, three 1×1 GIF placeholders (~70 B each, replaced at
   runtime), 2 `application/json` data islands (895 B) and the CSP meta (264 B, no hashes).
+  A full id/hook audit of that markup (J9) found no dead weight: each of the 736 body ids
+  belongs to a live element (wired by class, `data-aym-*` hash, visibility or
+  `aria-labelledby`), all 9 views are reachable, and the only unreferenced hooks — 11 `id`
+  attributes on otherwise-live elements and script tags — were removed.
   Splitting the body markup into fetched view fragments is the only step left, and at
   183 KB it is optional.
   Guards: `tools/markup-hygiene.test.cjs` (the vh/dvh layer checks read
