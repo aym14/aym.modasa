@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#0B2222">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.json?v=1.2.205">
+<link rel="manifest" href="./manifest.json?v=1.2.206">
 <link rel="apple-touch-icon" href="./icons/app-icon-192.png">
 <title>Smart Ledger | Ansar Yuva Mandal - Modasa</title>
 <!-- Hosted PWA metadata is provided alongside this single-file app. -->
@@ -93,7 +93,7 @@
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.205</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.206</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -190,7 +190,7 @@
 <div class="logo" id="headerLogo">
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
-<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.205</span></span></span></div>
+<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.206</span></span></span></div>
 <span class="sub"><span class="aym-sub-text">Smart Ledger</span></span>
 </div>
 </div>
@@ -1779,11 +1779,11 @@
 
 <link rel="stylesheet" id="aym129-style" href="./modules/aym129-style.css">
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.205",
-  "code": 205,
-  "date": "2026-12-17",
-  "notes": "v1.2.205 — hide-trick trial: manifest name is blank (zero-width) so the system splash should show no name, while short_name Ansar Yuva Mandal keeps the name under the home-screen icon; verified on device only after uninstall+reinstall — if the splash still shows the name, the label is single-sourced and the fallback is name-everywhere (v1.2.204) or name-nowhere.",
-  "versionCode": 205
+  "version": "1.2.206",
+  "code": 206,
+  "date": "2026-12-20",
+  "notes": "v1.2.206 — page weight down 91% (2.16 MB → 183 KB): inline scripts, style blocks, base64 icons and fonts now ship as separate cached files, so first load on mobile data is dramatically lighter; Content-Security-Policy fully strict at last — script-src and style-src both 'self', no 'unsafe-inline' anywhere. Same screens and same ledger; no functional or visual change.",
+  "versionCode": 206
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",

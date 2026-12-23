@@ -6,6 +6,10 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.206 — 2026-12-20
+
+page weight down 91% (2.16 MB → 183 KB): inline scripts, style blocks, base64 icons and fonts now ship as separate cached files, so first load on mobile data is dramatically lighter; Content-Security-Policy fully strict at last — script-src and style-src both 'self', no 'unsafe-inline' anywhere. Same screens and same ledger; no functional or visual change.
+
 ## v1.2.205 — 2026-12-17
 
 hide-trick trial: manifest name is blank (zero-width) so the system splash should show no name, while short_name Ansar Yuva Mandal keeps the name under the home-screen icon; verified on device only after uninstall+reinstall — if the splash still shows the name, the label is single-sourced and the fallback is name-everywhere (v1.2.204) or name-nowhere.

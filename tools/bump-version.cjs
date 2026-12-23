@@ -13,7 +13,9 @@
  *   package.json, package-lock.json (2 spots),
  *   index.html (manifest ?v=, the visible chips, AYMLoanCore, APP.version/code,
  *               the aymVersionJson block),
- *   sw.js (header note, CACHE_NAME, the precached manifest URL)
+ *   sw.js (header note, CACHE_NAME, the precached manifest URL),
+ *   modules/aym-update-system.js (the APP global the agreement gate reads),
+ *   modules/registry.js (the version the settings audit reports)
  *
  * Usage:
  *   npm run bump -- 1.2.206        (or: node tools/bump-version.cjs 1.2.206)
@@ -79,6 +81,14 @@ replaceIn('index.html', [
   ...(oldDate && oldDate !== today ? [['"date": "' + oldDate + '"', '"date": "' + today + '"']] : []),
 ]);
 replaceIn('sw.js', [[prev, next]]);
+/* These two used to be missed — the agreement gate caught it mid-bump. */
+replaceIn('modules/aym-update-system.js', [
+  [`version: '${prev}'`, `version: '${next}'`],
+  [`code: ${prevPatch}`, `code: ${nextPatch}`],
+]);
+replaceIn('modules/registry.js', [
+  [`version: '${prev}'`, `version: '${next}'`],
+]);
 
 /* Rebuild the deployable mirror from the canonical root files. */
 const build = spawnSync(process.execPath, [path.join(root, 'tools', 'build-site.cjs')], { cwd: root, stdio: 'inherit' });

@@ -21,8 +21,11 @@ for (const src of plainSrcs) {
 }
 const noSwJs = fs.readFileSync('site/modules/single-file-no-sw.js', 'utf8');
 assert.match(noSwJs, /__AYM_SINGLE_FILE_NO_SW = !\/\^https\?:\$\//, 'only hosted apps may register the worker');
-assert.match(html, /<link rel="manifest" href="\.\/manifest\.json\?v=1\.2\.205">/, 'the updated manifest gets a fresh URL');
-assert.match(source, /\.\/manifest\.json\?v=1\.2\.205/, 'the versioned manifest is precached');
+/* No literal version on purpose: package.json is the source of truth, so a
+   release must not have to edit this test either (the way it used to). */
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+assert.ok(html.includes('<link rel="manifest" href="./manifest.json?v=' + pkg.version + '">'), 'the updated manifest gets a fresh URL');
+assert.ok(source.includes('./manifest.json?v=' + pkg.version), 'the versioned manifest is precached');
 assert.match(source, /APP_SHELL = \[[\s\S]*?\.\/icons\/app-icon-maskable-512-v202\.png/, 'the v1.2.202 ICC full-bleed system-splash logo is included in the app shell');
 const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 assert.ok(manifest.icons.some(icon => icon.src === './icons/app-icon-maskable-512-v202.png' && icon.purpose === 'maskable'), 'the manifest points to the new system-splash icon URL');
