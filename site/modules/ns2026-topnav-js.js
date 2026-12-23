@@ -1098,11 +1098,18 @@
         }
         if (!nsSawLedger && !nsHasOwnLedger(localLast)) {
           /* Empty cloud slot + empty device: nothing to publish, and nothing to
-             report as a failure either — there is simply no ledger yet. */
+             report as a failure either — there is simply no ledger yet.
+             Return here instead of falling through to the success path: nothing was
+             written, so there is no base snapshot or "last synced" time to record,
+             nothing to broadcast, and an empty ledger must not replace the optional
+             GitHub backup. Falling through also retired the notice that the next
+             peek raised again — that is what made the strip blink. */
           try { appendSyncLog('ક્લાઉડ પર લેજર નથી અને આ ડિવાઇસ પણ ખાલી છે — પુશ ટાળ્યો', 'info'); } catch(e) {}
-          verified = true;
-          try { setSyncStatus('idle', 'ડેટા નથી'); } catch(e) {}
-          break;
+          try { nsPendingClear(); } catch(e) {}
+          try { nsSetPill('idle'); setSyncStatus('idle', 'ડેટા નથી'); } catch(e) {}
+          try { nsNoteEmptyCloud(); } catch(e) {}
+          nsSyncBusy = false;
+          return true;
         }
         var putRes = null;
         try {
@@ -1302,6 +1309,23 @@
       if (strip) strip.remove();
     } catch(e) {}
   }
+  /* The cloud answered, and there is no ledger row. Is that a problem?
+     On Supabase the resolver has already looked under every Sync name of this
+     organization, so a mismatched name cannot be the reason. If this device holds no
+     ledger either, the ledger is simply new (or was just emptied by Global Reset):
+     nothing is missing, so nothing is reported. A device that does hold records, and
+     every provider whose other names cannot be listed, still gets the warning.
+     uploadNext: this device is about to upload its own ledger into the empty row, so
+     give that a chance first — if it fails, the next 3.5s peek raises the warning.
+     Returns true when the warning applies. */
+  function nsNoteEmptyCloud(uploadNext){
+    if ((cloudCfg.provider || 'jsonbin') === 'supabase') {
+      if (!nsHasOwnLedger()) { nsClearCloudAttention(); return false; }
+      if (uploadNext) return false;
+    }
+    nsSetCloudAttention('empty-slot');
+    return true;
+  }
   window.aymCloudAttention = function(){ return nsSyncAttention; };
   window.aymCloudAttentionClear = nsClearCloudAttention;
 
@@ -1482,10 +1506,15 @@
            routine Auto Sync tick leaves quiet false and stays quiet. */
         if (force) { try { if (!quiet) showToast('✅ Cloudમાંથી મર્જ કરીને લાવ્યું'); } catch(e) {} }
       } else {
-        /* ક્લાઉડ પર આ જગ્યાએ કોઈ Ledger નથી — એ "તમે તાજા છો" નથી એટલે, એ
- ગોઠવણનું મિસમેચ છે. એ પટ્ટી ઉપર આવે છે અને log માં પણ નોંધાય છે. */
-        try { appendSyncLog('Cloudમાં આ Sync Key પર Ledger નથી — ગોઠવણ તપાસો', 'err'); } catch(e) {}
-        nsSetCloudAttention('empty-slot');
+        /* ક્લાઉડ પર આ જગ્યાએ કોઈ Ledger નથી. આ ડિવાઇસમાં હિસાબ હોય તો એ ગોઠવણનું
+           મિસમેચ છે — પટ્ટી ઉપર આવે છે અને log માં પણ નોંધાય છે. બંને ખાલી હોય તો
+           નવું (કે હમણાં રીસેટ થયેલું) લેજર છે — ભૂલ નથી, ફક્ત સ્થિતિ દેખાય છે. */
+        nsLastKnownCloudUpdatedAt = '';
+        if (nsNoteEmptyCloud(nsCloudReady())) {
+          try { appendSyncLog('Cloudમાં આ Sync Key પર Ledger નથી — ગોઠવણ તપાસો', 'err'); } catch(e) {}
+        } else {
+          try { nsSetPill('idle'); setSyncStatus('idle', 'ડેટા નથી'); } catch(e) {}
+        }
         if (force && !quiet) { try { setSyncStatus('idle', 'ડેટા નથી'); showToast('ℹ️ Cloudમાં હજી ડેટા નથી'); } catch(e) {} }
       }
     } catch(e) {
@@ -1939,9 +1968,13 @@
             nsAdminInboxBooted = true;
             var remoteTs = String(meta.snapshot_updated_at || '');
             if (!remoteTs) {
+              /* This device read a ledger here before and the row is now gone: another
+                 device ran Global Reset. One full read picks the reset up (it clears the
+                 marker), so the old books do not stay open under a "wrong name" warning. */
+              if (nsLastKnownCloudUpdatedAt) return true;
               /* snapshot row જ નથી → "ફેરફાર નથી" એવું cache કરી દઈએ તો ડિવાઇસ
  પછી ક્યારેય ફરી કોશિશ કરતું નથી. એટલે કારણ બતાવો, ડાઉનલોડ ન કરો. */
-              nsSetCloudAttention('empty-slot');
+              nsNoteEmptyCloud();
               return false;
             }
             nsClearCloudAttention();

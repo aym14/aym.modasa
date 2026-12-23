@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.207 — 2026-12-23
+
+the “No Ledger was found on the cloud for this Sync name” strip no longer keeps coming back after a Global Reset or on a brand-new ledger. When the cloud and this device are both empty nothing is wrong, so the sync status simply says “No data”; the first entry creates the cloud copy by itself. The strip still appears when this device holds records that are not on the cloud, and on servers where a wrong Sync name is really possible. An empty device no longer claims “synced”, and no longer replaces the optional GitHub backup with an empty ledger. A device left open during a Global Reset now picks the reset up without a reload.
+
+Global Reset પછી કે નવા લેજરમાં “ક્લાઉડ પર આ Sync name માટે કોઈ Ledger મળ્યું નથી” પટ્ટી વારંવાર આવતી હતી, એ બંધ થઈ. ક્લાઉડ અને ડિવાઇસ બંને ખાલી હોય તો એ ભૂલ નથી — પહેલી એન્ટ્રી કરતાં જ ક્લાઉડ નકલ આપમેળે બને છે. સાચી સમસ્યામાં પટ્ટી પહેલાંની જેમ દેખાય છે.
+
 ## v1.2.206 — 2026-12-20
 
 page weight down 91% (2.16 MB → 183 KB): inline scripts, style blocks, base64 icons and fonts now ship as separate cached files, so first load on mobile data is dramatically lighter; Content-Security-Policy fully strict at last — script-src and style-src both 'self', no 'unsafe-inline' anywhere. Same screens and same ledger; no functional or visual change.

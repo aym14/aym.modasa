@@ -1179,6 +1179,15 @@ const ledger = (n) => ({ _meta: { recordCount: n }, entries: n ? [{ id: 'e1' }] 
   check('an organization with no row at all resolves to the stored name and says nothing', used === 'main' && sb.__toasts.length === 0);
 }
 
+/* "nothing found" is not an answer to keep: the ledger may be created later, elsewhere */
+for (const [label, first] of [['an empty organization', []], ['a failed lookup', null]]) {
+  const sb = driftSandbox(first, { cloudCfg: { supabaseSyncKey: 'main' } });
+  const resolve = () => runD(sb, 'd.nsResolveSupabaseSyncKey({ organizationId: ' + JSON.stringify(ORG) + ' })');
+  await resolve();
+  sb.fetch = async () => ({ ok: true, status: 200, json: async () => [{ sync_key: 'default', data: ledger(2), updated_at: '2026-12-23T00:00:00Z' }] });
+  check('a ledger created under another name after ' + label + ' is found without a reload', await resolve() === 'default');
+}
+
 /* an unreadable table must not change the name either */
 {
   const sb = driftSandbox(null, { cloudCfg: { supabaseSyncKey: 'main' } });
@@ -1219,9 +1228,22 @@ const ledger = (n) => ({ _meta: { recordCount: n }, entries: n ? [{ id: 'e1' }] 
   const sb = driftSandbox([]);
   sb.__cloud = null;                      /* no ledger in the cloud */
   sb.__payload = { tag: 'starter', entries: [], parties: [], categories: [{ id: 'c1' }] };
-  await runD(sb, 'd.nsFullPush(true)');
+  const effects = [];
+  sb.cloudCfg.githubBackupEnabled = true;
+  sb.aymGitHubBackup = async () => { effects.push('github backup'); };
+  sb.aymBroadcastLiveSync = () => { effects.push('broadcast'); };
+  sb.nsNoteSynced = () => { effects.push('last synced'); };
+  sb.nsBaseSave = () => { effects.push('base snapshot'); };
+  sb.nsPendingClear = () => { sb.__pendingCleared = true; };
+  sb.nsNoteEmptyCloud = () => { sb.__emptyNoted = true; };
+  sb.setSyncStatus = (state) => { sb.__status = state; };
+  const pushed = await runD(sb, 'd.nsFullPush(true)');
   check('an empty device leaves an empty cloud slot empty instead of publishing its starter data',
     sb.__puts.length === 0 && sb.__log.some((l) => /પુશ ટાળ્યો/.test(l)));
+  check('…and a push that wrote nothing records nothing as synced and never empties the GitHub backup (' + effects.join(', ') + ')',
+    effects.length === 0 && sb.__status === 'idle');
+  check('…while the queue is released and nothing is left to retry',
+    pushed === true && sb.nsSyncBusy === false && sb.__pendingCleared === true && sb.__emptyNoted === true);
 }
 {
   const sb = driftSandbox([]);
