@@ -30,7 +30,8 @@ new vm.Script(fs.readFileSync('site/push-notify.js', 'utf8'));
 const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
-const dataCheckUi = html.slice(html.indexOf('window.aymRunDataCheck = function () {'), html.indexOf('window.aymClearLog = function ()'));
+const bugfixJs=fs.readFileSync('site/modules/aym-bugfix-pack.js','utf8');
+const dataCheckUi = bugfixJs.slice(bugfixJs.indexOf('window.aymRunDataCheck = function () {'), bugfixJs.indexOf('window.aymClearLog = function ()'));
 assert.ok(dataCheckUi.length > 0, 'data-check and diagnostic-log UI functions must exist');
 assert.ok(!/\.style\.(?:display|background|color|border)\s*=/.test(dataCheckUi), 'diagnostic UI state must use classes, not runtime style mutations');
 assert.ok(html.includes('class="aym-data-check-box is-hidden"') && html.includes('class="aym-error-log-box is-hidden"'), 'diagnostic panels must start hidden through a class');
@@ -264,7 +265,7 @@ for (const syncedFile of ['index.html', 'sw.js', 'party-cloud.js', 'party-reques
     `root ${syncedFile} must stay in sync with site/${syncedFile}`
   );
 }
-assert.ok(html.includes('window.aymServerFetch='), 'cross-origin and same-origin server API helper must be present');
+assert.ok(bugfixJs.includes('window.aymServerFetch='), 'cross-origin and same-origin server API helper must be present');
 assert.ok(html.includes("'/functions/v1/entry-sms'"), 'Supabase Entry SMS Edge Function integration must be present');
 assert.ok(html.includes('id="loginRegisterPartyLink"'), 'Party login must display Mobile-First Party Registration link');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /\/functions\/v1\/party-mobile-registration/, 'Party registration script must call party-mobile-registration Edge Function');
@@ -401,9 +402,9 @@ assert.ok(html.includes('<div id="aymBackupActionRow"') && pageCss.includes('bod
   'the Settings → Data backup/restore buttons are hidden for Party');
 assert.ok(html.includes('id="aymBackupAdminOnlyNote"') && pageCss.includes('body.ns-party #aymBackupAdminOnlyNote{display:block!important}'),
   'and that card tells the Party user why instead of looking broken');
-assert.ok(html.includes('    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) return;\n    if (last && Date.now() - last < 7 * DAY) return;'),
+assert.ok(bugfixJs.includes('    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) return;\n    if (last && Date.now() - last < 7 * DAY) return;'),
   'the 7-day backup nag must stop on a Party device');
-assert.ok(html.includes("btns[0].onclick = null;"), 'the storage-full banner must not offer a backup button to Party');
+assert.ok(bugfixJs.includes("btns[0].onclick = null;"), 'the storage-full banner must not offer a backup button to Party');
 const partyGrid = tnSrc.slice(tnSrc.indexOf('  function nsPartyTasksSync(role){'), tnSrc.indexOf('  var nsHomeGridSig ='));
 for (const leak of ['cloudBackup', 'cloudRestore', 'aymOpenBackupDetailsModal', "sidebarAction('backup')"])
   assert.ok(!partyGrid.includes(leak), 'the Party home grid must not reference ' + leak);
@@ -662,7 +663,7 @@ assert.ok(tnSrc.includes("if (emailOtp) emailOtp.classList.add('is-hidden')") &&
   'obsolete login OTP links must use class-based visibility by login mode');
 assert.ok(tnSrc.includes("if (!me) { btn.classList.add('is-hidden'); return; }") && html.includes("btn.classList.remove('is-hidden');"),
   'linked-Party account switcher visibility must use the shared hidden class');
-assert.ok(tnSrc.includes("box.className = 'aympl-hint is-hidden';") && html.includes("box.classList.remove('is-hidden');") && !html.includes("box.style.display = 'block'"),
+assert.ok(tnSrc.includes("box.className = 'aympl-hint is-hidden';") && bugfixJs.includes("box.classList.remove('is-hidden');") && !html.includes("box.style.display = 'block'"),
   'duplicate-mobile hint visibility must use the shared hidden class');
 assert.ok(pageCss.includes('.is-viewer-hidden{display:none!important}') && html.includes("b.classList.toggle('is-viewer-hidden', viewer && !protectedView)") && !html.includes("b.style.display = 'none'"),
   'viewer-only action visibility must use a dedicated CSS class without inline display');

@@ -50,7 +50,7 @@ function assert(condition, message) { if (!condition) throw new Error(message); 
 
 function between(startMark, endMark) {
   /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19). */
-  const PAGE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
+  const PAGE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-bugfix-pack.js'), 'utf8');
   const i = PAGE.indexOf(startMark);
   assert(i >= 0, 'start anchor missing from site/index.html: ' + startMark.slice(0, 60));
   const j = PAGE.indexOf(endMark, i);

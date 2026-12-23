@@ -78,7 +78,7 @@ check('no Devanagari glyph inside a Gujarati word', () => {
   return 0;
 });
 check('OTP digit class keeps Gujarati + Devanagari + Arabic ranges', () => {
-  const m = SRC.match(/if \(!\/\[([^\]]*)\]\/\.test\(e\.data\)\) return;/);
+  const m = read(path.join(ROOT, 'site/modules/aym-bugfix-pack.js')).match(/if \(!\/\[([^\]]*)\]\/\.test\(e\.data\)\) return;/);
   if (!m) throw new Error('OTP paste filter not found');
   const cls = m[1];
   if (!/[\u0AE6]-[\u0AEF]/.test(cls)) throw new Error('Gujarati digit range missing');
