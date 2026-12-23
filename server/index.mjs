@@ -153,7 +153,7 @@ const VALID_DATA_KEY = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/;
    Kept in step with site/index.html by tools/csp-policy.test.cjs. */
 export const CONTENT_SECURITY_POLICY =
   "default-src 'self'; " + "script-src 'self'; " +
-  "style-src 'self' 'unsafe-inline'; " + "img-src 'self' data: blob:; " +
+  "style-src 'self'; " + "img-src 'self' data: blob:; " +
   "font-src 'self' data:; " + "connect-src 'self' https: wss:; " +
   "object-src 'none'; " + "base-uri 'self'; " +
   "form-action 'self'";

@@ -767,10 +767,14 @@ check('the Party login overlay keeps its own contrast, focus ring and touch targ
   const js = fs.readFileSync(path.join(ROOT, 'site', 'party-mobile-email-login.js'), 'utf8');
   const root = fs.readFileSync(path.join(ROOT, 'party-mobile-email-login.js'), 'utf8');
   assert(js === root, 'root and site copies of the Party login file must match byte for byte');
-  assert(/font-family:var\(--font,system-ui,sans-serif\)/.test(js), 'the overlay should ride the app font stack with a system fallback');
-  assert(/:focus-visible\{outline:2px solid/.test(js), 'the overlay must keep a visible focus ring');
-  assert(/min-height:44px/.test(js), 'the overlay inputs and buttons must stay thumb-sized');
-  assert(!/border:1px solid #cbd8d1/.test(js), 'that field border was ~1.4:1 on the card — it must stay on var(--line-input,…)');
+  /* J10: the overlay CSS ships as modules/party-mobile-email-login.css — the
+     style checks read js + css so a rule that moved to the file still counts. */
+  const css = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'party-mobile-email-login.css'), 'utf8');
+  const src = js + css;
+  assert(/font-family:var\(--font,system-ui,sans-serif\)/.test(src), 'the overlay should ride the app font stack with a system fallback');
+  assert(/:focus-visible\{outline:2px solid/.test(src), 'the overlay must keep a visible focus ring');
+  assert(/min-height:44px/.test(src), 'the overlay inputs and buttons must stay thumb-sized');
+  assert(!/border:1px solid #cbd8d1/.test(src), 'that field border was ~1.4:1 on the card — it must stay on var(--line-input,…)');
 });
 
 /* 12 ----------------------------------------------------------------- */

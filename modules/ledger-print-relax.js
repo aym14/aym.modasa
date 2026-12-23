@@ -62,7 +62,9 @@
     for(var i=0;i<changed.length;i++){
       var rec=changed[i];
       if(!rec.el)continue;
-      if(rec.style){rec.el.setAttribute('style',rec.style);}else{rec.el.removeAttribute('style');}
+      /* J10: restore through the CSSOM (cssText), not setAttribute('style') —
+         style-src no longer allows style attributes to be set that way. */
+      if(rec.style){rec.el.style.cssText=rec.style;}else{rec.el.removeAttribute('style');}
     }
     changed=[];
     unmarkDialogs();

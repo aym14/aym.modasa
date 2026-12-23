@@ -652,7 +652,7 @@ const presentationJs=fs.readFileSync('site/modules/presentation-navigation.js','
      (monolith extraction slice 17): assert the wiring, then check the page +
      module — the same content set the single html source had. */
   assert.match(pageCss,/<script id="aym-dist-fixpack" src=".\/modules\/aym-dist-fixpack.js">/);
-  const distFixSrc = html + '\n' + fs.readFileSync('site/modules/aym-dist-fixpack.js','utf8');
+  const distFixSrc = html + '\n' + fs.readFileSync('site/modules/aym-dist-fixpack.js','utf8') + '\n' + fs.readFileSync('site/modules/aym-dist-fixpack.css','utf8');
   assert.match(distFixSrc, /\.aym-pa-open-module-action\{display:flex;justify-content:flex-end;margin-bottom:8px;\}/);
   assert.equal((paLedgerDetailRenderer.match(/class="aym-pa-table__empty-cell"/g)||[]).length,2);
   assert.match(distFixSrc, /\.aym-pa-table__empty-cell\{text-align:center;padding:16px;\}/);

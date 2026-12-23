@@ -1,7 +1,7 @@
 {
   "version": 5,
   "status": "step-2-strict",
-  "summary": "The page now ENFORCES a strict Content-Security-Policy: script-src is 'self' plus one sha256 hash per inline block — no 'unsafe-inline', no 'unsafe-eval'. All three blockers are closed (eval, inline blocks, inline event handlers). Shipped identically as the first <meta> in <head> and as a real response header from the self-hosted server. What is left is 'unsafe-inline' in style-src only.",
+  "summary": "The page now ENFORCES a strict Content-Security-Policy: script-src is 'self' plus one sha256 hash per inline block — no 'unsafe-inline', no 'unsafe-eval'. All three blockers are closed (eval, inline blocks, inline event handlers). Shipped identically as the first <meta> in <head> and as a real response header from the self-hosted server. style-src is 'self' too since J10: every runtime style injection moved to a shipped stylesheet (modules/aym-dist-fixpack.css, party-requests.css, party-mobile-email-login.css), the dynamic @page rule goes in through the CSSOM, and style attributes are only ever restored via cssText.",
   "why_this_file_exists": "A missing CSP is the single largest mitigation gap in this app: the ledger holds member names, addresses, mobile numbers and loan balances, and this page is the only gate to them. A CSP is what turns 'an injected string ran' into 'the browser refused to run it'.",
   "blockers": [],
   "checked_and_clean": [
@@ -17,8 +17,7 @@
       "'self'"
     ],
     "style-src": [
-      "'self'",
-      "'unsafe-inline'"
+      "'self'"
     ],
     "img-src": [
       "'self'",
@@ -48,7 +47,7 @@
     ]
   },
   "target_policy_notes": [
-    "style-src keeps 'unsafe-inline' because the app sets inline style attributes; that is a far smaller hole than unsafe-inline for scripts and can be removed later.",
+    "style-src is 'self' only since J10 — runtime styles live in shipped stylesheets; CSSOM (el.style.x) stays available and is not gated by CSP.",
     "script-src has NO 'unsafe-inline' and NO 'unsafe-eval' — that is the whole point of removing the blockers, and it is now the shipped policy.",
     "frame-ancestors 'none' cannot be set from <meta> (the browser ignores it there) — it is listed only for the server header, which can carry it.",
     "connect-src is per-deployment: substitute the real Supabase project origin and drop the wildcard where possible."
@@ -160,8 +159,7 @@
       "zero executable inline script blocks — every script ships as an external module (modules/*.js), so script-src needs no per-block digests"
     ],
     "style-src": [
-      "'self'",
-      "'unsafe-inline'"
+      "'self'"
     ],
     "img-src": [
       "'self'",
@@ -207,7 +205,7 @@
     "_note": "Each of these downgrades silently under a strict policy. tools/csp-runtime.test.cjs drives the real page with a simulated CSP and fails if one of them regresses.",
     "window.open_print_preview": "PDF export opens a blank window (jsPDF does `window.open()` then `document.write()` of its own stylesheet and script). A no-`allow-popups` sandbox would kill PDF export, so the policy must not sandbox the opener.",
     "dynamic_script_element": "index.html creates one <script src> element at runtime (the self-repair fallback). A src-based element is allowed by 'self'/hash rules; inline content would not be, and none is used.",
-    "inline_style_attributes": "The app sets style= attributes and creates <style> text at runtime, which is why style-src keeps 'unsafe-inline'. Removing it is a later task.",
+    "inline_style_attributes": "Resolved in J10: no runtime style= writes and no runtime <style> elements remain — static injections ship as modules/*.css files, the dynamic @page rule is inserted via the CSSOM into ledger-print-styles.css, and print-relax restores snapshots through cssText. style-src is 'self' only.",
     "blob_and_data_urls": "17 createObjectURL calls (PDF/QR/backup downloads) and data: font/images: img-src needs data: and blob:."
   },
   "script_hashes": {
@@ -218,8 +216,8 @@
   },
   "step2_policy": {
     "_note": "The policy that is now shipped, for the record. tools/csp-policy.test.cjs compares the meta tag and the server header against each other and against `script_hashes`.",
-    "enforced": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'",
-    "why_style_still_permissive": "The app writes style=\"…\" attributes at runtime (positioning, widths, colour tokens). style-src 'unsafe-inline' is a much smaller exposure than script-src, and removing it means moving every inline style to classes — a separate task.",
+    "enforced": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'",
+    "why_style_still_permissive": "Resolved in J10: the app no longer writes style= attributes or injects <style> elements at runtime, so style-src ships 'self' only. What remains is CSSOM styling (el.style.x = …), which CSP does not gate.",
     "why_connect_src_is_wide": "connect-src allows 'self' https: wss: because the SMS 'Custom gateway' URL and self-hosted Server URL are typed in by an Admin, and Supabase Realtime opens a secure WebSocket (wss://) for instant cross-device sync.",
     "what_would_break_if_a_hash_went_missing": "That block would not run: the page would still open (the boot logo and the shell are separate blocks) but the feature in it would be silently dead. tools/csp-hashes.test.cjs fails first."
   }

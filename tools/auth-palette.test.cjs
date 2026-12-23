@@ -22,6 +22,8 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
 const partyAuth = fs.readFileSync(path.join(ROOT, 'site', 'party-mobile-email-login.js'), 'utf8');
+/* J10: the dialog's CSS ships as a file now — rule checks read js + css together. */
+const partyAuthCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'party-mobile-email-login.css'), 'utf8');
 const failures = [];
 
 function fail(message) { failures.push(message); }
@@ -124,9 +126,9 @@ try {
 
 /* Stable dialog accents use CSS classes, including stateful success feedback. */
 if (!/class="link party-login-email-door" data-email-door/.test(partyAuth)) fail('email sign-in link is not class-based');
-if (!/button\.link\.party-login-email-door\{padding-left:0\}/.test(partyAuth)) fail('email sign-in link padding rule is missing');
+if (!/button\.link\.party-login-email-door\{padding-left:0\}/.test(partyAuth + partyAuthCss)) fail('email sign-in link padding rule is missing');
 if (/data-email-door style=/.test(partyAuth)) fail('email sign-in link still has inline style');
-if (!/\.error\.is-success\{color:#087f70\}/.test(partyAuth)) fail('success feedback class color is missing');
+if (!/\.error\.is-success\{color:#087f70\}/.test(partyAuth + partyAuthCss)) fail('success feedback class color is missing');
 if (!/el\.classList\.toggle\('is-success',!!isSuccess\)/.test(partyAuth)) fail('success feedback state is not switched with a class');
 if (/el\.style\.color/.test(partyAuth)) fail('feedback still changes color inline');
 

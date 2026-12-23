@@ -12,7 +12,8 @@
  *   1. બધા ઇનલાઇન બ્લોક ચાલ્યા (LedgerRuntime, i18n, નેવિગેશન, ચેતવણી બન્યાં).
  *   2. દરેક hash ખરેખર એક ચાલતા બ્લોક સાથે મેળ ખાય (એક પણ વધારાનું નહીં).
  *   3. કોઈ બ્લોક ગતિશીલ રીતે ઇનલાઇન સ્ક્રિપ્ટ બનાવતું નથી (એ hash વગર ચાલશે નહીં).
- *   4. style-src 'unsafe-inline' જરૂરી છે — એપ style= attribute વાપરે છે (એટલે એ કાઢી ન શકાય).
+ *   4. style-src 'unsafe-inline' વગર ચાલે — એપમાં runtime style= / <style> injection નથી
+ *      (J10), ને એ વાત અહીં ચકાસાય છે (html + દરેક shipped non-vendor js file).
  *
  * Run: node tools/csp-runtime.test.cjs          (jsdom જોઈએ)
  */
@@ -64,14 +65,37 @@ check('એપ ગતિશીલ રીતે ઇનલાઇન સ્ક્ર
   }
 });
 
-check("style-src માં 'unsafe-inline' જરૂરી છે — એપ style= વાપરે છે", () => {
+check("style-src 'unsafe-inline' નથી — J10 પછી એપ runtime style injection વાપરતી નથી", () => {
   const d = /content=(?:"([^"]*)"|'([^']*)')/i.exec(
     /<meta\s+http-equiv=["']Content-Security-Policy["']\s+content=(?:"[^"]*"|'[^']*')/i.exec(html)[0])[1];
   const styleSrc = (d.split(';').find((p) => /^\s*style-src/.test(p)) || '');
-  const usesInlineStyle = /(?:style=|\.style\.|setAttribute\(\s*['"]style)/.test(html);
-  if (usesInlineStyle && !/unsafe-inline/.test(styleSrc)) {
-    throw new Error("એપ style= વાપરે છે પણ style-src માં 'unsafe-inline' નથી — બધું સ્વરૂપ તૂટી જશે");
+  if (/unsafe-inline/.test(styleSrc)) {
+    throw new Error("style-src માં 'unsafe-inline' છે — J10 પછી એ જરૂરી નથી, કાઢી નાખો");
   }
+  /* comments strip: a note that SAYS setAttribute('style') is not a usage. */
+  const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
+  if (/\sstyle\s*=\s*["']/.test(strip(html))) {
+    throw new Error('markup માં style= attribute છે — style-src strict હેઠળ એ block થશે');
+  }
+  const jsFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.js'))
+    .map((f) => path.join(ROOT, f))
+    .concat(fs.readdirSync(path.join(ROOT, 'modules'))
+      .filter((f) => f.endsWith('.js') && !f.startsWith('vendor-'))
+      .map((f) => path.join(ROOT, 'modules', f)));
+  for (const f of jsFiles) {
+    const src = strip(fs.readFileSync(f, 'utf8'));
+    const rel = path.relative(ROOT, f);
+    if (/setAttribute\(\s*['"]style/.test(src)) {
+      throw new Error(rel + " setAttribute('style') વાપરે છે — CSSOM (el.style.x / cssText) વાપરો");
+    }
+    if (/createElement\(\s*['"]style['"]/.test(src)) {
+      throw new Error(rel + ' runtime <style> બનાવે છે — file માં મોકલો (J10)');
+    }
+    if (/['"]<style>/.test(src)) {
+      throw new Error(rel + ' innerHTML માં <style> મોકલે છે — file માં મોકલો (J10)');
+    }
+  }
+  return "style-src 'self', " + jsFiles.length + ' shipped js files clean';
 });
 
 /* ------------------------------------------------------------------ runtime */

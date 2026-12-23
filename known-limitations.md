@@ -11,7 +11,6 @@ already fixed, nor be erased by deleting the row.
 
 | # | Limitation | Where | Why it is accepted for now | Real fix | Owner | Reviewed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **`style-src` still needs `'unsafe-inline'`.** Scripts are strict now (0 sha256 hashes — J6 moved the last executable inline block out of the file, so `script-src 'self'` alone; no `'unsafe-inline'`, no `'unsafe-eval'`), but the app writes `style="…"` attributes at runtime, so the style rule stays open. | `site/index.html`, `site/csp-policy.json`, `server/index.mjs` | An injected style attribute can move or hide a control; it cannot run code, read the ledger or send anything — the threat that mattered (script execution) is closed. | Move the runtime styles to classes or CSS custom properties set from a stylesheet the page ships, then drop `'unsafe-inline'` from `style-src`. | aym14 | 2026-11-30 |
 | 11 | **Custom SMS is sent directly from the browser to an Admin-configured gateway.** The URL must be absolute HTTPS, embedded credentials are rejected, and redirects fail; the current CSP permits HTTPS destinations broadly rather than requiring a separate per-host entry. | `index.html` / `site/index.html` (`sendSmsTo`), `site/csp-policy.json` | The Admin chooses the destination, so the browser cannot establish whether that HTTPS gateway is trustworthy; this flow should only be enabled for a gateway the Admin controls. | Move gateway credentials and delivery to a server-side endpoint with an explicit destination allowlist; keep rejecting non-HTTPS URLs and redirects. | aym14 | 2026-12-09 |
 | 2 | **Rate limits are per Edge Function instance.** Each cold start has its own counter. | `supabase/functions/_shared/http.ts` | Supabase Auth enforces its own global limit on OTP and password grants; this throttle is a second, cheaper layer. | A counter table (`attempts(key, window_start, count)`) bumped by a `SECURITY DEFINER` function, or Supabase's built-in rate-limit config. | aym14 | 2026-11-30 |
 | 3 | **Party refresh tokens are stored in tab-scoped `sessionStorage`, which is still readable by scripts running on the same origin.** New writes use `sessionStorage`; legacy values found in `localStorage` are migrated and removed. | `index.html` (`phoneAuthWrite` / `phoneAuthRead`), `party-mobile-email-login.js` (`partyAuthWrite` / `partyAuthRead`) | The hosted PWA has no server session that can hold an HttpOnly cookie, and the Party flow must support offline behavior. | Where deployment permits, move to a server-held HttpOnly session; otherwise keep the current fail-closed tab-scoped storage and minimize token lifetime. | aym14 | 2026-12-09 |
@@ -56,6 +55,21 @@ already fixed, nor be erased by deleting the row.
   `modules/aym-base.css`, and check 13 keeps every icon link file-based),
   `tools/csp-hashes.test.cjs` (0/0), `tools/auth-palette.test.cjs` (inlines every
   `<link … href="./modules/*.css">` back for its computed-style checks).
+
+* **`style-src` is strict (J10).** `'unsafe-inline'` left `style-src` the way it left
+  `script-src`: the runtime style writers became shipped files — `modules/aym-dist-fixpack.css`,
+  `modules/party-requests.css` and `modules/party-mobile-email-login.css` hold what
+  `injectCss()`, `addStyle()`, `uxStyle()`, `overlayCss()` and `ensureChooserStyle()` used to
+  inject (23,385 B, linked at the end of the cascade); the one genuinely dynamic rule — `@page`
+  per paper size — is inserted through the CSSOM into the shipped `ledger-print-styles.css`
+  sheet (`insertRule`/`deleteRule`, which CSP does not gate); print-relax restores its snapshots
+  via `cssText` instead of `setAttribute('style')`; and the PDF export's `<style>` never
+  counted — that HTML is a shared/downloaded file, not a rendered document. `style-src 'self'`
+  now ships in the meta, the server header and `csp-policy.json` alike.
+  Guards: `tools/csp-runtime.test.cjs` (style-src must be `'self'`, and no shipped non-vendor
+  js may write `style=` or build a `<style>` element), `tools/party-form-ux.test.cjs` (the
+  rules ship linked), `tools/mobile-compatibility.test.cjs` (every `inset:0` keeps its four
+  side fallbacks — the moved overlay rules now carry them).
 
 ## Not a limitation any more (fixed 2026-11-30, v1.2.129)
 

@@ -99,10 +99,12 @@ check('every application says where it has reached', () => {
 /* ---- the signature ---- */
 
 check('the borrower can sign with a finger', () => {
+  /* J10: the pad's CSS ships as modules/party-requests.css — rule checks read js + css. */
+  const requestsAll = requests + read('modules/party-requests.css');
   assert(/function openSignaturePad\(/.test(requests), 'no pad');
   assert(/pointerdown/.test(requests) && /pointermove/.test(requests), 'the pad does not draw');
-  assert(/touch-action:none/.test(requests), 'the page would scroll while signing');
-  assert(/#lfApplicantDeclarationSection \.loan-sign-box/.test(requests), 'the pad is not attached to the borrower\'s box');
+  assert(/touch-action:none/.test(requestsAll), 'the page would scroll while signing');
+  assert(/#lfApplicantDeclarationSection \.loan-sign-box/.test(requestsAll), 'the pad is not attached to the borrower\'s box');
   return 'canvas → strokes';
 });
 

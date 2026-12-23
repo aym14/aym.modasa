@@ -166,11 +166,13 @@ check('request feedback colors use semantic classes instead of inline styles', (
   }
 });
 
-check('the styles are injected once, from this file', () => {
-  assert(/aymPartyFormUxStyle/.test(requests), 'the style block has no id');
-  assert(/getElementById\('aymPartyFormUxStyle'\)/.test(requests), 'the style block is not guarded against a second copy');
-  assert(!/lf-draft-banner\s*\{/.test(html), 'the CSS must live in party-requests.js, not in an inline block');
-  return 'one style block';
+check('the styles ship as a linked stylesheet, not a runtime injection (J10)', () => {
+  assert(/href="\.\/modules\/party-requests\.css"/.test(html), 'modules/party-requests.css must be linked from the page');
+  const css = read('site/modules/party-requests.css');
+  assert(css.includes('.lf-steps{') && css.includes('.lf-draft-banner{'), 'the loan-form UX rules must live in modules/party-requests.css');
+  assert(!/createElement\(\s*['"]style['"]\s*\)/.test(requests), 'party-requests.js must not inject <style> at runtime');
+  assert(!/lf-draft-banner\s*\{/.test(html), 'the CSS must not come back as an inline block');
+  return 'one linked stylesheet';
 });
 
 if (failures) {

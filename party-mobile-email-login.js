@@ -89,10 +89,7 @@
   function retranslate(root){
     try{if(typeof window.aymRetranslate==='function')window.aymRetranslate(root||document.getElementById(overlayId));}catch(_){}
   }
-  function overlayCss(){
-    var s='#'+overlayId;
-    return '<style>'+s+'{position:fixed;inset:0;z-index:2147483000;background:#10201f99;display:grid;place-items:center;padding:16px;font-size:15px;font-family:var(--font,system-ui,sans-serif);line-height:1.55;color:#24332f}'+s+' .card{box-sizing:border-box;width:min(480px,100%);max-height:92vh;overflow-y:auto;background:var(--white,#f7faf8);border:1px solid var(--line-soft,rgba(0,0,0,.09));border-radius:var(--radius,18px);padding:22px;box-shadow:var(--elev-3,0 18px 44px -10px rgba(0,0,0,.45))}'+s+' h2{margin:0 0 8px;font-size:1.22rem}'+s+' p{line-height:1.5;color:#5b6b64;margin:6px 0}'+s+' label{display:block;font-weight:700;margin:11px 0 5px;font-size:14px}'+s+' input,'+s+' textarea{box-sizing:border-box;width:100%;padding:11px 12px;min-height:44px;border:1px solid var(--line-input,#75908a);border-radius:var(--radius-sm,10px);background:var(--white,#fff);font:inherit;transition:border-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1)}'+s+' textarea{min-height:66px;resize:vertical}'+s+' .actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;align-items:center}'+s+' button{border:0;border-radius:var(--radius-sm,10px);padding:11px 15px;min-height:44px;font-weight:750;cursor:pointer;background:#087f70;color:white;font:inherit;touch-action:manipulation;transition:background-color .17s cubic-bezier(.2,.7,.3,1),box-shadow .17s cubic-bezier(.2,.7,.3,1),transform .17s cubic-bezier(.2,.7,.3,1)}'+s+' button.secondary{background:#e7eeea;color:#263b34}'+s+' button.link{background:transparent;color:#04665a;text-decoration:underline;padding:6px 4px;font-size:14px}'+s+' button.link.party-login-email-door{padding-left:0}'+s+' button:disabled{opacity:.55;cursor:wait;box-shadow:none;transform:none;filter:saturate(.55)}'+s+' .error{color:#a33131;min-height:1.4em;margin-top:8px;overflow-wrap:anywhere;font-weight:600}'+s+' .error.is-success{color:#087f70}'+s+' .note{font-size:13px}'+s+' .step-pill{display:inline-block;background:#e0f2ef;color:#065f53;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}'+s+' .verified-box{background:#e6f6f3;border:1px solid #b3e2d9;color:#0b5d51;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:700;margin:8px 0}'+s+' button:hover{background:#067063}'+s+' button.secondary:hover{background:#d9e6e0}'+s+' button.link:hover{color:#035148;text-decoration:none}'+s+' button:active{transform:translateY(1px) scale(.99)}'+s+' input:focus,'+s+' textarea:focus{outline:none;border-color:#087f70;box-shadow:0 0 0 3px rgba(8,127,112,.16)}'+s+' button:focus-visible,'+s+' input:focus-visible,'+s+' textarea:focus-visible,'+s+' a:focus-visible{outline:2px solid #087f70;outline-offset:2px}@media (hover:hover){'+s+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(4,80,70,.26)}}@media (prefers-reduced-motion:reduce){'+s+' button,'+s+' button:hover,'+s+' input,'+s+' textarea{transition:none !important;transform:none !important}}'+RESET_CSS+ACTION_CSS+REG_CSS+'</style>';
-  }
+  
   /* દરેક પગથિયે ફક્ત એનાં જ બટન (v1.2.183 — વિકલ્પ D).
      કાર્ડમાં ચારેય બટન હંમેશા DOM માં રહે, પણ `.actions` માં દેખાય ફક્ત ત્રણ:
      ડાબે “બંધ કરો”, વચ્ચે એ પગથિયાનું એક ગૌણ વિકલ્પ (લિંક તરીકે), નીચે પૂરી પહોળાઈમાં
@@ -158,7 +155,7 @@
   function shell(prefill){
     remove();
     var r=document.createElement('div');r.id=overlayId;
-    r.innerHTML=overlayCss()+'<section class="card" role="dialog" aria-modal="true"><div class="step-wrap"></div><h2>મોબાઇલથી Party Login</h2><div class="fields"><p class="note">નોંધાયેલ મોબાઇલ અને Party પાસવર્ડથી લોગિન કરો. પાસવર્ડ Admin accountથી અલગ છે.</p><label for="aymMobile">મોબાઇલ નંબર</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 અંકનો નંબર" value="'+esc(prefill)+'"><label for="aymPartyPassword">Party પાસવર્ડ</label><input id="aymPartyPassword" type="password" autocomplete="current-password" placeholder="તમારો Party પાસવર્ડ"></div><div class="error" aria-live="polite"></div><div class="actions"><button type="button" class="secondary" data-cancel>બંધ કરો</button><button type="button" class="link" data-action="reg" data-reg>નવું રજિસ્ટ્રેશન</button><button type="button" class="link" data-action="set" data-set>પાસવર્ડ ભૂલાયો?</button><button type="button" data-main>લોગિન કરો</button></div></section>';
+    r.innerHTML='<section class="card" role="dialog" aria-modal="true"><div class="step-wrap"></div><h2>મોબાઇલથી Party Login</h2><div class="fields"><p class="note">નોંધાયેલ મોબાઇલ અને Party પાસવર્ડથી લોગિન કરો. પાસવર્ડ Admin accountથી અલગ છે.</p><label for="aymMobile">મોબાઇલ નંબર</label><input id="aymMobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 અંકનો નંબર" value="'+esc(prefill)+'"><label for="aymPartyPassword">Party પાસવર્ડ</label><input id="aymPartyPassword" type="password" autocomplete="current-password" placeholder="તમારો Party પાસવર્ડ"></div><div class="error" aria-live="polite"></div><div class="actions"><button type="button" class="secondary" data-cancel>બંધ કરો</button><button type="button" class="link" data-action="reg" data-reg>નવું રજિસ્ટ્રેશન</button><button type="button" class="link" data-action="set" data-set>પાસવર્ડ ભૂલાયો?</button><button type="button" data-main>લોગિન કરો</button></div></section>';
     /* મોબાઇલ નંબર જ Partyની ઓળખ છે — એટલે ડિફૉલ્ટ દરવાજો મોબાઇલ + પાસવર્ડ. ઈમેલ
        ફક્ત તે Party માટે જરૂરી છે જે પોતાનો પાસવર્ડ ભૂલી ગયો હોય. */
     r.querySelector('h2').textContent='મોબાઇલથી Party Login';
@@ -190,7 +187,7 @@
     var card=root.querySelector('.card');if(!card)return;
     remove();
     var r=document.createElement('div');r.id=overlayId;
-    r.innerHTML=overlayCss()+'<section class="card" role="dialog" aria-modal="true">'+
+    r.innerHTML='<section class="card" role="dialog" aria-modal="true">'+
       '<div class="step-wrap"></div><h2>ઈમેલથી Party Login</h2>'+
       '<div class="fields">'+
       '<p class="note">જૂના ખાતામાં ઈમેલ નોંધાયેલો હોય તો એ ઈમેલ અને Party પાસવર્ડ લખો. Admin loginથી આ પાસવર્ડ અલગ છે.</p>'+
@@ -401,12 +398,7 @@
     var c=state.config||await cfg();state.config=c;
     return postJson(c.url+'/functions/v1/party-mobile-registration',{'apikey':c.key,'Content-Type':'application/json'},body);
   }
-  function ensureChooserStyle(){
-    if(document.getElementById('aymPickListStyle'))return;
-    var style=document.createElement('style');style.id='aymPickListStyle';
-    style.textContent='.aym-pick-list{display:flex;flex-direction:column;gap:8px;margin:10px 0}.aym-pick-list button{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;width:100%;padding:11px 13px;border:1.5px solid #cbd8d1;border-radius:11px;background:#fff;color:#123;font:inherit;cursor:pointer}.aym-pick-list button:hover{border-color:#087f70;background:#f2faf7}.aym-pick-list button b{font-size:.95rem}.aym-pick-list button span{font-size:.78rem;color:#5b6b64}';
-    document.head.appendChild(style);
-  }
+  
   function showError(root,message,isSuccess){
     var el=root.querySelector('.error');
     if(!el)return;
@@ -713,7 +705,6 @@
         (c.registered?'<span>એકાઉન્ટ પહેલેથી બનેલું છે — પસંદ કરો તો લોગિન કરવાનું કહેશે</span>':'')+
       '</button>';
     }).join('');
-    ensureChooserStyle();
     root.querySelector('.fields').innerHTML=
       '<p class="note">+91 '+esc(mobile)+' આ નંબર એક કરતા વધુ પાર્ટી રેકોર્ડમાં છે. નીચેમાંથી તમારો પોતાનો રેકોર્ડ પસંદ કરો — પછી એ રેકોર્ડના ઈમેલ પર OTP જશે.</p>'+
       '<div class="aym-pick-list">'+rows+'</div>';

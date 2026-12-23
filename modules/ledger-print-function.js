@@ -433,6 +433,18 @@
      are added as well so that no device/browser stylesheet can win. */
   var parkedChrome=[];
   var parkedBodyText=[];
+  /* J10: the @page rule is computed per paper size, so it cannot ship as a
+     static file — but style-src no longer allows a runtime <style> element.
+     It goes into the shipped ledger-print-styles.css sheet via the CSSOM
+     (insertRule/deleteRule), which CSP does not gate. */
+  var activePageIdx=-1;
+  function activePageSheet(){
+    for(var i=0;i<document.styleSheets.length;i++){
+      var sh=document.styleSheets[i];
+      if(sh.href && sh.href.indexOf('ledger-print-styles.css')>=0) return sh;
+    }
+    return null;
+  }
   function syncActivePageRule(root){
     try{
       var cl=root && root.classList;
@@ -443,19 +455,18 @@
       var sizeDecl=(isA5?'A5':'A4')+' '+(isLand?'landscape':'portrait');
       var marginDecl=isCompactLoan?'9mm 9mm 10mm':(isA5?'7mm':(isLand?'8mm':'9mm 9mm 13mm'));
       var pageNumCss=isNum?(' @bottom-center { content: counter(page) " / " counter(pages); font-family: Arial, sans-serif; font-size: '+(isA5?'7.5pt':'8pt')+'; color: #56616a; }'):'';
-      var st=document.getElementById('aymActivePageRule');
-      if(!st){
-        st=document.createElement('style');
-        st.id='aymActivePageRule';
-        (document.head || document.documentElement).appendChild(st);
-      }
-      st.textContent='@page { size: '+sizeDecl+'; margin: '+marginDecl+';'+pageNumCss+' }';
+      var sheet=activePageSheet();
+      if(!sheet) return;
+      if(activePageIdx>=0){ try{ sheet.deleteRule(activePageIdx); }catch(e){} activePageIdx=-1; }
+      activePageIdx=sheet.cssRules.length;
+      sheet.insertRule('@page { size: '+sizeDecl+'; margin: '+marginDecl+';'+pageNumCss+' }', activePageIdx);
     }catch(e){}
   }
   function clearActivePageRule(){
     try{
-      var st=document.getElementById('aymActivePageRule');
-      if(st && st.parentNode) st.parentNode.removeChild(st);
+      var sheet=activePageSheet();
+      if(sheet && activePageIdx>=0){ try{ sheet.deleteRule(activePageIdx); }catch(e){} }
+      activePageIdx=-1;
     }catch(e){}
   }
   function isolatePrintRoot(root){
