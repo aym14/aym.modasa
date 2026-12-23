@@ -9,6 +9,12 @@
 - Still deliberately pending: deleting `style-src 'unsafe-inline'` and narrowing `connect-src`. The static page alone has hundreds of style attributes plus runtime-created style blocks, so hash conversion needs a browser-enforced style regression; custom SMS gateway and self-hosted URLs are user-configurable, so an allowlist/proxy design must come first. Neither directive is weakened or changed in this pass.
 - The remaining multi-hundred-KB app/core scripts have not yet been extracted; only the self-contained vendor payload has been split. Do not treat this as completion of the monolith refactor.
 
+## Progress (2026-12-20)
+
+- `style-src 'unsafe-inline'` **કાઢી નાખ્યું** (J10): static markup માં પહેલેથી0 style attributes હતાં — અસલી writers હતાં પાંચ runtime `<style>` injections (`injectCss`, `addStyle`, `uxStyle`, `overlayCss`, `ensureChooserStyle`) + એક `setAttribute('style')` restore. એ બધું shipped `modules/*.css` files માં (23,385 B); dynamic `@page` rule CSSOM `insertRule` થી shipped `ledger-print-styles.css` sheet માં; restore `cssText` થી. `style-src 'self'` — meta + server header + `csp-policy.json` ત્રણેય surfaces પર same. Guards: `tools/csp-runtime.test.cjs` (inverse check + shipped-js scan), `tools/party-form-ux.test.cjs`, `tools/mobile-compatibility.test.cjs`. Browser screenshot comparison એ atેરે નહીં — jsdom runtime + full suite + e2e walkthrough વડે verify કરાયું.
+- Monolith extraction **પૂર્ણ** (J1–J9): inline scripts → files (J1–J6, executable inline `<script>` = 0), inline `<style>` layers → `modules/*.css` (J7), data-URI icons → `icons/*` (J8), dead id hooks removed (J9). `index.html` **2,156,118 B → 187,149 B (−91.3%)**.
+- હજી pending: `connect-src` narrow કરવું — custom SMS gateway અને self-hosted URLs user-configurable છે, એટલે allowlist/proxy design પહેલાં જોઈએ (એ change થયું નથી).
+
 ## Baseline / હાલનું gate
 
 - `npm ci`
