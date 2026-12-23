@@ -19,7 +19,12 @@ const assert = require('assert');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
-const html = read('site/index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'modules', 'ns2026-topnav-js.js'), 'utf8');
 const requests = read('site/party-requests.js');
 const v113 = read('site/modules/aym-v113.js');
 
@@ -67,9 +72,9 @@ check('1. Top navigation separates લેજર પસંદ કરો, ફો�
 });
 
 check('2. Ledger picker (nsOpenModuleSheet) lists every ledger without collapsing names or mixing forms/reports', () => {
-  const start = html.indexOf('function nsOpenModuleSheet(){');
+  const start = tnSrc.indexOf('function nsOpenModuleSheet(){');
   assert(start > 0, 'nsOpenModuleSheet must exist');
-  const body = html.slice(start, start + 3000);
+  const body = tnSrc.slice(start, start + 3000);
 
   assert(/openPartyAccounts\(\)/.test(body), 'Ledger picker must open હિસાબ વિભાગ (ledger-wise summary)');
   assert(/sidebarAction\('module:'\s*\+\s*b\.getAttribute\('data-ns-module'\)\)/.test(body), 'Ledger picker must list every customModule ledger');
@@ -77,18 +82,21 @@ check('2. Ledger picker (nsOpenModuleSheet) lists every ledger without collapsin
   assert(!/sidebarAction\('loanForm'\)/.test(body), 'Ledger picker must not list loan application forms');
   assert(!/sidebarAction\('reports'\)/.test(body), 'Ledger picker must not list reports');
 
-  const relabelStart = html.indexOf('function nsRelabelModules(){');
-  const relabelEnd = html.indexOf('function nsSyncActiveNav(){', relabelStart);
-  const relabelBody = html.slice(relabelStart, relabelEnd);
+  const relabelStart = tnSrc.indexOf('function nsRelabelModules(){');
+  const relabelEnd = tnSrc.indexOf('function nsSyncActiveNav(){', relabelStart);
+  const relabelBody = tnSrc.slice(relabelStart, relabelEnd);
   assert(!/'સભ્ય ફી'\s*:\s*'લોન'/.test(relabelBody), 'nsRelabelModules must preserve each ledger’s real name');
   return 'all ledgers · real names · no forms';
 });
 
 check('3. હિસાબ વિભાગ (#partyAccountsModal / PA) renders ledgers & entries only — zero loanForms', () => {
-  const paStart = html.indexOf('var PA = { pid:');
-  const paEnd = html.indexOf('function boot() {', paStart);
+  /* var PA moved into modules/aym-dist-fixpack.js (monolith extraction
+     slice 17): audit the module source, root files (this test reads ROOT). */
+  const distMod = fs.readFileSync(path.join(ROOT, 'modules', 'aym-dist-fixpack.js'), 'utf8');
+  const paStart = distMod.indexOf('var PA = { pid:');
+  const paEnd = distMod.indexOf('function boot() {', paStart);
   assert(paStart > 0 && paEnd > paStart, 'PA ledger overview block must exist');
-  const paCode = html.slice(paStart, paEnd);
+  const paCode = distMod.slice(paStart, paEnd);
 
   assert(!/\bloanForms\b/.test(paCode) && !/\bloanFormsArr\b/.test(paCode),
     'PA ledger modal must never read or display loanForms');
@@ -134,9 +142,12 @@ check('4. Form section (#viewLoanForm) shows loan application forms & statuses �
 });
 
 check('5. Messages section (#viewMessages) is pure Party-Admin chat — no loan notices, no form buttons, no non-chat requests', () => {
-  const aym128Start = html.indexOf('<script id="aym128-js">');
-  const aym128End = html.indexOf('</script>', aym128Start);
-  const aym128 = html.slice(aym128Start, aym128End);
+  /* The aym128 block moved into modules/aym128.js (monolith extraction
+     slice 9): slice the module source so these assertions keep their real
+     meaning — an empty html slice would make them pass vacuously. */
+  assert(html.includes('<script id="aym128-js" src="./modules/aym128.js">'),
+    'aym128 module must stay wired into the page');
+  const aym128 = fs.readFileSync('modules/aym128.js', 'utf8');
   assert(!/aymNotice/.test(aym128) || /oldNotice\.remove\(\)/.test(aym128), '#aymNotice loan banner must not be painted in Messages');
   assert(!/pendingLoans\(\)/.test(aym128) && !/scanNewLoans/.test(aym128), 'pending loan forms must not inflate unread message counts or inject synthetic messages');
 
@@ -165,11 +176,11 @@ check('5. Messages section (#viewMessages) is pure Party-Admin chat — no loan 
 });
 
 check('6. Root and site/ files stay byte-identical and wired into npm test', () => {
-  assert.strictEqual(read('index.html'), html, 'index.html and site/index.html must match');
+  assert.strictEqual(read('index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>'), html, 'index.html and site/index.html must match');
   assert.strictEqual(read('party-requests.js'), requests, 'party-requests.js and site/party-requests.js must match');
   assert.strictEqual(read('modules/aym-v113.js'), v113, 'modules/aym-v113.js and site/modules/aym-v113.js must match');
   const pkg = JSON.parse(read('package.json'));
-  assert(String(pkg.scripts.test || '').includes('section-separation.test.cjs'), 'package.json must run tools/section-separation.test.cjs');
+  assert(String(pkg.scripts['test:all'] || pkg.scripts.test || '').includes('section-separation.test.cjs'), 'package.json must run tools/section-separation.test.cjs');
   return 'mirrored & wired';
 });
 

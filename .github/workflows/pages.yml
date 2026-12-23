@@ -28,11 +28,32 @@ jobs:
         run: npm test
       # `npm test` is static greps — it cannot see a login page that never finishes booting,
       # which is exactly how v1.2.124 shipped a frozen card, and it cannot see a CSP-blocked asset
-      # failing silently.  Those two probes need jsdom, the ONLY dev dependency, declared in
-      # package.json so its version lives in one place.  A hang prints nothing, hence `timeout`.
+      # failing silently.  The probes below need jsdom, embedded-postgres and deno — the three
+      # dev dependencies, all declared in package.json so their versions live in one place.
+      # A hang prints nothing, hence `timeout`.
       - name: Browser probes (boot + asset fallback)
         run: |
           timeout 180 npm run test:boot
+      # The self-hosting jsdom walkthrough drives the real page through a full
+      # session (sign-in, ledger writes, sign-out) and fails on any runtime
+      # error; `npm test` alone never executes the page. Needs jsdom, hence
+      # its own step; a hang prints nothing, hence `timeout`.
+      - name: End-to-end walkthrough (jsdom)
+        run: timeout 120 npm run test:e2e
+      # Edge Functions are TypeScript only Deno can run, and nothing else in CI
+      # type-checked them — a type error could ship to `supabase functions deploy`.
+      # All their imports are relative (../_shared/*), so the check needs no network;
+      # deno comes from the lockfile-pinned dev dependency, not a downloaded script.
+      - name: Type-check Edge Functions (deno)
+        run: timeout 120 npm run test:types
+      # `npm test` never executes SQL, and SQL is where this ledger's multi-tenant
+      # boundary lives: RLS policies and SECURITY DEFINER functions in
+      # supabase/migrations/.  This step boots a throwaway PostgreSQL (the same
+      # major version Supabase runs), applies all 43 migrations in order and runs
+      # supabase/tests/*.sql against them — a migration that no longer applies on
+      # a fresh database, or a policy regression, fails here.  See tools/db-tests.cjs.
+      - name: "SQL tests (real PostgreSQL: migrations + RLS)"
+        run: timeout 300 npm run test:db
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

@@ -4,13 +4,18 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const root = require('node:path').resolve(__dirname, '..');
 const html = fs.readFileSync(`${root}/index.html`, 'utf8');
+/* AYM PartyOnboard block moved into modules/aympoScript.js (monolith
+   extraction slice 20): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync(`${root}/modules/aympoScript.js`, 'utf8');
 const cloud = fs.readFileSync(`${root}/party-cloud.js`, 'utf8');
 const login = fs.readFileSync(`${root}/party-mobile-email-login.js`, 'utf8');
-for (const [name, source] of [['main auth', html], ['Party cloud', cloud], ['Party login', login]]) {
+for (const [name, source] of [['main auth', tnSrc], ['Party cloud', cloud], ['Party login', login]]) {
   assert.match(source, /sessionStorage\.setItem\([^\n]*(?:aym_phone_auth_v1|PARTY_AUTH_KEY|PHONE_AUTH_KEY)/, `${name}: session is saved in tab-scoped storage`);
   assert.match(source, /localStorage\.removeItem\([^\n]*(?:aym_phone_auth_v1|PARTY_AUTH_KEY|PHONE_AUTH_KEY)/, `${name}: legacy persistent token is removed`);
 }
-assert.match(html, /function phoneAuthRead\(\)[\s\S]*?sessionStorage\.getItem\(PHONE_AUTH_KEY\)[\s\S]*?localStorage\.getItem\(PHONE_AUTH_KEY\)/, 'main auth migrates legacy session only after checking tab storage');
+assert.match(tnSrc, /function phoneAuthRead\(\)[\s\S]*?sessionStorage\.getItem\(PHONE_AUTH_KEY\)[\s\S]*?localStorage\.getItem\(PHONE_AUTH_KEY\)/, 'main auth migrates legacy session only after checking tab storage');
 assert.match(cloud, /function partyAuthRead\(\)[\s\S]*?sessionStorage\.getItem\(PARTY_AUTH_KEY\)[\s\S]*?localStorage\.getItem\(PARTY_AUTH_KEY\)/, 'Party cloud migrates legacy session only after checking tab storage');
 assert.doesNotMatch(cloud, /localStorage\.setItem\([^\n]*aym_phone_auth_v1/, 'Party cloud never persists its auth payload');
 assert.doesNotMatch(login, /localStorage\.setItem\([^\n]*aym_phone_auth_v1/, 'Party login never persists its auth payload');
@@ -18,16 +23,16 @@ const limitations = fs.readFileSync(`${root}/known-limitations.md`, 'utf8');
 assert.match(limitations, /Party refresh tokens are stored in tab-scoped `sessionStorage`/,
   'the known-limitations ledger must describe current Party token storage, not the removed localStorage behavior');
 assert.match(cloud, /window\.aymPartyAuthRead=partyAuthRead/, 'shared cloud consumers read the same Party session');
-assert.match(html, /window\.aymPhoneAuthRead=phoneAuthRead/, 'page boot consumers read the tab-scoped session');
-const smsPartyLogin = html.slice(html.indexOf('function loginWithPhoneCandidate(candidate)'), html.indexOf('function stepLoginOtp(prefill)'));
+assert.match(tnSrc, /window\.aymPhoneAuthRead=phoneAuthRead/, 'page boot consumers read the tab-scoped session');
+const smsPartyLogin = tnSrc.slice(tnSrc.indexOf('function loginWithPhoneCandidate(candidate)'), tnSrc.indexOf('function stepLoginOtp(prefill)'));
 assert.match(smsPartyLogin, /window\.aymPartyReadOnlyCloud = true;[\s\S]*savePhoneAuthSession\(true\)[\s\S]*loginAs\(user, 'SMS OTP'\);[\s\S]*Party persisted session read-back did not match[\s\S]*close\(\);/, 'SMS Party login keeps the OTP panel visible until active and persisted session read-backs succeed');
 assert.match(smsPartyLogin, /call\('persistAll'\)!==true/, 'SMS Party login must abort when ledger persistence fails');
-const cloudLogin = html.slice(html.indexOf('function loginAs(u, via)'), html.indexOf('function stepForgot(prefill)'));
+const cloudLogin = tnSrc.slice(tnSrc.indexOf('function loginAs(u, via)'), tnSrc.indexOf('function stepForgot(prefill)'));
 assert.match(cloudLogin, /var initAppNow = G\('initApp'\);[\s\S]*initAppNow\(\);[\s\S]*u\.role === 'party'[\s\S]*viewPartyDashboard[\s\S]*classList\.add\('active'\)[\s\S]*updatePartyDashboard[\s\S]*catch \(bootError\)[\s\S]*updatePartyDashboard/, 'Party login reasserts its dashboard after successful startup and recovers if startup throws');
 assert.match(cloudLogin, /\[0, 250\]\.forEach[\s\S]*activeSession\.role !== 'party'[\s\S]*appRoot\.classList\.remove\('is-hidden'\)[\s\S]*loginRoot\.classList\.add\('is-hidden'\)[\s\S]*dashboard\.classList\.add\('active'\)/, 'Party dashboard is reasserted after mobile browsers finish delayed startup work using shared visibility classes');
 assert.match(cloudLogin, /immediatePartyDash\.classList\.add\('active'\)[\s\S]*requestAnimationFrame\(schedulePartyInit\)[\s\S]*if \(af && p && !\(u\.role === 'party' && window\.aymPartyReadOnlyCloud\)\)/, 'the Party home gets a paint opportunity before legacy startup/table rendering');
-const cloudAdoption = html.slice(html.indexOf('function commitPartyCloud(row,auth,config,tx)'), html.indexOf('function adoptPartyCloud(row,auth)'));
-assert.match(html, /adoptPartyRow: function\(row,auth,config\)\{\s*return adoptPartyCloud\(row,auth,config\);/, 'the public adoption API must use the transactional commit');
+const cloudAdoption = tnSrc.slice(tnSrc.indexOf('function commitPartyCloud(row,auth,config,tx)'), tnSrc.indexOf('function adoptPartyCloud(row,auth)'));
+assert.match(tnSrc, /adoptPartyRow: function\(row,auth,config\)\{\s*return adoptPartyCloud\(row,auth,config\);/, 'the public adoption API must use the transactional commit');
 assert.match(cloudAdoption, /loginAs\(user,'Email Cloud'\);[\s\S]*Party active session read-back did not match[\s\S]*close\(\);/, 'the verified-email dialog stays open until the active Party session read-back succeeds');
 assert.match(cloudAdoption, /setTimeout\(function\(\)[\s\S]*refreshPartyViews\(\);[\s\S]*\},250\)/, 'secondary Party panels are refreshed after login yields to the browser');
 assert.doesNotMatch(cloudLogin, /call\('initApp'\)/, 'Party login never routes dashboard startup through the swallow-errors compatibility bridge');
@@ -38,12 +43,12 @@ class Store {
   setItem(key, value) { this.data.set(key, String(value)); }
   removeItem(key) { this.data.delete(key); }
 }
-const start = html.indexOf("  var PHONE_AUTH_KEY = 'aym_phone_auth_v1';");
-const end = html.indexOf('  function loginLang()', start);
+const start = tnSrc.indexOf("  var PHONE_AUTH_KEY = 'aym_phone_auth_v1';");
+const end = tnSrc.indexOf('  function loginLang()', start);
 assert.ok(start >= 0 && end > start, 'main Party auth storage helpers are present');
 function helpers(local, tab) {
   const context = { localStorage: local, sessionStorage: tab, window: {} };
-  vm.runInNewContext(`${html.slice(start, end)}\nglobalThis.api={read:phoneAuthRead,write:phoneAuthWrite,remove:phoneAuthRemove};`, context);
+  vm.runInNewContext(`${tnSrc.slice(start, end)}\nglobalThis.api={read:phoneAuthRead,write:phoneAuthWrite,remove:phoneAuthRemove};`, context);
   return context.api;
 }
 const oldToken = { refresh_token: 'legacy-refresh', portal: true };

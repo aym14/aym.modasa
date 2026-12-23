@@ -35,14 +35,35 @@ async function dispatchSms(to: { digits: string; mobile10: string }, message: st
   }
 
   if (provider === 'webhook') {
-    if (!/^https?:\/\//i.test(webhookUrl)) return { ok: false, error: 'sms_provider_not_configured', status: 503 };
+    /* Same rules as the self-hosted server (server/index.mjs dispatchSms):
+     * HTTPS only, no credentials embedded in the URL, never follow a redirect
+     * (a redirect would carry X-Webhook-Secret and the message body to a
+     * destination the operator never configured), and a hard timeout so a hung
+     * gateway cannot hold the function open. An invalid destination is reported
+     * before anything is dialled. */
+    let webhook: URL;
+    try {
+      webhook = new URL(webhookUrl);
+    } catch (_) {
+      return { ok: false, error: 'sms_provider_not_configured', status: 503 };
+    }
+    if (webhook.protocol !== 'https:' || webhook.username || webhook.password) {
+      return { ok: false, error: 'sms_provider_not_configured', status: 503 };
+    }
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (webhookSecret) headers['X-Webhook-Secret'] = webhookSecret;
-    const resp = await fetch(webhookUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ to: '+' + (to.digits.length === 10 ? '91' + to.mobile10 : to.digits), mobile: to.mobile10, message, sender: msg91Sender }),
-    });
+    let resp: Response;
+    try {
+      resp = await fetch(webhook.toString(), {
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(10_000),
+        headers,
+        body: JSON.stringify({ to: '+' + (to.digits.length === 10 ? '91' + to.mobile10 : to.digits), mobile: to.mobile10, message, sender: msg91Sender }),
+      });
+    } catch (_) {
+      return { ok: false, error: 'sms_gateway_failed', status: 502 };
+    }
     if (!resp.ok) return { ok: false, error: 'sms_gateway_failed', status: 502 };
     return { ok: true, provider: 'webhook' };
   }

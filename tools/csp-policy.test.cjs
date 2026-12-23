@@ -75,6 +75,13 @@ check('દરેક જરૂરી directive હાજર છે', () => {
   if (!d['connect-src'].some((v) => v === 'wss:' || /^wss:\/\//.test(v))) {
     throw new Error('connect-src માં wss: જોઈએ — નહીં તો Supabase Realtime (તરત સિંક) બ્રાઉઝર બ્લોક કરી દેશે');
   }
+  /* Decision A (2026-12-20): connect-src stays scheme-based. The Supabase URL,
+     the SMS webhook (custom option) and the self-hosted server URL are
+     Admin-configurable free text, so https: must remain — a host allowlist
+     would break them on static hosting. */
+  if (!d['connect-src'].some((v) => v === 'https:')) {
+    throw new Error("connect-src માં https: જોઈએ — Admin-configurable endpoints (custom SMS webhook, custom Supabase, self-hosted server) break થશે");
+  }
 });
 
 check("'unsafe-inline' ને hash સાથે ભેગું નથી (બ્રાઉઝર એ વખતે hash વાપરે)", () => {

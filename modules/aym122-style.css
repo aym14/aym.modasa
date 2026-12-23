@@ -1,0 +1,27 @@
+
+body.ns-party:not(.ns-can-add-entry) #wsDockAdd,
+body.ns-viewer:not(.ns-can-add-entry) #wsDockAdd{display:none!important}
+
+/* ===== v1.2.2 — મોબાઇલ અને લેન્ડસ્કેપ સુધારા ===== */
+@media (max-width: 640px){
+  body.ns2026 .entry-modal-footer{position:sticky;bottom:0;z-index:8;background:#fff;
+    box-shadow:0 -10px 22px -14px rgba(8,40,40,.5);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  body.ns2026 .entry-modal-body{padding-bottom:4px}
+  .ws-mobile-nav button,#wsDock button{min-height:52px}
+  .ws-tile small{font-size:12px!important;line-height:1.35}
+  .summary-item,.badge,.ve-cat{font-size:12px!important}
+  .hint,.no-data{font-size:12px!important}
+  #wsDock,.ws-mobile-nav{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  .header-actions button,.header-actions a{min-width:44px;min-height:44px}
+}
+@media (max-height: 520px){
+  #wsDock{--dock-h:56px}
+  #wsDock button,.ws-mobile-nav button{min-height:44px;font-size:10.5px;padding-top:4px;padding-bottom:4px}
+  #wsDock i,.ws-mobile-nav i{font-size:1.05rem}
+  .header{min-height:48px;padding-top:4px;padding-bottom:4px}
+  body.ns2026 .entry-modal-body{padding-top:6px}
+  body.ns2026 .modal-overlay .modal{padding-top:10px}
+}
+@media (min-width:641px) and (max-width:1023px){
+  .ws-mobile-nav button{min-height:50px}
+}

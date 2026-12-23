@@ -127,10 +127,12 @@ check('push-send does not follow redirects when delivering', () => {
 
 check('custom SMS gateways require HTTPS and reject redirects', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const start = html.indexOf("if (c.provider === 'custom') {");
-  const end = html.indexOf("if (c.provider === 'msg91') {", start);
+/* AYM PartyOnboard block moved into modules/aympoScript.js (slice 20). */
+const poSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'modules', 'aympoScript.js'), 'utf8');
+  const start = poSrc.indexOf("if (c.provider === 'custom') {");
+  const end = poSrc.indexOf("if (c.provider === 'msg91') {", start);
   assert(start >= 0 && end > start, 'custom SMS provider block was not found');
-  const source = html.slice(start, end);
+  const source = poSrc.slice(start, end);
   assert(/new URL\(String\(c\.url \|\| ''\)\)/.test(source), 'custom gateway must be parsed as an absolute URL');
   assert(/gateway\.protocol !== 'https:'/.test(source), 'custom gateway must reject non-HTTPS schemes');
   assert(/gateway\.username \|\| gateway\.password/.test(source), 'custom gateway must reject embedded credentials');
@@ -212,7 +214,7 @@ check('package.json, the app, the service worker and the version chip agree', ()
   const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'site', 'sw.js'), 'utf8');
 
-  assert(new RegExp("var APP = \\{ version: '" + version.replace(/\./g, '\\.') + "'").test(html),
+assert(new RegExp("var APP = \\{ version: '" + version.replace(/\./g, '\\.') + "'").test(fs.readFileSync('site/modules/aym-update-system.js', 'utf8')),
     'APP.version in site/index.html does not match package.json (' + version + ')');
   assert(new RegExp('"version": "' + version.replace(/\./g, '\\.') + '"').test(html),
     'the aymVersionJson block does not match package.json (' + version + ')');

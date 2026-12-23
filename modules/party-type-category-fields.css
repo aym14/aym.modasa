@@ -1,0 +1,8 @@
+
+.party-default-row{display:flex;gap:6px;align-items:center;width:100%;flex-wrap:wrap}
+.party-default-row>*{flex:1 1 130px;min-width:0}
+.party-category-picker{display:flex;gap:7px;align-items:stretch}
+.party-category-picker select{flex:1 1 auto;min-width:0}
+.party-category-picker button{white-space:nowrap;min-height:38px}
+#quickPartyModal .form-group select{width:100%;min-height:40px;padding:8px 10px;border:1.5px solid var(--gray-200);border-radius:8px;background:var(--gray-50);font:inherit}
+@media(max-width:600px){.party-category-picker{flex-wrap:wrap}.party-category-picker button{width:100%}.party-default-row>*{flex-basis:100%}}

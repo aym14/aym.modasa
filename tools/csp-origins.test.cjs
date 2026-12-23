@@ -27,7 +27,8 @@ const ROOT = path.resolve(__dirname, '..');
 const SITE = path.join(ROOT, 'site');
 const POLICY = path.join(SITE, 'csp-policy.json');
 
-const files = ['index.html', 'sw.js', ...fs.readdirSync(SITE).filter((f) => f.endsWith('.js'))];
+const files = ['index.html', 'sw.js', ...fs.readdirSync(SITE).filter((f) => f.endsWith('.js')),
+  ...fs.readdirSync(path.join(SITE, 'modules')).filter((f) => f.endsWith('.js')).map((f) => 'modules/' + f)];
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
 /* જે origin કોઈ ચોક્કસ નિર્દેશમાં જાય છે, એ દરેક અહીં ભેગું થાય. */
@@ -121,18 +122,22 @@ check('યાદીમાંનું દરેક origin કોડમાં ખ
 });
 
 check('font-src ખાલી છે, કારણ કે બધા ફોન્ટ ફાઇલમાં જ છે', () => {
+  /* J7: the inline @font-face layers moved into modules/*.css — scan the page
+     the way the browser sees it: html plus every stylesheet it links. */
   const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
-  const faces = html.match(/@font-face/g) || [];
+  const page = html + '\n' + fs.readdirSync(path.join(SITE, 'modules')).filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(SITE, 'modules', f), 'utf8')).join('\n');
+  const faces = page.match(/@font-face/g) || [];
   if (faces.length < 5) throw new Error('@font-face મળ્યાં જ નહીં — આ ચેક નકામો બન્યો, એને ઠીક કરો');
   /* અંદર જ ફોન્ટ ધરાવતો એક નિયમ તો હોવો જોઈએ — નહીં તો નીચેનો ચેક કંઈ ચકાસતો જ નથી. */
-  if (!/@font-face[^@]{0,4000}?url\(\s*['"]?data:/i.test(html)) {
+  if (!/@font-face[^@]{0,4000}?url\(\s*['"]?data:/i.test(page)) {
     throw new Error('એક પણ @font-face માં data: ફોન્ટ મળ્યો નહીં — ચેક કંઈ ચકાસી શકતો નથી');
   }
   /* નોંધ: એક @font-face નો બ્લોક ~૯૭ ૦૦૦ અક્ષરનો છે (base64 ફોન્ટ અંદર જ છે), એટલે
      સાદો /@font-face\{[^}]*\}/ પકડતો નથી. એટલે નિયમને '@font-face' પર કાપીએ અને
      દરેક ટુકડાને પહેલા '}' સુધી લઈએ (base64 માં '}' આવતું નથી). */
   const external = [];
-  for (const seg of html.split('@font-face').slice(1)) {
+  for (const seg of page.split('@font-face').slice(1)) {
     const close = seg.indexOf('}');
     const rule = close === -1 ? seg : seg.slice(0, close);
     for (const u of rule.matchAll(/url\(\s*['"]?([^'")]+)/g)) {
@@ -145,8 +150,10 @@ check('font-src ખાલી છે, કારણ કે બધા ફોન્�
 
 check('યુઝર-કોન્ફિગર SMS ગેટવે અલગ નોંધાયેલો છે (ને ફક્ત ત્યાં જ)', () => {
   const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  /* Custom gateway path moved into modules/aympoScript.js (slice 20). */
+  const poSrc = html + '\n' + fs.readFileSync(path.join(SITE, 'modules', 'aympoScript.js'), 'utf8');
   /* Custom gateway નું URL કન્ફિગમાંથી આવે છે — એટલે એ connect-src ની સ્થિર યાદીમાં હોઈ જ ન શકે. */
-  if (!/c\.provider\s*===\s*'custom'/.test(html)) throw new Error("કસ્ટમ SMS ગેટવેનો રસ્તો મળ્યો નહીં — બદલાયો હોય તો આ ચેક સુધારો");
+  if (!/c\.provider\s*===\s*'custom'/.test(poSrc)) throw new Error("કસ્ટમ SMS ગેટવેનો રસ્તો મળ્યો નહીં — બદલાયો હોય તો આ ચેક સુધારો");
   if (!/_connect_src_user_configured/.test(JSON.stringify(listed))) {
     throw new Error('policy ફાઇલમાં યુઝર-કોન્ફિગર રસ્તાની નોંધ ખોવાઈ ગઈ — CSP સમયે એ ભૂલવાય જ નહીં');
   }

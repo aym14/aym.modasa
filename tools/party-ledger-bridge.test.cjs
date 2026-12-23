@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(root, 'site/modules/registry.js'), 'utf8') + '</script>');
 const requests = fs.readFileSync(path.join(root, 'site/party-requests.js'), 'utf8');
 
 let passed = 0, failed = 0;

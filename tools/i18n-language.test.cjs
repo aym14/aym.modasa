@@ -30,11 +30,16 @@ const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
-const appCode = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
+/* Definitions move into extracted modules (login-language-qr first), so scan
+   every site module alongside the page — same pattern as csp-handlers. */
+const appCode = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules'))
+  .filter((f) => f.endsWith('.js') || f.endsWith('.css'))
+  .map((f) => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8'))
+  .join('\n');
 /* CSP પછી markup પર `onclick=` નહીં — કોડ ટોચના AYM_HANDLERS ટેબલમાં છે. એટલે
    "આ બટન શું કરે છે" પૂછવા આ સાધન વાપરીએ (જૂનું સ્વરૂપ પણ સમજે છે). */
 const handlers = require('./html-handlers.cjs');
-const table = handlers.handlersTable(html);
+const table = handlers.handlersTable(html + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 
 const GU = /[\u0A80-\u0AFF]/;   /* Gujarati script */
 const DEV = /[\u0900-\u097F]/;  /* Devanagari script */
@@ -448,7 +453,7 @@ check('the distribution module falls back to the app dictionary', () => {
 check('the login screen copy stays dictionary-driven', () => {
   const keys = html.match(/data-aym-login-copy="([a-zA-Z]+)"/g) || [];
   assert(keys.length >= 10, 'expected at least 10 data-aym-login-copy slots, found ' + keys.length);
-  assert(/window\.aymLoginCopy\s*\?/.test(html), 'login markup must fall back through window.aymLoginCopy');
+  assert(/window\.aymLoginCopy\s*\?/.test(appCode), 'login markup must fall back through window.aymLoginCopy');
 });
 
 check('the appearance + language cards leak no Gujarati in English mode', () => {

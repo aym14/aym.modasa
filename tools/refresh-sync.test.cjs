@@ -28,7 +28,12 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
 
 const START = '  /* ---------- "ક્લાઉડ સાથે વાત થઈ નથી" સ્પષ્ટ કહો ----------';
 const END = '  async function nsAutoPullCheck(forceFull){';
@@ -40,11 +45,11 @@ function check(name, fn) { checks.push({ name, fn }); }
 function assert(condition, message) { if (!condition) throw new Error(message); }
 
 function extractSyncBlock() {
-  const start = html.indexOf(START);
+  const start = tnSrc.indexOf(START);
   if (start < 0) throw new Error('the boot-sync block is missing from site/index.html');
-  const end = html.indexOf(END, start);
+  const end = tnSrc.indexOf(END, start);
   if (end < 0) throw new Error('the boot-sync block has no end anchor');
-  const slice = html.slice(start, end);
+  const slice = tnSrc.slice(start, end);
   for (const must of ['async function nsBootPull()', 'async function nsFullPull(force, quiet)',
                       'function nsSetCloudAttention(state, detail)', 'async function nsPeekCloudNeedsPull()',
                       "'aymSyncAttention'", "window.aymRefreshLatestNow"])
@@ -281,16 +286,16 @@ check('a successful sync clears the notice again', async () => {
  * ------------------------------------------------------------------ */
 
 check('refresh / bfcache / tab-return all re-arm the boot pull', () => {
-  assert(/if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/.test(html),
+  assert(/if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/.test(tnSrc),
     'a page open must schedule the boot pull right away');
-  assert(html.includes("else setTimeout(nsBootPull, 250);"), 'a DOMContentLoaded that already happened must not lose the pull');
-  assert(html.includes("window.addEventListener('pageshow', function(ev){"), 'bfcache restore (back button) must re-arm the pull');
+  assert(tnSrc.includes("else setTimeout(nsBootPull, 250);"), 'a DOMContentLoaded that already happened must not lose the pull');
+  assert(tnSrc.includes("window.addEventListener('pageshow', function(ev){"), 'bfcache restore (back button) must re-arm the pull');
   /* only a restored page needs the re-arm. Both handlers now route a Party phone
      entering the portal to the party-entry read first (its own poll compares portal
      stamps that say nothing about the ledger), and fall back to the boot pull. */
-  assert(/if \(ev && ev\.persisted\) \{ nsBootArm\(\); setTimeout\(function\(\)\{ if \(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\); \}, 120\); \}/.test(html),
+  assert(/if \(ev && ev\.persisted\) \{ nsBootArm\(\); setTimeout\(function\(\)\{ if \(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\); \}, 120\); \}/.test(tnSrc),
     'only a restored page needs the re-arm');
-  assert(html.includes('if (nsBootPullDone) nsAutoPullCheck(false); else if (nsPartyEntering()) nsPartyEnterPull(); else nsBootPull();'),
+  assert(tnSrc.includes('if (nsBootPullDone) nsAutoPullCheck(false); else if (nsPartyEntering()) nsPartyEnterPull(); else nsBootPull();'),
     'returning to a hidden-at-boot tab finishes the boot pull');
   assert(!/nsAutoPullCheck\(false\); else if \(nsPartyEntering\(\)\) nsBootPull\(\);/.test(html),
     'a Party phone entering must not take the Admin boot pull it would refuse');
@@ -299,7 +304,7 @@ check('refresh / bfcache / tab-return all re-arm the boot pull', () => {
 
 check('the ledger read takes the newest row and the Party device stays quiet', () => {
   assert(html.includes("&order=updated_at.desc&limit=1'"), 'supabaseFetchRow must read the newest row for the slot');
-  assert(/if \(!nsAdminOn\(\)\) \{ nsBootPullDone = true; return false; \}/.test(html),
+  assert(/if \(!nsAdminOn\(\)\) \{ nsBootPullDone = true; return false; \}/.test(tnSrc),
     'Party devices keep their own projection poll; the forced boot pull is Admin-side');
 });
 

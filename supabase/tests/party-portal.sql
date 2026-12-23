@@ -1,14 +1,22 @@
--- Run in SQL Editor as project owner. All sample data is rolled back.
+-- Self-contained isolation test: runs in CI via `npm run test:db`, or paste it
+-- into the SQL Editor as project owner. It creates its own confirmed Auth user
+-- and rolls every sample row back.
 begin;
 do $$
-declare org uuid; subject uuid; subject_email text;
+declare org uuid; subject_user uuid; subject_email text;
 begin
- select id,lower(email) into subject,subject_email from auth.users where email_confirmed_at is not null order by created_at desc limit 1;
- if subject is null then raise exception 'The test email must be verified first'; end if;
+ -- Self-contained fixture: one confirmed Auth user created inside this
+ -- transaction, so the trailing rollback removes it. The script used to pick
+ -- whatever confirmed user already existed (and failed on a fresh database
+ -- with 'The test email must be verified first'), which is why it could never
+ -- run in CI.
+ insert into auth.users (id, email, email_confirmed_at, created_at, updated_at)
+ values (gen_random_uuid(), 'aym-portal-test@example.invalid', now(), now(), now())
+ returning id, lower(email) into subject_user, subject_email;
  insert into public.aym_organizations(name) values ('AYM isolation test - rollback only') returning id into org;
  perform set_config('aym.test_org',org::text,true);
- perform set_config('request.jwt.claim.sub',subject::text,true);
- perform set_config('request.jwt.claims',jsonb_build_object('sub',subject,'role','authenticated')::text,true);
+ perform set_config('request.jwt.claim.sub',subject_user::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',subject_user,'role','authenticated')::text,true);
  insert into public.aym_cloud_ledger_snapshots(organization_id,sync_key,data) values(org,'isolation-test',
  replace($fixture${
   "parties":[
@@ -47,7 +55,7 @@ begin
  -- The projection policy trusts a confirmed Auth email plus an active Party
  -- membership, so the fixture must grant that membership to the test user.
  insert into public.aym_org_members(organization_id,auth_user_id,role,party_ref,is_active)
- values(org,subject,'party','own-party',true)
+ values(org,subject_user,'party','own-party',true)
  on conflict (organization_id,auth_user_id) do update
    set role = excluded.role, party_ref = excluded.party_ref, is_active = true;
 end $$;

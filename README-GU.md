@@ -1,4 +1,7 @@
-# AYM Smart Ledger v1.2.84
+# AYM Smart Ledger — ગુજરાતી README
+
+> હાલનું વર્ઝન [`package.json`](package.json) માં છે (ઇતિહાસ: [`CHANGELOG.md`](CHANGELOG.md));
+> આ ફાઇલમાં જૂના વર્ઝનના નંબર ફક્ત એ ફેરફારની ઓળખ તરીકે છે, હાલના દાવા તરીકે નહીં.
 
 Settings → Cloud Syncમાં Supabase મુખ્ય ledger provider છે. Admin email પર OTP મંગાવી તે ચકાસ્યા પછી જ સક્રિય organization Adminને access મળે છે. Party login/OTP તેની અલગ પ્રક્રિયા છે. અન્ય trusted Admin devices માટે દરેક device પર Supabase Auth sign-in જરૂરી છે.
 

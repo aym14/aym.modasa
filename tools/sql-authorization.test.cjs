@@ -329,10 +329,15 @@ check('the registration asks for a birth date, and only a real one', () => {
   assert(/'birthDate', to_char\(p_birth_date,'YYYY-MM-DD'\)/.test(sql), 'the ledger party object carries it as birthDate');
   assert(/grant execute on function public\.aym_register_party_by_invite\(text,text,text,text,text,text,date\) to authenticated/.test(sql),
     'execute is granted to authenticated only');
-  const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
-  assert(/id="aympoBirth"|'aympoBirth'/.test(html), 'the form asks for it');
-  assert(/function validBirth\(value\)/.test(html) && /if\(!validBirth\(birth\)\)return err/.test(html), 'and refuses a typo in Gujarati before sending');
-  assert(/p_birth_date:profile\.birthDate\|\|null/.test(html), 'the RPC body carries the field');
+  const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
+/* AYM PartyOnboard block moved into modules/aympoScript.js (monolith
+   extraction slice 20): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aympoScript.js'), 'utf8');
+  assert(/id="aympoBirth"|'aympoBirth'/.test(tnSrc), 'the form asks for it');
+  assert(/function validBirth\(value\)/.test(tnSrc) && /if\(!validBirth\(birth\)\)return err/.test(tnSrc), 'and refuses a typo in Gujarati before sending');
+  assert(/p_birth_date:profile\.birthDate\|\|null/.test(tnSrc), 'the RPC body carries the field');
   return 'asked once, validated twice, granted narrowly';
 });
 
@@ -362,7 +367,7 @@ check('a Party written in English is stored in capitals, and a Gujarati name is 
   assert(/set data = jsonb_set\(s\.data,'\{parties\}'/.test(sql), 'the rows written before the rule are repaired');
   assert(!/set data=jsonb_set\(s\.data,'\{parties\}'[\s\S]{0,400}updated_at=now\(\)[\s\S]{0,40}where jsonb_typeof/.test(sql.split('the rows written before the rule')[1] || ''),
     'the repair never bumps updated_at, so it cannot win a sync race');
-  const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
   assert(/function aymCapitalName\(value\)/.test(html), 'the client speaks the same rule');
   assert(/window\.aymCapitalName = aymCapitalName/.test(html), 'and it is reachable from every feature closure');
   assert(/function aymCapitalizePartyNames\(\)/.test(html) && /try \{ aymCapitalizePartyNames\(\); \} catch/.test(html),
@@ -381,7 +386,7 @@ check('a Party written in English is stored in capitals, and a Gujarati name is 
 check('package.json runs this file as part of npm test', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   assert(
-    String(pkg.scripts && pkg.scripts.test || '').includes('sql-authorization.test.cjs'),
+    String(pkg.scripts && (pkg.scripts['test:all'] || pkg.scripts.test) || '').includes('sql-authorization.test.cjs'),
     'npm test does not run tools/sql-authorization.test.cjs'
   );
   return 'wired into npm test';

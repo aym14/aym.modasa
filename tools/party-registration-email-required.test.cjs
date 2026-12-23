@@ -136,7 +136,7 @@ check('the site/ mirrors carry the same registration module', () => {
 
 check('package.json runs this file as part of npm test', () => {
   const pkg = JSON.parse(read('package.json'));
-  assert(String(pkg.scripts && pkg.scripts.test || '').includes('party-registration-email-required.test.cjs'),
+  assert(String(pkg.scripts && (pkg.scripts['test:all'] || pkg.scripts.test) || '').includes('party-registration-email-required.test.cjs'),
     'npm test does not run tools/party-registration-email-required.test.cjs');
   return 'wired in';
 });

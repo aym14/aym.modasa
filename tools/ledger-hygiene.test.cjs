@@ -17,8 +17,8 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
-const CODE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
+const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
+const CODE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8'); /* topnav moved in slice 19 */
 
 let passed = 0;
 const failures = [];
@@ -525,7 +525,7 @@ check('જૂનાં ચિહ્ન કાઢો: ૨૪ કલાકથી �
  * 7. બટન મૃત નથી: markup ના આઈડી ટેબલમાં છે ને એ જ ક્રિયા બોલાવે છે
  * ------------------------------------------------------------------ */
 check('સેટિંગ → ડેટા માં ત્રણેય બટન જોડાયેલા છે', () => {
-  const handlers = require('./html-handlers.cjs').handlersTable(HTML);
+  const handlers = require('./html-handlers.cjs').handlersTable(HTML + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
   const want = {
     '3347f865': 'aymClearDeleteMarks()',
     'bade3fb5': 'aymPurgeDeletedParties()',

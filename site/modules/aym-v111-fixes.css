@@ -1,0 +1,296 @@
+
+/* ===== v1.1.1 + v1.1.2 — ચેકબોક્સ/ટોગલ/UI સુધારા ===== */
+/* (1) સામાન્ય ચેકબોક્સ: કદ સ્થિર, લીલો ટિક (તમામ થીમમાં દેખાય) */
+input[type="checkbox"]:not([role="switch"]){
+  width: 20px; height: 20px; min-width: 20px; max-width: 20px;
+  min-height: 20px; max-height: 20px;
+  accent-color: #0E7569; color-scheme: light;
+  flex: 0 0 auto; cursor: pointer; vertical-align: middle; margin: 0 2px 0 0;
+}
+body[data-theme="dark"] input[type="checkbox"]:not([role="switch"]),
+[data-theme="dark"] input[type="checkbox"]:not([role="switch"]){ color-scheme: light; }
+/* (2) લોન શરતોનું ચેકબોક્સ: અસલી input છુપાયેલું જ રહે, ટિક .lt-check માં દેખાય */
+.loan-terms-toggle input[type="checkbox"]{
+  width: 34px; height: 34px; min-height: 34px; max-height: 34px;
+  min-width: 34px; max-width: 34px;
+  opacity: 0 !important; position: absolute; top: 0; left: 0; margin: 0; z-index: 2;
+}
+.loan-terms-toggle .lt-check{ color: transparent; }
+.loan-terms-toggle input[type="checkbox"]:checked + .lt-check{
+  background: linear-gradient(135deg,#0F7B3A,#0D6B32) !important;
+  border-color: #0D6B32 !important; color: #fff !important;
+}
+.aym-unique-provider-note {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #FFF6E5;
+  border: 1px solid #F0DDB2;
+  color: #6B5312;
+  font: 600 12.5px/1.6 var(--font, system-ui);
+}
+.aym-cloud-size {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid #e2ebe9;
+  border-radius: 12px;
+  background: #f8fbfa;
+  font-size: 12.5px;
+  color: #33514e;
+}
+/* (3) સેટિંગ્સની "ઓટો સિંક / બેકઅપ / તરત સિંક / ઓટો SMS" સ્વિચ — અગાઉ સફેદ ખાલી ડબ્બો દેખાતો હતો */
+#settingsCloud .auto-sync-toggle > input[type="checkbox"], body #settingsCloud .auto-sync-toggle > input[type="checkbox"]{
+  -webkit-appearance: none !important; appearance: none !important;
+  width: 46px !important; height: 26px !important;
+  min-width: 46px !important; max-width: 46px !important;
+  min-height: 26px !important; max-height: 26px !important;
+  flex: 0 0 46px !important;
+  border: none !important; border-radius: 13px !important;
+  background: #C8C4B8 !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.12) !important;
+  position: relative !important; padding: 0 !important; margin: 0 !important;
+  cursor: pointer !important; opacity: 1 !important;
+  transition: background .25s ease !important;
+}
+#settingsCloud .auto-sync-toggle > input[type="checkbox"], body #settingsCloud .auto-sync-toggle > input[type="checkbox"]:checked{ background: #0E7569 !important; }
+#settingsCloud .auto-sync-toggle > input[type="checkbox"], body #settingsCloud .auto-sync-toggle > input[type="checkbox"]:focus-visible{
+  outline: none !important; box-shadow: 0 0 0 3px rgba(14,117,105,.3) !important;
+}
+#settingsCloud .auto-sync-toggle > input[type="checkbox"], body #settingsCloud .auto-sync-toggle > input[type="checkbox"]::after{
+  content: '' !important; position: absolute !important;
+  top: 3px !important; left: 3px !important;
+  width: 20px !important; height: 20px !important;
+  background: #fff !important; border-radius: 50% !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.28) !important;
+  transition: left .25s cubic-bezier(.34,1.56,.64,1) !important;
+}
+#settingsCloud .auto-sync-toggle > input[type="checkbox"]{ left: auto !important; }
+#settingsCloud .auto-sync-toggle > input[type="checkbox"]:checked::after{ left: 23px !important; }
+/* (4) ફીલ્ડ-રો નિયમ ચેકબોક્સ પર ન લાગે (તેથી જ ટોગલ ખેંચાઈને બગડતું હતું) */
+.cloud-config .field-row input:not([type="checkbox"]),.cloud-config .field-row select{
+  flex: 1; min-width: 120px; min-height: 34px;
+}
+
+/* (5) તમામ સામાન્ય ચેકબોક્સ — પોતાનું ✓ નિશાન (બ્રાઉઝર/થીમ પર આધાર નહીં) */
+input[type="checkbox"]:not([role="switch"]):not(.aym-switch-hidden){
+  -webkit-appearance: none !important; appearance: none !important;
+  width: 20px !important; height: 20px !important;
+  min-width: 20px !important; max-width: 20px !important;
+  min-height: 20px !important; max-height: 20px !important;
+  background-color: #fff !important; background-image: none !important;
+  background-position: center !important; background-repeat: no-repeat !important; background-size: 14px 14px !important;
+  border: 1.6px solid #A7B4AE !important; border-radius: 5px !important;
+  box-shadow: none !important; padding: 0 !important; margin: 0 4px 0 0 !important;
+  flex: 0 0 auto !important; cursor: pointer !important; vertical-align: middle !important;
+  transition: background-color .15s ease, border-color .15s ease !important;
+}
+input[type="checkbox"]:not([role="switch"]):checked{
+  background-color: #0E7569 !important; border-color: #0E7569 !important;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23FFFFFF' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' d='M4 12.6l5.2 5.2L20 5.6'/%3E%3C/svg%3E") !important;
+}
+input[type="checkbox"]:not([role="switch"]):focus-visible{
+  outline: 2px solid #0E7569 !important; outline-offset: 2px !important;
+}
+input[type="checkbox"]:disabled:not([role="switch"]){ opacity: .5 !important; cursor: not-allowed !important; }
+/* લોન શરતો + સ્વિચ: અસલી input છુપાયેલું જ રહે (દેખાવ એમના પોતાના બોક્સમાં) */
+.loan-terms-toggle input[type="checkbox"]{
+  background-image: none !important; border: 0 !important;
+}
+#settingsCloud .auto-sync-toggle > input[type="checkbox"]{ border: none !important; }
+/* (6) જામીન બદલવાનું ચેકબોક્સ — નારંગી થીમમાં જ દેખાય */
+input[id^="gcOldG"][id$="Replace"]:not(:checked){ border-color: #E65100 !important; }
+input[id^="gcOldG"][id$="Replace"]:checked{ background-color: #E65100 !important; border-color: #E65100 !important; }
+
+  /* પ્રોફાઇલ મોડલ — ઊંચું હોય તો સ્ક્રોલ થાય, સેવ બટન હાથમાં રહે */
+  #profileModal .modal{ overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+  #profileModal .modal-actions{
+    position: sticky; bottom: -18px; margin: 12px -20px -18px; padding: 10px 20px 14px;
+    background: #fff; border-top: 1px solid var(--gray-200); z-index: 3;
+  }
+  @media (max-width: 480px){ #profileModal .modal-actions{ bottom: -12px; margin: 10px -12px -12px; padding: 8px 12px 10px; } }
+  /* મોડલ સ્તર: સેટિંગ્સની ઉપર નાના મોડલ (પ્રોફાઇલ/ઇતિહાસ) ખૂલે */
+  #profileModal, #loginHistoryModal{ z-index: 1005 !important; }
+  #settingsModal{ z-index: 990 !important; }
+  /* કોઈ મોડલ ખુલ્લું હોય ત્યારે સંદેશ ઉપર દેખાય — નીચેના સેવ બટન ઢંકાય નહીં */
+  body.aym-modal-open #toastContainer{
+    top: calc(12px + env(safe-area-inset-top)) !important;
+    bottom: auto !important;
+    left: 12px !important; right: 12px !important;
+    align-items: stretch !important; max-width: none !important;
+  }
+  body.aym-modal-open #toastContainer .toast{ text-align: center; }
+  /* ===== v1.1.6 — સંદેશા સિંક + બહુ-ફોન સિંક સુરક્ષિત ===== */
+  .aym-party-search{
+    display:flex; align-items:center; gap:8px; padding:8px 10px; margin:0 0 8px;
+    background:#F4F8F6; border:1.5px solid #D7E5DE; border-radius:12px;
+  }
+  .aym-party-search i.fa-search{ color:#0E7569; font-size:.85rem; }
+  .aym-party-search input[type="search"]{
+    flex:1 1 auto; min-width:0; border:none !important; background:transparent !important;
+    font-size:.82rem !important; min-height:32px !important; padding:2px 4px !important;
+    outline:none !important; box-shadow:none !important;
+  }
+  .aym-party-search button{
+    background:#fff; border:1px solid #CADDD5; border-radius:8px; width:30px; height:30px;
+    display:inline-flex; align-items:center; justify-content:center; color:#5b6b68; cursor:pointer;
+  }
+  .aym-party-search-count{ font-size:.68rem; color:#5b6b68; margin:0 0 6px 2px; min-height:1em; }
+  .aym-lang-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .aym-lang-btn{
+    flex:1 1 0; min-width:0; padding:0 6px; min-height:42px; border-radius:12px; border:1.6px solid #CADDD5;
+    font-size:clamp(.72rem,3.2vw,.86rem)!important; white-space:nowrap;
+    background:#fff; color:#264A43; font-weight:800; font-size:.86rem; cursor:pointer;
+    font-family:var(--font); display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .aym-lang-btn.active{ background:#0E7569; border-color:#0E7569; color:#fff; box-shadow:0 4px 12px rgba(14,117,105,.28); }
+  /* ઉમેરો-પંક્તિ: ફક્ત નાની સ્ક્રીન પર પૂરી પહોળાઈ (ડેસ્કટોપની ગોઠવણ અકબંધ).
+ સ્તંભવાળી પંક્તિઓ (inline flex-direction:column) પોતાની ગોઠવણ રાખે. */
+  @media (max-width:640px){
+    html body .inline-add:not([style*="column"]){ flex-wrap:wrap!important; }
+    html body .inline-add:not([style*="column"]) input{ flex:1 1 100%!important; width:100%!important; min-width:0!important; max-width:100%!important; }
+    html body .inline-add:not([style*="column"]) select{ flex:1 1 100%!important; width:100%!important; max-width:100%!important; }
+    html body .inline-add:not([style*="column"]) > .btn,
+    html body .inline-add:not([style*="column"]) > button{
+      flex:1 1 100%!important; width:100%!important; max-width:100%!important;
+      margin-left:0!important; box-sizing:border-box!important; justify-content:center!important;
+    }
+    /* સ્તંભવાળી પંક્તિમાં flex-basis 100% બટનને નવા સ્તંભમાં ધકેલી દેતું હતું → અટકાવો */
+    html body .inline-add[style*="column"]{ flex-wrap:nowrap!important; }
+    html body .inline-add[style*="column"] > .btn,
+    html body .inline-add[style*="column"] > button{
+      flex:0 0 auto!important; width:100%!important; max-width:100%!important; margin-left:0!important;
+    }
+  }
+  /* ===== v1.1.5 ===== */
+  /* 1) સેટિંગ પૂરી સ્ક્રીનમાં (કોઈ ધૂંધળી કિનારી/ગોળ કોણ નહીં) */
+  #settingsModal{ padding:0!important; }
+  .settings-panel{
+    width:100%!important; max-width:100%!important;
+    height:100vh!important;height:100dvh!important; max-height:100vh!important;max-height:100dvh!important;
+    border-radius:0!important; border:0!important;
+  }
+  @media (min-width:769px){
+    #settingsModal{ padding:0!important; }
+    .settings-panel{ height:100vh!important;height:100dvh!important; max-height:100vh!important;max-height:100dvh!important; border-radius:0!important; border:0!important; }
+    .settings-content{ padding:26px 32px!important; }
+  }
+  /* આડું સ્ક્રોલ ન થાય (સાઇડબાર કદી બહાર ન ધકેલાય) */
+  #settingsModal{ overflow:hidden!important; }
+  .settings-panel{ overflow:hidden!important; }
+  .settings-content{ overflow-x:hidden!important; overflow-y:hidden; }
+  .settings-sidebar{ flex:0 0 auto!important; }
+  @media (min-width:769px){ .settings-sidebar{ width:246px!important; min-width:246px!important; } }
+  /* કાર્ડ પૂરી પહોળાઈ (પહેલાં 520px સુધી મર્યાદિત હતાં) */
+  body.ns2026 .preference-card, .preference-card{ max-width:none!important; }
+  @media (min-width:1100px){
+    #settingsAppearance .settings-panel-scroll{
+      display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px; align-content:start; align-items:start;
+    }
+    #settingsAppearance .preference-card{ margin-bottom:0!important; }
+    #settingsAppearance .preference-card.wide, #settingsAppearance #aymLangCard{ grid-column:1 / -1; }
+  }
+
+  /* 2) પાર્ટીઓની યાદી — એક જ હરોળમાં: નામ | પિતા | મોબાઇલ | સરનામું | વ્યવસાય */
+  body.ns2026 #partySettingsList .aym-party-li{
+    display:grid!important; grid-template-columns:minmax(0,1fr) auto;
+    align-items:center!important; gap:10px!important; padding:8px 12px!important;
+  }
+  #partySettingsList .aym-party-info{
+    display:grid!important; grid-template-columns:minmax(175px,1.55fr) minmax(105px,.85fr) minmax(92px,.68fr) minmax(108px,.75fr) minmax(120px,1fr) minmax(76px,.58fr);
+    column-gap:12px; row-gap:2px; align-items:center; width:100%;
+  }
+  #partySettingsList .aym-pc{
+    display:flex!important; align-items:center; gap:6px; min-width:0;
+    font-size:.68rem!important; font-weight:500; color:#4C5A57!important; line-height:1.5;
+  }
+  #partySettingsList .aym-pc > span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #partySettingsList .aym-pc > i{ flex:0 0 auto; font-size:.62rem; color:#7E8F88; width:12px; text-align:center; }
+  #partySettingsList .aym-pc-name{ font-weight:800!important; color:#14251F!important; font-size:.78rem!important; }
+  #partySettingsList .aym-pc-name > i{ color:#0E7569; }
+  #partySettingsList .aym-pc[data-k="mobile"] > span{ font-variant-numeric:tabular-nums; letter-spacing:.01em; }
+  /* મોબાઇલ/નાની સ્ક્રીન — પહેલાં જેવું જ સ્તંભમાં */
+  @media (max-width:899px){
+    body.ns2026 #partySettingsList .aym-party-li{ display:flex!important; flex-wrap:wrap!important; }
+    #partySettingsList .aym-party-info{ display:flex!important; flex-direction:column!important; align-items:flex-start; gap:1px; }
+    #partySettingsList .aym-pc > span{ white-space:normal; }
+  }
+  /* નવી એન્ટ્રી તરત ધ્યાનમાં આવે */
+  @keyframes aymFlashNew{0%{background:#FFF3D2;box-shadow:0 0 0 3px #E3B75733}70%{background:#FFF8E8}100%{background:transparent;box-shadow:none}}
+  .aym-flash-new{ animation:aymFlashNew 2.2s ease-out 1; border-radius:10px; }
+  /* ============ કન્ફર્મ/બધા બટન હંમેશા દેખાય (કોઈ પણ મોડલમાં) ============ */
+  .modal .modal-actions{
+    position:sticky; bottom:0; z-index:6;
+    background:#fff; margin-top:6px; padding:10px 0 2px;
+    box-shadow:0 -10px 16px -14px rgba(0,0,0,.45);
+  }
+  @media (max-width:1023.98px){
+    body.ns2026 .modal .modal-actions{ padding-bottom:calc(6px + env(safe-area-inset-bottom)); }
+  }
+  body.ns2026 .modal{ scroll-padding-bottom:70px; }
+  /* મોબાઇલ: મોડલ બરાબર સ્ક્રીનમાં (નીચેથી 16px કપાતું ન હોય) */
+  @media (max-width:1023.98px){
+    body.ns2026 .modal-overlay{padding:0!important;align-items:stretch!important}
+    body.ns2026 .modal-overlay .modal{
+      height:100vh!important;height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;
+      border-radius:0!important;border:0!important;
+    }
+  }
+  /* ડેસ્કટોપ: કદી પણ સ્ક્રીનની બહાર ન જાય */
+  @media (min-width:1024px){
+    body.ns2026 .modal{ max-height:calc(100vh - 28px)!important;max-height:calc(100dvh - 28px)!important; }
+  }
+
+  /* ===== હિસાબ વિભાગ પેનલ ===== */
+  .pa-head{background:linear-gradient(135deg,#0E7569,#0B5F55);color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .pa-head .pa-name{font-size:.95rem;font-weight:800;letter-spacing:.01em}
+  .pa-head .pa-sub{font-size:.68rem;opacity:.9;margin-top:2px}
+  .pa-card{border:1px solid var(--gray-200);border-radius:14px;margin-bottom:10px;overflow:hidden;background:#fff}
+  .pa-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#F7FAF9;border-bottom:1px solid var(--gray-200);font-weight:800;font-size:.78rem;color:#14251F}
+  .pa-card-head i{color:#0E7569}
+  .pa-card-head .pa-total{font-family:var(--font-mono);font-size:.85rem;color:#0E7569}
+  .pa-rows{max-height:230px;overflow-y:auto}
+  .pa-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #EEF2F0;font-size:.72rem}
+  .pa-row:last-child{border-bottom:0}
+  .pa-row .pa-l{color:#6B7B74;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pa-row .pa-m{color:#26352F;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pa-row .pa-r{font-family:var(--font-mono);font-weight:700;text-align:right;white-space:nowrap}
+  .pa-row .pa-r.in{color:#1B7F4B}
+  .pa-row .pa-r.out{color:#B3261E}
+  .pa-empty{padding:14px 12px;color:#7E8F88;font-size:.72rem;text-align:center}
+  .pa-table{width:100%;border-collapse:collapse;font-size:.74rem}
+  .pa-table th{background:#0E7569;color:#fff;font-size:.66rem;padding:8px 10px;text-align:left;white-space:nowrap}
+  .pa-table td{padding:8px 10px;border-bottom:1px solid var(--gray-200);font-family:var(--font-mono)}
+  .pa-table td.in{color:#1B7F4B;font-weight:700}
+  .pa-table td.out{color:#B3261E;font-weight:700}
+  .pa-table th.pa-numeric-head,.pa-table td.pa-numeric,.pa-table td.pa-action-cell{text-align:right}
+  .pa-member-mobile{color:#7E8F88}
+  .pa-loan-due{color:#B3261E}
+  .pa-empty--spaced{padding:18px}
+  .pa-hint{margin-top:8px;font-size:.68rem;color:#6B7B74}
+  @media (max-width:520px){
+    .pa-row{grid-template-columns:1fr auto;row-gap:2px}
+    .pa-row .pa-l{grid-column:1 / -1;font-size:.64rem}
+  }
+  /* હિસાબ વિભાગ મોડલ — શીર્ષક/બંધ બટન હંમેશા દેખાય (મોબાઇલમાં કપાતું ન હોય) */
+  /* મોબાઇલમાં મોડલ એપ હેડરની ઉપર દેખાવું જોઈએ — નહીં તો મોડલનું શીર્ષક/બંધ બટન
+ હેડરની પાછળ સંતાઈ જાય (આ સુધારો બધા મોડલને લાગુ પડે) */
+  @media (max-width:1023.98px){
+    body.ns2026 .modal-overlay, body.ns2026 .entry-modal-overlay{ z-index:1500!important; }
+    body.ns2026 .ns-dock, body.ns2026 #wsDock{ z-index:1460!important; }
+    body #toastContainer{ z-index:1600!important; }
+  }
+  @media (max-width:1023.98px){
+    #partyAccountsModal .modal{padding:0 14px calc(14px + env(safe-area-inset-bottom))!important}
+    #partyAccountsModal .modal>h3{
+      position:sticky!important;top:0!important;z-index:7;
+      margin:0 -14px 10px!important;padding:14px 14px 10px!important;
+      background:#fff!important;border-bottom:1px solid var(--gray-200);
+    }
+  }
+  #partyAccountsModal .modal>h3{margin-top:0!important}
+  #partyAccountsModal .modal-close{float:right;position:relative;z-index:8}
+  .aym-empty-cta{
+    list-style:none; text-align:center; padding:18px 14px; color:#4C5A57; font-style:italic;
+    background:#F7FAF8; border:1.5px dashed #CADDD5; border-radius:12px; line-height:1.7;
+  }
+  .aym-empty-cta b{ font-style:normal; }

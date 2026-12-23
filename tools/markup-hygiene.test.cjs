@@ -21,6 +21,8 @@
  *      સ્ક્રીન પર 10px થી નાનો ફોન્ટ નહીં, અને !important transition હોય તો reduced-motion guard
  *  10. પાર્ટી મૉડ્યુલ (PartyLink / PartyOnboard / Party login overlay) એપના જ token પર ચાલે છે —
  *      ગરમ palette ના bare hex બાકી ન રહે, નાના ફોન્ટ 10px થી નીચે ન જાય, અને focus-visible છે
+ *  13. J8: <head> ના icon links હંમેશાં file (`./icons/…`) પર હોય — 59,593 B નું data-URI
+ *      icon block (SVG favicon + 64px PNG + 180px apple-touch) દસ્તાવેજમાંથી નીકળી ગયું છે
  *
  * Run: node tools/markup-hygiene.test.cjs
  */
@@ -32,6 +34,14 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
+const pageCss = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
+/* J7: the four inline <style> blocks moved to modules/*.css; the vh/dvh checks
+   below always read the core block (body / login-overlay / modal / toast rules),
+   which now lives in modules/aym-base.css — html blocks stay in the search so a
+   rule that returns to the page is still found. */
+const coreStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1])
+  .concat(['vendor-fonts', 'vendor-fontawesome', 'aym-base', 'aym-theme'].map((f) =>
+    fs.readFileSync(path.join(ROOT, 'site', 'modules', f + '.css'), 'utf8')));
 
 /* Browsers end a <script> at the first "</script", exactly like this non-greedy match:
    the escaped "<\/script>" that JS strings carry does not end it. So the remainder is
@@ -78,9 +88,8 @@ check('static HTML markup uses CSS classes, not inline style attributes', () => 
 });
 
 check('global print guard inherits shared page reset without repeating it', () => {
-  const at = html.indexOf('<style id="ledger-print-styles">');
-  const end = html.indexOf('</style>', at);
-  const css = html.slice(at, end);
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'ledger-print-styles.css'), 'utf8');
+  const at = css.length ? 1 : -1, end = css.length;
   assert(at > 0 && end > at, 'the ledger print stylesheet must stay');
   const firstReset = css.match(/@media print\s*\{[\s\S]*?html,body\s*\{([^}]*)\}/);
   const guardAt = css.indexOf('GLOBAL PRINT GUARD');
@@ -95,8 +104,8 @@ check('global print guard inherits shared page reset without repeating it', () =
 });
 
 check('ledger print layout does not repeat identical masthead and photo-box declarations', () => {
-  const at = html.indexOf('<style id="ledger-print-styles">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'ledger-print-styles.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the ledger print stylesheet must stay');
   const mastheads = [...css.matchAll(/#ledgerPrintRoot \.ledger-print-masthead\s*\{([^}]*)\}/g)].map((match) => match[1]);
   assert(mastheads.length >= 2 && mastheads.filter((rule) => /align-items:\s*center!important/.test(rule)).length === 1 &&
@@ -109,13 +118,18 @@ check('ledger print layout does not repeat identical masthead and photo-box decl
 });
 
 check('official print logo sizing comes from print CSS, not generated style attributes', () => {
-  const start = html.indexOf('function stampLogoOnForm(');
-  const end = html.indexOf('function prepareLoanFormPrint(', start);
+  /* stampLogoOnForm moved into modules/ledger-print-function.js (monolith
+     extraction slice 5): assert the wiring, then slice the module source. */
+  assert(html.includes('<script id="ledger-print-function" src="./modules/ledger-print-function.js">'),
+    'the ledger-print-function module must stay wired into the page');
+  const ledgerPrint = fs.readFileSync('site/modules/ledger-print-function.js', 'utf8');
+  const start = ledgerPrint.indexOf('function stampLogoOnForm(');
+  const end = ledgerPrint.indexOf('function prepareLoanFormPrint(', start);
   assert(start >= 0 && end > start, 'the official-form logo stamping function must stay');
   const stamp = html.slice(start, end);
   assert(!/\.style\b|setAttribute\(['\"]style['\"]/.test(stamp), 'print-logo stamping must not generate inline style attributes');
-  const at = html.indexOf('<style id="ledger-print-styles">');
-  const printCss = html.slice(at, html.indexOf('</style>', at));
+  const printCss = fs.readFileSync(path.join(__dirname, '..', 'modules', 'ledger-print-styles.css'), 'utf8');
+  const at = printCss.length ? 1 : -1;
   for (const selector of [
     '#ledgerPrintRoot .loan-form-logo img,#ledgerPrintRoot .loan-form-logo svg',
     '#ledgerPrintRoot .ledger-print-logo-box img',
@@ -128,7 +142,7 @@ check('official print logo sizing comes from print CSS, not generated style attr
 });
 
 check('body min-height keeps one vh fallback before the dynamic-viewport override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]) && /min-height/.test(entry.match[1]));
   assert(core, 'the core body stylesheet rule must stay');
@@ -139,7 +153,7 @@ check('body min-height keeps one vh fallback before the dynamic-viewport overrid
 });
 
 check('base login overlay height keeps one vh fallback before the dynamic-viewport override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
   assert(core, 'the core stylesheet must stay');
@@ -152,7 +166,7 @@ check('base login overlay height keeps one vh fallback before the dynamic-viewpo
 });
 
 check('base modal max-height keeps one vh fallback before the dynamic-viewport override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
   assert(core, 'the core stylesheet must stay');
@@ -164,7 +178,7 @@ check('base modal max-height keeps one vh fallback before the dynamic-viewport o
 });
 
 check('base entry modal and toast max-heights keep one vh fallback before each dvh override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
   assert(core, 'the core stylesheet must stay');
@@ -187,21 +201,21 @@ check('base entry modal and toast max-heights keep one vh fallback before each d
 });
 
 check('responsive editor, app and login viewport fallbacks are single declarations', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
   assert(core, 'the core stylesheet must stay');
   const entryRules = [...core.css.matchAll(/^\s*\.entry-modal\s*\{([^}]*)\}/gm)].map((m) => m[1]);
   const fullScreenEntry = entryRules.find((rule) => /max-height:\s*100vh/.test(rule));
   assert(fullScreenEntry, 'the full-screen entry modal rule must stay');
-  const desktopAt = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const desktopCss = html.slice(desktopAt, html.indexOf('</style>', desktopAt));
+  const desktopCss = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-single-file-css-v1-2-55.css'), 'utf8');
+  const desktopAt = desktopCss.length ? 1 : -1;
   const appRule = desktopCss.match(/#app\s*\{([^}]*)\}/);
   assert(desktopAt > 0 && appRule, 'the desktop app sizing rule must stay');
-  const loginAt = html.indexOf('<style id="aym-login-centered-v1">');
-  const loginCss = html.slice(loginAt, html.indexOf('</style>', loginAt));
+  if(!html.includes('<link rel="stylesheet" id="aym-login-centered-v1" href="./modules/aym-login-centered-v1.css">')) throw new Error('aym-login-centered must stay wired into the page');
+  const loginCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-login-centered-v1.css'), 'utf8');
   const loginRule = loginCss.match(/body\.ns2026 #loginOverlay\.login-overlay\s*\{([^}]*)\}/);
-  assert(loginAt > 0 && loginRule, 'the centered login sizing rule must stay');
+  assert(loginRule, 'the centered login sizing rule must stay');
   const assertPair = (block, property, important, label) => {
     const compact = block.replace(/\s+/g, '').toLowerCase();
     const suffix = important ? '!important' : '';
@@ -216,8 +230,8 @@ check('responsive editor, app and login viewport fallbacks are single declaratio
 });
 
 check('full-screen loan editor height has one vh fallback before one dvh override', () => {
-  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aymPartyFullscreenStyle.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   const start = css.indexOf('html body #loanFormEditorView:not(.is-hidden),');
   const end = css.indexOf('html body #loanFormEditorView > .card', start);
   assert(at > 0 && start >= 0 && end > start, 'the full-screen loan editor rule must stay');
@@ -235,8 +249,8 @@ check('full-screen loan editor height has one vh fallback before one dvh overrid
 });
 
 check('full-screen profile, module and entry modals keep one height fallback each', () => {
-  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aymPartyFullscreenStyle.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the Party fullscreen stylesheet must stay');
   const rules = [
     'html body.ns2026 #profileModal:not(.is-hidden) > .modal,',
@@ -256,8 +270,8 @@ check('full-screen profile, module and entry modals keep one height fallback eac
 });
 
 check('Party OTP overlay and card keep one height fallback each', () => {
-  const at = html.indexOf('<style id="aymPartyFullscreenStyle">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aymPartyFullscreenStyle.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the Party fullscreen stylesheet must stay');
   for (const selector of [
     'html body.ns2026 #aympoOverlay.on,',
@@ -275,8 +289,8 @@ check('Party OTP overlay and card keep one height fallback each', () => {
 });
 
 check('fullscreen workspace and settings rules keep one vh height fallback before the dvh override', () => {
-  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-single-file-css-v1-2-55.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the fullscreen workspace stylesheet must stay');
   const selectors = [
     'body.ns-fullscreen-view #app .view-section.active',
@@ -312,8 +326,8 @@ check('fullscreen workspace and settings rules keep one vh height fallback befor
 });
 
 check('fullscreen pagebar polish inherits base flex alignment and preserves its mobile grid', () => {
-  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-single-file-css-v1-2-55.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the fullscreen workspace stylesheet must stay');
   const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #app \.view-section\.active > \.ns-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1].replace(/\s+/g, '').toLowerCase());
   const base = rules.find((rule) => rule.includes('min-height:58px!important'));
@@ -327,8 +341,8 @@ check('fullscreen pagebar polish inherits base flex alignment and preserves its 
 });
 
 check('fullscreen message placeholder inherits desktop padding and retains the mobile override', () => {
-  const at = html.indexOf('<style id="aym-single-file-css-v1-2-55">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-single-file-css-v1-2-55.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the fullscreen workspace stylesheet must stay');
   const rules = [...css.matchAll(/(?:^|\n)\s*body\.ns-fullscreen-view #viewMessages \.msg-list > \.no-data\s*\{([^}]*)\}/g)].map((match) => match[1]);
   const base = rules.find((rule) => /place-items:\s*center/.test(rule));
@@ -340,17 +354,18 @@ check('fullscreen message placeholder inherits desktop padding and retains the m
 });
 
 check('sync popover max-height keeps one legacy fallback before the dynamic-viewport override', () => {
-  const ruleStart = html.indexOf('.sync-status-popover {');
-  const ruleEnd = html.indexOf('}', ruleStart);
+  if(!html.includes('<link rel="stylesheet" id="aym-sync-status-polish-v1" href="./modules/aym-sync-status-polish-v1.css">')) throw new Error('aym-sync-status-polish must stay wired into the page');
+  const syncCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-sync-status-polish-v1.css'), 'utf8');
+  const ruleStart = syncCss.indexOf('.sync-status-popover {');
+  const ruleEnd = syncCss.indexOf('}', ruleStart);
   assert(ruleStart >= 0 && ruleEnd > ruleStart, 'the sync-status popover rule must stay');
-  const rule = html.slice(ruleStart, ruleEnd);
+  const rule = syncCss.slice(ruleStart, ruleEnd);
   assert((rule.match(/max-height:\s*calc\(100vh\s*-\s*24px\)/g) || []).length === 1, 'the 100vh fallback must appear exactly once');
   assert((rule.match(/max-height:\s*calc\(100dvh\s*-\s*24px\)/g) || []).length === 1, 'the dynamic viewport override must remain exactly once');
 });
 
 check('desktop navigation uses the later superset breakpoint for shared scroll rules', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
-  const css = styles.find((style) => style.includes('Desktop navigation: a single, aligned, scroll-safe line') && style.includes('AYM Layout Alignment & Responsive Precision Layer'));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aym-responsive-tidy.css'), 'utf8');
   assert(css, 'the desktop navigation and layout precision rules must stay together');
   const oldAt = css.indexOf('@media (min-width: 1024px)');
   const oldEnd = css.indexOf('/* ---------- F. Page head', oldAt);
@@ -374,8 +389,8 @@ check('desktop navigation uses the later superset breakpoint for shared scroll r
 });
 
 check('compact studio eyebrow font-size is set once while later spacing polish remains', () => {
-  const at = html.indexOf('<style id="evmAeStyles">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'evmAeStyles.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the compact screen polish stylesheet must stay');
   const rules = [...css.matchAll(/body\.ns2026 \.studio-eyebrow\s*\{([^}]*)\}/g)].map((match) => match[1]);
   const sizeRules = rules.filter((rule) => /font-size:\s*var\(--fs-2xs,\.6875rem\)!important/.test(rule));
@@ -384,12 +399,12 @@ check('compact studio eyebrow font-size is set once while later spacing polish r
   assert(rules.some((rule) => /letter-spacing:\.09em!important/.test(rule)), 'the later .09em spacing polish must remain');
   assert(rules.some((rule) => /margin-bottom:2px!important/.test(rule) && /letter-spacing:\.08em!important/.test(rule)),
     'the later margin and .08em spacing polish must remain');
-  assert(/body\.ns2026 \.studio-eyebrow, body\.ns2026 \.dash-eyebrow \{ font-size: 10\.5px !important; \}/.test(html),
+  assert(/body\.ns2026 \.studio-eyebrow, body\.ns2026 \.dash-eyebrow \{ font-size: 10\.5px !important; \}/.test(pageCss),
     'the earlier 10.5px theme rule that the compact 11px rule supersedes must remain');
 });
 
 check('sidebar header palette polish inherits the existing screen font size', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const styles = coreStyles;
   const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
   assert(css, 'the workspace stylesheet must stay');
   const rules = [...css.matchAll(/\.sidebar-collapsible-header\s*\{([^}]*)\}/g)].map((match) => match[1]);
@@ -400,7 +415,7 @@ check('sidebar header palette polish inherits the existing screen font size', ()
 });
 
 check('workspace header polish inherits the existing white background without disturbing mobile rules', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const styles = coreStyles;
   const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
   assert(css, 'the workspace stylesheet must stay');
   const headers = [...css.matchAll(/(?:^|\n)\s*\.header\s*\{([^}]*)\}/g)].map((match) => match[1]);
@@ -412,8 +427,10 @@ check('workspace header polish inherits the existing white background without di
 });
 
 check('modal action bar keeps one base sticky rule and its mobile safe-area override', () => {
-  const base = html.match(/<style id="aym-v111-fixes">([\s\S]*?)<\/style>/);
-  const later = html.match(/<style id="aym-fix-116">([\s\S]*?)<\/style>/);
+  if(!html.includes('<link rel="stylesheet" id="aym-v111-fixes" href="./modules/aym-v111-fixes.css">')) throw new Error('aym-v111-fixes must stay wired into the page');
+  const base = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v111-fixes.css'), 'utf8') };
+  if(!html.includes('<link rel="stylesheet" id="aym-fix-116" href="./modules/aym-fix-116.css">')) throw new Error('aym-fix-116 must stay wired into the page');
+const later = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-fix-116.css'), 'utf8') };
   assert(base && later, 'both modal action style layers must stay');
   const baseRule = base[1].match(/\.modal \.modal-actions\s*\{([^}]*)\}/);
   assert(baseRule && /position:sticky/.test(baseRule[1]) && /bottom:0/.test(baseRule[1]) &&
@@ -425,9 +442,10 @@ check('modal action bar keeps one base sticky rule and its mobile safe-area over
 });
 
 check('typography polish inherits shared font smoothing and text rendering', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const styles = coreStyles;
   const core = styles.find((css) => /^\s*body\s*\{[^}]*font-family:\s*var\(--font\)/m.test(css));
-  const polish = html.match(/<style id="aym-ui-polish">([\s\S]*?)<\/style>/);
+  if(!html.includes('<link rel="stylesheet" id="aym-ui-polish" href="./modules/aym-ui-polish.css">')) throw new Error('aym-ui-polish must stay wired into the page');
+  const polish = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-ui-polish.css'), 'utf8') };
   assert(core && polish, 'the core and typography polish style layers must stay');
   assert(/body\s*\{[^}]*-webkit-font-smoothing:\s*antialiased;[^}]*-moz-osx-font-smoothing:\s*grayscale;[^}]*text-rendering:\s*optimizeLegibility/s.test(core),
     'the shared body rule must keep font smoothing and text rendering');
@@ -440,8 +458,10 @@ check('typography polish inherits shared font smoothing and text rendering', () 
 });
 
 check('settings title layout inherits the shared heading alignment', () => {
-  const base = html.match(/<style id="settings-header-adjustment-v1-2-42">([\s\S]*?)<\/style>/);
-  const latest = html.match(/<style id="settings-heading-inline-title-v1-2-103">([\s\S]*?)<\/style>/);
+  if(!html.includes('<link rel="stylesheet" id="settings-header-adjustment-v1-2-42" href="./modules/settings-header-adjustment-v1-2-42.css">')) throw new Error('settings-header-adjustment must stay wired into the page');
+  const base = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'settings-header-adjustment-v1-2-42.css'), 'utf8') };
+  if(!html.includes('<link rel="stylesheet" id="settings-heading-inline-title-v1-2-103" href="./modules/settings-heading-inline-title-v1-2-103.css">')) throw new Error('settings-heading-inline must stay wired into the page');
+  const latest = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'settings-heading-inline-title-v1-2-103.css'), 'utf8') };
   assert(base && latest, 'both settings heading layout layers must stay');
   const baseRule = base[1].match(/body #settingsModal \.settings-section-heading\s*\{([^}]*)\}/);
   const latestRule = latest[1].match(/body #settingsModal \.settings-section-heading\s*\{([^}]*)\}/);
@@ -456,8 +476,8 @@ check('settings title layout inherits the shared heading alignment', () => {
 });
 
 check('compact dashboard pagebar polish inherits alignment from the top-nav layer', () => {
-  const topnav = html.match(/<style id="ns2026-topnav">([\s\S]*?)<\/style>/);
-  const compact = html.match(/<style id="evmAeStyles">([\s\S]*?)<\/style>/);
+  const topnav = [null, fs.readFileSync(path.join(__dirname, '..', 'modules', 'ns2026-topnav.css'), 'utf8')];
+  const compact = [null, fs.readFileSync(path.join(__dirname, '..', 'modules', 'evmAeStyles.css'), 'utf8')];
   assert(topnav && /body\.ns2026 \.ws-pagebar\{align-items:center!important\}/.test(topnav[1]),
     'the shared top-nav layer must retain centered workspace pagebar alignment');
   const rules = compact ? [...compact[1].matchAll(/body\.ns2026 \.ws-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1]) : [];
@@ -468,7 +488,7 @@ check('compact dashboard pagebar polish inherits alignment from the top-nav laye
 });
 
 check('workspace pagebar polish inherits desktop alignment and keeps the mobile alignment override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const styles = coreStyles;
   const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
   assert(css, 'the workspace stylesheet must stay');
   const rules = [...css.matchAll(/(?:^|\n)\s*\.ws-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1]);
@@ -481,36 +501,35 @@ check('workspace pagebar polish inherits desktop alignment and keeps the mobile 
 });
 
 check('workspace pagebar polish inherits the base heading color and retains responsive and theme overrides', () => {
-  const base = html.match(/\.ws-pagebar h1\s*\{([^}]*)\}/);
+  const base = coreStyles.map((css) => css.match(/\.ws-pagebar h1\s*\{([^}]*)\}/)).find(Boolean);
   assert(base && /color:\s*var\(--navy\)/.test(base[1]), 'the base pagebar heading must retain its navy color');
-  const polish = html.match(/\.ws-pagebar h1\s*\{\s*font-size:\s*29px;([^}]*)\}/);
+  const polish = coreStyles.map((css) => css.match(/\.ws-pagebar h1\s*\{\s*font-size:\s*29px;([^}]*)\}/)).find(Boolean);
   assert(polish && !/color\s*:/i.test(polish[1]), 'the later heading polish must not repeat the base color');
-  assert(/body\.ns2026 \.ws-pagebar h1\{color:var\(--ns-teal-950\)!important/.test(html),
+  assert(/body\.ns2026 \.ws-pagebar h1\{color:var\(--ns-teal-950\)!important/.test(pageCss),
     'the higher-specificity theme heading color must remain');
-  assert(/\.ws-pagebar h1\s*\{\s*font-size:\s*23px/.test(html), 'the mobile heading-size override must remain');
+  assert(coreStyles.some((css) => /\.ws-pagebar h1\s*\{\s*font-size:\s*23px/.test(css)), 'the mobile heading-size override must remain');
 });
 
 check('workspace date polish inherits the base font size and keeps its mobile override', () => {
-  const base = html.match(/\.ws-date\s*\{([^}]*)\}/);
+  const base = coreStyles.map((css) => css.match(/\.ws-date\s*\{([^}]*)\}/)).find(Boolean);
   assert(base && /font-size:\s*11px/.test(base[1]), 'the base workspace date must retain its 11px font size');
-  const polish = html.match(/\.ws-date\s*\{\s*color:\s*#69758b;\s*background:\s*transparent;\s*border:\s*0;([^}]*)\}/);
+  const polish = coreStyles.map((css) => css.match(/\.ws-date\s*\{\s*color:\s*#69758b;\s*background:\s*transparent;\s*border:\s*0;([^}]*)\}/)).find(Boolean);
   assert(polish && !/font-size/i.test(polish[1]), 'the later date polish must not repeat the base font size');
-  assert(/\.studio-page-actions \.ws-date\s*\{\s*font-size:\s*9px;\s*padding:\s*0;/.test(html),
+  assert(coreStyles.some((css) => /\.studio-page-actions \.ws-date\s*\{\s*font-size:\s*9px;\s*padding:\s*0;/.test(css)),
     'the more-specific mobile date font-size override must remain');
 });
 
 check('dashboard value polish inherits the existing screen margin instead of repeating it', () => {
-  assert(/\.dash-card \.dash-value\s*\{\s*font-size:\s*\.92rem;\s*margin-top:\s*1px/.test(html),
+  assert(coreStyles.some((css) => /\.dash-card \.dash-value\s*\{\s*font-size:\s*\.92rem;\s*margin-top:\s*1px/.test(css)),
     'the dashboard value base margin must remain on its original screen rule');
-  const polish = html.match(/\.dash-card \.dash-value\s*\{\s*font-size:\s*\.96rem\s*\}/);
+  const polish = coreStyles.map((css) => css.match(/\.dash-card \.dash-value\s*\{\s*font-size:\s*\.96rem\s*\}/)).find(Boolean);
   assert(polish, 'the later dashboard value font-size polish must remain');
   assert(!/margin-top/i.test(polish[0]), 'the later screen rule must not repeat the existing margin-top value');
 });
 
 check('loan terms checkbox remains hidden without a second opacity declaration', () => {
-  const at = html.indexOf('<style id="aym-v111-fixes">');
-  const css = html.slice(at, html.indexOf('</style>', at));
-  assert(at > 0, 'the checkbox compatibility stylesheet must stay');
+  if(!html.includes('<link rel="stylesheet" id="aym-v111-fixes" href="./modules/aym-v111-fixes.css">')) throw new Error('aym-v111-fixes must stay wired into the page');
+  const css = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v111-fixes.css'), 'utf8');
   const rules = [...css.matchAll(/(?:^|\n)\s*\.loan-terms-toggle input\[type="checkbox"\]\s*\{([^}]*)\}/g)].map((match) => match[1]);
   const hidden = rules.find((rule) => /max-height:\s*34px/.test(rule));
   const polish = rules.find((rule) => /background-image:\s*none/.test(rule));
@@ -522,9 +541,8 @@ check('loan terms checkbox remains hidden without a second opacity declaration',
 });
 
 check('PartyLink polish does not restate identical input and switcher hover styles', () => {
-  const at = html.indexOf('<style id="aymplCss">');
-  const css = html.slice(at, html.indexOf('</style>', at));
-  assert(at > 0, 'the PartyLink stylesheet must stay');
+  if(!html.includes('<link rel="stylesheet" id="aymplCss" href="./modules/aymplCss.css">')) throw new Error('aymplCss must stay wired into the page');
+  const css = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aymplCss.css'), 'utf8');
   assert((css.match(/\.aympl-opt input\s*\{/g) || []).length === 1,
     'PartyLink input accent-color must stay in one base rule, not be restated by the polish layer');
   const inputRule = css.match(/\.aympl-opt input\s*\{([^}]*)\}/);
@@ -542,8 +560,8 @@ check('PartyLink polish does not restate identical input and switcher hover styl
 });
 
 check('PartyOnboard polish inherits step badge colors from base rules', () => {
-  const at = html.indexOf('<style id="aympoCss">');
-  const css = html.slice(at, html.indexOf('</style>', at));
+  const css = fs.readFileSync(path.join(__dirname, '..', 'modules', 'aympoCss.css'), 'utf8');
+  const at = css.length ? 1 : -1;
   assert(at > 0, 'the PartyOnboard stylesheet must stay');
   const marks = [...css.matchAll(/\.aympo-mark\s*\{([^}]*)\}/g)].map((match) => match[1]);
   const baseMark = marks.find((rule) => /font-size:15px/.test(rule));
@@ -564,13 +582,14 @@ check('PartyOnboard polish inherits step badge colors from base rules', () => {
 
 check('global WebKit scrollbar hiding has one source; platform fallbacks remain', () => {
   const rule = 'html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}';
-  assert(html.indexOf(rule) === html.lastIndexOf(rule), 'the global WebKit scrollbar rule is duplicated');
-  const shellAt = html.indexOf('<style id="aym-shell-scrollbars">');
-  const shellCss = html.slice(shellAt, html.indexOf('</style>', shellAt));
-  assert(shellAt > 0 && shellCss.includes(rule), 'the early shell must retain the global scrollbar guard');
-  const brandAt = html.indexOf('<style id="aym-brand-scale-scrollbar-v1">');
-  const brandCss = html.slice(brandAt, html.indexOf('</style>', brandAt));
-  assert(brandAt > 0 && !brandCss.includes(rule), 'the brand layer must not repeat the WebKit guard');
+  const allCss = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
+  assert(allCss.indexOf(rule) === allCss.lastIndexOf(rule), 'the global WebKit scrollbar rule is duplicated');
+  if(!html.includes('<link rel="stylesheet" id="aym-shell-scrollbars" href="./modules/aym-shell-scrollbars.css">')) throw new Error('aym-shell-scrollbars must stay wired into the page');
+  const shellCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-shell-scrollbars.css'), 'utf8');
+  assert(shellCss.includes(rule), 'the early shell must retain the global scrollbar guard');
+  if(!html.includes('<link rel="stylesheet" id="aym-brand-scale-scrollbar-v1" href="./modules/aym-brand-scale-scrollbar-v1.css">')) throw new Error('aym-brand-scale-scrollbar-v1 must stay wired into the page');
+  const brandCss = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-brand-scale-scrollbar-v1.css'), 'utf8');
+  assert(!brandCss.includes(rule), 'the brand layer must not repeat the WebKit guard');
   assert(brandCss.includes('html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}'), 'Firefox / legacy scrollbar fallbacks must stay');
 });
 
@@ -591,7 +610,11 @@ check('every password / key field declares its autocomplete', () => {
 
 /* 3 ------------------------------------------------------------------ */
 check('every header cell in a <thead> is scoped', () => {
-  const heads = html.match(/<thead\b[^>]*>[\s\S]*?<\/thead>/gi) || [];
+  /* Table markup also lives in JS modules now (monolith extraction): audit
+     the page + every site/modules/*.js source, same content set as before. */
+  const auditSource = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules'))
+    .filter(f => f.endsWith('.js')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
+  const heads = auditSource.match(/<thead\b[^>]*>[\s\S]*?<\/thead>/gi) || [];
   assert(heads.length >= 20, 'the audit expects the tables to still be there (' + heads.length + ')');
   const bad = [];
   for (const region of heads) {
@@ -630,17 +653,17 @@ check('no block element is nested inside an inline <span> or <label>', () => {
 
 /* 6 ------------------------------------------------------------------ */
 check('dashboard label sizing appears once in each responsive density layer', () => {
-  const at = html.indexOf('<style id="evmAeStyles">');
-  const end = html.indexOf('</style>', at);
+  const block0 = fs.readFileSync(path.join(__dirname, '..', 'modules', 'evmAeStyles.css'), 'utf8');
+  const at = 1, end = block0.length + 1;
   assert(at > 0 && end > at, 'the dashboard density stylesheet must stay');
-  const block = html.slice(at, end);
+  const block = block0;
   const rule = /body\.ns2026 \.dash-card \.dash-label\{font-size:var\(--fs-micro,\.625rem\)!important\}/g;
   const count = (block.match(rule) || []).length;
   assert(count === 2, 'expected one compact label-size rule for screen and one for mobile, found ' + count);
 });
 
 check('the profile-modal CSS block is not pasted twice any more', () => {
-  const n = (html.match(/^\.aympa-box\{/gm) || []).length;
+  const n = (pageCss.match(/^\.aympa-box\{/gm) || []).length;
   assert(n === 1, '.aympa-box{ should appear once, found ' + n);
   assert(fs.existsSync(path.join(ROOT, 'site', 'party-mobile-email-login.js')), 'the live party login file must stay');
 });
@@ -657,18 +680,20 @@ check('the two dead party-login copies stay deleted', () => {
 
 /* 8 ------------------------------------------------------------------ */
 check('the UI polish layer stays inside <head>, followed only by the final mobile compatibility layer', () => {
-  const OPEN = '<style id="aym-ui-polish">';
+  const OPEN = '<link rel="stylesheet" id="aym-ui-polish" href="./modules/aym-ui-polish.css">';
   for (const f of [path.join(ROOT, 'site', 'index.html'), path.join(ROOT, 'index.html')]) {
     const doc = fs.readFileSync(f, 'utf8');
     const at = doc.indexOf(OPEN);
     assert(at > 0, 'the UI polish layer must stay in site/index.html and the root copy');
     const headEnd = doc.indexOf('</head>');
-    const close = doc.indexOf('</style>', at);
-    assert(close < headEnd, 'the polish layer must live inside <head>');
-    const compatOpen = doc.lastIndexOf('<style id="aym-mobile-compatibility">', headEnd);
-    const compatClose = compatOpen < 0 ? -1 : doc.indexOf('</style>', compatOpen);
-    assert(compatOpen > close && compatClose < headEnd && doc.lastIndexOf('</style>', headEnd) === compatClose, 'the mobile compatibility layer must be the final <style> in <head>');
-    const block = doc.slice(at, close).replace(/\/\*[\s\S]*?\*\//g, '');
+    const close = doc.indexOf('>', at) + 1;
+    assert(close <= headEnd, 'the polish layer must live inside <head>');
+    if(!doc.includes('<link rel="stylesheet" id="aym-mobile-compatibility" href="./modules/aym-mobile-compatibility.css">')) throw new Error('aym-mobile-compatibility must stay wired into the page');
+    const compatOpen = doc.lastIndexOf('<link rel="stylesheet" id="aym-mobile-compatibility"', headEnd);
+    assert(compatOpen > close, 'the mobile compatibility layer must come after the polish layer in <head>');
+    const afterCompat = doc.slice(doc.indexOf('>', compatOpen) + 1, headEnd);
+    assert(!/<style[\s>]/.test(afterCompat) && !/<link rel="stylesheet"/.test(afterCompat), 'the mobile compatibility layer must be the final style layer in <head>');
+    const block = fs.readFileSync(path.join(path.dirname(f), 'modules', 'aym-ui-polish.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     assert(!/content\s*:/.test(block), 'the polish layer must not inject text through content:');
     assert(!/<\/(?!style)/i.test(block) && !/<(?!\/?style)[a-z]/i.test(block), 'the polish layer must not open or close any other element');
   }
@@ -676,8 +701,8 @@ check('the UI polish layer stays inside <head>, followed only by the final mobil
 
 /* 9 ------------------------------------------------------------------ */
 check('the polish layer retunes tokens instead of fighting the app with !important', () => {
-  const at = html.indexOf('<style id="aym-ui-polish">');
-  const block = html.slice(at, html.indexOf('</style>', at)).replace(/\/\*[\s\S]*?\*\//g, '');
+  if(!html.includes('<link rel="stylesheet" id="aym-ui-polish" href="./modules/aym-ui-polish.css">')) throw new Error('aym-ui-polish must stay wired into the page');
+  const block = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-ui-polish.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const token of ['--income:', '--expense:', '--gray-400:', '--line-input:', '--elev-1:', '--pad-card:', '--fs-label:']) {
     assert(block.includes(token), 'the polish layer should still retune ' + token);
   }
@@ -721,8 +746,12 @@ const stripFallbacks = (text) => text.replace(/var\(--[a-z0-9-]+\s*(?:,[^()]*)?\
 check('the Party modules ride on the app tokens instead of a second warm palette', () => {
   for (const id of PARTY_BLOCKS) {
     const at = html.indexOf('<style id="' + id + '">');
-    assert(at > 0, 'the ' + id + ' block must stay');
-    const block = html.slice(at, html.indexOf('</style>', at));
+    let block;
+    if (at > 0) block = html.slice(at, html.indexOf('</style>', at));
+    else {
+      assert(html.includes('<link rel="stylesheet" id="' + id + '" href="./modules/' + id + '.css">'), 'the ' + id + ' block must stay wired into the page');
+      block = fs.readFileSync(path.join(ROOT, 'site', 'modules', id + '.css'), 'utf8');
+    }
     const bare = stripFallbacks(block.replace(/\/\*[\s\S]*?\*\//g, '')).match(WARM) || [];
     assert(bare.length === 0, id + ' still hard-codes ' + bare.length + ' app-palette hex(es): ' + [...new Set(bare.map((x) => x.toUpperCase()))].slice(0, 6).join(', '));
     /* no rem size under .63rem (≈10px) in these blocks: 720 is a hair of a nudge,
@@ -738,10 +767,14 @@ check('the Party login overlay keeps its own contrast, focus ring and touch targ
   const js = fs.readFileSync(path.join(ROOT, 'site', 'party-mobile-email-login.js'), 'utf8');
   const root = fs.readFileSync(path.join(ROOT, 'party-mobile-email-login.js'), 'utf8');
   assert(js === root, 'root and site copies of the Party login file must match byte for byte');
-  assert(/font-family:var\(--font,system-ui,sans-serif\)/.test(js), 'the overlay should ride the app font stack with a system fallback');
-  assert(/:focus-visible\{outline:2px solid/.test(js), 'the overlay must keep a visible focus ring');
-  assert(/min-height:44px/.test(js), 'the overlay inputs and buttons must stay thumb-sized');
-  assert(!/border:1px solid #cbd8d1/.test(js), 'that field border was ~1.4:1 on the card — it must stay on var(--line-input,…)');
+  /* J10: the overlay CSS ships as modules/party-mobile-email-login.css — the
+     style checks read js + css so a rule that moved to the file still counts. */
+  const css = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'party-mobile-email-login.css'), 'utf8');
+  const src = js + css;
+  assert(/font-family:var\(--font,system-ui,sans-serif\)/.test(src), 'the overlay should ride the app font stack with a system fallback');
+  assert(/:focus-visible\{outline:2px solid/.test(src), 'the overlay must keep a visible focus ring');
+  assert(/min-height:44px/.test(src), 'the overlay inputs and buttons must stay thumb-sized');
+  assert(!/border:1px solid #cbd8d1/.test(src), 'that field border was ~1.4:1 on the card — it must stay on var(--line-input,…)');
 });
 
 /* 12 ----------------------------------------------------------------- */
@@ -771,8 +804,9 @@ const stripPrint = (text) => {
 };
 const adminBlock = (id) => {
   const at = html.indexOf('<style id="' + id + '">');
-  assert(at > 0, 'the ' + id + ' block must stay');
-  return html.slice(at, html.indexOf('</style>', at));
+  if (at > 0) return html.slice(at, html.indexOf('</style>', at));
+  assert(html.includes('<link rel="stylesheet" id="' + id + '" href="./modules/' + id + '.css">'), 'the ' + id + ' block must stay wired into the page');
+  return fs.readFileSync(path.join(ROOT, 'site', 'modules', id + '.css'), 'utf8');
 };
 check('એડમિન સ્ક્રીન પણ એપના token પર છે — AA લખાણ, 10px થી નાનું નહીં, reduced motion', () => {
   for (const id of ADMIN_BLOCKS) {
@@ -808,6 +842,22 @@ check('single </body></html> with no stray trailing bytes (keeps print page 1 cl
   assert(afterClose === '', 'stray content after </html>: ' + JSON.stringify(afterClose.slice(0, 80)));
   const rawTail = html.slice(html.lastIndexOf('</html>') + 7).trim();
   assert(rawTail === '', 'stray trailing bytes at EOF: ' + JSON.stringify(rawTail.slice(0, 80)));
+});
+
+/* J8: the three data-URI icons (59,593 B) were extracted to icons/*; every icon
+   link must stay file-based so the head keeps its 4 KB size and the service
+   worker can precache the artwork. */
+check('J8: icon links are files under ./icons/, never data: URIs', () => {
+  const iconLinks = html.match(/<link[^>]+rel="(?:icon|apple-touch-icon)"[^>]*>/g) || [];
+  assert(iconLinks.length >= 3, 'expected at least 3 icon links, got ' + iconLinks.length);
+  for (const tag of iconLinks) {
+    const href = (tag.match(/href="([^"]+)"/) || [])[1];
+    assert(href && !href.startsWith('data:'), 'icon link must be a file, not a data: URI: ' + tag.slice(0, 120));
+  }
+  for (const icon of ['icons/favicon.svg', 'icons/favicon-64.png', 'icons/apple-touch-icon-180.png']) {
+    assert(html.includes('href="./' + icon + '"'), icon + ' must be linked from the page');
+    assert(fs.existsSync(path.join(ROOT, 'site', icon)), 'site/' + icon + ' must exist (build copies it)');
+  }
 });
 
 for (const c of checks) {

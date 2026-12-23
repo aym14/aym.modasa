@@ -1,7 +1,7 @@
 {
   "version": 5,
   "status": "step-2-strict",
-  "summary": "The page now ENFORCES a strict Content-Security-Policy: script-src is 'self' plus one sha256 hash per inline block — no 'unsafe-inline', no 'unsafe-eval'. All three blockers are closed (eval, inline blocks, inline event handlers). Shipped identically as the first <meta> in <head> and as a real response header from the self-hosted server. What is left is 'unsafe-inline' in style-src only.",
+  "summary": "The page now ENFORCES a strict Content-Security-Policy: script-src is 'self' plus one sha256 hash per inline block — no 'unsafe-inline', no 'unsafe-eval'. All three blockers are closed (eval, inline blocks, inline event handlers). Shipped identically as the first <meta> in <head> and as a real response header from the self-hosted server. style-src is 'self' too since J10: every runtime style injection moved to a shipped stylesheet (modules/aym-dist-fixpack.css, party-requests.css, party-mobile-email-login.css), the dynamic @page rule goes in through the CSSOM, and style attributes are only ever restored via cssText.",
   "why_this_file_exists": "A missing CSP is the single largest mitigation gap in this app: the ledger holds member names, addresses, mobile numbers and loan balances, and this page is the only gate to them. A CSP is what turns 'an injected string ran' into 'the browser refused to run it'.",
   "blockers": [],
   "checked_and_clean": [
@@ -17,8 +17,7 @@
       "'self'"
     ],
     "style-src": [
-      "'self'",
-      "'unsafe-inline'"
+      "'self'"
     ],
     "img-src": [
       "'self'",
@@ -48,7 +47,7 @@
     ]
   },
   "target_policy_notes": [
-    "style-src keeps 'unsafe-inline' because the app sets inline style attributes; that is a far smaller hole than unsafe-inline for scripts and can be removed later.",
+    "style-src is 'self' only since J10 — runtime styles live in shipped stylesheets; CSSOM (el.style.x) stays available and is not gated by CSP.",
     "script-src has NO 'unsafe-inline' and NO 'unsafe-eval' — that is the whole point of removing the blockers, and it is now the shipped policy.",
     "frame-ancestors 'none' cannot be set from <meta> (the browser ignores it there) — it is listed only for the server header, which can carry it.",
     "connect-src is per-deployment: substitute the real Supabase project origin and drop the wildcard where possible."
@@ -145,10 +144,16 @@
   },
   "decision_script_src": {
     "choice": "'self' only — jsDelivr is NOT allowed by the enforced policy",
-    "measured": "With no external resources at all, jsPDF (object), html2canvas (function) and qrcode-generator (function) are already defined from the inlined vendor copies. Font Awesome glyphs come from the 11 inline @font-face rules. So the only thing the three jsDelivr URLs add is a repair path for a damaged file.",
+    "measured": "With no external resources at all, jsPDF (object), html2canvas (function) and qrcode-generator (function) are already defined from the inlined vendor copies. Font Awesome glyphs come from the 11 @font-face rules across the shipped stylesheets. So the only thing the three jsDelivr URLs add is a repair path for a damaged file.",
     "why_self_only": "Allowing https://cdn.jsdelivr.net in script-src means any injected string can load and run arbitrary third-party code — the exact threat a CSP exists to stop. A repair path is not worth that.",
     "cost": "If the local Font Awesome CSS is ever damaged, icons fall back to blank and the self-repair no longer recovers them; PDF export and QR keep working because they are inlined JavaScript, not stylesheets. The page must show its own warning at that point instead of failing silently — see the fallback section below.",
     "verification": "tools/csp-origins.test.cjs fails if a new CDN origin is added to the code without being recorded here, and the JS-globals measurement above is repeated by the boot probe."
+  },
+  "connect_src_decision": {
+    "choice": "'self' https: wss: — scheme-based, NOT a host allowlist (decision A, 2026-12-20)",
+    "why": "The Supabase URL (plus its derived realtime wss:), the SMS webhook including the custom option, and the self-hosted server URL are Admin-configurable free text; the site deploys as static GitHub Pages with no proxy to collapse them onto 'self'. A host allowlist would break those three settings.",
+    "cost": "Any https origin stays reachable, so connect-src alone is thinner defense than a host list would be; the walls that stop execution are script-src and style-src, both 'self'.",
+    "verification": "tools/csp-policy.test.cjs requires https: and wss: to stay in connect-src; tools/csp-origins.test.cjs records every hardcoded origin and marks the user-configured gateway separately."
   },
   "planned_directives": {
     "_note": "What the enforced policy says, as a list per directive. Kept next to the resolved list so the two cannot drift: tools/csp-origins.test.cjs and tools/csp-policy.test.cjs read this file.",
@@ -157,11 +162,10 @@
     ],
     "script-src": [
       "'self'",
-      "56 hashes — '<hash-algorithm>-<value>' per executable inline block, generated by `npm run csp:hashes` (site/csp-policy.json script_hashes is the exact list)"
+      "zero executable inline script blocks — every script ships as an external module (modules/*.js), so script-src needs no per-block digests"
     ],
     "style-src": [
-      "'self'",
-      "'unsafe-inline'"
+      "'self'"
     ],
     "img-src": [
       "'self'",
@@ -207,76 +211,19 @@
     "_note": "Each of these downgrades silently under a strict policy. tools/csp-runtime.test.cjs drives the real page with a simulated CSP and fails if one of them regresses.",
     "window.open_print_preview": "PDF export opens a blank window (jsPDF does `window.open()` then `document.write()` of its own stylesheet and script). A no-`allow-popups` sandbox would kill PDF export, so the policy must not sandbox the opener.",
     "dynamic_script_element": "index.html creates one <script src> element at runtime (the self-repair fallback). A src-based element is allowed by 'self'/hash rules; inline content would not be, and none is used.",
-    "inline_style_attributes": "The app sets style= attributes and creates <style> text at runtime, which is why style-src keeps 'unsafe-inline'. Removing it is a later task.",
+    "inline_style_attributes": "Resolved in J10: no runtime style= writes and no runtime <style> elements remain — static injections ship as modules/*.css files, the dynamic @page rule is inserted via the CSSOM into ledger-print-styles.css, and print-relax restores snapshots through cssText. style-src is 'self' only.",
     "blob_and_data_urls": "17 createObjectURL calls (PDF/QR/backup downloads) and data: font/images: img-src needs data: and blob:."
   },
   "script_hashes": {
     "_note": "sha256 of every executable inline <script> in site/index.html, in sorted order. Generated by `npm run csp:hashes`; verified by tools/csp-hashes.test.cjs. Any edit to a block changes its hash — regenerate before shipping.",
-    "count": 56,
-    "unique": 56,
-    "list": [
-      "'sha256-/lkkdXIrD8/7a+wX/+BerTc20Smh41oBqZu4Byb7PDI='",
-      "'sha256-02Ynx+vOH3JueLDrNEqCXQOfF3EdDsrEFzLEQXYs2yk='",
-      "'sha256-1YEhmtRf9fevQjD9XQOIKJNuY52VxhaOSD/bp1AMCFM='",
-      "'sha256-2GAAss5gOIINb145BeJn05V4HsQhWke7hgsedZ4w1vs='",
-      "'sha256-2v/DvS9BYl66h6xlWe1yuiTyu6oB4O2ygWjHU++bTm8='",
-      "'sha256-3qqfwmQNCVNnzpBZEZn2pTwIcHTze08+q8srHrvKeMI='",
-      "'sha256-64xBkiSpliZXhGB+ChKwE9HOWzpwPcsC6FsW/NirdrM='",
-      "'sha256-83Ig/PbTte2CLH4nHXC+y3JkoUMghSHuD/zQIwJZDm8='",
-      "'sha256-8O0F52g9856kovKqi41FOTtpRM4CV3qNCVMLNI3RC3E='",
-      "'sha256-8OTp+9Kt/zsC3Ui645I+T3+4Am52Iksxqy0GWI3tN9A='",
-      "'sha256-9x+pPqfyzkpQ0D4n9WnRX1UYpiBb/JVqQsjA9NH+Jms='",
-      "'sha256-AbMeb0RbW2gIr3RbwjPYe6oBYPNv0WZywJn5SHQYRN4='",
-      "'sha256-B1Q0SidwFY39ED14eBPxlCLz4OT1y6gWH0rR1V9PdcY='",
-      "'sha256-Fb9CdppHg2aire09IBr3X3ZJ97/x/IZAQSNTg994IpM='",
-      "'sha256-GF1oZwyZewOZN1gavv3oUt0RW7+TBmtZ3TfxAJiiy70='",
-      "'sha256-Ipv2zTqYvU6cZZhO8tmE/cN61RW8BliAZkiCc2GC6xM='",
-      "'sha256-LiorIu11zSRf9KEXMwyR60jahHYyvi8wtoFMHoMaUJY='",
-      "'sha256-MAqKZXddy2qzLdNBjmzUjYeeBXwF7boljkSohdjxhnA='",
-      "'sha256-MZTXH3HsAwEsermQrVhEY/byk74WKdwYJn38ksas7VY='",
-      "'sha256-NIp0ciW9gWTTTM2tVDyxYWExFM9vgYLt262kodiDinQ='",
-      "'sha256-Nk4H2fz3VfB1YW6DMajL3h8IKskpERf4SibHaiqAUf8='",
-      "'sha256-PPa8UJsSCMgDGzanv+Hs1CY943kHNlz+sW3KZuW+eyg='",
-      "'sha256-PQmZETiTgVxPhJ6cUwNBbK9eHFyfJOjc1Yg9N8Kjo4A='",
-      "'sha256-Q4xkj0P2ChuJKfVolopCh2WJk4mXgT/2r4S2grWRNnU='",
-      "'sha256-QH9kkA0tV0N9qil/8J+2ZKqHALJsK1uYGEFYBAJMk2c='",
-      "'sha256-VHsrC1vEvUaC23sOQZIRm4OcEIzq/7awfwCeXavkfkM='",
-      "'sha256-ZzaUefS0V/nXIf6CiuYDJ3h3fpkxrUdaIK1wSq3D0Fk='",
-      "'sha256-a6WRp0vSNQTEuvokdLlkQXUGxDAUgOY3inMg+mMOu5Q='",
-      "'sha256-avMyN4B09EY/Fkl/Yc9E7nlDFUZkUNYh3BAtqQ9Zwwc='",
-      "'sha256-avs4147buiPzHY2JnBCkJ28QsizaLPxZI84pRVCUbeE='",
-      "'sha256-cDtG3qhJP4urkSrGIyEsM6uqeYZApW0tcBBhhqrUQ2s='",
-      "'sha256-cSMLYRxvnp5YHRGy/oi7rsaMOaazMFF78cFlMFIE4vg='",
-      "'sha256-cqf/vc3lBQHv8cjL8F8YDEIDfHqbIX7phJBJmv4W21w='",
-      "'sha256-dEd09PAUSZo3gBgrhqGVfhcqeN6oD35qNUVXzxy/lL8='",
-      "'sha256-e0cmFKZR2lUAMMLV4bJzvfHAF/+GPlY7P0ijAPf+r2k='",
-      "'sha256-e90lX4ke6F/SUSJT27A4UMzFqGv7MALKUzqE25dXQVs='",
-      "'sha256-eHI7G8MWa4jqUzPpRMMDVTQ6AWbNbX5cAV0JHUfg6Ss='",
-      "'sha256-eo0scKwPqCij9WF2pxOHfzzhoTaQEiKW6XRGQ27ZKyM='",
-      "'sha256-eo2PsCfNKMijeJrZxIn8BjJF8R4P4Zs5WJul78dh3i8='",
-      "'sha256-feJMlMimmOPFtkGbEA8cc99+KwM3+tDfFTo8YJlG+b8='",
-      "'sha256-g/qNhfPG7xMhhB8xpEVCXdKIYqZACFDLFA7DC3MDJw0='",
-      "'sha256-i4b8CVYOKAY/fmmIOcthkfopV2GWUZl4ocy+wIVtboQ='",
-      "'sha256-ijbraZ3REkpsBooclg7RPT4aSGxFECmFSHVrBuascoM='",
-      "'sha256-kna/GO9dWlPSr3lEo+4PRlnbv5x57jiHnoSFrFocuCU='",
-      "'sha256-mwxt/hRCOg8EcFNc6OuLmOoSo2Q5HnXzbp1WmzzBzkQ='",
-      "'sha256-nSR6AN4Zqbh3BSPXT5FU9OpzMwzNDChHoa77A56OLz8='",
-      "'sha256-o7a9jxPC/+wVSTXx0zQd/l5V9937v+/eF+m7oz9wPB4='",
-      "'sha256-qusS/HQvPXvKMWSW7LuPbHD20CxmZitsjaphe4Zm1so='",
-      "'sha256-tVr1h/5XWUin107u5Af27xMgw1kVQi4ij5jtk1bY+xw='",
-      "'sha256-uuyZe1vDJrlKjN0lSFTVQa/z+0wb5RUbM/Glp+5RSmY='",
-      "'sha256-uxAMmFGt/ReexUjo/vloGlV0NW6wNNIxC4O4V+U2+1Q='",
-      "'sha256-w8a7fcp5QU4kz5Q2vbM1Tfd37TE69kKgDei/CiQCmbk='",
-      "'sha256-wzSfGE3yLj1pG5k+nYTLzTJF+8VYTndj3Kvny3b1BV8='",
-      "'sha256-xAwMxWW3kRBn++xWeBUVk4qFf2GC/UXDj6K91IYZu5g='",
-      "'sha256-xJQ2UKY4eekZS6Si76sAcNO1iN8lxPMymB5kRG5SAs4='",
-      "'sha256-yCQFztBqjJFc9nisvcev8zrTLUcOzYmyfNBooJ0ApH4='"
-    ]
+    "count": 0,
+    "unique": 0,
+    "list": []
   },
   "step2_policy": {
     "_note": "The policy that is now shipped, for the record. tools/csp-policy.test.cjs compares the meta tag and the server header against each other and against `script_hashes`.",
-    "enforced": "default-src 'self'; script-src 'self' <56 sha256 hashes>; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'",
-    "why_style_still_permissive": "The app writes style=\"…\" attributes at runtime (positioning, widths, colour tokens). style-src 'unsafe-inline' is a much smaller exposure than script-src, and removing it means moving every inline style to classes — a separate task.",
+    "enforced": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'",
+    "why_style_still_permissive": "Resolved in J10: the app no longer writes style= attributes or injects <style> elements at runtime, so style-src ships 'self' only. What remains is CSSOM styling (el.style.x = …), which CSP does not gate.",
     "why_connect_src_is_wide": "connect-src allows 'self' https: wss: because the SMS 'Custom gateway' URL and self-hosted Server URL are typed in by an Admin, and Supabase Realtime opens a secure WebSocket (wss://) for instant cross-device sync.",
     "what_would_break_if_a_hash_went_missing": "That block would not run: the page would still open (the boot logo and the shell are separate blocks) but the feature in it would be silently dead. tools/csp-hashes.test.cjs fails first."
   }

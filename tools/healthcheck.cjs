@@ -1,12 +1,23 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const html = fs.readFileSync('site/index.html', 'utf8');
+const rawHtml = fs.readFileSync('site/index.html', 'utf8');
+assert.match(rawHtml, /<script id="registry" src="\.\/modules\/registry\.js"><\/script>/, 'registry module must stay wired into site/index.html');
+const html = rawHtml.replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('site/modules/registry.js', 'utf8') + '</script>');
+const pageCss = html + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+if(!html.includes('<script id="aymplScript" src="./modules/aymplScript.js"></script>')) throw new Error('aymplScript module must stay wired into the page');
+if(!html.includes('<script id="aym124-js" src="./modules/aym124.js"></script>')) throw new Error('aym124 module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync('site/modules/ns2026-topnav-js.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aympoScript.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aymplScript.js', 'utf8') + '\n' + fs.readFileSync('site/modules/aym124.js', 'utf8');
+if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
 
 /* CSP પછી markup પર handler નહીં, ફક્ત `data-aym-*` આઈડી છે — એટલે "આ element શું કરે છે"
    પૂછવા માટે એક જ સાધન (બંને સ્વરૂપ સમજે છે, જૂનું `onclick=` પણ). */
 const handlers = require('./html-handlers.cjs');
-const ayHandlerTable = handlers.handlersTable(html);
+const ayHandlerTable = handlers.handlersTable(html + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 let count = 0;
 for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
   if (/type=["']application\/json/.test(match[1])) JSON.parse(match[2]);
@@ -21,12 +32,13 @@ new vm.Script(fs.readFileSync('site/push-notify.js', 'utf8'));
 const manifest = JSON.parse(fs.readFileSync('site/manifest.json', 'utf8'));
 JSON.parse(fs.readFileSync('site/licensing-config.json', 'utf8'));
 for (const icon of manifest.icons) assert.ok(fs.existsSync('site/' + icon.src));
-const dataCheckUi = html.slice(html.indexOf('window.aymRunDataCheck = function () {'), html.indexOf('window.aymClearLog = function ()'));
+const bugfixJs=fs.readFileSync('site/modules/aym-bugfix-pack.js','utf8');
+const dataCheckUi = bugfixJs.slice(bugfixJs.indexOf('window.aymRunDataCheck = function () {'), bugfixJs.indexOf('window.aymClearLog = function ()'));
 assert.ok(dataCheckUi.length > 0, 'data-check and diagnostic-log UI functions must exist');
 assert.ok(!/\.style\.(?:display|background|color|border)\s*=/.test(dataCheckUi), 'diagnostic UI state must use classes, not runtime style mutations');
 assert.ok(html.includes('class="aym-data-check-box is-hidden"') && html.includes('class="aym-error-log-box is-hidden"'), 'diagnostic panels must start hidden through a class');
 for (const selector of ['.aym-data-check-box.is-success', '.aym-data-check-box.is-warning', '.aym-data-check-box.is-error', '.aym-error-log-box', '.is-hidden']) {
-  assert.ok(html.includes(selector), 'diagnostic UI stylesheet selector missing: ' + selector);
+  assert.ok(pageCss.includes(selector), 'diagnostic UI stylesheet selector missing: ' + selector);
 }
 assert.match(html, /name="viewport"[^>]*width=device-width/i, 'responsive viewport metadata is required');
 assert.match(html, /admin-account-recovery\.js\?v=admin-recovery-8/, 'Admin account recovery must load on the login page');
@@ -39,13 +51,13 @@ assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /Object\
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /cfg\.autoSync = previousAutoSync/, 'Failed Admin recovery must restore the prior Auto Sync setting');
 assert.match(fs.readFileSync('site/admin-account-recovery.js', 'utf8'), /main” sync key[\s\S]*?Sync Now/, 'Missing snapshot error must provide concrete recovery instructions');
 assert.match(fs.readFileSync('site/sw.js', 'utf8'), /'\.\/admin-account-recovery\.js'/, 'Admin recovery must be included in the offline app shell');
-assert.match(html, /party_invite/, 'invite registration entry point is required');
-assert.match(html, /registerPartyByInvite/, 'verified Party registration API is required');
-assert.match(html, /completeInviteRegistration/, 'verified Party password setup is required');
+assert.match(tnSrc, /party_invite/, 'invite registration entry point is required');
+assert.match(tnSrc, /registerPartyByInvite/, 'verified Party registration API is required');
+assert.match(tnSrc, /completeInviteRegistration/, 'verified Party password setup is required');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /party-requests\.js\?v=party-request-live-8/, 'request UI cache version must be explicit for the Admin inbox-tile build');
 assert.match(html, /party-cloud\.js\?v=party-chat-cas-1/, 'the Party side-car carries the phone notices too now, so a browser must not reuse a stale copy of it');
 assert.match(html, /push-notify\.js\?v=push-notify-1/, 'a second script tag is not the whole job: it needs its own explicit version, or an updated deploy stays invisible to a cached page');
-assert.match(html, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
+assert.match(tnSrc, /existingSession&&existingSession\.role!=='party'/, 'Party session restore must refresh the latest cloud ledger while preserving Admin sessions');
 assert.match(html, /aym_org_members\?select=organization_id,role,is_active[\s\S]*?role=eq\.admin/, 'Admin authorization must require active organization Admin membership');
 assert.match(html, /new URLSearchParams\(location\.search\)\.get\('login'\) === 'party' \? null : load\(S\.session, null\)/, 'public Party QR route must not resume a locally cached Admin session');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /function clearLocalLedgerSession\(\)\{try\{localStorage\.removeItem\('fm_session_v1'\)/, 'successful Party login must clear stale local ledger sessions');
@@ -53,13 +65,13 @@ assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /if\(!
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /var savedAuth=\{access_token:auth\.access_token,refresh_token:auth\.refresh_token[\s\S]{0,700}if\(!partyAuthWrite\(savedAuth\)\)throw new Error\('party_session_storage_failed'\);/, 'Party login must save and verify its cloud session for reload');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /if\(!partyAuthWrite\(savedAuth\)\)[\s\S]{0,700}localStorage\.setItem\('aym_login_door_v1','party'\)/, 'a Party login must also say which door this browser is behind, or the Admin page will adopt the Party session again');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /cache:'no-store'/, 'Party ledger projection must be fetched fresh from the network');
-const partyErrorStart = html.indexOf('function err(msg)');
-const partyErrorEnd = html.indexOf('function ok(msg)', partyErrorStart);
-const partyErrorRenderer = partyErrorStart >= 0 && partyErrorEnd > partyErrorStart ? html.slice(partyErrorStart, partyErrorEnd) : '';
+const partyErrorStart = tnSrc.indexOf('function err(msg)');
+const partyErrorEnd = tnSrc.indexOf('function ok(msg)', partyErrorStart);
+const partyErrorRenderer = partyErrorStart >= 0 && partyErrorEnd > partyErrorStart ? tnSrc.slice(partyErrorStart, partyErrorEnd) : '';
 assert.match(partyErrorRenderer, /text\.textContent\s*=/, 'Party server errors must render as text, not executable HTML');
 assert.ok(!partyErrorRenderer.includes('innerHTML'), 'Party error rendering must not reintroduce an HTML sink');
-assert.match(html, /loginLink\.addEventListener\('click'[\s\S]{0,300}AYMPartyPasswordLogin\.open/, 'the existing-account login action must open the current Party login flow');
-assert.match(html, /resetLink\.addEventListener\('click'[\s\S]{0,200}stepForgot/, 'the existing-account reset action must start the password reset flow');
+assert.match(tnSrc, /loginLink\.addEventListener\('click'[\s\S]{0,300}AYMPartyPasswordLogin\.open/, 'the existing-account login action must open the current Party login flow');
+assert.match(tnSrc, /resetLink\.addEventListener\('click'[\s\S]{0,200}stepForgot/, 'the existing-account reset action must start the password reset flow');
 const partyLoginSource = fs.readFileSync('site/party-mobile-email-login.js', 'utf8');
 assert.match(partyLoginSource, /if\(!install\(\)\)[\s\S]{0,300}attempts>=40/, 'Party login installation retries must be bounded');
 assert.ok(!/install\(\);setInterval\(/.test(partyLoginSource), 'Party login must not poll the installer forever');
@@ -72,38 +84,51 @@ assert.match(html, /window\.AYMPartyPasswordLogin\.login\(mobile, pw/, 'Party lo
 assert.ok(!/<button class="login-tab/.test(html), 'the login card must not offer two doors again');
 assert.ok(!/id="loginMobile"/.test(html), 'the card asks for an identity once: no second mobile field next to the username field');
 assert.ok(html.indexOf('id="loginUsernameLabelText" data-aym-login-copy="usernameMobile"') > 0, 'the one identity field is labelled email, mobile or username');
-assert.ok(html.indexOf("COPY.en.usernameMobile='EMAIL / MOBILE / USERNAME'") > 0, 'the one identity label names every shape of identity (email, mobile, username), never a door');
+/* COPY/painter/fitter live in modules/login-language-qr.js since monolith
+   extraction slice 10 — assert the wiring, then check the module source. */
+assert.ok(html.includes('<script id="aym-login-language-qr-js-v1-2-56" src="./modules/login-language-qr.js">'),
+  'login-language-qr module must stay wired into the page');
+const loginQrSource=fs.readFileSync('site/modules/login-language-qr.js','utf8');
+assert.ok(loginQrSource.indexOf("COPY.en.usernameMobile='EMAIL / MOBILE / USERNAME'") > 0, 'the one identity label names every shape of identity (email, mobile, username), never a door');
 assert.ok(html.indexOf('id="partyOtpLoginBtn"') < 0, 'no hidden second login control may sit on the card, or the old wording comes back on inspect');
 assert.ok(!/buttonCopy = isPartyLogin \? 'partyLoginButton'/.test(html), 'the submit button stays "લોગિન કરો" for both doors');
 assert.ok(!/passwordCopy = isPartyLogin/.test(html) && !/copyKey = isPartyLogin/.test(html), 'labels do not flip to Party wording under one door');
 assert.match(html, /x\.role === 'admin' && byKey\(x\)/, 'the login resolves the Admin door from the account, not from a tab');
 assert.match(html, /localStorage\.setItem\('aym_login_door_v1', u\.role === 'admin' \? 'admin' : 'party'\)/, 'every successful login records its door');
-assert.match(html, /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return Promise\.resolve\(false\);/, 'a Party restore must refuse to run behind an Admin door');
+assert.match(tnSrc, /if\(localStorage\.getItem\('aym_login_door_v1'\)==='admin'\)return Promise\.resolve\(false\);/, 'a Party restore must refuse to run behind an Admin door');
 assert.match(html, /currentSession && currentSession\.role === 'party'/, 'log-out must follow the session role, not a page flag');
 const partyPasswordAuth = fs.readFileSync('supabase/functions/party-password-auth/index.ts', 'utf8');
 assert.match(partyPasswordAuth, /findTarget\(url, serviceKey, mobile\)/, 'Party password login must resolve the registered mobile server-side');
 assert.match(partyPasswordAuth, /findTargetByEmail\(url, serviceKey, email\)/, 'the Party email/password screen must resolve a unique registered email server-side');
 assert.match(partyPasswordAuth, /if \(!mobile && targets\.length !== 1\)/, 'shared Party email addresses must not select an arbitrary account');
-assert.match(html, /if \(editor && ownerIsEditor\) continue;/, 'full-screen Party form actions must remain inside the editor overlay');
+/* The pagebar relocation guard moved into
+   modules/aym-pagebar-actions.js (monolith extraction slice 7): assert the
+   wiring, then match the module source. */
+assert.ok(html.includes('<script id="aym-pagebar-actions-v1-2-26" src="./modules/aym-pagebar-actions.js">'),
+  'aym-pagebar-actions module must stay wired into the page');
+assert.match(fs.readFileSync('site/modules/aym-pagebar-actions.js', 'utf8'), /if \(editor && ownerIsEditor\) continue;/, 'full-screen Party form actions must remain inside the editor overlay');
 assert.match(html, /ફોટો અહીં અપલોડ કરો/, 'loan photo upload instructions must use the correct Gujarati label');
-assert.match(html, /if \(node\) node\.textContent = typeof window\.aymTranslate === 'function' \? window\.aymTranslate\(value\) : value;/, 'dynamic guarantor declaration text must follow the selected language');
-assert.ok(html.includes('guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace('), 'English guarantor declaration must avoid a duplicated subject');
+/* The declaration's aymTranslate wiring moved into
+   modules/aym-loan-fixpack.js (monolith extraction slice 16). */
+assert.match(fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8'), /if \(node\) node\.textContent = typeof window\.aymTranslate === 'function' \? window\.aymTranslate\(value\) : value;/, 'dynamic guarantor declaration text must follow the selected language');
+/* The English-declaration subject fix moved into modules/aym-loan-fixpack.js. */
+assert.ok(fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8').includes('guarantorDeclaration.firstChild.nodeValue = guarantorDeclaration.firstChild.nodeValue.replace('), 'English guarantor declaration must avoid a duplicated subject');
 const v113Source = fs.readFileSync('site/modules/aym-v113.js', 'utf8');
 const appSource = `${html}\n${v113Source}`;
 assert.ok(v113Source.includes("DICT.en['આથી'] = 'Hereby,';") && v113Source.includes("DICT.en['અમો જણાવેલ બંને જામીનદાર'] = 'the two named guarantors';"), 'initial English translation must render the assembled guarantor declaration coherently');
 assert.ok(html.includes('id="navAvailableGuarantors"') && html.includes('id="viewAvailableGuarantors"') && html.includes('id="availGcResults"') && html.includes('data-avail-select-party='), 'Available Guarantors must be a selectable standalone task under Form');
-assert.ok(html.includes("var sig = role + '|party-tasks-v5|' + (window.aymPartyCanReview ? 'review|' : '') + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
+assert.ok(tnSrc.includes("var sig = role + '|party-tasks-v5|' + (window.aymPartyCanReview ? 'review|' : '') + items.map(function(i){ return i.id + ':' + i.label; }).join('|');"), 'Party task tiles must invalidate stale markup when their task list changes');
 assert.ok(!fs.readFileSync('site/party-requests.js', 'utf8').includes("querySelectorAll('[data-ns-task=\"availableGuarantors\"]')"), 'Party request UI must not reference a removed standalone Available Guarantors task');
-assert.ok(html.includes("['fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.classList.add('is-hidden');});"), 'read-only Party portal must hide only the write path');
+assert.ok(tnSrc.includes("['fabAddEntry'].forEach(function(id){var el=q('#'+id);if(el)el.classList.add('is-hidden');});"), 'read-only Party portal must hide only the write path');
 assert.ok(!html.includes("'navMessages','navGuarantorChange','fabAddEntry'") && html.includes("'navHome', 'navEntries', 'navMessages', 'navLoanForm', 'navAvailableGuarantors', 'navGuarantorChange'"), 'read-only Party and Viewer navigation exposes the Form task alongside loan and guarantor forms');
 assert.match(html, /LedgerFeatures\.guarantors\.getGuarantorPool = function/, 'guarantor pool must exist so the Party view has candidates');
 assert.ok(!/getFilteredParties\(\)\.filter\(p => !\//.test(html), 'no name-script filter may hide Gujarati parties from the guarantor list');
 assert.match(html, /window\.aymGuarantorDirectory/, 'Cloud Party guarantor directory must be read from the projection');
-assert.match(html, /function applyPartyProjection\(data\)\{/, 'Party projection must hydrate in one place');
+assert.match(tnSrc, /function applyPartyProjection\(data\)\{/, 'Party projection must hydrate in one place');
 assert.match(html, /__aymPartySent/, 'unsent Party replies must survive a live pull');
 assert.match(html, /deliveredVia: 'party-request'/, 'Cloud Party message replies must use the secured request RPC');
 assert.match(v113Source, /window\.aymStampUpdatedScan = function/, 'updatedAt must be stamped on every local write');
-assert.match(html, /if \(!nsInCloudPersist && typeof window\.aymStampUpdatedScan === 'function'\)/, 'cloud-applied data must not be re-stamped as a local edit');
+assert.match(tnSrc, /if \(!nsInCloudPersist && typeof window\.aymStampUpdatedScan === 'function'\)/, 'cloud-applied data must not be re-stamped as a local edit');
 assert.ok(html.includes("const source = !$('#profileModal').classList.contains('is-hidden') ? 'profile'"), 'profile save must read only the visible editor using class-based visibility');
 assert.match(html, /window\.AYMPO\.changePartyPassword\(newPw\)/, 'Party profile save must be able to change the cloud password');
 assert.match(fs.readFileSync('site/party-requests.js', 'utf8'), /loanRecordId: form\.loanRecordId \|\| ''/, 'guarantor request must carry the loan identity');
@@ -129,7 +154,9 @@ assert.match(partyTest, /Directory must keep a clean member selectable/, 'the Pa
 for (const readmeFile of ['README-GU.md', 'site/README-GU.md']) {
   assert.match(fs.readFileSync(readmeFile, 'utf8'), /supabase\/tests\/party-portal\.sql/, `${readmeFile} must document the Party projection SQL test`);
 }
-assert.match(html, /અમો બંને જામીનદારોએ અન્સાર યુવા મંડળની લોનની શરતો વાંચીને સમજીને લોન લેનારના જામીન થઈએ છીએ': 'we, the two guarantors/, 'two-guarantor English declaration must be translated as one complete sentence');
+/* The guarantor declaration lives in modules/aym-loan-fixpack.js since
+   monolith extraction slice 16. */
+assert.match(fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8'), /અમો બંને જામીનદારોએ અન્સાર યુવા મંડળની લોનની શરતો વાંચીને સમજીને લોન લેનારના જામીન થઈએ છીએ': 'we, the two guarantors/, 'two-guarantor English declaration must be translated as one complete sentence');
 assert.match(html, /const fallbackMobile = user\.username && String\(user\.username\)\.indexOf\('@'\) < 0 \? user\.username : '';/, 'Party email usernames must not appear in the mobile field');
 const migration = fs.readFileSync('supabase/migrations/202611140002_party_invite_self_registration.sql', 'utf8');
 assert.match(migration, /security definer/i, 'registration RPC must enforce server-side authorization');
@@ -198,14 +225,14 @@ async function regression() {
 regression().catch(error => { console.error(error); process.exitCode = 1; });
 
 async function emailRegression(){
- const start=html.indexOf('  // Email-only Party verification.');
- const end=html.indexOf('  window.AYMPO = {',start);
+ const start=tnSrc.indexOf('  // Email-only Party verification.');
+ const end=tnSrc.indexOf('  window.AYMPO = {',start);
  assert.ok(start>0&&end>start);
  const requests=[];const saved=new Map(),tab=new Map();
  const storage=map=>({setItem:(k,v)=>map.set(k,String(v)),getItem:k=>map.has(k)?map.get(k):null,removeItem:k=>map.delete(k)});
  const c={URL,URLSearchParams,Date,location:{href:'https://example.com/ledger/'},S:{},localStorage:storage(saved),sessionStorage:storage(tab),isEmail:s=>s.includes('@'),partyCandidateEmail:c=>c.user.email,normalizePhoneLoginMobile:()=>'+919000000000',btnBusy:()=>{},phoneAuthConfig:async()=>({}),phoneAuthRequest:async(cfg,path,payload)=>{requests.push({path,payload});return {};},loginText:en=>en,err:()=>{},esc:s=>s};
  c.nMail=s=>String(s||'').trim().toLowerCase();
- vm.createContext(c);vm.runInContext(html.slice(start,end),c);
+ vm.createContext(c);vm.runInContext(tnSrc.slice(start,end),c);
  vm.runInContext('stepPhoneOtp = function(){};',c);
  await c.beginDualPartyOtp({user:{id:'party-user',role:'party',email:'party@example.com'},party:{id:'party'}},null);
  assert.equal(requests.length,1);assert.equal(requests[0].payload.email,'party@example.com');assert.ok(!('phone' in requests[0].payload));
@@ -240,7 +267,7 @@ for (const syncedFile of ['index.html', 'sw.js', 'party-cloud.js', 'party-reques
     `root ${syncedFile} must stay in sync with site/${syncedFile}`
   );
 }
-assert.ok(html.includes('window.aymServerFetch='), 'cross-origin and same-origin server API helper must be present');
+assert.ok(bugfixJs.includes('window.aymServerFetch='), 'cross-origin and same-origin server API helper must be present');
 assert.ok(html.includes("'/functions/v1/entry-sms'"), 'Supabase Entry SMS Edge Function integration must be present');
 assert.ok(html.includes('id="loginRegisterPartyLink"'), 'Party login must display Mobile-First Party Registration link');
 assert.match(fs.readFileSync('site/party-mobile-email-login.js', 'utf8'), /\/functions\/v1\/party-mobile-registration/, 'Party registration script must call party-mobile-registration Edge Function');
@@ -250,7 +277,7 @@ assert.ok(fs.existsSync('supabase/migrations/202611280002_aym_fast_sync_and_part
 assert.ok(html.includes('window.aymOpenBackupDetailsModal = async function'), 'Latest Backup Details viewer must be present for Admin and Party');
 assert.ok(html.includes('window.aymBuildLatestBackupObject = async function'), 'Live Cloud-first Backup builder must be present');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /aym_my_party_sync_state/, 'Party portal must poll lightweight sync state RPC');
-assert.ok(html.includes('/rest/v1/rpc/aym_admin_sync_state'), 'Admin must poll lightweight sync state RPC');
+assert.ok(tnSrc.includes('/rest/v1/rpc/aym_admin_sync_state'), 'Admin must poll lightweight sync state RPC');
 assert.ok(!html.includes("fetch('./api/auth/"), 'relative ./api/auth/ calls must not exist directly');
 assert.ok(!html.includes("fetch('./api/sms/send'"), 'relative ./api/sms/send calls must not exist directly');
 console.log('PASS: root/site parity, Party Mobile-First Registration, Supabase Entry SMS, and Server API URL resolution');
@@ -259,13 +286,13 @@ console.log('PASS: root/site parity, Party Mobile-First Registration, Supabase E
    It used to hand off to a body-level modal, which read as "the QR went off to
    the main dashboard". The in-app "Scan Join QR" scanner is removed as well —
    the other phone's own camera opens the link, so no camera permission is needed. */
-assert.ok(html.includes('id="nsJoinQrHost"'), 'the Join QR must render inside the Cloud Sync panel');
-assert.match(html, /id="nsJoinQrBtn"[^>]*aria-expanded="false" aria-controls="nsJoinQrHost"/, 'Create Join QR must control the inline host');
-assert.match(html, /getElementById\('nsJoinQrBtn'\);\s*\n\s*if \(qb\) qb\.addEventListener\('click', function\(\)\{ try \{ window\.aymJoinQrToggle\(\)/, 'the Create Join QR button must toggle the inline host instead of the dashboard modal');
-assert.match(html, /window\.aymJoinQrRender = function\(\)\{[\s\S]{0,900}getElementById\('nsJoinQrImage'\)/, 'the Join QR must be drawn into the panel host');
+assert.ok(tnSrc.includes('id="nsJoinQrHost"'), 'the Join QR must render inside the Cloud Sync panel');
+assert.match(tnSrc, /id="nsJoinQrBtn"[^>]*aria-expanded="false" aria-controls="nsJoinQrHost"/, 'Create Join QR must control the inline host');
+assert.match(tnSrc, /getElementById\('nsJoinQrBtn'\);\s*\n\s*if \(qb\) qb\.addEventListener\('click', function\(\)\{ try \{ window\.aymJoinQrToggle\(\)/, 'the Create Join QR button must toggle the inline host instead of the dashboard modal');
+assert.match(tnSrc, /window\.aymJoinQrRender = function\(\)\{[\s\S]{0,900}getElementById\('nsJoinQrImage'\)/, 'the Join QR must be drawn into the panel host');
 for (const gone of ['nsJoinScanBtn', "openQrScanner('join')", 'qrJoinManualBlock', 'qrJoinManualInput', 'fmQrJoinManualPick', 'scanJoinLabel'])
   assert.ok(!html.includes(gone), `the in-app Join-QR scanner must be gone (${gone})`);
-assert.ok(html.includes("if (!host) { try { if (typeof window.openJoinQr === 'function') window.openJoinQr(); }"), 'the modal may only stay as a fallback when Settings was never built');
+assert.ok(tnSrc.includes("if (!host) { try { if (typeof window.openJoinQr === 'function') window.openJoinQr(); }"), 'the modal may only stay as a fallback when Settings was never built');
 console.log('PASS: Join QR stays inside Cloud Sync; in-app Join-QR scanner removed');
 
 /* Admin's Party-request inbox is a tile in the Home task menu now. It used to be a
@@ -290,60 +317,60 @@ assert.ok(!partyUi.includes("'{position:fixed;z-index:9990;right:20px;bottom:92p
 assert.match(partyUi, /var cachedPill = document\.getElementById\(buttonId\);\s*\n\s*if \(cachedPill\) cachedPill\.remove\(\);/,
   'a Party mount must drop a pill left by a cached build instead of keeping it');
 assert.ok(!/partyButton\.textContent/.test(partyUi), 'no role may label a corner pill any more');
-assert.ok(html.includes("nsTaskTile('partyRequests', 'fa-inbox'"),
+assert.ok(tnSrc.includes("nsTaskTile('partyRequests', 'fa-inbox'"),
   'the Admin Home task menu must carry the Party-request inbox tile');
-assert.ok(html.includes("else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),
+assert.ok(tnSrc.includes("else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),
   'the Party-request tile must open the inbox');
-assert.ok(html.includes("(act === 'messages' || act === 'partyRequests' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-task-badge"),
+assert.ok(tnSrc.includes("(act === 'messages' || act === 'partyRequests' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-task-badge"),
   'the inbox tile needs a badge slot for the waiting count');
-assert.ok(html.includes("(act === 'myForms' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-forms-badge></span>' : '')"),
+assert.ok(tnSrc.includes("(act === 'myForms' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-forms-badge></span>' : '')"),
   'the Party form count badge must start hidden with the shared class');
-assert.match(html, /reqBadge\.classList\.toggle\('is-hidden', nInbox <= 0\)/, 'the inbox badge must use class-based visibility');
-assert.match(html, /formsBadge\.classList\.toggle\('is-hidden', !nForms\)/, 'the application count badge must use class-based visibility');
-assert.ok(html.includes('panel.querySelector(\'[data-ns-task="messages"] [data-ns-task-badge]\')'),
+assert.match(tnSrc, /reqBadge\.classList\.toggle\('is-hidden', nInbox <= 0\)/, 'the inbox badge must use class-based visibility');
+assert.match(tnSrc, /formsBadge\.classList\.toggle\('is-hidden', !nForms\)/, 'the application count badge must use class-based visibility');
+assert.ok(tnSrc.includes('panel.querySelector(\'[data-ns-task="messages"] [data-ns-task-badge]\')'),
   'the unread-message badge must stay scoped to the messages tile');
-assert.ok(html.includes('.ns-task-tile.ns-task-alert{'), 'the inbox tile keeps the pill attention cue');
-assert.match(html, /window\.aymAdminInboxCount = totalPending;\s*\n(?:\s*[^\n]*\n){0,3}\s*try \{ if \(window\.AYMPartyRequests && window\.AYMPartyRequests\.paintInboxBadge\)/,
+assert.ok(pageCss.includes('.ns-task-tile.ns-task-alert{'), 'the inbox tile keeps the pill attention cue');
+assert.match(tnSrc, /window\.aymAdminInboxCount = totalPending;\s*\n(?:\s*[^\n]*\n){0,3}\s*try \{ if \(window\.AYMPartyRequests && window\.AYMPartyRequests\.paintInboxBadge\)/,
   'the Cloud Sync peek must paint the tile count as soon as it knows it');
-assert.ok(html.includes("'|i:' + nsInboxCount"), 'the Home grid must re-render when the waiting count changes');
+assert.ok(tnSrc.includes("'|i:' + nsInboxCount"), 'the Home grid must re-render when the waiting count changes');
 console.log('PASS: Admin Party-request pill replaced by a Home task tile with the waiting count');
 
 /* "પેજ ખોલીએ / રીફ્રેશ કરીએ તો લેટેસ્ટ ડેટા આવી જાય" — the refresh path has to
    actually attempt a pull (again and again until it lands), must not need the Auto Sync
    switch for a read-only pull, and must name the reason out loud when it cannot. */
-assert.ok(html.includes('async function nsBootPull()'), 'the page-open pull must be its own retrying step');
-assert.ok(html.includes('if (nsBootTries++ < 8) { setTimeout(nsBootPull, 900); return false; }'),
+assert.ok(tnSrc.includes('async function nsBootPull()'), 'the page-open pull must be its own retrying step');
+assert.ok(tnSrc.includes('if (nsBootTries++ < 8) { setTimeout(nsBootPull, 900); return false; }'),
   'a busy moment must re-arm the attempt, not drop it');
-assert.ok(html.includes('pulled = await nsFullPull(true, true)'), 'the boot pull must force the read-only pull past Auto Sync, quietly');
-assert.ok(html.includes('async function nsFullPull(force, quiet)'), 'nsFullPull needs the quiet flag so a refresh does not toast');
-assert.match(html, /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/,
+assert.ok(tnSrc.includes('pulled = await nsFullPull(true, true)'), 'the boot pull must force the read-only pull past Auto Sync, quietly');
+assert.ok(tnSrc.includes('async function nsFullPull(force, quiet)'), 'nsFullPull needs the quiet flag so a refresh does not toast');
+assert.match(tnSrc, /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', function\(\)\{ setTimeout\(nsBootPull, 250\); \}\);/,
   'a page open must schedule the pull at once');
-assert.ok(html.includes('else setTimeout(nsBootPull, 250);'), 'a late script must still pull when the DOM is ready');
+assert.ok(tnSrc.includes('else setTimeout(nsBootPull, 250);'), 'a late script must still pull when the DOM is ready');
 /* a bfcache restore re-arms the pull, and a Party phone arriving reads the
    ledger instead of the login-screen fetch (its poll cannot see a ledger save) */
-assert.match(html, /if \(ev && ev\.persisted\) \{ nsBootArm\(\); setTimeout\(function\(\)\{ if \(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\); \}, 120\); \}/, 
+assert.match(tnSrc, /if \(ev && ev\.persisted\) \{ nsBootArm\(\); setTimeout\(function\(\)\{ if \(nsPartyEntering\(\)\) nsPartyEnterPull\(\); else nsBootPull\(\); \}, 120\); \}/, 
   'a bfcache restore (back into the app) must re-arm the pull');
 assert.ok(!html.includes("setTimeout(function(){ nsAutoPullCheck(true); }, 900);"),
   'the old single-shot boot attempt must be gone');
-assert.ok(html.includes("if (!nsAdminOn() || window.aymPartyReadOnlyCloud) { nsClearCloudAttention(); return; }"),
+assert.ok(tnSrc.includes("if (!nsAdminOn() || window.aymPartyReadOnlyCloud) { nsClearCloudAttention(); return; }"),
   'the notice is Admin-side; a Party device must not be nagged');
-assert.ok(html.includes("id = 'aymSyncAttention'") && html.includes("setAttribute('role', 'alert')"),
+assert.ok(tnSrc.includes("id = 'aymSyncAttention'") && tnSrc.includes("setAttribute('role', 'alert')"),
   'the reason shows up as an alert strip with a stable id');
-const cloudAttentionUi = html.slice(html.indexOf('function nsSetCloudAttention(state, detail){'), html.indexOf('function nsClearCloudAttention(){'));
+const cloudAttentionUi = tnSrc.slice(tnSrc.indexOf('function nsSetCloudAttention(state, detail){'), tnSrc.indexOf('function nsClearCloudAttention(){'));
 assert.ok(cloudAttentionUi.length > 0 && !/\.style\./.test(cloudAttentionUi), 'cloud-attention UI uses stylesheet classes, not runtime inline styles');
 for (const selector of ['.aym-sync-attention__message', '.aym-sync-attention__action', '.aym-sync-attention__dismiss']) {
-  assert.ok(html.includes(selector), 'cloud-attention stylesheet selector missing: ' + selector);
+  assert.ok(pageCss.includes(selector), 'cloud-attention stylesheet selector missing: ' + selector);
 }
-assert.ok(html.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
-assert.ok(html.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
+assert.ok(tnSrc.includes("nsSetCloudAttention('empty-slot');"), 'a cloud slot with no ledger is a config problem, not "up to date"');
+assert.ok(tnSrc.includes("nsSetCloudAttention('no-session');"), 'a dead Supabase sign-in must be named, not skipped silently');
 assert.ok(html.includes("&order=updated_at.desc&limit=1'"), 'the ledger read must take the newest row for the slot');
 /* …and a page that stays open is not left behind: the slow read-only check covers the
    Auto Sync-off device, and a boot pull that found the line busy retries once after a minute. */
-assert.ok(/setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(html),
+assert.ok(/setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/.test(tnSrc),
   'the 60-second read-only check has to be wired');
-assert.ok(/if \(!nsSessionOn\(\) \|\| nsCloudEnabled\(\)\) return false;/.test(html),
+assert.ok(/if \(!nsSessionOn\(\) \|\| nsCloudEnabled\(\)\) return false;/.test(tnSrc),
   'the slow check must stay out of the way while the 3.5s peek is already running');
-assert.ok(/if \(!nsBootLateQueued\) \{[\s\S]{0,180}\}, 60000\);/.test(html),
+assert.ok(/if \(!nsBootLateQueued\) \{[\s\S]{0,180}\}, 60000\);/.test(tnSrc),
   'a boot pull that found syncing in progress retries once after 60 seconds');
 console.log('PASS: page open / refresh pulls the latest data, keeps pulling while the page is open, and names why it could not');
 
@@ -364,23 +391,23 @@ assert.ok(html.includes("if (window.aymPartyBackupBlocked() || !isAdmin()) retur
   'the backup-details modal (and its file-inspection route) is closed to Party too');
 assert.ok(!html.includes("nsTaskTile('backup', 'fa-cloud-arrow-down'"),
   "the Party home grid must have lost its બેકઅપ tile");
-assert.ok(html.includes("nsTaskTile('backup', 'fa-cloud-upload-alt'"), 'the Admin home grid keeps its backup tile');
+assert.ok(tnSrc.includes("nsTaskTile('backup', 'fa-cloud-upload-alt'"), 'the Admin home grid keeps its backup tile');
 const navBackupTag = (html.match(/<button[^>]*\bid="navBackup"[^>]*>/) || [''])[0];
 const navRestoreTag = (html.match(/<button[^>]*\bid="navRestore"[^>]*>/) || [''])[0];
 assert.ok(handlers.calls(handlers.codeOf(navBackupTag, ayHandlerTable), 'sidebarAction') &&
   /sidebarAction\('backup'\)/.test(handlers.codeOf(navBackupTag, ayHandlerTable)) &&
   /sidebarAction\('restore'\)/.test(handlers.codeOf(navRestoreTag, ayHandlerTable)),
   'the desktop વધુ rows must be addressable so a role can hide them');
-assert.ok(html.includes('body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}'),
+assert.ok(pageCss.includes('body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}'),
   'Party hides the Backup Data / Restore Data rows');
-assert.ok(html.includes('<div id="aymBackupActionRow"') && html.includes('body.ns-party #aymBackupActionRow{display:none!important}'),
+assert.ok(html.includes('<div id="aymBackupActionRow"') && pageCss.includes('body.ns-party #aymBackupActionRow{display:none!important}'),
   'the Settings → Data backup/restore buttons are hidden for Party');
-assert.ok(html.includes('id="aymBackupAdminOnlyNote"') && html.includes('body.ns-party #aymBackupAdminOnlyNote{display:block!important}'),
+assert.ok(html.includes('id="aymBackupAdminOnlyNote"') && pageCss.includes('body.ns-party #aymBackupAdminOnlyNote{display:block!important}'),
   'and that card tells the Party user why instead of looking broken');
-assert.ok(html.includes('    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) return;\n    if (last && Date.now() - last < 7 * DAY) return;'),
+assert.ok(bugfixJs.includes('    if (window.aymPartyBackupBlocked && window.aymPartyBackupBlocked()) return;\n    if (last && Date.now() - last < 7 * DAY) return;'),
   'the 7-day backup nag must stop on a Party device');
-assert.ok(html.includes("btns[0].onclick = null;"), 'the storage-full banner must not offer a backup button to Party');
-const partyGrid = html.slice(html.indexOf('  function nsPartyTasksSync(role){'), html.indexOf('  var nsHomeGridSig ='));
+assert.ok(bugfixJs.includes("btns[0].onclick = null;"), 'the storage-full banner must not offer a backup button to Party');
+const partyGrid = tnSrc.slice(tnSrc.indexOf('  function nsPartyTasksSync(role){'), tnSrc.indexOf('  var nsHomeGridSig ='));
 for (const leak of ['cloudBackup', 'cloudRestore', 'aymOpenBackupDetailsModal', "sidebarAction('backup')"])
   assert.ok(!partyGrid.includes(leak), 'the Party home grid must not reference ' + leak);
 console.log('PASS: Party devices cannot take a backup or restore from one; Admin keeps both');
@@ -393,7 +420,7 @@ assert.ok(!/<button\b(?![^>]*\btype=)[^>]*>/.test(markupHtml), 'every <button> i
 assert.ok(!/<input\b[^>]*type="password"(?![^>]*autocomplete=)[^>]*>/.test(html), 'password fields need an explicit autocomplete');
 assert.ok(markupHtml.includes('<div class="evm-title-row">'), 'the entries title row is a <div>, so its toggle row is legal content');
 assert.ok(markupHtml.includes('<span class="wiz-fld"><label for="acctKind">'), 'the account-kind field carries one explicit label for one control');
-assert.ok((html.match(/^\.aympa-box\{/gm) || []).length === 1, 'the profile-modal CSS block must not be pasted twice');
+assert.ok((pageCss.match(/^\.aympa-box\{/gm) || []).length === 1, 'the profile-modal CSS block must not be pasted twice');
 assert.ok(!fs.existsSync('site/party-mobile-email-login-v8.js') && !fs.existsSync('site/party-mobile-email-login-v9.js'),
   'the two byte-identical, never-loaded party-login copies stayed deleted');
 console.log('PASS: markup and CSS hygiene (button types, autocomplete, scoped headers, no block-in-inline, no pasted-twice CSS)');
@@ -428,7 +455,8 @@ console.log('PASS: copy hygiene (script-clean Gujarati, punctuation, one word pe
    the language it was written in instead of the language the selector chose.  All three
    are pinned here so they cannot drift back. */
 const pkgJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-const appVer = html.match(/var APP = \{ version: '([\d.]+)', code: (\d+) \};/);
+const updateSysJs = fs.readFileSync('site/modules/aym-update-system.js', 'utf8');
+const appVer = updateSysJs.match(/var APP = \{ version: '([\d.]+)', code: (\d+) \};/);
 assert.ok(appVer, 'the in-app version literal has to stay readable by this guard');
 assert.equal(appVer[1], pkgJson.version, 'the update check must compare against the version that shipped');
 assert.equal(Number(appVer[2]), Number(pkgJson.version.split('.').pop()), 'APP.code must be the shipped patch number');
@@ -457,7 +485,7 @@ assert.ok(editPartyFn.includes('window.nsFetchCloudRecord()') && /savedEmail !==
   'a successful push is not enough: the edited Party email must be read back from the cloud ledger before success is reported');
 assert.ok(editPartyFn.includes('window.nsSavePartyEmail(id, email)'),
   'if the generic merge push misses the email, the editor must retry it through a targeted snapshot write');
-const directPartyEmailSave = html.slice(html.indexOf('async function nsSavePartyEmail(partyId, email){'), html.indexOf('/* ---------- "ક્લાઉડ સાથે વાત થઈ નથી"'));
+const directPartyEmailSave = tnSrc.slice(tnSrc.indexOf('async function nsSavePartyEmail(partyId, email){'), tnSrc.indexOf('/* ---------- "ક્લાઉડ સાથે વાત થઈ નથી"'));
 assert.ok(directPartyEmailSave.includes("await nsPutCloudRecord(record, '', current.updatedAt)") && directPartyEmailSave.includes('nsBaseSave(verified.record)'),
   'the targeted Party email write must use snapshot CAS and update the verified sync base');
 assert.ok(editPartyFn.includes('ત્યાં સુધી OTP નહીં આવે') && editPartyFn.includes('OTP મંગાવશો નહીં'),
@@ -479,15 +507,15 @@ assert.ok(/<input type="password" id="loginPassword"[^>]*autocomplete="current-p
    screen on its own, ahead of the Admin-only gate, and says what it brought. */
 assert.ok(!/id="loginCloudPullLink"/.test(html),
   'the login card must not carry a manual cloud link — opening the page does it');
-const bootFn = (html.match(/  async function nsBootPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+const bootFn = (tnSrc.match(/  async function nsBootPull\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(bootFn.includes('nsLoginScreenPullAllowed()') && bootFn.indexOf('nsLoginScreenPullAllowed()') < bootFn.indexOf('if (!nsAdminOn())'),
   'the pre-login pull has to run ahead of the Admin gate, or a fresh device waits for a login');
-const allowFn = (html.match(/function nsLoginScreenPullAllowed\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+const allowFn = (tnSrc.match(/function nsLoginScreenPullAllowed\(\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(/get\('login'\) === 'party'\) return false;/.test(allowFn) && /dataset\.role === 'party'\) return false;/.test(allowFn) && /aymPartyReadOnlyCloud/.test(allowFn),
   'the gate stands down on the public QR, the Party tab and a Party cloud device — the Admin ledger is not their business');
 /* the pull is only worth having if the Admin tab actually triggers it: a fresh device
    opens on the Party tab, so tapping "Admin" has to re-arm the boot pull right there. */
-assert.ok(/window\.aymArmLoginScreenPull = function\(\)\{ try \{ nsBootArm\(\); nsBootPull\(\); \}/.test(html) &&
+assert.ok(/window\.aymArmLoginScreenPull = function\(\)\{ try \{ nsBootArm\(\); nsBootPull\(\); \}/.test(tnSrc) &&
   /if \(role === 'admin' && !\(typeof currentSession !== 'undefined' && currentSession\)\) window\.aymArmLoginScreenPull\(\);/.test(html),
   'tapping the Admin tab must re-arm the pre-login pull, not wait for a failed login');
 assert.ok(/if \(pulled && nsFreshBefore && nsFreshAfter && nsFreshBefore !== nsFreshAfter\)/.test(bootFn),
@@ -505,9 +533,9 @@ for (const msg of bootToasts) {
 assert.ok(!html.includes('class="ns-party-otp-note'), 'the removed helper note must not return to the compact login card');
 assert.ok(!/COPY\.gu\.adminPasswordPlaceholder='[^']*\u0aa4\u0aae\u0abe\u0ab0\u0ac1\u0a82/.test(html),
   'પાસવર્ડ is તમારો in this app, not તમારું');
-assert.match(html, /body\.ns2026 \.login-card\{position:relative;overflow:hidden\}/,
+assert.match(pageCss, /body\.ns2026 \.login-card\{position:relative;overflow:hidden\}/,
   'the login card clips its own accent bar to the rounded corner');
-assert.match(html, /body\.ns2026 \.login-card::before\{\n    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:0;/,
+assert.match(pageCss, /body\.ns2026 \.login-card::before\{\n    content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:0;/,
   "the accent bar drops the older rule's bottom rounding instead of overriding it twice");
 console.log('PASS: login card (one registration door, keyed labels, honest accent)');
 
@@ -529,90 +557,121 @@ assert.ok(html.includes("dashboard.classList.toggle('is-hidden', !(admin || view
   'dashboard role visibility must use the shared hidden class');
 assert.ok(html.includes("addModuleBtn.classList.toggle('is-hidden', !admin)") && !html.includes("addModuleBtn.style.display = admin ? '' : 'none'"),
   'custom module Add button role visibility must use the shared hidden class');
-assert.ok(html.includes("n.classList.toggle('is-hidden', !isAdmin())") && !html.includes("n.style.display = isAdmin() ? '' : 'none'"),
+assert.ok(fs.readFileSync('site/modules/presentation-navigation.js','utf8').includes("n.classList.toggle('is-hidden', !isAdmin())") && !html.includes("n.style.display = isAdmin() ? '' : 'none'"),
   'workspace search controls must use class-based Admin visibility');
 assert.ok(html.includes("createAdminLink.classList.toggle('is-hidden', !(role === 'admin' && !users.some(user => user && user.role === 'admin')))"),
   'first-Admin registration link visibility must use the shared hidden class');
-assert.ok(html.includes("li.classList.toggle('is-hidden', !show)") && !html.includes("li.style.display = show ? '' : 'none'"),
+/* These three snippets live in modules/look-a.js since monolith extraction
+   slice 8 — assert the wiring, then check the module source. */
+assert.ok(html.includes('<script id="look-a-js" src="./modules/look-a.js">'),
+  'look-a module must stay wired into the page');
+const lookASource=fs.readFileSync('site/modules/look-a.js','utf8');
+assert.ok(lookASource.includes("li.classList.toggle('is-hidden', !show)") && !html.includes("li.style.display = show ? '' : 'none'"),
   'settings member filters must hide list items with the shared hidden class');
-assert.ok(html.includes("oldSearch.classList.add('is-hidden')") && html.includes("oldCount.classList.add('is-hidden')"),
+assert.ok(lookASource.includes("oldSearch.classList.add('is-hidden')") && lookASource.includes("oldCount.classList.add('is-hidden')"),
   'superseded Party settings search elements must be hidden by class');
-const updateDotPaintStart=html.indexOf('function paint() {',html.indexOf('function dotNode(create)'));
-const updateDotPaintSource=html.slice(updateDotPaintStart,html.indexOf('/* ---------- 4. ક્યારે ક્યારે તપાસવું ---------- */',updateDotPaintStart));
+/* The update-dot painter moved into modules/la-dynamic-badges.js (monolith
+   extraction slice 14): assert the wiring, then slice the module source. */
+assert.ok(html.includes('<script id="la-dynamic-badges" src="./modules/la-dynamic-badges.js">'),
+  'la-dynamic-badges module must stay wired into the page');
+const badgeSource=fs.readFileSync('site/modules/la-dynamic-badges.js','utf8');
+const updateDotPaintStart=badgeSource.indexOf('function paint() {',badgeSource.indexOf('function dotNode(create)'));
+const updateDotPaintSource=badgeSource.slice(updateDotPaintStart,badgeSource.indexOf('/* ---------- 4. ક્યારે ક્યારે તપાસવું ---------- */',updateDotPaintStart));
 assert.ok(updateDotPaintSource.includes("d.classList.toggle('on', v.has)"), 'update badge visibility must use the on class');
 assert.ok(!updateDotPaintSource.includes('d.style.removeProperty(\'display\')'), 'update badge must not mutate inline display');
 assert.ok(html.includes("!el.classList.contains('is-hidden') && getComputedStyle(el).display !== 'none'") && html.includes("!child.classList.contains('is-hidden') && getComputedStyle(child).display !== 'none'"),
   'keyboard overlay handling must query class/computed visibility, not inline display');
 assert.ok(!html.includes("el.style.display === 'flex'") && !html.includes("child.style.display === 'flex'"),
   'keyboard overlay handling must not depend on inline display');
-assert.ok(html.includes("catch (e) { return !node.classList.contains('is-hidden'); }"),
+/* The login-overlay fallback lives in modules/esc-steps.js since monolith
+   extraction slice 4: assert the wiring, then check the module source. */
+assert.ok(html.includes('<script id="esc-steps" src="./modules/esc-steps.js">'),
+  'esc-steps module must stay wired into the page');
+const escStepsSource=fs.readFileSync('site/modules/esc-steps.js','utf8');
+assert.ok(escStepsSource.includes("catch (e) { return !node.classList.contains('is-hidden'); }"),
   'login overlay visibility fallback must query the shared hidden class');
-const allowedNavigationStart=html.indexOf('function allowedNavigation(id)');
-const allowedNavigationSource=html.slice(allowedNavigationStart,html.indexOf('\n  function actions()',allowedNavigationStart));
+const presentationJs=fs.readFileSync('site/modules/presentation-navigation.js','utf8');
+const allowedNavigationStart=presentationJs.indexOf('function allowedNavigation(id)');
+const allowedNavigationSource=presentationJs.slice(allowedNavigationStart,presentationJs.indexOf('\n  function actions()',allowedNavigationStart));
 assert.ok(allowedNavigationSource.includes("node.classList.contains('is-hidden') || getComputedStyle(node).display === 'none'") && allowedNavigationSource.includes("!section.classList.contains('is-hidden') && getComputedStyle(section).display !== 'none'"),
   'sidebar navigation visibility must query hidden classes and computed display');
 assert.ok(!allowedNavigationSource.includes('style.display'), 'sidebar navigation visibility must not depend on inline display');
-const partyFullscreenStart=html.indexOf('<script id="aymPartyFullscreenScript">');
-const partyFullscreenEnd=html.indexOf('</script>',partyFullscreenStart);
-const partyFullscreenSource=html.slice(partyFullscreenStart,partyFullscreenEnd);
+if(!html.includes('<script id="aymPartyFullscreenScript" src="./modules/aymPartyFullscreenScript.js"></script>')) throw new Error('aymPartyFullscreenScript module must stay wired into the page');
+const partyFullscreenSource=fs.readFileSync('site/modules/aymPartyFullscreenScript.js','utf8');
 assert.ok(partyFullscreenSource.includes("el && !el.classList.contains('is-hidden') && getComputedStyle(el).display !== 'none'"),
   'Party fullscreen editor visibility must query class/computed display');
 assert.ok(!partyFullscreenSource.includes('el.style.display'), 'Party fullscreen editor visibility must not depend on inline display');
-const signFieldsStart=html.indexOf('function buildSignFields()');
-const signFieldsEnd=html.indexOf('/* ================= મોબાઇલ એન્ટ્રી કાર્ડ',signFieldsStart);
-const signFieldsSource=html.slice(signFieldsStart,signFieldsEnd);
+/* buildSignFields moved out of index.html into modules/aym123.js (monolith
+   extraction slice 3): slice it there, and assert the wiring too. */
+assert.match(html,/<script id="aym123-js" src="\.\/modules\/aym123\.js">/);
+const aym123Source=fs.readFileSync('site/modules/aym123.js','utf8');
+const signFieldsStart=aym123Source.indexOf('function buildSignFields()');
+const signFieldsEnd=aym123Source.indexOf('/* ================= મોબાઇલ એન્ટ્રી કાર્ડ',signFieldsStart);
+const signFieldsSource=aym123Source.slice(signFieldsStart,signFieldsEnd);
 assert.ok(signFieldsSource.includes("hint.className='pcs-sign-hint'") && !signFieldsSource.includes('hint.style.cssText'),
   'print signature hint styling must use its stylesheet class');
 assert.ok(signFieldsSource.includes('class="pcs-sign-field-label"') && signFieldsSource.includes('class="pcs-sign-field-input"') && !/style=/.test(signFieldsSource),
   'print signature field labels and inputs must use stylesheet classes');
-assert.ok(html.includes('.pcs-sign-field-label{display:block;font-size:12px;margin-bottom:3px}') && html.includes('.pcs-sign-field-input{width:100%;padding:8px 10px;border:1px solid #cfdad7;border-radius:9px;font-size:13px}'),
+assert.ok(pageCss.includes('.pcs-sign-field-label{display:block;font-size:12px;margin-bottom:3px}') && pageCss.includes('.pcs-sign-field-input{width:100%;padding:8px 10px;border:1px solid #cfdad7;border-radius:9px;font-size:13px}'),
   'print signature field classes must preserve their layout and control styling');
-assert.ok(/\.pcs-sign-hint\s*\{[^}]*font-size:\s*11\.5px[^}]*margin:\s*6px 0 0/.test(html),
+assert.ok(/\.pcs-sign-hint\s*\{[^}]*font-size:\s*11\.5px[^}]*margin:\s*6px 0 0/.test(pageCss),
   'print signature hint class must retain its compact styling');
-const cloudSizeStart=html.indexOf('function addCloudSize(){');
-const cloudSizeSource=html.slice(cloudSizeStart,html.indexOf('\n  function boot()',cloudSizeStart));
+const cloudSizeStart=tnSrc.indexOf('function addCloudSize(){');
+const cloudSizeSource=tnSrc.slice(cloudSizeStart,tnSrc.indexOf('\n  function boot()',cloudSizeStart));
 assert.ok(cloudSizeSource.includes("box.className='aym-cloud-size'") && !cloudSizeSource.includes('box.style.cssText'),
   'cloud data size badge styling must use its stylesheet class');
-assert.ok(/\.aym-cloud-size\s*\{[^}]*padding:\s*10px 12px;[^}]*border-radius:\s*12px;[^}]*font-size:\s*12\.5px/.test(html),
+assert.ok(/\.aym-cloud-size\s*\{[^}]*padding:\s*10px 12px;[^}]*border-radius:\s*12px;[^}]*font-size:\s*12\.5px/.test(pageCss),
   'cloud data size badge class must retain its compact card styling');
-const mixedNoteStart=html.indexOf('function mixedNote()');
-const mixedNoteEnd=html.indexOf('/* ---- પ્રોવાઇડર પસંદ કરવાનું કામ ---- */',mixedNoteStart);
-const mixedNoteSource=html.slice(mixedNoteStart,mixedNoteEnd);
+/* mixedNote moved into modules/one-provider-2026.js (monolith extraction
+   slice 15): assert the wiring, then slice the module source. */
+assert.ok(html.includes('<script id="one-provider-2026" src="./modules/one-provider-2026.js">'),
+  'one-provider module must stay wired into the page');
+const providerSource=fs.readFileSync('site/modules/one-provider-2026.js','utf8');
+const mixedNoteStart=providerSource.indexOf('function mixedNote()');
+const mixedNoteEnd=providerSource.indexOf('/* ---- પ્રોવાઇડર પસંદ કરવાનું કામ ---- */',mixedNoteStart);
+const mixedNoteSource=providerSource.slice(mixedNoteStart,mixedNoteEnd);
 assert.ok(mixedNoteSource.includes("box.className = 'aym-unique-provider-note'") && !mixedNoteSource.includes('box.style.cssText'),
   'cloud provider warning note must use its stylesheet class');
-assert.ok(/\.aym-unique-provider-note\s*\{[^}]*padding:\s*9px 12px;[^}]*background:\s*#FFF6E5;[^}]*font:\s*600 12\.5px\/1\.6/.test(html),
+assert.ok(/\.aym-unique-provider-note\s*\{[^}]*padding:\s*9px 12px;[^}]*background:\s*#FFF6E5;[^}]*font:\s*600 12\.5px\/1\.6/.test(pageCss),
   'cloud provider warning note class must retain its warning-card styling');
-const cardsButtonStart=html.indexOf('function addCardsButton(){');
-const cardsButtonEnd=html.indexOf('/* Native browser pagination',cardsButtonStart);
-const cardsButtonSource=html.slice(cardsButtonStart,cardsButtonEnd);
+const cardsButtonStart=tnSrc.indexOf('function addCardsButton(){');
+const cardsButtonEnd=tnSrc.indexOf('/* Native browser pagination',cardsButtonStart);
+const cardsButtonSource=tnSrc.slice(cardsButtonStart,cardsButtonEnd);
 assert.ok(cardsButtonSource.includes("b.className='btn btn-primary aym-cards-print-button'") && !cardsButtonSource.includes('b.style.cssText'),
   'member cards print button spacing must use its stylesheet class');
-assert.ok(/\.aym-cards-print-button\s*\{\s*margin:\s*10px 0 0\s*\}/.test(html),
+assert.ok(/\.aym-cards-print-button\s*\{\s*margin:\s*10px 0 0\s*\}/.test(pageCss),
   'member cards print button class must retain its spacing');
-const escPillStart=html.indexOf('function pill(text)');
-const escPillEnd=html.indexOf('/* ==================================================================\n     1. સેટિંગ',escPillStart);
-const escPillSource=html.slice(escPillStart,escPillEnd);
+/* pill() moved with the same block — slice the module source (read above). */
+const escPillStart=escStepsSource.indexOf('function pill(text)');
+const escPillEnd=escStepsSource.indexOf('/* ==================================================================\n     1. સેટિંગ',escPillStart);
+const escPillSource=escStepsSource.slice(escPillStart,escPillEnd);
 assert.ok(escPillSource.includes("chip.className = 'la-esc-chip'") && escPillSource.includes("chip.classList.add('is-visible')") && escPillSource.includes("chip.classList.remove('is-visible')"),
   'Escape status chip visibility must use its CSS state class');
 assert.ok(!escPillSource.includes('.style.'), 'Escape status chip must not use inline styles');
-assert.ok(/\.la-esc-chip\.is-visible\s*\{[^}]*opacity:\s*1;/.test(html) && html.includes('.la-esc-chip__key'),
+assert.ok(/\.la-esc-chip\.is-visible\s*\{[^}]*opacity:\s*1;/.test(pageCss) && pageCss.includes('.la-esc-chip__key'),
   'Escape status chip animation and key label must be stylesheet-backed');
-const printIsolationStart=html.indexOf('function isolatePrintRoot(root)');
-const printIsolationSource=html.slice(printIsolationStart,html.indexOf('window.ledgerPrintIsolate=isolatePrintRoot',printIsolationStart));
+/* isolatePrintRoot moved out of index.html into
+   modules/ledger-print-function.js (monolith extraction slice 5): assert the
+   wiring, then slice the module source. */
+assert.ok(html.includes('<script id="ledger-print-function" src="./modules/ledger-print-function.js">'),
+  'ledger-print-function module must stay wired into the page');
+const ledgerPrintSource=fs.readFileSync('site/modules/ledger-print-function.js','utf8');
+const printIsolationStart=ledgerPrintSource.indexOf('function isolatePrintRoot(root)');
+const printIsolationSource=ledgerPrintSource.slice(printIsolationStart,ledgerPrintSource.indexOf('window.ledgerPrintIsolate=isolatePrintRoot',printIsolationStart));
 assert.ok(printIsolationSource.includes("el.classList.add('is-hidden')") && printIsolationSource.includes("if(!rec.wasClassHidden) el.classList.remove('is-hidden')"),
   'print isolation must hide sibling chrome with a restorable hidden class');
 assert.ok(!printIsolationSource.includes("setProperty('display','none'"), 'print isolation must not add inline display visibility');
-assert.ok(html.includes("if (emailOtp) emailOtp.classList.add('is-hidden')") && html.includes("sms.classList.add('is-hidden')") && html.includes("oldForgot.classList.toggle('is-hidden', partyMode)"),
+assert.ok(tnSrc.includes("if (emailOtp) emailOtp.classList.add('is-hidden')") && tnSrc.includes("sms.classList.add('is-hidden')") && tnSrc.includes("oldForgot.classList.toggle('is-hidden', partyMode)"),
   'obsolete login OTP links must use class-based visibility by login mode');
-assert.ok(html.includes("if (!me) { btn.classList.add('is-hidden'); return; }") && html.includes("btn.classList.remove('is-hidden');"),
+assert.ok(tnSrc.includes("if (!me) { btn.classList.add('is-hidden'); return; }") && html.includes("btn.classList.remove('is-hidden');"),
   'linked-Party account switcher visibility must use the shared hidden class');
-assert.ok(html.includes("box.className = 'aympl-hint is-hidden';") && html.includes("box.classList.remove('is-hidden');") && !html.includes("box.style.display = 'block'"),
+assert.ok(tnSrc.includes("box.className = 'aympl-hint is-hidden';") && bugfixJs.includes("box.classList.remove('is-hidden');") && !html.includes("box.style.display = 'block'"),
   'duplicate-mobile hint visibility must use the shared hidden class');
-assert.ok(html.includes('.is-viewer-hidden{display:none!important}') && html.includes("b.classList.toggle('is-viewer-hidden', viewer && !protectedView)") && !html.includes("b.style.display = 'none'"),
+assert.ok(pageCss.includes('.is-viewer-hidden{display:none!important}') && html.includes("b.classList.toggle('is-viewer-hidden', viewer && !protectedView)") && !html.includes("b.style.display = 'none'"),
   'viewer-only action visibility must use a dedicated CSS class without inline display');
 assert.ok(html.indexOf('id="loginRegisterPartyLink"') === ctaAt + html.slice(ctaAt).indexOf('id="loginRegisterPartyLink"'),
   'the registration option exists exactly once on the card, in that boxed slot');
-assert.match(html, /\.login-links > a,[^}]*\.login-links > button\{[^}]*border-radius:999px/,
+assert.match(pageCss, /\.login-links > a,[^}]*\.login-links > button\{[^}]*border-radius:999px/,
   'each option wears its own pill, so a wrapped row still reads as separate choices');
 /* and the pill must be CSS alone: v1.2.124 painted a class per repaint, which re-armed the
    MutationObserver in admin-account-recovery.js — that watches class — forever, and the login
@@ -644,7 +703,7 @@ assert.match(recoverySource2, /box\.classList\.remove\('is-hidden'\)/,
   'opening it reveals the restore box by removing the shared hidden class');
 assert.match(recoverySource2, /button\.addEventListener\('click', openPanel\);\n      wireBox\(\);/,
   'the box is static markup, so its two buttons are wired once — right after the option is inserted');
-assert.match(html, /\.ns-party-register-cta\{[^}]*cursor:pointer/,
+assert.match(pageCss, /\.ns-party-register-cta\{[^}]*cursor:pointer/,
   'the registration line is a control, so it has to answer with the LOG IN button’s pointer');
 
 /* v1.2.128 fixes the cause the cursor pin only papered over: an <a> with an onclick and no href is
@@ -673,38 +732,38 @@ for (const control of cardControls) {
 }
 /* two of the card's options are not markup at all — injectLinks() builds them — so the same
    contract is pinned on the helper that dresses them. */
-assert.match(html, /function makeActivate\(el\) \{[\s\S]{0,400}el\.addEventListener\('keydown', function \(e\) \{\n      if \(e\.key === 'Enter' \|\| e\.key === ' '\)/,
+assert.match(tnSrc, /function makeActivate\(el\) \{[\s\S]{0,400}el\.addEventListener\('keydown', function \(e\) \{\n      if \(e\.key === 'Enter' \|\| e\.key === ' '\)/,
   'the links injectLinks() builds have to answer to Enter/Space too, or the row is keyboard-broken again');
-assert.ok(/makeActivate\(a2\);\n        box\.appendChild\(a2\);/.test(html) &&
-    /makeActivate\(sms\);\n        box\.insertBefore\(sms, box\.firstChild\);/.test(html),
+assert.ok(/makeActivate\(a2\);\n        box\.appendChild\(a2\);/.test(tnSrc) &&
+    /makeActivate\(sms\);\n        box\.insertBefore\(sms, box\.firstChild\);/.test(tnSrc),
   'both injected options have to go through makeActivate before they enter the row');
 console.log('PASS: every login-card option is a reachable control (role, tabindex, Enter/Space)');
-assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(html), 'one line is a measurement, not a guess — the fitter has to exist');
-assert.ok(html.includes("row.classList.add('is-one-line');") && html.includes("row.classList.add('is-one-line-compact');"),
+assert.ok(/window\.aymFitLoginLinks=function\(\)/.test(loginQrSource), 'one line is a measurement, not a guess — the fitter has to exist');
+assert.ok(loginQrSource.includes("row.classList.add('is-one-line');") && loginQrSource.includes("row.classList.add('is-one-line-compact');"),
   'the fitter must try a plain one-liner before the compact one');
-assert.ok(html.includes("row.classList.remove('is-one-line','is-one-line-compact');"),
+assert.ok(loginQrSource.includes("row.classList.remove('is-one-line','is-one-line-compact');"),
   'and it must give up and let the row wrap, so nothing is ever clipped');
 for (const cls of ['is-one-line', 'is-one-line-compact']) {
   const rule = new RegExp('body\\.ns2026 \\.login-card \\.login-links\\.' + cls + '\\{[^}]*\\}');
-  assert.ok(rule.test(html), 'the script sets .' + cls + ' but no CSS rule reads it');
+  assert.ok(rule.test(pageCss), 'the script sets .' + cls + ' but no CSS rule reads it');
 }
-assert.ok(/login-links\.is-one-line\{flex-wrap:nowrap!important/.test(html), 'the one-line row must switch wrap off');
-assert.ok(!/login-links\.is-one-line[^{]*\{[^}]*font-size:\.?[0-5][0-9]?rem/.test(html),
+assert.ok(/login-links\.is-one-line\{flex-wrap:nowrap!important/.test(pageCss), 'the one-line row must switch wrap off');
+assert.ok(!/login-links\.is-one-line[^{]*\{[^}]*font-size:\.?[0-5][0-9]?rem/.test(pageCss),
   'one-line mode may not push the labels under the 10px floor');
 /* one line keeps the labels' case, because the card is wide enough for it now.  The
    880px card plus the 43vw brand pane is at most 95vw, so it still fits a 900px window,
    and aymFitLoginLinks() gives the row back its wrap when even that is not enough. */
-assert.ok(/body\.ns2026 \.login-card\{flex:0 1 auto!important;width:min\(880px,52vw\)!important;max-width:880px!important/.test(html),
+assert.ok(/body\.ns2026 \.login-card\{flex:0 1 auto!important;width:min\(880px,52vw\)!important;max-width:880px!important/.test(pageCss),
   'the Party card has to stay wide enough to carry one uppercase help line');
-assert.ok(!/login-links\.is-one-line a\{[^}]*text-transform:none/.test(html),
+assert.ok(!/login-links\.is-one-line a\{[^}]*text-transform:none/.test(pageCss),
   'the one-line rule may not push the row out of the labels\u2019 uppercase any more');
 assert.ok(!/\.login-card\{width:min\(760px,47vw\)/.test(html),
   'the 1500px-only widening is retired \u2014 880px applies from 900px up');
-const upIdx = html.indexOf('.login-links.is-one-line a{text-transform:uppercase;letter-spacing:.06em}');
-assert.ok(upIdx > 0 && /@media\(min-width:900px\)\{[^{}]*$/.test(html.slice(Math.max(0, upIdx - 700), upIdx)),
+const upIdx = pageCss.indexOf('.login-links.is-one-line a{text-transform:uppercase;letter-spacing:.06em}');
+assert.ok(upIdx > 0 && /@media\(min-width:900px\)\{[^{}]*$/.test(pageCss.slice(Math.max(0, upIdx - 700), upIdx)),
   'the uppercase has to sit inside the \u2265900px block, so the 430px mobile card is untouched');
 
-const paintFn = (html.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/) || [''])[0];
+const paintFn = (loginQrSource.match(/function paintLoginCopy\(language\)\{[\s\S]*?\n {2}\}/) || [''])[0];
 assert.ok(/if\(window\.aymFitLoginLinks\)window\.aymFitLoginLinks\(\);/.test(paintFn),
   'relabelling changes the row width, so paintLoginCopy itself has to re-measure (boot and resize do too)');
 console.log('PASS: login help links (Party order, measure-then-fit one-liner, 10px floor)');
@@ -725,7 +784,7 @@ assert.match(beatSql, /set search_path = ''/, 'a security-definer trigger has to
 assert.match(beatSql, /enable row level security/, 'the beat table is read through row level security, like every other aym_ table');
 assert.match(beatSql, /references public\.aym_organizations\(id\) on delete cascade/, 'a beat belongs to exactly one organization');
 assert.ok(!/data jsonb/.test(beatSql), 'a beat carries ids, never a payload copy');
-const beatJs = (html.match(/var nsBeatSocket = null,[\s\S]*?async function nsPeekCloudNeedsPull/) || [''])[0];
+const beatJs = (tnSrc.match(/var nsBeatSocket = null,[\s\S]*?async function nsPeekCloudNeedsPull/) || [''])[0];
 assert.ok(beatJs.length > 3000, 'the beat client has to stay extractable from site/index.html by this guard');
 assert.match(beatJs, /\/realtime\/v1\/websocket\?apikey=/, 'the channel is the Supabase Realtime websocket endpoint');
 assert.match(beatJs, /table: 'aym_sync_beat'/, 'the subscription has to name the beat table, not a ledger table');
@@ -734,9 +793,9 @@ assert.ok(!/fetch\(|supabaseUpsert|nsSchedulePush|syncPushToCloud/.test(beatJs),
   'the wake-up signal may never write, push or fetch by itself - it only arms the existing pull');
 assert.match(beatJs, /readyState !== 1/, 'a socket that is not open must not be sent on');
 assert.match(beatJs, /nsBeatSeen/, 'the same beat twice must not pull the ledger twice');
-assert.match(html, /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\);/,
+assert.match(tnSrc, /setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\);/,
   'the 3.5s peek is the fallback: a push channel may not replace it');
-assert.match(html, /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/,
+assert.match(tnSrc, /setInterval\(function\(\)\{ nsIdlePullTick\(\); \}, 60000\);/,
   'the read-only 60s check stays in place even with the channel on');
 assert.match(fs.readFileSync('site/party-cloud.js', 'utf8'), /\}, 3500\);/,
   'the Party poll stays as the fallback beside its own beat subscription - a push channel may not replace it');

@@ -55,7 +55,7 @@ const migration = fs.existsSync(MIGRATION) ? read(MIGRATION) : '';
 const cloud = read(CLOUD);
 const requests = read(REQUESTS);
 const sw = read(SW);
-const html = read(HTML);
+const html = read(HTML).replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
 
 console.log('Party inbox truth (v1.2.173)');
@@ -191,7 +191,7 @@ check('the card is Admin-only and quiet when nothing waits', () => {
   assert(/summary-item aympr-inbox-pending/.test(fn) && !/summary-item\" style=/.test(fn), 'the pending count badge should use CSS classes');
   assert(/summary-line aympr-inbox-note/.test(fn) && !/note\.style\.fontSize/.test(fn), 'the inbox note typography should use a CSS class');
   assert(/summary-line aympr-inbox-error/.test(fn) && !/fail\.style\.color/.test(fn), 'the inbox error color should use a CSS class');
-  assert(/\.aympr-inbox-pending\{/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), 'inbox badge styling is missing from the stylesheet');
+  assert(/\.aympr-inbox-pending\{/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8') + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n')), 'inbox badge styling is missing from the stylesheet');
   assert(/__aymprLoanInboxBusy/.test(fn), 'one read at a time, or a view switch storm refetches');
 });
 
@@ -207,16 +207,25 @@ check('root and site copies are byte-identical', () => {
 
 /* ------------------------------------------------------------------ 9. one version everywhere */
 
-check('the version is 1.2.205 in every mouth', () => {
-  assert(pkg.version === '1.2.205', 'package.json says ' + pkg.version);
-  assert(/var APP = \{ version: '1\.2\.205', code: 205 \};/.test(html), 'APP version/code not bumped');
+check('the version is the same in every mouth', () => {
+  /* No literal version here on purpose: a release must not have to edit this
+     test. package.json is the source of truth; every other mouth has to agree
+     with it (that is what used to break — a chip sixteen releases behind). */
+  const rx = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const v = rx(pkg.version);
+  const patch = Number(pkg.version.split('.')[2]);
+  const updateSysJs = fs.readFileSync('site/modules/aym-update-system.js', 'utf8');
+  const app = /var APP = \{ version: '([^']+)', code: (\d+) \};/.exec(updateSysJs);
+  assert(app, 'the APP declaration is missing');
+  assert(app[1] === pkg.version, 'APP says ' + app[1] + ' but package.json says ' + pkg.version);
+  assert(Number(app[2]) === patch, 'APP code must equal the patch number, got ' + app[2]);
   const reported = JSON.parse(html.match(/<script type="application\/json" id="aymVersionJson">([\s\S]*?)<\/script>/)[1]);
   assert(reported.version === pkg.version, 'aymVersionJson version does not match package.json');
-  assert(Number(reported.code) === Number(pkg.version.split('.')[2]), 'aymVersionJson code must equal the patch number');
+  assert(Number(reported.code) === patch, 'aymVersionJson code must equal the patch number');
   assert(Number(reported.versionCode) === Number(reported.code), 'versionCode must equal code');
-  assert((html.match(/> v1\.2\.205<\/span>/g) || []).length >= 2, 'the version chips are not bumped');
-  assert(/CACHE_NAME = CACHE_PREFIX \+ 'v1\.2\.205-[^']+'/.test(sw), 'the service worker cache must be bumped when the app shell changes');
-  assert(/v1\.2\.205/.test(sw.slice(0, 400)), 'the service worker note is not updated');
+  assert((html.match(new RegExp('> v' + v + '<\\/span>', 'g')) || []).length >= 2, 'the version chips must carry v' + pkg.version);
+  assert(new RegExp("CACHE_NAME = CACHE_PREFIX \\+ 'v" + v + "-[^']+'").test(sw), 'the service worker cache must carry v' + pkg.version);
+  assert(sw.slice(0, 400).includes('v' + pkg.version), 'the service worker note is not updated');
 });
 
 /* ------------------------------------------------------------------ summary */

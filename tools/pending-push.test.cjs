@@ -22,6 +22,9 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19). */
+const PAGE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8');
+const CSSRC = HTML + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 
 let passed = 0;
 const failures = [];
@@ -30,11 +33,11 @@ function check(name, fn) { checks.push({ name, fn }); }
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 function slice(startMark, endMark) {
-  const i = HTML.indexOf(startMark);
+  const i = PAGE.indexOf(startMark);
   assert(i >= 0, 'start anchor missing: ' + startMark.slice(0, 70));
-  const j = HTML.indexOf(endMark, i);
+  const j = PAGE.indexOf(endMark, i);
   assert(j > i, 'end anchor missing after ' + startMark.slice(0, 50));
-  return HTML.slice(i, j);
+  return PAGE.slice(i, j);
 }
 
 /* શિપ થયેલો કોડ જ — "બાકી પુશ" નું આખું ખાનું */
@@ -317,8 +320,8 @@ check('header sync icon એ જ accessible popover ખોલે અને online
     'the trigger must expose its collapsed state and controlled popover');
   assert(/<div class="sync-status-popover" id="syncStatusPopover"[^>]*role="status"[^>]*hidden>/.test(HTML),
     'the compact status popover must be hidden until requested and announced as status');
-  assert(/\.ns-online-pill/.test(HTML), 'the separate online indicator must remain in the page');
-  assert(/body\.ns2026 \.header-actions #syncStatusBadge #syncStatusText\s*\{[^}]*clip-path:inset\(50%\)/.test(HTML),
+  assert(/\.ns-online-pill/.test(CSSRC), 'the separate online indicator must remain in the page');
+  assert(/body\.ns2026 \.header-actions #syncStatusBadge #syncStatusText\s*\{[^}]*clip-path:inset\(50%\)/.test(CSSRC),
     'the sync status control must stay icon-only visually while retaining its accessible text');
 });
 
@@ -329,38 +332,38 @@ check('દરેક સ્થાનિક ફેરફાર "બાકી" ત�
 });
 
 check('પુશ સફળ થયે નોંધ ઉતારે, નિષ્ફળ જાય તો નોંધ રાખે અને પુનઃપ્રયાસ ગોઠવે', () => {
-  const okAt = HTML.indexOf('try { nsPendingClear(); } catch(eOk) {}');
+  const okAt = PAGE.indexOf('try { nsPendingClear(); } catch(eOk) {}');
   assert(okAt > 0, 'a successful push must clear the pending mark');
-  const failAt = HTML.indexOf('if (!ok && nsSessionOn()) {');
+  const failAt = PAGE.indexOf('if (!ok && nsSessionOn()) {');
   assert(failAt > 0, 'a failed push must mark it pending again');
-  const failBlock = HTML.slice(failAt, failAt + 200);
+  const failBlock = PAGE.slice(failAt, failAt + 200);
   assert(/nsPendingSet\(true\)/.test(failBlock), 'the failure path must set the pending mark');
   assert(/nsPushRetrySchedule\(\)/.test(failBlock), 'the failure path must arm a retry');
   assert(okAt < failAt, 'the success branch must come before the failure branch');
 });
 
 check('લોગિન · ટૅબ પાછી આવે · ઓનલાઇન · ફોકસ · pagehide — બધે જોડાયેલું છે', () => {
-  assert(/nsEnableAutoSyncOnLogin\(\); \} catch\(e\) \{\}\s*\n\s*try \{ nsFlushPendingPush\(700\)/.test(HTML),
+  assert(/nsEnableAutoSyncOnLogin\(\); \} catch\(e\) \{\}\s*\n\s*try \{ nsFlushPendingPush\(700\)/.test(PAGE),
     'after login the pending push must be flushed');
-  assert(/visibilitychange', function\(\)\{\s*if \(!document\.hidden\) \{ try \{ nsFlushPendingPush\(500\)/.test(HTML),
+  assert(/visibilitychange', function\(\)\{\s*if \(!document\.hidden\) \{ try \{ nsFlushPendingPush\(500\)/.test(PAGE),
     'visibilitychange must flush the pending push');
-  assert(/addEventListener\('online', function\(\)\{ try \{ nsFlushPendingPush/.test(HTML), 'online hook missing');
-  assert(/addEventListener\('focus', function\(\)\{ try \{ nsFlushPendingPush/.test(HTML), 'focus hook missing');
-  assert(/addEventListener\('pagehide', function\(\)\{ try \{ nsFlushPendingPush/.test(HTML),
+  assert(/addEventListener\('online', function\(\)\{ try \{ nsFlushPendingPush/.test(PAGE), 'online hook missing');
+  assert(/addEventListener\('focus', function\(\)\{ try \{ nsFlushPendingPush/.test(PAGE), 'focus hook missing');
+  assert(/addEventListener\('pagehide', function\(\)\{ try \{ nsFlushPendingPush/.test(PAGE),
     'pagehide hook missing — the last chance before the tab closes');
 });
 
 check('જૂનું વર્તન અકબંધ: 350ms પુશ, 3.5 સેકન્ડ વાંચન', () => {
   assert(/\}, 350\);/.test(slice('  function nsSchedulePush(){', '  if (typeof LedgerEvents !==')), 'the 350ms push must stay');
-  assert(/setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\)/.test(HTML), 'the 3.5s pull must stay');
+  assert(/setInterval\(function\(\)\{ nsAutoPullCheck\(false\); \}, 3500\)/.test(PAGE), 'the 3.5s pull must stay');
 });
 
 check('બધાં નવાં નામ ખુલ્લાં છે (બીજા કોડથી વપરાય)', () => {
   for (const name of ['nsPendingLoad', 'nsPendingClear', 'nsPendingSet', 'nsPushRetrySchedule', 'nsPaintPushState']) {
-    assert(new RegExp('function ' + name + '\\(').test(HTML), name + ' must exist');
+    assert(new RegExp('function ' + name + '\\(').test(PAGE), name + ' must exist');
   }
-  assert(/window\.nsFlushPendingPush = nsFlushPendingPush;/.test(HTML), 'nsFlushPendingPush must be exposed');
-  assert(/window\.aymFlushPendingPush = nsFlushPendingPush;/.test(HTML), 'the aym-prefixed alias must exist too');
+  assert(/window\.nsFlushPendingPush = nsFlushPendingPush;/.test(PAGE), 'nsFlushPendingPush must be exposed');
+  assert(/window\.aymFlushPendingPush = nsFlushPendingPush;/.test(PAGE), 'the aym-prefixed alias must exist too');
 });
 
 (async () => {

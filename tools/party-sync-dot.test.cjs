@@ -38,8 +38,14 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const html = read('site/index.html');
-const rootHtml = read('index.html');
+const html = read('site/index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
+const pageCss = html + '\n' + fs.readdirSync(path.join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
+/* AYM PartyOnboard block moved into modules/aympoScript.js (monolith
+   extraction slice 20): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+if(!html.includes('<script id="aympoScript" src="./modules/aympoScript.js"></script>')) throw new Error('aympoScript module must stay wired into the page');
+const tnSrc = html + '\n' + read('site/modules/aympoScript.js');
+const rootHtml = read('index.html').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + read('site/modules/registry.js') + '</script>');
 
 console.log('Party header — the sync dot without the pill');
 
@@ -48,26 +54,26 @@ check('પાર્ટી હોય ત્યારે જ બેજ ડોટ-�
     html.includes("badge.classList.toggle('is-dot-only', !!window.aymPartyReadOnlyCloud)"),
     'setSyncStatus must switch the dot-only state from the Party flag'
   );
-  assert(/window\.aymPartyReadOnlyCloud\s*=\s*true/.test(html), 'the Party flag must still be set when a Party signs in');
+  assert(/window\.aymPartyReadOnlyCloud\s*=\s*true/.test(tnSrc), 'the Party flag must still be set when a Party signs in');
   return 'flag single source of truth';
 });
 
 check('dot-only માં ક્લાઉડ આઇકોન અને “Live Sync” લખાણ દેખાતાં નથી', () => {
-  const start = html.indexOf('#syncStatusBadge.is-dot-only .sync-ico');
+  const start = pageCss.indexOf('#syncStatusBadge.is-dot-only .sync-ico');
   assert(start > 0, 'the dot-only icon rule is missing');
-  const block = html.slice(start, start + 600);
+  const block = pageCss.slice(start, start + 600);
   assert(/display: none !important/.test(block), 'the cloud icon and the text must be removed, not merely clipped');
   assert(/\.is-dot-only #syncStatusText/.test(block), 'the "Live Sync" text must be hidden with the icon');
   return 'icon + text hidden';
 });
 
 check('ડોટ જ દેખાય — પિક્સેલ કદ અને સ્થિતિ-રંગ સચવાય', () => {
-  const start = html.indexOf('#syncStatusBadge.is-dot-only .dot {');
+  const start = pageCss.indexOf('#syncStatusBadge.is-dot-only .dot {');
   assert(start > 0, 'the dot-only dot rule is missing');
-  const block = html.slice(start, start + 260);
-  assert(/width: 12px !important/.test(block) && /border-radius/.test(html), 'the dot must be drawn at dot size');
-  assert(/\.is-dot-only\.synced \.dot\s*\{[^}]*rgba\(16, 185, 129/.test(html), 'a synced Party must see a green dot');
-  assert(/\.is-dot-only\.error \.dot\s*\{[^}]*rgba\(220, 38, 38/.test(html), 'a failed sync must still turn the dot red');
+  const block = pageCss.slice(start, start + 260);
+  assert(/width: 12px !important/.test(block) && /border-radius/.test(pageCss), 'the dot must be drawn at dot size');
+  assert(/\.is-dot-only\.synced \.dot\s*\{[^}]*rgba\(16, 185, 129/.test(pageCss), 'a synced Party must see a green dot');
+  assert(/\.is-dot-only\.error \.dot\s*\{[^}]*rgba\(220, 38, 38/.test(pageCss), 'a failed sync must still turn the dot red');
   return 'green / amber / red preserved';
 });
 
@@ -75,7 +81,7 @@ check('બટન અને popover જેમ હતા તેમ — ટેપ �
   const button = html.match(/<button[^>]*id="syncStatusBadge"[^>]*>/);
   assert(button, 'the sync control must remain a real button');
   assert(/aria-controls="syncStatusPopover"/.test(button[0]), 'the popover must stay wired to the dot');
-  assert(/\.is-dot-only:hover\s*\{[^}]*width: 34px !important/.test(html.replace(/\n\s*/g, ' ')), 'the dot-only target must keep a 34px tap area');
+  assert(/\.is-dot-only:hover\s*\{[^}]*width: 34px !important/.test(pageCss.replace(/\n\s*/g, ' ')), 'the dot-only target must keep a 34px tap area');
   return 'same button, same popover, 34px target';
 });
 
@@ -87,7 +93,7 @@ check('root અને site — બંને પાનાંમાં એક જ 
 check('package.json આ ફાઇલ npm test માં ચલાવે છે', () => {
   const pkg = JSON.parse(read('package.json'));
   assert(
-    String((pkg.scripts && pkg.scripts.test) || '').includes('party-sync-dot.test.cjs'),
+    String((pkg.scripts && (pkg.scripts['test:all'] || pkg.scripts.test)) || '').includes('party-sync-dot.test.cjs'),
     'npm test does not run tools/party-sync-dot.test.cjs'
   );
   return 'wired into npm test';

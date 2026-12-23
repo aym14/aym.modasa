@@ -1,0 +1,16 @@
+
+  body #settingsModal .settings-content,
+  body #settingsModal .settings-panel-section { min-height:0 !important; }
+  body #settingsModal .settings-panel-section { flex:1 1 auto !important; }
+  body #settingsModal .settings-panel-section > .settings-panel-scroll {
+    min-height:0 !important; overflow-y:auto !important; overscroll-behavior:contain;
+    padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+    -webkit-overflow-scrolling:touch;
+  }
+  body #settingsModal #settingsUsers .inline-add {
+    padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  @media (max-width:1023.98px) {
+    body.ns2026.aym-modal-open .ns-dock,
+    body.ns2026.aym-modal-open #wsDock { z-index:980 !important; }
+  }

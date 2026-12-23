@@ -34,8 +34,13 @@ try {
   const homeHtml = await homeResp.text();
   assert.ok(homeHtml.includes('Smart Ledger'), 'root serves site/index.html');
   assert.ok(!homeHtml.includes('aym_srv_session_token_v1') && !homeHtml.includes('aymGetServerSessionToken'), 'the self-hosted Admin bearer token must not persist in web storage or have a public getter');
-  assert.ok(homeHtml.includes('window.aymServerFetch=(function(){var sessionToken=\"\"'), 'the fallback bearer token is page-memory-only for cross-origin servers without cookie access');
-  assert.ok(homeHtml.includes('/api/events-ticket/') && homeHtml.includes('?ticket='), 'the browser uses short-lived event tickets');
+  const bugResp = await fetch(`${baseUrl}/modules/aym-bugfix-pack.js`);
+  const bugHtml = bugResp.status === 200 ? await bugResp.text() : '';
+  assert.ok(bugHtml.includes('window.aymServerFetch=(function(){var sessionToken=\"\"'), 'the fallback bearer token is page-memory-only for cross-origin servers without cookie access');
+  /* The event-ticket client moved into modules/ns2026-topnav-js.js (slice 19). */
+  const topnavResp = await fetch(`${baseUrl}/modules/ns2026-topnav-js.js`);
+  const topnavHtml = topnavResp.status === 200 ? await topnavResp.text() : '';
+  assert.ok((homeHtml + topnavHtml).includes('/api/events-ticket/') && (homeHtml + topnavHtml).includes('?ticket='), 'the browser uses short-lived event tickets');
   assert.ok(!homeHtml.includes('access_key='), 'the browser never places the long-lived server key in the SSE URL');
 
   // 2. Health check + token verification

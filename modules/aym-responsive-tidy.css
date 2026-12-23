@@ -1,0 +1,1337 @@
+
+/* ============================================================
+   AYM LEDGER — RESPONSIVE TIDY LAYER  (desktop + mobile)
+   Presentation-only layer loaded last. Goals:
+   · every group of small options / buttons sits on ONE line
+   · rows scroll safely on very narrow phones instead of wrapping
+     or clipping (no horizontal page overflow, ever)
+   · grouped "option" chips, tabs and languages read as one tidy bar
+   ============================================================ */
+
+/* ---------- A. One-line option rows (tabs / chips / seg / lang) ---------- */
+body.ns2026 .account-tabs,
+body.ns2026 .ws-tabs,
+body.ns2026 .aym-lang-row,
+body.ns2026 .evm-seg,
+body.ns2026 .login-tabs {
+  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+body.ns2026 .account-tabs::-webkit-scrollbar,
+body.ns2026 .ws-tabs::-webkit-scrollbar,
+body.ns2026 .aym-lang-row::-webkit-scrollbar,
+body.ns2026 .evm-seg::-webkit-scrollbar,
+body.ns2026 .login-tabs::-webkit-scrollbar { display: none; }
+body.ns2026 .account-tabs .account-tab,
+body.ns2026 .ws-tabs > button,
+body.ns2026 .aym-lang-row > .aym-lang-btn,
+body.ns2026 .evm-seg .evm-seg-btn,
+body.ns2026 .login-tabs .login-tab {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* ---------- B. One-line button toolbars (Excel / PDF / Share / mode…) ---------- */
+body.ns2026 .card-header .header-actions-right,
+body.ns2026 .report-inline-actions,
+body.ns2026 .ns-tool-actions,
+body.ns2026 .item-actions,
+body.ns2026 .evm-card-actions,
+body.ns2026 .view-entry-actions,
+body.ns2026 .qr-sticky-actions,
+body.ns2026 .aym-app-install-actions,
+body.ns2026 .modal-actions,
+body.ns2026 .pr-actions,
+body.ns2026 .acct-actions,
+body.ns2026 .form-actions,
+body.ns2026 .aym-pa-toolbar,
+body.ns2026 .ns-pagebar-actions {
+  flex-wrap: nowrap !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+body.ns2026 .card-header .header-actions-right::-webkit-scrollbar,
+body.ns2026 .report-inline-actions::-webkit-scrollbar,
+body.ns2026 .ns-tool-actions::-webkit-scrollbar,
+body.ns2026 .item-actions::-webkit-scrollbar,
+body.ns2026 .evm-card-actions::-webkit-scrollbar,
+body.ns2026 .view-entry-actions::-webkit-scrollbar,
+body.ns2026 .qr-sticky-actions::-webkit-scrollbar,
+body.ns2026 .aym-app-install-actions::-webkit-scrollbar,
+body.ns2026 .modal-actions::-webkit-scrollbar,
+body.ns2026 .pr-actions::-webkit-scrollbar,
+body.ns2026 .acct-actions::-webkit-scrollbar,
+body.ns2026 .form-actions::-webkit-scrollbar,
+body.ns2026 .aym-pa-toolbar::-webkit-scrollbar,
+body.ns2026 .ns-pagebar-actions::-webkit-scrollbar { display: none; }
+body.ns2026 .card-header .header-actions-right > *,
+body.ns2026 .report-inline-actions > *,
+body.ns2026 .ns-tool-actions > *,
+body.ns2026 .item-actions > *,
+body.ns2026 .evm-card-actions > *,
+body.ns2026 .view-entry-actions > *,
+body.ns2026 .qr-sticky-actions > *,
+body.ns2026 .aym-app-install-actions > *,
+body.ns2026 .modal-actions > *,
+body.ns2026 .pr-actions > *,
+body.ns2026 .acct-actions > *,
+body.ns2026 .form-actions > *,
+body.ns2026 .aym-pa-toolbar > *,
+body.ns2026 .ns-pagebar-actions > * { flex: 0 0 auto !important; }
+
+/* view-entry-actions was a 2-col grid on phones — make it the same one-line row */
+body.ns2026 .view-entry-actions {
+  display: flex !important;
+  grid-template-columns: none !important;
+  justify-items: stretch !important;
+}
+
+/* ---------- C. No horizontal page overflow anywhere ---------- */
+body.ns2026 { overflow-x: hidden !important;overflow-x: clip !important; }
+
+/* ---------- D. Top bar stays a tidy single row on every screen ---------- */
+body.ns2026 .header-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+body.ns2026 .header-actions > * { flex: 0 0 auto !important; }
+@media (max-width: 699.98px) {
+  body.ns2026 .header-actions { gap: 5px !important; }
+  body.ns2026 .header.ns-topbar { overflow: hidden !important; }
+}
+@media (max-width: 360px) {
+  body.ns2026 .header-actions .ws-launch,
+  body.ns2026 #headerLogoutBtn,
+  body.ns2026 .header-actions .sync-status { width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important; }
+}
+
+/* Merged Smart Sync + Online Pill — final cascade override so flex:0 0 40px / width:40px never clips it */
+html body.ns2026 .header-actions #syncStatusBadge,
+html body .header-actions #syncStatusBadge {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  gap: 7px !important;
+  overflow: visible !important;
+}
+@media (max-width: 520px) {
+  html body.ns2026 .header-actions #syncStatusBadge,
+  html body .header-actions #syncStatusBadge {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    gap: 5px !important;
+  }
+}
+
+/* Settings Home Search Bar — unified single border (fixes double box-in-box) */
+html body #wsSettingsHome .ws-settings-home-search,
+html body.ns2026 #wsSettingsHome .ws-settings-home-search {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  margin: 0 0 16px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #D6E2DC !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(6, 35, 31, 0.04) !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+html body #wsSettingsHome .ws-settings-home-search:focus-within,
+html body.ns2026 #wsSettingsHome .ws-settings-home-search:focus-within {
+  border-color: #0D4A3A !important;
+  box-shadow: 0 0 0 3px rgba(13, 74, 58, 0.12) !important;
+}
+
+html body #wsSettingsHome .ws-settings-home-search > i,
+html body.ns2026 #wsSettingsHome .ws-settings-home-search > i {
+  color: #0D4A3A !important;
+  font-size: 0.92rem !important;
+  flex: 0 0 auto !important;
+  opacity: 0.85 !important;
+}
+
+html body #wsSettingsHome #wsSettingsHomeSearch,
+html body.ns2026 #wsSettingsHome #wsSettingsHomeSearch {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-size: 0.92rem !important;
+  color: #0F172A !important;
+}
+
+html body #wsSettingsHome #wsSettingsHomeSearch::placeholder,
+html body.ns2026 #wsSettingsHome #wsSettingsHomeSearch::placeholder {
+  color: #64748B !important;
+}
+
+/* Header Search Options button — hide Ctrl K and fit width to text */
+html body #wsOpenSearch kbd,
+html body.ns2026 #wsOpenSearch kbd {
+  display: none !important;
+}
+
+html body .header-actions #wsOpenSearch,
+html body.ns2026 .header-actions #wsOpenSearch {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  padding: 0 14px !important;
+  gap: 8px !important;
+  justify-content: center !important;
+}
+
+/* Party Search Bar (.la-grow / .la-header-search / #laPartySearch) — unified single border (works anywhere in #settingsModal) */
+html body #settingsModal .la-grow,
+html body.ns2026 #settingsModal .la-grow,
+html body #settingsModal .la-header-search,
+html body.ns2026 #settingsModal .la-header-search {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 8px 0 14px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #D6E2DC !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(6, 35, 31, 0.04) !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+html body #settingsModal .la-grow:focus-within,
+html body.ns2026 #settingsModal .la-grow:focus-within,
+html body #settingsModal .la-header-search:focus-within,
+html body.ns2026 #settingsModal .la-header-search:focus-within {
+  border-color: #0D4A3A !important;
+  box-shadow: 0 0 0 3px rgba(13, 74, 58, 0.12) !important;
+}
+
+html body #settingsModal .la-grow > i,
+html body.ns2026 #settingsModal .la-grow > i,
+html body #settingsModal .la-header-search > i,
+html body.ns2026 #settingsModal .la-header-search > i {
+  color: #0D4A3A !important;
+  font-size: 0.92rem !important;
+  flex: 0 0 auto !important;
+  opacity: 0.85 !important;
+}
+
+html body #settingsModal #laPartySearch,
+html body.ns2026 #settingsModal #laPartySearch {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  font-size: 0.92rem !important;
+  color: #0F172A !important;
+}
+
+html body #settingsModal #laPartySearch::placeholder,
+html body.ns2026 #settingsModal #laPartySearch::placeholder {
+  color: #64748B !important;
+}
+
+html body #settingsModal .la-grow > .la-clear,
+html body.ns2026 #settingsModal .la-grow > .la-clear,
+html body #settingsModal .la-header-search > .la-clear,
+html body.ns2026 #settingsModal .la-header-search > .la-clear {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #64748B !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  cursor: pointer !important;
+}
+
+html body #settingsModal .la-grow > .la-clear:hover,
+html body.ns2026 #settingsModal .la-grow > .la-clear:hover,
+html body #settingsModal .la-header-search > .la-clear:hover,
+html body.ns2026 #settingsModal .la-header-search > .la-clear:hover {
+  background: #F1F5F3 !important;
+  color: #0F172A !important;
+}
+
+/* Settings File Upload Input — flex center Choose File button & filename */
+html body #settingsModal input[type="file"],
+html body.ns2026 #settingsModal input[type="file"] {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 10px !important;
+  line-height: 44px !important;
+  border: 1.5px solid #D6E2DC !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  color: #334155 !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  box-sizing: border-box !important;
+}
+
+/* Hidden file inputs (e.g. #aymExcelFile) must stay hidden: the blanket rule
+   above would otherwise override .is-hidden — ID beats class when both carry
+   !important — and expose a second native "Choose File" row next to the app's
+   own upload button. Specificity (1,2,3) > (1,1,3), both !important. */
+html body #settingsModal input[type="file"].is-hidden,
+html body.ns2026 #settingsModal input[type="file"].is-hidden{display:none!important}
+
+html body #settingsModal input[type="file"]::file-selector-button,
+html body.ns2026 #settingsModal input[type="file"]::file-selector-button {
+  height: 32px !important;
+  line-height: 32px !important;
+  margin: 0 12px 0 0 !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: #0D4A3A !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 0.78rem !important;
+  vertical-align: middle !important;
+  cursor: pointer !important;
+}
+
+/* ---------- E. Desktop navigation: a single, aligned, scroll-safe line ---------- */
+@media (min-width: 1024px) {
+  body.ns2026 .ns-nav-inner {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ---------- F. Page head (title + tabs + date) ---------- */
+body.ns2026 .ws-pagebar { align-items: center !important; }
+body.ns2026 .ws-pagebar > div:first-child { min-width: 0 !important; }
+body.ns2026 .ws-pagebar h1 { min-width: 0 !important; overflow-wrap: anywhere !important; }
+body.ns2026 #accountTabsHome { align-self: center !important; }
+@media (max-width: 699.98px) {
+  body.ns2026 .ws-pagebar { row-gap: 10px !important; align-items: center !important; }
+  body.ns2026 #accountTabsHome { display: flex !important; width: 100% !important; justify-self: stretch !important; }
+  body.ns2026 #accountTabsHome .account-tab {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+}
+
+/* ---------- G. Card header (entries / module): title line + one-line actions ---------- */
+body.ns2026 .card-header .evm-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+@media (min-width: 1024px) {
+  body.ns2026 .card-header { flex-wrap: nowrap !important; }
+  body.ns2026 .card-header .header-actions-right { margin-left: auto !important; }
+}
+@media (max-width: 699.98px) {
+  body.ns2026 .card-header { flex-wrap: wrap !important; row-gap: 8px !important; align-items: center !important; }
+  body.ns2026 .card-header .header-actions-right {
+    margin-left: auto !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+  }
+  /* grouped / flat toggle keeps its labels until small phones */
+  body.ns2026 .evm-seg-btn { padding: 7px 11px !important; }
+}
+@media (max-width: 560px) {
+  /* icon-only seg keeps the title row on ONE line */
+  body.ns2026 .evm-seg-btn .evm-lbl { display: none !important; }
+  body.ns2026 .evm-seg-btn { padding: 8px 13px !important; }
+  body.ns2026 .card-header .header-actions-right .btn { min-width: 42px !important; min-height: 42px !important; }
+}
+
+/* ---------- H. Entries filter row: aligned, aligned, aligned ---------- */
+@media (min-width: 1024px) {
+  body.ns2026 .date-filter-row {
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
+    column-gap: 10px !important;
+    align-items: center !important;
+  }
+  body.ns2026 .date-filter-row #partySearchInput { flex: 1 1 150px !important; min-width: 140px !important; }
+  body.ns2026 .date-filter-row .date-preset-select { flex: 0 1 auto !important; }
+  body.ns2026 .date-filter-row .multi-select { flex: 0 1 auto !important; }
+  body.ns2026 .date-filter-row .btn-ghost { flex: 0 0 auto !important; }
+}
+@media (max-width: 699.98px) {
+  /* the 2-column label|control grid is good — just tidy its details */
+  body.ns2026 .date-filter-row { row-gap: 8px !important; }
+  body.ns2026 .date-filter-row .filter-section-label { align-self: center !important; }
+  body.ns2026 .date-filter-row .btn-ghost { justify-self: start !important; }
+}
+
+/* ---------- I. Reports generator: 2 tidy rows on desktop, one-line actions ---------- */
+@media (min-width: 1024px) {
+  body.ns2026 .ns-report-tools {
+    flex-wrap: wrap !important;
+    row-gap: 10px !important;
+    align-items: center !important;
+  }
+  body.ns2026 .ns-report-tools .ns-tool-input { flex: 1 1 150px !important; min-width: 120px !important; }
+  body.ns2026 .ns-report-tools .ns-tool-actions { margin-left: auto !important; }
+}
+body.ns2026 .report-inline-actions .btn { min-height: 38px !important; white-space: nowrap !important; }
+
+/* ---------- J. Modal action rows: ONE line, equal, comfortable ---------- */
+@media (min-width: 1024px) {
+  body.ns2026 .modal-actions { justify-content: flex-end !important; }
+}
+@media (max-width: 699.98px) {
+  body.ns2026 .modal-actions { gap: 8px !important; }
+  body.ns2026 .modal-actions .btn {
+    flex: 1 0 auto !important;
+    min-height: 44px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* ---------- K. Settings modal: tidy heading + scrollable one-line nav ---------- */
+body.ns2026 .settings-section-heading { align-items: center !important; gap: 8px !important; }
+body.ns2026 .settings-section-heading h2,
+body.ns2026 .settings-section-heading > span {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+body.ns2026 #settingsNav button {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+@media (max-width: 699.98px) {
+  body.ns2026 #settingsNav { max-height:44vh !important;max-height:44dvh !important; overflow-y: auto !important; }
+  body.ns2026 .settings-section-heading h2 { white-space: normal !important; }
+}
+
+/* ---------- L. Accounts wizard: steps + chips live on one scrollable line ---------- */
+body.ns2026 .wiz-steps {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+  max-width: 100% !important;
+}
+body.ns2026 .wiz-steps::-webkit-scrollbar { display: none; }
+body.ns2026 .wiz-steps > li { flex: 0 0 auto !important; }
+@media (max-width: 699.98px) {
+  body.ns2026 .acct-bar { flex-wrap: wrap !important; gap: 6px !important; row-gap: 8px !important; }
+  body.ns2026 .acct-bar .acct-search { flex: 1 1 100% !important; order: -1 !important; min-height: 44px !important; }
+  body.ns2026 .acct-bar .acct-chip { flex: 0 0 auto !important; min-height: 38px !important; padding: 7px 13px !important; font-size: .72rem !important; }
+  body.ns2026 .acct-bar .acct-btn { flex: 1 1 auto !important; min-height: 42px !important; }
+}
+
+/* ---------- M. Bottom dock: one line, never crowded ---------- */
+body.ns2026 .ws-mobile-nav button { white-space: nowrap !important; }
+@media (max-width: 360px) {
+  body.ns2026 .ws-mobile-nav button { font-size: .55rem !important; letter-spacing: 0 !important; }
+  body.ns2026 .ws-mobile-nav button i { font-size: 1.05rem !important; }
+}
+
+/* ---------- N. Home tiles / hub: even, aligned, no clipped text ---------- */
+body.ns2026 .ns-home-grid .ns-task-tile,
+body.ns2026 .ws-tiles .ws-tile,
+body.ns2026 .home-actions .home-action-btn {
+  min-width: 0 !important;
+}
+body.ns2026 .ns-home-grid .ns-task-tile b,
+body.ns2026 .ws-tile strong {
+  overflow-wrap: anywhere !important;
+}
+
+/* ---------- O. Very small phones: compress, never wrap into chaos ---------- */
+@media (max-width: 344px) {
+  body.ns2026 .card-header .header-actions-right .btn { min-width: 40px !important; padding: 4px 6px !important; }
+  body.ns2026 .card-header .header-actions-right .btn .label { font-size: .5rem !important; }
+  body.ns2026 .report-inline-actions .btn { padding: 7px 9px !important; font-size: .58rem !important; }
+  body.ns2026 .dash-card.balance .dash-value,
+  body.ns2026 .dash-card .dash-value { overflow-wrap: anywhere !important; }
+}
+
+/* ---------- Q. REPAIRS: fullscreen sync pill, phone filter rows,
+   reports date pair, settings "Add party" bar ---------- */
+
+/* Q1. Fullscreen views hide the app chrome; the floating sync pill is a direct
+       child of <body>, so the old "#app .ns-online-pill" hide rule never matched
+       and it landed on top of the page-bar buttons. Park it bottom-right
+       (same treatment the mobile mpage layout already uses). */
+body.ns-fullscreen-view .ns-online-pill{ top:auto !important; bottom:16px !important; right:16px !important; }
+
+/* Q2. Entries filter row, small tablets / large phones (380–600px):
+       the old 2-up squeezed the date & category controls into clipped
+       slivers. Re-apply the full-width label|control rows there. */
+@media (min-width:380px) and (max-width:599.98px){
+  body.ns2026 .date-filter-row{ grid-template-columns:auto minmax(0,1fr) !important; column-gap:9px !important; row-gap:8px !important; }
+  body.ns2026 .date-filter-row .filter-section-label,
+  body.ns2026 .date-filter-row .filter-section-label:nth-of-type(1),
+  body.ns2026 .date-filter-row .filter-section-label:nth-of-type(2),
+  body.ns2026 .date-filter-row .filter-section-label:nth-of-type(3){ grid-column:1 !important; grid-row:auto !important; font-size:.63rem !important; }
+  body.ns2026 .date-filter-row .date-preset-select,
+  body.ns2026 .date-filter-row .multi-select,
+  body.ns2026 .date-filter-row #partySearchInput,
+  body.ns2026 .date-filter-row #customDateInputs,
+  body.ns2026 .date-filter-row .btn,
+  body.ns2026 .date-filter-row .btn-ghost,
+  body.ns2026 .date-filter-row .btn-select-all-dates,
+  body.ns2026 .date-filter-row button[data-aym-click="71104281"]{ grid-column:2 !important; grid-row:auto !important; width:100% !important; max-width:100% !important; justify-self:stretch !important; }
+  body.ns2026 .date-filter-row .btn-ghost{ width:auto !important; justify-self:start !important; }
+}
+/* The category multi-select was a fixed 135px sliver on tablets — give the
+   fr track a floor so "All Categories" never renders as "All Categori…". */
+@media (min-width:600px) and (max-width:1023.98px){
+  body.ns2026 .date-filter-row .multi-select{ width:100% !important; min-width:170px !important; }
+}
+
+/* Q3. Reports screen, custom date pair: the app toggles this row via an
+       inline display:none — so never force display in CSS. Instead the two
+       inputs stack full-width (no orphaned "→" between wrapped rows). */
+@media (max-width:1023.98px){
+  body.ns2026 .ns-report-tools .ns-tool-dates{ flex-wrap:wrap !important; gap:6px !important; }
+  body.ns2026 .ns-report-tools .ns-tool-dates input{ flex:1 1 100% !important; width:100% !important; min-width:0 !important; height:42px !important; }
+  body.ns2026 .ns-report-tools .ns-tool-dates .arrow{ display:none !important; }
+}
+
+/* Q4. Settings → Add New Party bar, phones (≤640px): the forced fixed
+       track widths (648px+) overflowed the screen. A clean 2-column grid
+       instead — name, category and the Add button get a full row. */
+@media (max-width:640px){
+  body #settingsModal #settingsParties .party-default-fields{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+    min-width:0 !important; overflow-x:visible !important; width:100% !important;
+  }
+  body #settingsModal #settingsParties .party-default-fields > #newPartyName{ grid-column:1 / -1 !important; }
+  body #settingsModal #settingsParties .party-default-fields > .party-category-field{ grid-column:1 / -1 !important; }
+  body #settingsModal #settingsParties .party-default-fields > .party-category-field select{ width:100% !important; }
+  body #settingsModal #settingsParties .party-default-fields > .party-default-submit{ grid-column:1 / -1 !important; width:100% !important; justify-content:center !important; }
+}
+
+/* ---------- R. Cloud Sync — 6 switches હંમેશા એક જ લાઇનમાં, સ્ક્રોલ વગર ----------
+   જૂના patches (Q4/aymui-syncgrid) ને બદલે નક્કી કરેલું, CSS-only strip.
+   हर પહોળાઈ પર 6 સમાન ગ્રિડ-કોલમ (minmax(0,1fr)) — કોઈ overflow-x નહીં,
+   કોઈ scrollbar નહીં; card પહોળાઈ ફુલ નાઈટ (1fr), mobile પર ultra-compact.
+   ≤640px: note છુપાય (toggle ને aria-label છે), label word-break થાય.
+   ----------------------------------------------------------------------- */
+body #settingsModal .cloud-config .q4,
+body #settingsModal .cloud-config .q4.aymui-syncgrid{
+  display:grid !important;
+  grid-template-columns:repeat(6, minmax(0, 1fr)) !important;
+  grid-auto-rows:1fr !important;
+  gap:8px !important;
+  grid-column:1 / -1 !important;
+  width:100% !important;
+  min-width:0 !important;
+  margin:0 0 10px !important;
+  align-items:stretch !important;
+  overflow:visible !important;
+}
+body #settingsModal .cloud-config .q4 > .field-row,
+body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle),body #settingsModal .cloud-config .q4 > .field-row.aym-has-auto-sync-toggle{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:7px !important;
+  width:auto !important;
+  min-width:0 !important;
+  min-height:112px !important;
+  height:100% !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+  padding:10px 5px 11px !important;
+  text-align:center !important;
+  background:#FFFFFF !important;
+  border:1px solid #E3E8E4 !important;
+  border-radius:12px !important;
+  overflow:visible !important;
+}
+body #settingsModal .cloud-config .q4 > .field-row > label{
+  display:block !important;
+  width:100% !important;
+  margin:0 !important;
+  font-size:.6rem !important;
+  font-weight:800 !important;
+  line-height:1.35 !important;
+  color:#22352E !important;
+  text-transform:uppercase !important;
+  letter-spacing:.04em !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  text-align:center !important;
+}
+body #settingsModal .cloud-config .q4 .field-row > .auto-sync-toggle{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:7px !important;
+  width:100% !important;
+  min-width:0 !important;
+  margin:0 !important;
+}
+body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]{
+  margin:0 !important;
+  flex:0 0 auto !important;
+}
+body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
+  display:block !important;
+  font-size:.56rem !important;
+  line-height:1.45 !important;
+  font-weight:600 !important;
+  color:#4F625A !important;
+  text-align:center !important;
+  max-width:100% !important;
+  overflow-wrap:anywhere !important;
+}
+/* 700–1199px — 3×2 responsive grid on tablets so labels stay legible */
+@media (max-width:1199px){
+  body #settingsModal .cloud-config .q4,
+  body #settingsModal .cloud-config .q4.aymui-syncgrid{ grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
+  body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.66rem !important; }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ font-size:.63rem !important; }
+  body #settingsModal .cloud-config .q4 > .field-row,
+  body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle),body #settingsModal .cloud-config .q4 > .field-row.aym-has-auto-sync-toggle{ padding:9px 6px 10px !important; }
+}
+/* ≤640px — 2×3 clean mobile grid with readable labels & notes, zero horizontal scroll */
+@media (max-width:640px){
+  body #settingsModal .cloud-config .q4,
+  body #settingsModal .cloud-config .q4.aymui-syncgrid{ grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:8px !important; }
+  body #settingsModal .cloud-config .q4 > .field-row,
+  body #settingsModal .cloud-config .q4 > .field-row:has(.auto-sync-toggle),body #settingsModal .cloud-config .q4 > .field-row.aym-has-auto-sync-toggle{
+    min-height:96px !important;
+    gap:6px !important;
+    padding:10px 8px !important;
+    border-radius:10px !important;
+    overflow:visible !important;
+  }
+  body #settingsModal .cloud-config .q4 > .field-row > label{
+    font-size:.68rem !important;
+    letter-spacing:.02em !important;
+    line-height:1.35 !important;
+  }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{
+    display:block !important;
+    font-size:.63rem !important;
+    line-height:1.4 !important;
+    letter-spacing:0 !important;
+    overflow-wrap:anywhere !important;
+    margin:0 !important;
+  }
+  body #settingsModal .cloud-config .q4 .field-row > .auto-sync-toggle{ gap:6px !important; }
+}
+/* ≤400px — compact switch thumb while preserving ≥10px readable text */
+@media (max-width:400px){
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]{
+    width:36px !important; height:20px !important;
+    min-width:36px !important; max-width:36px !important;
+    min-height:20px !important; max-height:20px !important;
+    flex:0 0 36px !important; border-radius:10px !important;
+  }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]::after{
+    width:14px !important; height:14px !important; top:3px !important; left:3px !important;
+  }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > input[type="checkbox"]:checked::after{ left:19px !important; }
+  body #settingsModal .cloud-config .q4 > .field-row > label{ font-size:.66rem !important; }
+  body #settingsModal .cloud-config .q4 .auto-sync-toggle > span{ font-size:.63rem !important; line-height:1.35 !important; }
+}
+
+/* ---------- P. Reduced motion stays respected ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.ns2026 .account-tabs,
+  body.ns2026 .ws-tabs,
+  body.ns2026 .evm-seg { scroll-behavior: auto !important; }
+}
+
+/* ---------- Q. Monthly Member Fee Allocation & Ledger UI ---------- */
+.aym-mf-panel{background:#F0FAF7;border:1.5px solid #0E7569;border-radius:10px;padding:10px 12px;margin-top:6px;font-size:.74rem;line-height:1.55;color:#143632}
+.aym-mf-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.aym-mf-title{font-weight:800;color:#0E7569;display:flex;align-items:center;gap:6px}
+.aym-mf-rate-badge{background:#E0F3EE;color:#0A5C53;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:700}
+.aym-mf-chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.aym-mf-allocation-note{font-size:.68rem;color:#334155}
+.aym-mf-annual-balance.is-due{color:#B91C1C}
+.aym-mf-annual-balance.is-clear{color:#047857}
+.aym-mf-selected-due,.aym-mf-grand-due{color:#B91C1C}
+.aym-mf-pending-months{font-size:.72rem}
+.aym-mf-pending-total{font-weight:800}
+.aym-mf-pending-total.is-due{color:#B91C1C}
+.aym-mf-pending-total.is-clear{color:#166534}
+.aym-mf-rate-history-note{margin:4px 0 8px;color:#475569}
+.aym-mf-rate-input{width:90px}
+.aym-mf-rate-history-wrap{overflow-x:auto;margin-top:10px}
+.aym-mf-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:7px;border:1.5px solid #CBD5E1;background:#fff;color:#1E293B;font-size:.68rem;font-weight:700;cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
+.aym-mf-chip.is-selected{background:#0E7569;border-color:#0E7569;color:#fff}
+.aym-mf-chip.is-due{border-color:#EF4444;color:#B91C1C;background:#FEF2F2}
+.aym-mf-chip.is-due.is-selected{background:#0E7569;border-color:#0E7569;color:#fff}
+.aym-mf-chip.is-partial{border-color:#D97706;color:#92400E;background:#FFFBEB}
+.aym-mf-chip.is-partial.is-selected{background:#0E7569;border-color:#0E7569;color:#fff}
+.aym-mf-chip.is-adv{border-color:#3B82F6;color:#1D4ED8;background:#EFF6FF}
+.aym-mf-chip.is-adv.is-selected{background:#0E7569;border-color:#0E7569;color:#fff}
+.aym-mf-preview{background:#fff;border:1px dashed #0E7569;border-radius:8px;padding:7px 9px;font-size:.71rem;color:#0F2B2A;margin-top:6px}
+.aym-mf-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.aym-mf-btn{padding:3px 9px;border-radius:6px;border:1px solid #0E7569;background:#fff;color:#0E7569;font-size:.67rem;font-weight:700;cursor:pointer}
+.aym-mf-btn:hover{background:#0E7569;color:#fff}
+
+.aym-mf-card{background:#fff;border:1px solid #D7E7E2;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 2px 10px rgba(14,117,105,.06);font-variant-numeric:tabular-nums}
+.aym-mf-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.aym-mf-head-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 220px}
+.aym-mf-icon-badge{width:34px;height:34px;border-radius:10px;background:#E6F4F1;color:#0E7569;display:inline-flex;align-items:center;justify-content:center;font-size:.88rem;flex:0 0 auto}
+.aym-mf-icon-badge--compact{width:30px;height:30px;font-size:.8rem}
+.aym-mf-picker-icon{color:#0E7569}
+.aym-mf-head-text{min-width:0}
+.aym-mf-card-title{font-weight:800;font-size:.9rem;color:#0F2B2A;line-height:1.25}
+.aym-mf-card-sub{font-size:.69rem;color:#526663;margin-top:2px;line-height:1.3}
+.aym-mf-head-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.aym-mf-due-pill{padding:5px 11px;border-radius:999px;font-size:.73rem;font-weight:800;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.aym-mf-due-pill.has-due{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C}
+.aym-mf-due-pill.all-clear{background:#ECFDF5;border:1px solid #A7F3D0;color:#047857}
+.aym-mf-collapse-btn{width:32px;height:32px;border-radius:8px;border:1px solid #D7E7E2;background:#F8FBFA;color:#0F2B2A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:.74rem;transition:background .15s,border-color .15s}
+.aym-mf-collapse-btn:hover{background:#E6F4F1;border-color:#0E7569;color:#0E7569}
+.aym-mf-body{margin-top:11px;padding-top:10px;border-top:1px solid #EDF3F1}
+.aym-mf-body.is-collapsed{display:none}
+.aym-mf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.aym-mf-progress-wrap{flex:1 1 240px;min-width:0}
+.aym-mf-progress-track{height:6px;border-radius:999px;background:#E6EFEA;overflow:hidden}
+.aym-mf-progress-svg{display:block;width:100%;height:100%}
+.aym-mf-progress-paid{fill:#0E7569;transition:width .25s ease}
+.aym-mf-progress-partial{fill:#D97706;transition:width .25s ease}
+.aym-mf-progress-meta{font-size:.7rem;color:#415653;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.aym-mf-progress-meta b{color:#0F2B2A}
+.aym-mf-year-controls{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.aym-mf-year-nav{display:inline-flex;align-items:center;border:1px solid #CBD8D4;border-radius:999px;background:#F7FAF9;padding:2px;gap:2px}
+.aym-mf-year-btn{border:0;background:transparent;color:#0F2B2A;border-radius:999px;min-width:30px;min-height:30px;padding:0 7px;font-size:.92rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;transition:background .15s,color .15s}
+.aym-mf-year-btn:hover:not(:disabled){background:#E6F4F1;color:#0E7569}
+.aym-mf-year-btn:disabled{opacity:.35;cursor:not-allowed}
+.aym-mf-year-val{min-width:132px;text-align:center;font-size:.74rem;font-weight:800;color:#0F2B2A;white-space:nowrap}
+.aym-mf-today-btn{padding:5px 9px;border-radius:999px;border:1px solid #0E7569;background:#fff;color:#0E7569;font-size:.67rem;font-weight:700;cursor:pointer;min-height:30px}
+.aym-mf-today-btn:hover{background:#0E7569;color:#fff}
+.aym-mf-other-years{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:9px;font-size:.69rem;color:#526663}
+.aym-mf-year-jump{border:1px solid #FECACA;background:#FEF2F2;color:#991B1B;border-radius:999px;padding:3px 10px;font-size:.69rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:26px}
+.aym-mf-year-jump:hover{background:#FEE2E2;border-color:#F87171}
+.aym-mf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.aym-mf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.aym-mf-card{padding:12px}.aym-mf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.aym-mf-head-right{width:100%;justify-content:space-between}}
+.aym-mf-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;border-radius:10px;padding:8px 6px 7px;text-align:center;border:1px solid #E2E8F0;border-top:3px solid #CBD5E1;background:#F8FAFC;color:#475569;font-family:inherit;font-size:.72rem;cursor:pointer;transition:transform .12s ease,box-shadow .15s ease,border-color .15s ease;width:100%;box-sizing:border-box}
+.aym-mf-cell:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(15,43,42,.08)}
+.aym-mf-cell:focus-visible{outline:2px solid #0E7569;outline-offset:1px}
+.aym-mf-cell .m-lbl{font-weight:800;font-size:.77rem;color:#0F2B2A;line-height:1.2;display:block}
+.aym-mf-cell .m-amt{font-size:.66rem;font-weight:700;line-height:1.25;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.aym-mf-cell .m-now{position:absolute;top:3px;right:4px;font-size:.625rem;line-height:1.1;padding:1px 4px;border-radius:4px;background:#0E7569;color:#fff;font-weight:800}
+.aym-mf-cell.st-paid{background:#F3FBF7;border-color:#C6EBD8;border-top-color:#16A34A;color:#15803D}
+.aym-mf-cell.st-due{background:#FFF6F6;border-color:#F7D4D4;border-top-color:#DC2626;color:#B91C1C}
+.aym-mf-cell.st-partial{background:#FFFBEB;border-color:#F8E1A6;border-top-color:#D97706;color:#B45309}
+.aym-mf-cell.st-adv{background:#F0F7FF;border-color:#C7DDFB;border-top-color:#2563EB;color:#1D4ED8}
+.aym-mf-cell.st-na{background:#F8FAFC;border-color:#E5EBEF;border-top-color:#CBD5E1;color:#64748B}
+.aym-mf-cell.st-na .m-lbl{color:#526663}
+.aym-mf-cell.is-current{box-shadow:0 0 0 2px #0E7569}
+.aym-mf-cell.is-selected{box-shadow:0 0 0 2.5px #0F2B2A;transform:translateY(-1px)}
+.aym-mf-detail{margin-top:9px;padding:9px 12px;border-radius:10px;border:1px solid #D7E7E2;background:#F7FAF9;font-size:.71rem;color:#1E293B}
+.aym-mf-detail.st-paid{background:#F3FBF7;border-color:#BBF7D0}
+.aym-mf-detail.st-due{background:#FFF6F6;border-color:#FECACA}
+.aym-mf-detail.st-partial{background:#FFFBEB;border-color:#FDE68A}
+.aym-mf-detail.st-adv{background:#F0F7FF;border-color:#BFDBFE}
+.aym-mf-detail-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.aym-mf-detail-close{border:0;background:transparent;color:#475569;font-size:.82rem;font-weight:800;cursor:pointer;padding:2px 6px;border-radius:6px;min-width:26px;min-height:26px}
+.aym-mf-detail-close:hover{background:rgba(15,43,42,.08);color:#0F2B2A}
+.aym-mf-detail-nums{display:flex;gap:12px;flex-wrap:wrap;font-size:.7rem;color:#334155}
+.aym-mf-detail-list{margin:6px 0 0;padding-top:5px;border-top:1px dashed rgba(15,43,42,.15);display:flex;flex-direction:column;gap:3px;font-size:.68rem;color:#334155}
+.aym-mf-legend-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid #EDF3F1}
+.aym-mf-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.67rem;color:#475569;align-items:center}
+.aym-mf-lg-item{display:inline-flex;align-items:center;gap:5px}
+.aym-mf-dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex:0 0 auto}
+.aym-mf-dot.paid{background:#16A34A}
+.aym-mf-dot.due{background:#DC2626}
+.aym-mf-dot.partial{background:#D97706}
+.aym-mf-dot.adv{background:#2563EB}
+.aym-mf-dot.na{background:#94A3B8}
+.aym-mf-hint{font-size:.65rem;color:#64748B}
+@media print{.aym-mf-card{box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.aym-mf-collapse-btn,.aym-mf-hint,.aym-mf-detail-close,.aym-mf-today-btn{display:none!important}.aym-mf-body.is-collapsed{display:block!important}}
+@media (prefers-reduced-motion:reduce){.aym-mf-cell,.aym-mf-progress-paid,.aym-mf-progress-partial{transition:none}}
+.aym-mf-home-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #D7E7E2;border-radius:12px;padding:10px 14px;margin:8px 0;box-shadow:0 1px 6px rgba(14,117,105,.05);font-variant-numeric:tabular-nums}
+.aym-mf-home-strip-left{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.aym-mf-home-strip-title{font-weight:800;font-size:.82rem;color:#0F2B2A}
+.aym-mf-home-strip-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid #0E7569;background:#E6F4F1;color:#0E7569;font-size:.73rem;font-weight:800;cursor:pointer;white-space:nowrap;min-height:32px;transition:background .15s,color .15s}
+.aym-mf-home-strip-btn:hover{background:#0E7569;color:#fff}
+.aym-mf-mod-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F7FAF9;border:1px solid #D7E7E2;border-radius:10px;padding:8px 11px;margin:8px 0;font-size:.74rem;color:#0F2B2A}
+.aym-mf-mod-pick select{flex:1 1 210px;max-width:340px;min-height:34px;padding:4px 9px;border:1px solid #CBD8D4;border-radius:8px;background:#fff;color:#0F2B2A;font-size:.75rem;font-family:inherit}
+.aym-mf-row-btn{padding:3px 8px;border-radius:6px;border:1px solid #CBD8D4;background:#F8FBFA;color:#0E7569;font-size:.66rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.aym-mf-row-btn:hover,.aym-mf-row-btn.is-active{background:#0E7569;border-color:#0E7569;color:#fff}
+@media (max-width:640px){.aym-mf-home-strip{padding:10px 12px}.aym-mf-home-strip-btn{width:100%;justify-content:center}}
+.aym-mf-mod-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.aym-mf-tab{padding:6px 12px;border-radius:8px;border:1.5px solid #CBD5E1;background:#fff;color:#1E293B;font-size:.76rem;font-weight:700;cursor:pointer}
+.aym-mf-tab.active{background:#0E7569;border-color:#0E7569;color:#fff}
+.aym-mf-cfg-box{background:#F8FAFC;border:1px solid #CBD5E1;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.74rem}
+.aym-mf-cfg-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.aym-mf-cfg-row input{padding:4px 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:.74rem}
+
+/* ============================================================================
+   AYM Layout Alignment & Responsive Precision Layer
+   - Single-column Home/Party dashboards (no leftover 370px void / tablet split)
+   - Live --header-height / --topnav-height sticky sync (zero header overlap)
+   - Aligned single-row desktop nav pills & balanced 3-card KPI horizontal row
+   - Equal-height task menu tiles, filter controls, tables & footer
+   ============================================================================ */
+body.ns2026 {
+  overflow-x: hidden;
+  --topnav-height: 52px;
+}
+
+@media (min-width: 961px) {
+  body.ns2026 .ns-topnav {
+    position: sticky !important;
+    top: var(--header-height, 80px) !important;
+    z-index: 215 !important;
+  }
+  body.ns2026 .ns-nav-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    max-width: 1320px !important;
+    margin: 0 auto !important;
+    padding: 7px 18px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none;
+  }
+  body.ns2026 .ns-nav-inner::-webkit-scrollbar { display: none; }
+  body.ns2026 .ns-nav-btn {
+    flex: 0 0 auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    min-height: 38px !important;
+    white-space: nowrap !important;
+    line-height: 1.2 !important;
+  }
+  body.ns2026 .ns-nav-btn.active i,
+  body.ns2026 .ns-nav-btn.active .ns-caret {
+    color: #ffffff !important;
+  }
+  body.ns2026 .date-filter-row {
+    top: calc(var(--header-height, 80px) + var(--topnav-height, 52px)) !important;
+  }
+}
+
+@media (min-width: 700px) {
+  body.ns2026 #viewHome.active,
+  body.ns2026 #viewPartyDashboard.active {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+  body.ns2026 #viewHome.active > *,
+  body.ns2026 #viewPartyDashboard.active > * {
+    grid-column: 1 / -1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}
+
+@media (min-width: 640px) {
+  body.ns2026 .dashboard,
+  body.ns2026 #viewHome .dashboard,
+  body.ns2026 #viewHome > .dashboard,
+  body.ns2026 #viewPartyDashboard .party-dash-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-areas: "balance income expense" !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+  body.ns2026 .dash-card,
+  body.ns2026 #viewHome .dash-card,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card {
+    height: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  body.ns2026 .dash-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -18px rgba(15, 43, 39, .24) !important;
+  }
+  body.ns2026 .dash-card.balance,
+  body.ns2026 #viewHome .dash-card.balance,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card.balance {
+    grid-area: balance !important;
+    order: 0 !important;
+  }
+  body.ns2026 .dash-card.income,
+  body.ns2026 #viewHome .dash-card.income,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card.income {
+    grid-area: income !important;
+    order: 0 !important;
+  }
+  body.ns2026 .dash-card.expense,
+  body.ns2026 #viewHome .dash-card.expense,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card.expense {
+    grid-area: expense !important;
+    order: 0 !important;
+  }
+}
+
+@media (max-width: 639.98px) {
+  body.ns2026 .dashboard,
+  body.ns2026 #viewHome .dashboard,
+  body.ns2026 #viewHome > .dashboard,
+  body.ns2026 #viewPartyDashboard .party-dash-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-areas: none !important;
+    grid-auto-flow: row !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+  body.ns2026 .dash-card,
+  body.ns2026 .dash-card.balance,
+  body.ns2026 .dash-card.income,
+  body.ns2026 .dash-card.expense,
+  body.ns2026 #viewHome .dash-card,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card.balance,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card.income,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card.expense {
+    grid-area: auto !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    order: 0 !important;
+    min-width: 0 !important;
+    height: 100% !important;
+  }
+  body.ns2026 .dash-card.balance,
+  body.ns2026 #viewHome .dash-card.balance,
+  body.ns2026 #viewPartyDashboard .party-dash-grid .dash-card.balance {
+    grid-column: 1 / -1 !important;
+    order: -1 !important;
+  }
+}
+
+body.ns2026 .dash-card .dash-label {
+  padding-right: 46px !important;
+  line-height: 1.3 !important;
+  overflow-wrap: break-word;
+}
+body.ns2026 .dash-card .dash-value,
+body.ns2026 .dash-card .dash-amt,
+body.ns2026 .table-wrapper td.num,
+body.ns2026 .table-wrapper td.amount-col {
+  font-variant-numeric: tabular-nums !important;
+}
+@media (max-width: 639.98px) {
+  body.ns2026 .dash-card .dash-label {
+    padding-right: 38px !important;
+  }
+}
+
+body.ns2026 .ns-home-grid,
+body.ns2026 .ns-party-tasks-grid {
+  grid-auto-rows: 1fr !important;
+  align-items: stretch !important;
+}
+body.ns2026 .ns-task-tile {
+  height: 100% !important;
+  min-width: 0 !important;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+}
+body.ns2026 .ns-task-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(14, 117, 105, .36) !important;
+  box-shadow: 0 12px 24px -16px rgba(14, 117, 105, .28) !important;
+}
+body.ns2026 .ns-task-tile:active {
+  transform: translateY(0) scale(.985);
+}
+@media (min-width: 1180px) {
+  body.ns2026 .ns-home-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  body.ns2026 .ns-party-tasks-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+@media (min-width: 700px) and (max-width: 1179.98px) {
+  body.ns2026 .ns-home-grid,
+  body.ns2026 .ns-party-tasks-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 11px !important;
+  }
+}
+@media (max-width: 360px) {
+  body.ns2026 .ns-home-grid,
+  body.ns2026 .ns-party-tasks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
+body.ns2026 .card {
+  border-radius: 16px;
+}
+body.ns2026 .card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+body.ns2026 .date-filter-row input,
+body.ns2026 .date-filter-row select,
+body.ns2026 .date-filter-row button,
+body.ns2026 .ns-report-tools input,
+body.ns2026 .ns-report-tools select,
+body.ns2026 .ns-report-tools button {
+  min-height: 38px;
+}
+body.ns2026 input:focus-visible,
+body.ns2026 select:focus-visible,
+body.ns2026 textarea:focus-visible,
+body.ns2026 button:focus-visible {
+  outline: 2px solid rgba(14, 117, 105, .48);
+  outline-offset: 2px;
+}
+body.ns2026 .ns-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 20px;
+  padding: 14px 4px;
+  border-top: 1px solid rgba(15, 43, 39, .08);
+  font-size: .78rem;
+}
+@media (max-width: 480px) {
+  body.ns2026 .ns-footer {
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media (min-width: 700px) {
+  body.ns2026 .ns-fullscreen-menu-list {
+    max-width: 580px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}
+/* Semantic, accessible Toast Notifications */
+.toast-container .toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: .84rem;
+  line-height: 1.35;
+  box-shadow: 0 14px 32px -12px rgba(15, 23, 42, .35);
+  border: 1px solid rgba(255, 255, 255, .14);
+  transition: opacity .18s ease, transform .18s ease;
+  animation: aymToastIn .2s ease-out both;
+}
+.toast-container .toast.toast-success {
+  background: linear-gradient(135deg, #0D6E5C, #095447);
+  color: #ffffff;
+}
+.toast-container .toast.toast-error {
+  background: linear-gradient(135deg, #B91C1C, #991B1B);
+  color: #ffffff;
+}
+.toast-container .toast.toast-warn {
+  background: linear-gradient(135deg, #B45309, #92400E);
+  color: #ffffff;
+}
+.toast-container .toast.toast-info {
+  background: linear-gradient(135deg, #1E3A4C, #152B39);
+  color: #ffffff;
+}
+.toast-container .toast.toast-leaving {
+  opacity: 0;
+  transform: translateY(-6px) scale(.98);
+}
+@keyframes aymToastIn {
+  from { opacity: 0; transform: translateY(8px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Settings > Ledger Accounts: crisp round radios & square checkbox
+   (global input rule sets appearance:none, padding:10px 13px, min-height:38-44px) */
+body #settingsAccounts .aq-option input[type="radio"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  box-sizing: border-box !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  min-height: 18px !important;
+  max-height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 2px solid #A8C4B9 !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  position: relative !important;
+  cursor: pointer !important;
+}
+body #settingsAccounts .aq-option input[type="radio"]:checked {
+  border-color: #0E7569 !important;
+  background: #ffffff !important;
+}
+body #settingsAccounts .aq-option input[type="radio"]:checked::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #0E7569;
+}
+body #settingsAccounts .aq-option input[type="radio"]:focus-visible {
+  outline: 2px solid #0E7569 !important;
+  outline-offset: 2px !important;
+}
+body #settingsAccounts .aq-check {
+  cursor: pointer;
+}
+body #settingsAccounts .aq-check input[type="checkbox"],
+body #settingsModal #settingsAccounts .aq-check input[type="checkbox"].ws-sw {
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+  box-sizing: border-box !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  min-height: 18px !important;
+  max-height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  accent-color: #0E7569 !important;
+  cursor: pointer !important;
+}
+body #settingsModal #settingsAccounts .aq-check input[type="checkbox"].ws-sw::after,
+body #settingsAccounts .aq-check input[type="checkbox"]::after {
+  content: none !important;
+  display: none !important;
+}
+/* Restore dropdown chevron wiped by background:#fff shorthand */
+body #settingsAccounts .aq-label select {
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2352635c' d='M2.2 4.2L6 8l3.8-3.8-.9-.9L6 6.2 3.1 3.3z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+  cursor: pointer;
+}
+body #settingsAccounts .aq-label input:focus,
+body #settingsAccounts .aq-label select:focus {
+  border-color: #0E7569;
+  box-shadow: 0 0 0 3px rgba(14, 117, 105, .12);
+  outline: none;
+}
+/* Clean flex layout + pill tags in live structure preview */
+body #settingsAccounts .aq-node {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+body #settingsAccounts .aq-node small {
+  float: none;
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e6f4ee;
+  color: #0e6655;
+  font-weight: 700;
+  font-size: .64rem;
+}
+body #settingsAccounts .aq-node small.aq-exp {
+  background: #fdeceb;
+  color: #b42318;
+}
+body #settingsAccounts .aq-node small.aq-sec-tag {
+  background: #e7eeec;
+  color: #365048;
+}
+body #settingsAccounts .aq-auto-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e3f4ee;
+  color: #0e7569;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+body #settingsAccounts .aq-auto-badge[hidden],
+body #settingsAccounts #aqNewGroupWrap[hidden],
+body #settingsAccounts #aqNewSecOpts[hidden],
+body #settingsAccounts .aq-group-hint[hidden] {
+  display: none;
+}
+body #settingsAccounts .aq-sub-label {
+  font-size: .69rem;
+  color: #526c64;
+}
+body #settingsAccounts .aq-sub-label small {
+  font-weight: 500;
+  color: #70847d;
+}
+body #settingsAccounts .aq-group-hint {
+  margin: -4px 0 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #edf7f3;
+  border: 1px solid #cce3da;
+  color: #1c5449;
+  font-size: .68rem;
+  line-height: 1.45;
+}
+
+/* Reusable inline button loading spinner */
+.aym-btn-loading {
+  position: relative;
+  pointer-events: none;
+  opacity: .84;
+}
+.aym-btn-loading::after {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 7px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: aymBtnSpin .65s linear infinite;
+}
+@keyframes aymBtnSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.ns2026 .dash-card,
+  body.ns2026 .ns-task-tile,
+  .toast-container .toast,
+  .aym-btn-loading::after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Print geometry guard: avoid mixed named-@page breaks, 90deg rotation & right-edge clipping */
+@media print {
+  body.ledger-print-mode {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  body.ledger-print-mode > #ledgerPrintRoot,
+  body.ledger-print-mode > .ledger-print-page {
+    page: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 9.5pt !important;
+    line-height: 1.35 !important;
+  }
+  #ledgerPrintRoot .ledger-print-masthead,
+  #ledgerPrintRoot .ledger-print-content,
+  #ledgerPrintRoot .ledger-print-totals,
+  #ledgerPrintRoot .ledger-print-signrow,
+  #ledgerPrintRoot .ledger-print-footer,
+  #ledgerPrintRoot .ledger-print-wordline,
+  #ledgerPrintRoot .table-wrapper,
+  #ledgerPrintRoot .report-output,
+  #ledgerPrintRoot table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #ledgerPrintRoot th,
+  #ledgerPrintRoot td {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+  #ledgerPrintRoot .ledger-print-logo-box img,
+  #ledgerPrintRoot .ledger-print-logo {
+    object-fit: contain !important;
+  }
+}

@@ -26,7 +26,7 @@ const assert = require('assert');
 
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
-const html = fs.readFileSync(FILE, 'utf8');
+const html = fs.readFileSync(FILE, 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 
 /* ટિપ્પણી કાઢી નાખો — ટિપ્પણીમાં 'eval' શબ્દ હોવો ગુનો નથી, કોડમાં હોવો ગુનો છે. */
 function stripComments(src) {
@@ -35,7 +35,7 @@ function stripComments(src) {
     .replace(/(^|[^:\\])\/\/[^\n]*/g, '$1');
 }
 
-const code = stripComments(html);
+const code = stripComments(html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aympoScript.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aymplScript.js'), 'utf8')) /* aympo + aymp blocks moved in slices 20, 22 */;
 
 /* ---- bridge ની યાદીઓ વાંચો ---- */
 function listOf(name) {

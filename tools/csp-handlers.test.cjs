@@ -25,7 +25,12 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
-const appSource = html + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
+/* Generated data-aym-* markup can live in any extracted module (excel-import
+   and later slices), so scan every site module alongside the page. */
+const appSource = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules'))
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8'))
+  .join('\n');
 const { keyOf, callKeyOf } = require('./csp-handlers-migrate.cjs');
 
 const checks = [];
@@ -34,17 +39,18 @@ const check = (name, fn) => checks.push({ name, fn });
 const EVENT_ATTRS = ['click', 'change', 'input', 'keydown', 'keyup', 'error', 'submit', 'focus', 'blur'];
 
 /* રનટાઇમ બ્લોક (બીજા બધા script થી અલગ): એની અંદર ટેબલ + listener છે. */
-const runtimeAt = html.indexOf('var AYM_HANDLERS');
-const runtimeEnd = runtimeAt < 0 ? -1 : html.indexOf('</script>', runtimeAt);
-const runtime = runtimeAt < 0 ? '' : html.slice(runtimeAt, runtimeEnd);
+const runtimeTagAt = html.indexOf('<script id="delegated-events-i18n"');
+const runtimeAt = runtimeTagAt < 0 ? -1 : html.indexOf('>', runtimeTagAt) + 1;
+const runtime = fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8');
+
 
 /* ટેબલના function સીધા ચલાવી શકાય એ માટે: `var AYM_HANDLERS = {…}` ને મૂલ્યાંકન કરો.
    અહીં eval કરવો વાજબી છે — એ ટેસ્ટનો પોતાનો કોડ છે, એપનો નહીં. */
 function table() {
-  const start = html.indexOf('var AYM_HANDLERS = {');
+const start = appSource.indexOf('var AYM_HANDLERS = {');
   if (start < 0) throw new Error('AYM_HANDLERS ટેબલ મળ્યું નહીં');
-  const end = html.indexOf('\n};', start);
-  const src = html.slice(start, end + 3);
+const end = appSource.indexOf('\n};', start);
+const src = appSource.slice(start, end + 3);
   /* eslint-disable-next-line no-new-func */
   return new Function(src + '; return AYM_HANDLERS;')();
 }

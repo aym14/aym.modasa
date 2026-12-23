@@ -29,13 +29,16 @@ try {
 
 const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const pageCss = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
+const resource = require('./local-resource-loader.cjs');
+const repairJs = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'asset-repair-loader.js'), 'utf8');
 
 /* ------------------------------------------------------------------ static checks */
 
 function repairTracksEveryExternal() {
-  const start = html.indexOf('function repair()');
-  const end = html.indexOf('function start()', start);
-  const block = start > -1 && end > start ? html.slice(start, end) : '';
+const start = repairJs.indexOf('function repair()');
+const end = repairJs.indexOf('function start()', start);
+  const block = start > -1 && end > start ? repairJs.slice(start, end) : '';
   if (!block) throw new Error('self-repair નો repair() બ્લોક મળ્યો નહીં — ફાઇલ બદલાઈ હોય તો આ ચેક સુધારો');
 
   const untracked = [];
@@ -45,21 +48,23 @@ function repairTracksEveryExternal() {
     if (!/\btrack\(/.test(block.slice(lineStart, m.index))) untracked.push(m[0] + ' (index ' + m.index + ')');
   }
   if (untracked.length) throw new Error('track() વગરની લાઇન — બ્લોક થાય તો ખબર ન પડે: ' + untracked.join(', '));
-  if (!/addEventListener\('error'/.test(html)) throw new Error('error લિસનર મળ્યું નહીં');
+  /* J4 moved the last page-level copy out of html; the self-repair listener
+     (track() → el.addEventListener('error')) lives in the module itself. */
+  if (!/addEventListener\('error'/.test(repairJs)) throw new Error('error લિસનર મળ્યું નહીં');
 }
 
 function warningIsABanner() {
-  const start = html.indexOf('window.aymShowAssetWarning = function');
+const start = repairJs.indexOf('window.aymShowAssetWarning = function');
   if (start < 0) throw new Error('aymShowAssetWarning બન્યું નથી');
-  const end = html.indexOf('aym:reset-asset-warning');
-  const fn = html.slice(start, end > start ? end : start + 2500);
+const end = repairJs.indexOf('aym:reset-asset-warning');
+  const fn = repairJs.slice(start, end > start ? end : start + 2500);
   if (!/setAttribute\('role',\s*'status'\)|role='status'/.test(fn)) {
     throw new Error('બેનર પર role="status" નથી — સ્ક્રીન-રીડર એ વાંચશે નહીં');
   }
   if (!/localStorage\.getItem\(WARN_KEY\)/.test(fn)) throw new Error('બંધ કરેલી ચેતવણી યાદ રહેતી નથી');
   if (!fn.includes("bar.className = 'aym-asset-warning'") || fn.includes('style.cssText')) throw new Error('બેનરનું layout stylesheet classesથી આવવું જોઈએ');
   for (const selector of ['.aym-asset-warning {', '.aym-asset-warning__text {', '.aym-asset-warning__dismiss {']) {
-    if (!html.includes(selector)) throw new Error('missing banner stylesheet class ' + selector);
+    if (!pageCss.includes(selector)) throw new Error('missing banner stylesheet class ' + selector);
   }
 }
 
@@ -69,6 +74,7 @@ function warningIsABanner() {
 async function bannerLifecycle() {
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',
+    resources: resource(path.join(ROOT, 'site')),
     virtualConsole: new VirtualConsole(),
     url: 'https://aym14.github.io/aym.modasa/',
     beforeParse(w) {

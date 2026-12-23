@@ -1,0 +1,56 @@
+
+/* ---------- બૂટ સ્પ્લેશ (મોબાઇલ એપ સ્ટાર્ટઅપ) ---------- */
+#aymBootSplash{position:fixed;top:0;right:0;bottom:0;left:0;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;background:#0B2222;color:#fff;font-family:var(--font,system-ui,sans-serif);
+  text-align:center;padding:24px;pointer-events:auto;overflow:hidden;transition:opacity .24s ease,visibility .24s ease;}
+#aymBootSplash::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(165deg,#0B2222 0%,#173A3A 46%,#0E7569 100%);opacity:0;animation:aymBsBg 1.2s ease 0s forwards}
+#aymBootSplash.out{opacity:0;visibility:hidden;pointer-events:none}
+#aymBootSplash .aym-bs-mark,#aymBootSplash .aym-bs-name,#aymBootSplash .aym-bs-sub,#aymBootSplash .aym-bs-spin{position:relative;z-index:1}
+#aymBootSplash .aym-bs-mark{width:clamp(136px,16vw,172px);height:clamp(136px,16vw,172px);border-radius:clamp(30px,4vw,40px);background:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 18px 38px rgba(0,0,0,.32);overflow:hidden;isolation:isolate;will-change:transform;animation:aymBsCard 1.2s cubic-bezier(.2,.9,.2,1) 0s both}
+#aymBootSplash .aym-bs-mark::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-100%;width:45%;pointer-events:none;z-index:2;
+  background:linear-gradient(90deg,rgba(185,230,217,0) 0%,rgba(185,230,217,.32) 30%,rgba(255,255,255,.92) 50%,rgba(185,230,217,.28) 70%,rgba(185,230,217,0) 100%);
+  transform:translate3d(0,0,0) skewX(-22deg);opacity:0;will-change:transform,opacity;animation:aymBsSheen 1.6s ease-in-out 2.25s infinite}
+#aymBootSplash .aym-bs-mark img{width:100%;height:100%;object-fit:contain;display:block}
+#aymBootSplash .aym-bs-name{font-size:clamp(22px,2.4vw,30px);line-height:1.25;font-weight:850;letter-spacing:.2px;margin-top:10px;animation:aymBsRise .42s cubic-bezier(.2,.9,.2,1) .08s both}
+#aymBootSplash .aym-bs-sub{font-size:clamp(12px,1.2vw,15px);font-weight:700;letter-spacing:2.6px;text-transform:uppercase;color:#B9E6D9;opacity:.9;animation:aymBsRiseSub .42s cubic-bezier(.2,.9,.2,1) .14s both}
+#aymBootSplash .aym-bs-spin{display:flex;gap:6px;margin-top:14px;animation:aymBsRise .38s ease-out .2s both}
+#aymBootSplash .aym-bs-spin span{width:7px;height:7px;border-radius:50%;background:#B9E6D9;opacity:.35;animation:aymBsDot 1s ease-in-out infinite}
+#aymBootSplash .aym-bs-spin span:nth-child(2){animation-delay:.14s}
+#aymBootSplash .aym-bs-spin span:nth-child(3){animation-delay:.28s}
+@keyframes aymBsBg{from{opacity:0}to{opacity:1}}
+@keyframes aymBsCard{from{transform:translate3d(0,46px,0) scale(1.06);box-shadow:0 18px 38px rgba(0,0,0,0)}to{transform:none;box-shadow:0 18px 38px rgba(0,0,0,.32)}}
+@keyframes aymBsSheen{0%{opacity:0;transform:translate3d(0,0,0) skewX(-22deg)}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:translate3d(520%,0,0) skewX(-22deg)}}
+@keyframes aymBsRise{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@keyframes aymBsRiseSub{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:.9;transform:none}}
+@keyframes aymBsDot{0%,100%{opacity:.28;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@media print{#aymBootSplash{display:none!important}}
+@media (prefers-reduced-motion:reduce){#aymBootSplash,#aymBootSplash *,#aymBootSplash::before,#aymBootSplash::after,#aymBootSplash *::before,#aymBootSplash *::after{animation:none!important;transition:none!important}#aymBootSplash::before{opacity:1!important}#aymBootSplash .aym-bs-mark::after{display:none!important}}
+/* ---------- એપ અપડેટ પટ્ટી ---------- */
+#aymUpdateBar{position:fixed;z-index:99998;left:10px;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));
+  background:#fff8e6;border:1px solid #eccf8b;border-radius:14px;box-shadow:0 12px 28px rgba(120,88,10,.22);
+  padding:11px 12px;display:flex;align-items:flex-start;gap:10px;font-family:var(--font,system-ui,sans-serif);direction:ltr;
+  transform:translateY(12px);opacity:0;transition:opacity .18s ease,transform .18s ease}
+#aymUpdateBar.in{transform:none;opacity:1}
+#aymUpdateBar.au-quiet{pointer-events:none}
+#aymUpdateBar .au-ic{width:34px;height:34px;border-radius:9px;flex:0 0 auto;background:#0E7569;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
+#aymUpdateBar .au-tx{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.5;color:#4a3c17}
+#aymUpdateBar .au-tx b{display:block;font-size:13px;color:#8a5b00}
+#aymUpdateBar .au-tx small{display:block;opacity:.8;font-size:11px;margin-top:2px}
+#aymUpdateBar .au-btns{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
+#aymUpdateBar button{border:0;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+#aymUpdateBar .au-go{background:#0E7569;color:#fff}
+#aymUpdateBar .au-no{background:#f1e9d4;color:#6b5a2a}
+@media(min-width:1024px){#aymUpdateBar{left:auto;right:18px;bottom:74px;max-width:390px}}
+/* સેટિંગમાં અપડેટ વિભાગ */
+#settingsUpdate .au-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+#settingsUpdate .au-badge{background:#EAF5F1;color:#0E7569;border:1px solid #cfe7e0;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800}
+#settingsUpdate .au-badge.au-status-neutral{background:#EEF3F1;color:#4a5c58}
+#settingsUpdate .au-badge.au-status-error{background:#FDECEC;color:#9B2C2C}
+#settingsUpdate .au-badge.au-status-success{background:#EAF5F1;color:#0E7569}
+#settingsUpdate .au-ver{background:#17322f;color:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800}
+#settingsUpdate input[type=url],#settingsUpdate input[type=text]{width:100%;padding:9px 11px;border:1.5px solid var(--gray-200,#dfe3e0);border-radius:9px;font-family:inherit;font-size:13px;background:#fff}
+#settingsUpdate .au-note{font-size:12.5px;line-height:1.75;color:#5b6b68;background:#F7F9F8;border:1px solid #e6ece9;border-radius:10px;padding:10px 12px;margin-top:10px}
+#settingsUpdate .au-need-link{background:#FFF7E6;border:1px solid #F0DCB0;border-radius:12px;padding:11px 13px;margin:0 0 12px;font-size:12.5px;line-height:1.75;color:#7A5B12}
+#settingsUpdate .au-need-link-icon{display:inline-flex;width:16px;height:16px;border-radius:50%;background:#D9A62E;color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;vertical-align:-2px;margin-right:5px}

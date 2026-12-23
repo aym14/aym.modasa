@@ -3,10 +3,15 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const start = html.indexOf('async function nsSavePartyEmail(partyId, email){');
-const end = html.indexOf('\n  /* ---------- "ક્લાઉડ સાથે વાત થઈ નથી"', start);
+/* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
+   extraction slice 19): assert the wiring, then check page + module — the
+   same content set the single html source had. */
+assert(html.includes('<script id="ns2026-topnav-js" src="./modules/ns2026-topnav-js.js"></script>'), 'ns2026-topnav module must stay wired into the page');
+const tnSrc = html + '\n' + fs.readFileSync('modules/ns2026-topnav-js.js', 'utf8');
+const start = tnSrc.indexOf('async function nsSavePartyEmail(partyId, email){');
+const end = tnSrc.indexOf('\n  /* ---------- "ક્લાઉડ સાથે વાત થઈ નથી"', start);
 assert.ok(start >= 0 && end > start, 'targeted Party-email snapshot writer must be present');
-const implementation = html.slice(start, end).trim();
+const implementation = tnSrc.slice(start, end).trim();
 
 let revision = 'r1';
 let writes = 0;

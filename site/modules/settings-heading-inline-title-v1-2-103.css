@@ -1,0 +1,78 @@
+
+@media screen {
+  body #settingsModal .settings-section-heading {
+    grid-template-columns:max-content max-content minmax(0,1fr) max-content max-content !important;
+    grid-template-rows:auto auto !important;
+    column-gap:10px !important;
+    row-gap:6px !important;
+  }
+  body #settingsModal .settings-section-heading > span {
+    grid-column:1 !important;
+    grid-row:1 !important;
+    min-width:max-content !important;
+    white-space:nowrap !important;
+  }
+  body #settingsModal .settings-section-heading > h2 {
+    grid-column:2 !important;
+    grid-row:1 !important;
+    min-width:max-content !important;
+    margin:0 !important;
+    padding-left:11px !important;
+    border-left:1px solid var(--la-line) !important;
+    overflow-wrap:anywhere !important;
+  }
+  body #settingsModal .settings-section-heading > .aym-settings-close {
+    grid-column:5 !important;
+    grid-row:1 !important;
+  }
+  body #settingsModal .settings-section-heading > .ws-settings-back {
+    grid-column:4 !important;
+    grid-row:1 !important;
+    justify-self:end !important;
+  }
+  body #settingsModal .settings-section-heading > .la-header-search,
+  body #settingsModal .settings-section-heading > .la-header-party-controls {
+    grid-column:3 !important;
+    grid-row:1 !important;
+    min-width:0 !important;
+    width:100% !important;
+    max-width:none !important;
+    justify-self:stretch !important;
+  }
+  body #settingsModal .settings-section-heading > .la-subtitle {
+    grid-column:1 / -1 !important;
+    grid-row:2 !important;
+  }
+  body #settingsModal .settings-section-heading > .la-header-party-controls {
+    flex-wrap:nowrap !important;
+    justify-content:flex-end !important;
+    gap:5px !important;
+  }
+  body #settingsModal .settings-section-heading > .la-header-party-controls > .la-header-search {
+    flex:1 1 180px !important;
+    min-width:120px !important;
+    max-width:380px !important;
+  }
+}
+@media (max-width:1050px) {
+  body #settingsModal .settings-section-heading {
+    grid-template-columns:max-content minmax(0,1fr) max-content max-content !important;
+    grid-template-rows:auto auto auto !important;
+  }
+  body #settingsModal .settings-section-heading > h2 { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; }
+  body #settingsModal .settings-section-heading > .ws-settings-back { grid-column:3 !important; grid-row:1 !important; }
+  body #settingsModal .settings-section-heading > .aym-settings-close { grid-column:4 !important; grid-row:1 !important; }
+  body #settingsModal .settings-section-heading > .la-header-search,
+  body #settingsModal .settings-section-heading > .la-header-party-controls { grid-column:1 / -1 !important; grid-row:2 !important; }
+  body #settingsModal .settings-section-heading > .la-header-party-controls { flex-wrap:wrap !important; justify-content:flex-start !important; }
+  body #settingsModal .settings-section-heading > .la-header-party-controls > .la-header-search { flex:1 1 100% !important; min-width:0 !important; max-width:none !important; }
+  body #settingsModal .settings-section-heading > .la-subtitle { grid-column:1 / -1 !important; grid-row:3 !important; }
+}
+@media (max-width:640px) {
+  body #settingsModal .settings-section-heading { column-gap:7px !important; }
+  body #settingsModal .settings-section-heading > span { font-size:16px !important; }
+  body #settingsModal .settings-section-heading > h2 { font-size:17px !important; line-height:1.25 !important; padding-left:8px !important; }
+  body #settingsModal .settings-section-heading > .aym-settings-close { width:38px !important; height:38px !important; min-width:38px !important; }
+  body #settingsModal .settings-section-heading > .ws-settings-back { padding:8px 10px !important; font-size:12px !important; white-space:nowrap !important; }
+  body #settingsModal .settings-section-heading > .la-header-party-controls { gap:5px !important; }
+}

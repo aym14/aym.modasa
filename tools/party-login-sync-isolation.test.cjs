@@ -70,14 +70,17 @@ async function waitFor(predicate, label, timeout = 5000) {
 }
 
 function sourceBlock(html, from, to) {
-  const start = html.indexOf(from);
+  /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19):
+     audit page + module — the same content set the single html source had. */
+  const src = html + '\n' + fs.readFileSync(path.join(root, 'modules', 'ns2026-topnav-js.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'modules', 'aympoScript.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'modules', 'aymAccountsScript.js'), 'utf8');
+  const start = src.indexOf(from);
   // A missing start supports the intentional unfixed-baseline A/B run. Once a
   // block exists, however, a missing terminator is a broken test extraction and
   // must fail rather than silently skipping every assertion in that block.
   if (start < 0) return null;
-  const end = html.indexOf(to, start + from.length);
+  const end = src.indexOf(to, start + from.length);
   if (end <= start) throw new Error('missing source terminator for: ' + from);
-  return html.slice(start, end);
+  return src.slice(start, end);
 }
 
 function verifySavedPortalGuard(html) {
@@ -579,7 +582,7 @@ async function verifySessionTransaction(html) {
 }
 
 (async () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(root, 'modules', 'registry.js'), 'utf8') + '</script>');
   verifySavedPortalGuard(html);
   verifyAdminRoleBoundary(html);
   await verifySessionTransaction(html);
@@ -654,7 +657,11 @@ async function verifyLoginGenerationGuard(html) {
 }
 
 function verifyDataChangeTransitionCallback(html) {
-  const source = sourceBlock(html, '  function installMiscHooks() {', "    wrapWin('aymSetLang'");
+  /* installMiscHooks moved into modules/aym-dist-fixpack.js (monolith
+     extraction slice 17): audit the site/ mirror of the module source
+     (this test's root is the site/ build output). */
+  const distMod = fs.readFileSync(path.join(root, 'modules', 'aym-dist-fixpack.js'), 'utf8');
+  const source = sourceBlock(distMod, '  function installMiscHooks() {', "    wrapWin('aymSetLang'");
   assert(source, 'the distribution data-change listener must be present');
   const timers = [];
   let listener = null, active = null, blocked = false, party = false;

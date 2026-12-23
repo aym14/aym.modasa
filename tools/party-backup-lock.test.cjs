@@ -29,10 +29,12 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const HTML = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
+const pageCss = HTML + '\n' + fs.readdirSync(path.join(__dirname, '..', 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(__dirname, '..', 'site', 'modules', f), 'utf8')).join('\n');
+const CSSRC = fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 const APP_CODE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-v113.js'), 'utf8');
 const handlers = require('./html-handlers.cjs');
-const table = handlers.handlersTable(HTML);
+const table = handlers.handlersTable(HTML + '\n' + fs.readFileSync('site/modules/delegated-events-i18n.js', 'utf8'));
 
 const LOCK = '\uD83D\uDD12 બેકઅપ અને બેકઅપમાંથી રીસ્ટોર ફક્ત એડમિન કરી શકે છે — પાર્ટી ડિવાઇસમાં એ બંધ છે.';
 const PARTY_NOTE = 'પાર્ટી ડિવાઇસ માટે બેકઅપ લેવું અને બેકઅપમાંથી રીસ્ટોર કરવું બંધ છે — એ ફક્ત એડમિન કરી શકે.';
@@ -47,11 +49,13 @@ function assert(condition, message) { if (!condition) throw new Error(message); 
  * ------------------------------------------------------------------ */
 
 function between(startMark, endMark) {
-  const i = HTML.indexOf(startMark);
+  /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (slice 19). */
+  const PAGE = HTML + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'ns2026-topnav-js.js'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-bugfix-pack.js'), 'utf8');
+  const i = PAGE.indexOf(startMark);
   assert(i >= 0, 'start anchor missing from site/index.html: ' + startMark.slice(0, 60));
-  const j = HTML.indexOf(endMark, i);
+  const j = PAGE.indexOf(endMark, i);
   assert(j > i, 'end anchor missing after ' + startMark.slice(0, 40) + ': ' + endMark);
-  return HTML.slice(i, j + endMark.length);
+  return PAGE.slice(i, j + endMark.length);
 }
 function before(startMark, endMark) {
   const i = HTML.indexOf(startMark);
@@ -233,7 +237,7 @@ check('the backup-details modal is closed to Party, file inspection included', a
   assert(shellStart >= 0 && shellEnd > shellStart && !/style=/.test(shellSource),
     'backup details modal shell must use CSS classes, not inline styles');
   for (const className of ['aym-backup-details-dialog', 'aym-backup-details-header', 'aym-backup-details-title', 'aym-backup-details-close', 'aym-backup-details-actions', 'aym-backup-details-button--primary']) {
-    assert(HTML.includes('.' + className), 'stylesheet class missing for backup details shell: ' + className);
+    assert(pageCss.includes('.' + className), 'stylesheet class missing for backup details shell: ' + className);
   }
   const summaryStart = SRC.modal.indexOf('function renderSummary(payload)');
   const summaryEnd = SRC.modal.indexOf('var inspectBtn', summaryStart);
@@ -245,12 +249,12 @@ check('the backup-details modal is closed to Party, file inspection included', a
   const liveStatusSource = HTML.slice(liveStatusStart, liveStatusEnd);
   assert(liveStatusSource.includes('class="aym-backup-live-credit"') && liveStatusSource.includes('class="aym-backup-live-debit"') && !/style=/.test(liveStatusSource),
     'live backup credit/debit colors must use stylesheet classes');
-  assert(HTML.includes('.aym-backup-live-credit { color:#0b6e4f; }') && HTML.includes('.aym-backup-live-debit { color:#b42318; }'),
+  assert(pageCss.includes('.aym-backup-live-credit { color:#0b6e4f; }') && pageCss.includes('.aym-backup-live-debit { color:#b42318; }'),
     'live backup credit/debit classes must retain their semantic colors');
   for (const className of ['aym-backup-summary-stats', 'aym-backup-summary-stat', 'aym-backup-summary-recent', 'aym-backup-summary-table', 'aym-backup-entry-type--credit', 'aym-backup-entry-type--debit']) {
-    assert(HTML.includes('.' + className), 'stylesheet class missing for backup summary: ' + className);
+    assert(pageCss.includes('.' + className), 'stylesheet class missing for backup summary: ' + className);
   }
-  assert(/\.aym-backup-details-overlay\s*\{[^}]*display:\s*grid;[^}]*place-items:\s*center;/.test(HTML),
+  assert(/\.aym-backup-details-overlay\s*\{[^}]*display:\s*grid;[^}]*place-items:\s*center;/.test(pageCss),
     'the backup-details modal overlay class must define its centered grid layout');
 });
 
@@ -260,11 +264,11 @@ check('the backup-details modal is closed to Party, file inspection included', a
 check('no 7-day backup bar and no backup button in the storage banner for Party', () => {
   assert(SRC.warn.includes("el.className = 'aym-storage-warn';") && !SRC.warn.includes('style.cssText'),
     'the storage warning layout must use its stylesheet class rather than runtime inline styles');
-  assert(HTML.includes('.aym-storage-warn__backup') && HTML.includes('.aym-storage-warn__dismiss'),
+  assert(CSSRC.includes('.aym-storage-warn__backup') && CSSRC.includes('.aym-storage-warn__dismiss'),
     'the storage warning controls must have stylesheet-backed classes');
   assert(SRC.remind.includes("bar.className = 'aym-backup-reminder';") && !SRC.remind.includes('style.cssText') && !/style=/.test(SRC.remind),
     'the backup reminder must not inject runtime inline styles');
-  assert(HTML.includes('.aym-backup-reminder__backup') && HTML.includes('.aym-backup-reminder__dismiss'),
+  assert(CSSRC.includes('.aym-backup-reminder__backup') && CSSRC.includes('.aym-backup-reminder__dismiss'),
     'the backup reminder controls must have stylesheet-backed classes');
   const e = makeEnv(Object.assign({ session: party }, WITH_DATA));
   e.sb.aymBackupRemind();
@@ -301,11 +305,11 @@ check('Party UI offers no backup or restore affordance; Admin UI is untouched', 
      sidebarAction('backup') બોલાવે, ને `type` સ્પષ્ટ હોય. */
   assert(/sidebarAction\('backup'\)/.test(handlers.codeOf(navTag('navBackup'), table)) && /type="button"/.test(navTag('navBackup')), 'the hidden row keeps its handler and an explicit type');
   const css = 'body.ns-party #navBackup, body.ns-party #navRestore{display:none!important}';
-  assert(HTML.indexOf(css) > 0, 'Party must have the two menu rows hidden by CSS');
+  assert(pageCss.indexOf(css) > 0, 'Party must have the two menu rows hidden by CSS');
   assert(HTML.indexOf('body.ns-viewer #navBackup') < 0, 'the auditor keeps its own menu rows (the ask was Party only)');
-  assert(HTML.indexOf('body.ns-party #aymBackupActionRow{display:none!important}') > 0,
+  assert(pageCss.indexOf('body.ns-party #aymBackupActionRow{display:none!important}') > 0,
     'the Settings → Data backup row must be hidden for Party');
-  assert(HTML.indexOf('body.ns-party #aymBackupAdminOnlyNote{display:block!important}') > 0,
+  assert(pageCss.indexOf('body.ns-party #aymBackupAdminOnlyNote{display:block!important}') > 0,
     'and the card must say why for Party');
   assert(HTML.indexOf('<div id="aymBackupActionRow"') > 0 && HTML.indexOf('id="aymBackupAdminOnlyNote"') > 0,
     'the Settings card hooks the row and the note by id');

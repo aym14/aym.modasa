@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const root = path.resolve(__dirname, '..');
-const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(root, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
 const tomb = fs.readFileSync(path.join(root, 'modules/aym-v113.js'), 'utf8');
 const partyCloud = fs.readFileSync(path.join(root, 'party-cloud.js'), 'utf8');
 const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261213164707_aym_global_ledger_reset.sql'), 'utf8');
