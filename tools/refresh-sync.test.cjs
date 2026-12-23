@@ -13,7 +13,8 @@
  *
  *   1. a busy moment re-arms the attempt instead of dropping it
  *   2. the boot pull forces a quiet pull even with Auto Sync off, and publishes local extras
- *   3. an empty cloud slot raises the "empty-slot" notice instead of looking up to date
+ *   3. an empty cloud slot raises the "empty-slot" notice when this device holds a ledger (or the
+ *      provider cannot list other names), and stays quiet when the ledger is simply new or reset
  *   4. a missing Supabase Admin sign-in says so (that is what silently freezes a device)
  *   5. peek returns true only when the remote revision differs, and never poisons the marker
  *   6. a successful pull clears the notice again
@@ -72,6 +73,15 @@ const RESOLVER = (() => {
   for (const must of ['function nsSyncKeyWanted', 'function nsResolveSupabaseSyncKey', 'async function nsResolveSupabaseSyncKey'])
     if (!slice.includes(must)) throw new Error('the resolver should contain ' + must);
   return slice;
+})();
+
+/* "does this device hold a ledger of its own?" decides whether an empty slot is a
+   problem; it is declared above the block, so it is cut out the same way. */
+const OWN_LEDGER = (() => {
+  const start = tnSrc.indexOf('  function nsHasOwnLedger(payload){');
+  const end = tnSrc.indexOf('  async function nsFullPush(force){', start);
+  if (start < 0 || end < start) throw new Error('nsHasOwnLedger is missing from the shipped module');
+  return tnSrc.slice(start, end);
 })();
 
 /* ------------------------------------------------------------------ *
@@ -143,7 +153,7 @@ function makeEnv(options) {
     nsSetPill(s) { sb.__pill = s; },
     nsSchedulePush() { sb.__pushes++; },
     nsRecordBackgroundSyncError() {},
-    getCloudDataPayload: () => ({ entries: [], __fp: 'local-fp' }),
+    getCloudDataPayload: () => ({ entries: o.localEntries || [], __fp: 'local-fp' }),
     window: null,
   };
   sb.window = sb;
@@ -177,6 +187,7 @@ function makeEnv(options) {
 });`;
   vm.createContext(sb);
   vm.runInContext(RESOLVER, sb, { filename: 'sync-key.js' });
+  vm.runInContext(OWN_LEDGER, sb, { filename: 'own-ledger.js' });
   vm.runInContext('(function(){\n' + BLOCK + tail + '\n})();', sb, { filename: 'boot-sync.js' });
   return { sb, timers, toasts, logs, elements, attentionGet: () => sb.__boot.attention() };
 }
@@ -219,8 +230,10 @@ check('the boot pull pulls even when Auto Sync is off (and stays quiet)', async 
  * 3 — an empty cloud slot is a config problem, not "up to date"       *
  * ------------------------------------------------------------------ */
 
+const MINE = [{ id: 'mine' }];
+
 check('an empty cloud slot raises the notice instead of looking current', async () => {
-  const env = makeEnv({ session: true, pullReady: true, autoSync: true, cloudRecord: null });
+  const env = makeEnv({ session: true, pullReady: true, autoSync: true, cloudRecord: null, localEntries: MINE });
   await env.sb.__boot.pull();
   const note = env.sb.__boot.attention();
   assert(note && note.state === 'empty-slot', 'expected the empty-slot notice, got ' + JSON.stringify(note));
@@ -232,6 +245,47 @@ check('an empty cloud slot raises the notice instead of looking current', async 
   const needs = await env.sb.__boot.peek();
   assert(needs === false, 'the peek must not trigger a full pull every tick for a missing snapshot');
   assert(env.sb.__boot.knownTs() === '', 'the peek must not write a fake revision marker');
+});
+
+/* The field report behind v1.2.207: Global Reset removed the only snapshot row, the
+   Admin's device was empty too, and the "same Sync name" strip came back on every page
+   open and after every ✕. There was no other name and nothing missing. */
+check('a new or just-reset ledger (cloud and device both empty) is not a warning', async () => {
+  const env = makeEnv({ session: true, pullReady: true, autoSync: true, cloudReady: true, cloudRecord: null });
+  await env.sb.__boot.pull();
+  assert(env.sb.__boot.attention() === null, 'the boot pull must stay quiet, got ' + JSON.stringify(env.sb.__boot.attention()));
+  env.sb.fetch = async () => ({ ok: true, json: async () => ({ pending_forms: 0, new_requests: 0, snapshot_updated_at: null }) });
+  assert(await env.sb.__boot.peek() === false, 'nothing to download');
+  assert(env.sb.__boot.attention() === null, 'and the 3.5s peek must not raise it either');
+  assert(!env.logs.some((l) => l.kind === 'err'), 'no error in the sync log, got ' + JSON.stringify(env.logs));
+});
+
+check('a provider that cannot list other names still warns an empty device', async () => {
+  const env = makeEnv({ provider: 'server', session: true, pullReady: true, autoSync: true, cloudReady: true, cloudRecord: null });
+  await env.sb.__boot.pull();
+  const note = env.sb.__boot.attention();
+  assert(note && note.state === 'empty-slot', 'a wrong name is still possible there, got ' + JSON.stringify(note));
+});
+
+check('a first upload gets its chance before the notice, and a failed one is still named', async () => {
+  const env = makeEnv({ session: true, pullReady: true, autoSync: true, cloudReady: true, cloudRecord: null, localEntries: MINE });
+  await env.sb.__boot.pull();
+  assert(env.sb.__pushes === 1, 'the upload is scheduled right after the pull');
+  assert(env.sb.__boot.attention() === null, 'no strip flashes while that upload is on its way');
+  env.sb.fetch = async () => ({ ok: true, json: async () => ({ snapshot_updated_at: null }) });
+  await env.sb.__boot.peek();
+  const note = env.sb.__boot.attention();
+  assert(note && note.state === 'empty-slot', 'the row is still missing at the next peek: say so, got ' + JSON.stringify(note));
+});
+
+check('a row that disappears (Global Reset elsewhere) is read once, then left alone', async () => {
+  const env = makeEnv({ session: true, pullReady: true, autoSync: true, cloudRecord: null });
+  env.sb.fetch = async () => ({ ok: true, json: async () => ({ snapshot_updated_at: null }) });
+  env.sb.__boot.setKnownTs('R7');
+  assert(await env.sb.__boot.peek() === true, 'the missing row must trigger the read that applies the reset');
+  await env.sb.__boot.fullPull(false);
+  assert(env.sb.__boot.knownTs() === '', 'the read clears the old revision marker');
+  assert(await env.sb.__boot.peek() === false, 'so the next peek does not download again');
 });
 
 /* ------------------------------------------------------------------ *
@@ -271,7 +325,7 @@ check('the peek pulls when the cloud revision differs', async () => {
 });
 
 check('a successful sync clears the notice again', async () => {
-  const env = makeEnv({ session: true, pullReady: true, autoSync: true, cloudRecord: null });
+  const env = makeEnv({ session: true, pullReady: true, autoSync: true, cloudRecord: null, localEntries: MINE });
   await env.sb.__boot.pull();
   assert(env.sb.__boot.attention(), 'setup: the empty-slot notice should be up');
   /* same device, now with a snapshot to read (Sync name fixed, or the other device pushed) */

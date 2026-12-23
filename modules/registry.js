@@ -702,6 +702,14 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
     return result;
   };
   function nsSumRows(r){ return r && r.data && String(r.data._meta && r.data._meta.recordCount) === '0'; }
+  /* No ledger found (or the lookup failed): use the stored name for this call, but do
+     not settle on it. Settling would keep this page on that name until a reload, even
+     after another device created the ledger under a different one. */
+  function nsSyncKeyUnsettled(want){
+    nsSyncKeyNote(want);
+    nsSyncKeyResolved = '';
+    return want;
+  }
   /* Called by every read. Returns the name actually used, or '' when this
      organization has no ledger at all (the caller then behaves as before). */
   async function nsResolveSupabaseSyncKey(auth){
@@ -713,9 +721,9 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
     try {
       var query = '?select=sync_key,data,updated_at&organization_id=eq.' + encodeURIComponent(orgId) + '&order=updated_at.desc';
       var resp = await fetch(supabaseBaseUrl() + '/rest/v1/' + encodeURIComponent(table) + query, { headers: supabaseHeaders(), cache: 'no-store' });
-      if (!resp.ok) { nsSyncKeyNote(want); return want; }
+      if (!resp.ok) return nsSyncKeyUnsettled(want);
       var rows = await resp.json().catch(function(){ return null; });
-      if (!Array.isArray(rows) || !rows.length) { nsSyncKeyNote(want); return want; }
+      if (!Array.isArray(rows) || !rows.length) return nsSyncKeyUnsettled(want);
       /* Only a real name counts. A joined row with no sync_key would otherwise
          stringify to "undefined", which is a perfectly valid name to a regex. */
       var keyOf = function(row){ var k = row && row.sync_key; return (typeof k === 'string' && NS_SYNC_KEY_RE.test(k)) ? k : ''; };
@@ -742,7 +750,7 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
       if (chosenRow) { nsSyncKeyNote(chosenRow, chosenRow !== want ? chosenRow : '', rows); return chosenRow; }
       nsSyncKeyNote(want);
       return want;
-    } catch(e) { nsSyncKeyNote(want); return want; }
+    } catch(e) { return nsSyncKeyUnsettled(want); }
   }
 LedgerFeatures.cloud.supabaseFetchRow = async function () {
   const stopIfParty = function () {
@@ -11672,7 +11680,7 @@ window.AYMLoanCore = (function () {
   /* સ્વ-ચકાસણી: ટેસ્ટ અને સેટિંગ્સ સ્ક્રીન બંને પૂછી શકે કે ઢાંચો કેવો છે */
   function audit() {
     return {
-      version: '1.2.206', stages: STAGES.slice(),
+      version: '1.2.207', stages: STAGES.slice(),
       cloudStatuses: Object.keys(CLOUD_LABEL), ledgerStatuses: Object.keys(LEDGER_LABEL),
       finalStatuses: FINAL.slice(),
       plans: (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS.length : 0,
@@ -11680,7 +11688,7 @@ window.AYMLoanCore = (function () {
     };
   }
   return {
-    version: '1.2.206', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
+    version: '1.2.207', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
     STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, stage: stage, stageLabel: stageLabel, isFinal: isFinal,
     movesFor: movesFor, canBook: canBook, planIndexForAmount: planIndexForAmount,
     LADDER: LADDER, LADDER_LABEL: LADDER_LABEL, ladder: ladder,
