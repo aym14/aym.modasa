@@ -144,10 +144,16 @@
   },
   "decision_script_src": {
     "choice": "'self' only — jsDelivr is NOT allowed by the enforced policy",
-    "measured": "With no external resources at all, jsPDF (object), html2canvas (function) and qrcode-generator (function) are already defined from the inlined vendor copies. Font Awesome glyphs come from the 11 inline @font-face rules. So the only thing the three jsDelivr URLs add is a repair path for a damaged file.",
+    "measured": "With no external resources at all, jsPDF (object), html2canvas (function) and qrcode-generator (function) are already defined from the inlined vendor copies. Font Awesome glyphs come from the 11 @font-face rules across the shipped stylesheets. So the only thing the three jsDelivr URLs add is a repair path for a damaged file.",
     "why_self_only": "Allowing https://cdn.jsdelivr.net in script-src means any injected string can load and run arbitrary third-party code — the exact threat a CSP exists to stop. A repair path is not worth that.",
     "cost": "If the local Font Awesome CSS is ever damaged, icons fall back to blank and the self-repair no longer recovers them; PDF export and QR keep working because they are inlined JavaScript, not stylesheets. The page must show its own warning at that point instead of failing silently — see the fallback section below.",
     "verification": "tools/csp-origins.test.cjs fails if a new CDN origin is added to the code without being recorded here, and the JS-globals measurement above is repeated by the boot probe."
+  },
+  "connect_src_decision": {
+    "choice": "'self' https: wss: — scheme-based, NOT a host allowlist (decision A, 2026-12-20)",
+    "why": "The Supabase URL (plus its derived realtime wss:), the SMS webhook including the custom option, and the self-hosted server URL are Admin-configurable free text; the site deploys as static GitHub Pages with no proxy to collapse them onto 'self'. A host allowlist would break those three settings.",
+    "cost": "Any https origin stays reachable, so connect-src alone is thinner defense than a host list would be; the walls that stop execution are script-src and style-src, both 'self'.",
+    "verification": "tools/csp-policy.test.cjs requires https: and wss: to stay in connect-src; tools/csp-origins.test.cjs records every hardcoded origin and marks the user-configured gateway separately."
   },
   "planned_directives": {
     "_note": "What the enforced policy says, as a list per directive. Kept next to the resolved list so the two cannot drift: tools/csp-origins.test.cjs and tools/csp-policy.test.cjs read this file.",
