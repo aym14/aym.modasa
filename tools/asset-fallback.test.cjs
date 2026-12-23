@@ -29,6 +29,7 @@ try {
 
 const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8');
+const pageCss = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 const resource = require('./local-resource-loader.cjs');
 const repairJs = fs.readFileSync(path.join(ROOT, 'site', 'modules', 'asset-repair-loader.js'), 'utf8');
 
@@ -63,7 +64,7 @@ const end = repairJs.indexOf('aym:reset-asset-warning');
   if (!/localStorage\.getItem\(WARN_KEY\)/.test(fn)) throw new Error('બંધ કરેલી ચેતવણી યાદ રહેતી નથી');
   if (!fn.includes("bar.className = 'aym-asset-warning'") || fn.includes('style.cssText')) throw new Error('બેનરનું layout stylesheet classesથી આવવું જોઈએ');
   for (const selector of ['.aym-asset-warning {', '.aym-asset-warning__text {', '.aym-asset-warning__dismiss {']) {
-    if (!html.includes(selector)) throw new Error('missing banner stylesheet class ' + selector);
+    if (!pageCss.includes(selector)) throw new Error('missing banner stylesheet class ' + selector);
   }
 }
 

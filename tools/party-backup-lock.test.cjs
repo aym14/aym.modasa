@@ -237,7 +237,7 @@ check('the backup-details modal is closed to Party, file inspection included', a
   assert(shellStart >= 0 && shellEnd > shellStart && !/style=/.test(shellSource),
     'backup details modal shell must use CSS classes, not inline styles');
   for (const className of ['aym-backup-details-dialog', 'aym-backup-details-header', 'aym-backup-details-title', 'aym-backup-details-close', 'aym-backup-details-actions', 'aym-backup-details-button--primary']) {
-    assert(HTML.includes('.' + className), 'stylesheet class missing for backup details shell: ' + className);
+    assert(pageCss.includes('.' + className), 'stylesheet class missing for backup details shell: ' + className);
   }
   const summaryStart = SRC.modal.indexOf('function renderSummary(payload)');
   const summaryEnd = SRC.modal.indexOf('var inspectBtn', summaryStart);
@@ -249,12 +249,12 @@ check('the backup-details modal is closed to Party, file inspection included', a
   const liveStatusSource = HTML.slice(liveStatusStart, liveStatusEnd);
   assert(liveStatusSource.includes('class="aym-backup-live-credit"') && liveStatusSource.includes('class="aym-backup-live-debit"') && !/style=/.test(liveStatusSource),
     'live backup credit/debit colors must use stylesheet classes');
-  assert(HTML.includes('.aym-backup-live-credit { color:#0b6e4f; }') && HTML.includes('.aym-backup-live-debit { color:#b42318; }'),
+  assert(pageCss.includes('.aym-backup-live-credit { color:#0b6e4f; }') && pageCss.includes('.aym-backup-live-debit { color:#b42318; }'),
     'live backup credit/debit classes must retain their semantic colors');
   for (const className of ['aym-backup-summary-stats', 'aym-backup-summary-stat', 'aym-backup-summary-recent', 'aym-backup-summary-table', 'aym-backup-entry-type--credit', 'aym-backup-entry-type--debit']) {
-    assert(HTML.includes('.' + className), 'stylesheet class missing for backup summary: ' + className);
+    assert(pageCss.includes('.' + className), 'stylesheet class missing for backup summary: ' + className);
   }
-  assert(/\.aym-backup-details-overlay\s*\{[^}]*display:\s*grid;[^}]*place-items:\s*center;/.test(HTML),
+  assert(/\.aym-backup-details-overlay\s*\{[^}]*display:\s*grid;[^}]*place-items:\s*center;/.test(pageCss),
     'the backup-details modal overlay class must define its centered grid layout');
 });
 

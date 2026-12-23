@@ -32,6 +32,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'site', 'index.html'), 'utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync(path.join(ROOT, 'site', 'modules', 'registry.js'), 'utf8') + '</script>');
+const pageCss = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
 /* ns2026-topnav block moved into modules/ns2026-topnav-js.js (monolith
    extraction slice 19): assert the wiring, then check page + module — the
    same content set the single html source had. */
@@ -220,7 +221,7 @@ check('the modal stays only as a fallback when the panel was never built', () =>
 
 check('copy fallback textarea uses the stylesheet-backed offscreen helper class', () => {
   assert(tnSrc.includes("ta.className = 'aym-offscreen-copy-input'") && !tnSrc.includes("ta.style.cssText = 'position:fixed;left:-9999px;top:0'"), 'Join QR copy fallback must not use inline positioning');
-  assert(/\.aym-offscreen-copy-input\s*\{[^}]*position:\s*fixed;[^}]*left:\s*-9999px;[^}]*top:\s*0;/.test(html), 'the offscreen copy class must preserve the textarea positioning');
+  assert(/\.aym-offscreen-copy-input\s*\{[^}]*position:\s*fixed;[^}]*left:\s*-9999px;[^}]*top:\s*0;/.test(pageCss), 'the offscreen copy class must preserve the textarea positioning');
 });
 
 check('copy, share and download each use the link that is on screen', async () => {
@@ -283,13 +284,13 @@ check('the panel keeps the three admin affordances it needs', () => {
   assert(/panel\.innerHTML =[\s\S]*?class="ns-join-panel-separator"[\s\S]*?class="ns-join-qr-host"[\s\S]*?<\/div><\/div>';\s*host\.parentNode\.insertBefore\(panel, host\.nextSibling\);/.test(joinUiSource), 'Join QR markup must be assigned before the panel is inserted (do not concatenate insertBefore\u2019s returned element into innerHTML)');
   for (const className of ['ns-join-qr-host','ns-join-qr-toolbar','ns-join-qr-live-toggle-label','ns-join-qr-image-wrap','ns-join-qr-image','ns-join-qr-link','ns-join-qr-actions','ns-join-qr-footer-hint']) assert(joinUiSource.includes(className), 'Join QR styling class missing: ' + className);
   assert(!joinUiSource.includes('style='), 'Join QR panel markup should not use inline styles');
-  assert(/\.ns-join-qr-host\s*\{[^}]*margin-top:\s*10px;[^}]*background:\s*#fff/.test(html), 'Join QR host CSS should preserve its panel appearance');
-  assert(/\.ns-join-qr-image\s*\{[^}]*width:\s*min\(236px, 70vw\);[^}]*image-rendering:\s*pixelated/.test(html), 'QR image sizing belongs in CSS');
+  assert(/\.ns-join-qr-host\s*\{[^}]*margin-top:\s*10px;[^}]*background:\s*#fff/.test(pageCss), 'Join QR host CSS should preserve its panel appearance');
+  assert(/\.ns-join-qr-image\s*\{[^}]*width:\s*min\(236px, 70vw\);[^}]*image-rendering:\s*pixelated/.test(pageCss), 'QR image sizing belongs in CSS');
   assert(tnSrc.includes("'<div class=\"ns-join-panel-separator\">' +") && tnSrc.includes("'<div class=\"ns-join-panel-title\">📲 <span data-aym-login-copy=\"cloudJoinTitle\">"), 'the Join panel separator and heading use their CSS classes');
   assert(tnSrc.includes("class=\"fc-hint ns-join-panel-hint\""), 'the Join panel hint uses its CSS class');
-  assert(/\.ns-join-panel-separator\s*\{\s*margin-top:\s*14px;\s*border-top:\s*1px dashed #cbd5d1;\s*padding-top:\s*12px\s*\}/.test(html), 'Join panel separator styles are preserved');
-  assert(/\.ns-join-panel-title\s*\{\s*font-weight:\s*800;\s*margin-bottom:\s*8px\s*\}/.test(html), 'Join panel heading styles are preserved');
-  assert(/\.ns-join-panel-hint\s*\{\s*margin-top:\s*8px\s*\}/.test(html), 'Join panel hint spacing is preserved');
+  assert(/\.ns-join-panel-separator\s*\{\s*margin-top:\s*14px;\s*border-top:\s*1px dashed #cbd5d1;\s*padding-top:\s*12px\s*\}/.test(pageCss), 'Join panel separator styles are preserved');
+  assert(/\.ns-join-panel-title\s*\{\s*font-weight:\s*800;\s*margin-bottom:\s*8px\s*\}/.test(pageCss), 'Join panel heading styles are preserved');
+  assert(/\.ns-join-panel-hint\s*\{\s*margin-top:\s*8px\s*\}/.test(pageCss), 'Join panel hint spacing is preserved');
 });
 
 (async function run() {

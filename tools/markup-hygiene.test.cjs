@@ -33,6 +33,13 @@ const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'site', 'index.html');
 const html = fs.readFileSync(FILE, 'utf8');
 const pageCss = html + '\n' + fs.readdirSync(path.join(ROOT, 'site', 'modules')).filter(f => f.endsWith('.css')).map(f => fs.readFileSync(path.join(ROOT, 'site', 'modules', f), 'utf8')).join('\n');
+/* J7: the four inline <style> blocks moved to modules/*.css; the vh/dvh checks
+   below always read the core block (body / login-overlay / modal / toast rules),
+   which now lives in modules/aym-base.css — html blocks stay in the search so a
+   rule that returns to the page is still found. */
+const coreStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1])
+  .concat(['vendor-fonts', 'vendor-fontawesome', 'aym-base', 'aym-theme'].map((f) =>
+    fs.readFileSync(path.join(ROOT, 'site', 'modules', f + '.css'), 'utf8')));
 
 /* Browsers end a <script> at the first "</script", exactly like this non-greedy match:
    the escaped "<\/script>" that JS strings carry does not end it. So the remainder is
@@ -133,7 +140,7 @@ check('official print logo sizing comes from print CSS, not generated style attr
 });
 
 check('body min-height keeps one vh fallback before the dynamic-viewport override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]) && /min-height/.test(entry.match[1]));
   assert(core, 'the core body stylesheet rule must stay');
@@ -144,7 +151,7 @@ check('body min-height keeps one vh fallback before the dynamic-viewport overrid
 });
 
 check('base login overlay height keeps one vh fallback before the dynamic-viewport override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
   assert(core, 'the core stylesheet must stay');
@@ -157,7 +164,7 @@ check('base login overlay height keeps one vh fallback before the dynamic-viewpo
 });
 
 check('base modal max-height keeps one vh fallback before the dynamic-viewport override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
   assert(core, 'the core stylesheet must stay');
@@ -169,7 +176,7 @@ check('base modal max-height keeps one vh fallback before the dynamic-viewport o
 });
 
 check('base entry modal and toast max-heights keep one vh fallback before each dvh override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
   assert(core, 'the core stylesheet must stay');
@@ -192,7 +199,7 @@ check('base entry modal and toast max-heights keep one vh fallback before each d
 });
 
 check('responsive editor, app and login viewport fallbacks are single declarations', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((m) => m[1]);
+  const styles = coreStyles;
   const core = styles.map((css) => ({ css, match: css.match(/^\s*body\s*\{([^}]*)\}/m) }))
     .find((entry) => entry.match && /font-family:\s*var\(--font\)/.test(entry.match[1]));
   assert(core, 'the core stylesheet must stay');
@@ -395,7 +402,7 @@ check('compact studio eyebrow font-size is set once while later spacing polish r
 });
 
 check('sidebar header palette polish inherits the existing screen font size', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const styles = coreStyles;
   const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
   assert(css, 'the workspace stylesheet must stay');
   const rules = [...css.matchAll(/\.sidebar-collapsible-header\s*\{([^}]*)\}/g)].map((match) => match[1]);
@@ -406,7 +413,7 @@ check('sidebar header palette polish inherits the existing screen font size', ()
 });
 
 check('workspace header polish inherits the existing white background without disturbing mobile rules', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const styles = coreStyles;
   const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
   assert(css, 'the workspace stylesheet must stay');
   const headers = [...css.matchAll(/(?:^|\n)\s*\.header\s*\{([^}]*)\}/g)].map((match) => match[1]);
@@ -433,7 +440,7 @@ const later = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-fix-1
 });
 
 check('typography polish inherits shared font smoothing and text rendering', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const styles = coreStyles;
   const core = styles.find((css) => /^\s*body\s*\{[^}]*font-family:\s*var\(--font\)/m.test(css));
   if(!html.includes('<link rel="stylesheet" id="aym-ui-polish" href="./modules/aym-ui-polish.css">')) throw new Error('aym-ui-polish must stay wired into the page');
   const polish = { 1: fs.readFileSync(path.join(ROOT, 'site', 'modules', 'aym-ui-polish.css'), 'utf8') };
@@ -479,7 +486,7 @@ check('compact dashboard pagebar polish inherits alignment from the top-nav laye
 });
 
 check('workspace pagebar polish inherits desktop alignment and keeps the mobile alignment override', () => {
-  const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map((match) => match[1]);
+  const styles = coreStyles;
   const css = styles.find((style) => style.includes('.ws-pagebar h1 {') && style.includes('.container { padding: 30px 34px;'));
   assert(css, 'the workspace stylesheet must stay');
   const rules = [...css.matchAll(/(?:^|\n)\s*\.ws-pagebar\s*\{([^}]*)\}/g)].map((match) => match[1]);
@@ -492,28 +499,28 @@ check('workspace pagebar polish inherits desktop alignment and keeps the mobile 
 });
 
 check('workspace pagebar polish inherits the base heading color and retains responsive and theme overrides', () => {
-  const base = html.match(/\.ws-pagebar h1\s*\{([^}]*)\}/);
+  const base = coreStyles.map((css) => css.match(/\.ws-pagebar h1\s*\{([^}]*)\}/)).find(Boolean);
   assert(base && /color:\s*var\(--navy\)/.test(base[1]), 'the base pagebar heading must retain its navy color');
-  const polish = html.match(/\.ws-pagebar h1\s*\{\s*font-size:\s*29px;([^}]*)\}/);
+  const polish = coreStyles.map((css) => css.match(/\.ws-pagebar h1\s*\{\s*font-size:\s*29px;([^}]*)\}/)).find(Boolean);
   assert(polish && !/color\s*:/i.test(polish[1]), 'the later heading polish must not repeat the base color');
   assert(/body\.ns2026 \.ws-pagebar h1\{color:var\(--ns-teal-950\)!important/.test(pageCss),
     'the higher-specificity theme heading color must remain');
-  assert(/\.ws-pagebar h1\s*\{\s*font-size:\s*23px/.test(html), 'the mobile heading-size override must remain');
+  assert(coreStyles.some((css) => /\.ws-pagebar h1\s*\{\s*font-size:\s*23px/.test(css)), 'the mobile heading-size override must remain');
 });
 
 check('workspace date polish inherits the base font size and keeps its mobile override', () => {
-  const base = html.match(/\.ws-date\s*\{([^}]*)\}/);
+  const base = coreStyles.map((css) => css.match(/\.ws-date\s*\{([^}]*)\}/)).find(Boolean);
   assert(base && /font-size:\s*11px/.test(base[1]), 'the base workspace date must retain its 11px font size');
-  const polish = html.match(/\.ws-date\s*\{\s*color:\s*#69758b;\s*background:\s*transparent;\s*border:\s*0;([^}]*)\}/);
+  const polish = coreStyles.map((css) => css.match(/\.ws-date\s*\{\s*color:\s*#69758b;\s*background:\s*transparent;\s*border:\s*0;([^}]*)\}/)).find(Boolean);
   assert(polish && !/font-size/i.test(polish[1]), 'the later date polish must not repeat the base font size');
-  assert(/\.studio-page-actions \.ws-date\s*\{\s*font-size:\s*9px;\s*padding:\s*0;/.test(html),
+  assert(coreStyles.some((css) => /\.studio-page-actions \.ws-date\s*\{\s*font-size:\s*9px;\s*padding:\s*0;/.test(css)),
     'the more-specific mobile date font-size override must remain');
 });
 
 check('dashboard value polish inherits the existing screen margin instead of repeating it', () => {
-  assert(/\.dash-card \.dash-value\s*\{\s*font-size:\s*\.92rem;\s*margin-top:\s*1px/.test(html),
+  assert(coreStyles.some((css) => /\.dash-card \.dash-value\s*\{\s*font-size:\s*\.92rem;\s*margin-top:\s*1px/.test(css)),
     'the dashboard value base margin must remain on its original screen rule');
-  const polish = html.match(/\.dash-card \.dash-value\s*\{\s*font-size:\s*\.96rem\s*\}/);
+  const polish = coreStyles.map((css) => css.match(/\.dash-card \.dash-value\s*\{\s*font-size:\s*\.96rem\s*\}/)).find(Boolean);
   assert(polish, 'the later dashboard value font-size polish must remain');
   assert(!/margin-top/i.test(polish[0]), 'the later screen rule must not repeat the existing margin-top value');
 });

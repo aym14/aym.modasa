@@ -648,7 +648,7 @@ const escPillSource=escStepsSource.slice(escPillStart,escPillEnd);
 assert.ok(escPillSource.includes("chip.className = 'la-esc-chip'") && escPillSource.includes("chip.classList.add('is-visible')") && escPillSource.includes("chip.classList.remove('is-visible')"),
   'Escape status chip visibility must use its CSS state class');
 assert.ok(!escPillSource.includes('.style.'), 'Escape status chip must not use inline styles');
-assert.ok(/\.la-esc-chip\.is-visible\s*\{[^}]*opacity:\s*1;/.test(html) && html.includes('.la-esc-chip__key'),
+assert.ok(/\.la-esc-chip\.is-visible\s*\{[^}]*opacity:\s*1;/.test(pageCss) && pageCss.includes('.la-esc-chip__key'),
   'Escape status chip animation and key label must be stylesheet-backed');
 /* isolatePrintRoot moved out of index.html into
    modules/ledger-print-function.js (monolith extraction slice 5): assert the

@@ -10,22 +10,23 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{
   await wait(4500);
   const source=fs.readFileSync('site/index.html','utf8').replace('<script id="registry" src="./modules/registry.js"></script>', () => '<script>' + fs.readFileSync('site/modules/registry.js','utf8') + '</script>');
+ const pageCss = source + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
   assert.equal((source.match(/class="report-total-row"/g)||[]).length,2);
   /* The print row/table builders moved into
      modules/ledger-print-function.js (monolith extraction slice 5): check the
      module source for them; report-total-row markup and CSS stay in the page. */
-  assert.match(source,/<script id="ledger-print-function" src="\.\/modules\/ledger-print-function\.js">/);
+  assert.match(pageCss,/<script id="ledger-print-function" src="\.\/modules\/ledger-print-function\.js">/);
   const ledgerPrintSource=fs.readFileSync('site/modules/ledger-print-function.js','utf8');
   assert.ok(ledgerPrintSource.includes("return '<tr'+(_pend?' class=\"ledger-print-entry-pending\"':'')+'><td>'+"));
   assert.match(ledgerPrintSource, /wrapD\.innerHTML='<table class="ledger-print-entry-table"><thead>/);
-  assert.match(source, /\.ledger-print-entry-table\s*\{\s*width:\s*100%;\s*border-collapse:\s*collapse;\s*font-size:\s*\.6rem;\s*\}/);
-  assert.match(source, /\.ledger-print-entry-pending\s*\{\s*color:\s*#9A6A00;\s*\}/);
+  assert.match(pageCss, /\.ledger-print-entry-table\s*\{\s*width:\s*100%;\s*border-collapse:\s*collapse;\s*font-size:\s*\.6rem;\s*\}/);
+  assert.match(pageCss, /\.ledger-print-entry-pending\s*\{\s*color:\s*#9A6A00;\s*\}/);
   assert.doesNotMatch(source, /_pend\?' style="color:#9A6A00;"/);
-  assert.match(source, /<td class="category-report-net-cell">₹\$\{fmtAmt\(net\)\}<\/td>/);
-  assert.match(source, /\.category-report-net-cell\s*\{\s*font-weight:\s*700\s*\}/);
-  assert.match(source, /<td class="report-group-net-cell">₹\$\{fmtAmt\(net\)\}<\/td>/);
-  assert.match(source, /\.report-group-net-cell\s*\{\s*font-weight:\s*700\s*\}/);
-  assert.match(source, /\.report-total-row\s*\{\s*font-weight:\s*700;\s*background:\s*#E8EDF3;\s*border-top:\s*2px solid #C9A84C\s*\}/);
+  assert.match(pageCss, /<td class="category-report-net-cell">₹\$\{fmtAmt\(net\)\}<\/td>/);
+  assert.match(pageCss, /\.category-report-net-cell\s*\{\s*font-weight:\s*700\s*\}/);
+  assert.match(pageCss, /<td class="report-group-net-cell">₹\$\{fmtAmt\(net\)\}<\/td>/);
+  assert.match(pageCss, /\.report-group-net-cell\s*\{\s*font-weight:\s*700\s*\}/);
+  assert.match(pageCss, /\.report-total-row\s*\{\s*font-weight:\s*700;\s*background:\s*#E8EDF3;\s*border-top:\s*2px solid #C9A84C\s*\}/);
   const reportEmpty=d.querySelector('#reportOutput .report-generator-empty');
   assert.ok(reportEmpty && !reportEmpty.hasAttribute('style') && reportEmpty.querySelector('.report-generator-empty__icon') && reportEmpty.querySelectorAll('.report-generator-empty__accent').length === 2);
   const reportResultCount=d.getElementById('resultCount');
