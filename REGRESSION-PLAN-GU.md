@@ -13,7 +13,7 @@
 
 - `style-src 'unsafe-inline'` **કાઢી નાખ્યું** (J10): static markup માં પહેલેથી0 style attributes હતાં — અસલી writers હતાં પાંચ runtime `<style>` injections (`injectCss`, `addStyle`, `uxStyle`, `overlayCss`, `ensureChooserStyle`) + એક `setAttribute('style')` restore. એ બધું shipped `modules/*.css` files માં (23,385 B); dynamic `@page` rule CSSOM `insertRule` થી shipped `ledger-print-styles.css` sheet માં; restore `cssText` થી. `style-src 'self'` — meta + server header + `csp-policy.json` ત્રણેય surfaces પર same. Guards: `tools/csp-runtime.test.cjs` (inverse check + shipped-js scan), `tools/party-form-ux.test.cjs`, `tools/mobile-compatibility.test.cjs`. Browser screenshot comparison એ atેરે નહીં — jsdom runtime + full suite + e2e walkthrough વડે verify કરાયું.
 - Monolith extraction **પૂર્ણ** (J1–J9): inline scripts → files (J1–J6, executable inline `<script>` = 0), inline `<style>` layers → `modules/*.css` (J7), data-URI icons → `icons/*` (J8), dead id hooks removed (J9). `index.html` **2,156,118 B → 187,149 B (−91.3%)**.
-- હજી pending: `connect-src` narrow કરવું — custom SMS gateway અને self-hosted URLs user-configurable છે, એટલે allowlist/proxy design પહેલાં જોઈએ (એ change થયું નથી).
+- `connect-src` = **design decision recorded: keep `'self' https: wss:`** (2026-12-20) — custom SMS webhook, custom Supabase URL (+ realtime `wss:`) અને self-hosted server URL = Admin-configurable free text, hosting = static GitHub Pages (no proxy), એટલે host allowlist = features break. Scheme restriction (no `http:`/`ws:`/`*`) જ રાખીએ; strict walls = `script-src`/`style-src` 'self'.
 
 ## Baseline / હાલનું gate
 
@@ -41,6 +41,7 @@
 
 ### 3. CSP `connect-src`
 
+- **Decision (2026-12-20): policy stays scheme-based `'self' https: wss:`** — host allowlist would break Admin-configurable endpoints (custom SMS webhook, custom Supabase URL, self-hosted server) on static hosting. Regression here = custom endpoints still connect + `http:`/`ws:` still blocked.
 - Supabase REST/Auth/Realtime, GitHub backup, JSONBin, supported SMS providers, custom gateway અને user-configured self-hosted server દરેકનાં successful flows regressionમાં આવવા.
 - Configured endpoint CSPમાં ન હોય ત્યારે UI સ્પષ્ટ રીતે કહે કે Adminએ origin allow કરવો; શાંતિથી fail ન થવું.
 - Browser-based CSP enforcement જરૂરી; jsdom source tests પૂરતાં નથી.

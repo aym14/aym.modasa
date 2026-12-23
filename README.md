@@ -134,6 +134,14 @@ no `'unsafe-inline'`, no `'unsafe-eval'`. `style-src` has been `'self'` only sin
 the runtime style injections ship as `modules/*.css` files. An injected script element — or an
 injected string — cannot run.
 
+`connect-src` stays **`'self' https: wss:`** — deliberately scheme-based, not a host allowlist:
+the Supabase URL (and its derived realtime `wss:`), the SMS webhook (including "કસ્ટમ વેબહૂક")
+and the self-hosted server URL are all Admin-configurable free text, and the site deploys as
+static GitHub Pages, so there is no proxy to collapse them onto `'self'`. What the directive does
+buy: no `http:`, no `ws:`, no `data:`/`ftp:`/`*` — an injected sink cannot beacon to a plaintext
+or arbitrary-scheme endpoint. A host allowlist would break those three settings for the sake of
+defense-in-depth inches that `script-src`/`style-src` already cover.
+
 ```js
 // what used to be in the markup
 <button onclick="deleteLoanTerm(${i})">
