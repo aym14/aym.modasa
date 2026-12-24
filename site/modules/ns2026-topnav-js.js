@@ -1533,12 +1533,15 @@
     nsSyncBusy = false;
     return ok;
   }
-  /* Party joins through a link and logs in → Auto Sync turns itself on. */
+  /* Party joins through a link and logs in → Auto Sync turns itself on.
+     An explicit user opt-out (saved with the box unchecked) is respected:
+     the latch is only cleared by a provisioning act or a new Save. */
   function nsEnableAutoSyncOnLogin(){
     try {
       if (!nsCloudConfigured()) return;
       if ((cloudCfg.provider || 'jsonbin') === 'supabase' && !nsAdminOn()) return;
       if (typeof cloudCfg === 'undefined' || !cloudCfg || cloudCfg.autoSync) return;
+      if (cloudCfg.autoSyncUserOff) return;
       cloudCfg.autoSync = true;
       if (typeof saveCloudConfig === 'function') saveCloudConfig(cloudCfg);
       try { if (typeof updateCloudUI === 'function') updateCloudUI(); } catch(e) {}
@@ -2552,6 +2555,7 @@
       if (!nsConfigComplete(next)) return false;
       for (i = 0; i < keys.length; i++) { k = keys[i]; cloudCfg[k] = next[k]; }
       cloudCfg.autoSync = true;
+      cloudCfg.autoSyncUserOff = false; /* provisioning is an explicit act — a stale opt-out must not block the new link */
       cloudCfg.lastSyncTs = 0;
       if (typeof saveCloudConfig === 'function') saveCloudConfig(cloudCfg);
       nsSetPill('idle');
@@ -2597,12 +2601,15 @@
   window.nsSessionOn = nsSessionOn;
   window.nsAutoPullCheck = nsAutoPullCheck;
   /* Re-assert Auto Sync on every launch on devices provisioned through a
-     Fixed Auto-Update Link, so the ledger keeps updating without manual steps. */
+     Fixed Auto-Update Link, so the ledger keeps updating without manual steps.
+     The latch set by an explicit settings Save wins: provisioning cleared it,
+     so only a fresh explicit opt-out can keep sync off here. */
   function nsEnsureLiveLinkSync(){
     try {
       if (localStorage.getItem(LIVE_LINK_KEY) !== '1') return;
       if (typeof cloudCfg === 'undefined' || !cloudCfg || !nsCloudConfigured()) return;
       if (!cloudCfg.autoSync) {
+        if (cloudCfg.autoSyncUserOff) return;
         cloudCfg.autoSync = true;
         if (typeof saveCloudConfig === 'function') saveCloudConfig(cloudCfg);
       }

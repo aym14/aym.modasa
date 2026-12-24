@@ -245,7 +245,7 @@
       if (loginError) loginError.textContent = '';
     } catch (error) {
       if (previousAutoSync !== null) {
-        try { cfg = config(); cfg.autoSync = previousAutoSync; save(cfg); } catch (_) {}
+        try { cfg = config(); cfg.autoSync = previousAutoSync; cfg.autoSyncUserOff = !previousAutoSync; save(cfg); } catch (_) {}
       }
       if (typeof supabaseClearSession === 'function') supabaseClearSession();
       setStatus(explain(error), true);

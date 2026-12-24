@@ -1122,7 +1122,14 @@ LedgerFeatures.cloud.saveCloudSettings = function () {
      this page resolved earlier, so the next read uses exactly what was saved. */
   try { if (cloudCfg.supabaseOrganizationId) nsSyncKeyMarkChosen(cloudCfg.supabaseOrganizationId, cloudCfg.supabaseSyncKey); } catch(e) {}
   nsSyncKeyResolved = '';
-  cloudCfg.autoSync = hadRemovedProvider ? false : ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('cloudAutoSync'))==null?void 0:_document$getElementB.checked;})() || false);
+  /* User-intent latch: a Save with Auto Sync unchecked must win over the sync
+     engine's automatic re-enable for freshly provisioned devices
+     (nsEnableAutoSyncOnLogin / nsEnsureLiveLinkSync). Cleared by saving with
+     the box checked, by clearing the cloud settings, or by adopting a join
+     link. */
+  const autoSyncChecked = !hadRemovedProvider && !!(()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('cloudAutoSync'))==null?void 0:_document$getElementB.checked;})();
+  cloudCfg.autoSync = hadRemovedProvider ? false : autoSyncChecked;
+  cloudCfg.autoSyncUserOff = !autoSyncChecked;
   cloudCfg.autoBackup = hadRemovedProvider ? false : ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('autoBackupEnabled'))==null?void 0:_document$getElementB.checked;})() || false);
   cloudCfg.realtime = provider === 'supabase' && !hadRemovedProvider ? ((()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('cloudRealtime'))==null?void 0:_document$getElementB.checked;})() || false) : false;
   const ready = provider === 'supabase' ? !!(cloudCfg.supabaseUrl && cloudCfg.supabaseAnonKey && cloudCfg.supabaseOrganizationId && supabaseLoadSession()) : provider === 'github' ? !!(cloudCfg.ghToken && cloudCfg.ghOwner && cloudCfg.ghRepo) : provider === 'server' ? !!String(cloudCfg.serverUrl || '').trim() : !!(cloudCfg.apiKey && cloudCfg.binId);
@@ -1156,6 +1163,7 @@ LedgerFeatures.cloud.clearCloudSettings = function () {
   cloudCfg.serverToken = '';
   supabaseClearSession();
   cloudCfg.autoSync = false;
+  cloudCfg.autoSyncUserOff = false; /* full reset — the latch belongs to the old config */
   cloudCfg.autoBackup = false;
   cloudCfg.realtime = false;
   cloudCfg.lastSync = null;
@@ -11678,7 +11686,7 @@ window.AYMLoanCore = (function () {
   /* સ્વ-ચકાસણી: ટેસ્ટ અને સેટિંગ્સ સ્ક્રીન બંને પૂછી શકે કે ઢાંચો કેવો છે */
   function audit() {
     return {
-      version: '1.2.208', stages: STAGES.slice(),
+      version: '1.2.209', stages: STAGES.slice(),
       cloudStatuses: Object.keys(CLOUD_LABEL), ledgerStatuses: Object.keys(LEDGER_LABEL),
       finalStatuses: FINAL.slice(),
       plans: (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS.length : 0,
@@ -11686,7 +11694,7 @@ window.AYMLoanCore = (function () {
     };
   }
   return {
-    version: '1.2.208', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
+    version: '1.2.209', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
     STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, stage: stage, stageLabel: stageLabel, isFinal: isFinal,
     movesFor: movesFor, canBook: canBook, planIndexForAmount: planIndexForAmount,
     LADDER: LADDER, LADDER_LABEL: LADDER_LABEL, ladder: ladder,

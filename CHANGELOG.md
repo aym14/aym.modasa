@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.209 — 2026-12-24
+
+fix(sync): turning Auto Sync off and saving now sticks. The sync engine used to re-enable Auto Sync by itself (after every boot pull and on a 4-second session tick, showing “Auto Sync ચાલુ થયું”) whenever it found it off, so an explicit opt-out was silently reverted within seconds. Auto Sync is now only switched on automatically for freshly provisioned devices (join link / live link); a saved opt-out wins everywhere until the user turns it back on, clears the cloud settings, or provisions a new link.
+
+સુધારો: Auto Sync બંધ કરીને સેવ કરવામાં આવે એટલે હવે બંધ જ રહે. પહેલાં સિંક-એન્જિન દર બૂટ-પુલ પછી અને ૪ સેકન્ડના ટિક પર ઓટો સિંક જાતે ચાલુ કરી દેતું હતું, એટલે બંધ કરેલી ગોઠવણી થોડી સેકન્ડમાં પાછી ચાલુ થઈ જતી હતી. હવે જાતે ચાલુ થવું ફક્ત નવા ઉપકરણ-જોડાણ (જોઈન લિંક/લાઇવ લિંક) પર જ થાય છે; સભ્યે બંધ કરેલું હોય તો તે બંધ જ રહે છે જ્યાં સુધી સ્વયં ચાલુ ન કરે, ક્લાઉડ સેટિંગ ખાલી ન કરે, કે નવી લિંક ન અપનાવે.
+
 ## v1.2.208 — 2026-12-24
 
 members can now be added from Excel too, not just entries: upload a file whose header holds only સભ્ય/name (plus an optional મોબાઇલ column — no date, no amount) and every row is added to the member list, with duplicates and existing names skipped and a preview before anything is saved. A “સભ્ય નમૂનો” button downloads a members-only CSV template.
