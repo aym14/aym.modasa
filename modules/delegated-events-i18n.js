@@ -108,6 +108,8 @@ var AYM_HANDLERS = {
   "4de2e5f1": function (event) { switchSettingsTab('reports') },
   "4ed26608": function (event) { togglePrintCol('mode') },
   "4ff57b72": function (event) { toggleCloudPushNotify(this) },
+  "b41d9c07": function (event) { window.toggleCloudPushFlag && window.toggleCloudPushFlag('request', this) },
+  "c7e2a531": function (event) { window.toggleCloudPushFlag && window.toggleCloudPushFlag('reply', this) },
   "50c539a9": function (event) { aymExcelToggleHelp() },
   "bdbcef9f": function (event) { scrollPanelToBottom('partySettingsScroll', 'partyScrollHint') },
   "52049016": function (event) { window.aymOpenBackupDetailsModal&&window.aymOpenBackupDetailsModal() },

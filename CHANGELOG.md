@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.210 — 2026-12-24
+
+notification topics are now switchable: alongside “the ledger changed on another device” the Cloud card gains two switches — “a new request or application arrives” (notify_request) and “my request is answered / my application is decided” (notify_reply). The database and the module already carried these flags; the switches only make them reachable, and each is written through the same setFlags path with a repaint.
+
+સૂચનાના વિષય હવે પસંદ કરી શકાય છે: Cloud કાર્ડમાં “હિસાબ બદલાય” સાથે બે નવા સ્વિચ — “નવી વિનંતી કે અરજી આવે ત્યારે” અને “મારી વિનંતીનો જવાબ કે અરજીનો નિર્ણય થાય ત્યારે”. ડેટાબેઝ અને મોડ્યુલમાં આ ફ્લેગ પહેલેથી હતા; હવે સેટિંગ્સમાંથી બદલી શકાય છે.
+
 ## v1.2.209 — 2026-12-24
 
 fix(sync): turning Auto Sync off and saving now sticks. The sync engine used to re-enable Auto Sync by itself (after every boot pull and on a 4-second session tick, showing “Auto Sync ચાલુ થયું”) whenever it found it off, so an explicit opt-out was silently reverted within seconds. Auto Sync is now only switched on automatically for freshly provisioned devices (join link / live link); a saved opt-out wins everywhere until the user turns it back on, clears the cloud settings, or provisions a new link.

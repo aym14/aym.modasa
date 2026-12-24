@@ -1870,21 +1870,33 @@
     var box = document.getElementById('cloudPushNotify');
     if (!box) return false;
     var ledger = document.getElementById('cloudPushLedger');
+    var reqBox = document.getElementById('cloudPushRequest');
+    var repBox = document.getElementById('cloudPushReply');
     var kit = nsPushKit();
     var supa = cloudCfg.provider === 'supabase';
     if (!kit || !kit.supports()) {
       box.disabled = true; box.checked = false;
       if (ledger) { ledger.disabled = true; }
+      if (reqBox) { reqBox.disabled = true; reqBox.checked = false; }
+      if (repBox) { repBox.disabled = true; repBox.checked = false; }
       nsPushState(supa ? 'આ બ્રાઉઝરમાં આધાર નથી' : 'બંધ');
       return false;
     }
-    var st = { supported: supa, permission: 'unsupported', on: false, subscribed: false, devices: 0, ledger: false, flagsFromServer: false };
+    var st = { supported: supa, permission: 'unsupported', on: false, subscribed: false, devices: 0, ledger: false, request: false, reply: false, flagsFromServer: false };
     try { st = await kit.status(); } catch (e) {}
     box.disabled = !supa || !st.supported;
     box.checked = !!(st.on && st.subscribed);
     if (ledger) {
       ledger.disabled = !(st.on && st.subscribed);
       ledger.checked = !!st.ledger;
+    }
+    if (reqBox) {
+      reqBox.disabled = !(st.on && st.subscribed);
+      reqBox.checked = !!st.request;
+    }
+    if (repBox) {
+      repBox.disabled = !(st.on && st.subscribed);
+      repBox.checked = !!st.reply;
     }
     if (!supa) nsPushState('Supabase જોડો');
     else if (!st.supported) nsPushState('આ બ્રાઉઝરમાં આધાર નથી');
@@ -1927,6 +1939,29 @@
     try { await kit.setFlags({ ledger: !!el.checked }); } catch (e) {}
     showToast(el.checked ? '🔔 હિસાબ બદલાવની સૂચના ચાલુ' : '🔕 હિસાબ બદલાવની સૂચના બંધ');
     nsPushPaint();
+  };
+
+  /* the per-topic switches share one handler: the flag name is the key the
+     module's setFlags and the database column both use. The repaint goes
+     through the exported paint so this stays callable from tests too. */
+  window.toggleCloudPushFlag = async function (flag, el) {
+    var kit = nsPushKit();
+    if (!kit) return;
+    var on = !!el.checked;
+    if (flag !== 'request' && flag !== 'reply') return;
+    el.disabled = true;
+    try { await kit.setFlags({ [flag]: on }); } catch (e) {}
+    el.disabled = false;
+    try {
+      var st = await kit.status();
+      if (st && st.flagsFromServer === false) {
+        el.checked = on;
+        showToast('⚠️ ફરી ચાલુ કરો — સૂચના ફોનમાં સેવ થઈ, ક્લાઉડમાં બાકી');
+      } else {
+        showToast(on ? '🔔 સૂચના ચાલુ થઈ' : '🔕 સૂચના બંધ થઈ');
+      }
+    } catch (e2) {}
+    try { if (typeof window.aymPushPaint === 'function') await window.aymPushPaint(); } catch (e3) {}
   };
 
   /* a tap on a notice means "show me that right now", so the pull is forced instead of waiting
