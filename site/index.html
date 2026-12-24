@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#0B2222">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.json?v=1.2.207">
+<link rel="manifest" href="./manifest.json?v=1.2.208">
 <link rel="apple-touch-icon" href="./icons/app-icon-192.png">
 <title>Smart Ledger | Ansar Yuva Mandal - Modasa</title>
 <!-- Hosted PWA metadata is provided alongside this single-file app. -->
@@ -93,7 +93,7 @@
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.207</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.208</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -190,7 +190,7 @@
 <div class="logo" id="headerLogo">
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
-<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.207</span></span></span></div>
+<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.208</span></span></span></div>
 <span class="sub"><span class="aym-sub-text">Smart Ledger</span></span>
 </div>
 </div>
@@ -1522,11 +1522,12 @@
   </div>
 </div><div class="preference-card settings-excel-import-card" id="aymExcelCard">
 <h3><i class="fas fa-file-excel settings-excel-import-icon"></i> Excel / CSV ફાઇલમાંથી એન્ટ્રી ઉમેરો</h3>
-<p>Excel (<b>.xlsx</b>) કે CSV ફાઇલમાંથી ઘણી એન્ટ્રી એકસાથે ઉમેરો. કોલમ ક્રમ ગમે તે હોય — <b>તારીખ, સભ્ય, કેટેગરી, રકમ</b> હોય તો ચાલશે (પ્રકાર, ખાતું, નોંધ વૈકલ્પિક). નવા સભ્ય/કેટેગરી જાતે બની જશે.</p>
+<p>Excel (<b>.xlsx</b>) કે CSV ફાઇલમાંથી ઘણી એન્ટ્રી એકસાથે ઉમેરો. કોલમ ક્રમ ગમે તે હોય — <b>તારીખ, સભ્ય, કેટેગરી, રકમ</b> હોય તો ચાલશે (પ્રકાર, ખાતું, નોંધ વૈકલ્પિક). નવા સભ્ય/કેટેગરી જાતે બની જશે. <b>ફક્ત સભ્યના નામ</b>ની ફાઇલ (હેડરમાં <b>સભ્ય</b>/નામ, તારીખ-રકમ વગર) અપલોડ કરો તો એ સભ્ય યાદીમાં ઉમેરાશે.</p>
 <div class="settings-excel-import-actions">
 <input type="file" id="aymExcelFile" class="is-hidden" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Excel કે CSV ફાઇલ પસંદ કરો">
 <button type="button" class="btn btn-primary btn-sm" data-aym-click="74aea287"><i class="fas fa-upload"></i> ફાઇલ પસંદ કરો</button>
 <button type="button" class="btn btn-sm" data-aym-click="d616e8ec"><i class="fas fa-download"></i> નમૂનો ડાઉનલોડ</button>
+<button type="button" class="btn btn-sm" data-aym-click="e7b3d1a4"><i class="fas fa-users"></i> સભ્ય નમૂનો</button>
 <button type="button" class="btn btn-sm" data-aym-click="50c539a9"><i class="fas fa-circle-info"></i> કોલમ કેવી રીતે?</button>
 </div>
 <div id="aymExcelHelp" class="is-hidden settings-excel-import-help">
@@ -1537,6 +1538,7 @@
 • <b>પ્રકાર</b> / type — આવક / જાવક (ન લખો તો કેટેગરી પરથી લેવાય; ઋણ રકમ = જાવક)<br>
 • <b>રકમ</b> / amount — ₹ ચિહ્ન કે કોમા હોય તો પણ ચાલે<br>
 • વૈકલ્પિક: ખાતું (Cash/Bank), ચુકવણી રીત, દસ્તાવેજ નં, નોંધ, મોબાઇલ<br>
+• <b>ફક્ત સભ્ય ઉમેરવા હોય:</b> હેડરમાં ફક્ત <b>સભ્ય</b> / name (+ વૈકલ્પિક મોબાઇલ) રાખો — તારીખ/રકમ કોલમ ન હોય તો ફાઇલ સભ્ય-યાદી ગણાશે અને નવા સભ્ય ઉમેરાશે (ડુપ્લિકેટ નામ છોડાશે)<br>
 <b>નોંધ:</b> ફાઇલ ફોનમાં જ વંચાય છે — કંઈ પણ બહાર મોકલાતું નથી. જૂની .xls ફાઇલ ચાલશે નહીં; Excel માં “Save As → .xlsx” કરો.
 </div>
 <div id="aymExcelPreview"></div>
@@ -1779,11 +1781,11 @@
 
 <link rel="stylesheet" id="aym129-style" href="./modules/aym129-style.css">
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.207",
-  "code": 207,
-  "date": "2026-12-23",
-  "notes": "v1.2.207 — the “No Ledger was found on the cloud for this Sync name” strip no longer keeps coming back after a Global Reset or on a brand-new ledger; it now appears only when something is really wrong. Global Reset પછી કે નવા લેજરમાં વારંવાર આવતી “Ledger મળ્યું નથી” પટ્ટી બંધ — પહેલી એન્ટ્રી કરતાં જ ક્લાઉડ નકલ આપમેળે બને છે.",
-  "versionCode": 207
+  "version": "1.2.208",
+  "code": 208,
+  "date": "2026-12-24",
+  "notes": "v1.2.208 — members can be added from Excel directly: a file whose header holds only સભ્ય/name (plus optional મોબાઇલ, no date or amount) adds every row to the member list, skipping duplicates, with a preview and a members CSV template button. Excel દ્વારા હવે ફક્ત સભ્યના નામ પણ અપલોડ થાય છે — હેડરમાં ફક્ત સભ્ય/નામ (+ વૈકલ્પિક મોબાઇલ) હોય તો દરેક પંક્તિ સભ્ય બને છે; ડુપ્લિકેટ છોડાય છે, સેવ થાય તે પહેલાં પ્રીવ્યૂ દેખાય છે.",
+  "versionCode": 208
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",

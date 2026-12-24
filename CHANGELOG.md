@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.208 — 2026-12-24
+
+members can now be added from Excel too, not just entries: upload a file whose header holds only સભ્ય/name (plus an optional મોબાઇલ column — no date, no amount) and every row is added to the member list, with duplicates and existing names skipped and a preview before anything is saved. A “સભ્ય નમૂનો” button downloads a members-only CSV template.
+
+હવે Excel દ્વારા ફક્ત સભ્યના નામ પણ અપલોડ કરી શકાય છે — હેડરમાં ફક્ત સભ્ય/નામ (+ વૈકલ્પિક મોબાઇલ, તારીખ-રકમ વગર) હોય તો દરેક પંક્તિ સભ્ય-યાદીમાં ઉમેરાય છે; ડુપ્લિકેટ અને પહેલેથી હાજર નામ છોડાય છે અને સેવ થાય તે પહેલાં પ્રીવ્યૂ દેખાય છે. “સભ્ય નમૂનો” બટન ફક્ત-સભ્યવાળી નમૂના CSV આપે છે.
+
 ## v1.2.207 — 2026-12-23
 
 the “No Ledger was found on the cloud for this Sync name” strip no longer keeps coming back after a Global Reset or on a brand-new ledger. When the cloud and this device are both empty nothing is wrong, so the sync status simply says “No data”; the first entry creates the cloud copy by itself. The strip still appears when this device holds records that are not on the cloud, and on servers where a wrong Sync name is really possible. An empty device no longer claims “synced”, and no longer replaces the optional GitHub backup with an empty ledger. A device left open during a Global Reset now picks the reset up without a reload.

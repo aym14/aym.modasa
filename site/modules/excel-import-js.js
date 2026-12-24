@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var MAX_ROWS = 3000;
-  var state = { rows: [], valid: [], skipped: [], fileName: '', header: [] };
+  var state = { rows: [], valid: [], skipped: [], fileName: '', header: [], mode: '', members: [] };
 
   function $(id) { return document.getElementById(id); }
   function toast(m, t) { try { showToast(m, t); } catch (e) {} }
@@ -341,6 +341,47 @@
     return { records: records, skipped: skipped };
   }
 
+  /* ---------------- ફક્ત-સભ્ય ફાઇલ (નામ કોલમ, તારીખ/રકમ વગર) ---------------- */
+  function detectMemberHeader(rows) {
+    for (var r = 0; r < Math.min(6, rows.length); r++) {
+      var row = rows[r] || [];
+      var found = {};
+      for (var c = 0; c < row.length; c++) {
+        var k = normKey(row[c]);
+        if (!k) continue;
+        ['party', 'mobile', 'date', 'amount', 'category'].forEach(function (field) {
+          if (found[field] != null) return;
+          if (MAP[field].some(function (a) { return normKey(a) === k; })) found[field] = c;
+        });
+      }
+      /* સભ્ય કોલમ હોય અને તારીખ/રકમ/કેટેગરી ન હોય — એટલે ફક્ત સભ્ય ઉમેરવાની ફાઇલ */
+      if (found.party != null && found.date == null && found.amount == null && found.category == null) {
+        return { index: r, map: found };
+      }
+    }
+    return null;
+  }
+  function buildMembers(rows, hdr) {
+    var map = hdr.map, members = [], skipped = [], seen = {};
+    for (var r = hdr.index + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var blank = row.every(function (c) { return String(c == null ? '' : c).trim() === ''; });
+      if (blank) continue;
+      if (members.length + skipped.length >= MAX_ROWS) { skipped.push({ line: r + 1, reason: 'મર્યાદા ' + MAX_ROWS + ' પંક્તિ' }); break; }
+      var get = function (f) { return map[f] == null ? '' : row[map[f]]; };
+      var name = String(get('party') || '').trim();
+      var mobRaw = String(get('mobile') || '').trim();
+      var mobile = mobRaw ? mobRaw.replace(/[^0-9+]/g, '') : '';
+      var line = r + 1;
+      if (!name) { skipped.push({ line: line, reason: 'સભ્યનું નામ ખાલી', raw: row }); continue; }
+      var key = normKey(name);
+      if (seen[key]) { skipped.push({ line: line, reason: 'ફાઇલમાં ડુપ્લિકેટ — “' + name + '” પહેલાં આવી ગઈ', raw: row }); continue; }
+      seen[key] = true;
+      members.push({ line: line, name: name, mobile: mobile });
+    }
+    return { members: members, skipped: skipped };
+  }
+
   /* ---------------- ફાઇલ પસંદગી ---------------- */
   function handleFile(file) {
     if (!file) return;
@@ -361,11 +402,24 @@
     p.then(function (rows) {
       if (!rows || !rows.length) throw new Error('ફાઇલમાં કોઈ પંક્તિ મળી નહીં');
       var hdr = detectHeader(rows);
-      if (!hdr) throw new Error('હેડર પંક્તિ મળી નહીં — પહેલી લાઇનમાં “તારીખ, સભ્ય, કેટેગરી, રકમ” જેવા શબ્દો હોવા જોઈએ');
-      var out = buildRecords(rows, hdr);
-      state.valid = out.records;
-      state.skipped = out.skipped;
-      state.header = hdr;
+      if (hdr) {
+        var out = buildRecords(rows, hdr);
+        state.mode = 'entries';
+        state.valid = out.records;
+        state.skipped = out.skipped;
+        state.header = hdr;
+        state.members = [];
+        renderPreview();
+        return;
+      }
+      var mhdr = detectMemberHeader(rows);
+      if (!mhdr) throw new Error('હેડર પંક્તિ મળી નહીં — પહેલી લાઇનમાં “તારીખ, સભ્ય, કેટેગરી, રકમ” કે ફક્ત સભ્ય ઉમેરવા હોય તો “સભ્ય” જેવા શબ્દો હોવા જોઈએ');
+      var mem = buildMembers(rows, mhdr);
+      state.mode = 'members';
+      state.members = mem.members;
+      state.skipped = mem.skipped;
+      state.valid = [];
+      state.header = mhdr;
       renderPreview();
     }).catch(function (err) {
       if (box) box.innerHTML = '<div class="aym-excel-import-error">❌ ' + esc(err.message || err) + '</div>';
@@ -375,6 +429,7 @@
   function renderPreview() {
     var box = $('aymExcelPreview');
     if (!box) return;
+    if (state.mode === 'members') return renderMemberPreview();
     var v = state.valid, sk = state.skipped;
     var inc = v.filter(function (r) { return r.type === 'income'; }).reduce(function (a, r) { return a + r.amount; }, 0);
     var exp = v.filter(function (r) { return r.type === 'expense'; }).reduce(function (a, r) { return a + r.amount; }, 0);
@@ -408,6 +463,43 @@
       '</div>';
   }
 
+  /* ---------------- ફક્ત-સભ્ય પ્રીવ્યૂ ---------------- */
+  function partyExists(name) {
+    try { return !!(parties || []).find(function (p) { return normKey(p.name) === normKey(name); }); } catch (e) { return false; }
+  }
+  function renderMemberPreview() {
+    var box = $('aymExcelPreview');
+    if (!box) return;
+    var mem = state.members, sk = state.skipped;
+    var fresh = mem.filter(function (m) { return !partyExists(m.name); });
+    var head = '<div class="aym-excel-import-summary">' +
+      '<span class="chip aym-excel-import-chip aym-excel-import-chip--valid"><i class="fas fa-user-plus"></i> નવા સભ્ય: ' + fresh.length + '</span>' +
+      (mem.length - fresh.length ? '<span class="chip aym-excel-import-chip aym-excel-import-chip--skipped"><i class="fas fa-user-check"></i> પહેલેથી યાદીમાં: ' + (mem.length - fresh.length) + '</span>' : '') +
+      (sk.length ? '<span class="chip aym-excel-import-chip aym-excel-import-chip--skipped"><i class="fas fa-triangle-exclamation"></i> છોડાશે: ' + sk.length + '</span>' : '') +
+      '<span class="chip aym-excel-import-chip aym-excel-import-chip--totals">ફક્ત સભ્ય-નામની ફાઇલ — એન્ટ્રી નહીં બને</span>' +
+      '</div>';
+    var rowsHtml = mem.slice(0, 8).map(function (m) {
+      return '<tr>' +
+        '<td class="aym-excel-preview-cell">' + esc(m.name) + '</td>' +
+        '<td class="aym-excel-preview-cell">' + esc(m.mobile || '—') + '</td>' +
+        '<td class="aym-excel-preview-cell">' + (partyExists(m.name) ? '<i class="fas fa-user-check"></i> પહેલેથી છે' : '<i class="fas fa-user-plus"></i> ઉમેરાશે') + '</td>' +
+        '</tr>';
+    }).join('');
+    var skHtml = sk.slice(0, 6).map(function (s) {
+      return '<li class="aym-excel-preview-skipped-item">લાઇન ' + s.line + ': ' + esc(s.reason) + '</li>';
+    }).join('');
+    box.innerHTML = head +
+      (mem.length ? '<div class="aym-excel-preview-table-wrap"><table class="aym-excel-preview-table">' +
+        '<tr class="aym-excel-preview-head-row"><th class="aym-excel-preview-heading">સભ્યનું નામ</th><th class="aym-excel-preview-heading">મોબાઇલ</th><th class="aym-excel-preview-heading">સ્થિતિ</th></tr>' +
+        rowsHtml + '</table></div>' +
+        (mem.length > 8 ? '<p class="aym-excel-preview-more">… અને બીજા ' + (mem.length - 8) + ' સભ્ય</p>' : '') : '') +
+      (sk.length ? '<details class="aym-excel-preview-skipped"><summary class="aym-excel-preview-skipped-summary">છોડાયેલી પંક્તિઓનું કારણ જુઓ (' + sk.length + ')</summary><ul class="aym-excel-preview-skipped-list">' + skHtml + '</ul></details>' : '') +
+      '<div class="aym-excel-preview-actions">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-aym-click="8acdf1cb"' + (fresh.length ? '' : ' disabled') + '><i class="fas fa-user-plus"></i> ' + fresh.length + ' સભ્ય ઉમેરો</button>' +
+      '<button type="button" class="btn btn-sm" data-aym-click="aa59c7af"><i class="fas fa-xmark"></i> રદ કરો</button>' +
+      '</div>';
+  }
+
   function fmt(n) {
     try { return (Math.round(n * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     catch (e) { return String(n); }
@@ -415,6 +507,7 @@
 
   /* ---------------- ખરેખર ઉમેરો ---------------- */
   window.aymExcelImport = function () {
+    if (state.mode === 'members') return importMembers();
     if (!state.valid.length) return toast('⚠️ પહેલાં ફાઇલ પસંદ કરો');
     try { if (typeof isAdmin === 'function' && !isAdmin()) return toast('🔒 ફક્ત એડમિન'); } catch (e) {}
     var skipDup = $('aymExcelSkipDup') ? $('aymExcelSkipDup').checked : true;
@@ -473,8 +566,42 @@
     var f = $('aymExcelFile'); if (f) f.value = '';
   };
 
+  /* ---------------- સભ્ય ખરેખર ઉમેરો ---------------- */
+  function importMembers() {
+    if (!state.members || !state.members.length) return toast('⚠️ પહેલાં ફાઇલ પસંદ કરો');
+    try { if (typeof isAdmin === 'function' && !isAdmin()) return toast('🔒 ફક્ત એડમિન'); } catch (e) {}
+    var added = 0, exists = 0, mobInUse = 0;
+    var cap = typeof window.aymCapitalName === 'function' ? window.aymCapitalName : function (s) { return s; };
+    state.members.forEach(function (m) {
+      if (partyExists(m.name)) { exists++; return; }
+      var mob = m.mobile;
+      try { if (mob && typeof normalizeMobile === 'function') mob = normalizeMobile(mob); } catch (e) {}
+      try {
+        if (mob && typeof mobileInUse === 'function' && mobileInUse(mob)) { mobInUse++; return; }
+      } catch (e) {}
+      parties.push({ id: uid(), name: cap(m.name), mobile: mob || '' });
+      added++;
+    });
+    var ok = false;
+    try { ok = persistAll(); } catch (e) {}
+    try { populatePartyList(); } catch (e) {}
+    try { refreshAllSelects(); } catch (e) {}
+    try { if (typeof renderTable === 'function') renderTable(); } catch (e) {}
+    try { if (typeof renderSettingsParties === 'function') renderSettingsParties(); } catch (e) {}
+    try { if (typeof updateTotalEntriesCount === 'function') updateTotalEntriesCount(); } catch (e) {}
+    state.members = []; state.skipped = []; state.mode = ''; state.valid = [];
+    var box = $('aymExcelPreview');
+    if (box) box.innerHTML =
+      '<div class="aym-excel-import-result ' + (ok ? 'aym-excel-import-result--success' : 'aym-excel-import-result--failure') + '">' +
+      (ok ? '<i class="fas fa-circle-check"></i> ' + added + ' સભ્ય ઉમેરાયા' : '<i class="fas fa-circle-xmark"></i> સેવ થઈ શક્યું નહીં — ફોનની મેમરી ભરાઈ હોઈ શકે') +
+      (exists ? ' · <i class="fas fa-user-check"></i> ' + exists + ' પહેલેથી યાદીમાં હતા' : '') +
+      (mobInUse ? ' · <i class="fas fa-phone"></i> ' + mobInUse + ' મોબાઇલ બીજા સભ્ય પાસે હતો' : '') + '</div>';
+    try { toast(ok ? ('✅ ' + added + ' સભ્ય ઉમેરાયા') : '❌ સેવ થઈ શક્યું નહીં'); } catch (e) {}
+    var f = $('aymExcelFile'); if (f) f.value = '';
+  }
+
   window.aymExcelReset = function () {
-    state = { rows: [], valid: [], skipped: [], fileName: '', header: [] };
+    state = { rows: [], valid: [], skipped: [], fileName: '', header: [], mode: '', members: [] };
     var box = $('aymExcelPreview'); if (box) box.innerHTML = '';
     var f = $('aymExcelFile'); if (f) f.value = '';
   };
@@ -497,6 +624,21 @@
     a.download = 'AYM-entries-template.csv';
     a.click();
     toast('📥 નમૂનો ડાઉનલોડ થયો — Excel માં ખોલીને તમારો ડેટા ભરો');
+  };
+
+  window.aymExcelMembersTemplate = function () {
+    var rows = [
+      ['સભ્ય', 'મોબાઇલ'],
+      ['યુસુફ પટેલ', '9876543210'],
+      ['અબ્બાસ અંસારી', '']
+    ];
+    var csv = rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'AYM-members-template.csv';
+    a.click();
+    toast('📥 સભ્ય-નમૂનો ડાઉનલોડ થયો — નામ (અને ઇચ્છો તો મોબાઇલ) ભરીને અપલોડ કરો');
   };
 
   window.aymExcelToggleHelp = function () {
