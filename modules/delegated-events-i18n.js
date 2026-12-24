@@ -252,6 +252,7 @@ var AYM_HANDLERS = {
   "d3e93ae5": function (event) { syncPullFromCloud() },
   "d53e77e9": function (event) { recalcLoanAcceptDates() },
   "d616e8ec": function (event) { aymExcelTemplate() },
+  "e7b3d1a4": function (event) { window.aymExcelMembersTemplate && window.aymExcelMembersTemplate() },
   "d68ee9af": function (event) { aymJoinQrShare() },
   "d908c1e2": function (event) { clearSyncLog() },
   "d976d0e8": function (event) { shareJoinQr() },
