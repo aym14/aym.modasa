@@ -877,10 +877,16 @@ LedgerFeatures.cloud.syncPushToCloud = async function () {
       appendSyncLog('Push OK', 'ok');
       showToast('☁️ ક્લાઉડ પર મોકલ્યું');
       /* the other devices of the same organization hear about it too - but only the ones whose
-         owner turned that notice on, and only "the ledger changed", never what changed */
+         owner turned that notice on, and only "the ledger changed", never what changed.
+         v1.2.211: the event itself is what the entry form just did - an add or an edit gets
+         its own kind, so the notice can say which one happened (still never a figure). */
       stopIfParty();
       try {
-        if (window.aymPushNotify) window.aymPushNotify.send('ledger');
+        if (window.aymPushNotify && typeof window.aymPushNotify.send === 'function') {
+          var peLedgerOp = String(window.aymLastLedgerOp || '');
+          window.aymLastLedgerOp = '';
+          window.aymPushNotify.send(peLedgerOp === 'add' ? 'ledger_add' : peLedgerOp === 'edit' ? 'ledger_edit' : 'ledger');
+        }
       } catch (pe) {}
       refreshEntryViews();
     } catch (err) {
@@ -11686,7 +11692,7 @@ window.AYMLoanCore = (function () {
   /* સ્વ-ચકાસણી: ટેસ્ટ અને સેટિંગ્સ સ્ક્રીન બંને પૂછી શકે કે ઢાંચો કેવો છે */
   function audit() {
     return {
-      version: '1.2.210', stages: STAGES.slice(),
+      version: '1.2.211', stages: STAGES.slice(),
       cloudStatuses: Object.keys(CLOUD_LABEL), ledgerStatuses: Object.keys(LEDGER_LABEL),
       finalStatuses: FINAL.slice(),
       plans: (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS.length : 0,
@@ -11694,7 +11700,7 @@ window.AYMLoanCore = (function () {
     };
   }
   return {
-    version: '1.2.210', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
+    version: '1.2.211', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
     STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, stage: stage, stageLabel: stageLabel, isFinal: isFinal,
     movesFor: movesFor, canBook: canBook, planIndexForAmount: planIndexForAmount,
     LADDER: LADDER, LADDER_LABEL: LADDER_LABEL, ladder: ladder,
@@ -12098,6 +12104,9 @@ $('#entryForm').addEventListener('submit', function (e) {
     }
     savedToast = rowsData.length > 1 ? `✅ સુધારો સચવાયો + ${rowsData.length - 1} નવી` : '✅ સુધારો સચવાયો';
     smsType = 'edit';
+    /* v1.2.211: remember what this save was, so the cloud push that carries it can send a
+       phone notice that says "edit" rather than the generic "changed" - still no figures. */
+    try { window.aymLastLedgerOp = 'edit'; } catch (e) {}
   } else {
     ensureEntryParty();
     let autoCreated = 0,
@@ -12234,6 +12243,8 @@ $('#entryForm').addEventListener('submit', function (e) {
     if (autoRecovered) toastMsg += ` · 📥 ${autoRecovered}`;
     savedToast = toastMsg;
     smsType = 'new';
+    /* v1.2.211: આ સેવ "નવી એન્ટ્રી ઉમેરાઈ" છે — ક્લાઉડ પુશ સફળ થાય ત્યારે એ જ કહેલ નોટિફિકેશન જશે. */
+    try { window.aymLastLedgerOp = 'add'; } catch (e) {}
   }
   const savedOk = persistAll();
   if (savedToast) {

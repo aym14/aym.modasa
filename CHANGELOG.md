@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.211 — 2026-12-24
+
+v1.2.211 — ledger-change notifications now actually go out on every real cloud sync: the send used to live in a code path the sync engine no longer runs, so they never arrived. A notice now says whether a new entry was added or an existing one was corrected (amount raised or lowered) — never a figure, as always. It reaches the same account's other devices too (only the device doing the saving stays quiet), and the ledger switch is now ON by default; a device whose owner turned it off keeps it off.
+
+v1.2.211 — હિસાબ-બદલાવની નોટિફિકેશન હવે દરેક ખરા ક્લાઉડ-સિંક પછી ખરેખર જાય છે: પહેલાં મોકલનારી લાઇન સિંક-એન્જિન જે રસ્તે ચાલે તેમાં જ નહોતી, એટલે ક્યારેય ન આવતી. હવે નોટિફિકેશન કહે છે કે નવી એન્ટ્રી ઉમેરાઈ કે સુધારો (રકમ વધારો/ઘટાડો) થયો — આંકડા ક્યારેય નહીં, જેમ હંમેશા. સેવ-કરનાર ડિવાઇસ સિવાય એ જ એકાઉન્ટનાં બીજાં ડિવાઇસ અને પાર્ટીનાં ડિવાઇસને સૂચના મળે છે; “હિસાબ બદલાય ત્યારે” સ્વિચ હવે મૂળભૂત રીતે ચાલુ છે, જાતે બંધ કરેલું બંધ જ રહે.
+
 ## v1.2.210 — 2026-12-24
 
 notification topics are now switchable: alongside “the ledger changed on another device” the Cloud card gains two switches — “a new request or application arrives” (notify_request) and “my request is answered / my application is decided” (notify_reply). The database and the module already carried these flags; the switches only make them reachable, and each is written through the same setFlags path with a repaint.

@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#0B2222">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.json?v=1.2.210">
+<link rel="manifest" href="./manifest.json?v=1.2.211">
 <link rel="apple-touch-icon" href="./icons/app-icon-192.png">
 <title>Smart Ledger | Ansar Yuva Mandal - Modasa</title>
 <!-- Hosted PWA metadata is provided alongside this single-file app. -->
@@ -93,7 +93,7 @@
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.210</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.211</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -190,7 +190,7 @@
 <div class="logo" id="headerLogo">
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
-<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.210</span></span></span></div>
+<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.211</span></span></span></div>
 <span class="sub"><span class="aym-sub-text">Smart Ledger</span></span>
 </div>
 </div>
@@ -1783,11 +1783,11 @@
 
 <link rel="stylesheet" id="aym129-style" href="./modules/aym129-style.css">
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.210",
-  "code": 210,
+  "version": "1.2.211",
+  "code": 211,
   "date": "2026-12-24",
-  "notes": "v1.2.210 — notification topics are now switchable in Settings → Cloud: new request/application arrivals and answer/decision notices each get their own switch next to the ledger-change one. સૂચનાના વિષય હવે સેટિંગ્સ → Cloud માં પસંદ કરી શકાય છે — નવી વિનંતી/અરજી આવે ત્યારે અને જવાબ/નિર્ણય થાય ત્યારેના અલગ સ્વિચ.",
-  "versionCode": 210
+  "notes": "v1.2.211 — ledger-change notifications now actually go out on every real cloud sync: the send used to live in a code path the sync engine no longer runs, so they never arrived. A notice now says whether a new entry was added or an existing one was corrected (amount raised or lowered) — never a figure, as always. It reaches the same account's other devices too (only the device doing the saving stays quiet), and the ledger switch is now ON by default; a device whose owner turned it off keeps it off. v1.2.211 — હિસાબ-બદલાવની નોટિફિકેશન હવે દરેક ખરા ક્લાઉડ-સિંક પછી ખરેખર જાય છે: પહેલાં મોકલનારી લાઇન સિંક-એન્જિન જે રસ્તે ચાલે તેમાં જ નહોતી, એટલે ક્યારેય ન આવતી. હવે નોટિફિકેશન કહે છે કે નવી એન્ટ્રી ઉમેરાઈ કે સુધારો (રકમ વધારો/ઘટાડો) થયો — આંકડા ક્યારેય નહીં, જેમ હંમેશા. સેવ-કરનાર ડિવાઇસ સિવાય એ જ એકાઉન્ટનાં બીજાં ડિવાઇસ અને પાર્ટીનાં ડિવાઇસને સૂચના મળે છે; “હિસાબ બદલાય ત્યારે” સ્વિચ હવે મૂળભૂત રીતે ચાલુ છે, જાતે બંધ કરેલું બંધ જ રહે.",
+  "versionCode": 211
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",

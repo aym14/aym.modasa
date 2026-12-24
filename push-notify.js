@@ -53,11 +53,15 @@
         on: raw.on === true,
         reply: raw.reply !== false,
         request: raw.request !== false,
-        ledger: raw.ledger === true,
+        /* v1.2.211: ledger-change notices follow their siblings and default ON (opt-out).
+           A device whose owner explicitly turned this switch off keeps raw.ledger === false
+           and stays off; a device that never touched it gets the notice, because "the ledger
+           changed on another device" is exactly what push is for in this app. */
+        ledger: raw.ledger !== false,
         endpoint: String(raw.endpoint || ''),
         at: Number(raw.at) || 0
       };
-    } catch (e) { return { on: false, reply: true, request: true, ledger: false, endpoint: '', at: 0 }; }
+    } catch (e) { return { on: false, reply: true, request: true, ledger: true, endpoint: '', at: 0 }; }
   }
 
   function writePrefs(patch) {
@@ -229,6 +233,16 @@
       if (!sub) return enable();
       var got = await rpc(RPC_PREFS, { p_endpoint: sub.endpoint });
       if (!got.ok || !got.result || got.result.this_device === false) return enable();
+      /* v1.2.211: ledger notices are now on by default. A subscription created before this
+         change and never touched (no stored local choice, raw.ledger undefined) picks the new
+         default up right here; a device whose owner chose OFF (raw.ledger === false) keeps it.
+         Deliberate choices are never overridden, and the write is the same setFlags path the
+         switch itself uses, so the server row and the screen stay in agreement. */
+      try {
+        var rawLedger;
+        try { rawLedger = JSON.parse(global.localStorage.getItem(PREF_KEY) || '{}').ledger; } catch (eRl) { rawLedger = undefined; }
+        if (rawLedger === undefined && got.result.ledger === false) await setFlags({ ledger: true });
+      } catch (eLh) {}
       return { ok: true, thisDevice: true };
     } catch (e) { return { skipped: true }; }
   }
@@ -251,7 +265,10 @@
       const response = await fetch(String(c.base).replace(/\/+$/, '') + SEND_PATH, {
         method: 'POST', cache: 'no-store',
         headers: { apikey: c.key, Authorization: 'Bearer ' + c.token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind: kind, id: id || null })
+        /* v1.2.211: name our own endpoint so the database can leave exactly the saving device
+           quiet while the same account's other devices still hear. The edge only ever uses it
+           as an exclusion against the caller's own rows, so nobody else can be muted. */
+        body: JSON.stringify({ kind: kind, id: id || null, endpoint: String(readPrefs().endpoint || '') })
       });
       const result = await response.json().catch(function () { return null; });
       if (!response.ok) lastSentAt[kind] = stamp;

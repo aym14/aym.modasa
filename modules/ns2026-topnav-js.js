@@ -1076,7 +1076,7 @@
          already holds records still fills the slot, which is how the first
          snapshot is meant to be created. */
       var nsSawLedger = false;
-      var rounds = 0, merged = null, localLast = null, verified = false;
+      var rounds = 0, merged = null, localLast = null, verified = false, wrote = false;
       while (rounds < 3) {
         rounds++;
         if (typeof nsPartyPortalOn === 'function' && nsPartyPortalOn()) throw new Error('Party portal sync stopped');
@@ -1122,6 +1122,7 @@
         }
         if (putRes && typeof putRes === 'object' && putRes.casVerified) {
           if (putRes.updatedAt) nsLastKnownCloudUpdatedAt = String(putRes.updatedAt);
+          wrote = true;
           verified = true;
           break;
         }
@@ -1135,6 +1136,7 @@
           continue;
         }
         if (check && check.updatedAt) nsLastKnownCloudUpdatedAt = String(check.updatedAt);
+        wrote = true;
         verified = true;
         break;
       }
@@ -1165,6 +1167,20 @@
       ok = true;
       /* v1.2.141: આ પુશ સફળ — હવે બાકી કંઈ નથી. */
       try { nsPendingClear(); } catch(eOk) {}
+      /* v1.2.211: હિસાબ ખરેખર ક્લાઉડમાં લખાયો (wrote) તો જ સૂચના — કંઈ ન બદલાયેલું
+         verify-પુશ ચૂપ રહે, એટલે 60-સેકન્ડ auto sync દર મિનિટે નોટિફિકેશન પાઠવતું નથી.
+         એન્ટ્રી એડ કે સુધારો સેવ થાય ત્યારે registry window.aymLastLedgerOp નોંધી રાખે છે,
+         એટલે ફોનની સૂચના કહી શકે કે નવી એન્ટ્રી ઉમેરાઈ કે સુધારો થયો (આંકડા ક્યારેય નહીં);
+         બીજા બધા ફેરફારો માટે સાદું 'ledger' જાય. સેવ-કરનાર ડિવાઇસ પોતે શાંત રહે છે
+         (પોતાનો endpoint DB માં બહાર રહે છે), એ જ એકાઉન્ટનાં બીજાં ડિવાઇસ અને
+         પાર્ટીનાં ડિવાઇસ સૂચના પામે છે. */
+      try {
+        if (wrote && (cloudCfg.provider || 'jsonbin') === 'supabase' && window.aymPushNotify && typeof window.aymPushNotify.send === 'function') {
+          var nsLedgerOp = String(window.aymLastLedgerOp || '');
+          window.aymLastLedgerOp = '';
+          window.aymPushNotify.send(nsLedgerOp === 'add' ? 'ledger_add' : nsLedgerOp === 'edit' ? 'ledger_edit' : 'ledger');
+        }
+      } catch (eLedger) {}
     } catch(e) {
       /* Party login cancels an older Admin sync quietly; it is not an error
          on the Party dashboard and must not arm another generic push. */
