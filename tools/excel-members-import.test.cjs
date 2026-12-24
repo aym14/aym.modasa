@@ -60,9 +60,9 @@ assert.equal(detectMemberHeader([['તારીખ', 'સભ્ય'], ['2026-10-
 
 /* markup wiring: the members-template button exists and is delegated */
 const html = fs.readFileSync('index.html', 'utf8');
-assert.match(html, /data-aym-click="e7b3d1a4"[^>]*>[\s\S]*?સભ્ય નમૂનો/, 'index.html must carry the members-template button');
+assert.match(html, /data-aym-click="7f9ea61d"[^>]*>[\s\S]*?સભ્ય નમૂનો/, 'index.html must carry the members-template button');
 const delegated = fs.readFileSync('modules/delegated-events-i18n.js', 'utf8');
-assert.match(delegated, /"e7b3d1a4": function \(event\) \{ window\.aymExcelMembersTemplate && window\.aymExcelMembersTemplate\(\) \}/,
+assert.match(delegated, /"7f9ea61d": function \(event\) \{ window\.aymExcelMembersTemplate\(\) \}/,
   'delegated events must map the members-template button');
 assert.match(html, /ફક્ત સભ્ય[\s\S]*?સભ્ય[\s\S]*?ઉમેરાશે/, 'import card copy explains members-only files');
 

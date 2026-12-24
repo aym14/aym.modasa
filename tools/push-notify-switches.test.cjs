@@ -74,15 +74,15 @@ function fakeKit() {
 
   /* ---------- Part B: markup, delegation and paint wiring ---------- */
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.match(html, /id="cloudPushRequest"[^>]*data-aym-change="b41d9c07"/, 'the request switch is in the markup with its change id');
-  assert.match(html, /id="cloudPushReply"[^>]*data-aym-change="c7e2a531"/, 'the reply switch is in the markup with its change id');
+  assert.match(html, /id="cloudPushRequest"[^>]*data-aym-change="633c1518"/, 'the request switch is in the markup with its change id');
+  assert.match(html, /id="cloudPushReply"[^>]*data-aym-change="74410fa9"/, 'the reply switch is in the markup with its change id');
   assert.match(html, /id="cloudPushRequest"[^>]*aria-label="[^"]+"/, 'the request switch has an accessible name');
   assert.match(html, /id="cloudPushReply"[^>]*aria-label="[^"]+"/, 'the reply switch has an accessible name');
   assert.match(html, /નવી વિનંતી કે અરજી[\s\S]{0,120}કોઈ નવી વિનંતી કે અરજી આવે ત્યારે/, 'the request switch copy says what it does');
 
   const delegated = fs.readFileSync('modules/delegated-events-i18n.js', 'utf8');
-  assert.match(delegated, /"b41d9c07": function \(event\) \{ window\.toggleCloudPushFlag && window\.toggleCloudPushFlag\('request', this\) \}/);
-  assert.match(delegated, /"c7e2a531": function \(event\) \{ window\.toggleCloudPushFlag && window\.toggleCloudPushFlag\('reply', this\) \}/);
+  assert.match(delegated, /"633c1518": function \(event\) \{ window\.toggleCloudPushFlag\('request', this\) \}/);
+  assert.match(delegated, /"74410fa9": function \(event\) \{ window\.toggleCloudPushFlag\('reply', this\) \}/);
 
   assert.match(topnav, /var reqBox = document\.getElementById\('cloudPushRequest'\)/);
   assert.match(topnav, /var repBox = document\.getElementById\('cloudPushReply'\)/);
