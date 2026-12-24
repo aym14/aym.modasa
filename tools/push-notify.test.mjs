@@ -83,12 +83,12 @@ function makeWorld(opts = {}) {
   const w = makeWorld();
   const internal = w.kit._internal;
   const fresh = internal.readPrefs();
-  assert.deepEqual(plain(fresh), { on: false, reply: true, request: true, ledger: false, endpoint: '', at: 0 }, 'a new device: nothing opted in, the two main notices on, ledger off');
+  assert.deepEqual(plain(fresh), { on: false, reply: true, request: true, ledger: true, endpoint: '', at: 0 }, 'a new device: nothing opted in, all three notices on (v1.2.211 ledger defaults on)');
   internal.writePrefs({ on: true, ledger: true });
   assert.equal(internal.readPrefs().on, true);
   assert.equal(internal.readPrefs().reply, true, 'an unrelated write must not flip another flag');
   assert.equal(w.store.get('aym_push_prefs_v1').includes('"ledger":true'), true);
-  console.log('PASS: defaults — reply/request on, ledger opt-in off, stored per device');
+  console.log('PASS: defaults — reply/request/ledger on (ledger defaults on since v1.2.211), stored per device');
 }
 
 /* ------------------------------------------------------------------ 2. enable() asks, then subscribes, then registers */
@@ -116,7 +116,7 @@ function makeWorld(opts = {}) {
   assert.equal(reg.body.p_auth.length, 22, 'and this one');
   assert.equal(reg.body.p_reply, true);
   assert.equal(reg.body.p_request, true);
-  assert.equal(reg.body.p_ledger, false);
+  assert.equal(reg.body.p_ledger, true, 'v1.2.211: ledger notices ride along enabled by default');
   assert.equal(reg.body.p_ua, 'Mozilla/5.0 (Test) AYM/1');
   assert.equal(w.kit.prefs().on, true);
   console.log('PASS: enable() asks permission, subscribes with the pinned VAPID key, and registers only endpoint + keys + flags');
@@ -179,13 +179,13 @@ console.log('PASS: setFlags reuses the endpoint, and defers quietly when there i
   assert.equal(sent.url, 'https://x.supabase.co/functions/v1/push-send');
   assert.equal(sent.method, 'POST');
   assert.equal(sent.headers.Authorization, 'Bearer tok-admin', 'the sender authenticates as the user, never with a privileged key');
-  assert.deepEqual(sent.body, { kind: 'new_request', id: null });
+  assert.deepEqual(sent.body, { kind: 'new_request', id: null, endpoint: '' }, 'v1.2.211: the device names its own endpoint (empty before a subscription exists) so the database can quiet exactly this device');
   const b = await w.kit.send('new_request');
   assert.deepEqual(plain(b), { skipped: 'cooldown' }, 'a second submission in the same window is one notice, not two');
   assert.equal(w.calls.fetch.length, 1);
   const c = await w.kit.send('reply', 'cccc0000-0000-4000-8000-00000000000a');
   assert.equal(c.ok, true, 'a different event is not blocked by another events cooldown');
-  assert.deepEqual(w.calls.fetch[1].body, { kind: 'reply', id: 'cccc0000-0000-4000-8000-00000000000a' }, 'the row id is what lets the database find the owner');
+  assert.deepEqual(w.calls.fetch[1].body, { kind: 'reply', id: 'cccc0000-0000-4000-8000-00000000000a', endpoint: '' }, 'the row id is what lets the database find the owner');
   const d = await w.kit.send('nonsense_kind');
   assert.equal(d.ok, true, 'an unknown kind is still just forwarded: the database is the one that refuses it');
   // the local switches stay off-triggers for other people:
@@ -377,7 +377,7 @@ const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'site/modules/ns2026
   const drain = bodyOf(tnSrc, 'async function nsBeatDrain(scope)', '\n  }');
   assert.ok(drain.includes("kit.alert('new_request'"), 'a Party beat chimes in the open tab');
   const push = bodyOf(html, 'LedgerFeatures.cloud.syncPushToCloud = async function', '\n};');
-  assert.ok(push.includes("window.aymPushNotify.send('ledger')"), 'a ledger save tells the other Admin devices');
+  assert.ok(push.includes("aymPushNotify.send(peLedgerOp === 'add' ? 'ledger_add' : peLedgerOp === 'edit' ? 'ledger_edit' : 'ledger')"), 'a ledger save tells the other Admin devices — with the add-vs-edit kind named (v1.2.211)');
   assert.ok(bodyOf(html, 'LedgerFeatures.cloud.toggleRealtimeSync = function', '\n};').includes('aymCloudPushPaint'), 'the existing switch still repaints, and the push rows ride on updateCloudUI');
   assert.ok(html.includes("if (typeof window.aymPushPaint === 'function') window.aymPushPaint()"), 'the rows are painted from the browser and the database, not from a guess');
 

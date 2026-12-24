@@ -144,7 +144,7 @@ assert.equal(r.status, 200);
 const body1 = await r.json();
 assert.deepEqual(body1, { ok: true, kind: 'new_request', recipients: 2, sent: 2, dead: 0, failed: 0, skipped: 0 });
 assert.equal(providerCalls.length, 2, 'one PUT per row the database returned');
-assert.deepEqual(rpcCalls[0].body, { p_kind: 'new_request', p_id: null }, 'the lookup is called with the event, nothing else');
+assert.deepEqual(rpcCalls[0].body, { p_kind: 'new_request', p_id: null, p_endpoint: null }, 'the lookup is called with the event and the sender-exclusion hint, nothing else');
 assert.equal(rpcCalls[0].headers.Authorization, 'Bearer ' + CALLER, 'the lookup runs as the caller, so auth.uid() is the caller');
 assert.match(rpcCalls[0].url, /\/rest\/v1\/rpc\/aym_push_recipients$/);
 assert.equal(failedCalls.length, 0, 'a delivered notice is not a failure');
@@ -157,7 +157,7 @@ r = await post({
   title: '₹ 99,99,999', body: '₹ 99,99,999', to: 'victim', organization_id: 'other-org',
 }, bearer);
 assert.equal(r.status, 200);
-assert.deepEqual(rpcCalls[0].body, { p_kind: 'new_request', p_id: null }, 'the body is not a channel for recipients or copy');
+assert.deepEqual(rpcCalls[0].body, { p_kind: 'new_request', p_id: null, p_endpoint: null }, 'the body is not a channel for recipients or copy');
 assert.equal(providerCalls.length, 2, 'still only the rows the database returned');
 assert.ok(!providerCalls.some((c) => c.url.includes('victim')), 'an endpoint named by the caller is never contacted');
 console.log('PASS: recipients, title and body all come from the database, never from the request');
@@ -224,6 +224,22 @@ for (const call of providerCalls) {
   assert.ok(text.length < 200);
 }
 console.log('PASS: the encrypted body decrypts to the fixed sentence, with no figure in it');
+/* ------------------------------------------------- 3b. the sender-exclusion endpoint (v1.2.211) */
+// the sender may name its own endpoint so the database can leave exactly the saving device
+// quiet: it reaches the lookup untouched when it looks like a url, and is dropped when it
+// does not. It is only ever an exclusion against the caller's own rows - the rows delivered
+// are still the ones the database returned.
+providerCalls.length = 0; rpcCalls.length = 0;
+r = await post({ kind: 'ledger_add', endpoint: 'https://push.test/self-ep' }, bearer);
+assert.equal(r.status, 200);
+assert.deepEqual(rpcCalls[0].body, { p_kind: 'ledger_add', p_id: null, p_endpoint: 'https://push.test/self-ep' },
+  'ledger_add is a valid kind and the endpoint hint rides along');
+providerCalls.length = 0; rpcCalls.length = 0;
+r = await post({ kind: 'ledger_edit', endpoint: 'http://insecure.test/ep' }, bearer);
+assert.equal(r.status, 200);
+assert.equal(rpcCalls[0].body.p_endpoint, null, 'a non-https endpoint is dropped, not forwarded');
+assert.deepEqual(rpcCalls[0].body, { p_kind: 'ledger_edit', p_id: null, p_endpoint: null });
+console.log('PASS: ledger_add / ledger_edit and the sender-exclusion endpoint behave');
 
 /* ---------------------------------------------------------------- 5. an oversized or junk row is refused, not half-sent */
 providerCalls.length = 0;
@@ -279,14 +295,14 @@ failedCalls.length = 0;
 resetRows(2);
 r = await post({ kind: 'reply', id: 'cccc0000-0000-4000-8000-00000000000a' }, bearer);
 assert.equal((await r.json()).sent, 2);
-assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'reply', p_id: 'cccc0000-0000-4000-8000-00000000000a' }, 'the row id is passed through so the database can find its owner');
+assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'reply', p_id: 'cccc0000-0000-4000-8000-00000000000a', p_endpoint: null }, 'the row id is passed through so the database can find its owner');
 r = await post({ kind: 'ledger' }, bearer);
-assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'ledger', p_id: null });
+assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'ledger', p_id: null, p_endpoint: null });
 r = await post({ kind: 'party_form_new', id: 'dddd0000-0000-4000-8000-00000000000b' }, bearer);
-assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'party_form_new', p_id: 'dddd0000-0000-4000-8000-00000000000b' },
+assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'party_form_new', p_id: 'dddd0000-0000-4000-8000-00000000000b', p_endpoint: null },
   'the submitted application names its own row, so the database can find its owner');
 r = await post({ kind: 'party_form_decision', id: 'eeee0000-0000-4000-8000-00000000000c' }, bearer);
-assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'party_form_decision', p_id: 'eeee0000-0000-4000-8000-00000000000c' },
+assert.deepEqual(rpcCalls[rpcCalls.length - 1].body, { p_kind: 'party_form_decision', p_id: 'eeee0000-0000-4000-8000-00000000000c', p_endpoint: null },
   'and a decision does the same');
 
 // the database refusing a caller (wrong role, other organization) is surfaced, not swallowed

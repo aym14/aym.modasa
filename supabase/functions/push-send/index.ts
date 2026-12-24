@@ -341,11 +341,18 @@ Deno.serve(async (request: Request) => {
   try { body = await request.json() as Dict; } catch (_) { return done({ error: 'bad_json' }, 400); }
   const kind = String(body.kind || '');
   /* every kind this app can ask for. A kind is an event, not a message: the copy and the
-     recipients both come from the database, so adding one here adds no text to the wire. */
-  const KINDS = ['new_request', 'reply', 'ledger', 'party_form_new', 'party_form_decision'];
+     recipients both come from the database, so adding one here adds no text to the wire.
+     v1.2.211: ledger_add and ledger_edit join the generic ledger kind, so a notice can say
+     whether a new entry was added or an existing one was corrected (never with figures). */
+  const KINDS = ['new_request', 'reply', 'ledger', 'ledger_add', 'ledger_edit', 'party_form_new', 'party_form_decision'];
   if (!KINDS.includes(kind)) return done({ error: 'bad_kind' }, 400);
   const rawId = String(body.id || '');
   const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(rawId) ? rawId : null;
+  /* v1.2.211: the sender may name its OWN endpoint, so the database can leave exactly the
+     saving device quiet while the same account's other devices still hear the change. It is
+     used only as an exclusion against the caller's own rows - a caller cannot mute anybody
+     else, and a device that sends nothing here keeps the old account-wide silence. */
+  const senderEndpoint = typeof body.endpoint === 'string' && body.endpoint.startsWith('https://') && body.endpoint.length <= 2048 ? body.endpoint : null;
   /* a kind that is about one row cannot name its recipients without that row */
   if (kind === 'reply' && !id) return done({ error: 'reply_needs_id' }, 400);
   if ((kind === 'party_form_new' || kind === 'party_form_decision') && !id) return done({ error: 'form_needs_id' }, 400);
@@ -361,6 +368,7 @@ Deno.serve(async (request: Request) => {
       body: JSON.stringify({
         p_kind: kind,
         p_id: (kind === 'reply' || kind === 'party_form_new' || kind === 'party_form_decision') ? id : null,
+        p_endpoint: senderEndpoint,
       }),
       cache: 'no-store',
     });
