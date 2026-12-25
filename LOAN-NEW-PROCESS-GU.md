@@ -264,9 +264,14 @@ status: active|closed|void, revision
   B19: collect વખતે form પર `slabId` + `planSnapshot`, booked record પર `slabId`
   સ્ટેમ્પ. `loan-fixpack-cleanup.test.cjs` PASS; page-runtime/core/module/entries/
   booking/apply-push regression PASS. B6 + B10 + B19 બંધ.
-- **સાતેય સ્ટેપ પૂરા (PR-1…PR-7).** બાકી: live Supabase પર migrations
-  `20261225130000/131000/132000` લાગુ કરવા (integration step), D2 penalty-cap
-  નિર્ણય (engine તૈયાર; snapshot હાલ cfg મુજબ — 0 = unlimited), અને અંતિમ
+- **સાતેય સ્ટેપ પૂરા (PR-1…PR-7).**
+- **Live migration ✅ (2026-12-25)**: ત્રણેય migration live Supabase પર લાગુ —
+  `20261225143345_aym_loan_cfg_portal_v2`, `20261225143401_aym_loan_submit_validation`,
+  `20261225143417_aym_gc_apply_and_mark_check` (repo files `20261225130000/131000/132000`
+  નો જ contents). લાગુ કરતાં પહેલાં ચકાસ્યું કે live client પણ `termsAccepted`
+  મોકલે છે એટલે server validation જૂની અરજીઓ સાથે compatible છે. Verification:
+  GC RPC હાજર, guard/mark/submit/portal definitions નવી, portal projection
+  માં `loanCfg` હાજર. બાકી: નવો frontend deploy (branch merge) + live
   end-to-end ચકાસણી (Party અરજી → Admin approve → booking → ચૂકવણી → રસીદ).
 - **D1/D2 અંતિમ નિર્ણયો લાગુ**: D1 = દંડ **આખા હપ્તા** પર (`loanCfg.penaltyBase='full'`
   default; booking snapshot એ જ stamp કરે છે — ₹999 ભર્યા હોય તો પણ ₹200 દંડ).
