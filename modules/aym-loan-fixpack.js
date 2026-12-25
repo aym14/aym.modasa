@@ -645,8 +645,7 @@
         if (!isFinite(v) || v < 0) return;
         var id = window.__aymModuleEditId;
         var r = id ? (recs() || []).find(function (x) { return x.id === id; }) : null;
-        if (r) r.penaltyPercent = v;
-        (recs() || []).forEach(function (x) { if (x && x.penaltyPercent == null) x.penaltyPercent = v; });
+        if (r) r.penaltyPercent = v; /* Step 7 (B6): only the edited record — one save never re-stamps every loan */
         persist();
       });
       wrap(AC, 'startEditModule', null, function (r, args) {

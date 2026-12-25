@@ -253,6 +253,20 @@ status: active|closed|void, revision
   યાદીનો "કુલ" ફક્ત **active booked** લોનનો (draft/pending/rejected/closed/void
   બાદ) (B18). `loan-void-tombstone.test.cjs` functional + wiring PASS; loan-core/
   page-runtime/booking/submit/GC/bridge/workflow regression PASS. B3 + B8 + B17 + B18 બંધ.
+- **Step 7 ✅**: Fixpack હાનિકારક wrap સફાઈ. B6: `saveModuleRecord` wrap હવે ફક્ત
+  સુધારેલ record નો penalty % બદલે છે — બાકી બધી લોન પર propagation loop હટાવ્યો
+  (દરેક લોનનો % તેની ruleSnapshot/booking stamp મુજબ જ સ્થિર). Pending-entry hack:
+  registry submit path પરથી Pending expense entry ની creation હટાવી — અરજી પૈસો
+  નથી; booking વખતે જ entry બને છે, જૂની stale Pending entry submit પર સાફ થાય છે
+  (fixpack legacy sweep ચાલુ). B10: `nextLoanComNo` registry માં જ persistent
+  never-reused counter (`fm_loan_com_seq_v1`) પર — ડિલીટ થયેલ નંબર ફરી નહીં.
+  B19: collect વખતે form પર `slabId` + `planSnapshot`, booked record પર `slabId`
+  સ્ટેમ્પ. `loan-fixpack-cleanup.test.cjs` PASS; page-runtime/core/module/entries/
+  booking/apply-push regression PASS. B6 + B10 + B19 બંધ.
+- **સાતેય સ્ટેપ પૂરા (PR-1…PR-7).** બાકી: live Supabase પર migrations
+  `20261225130000/131000/132000` લાગુ કરવા (integration step), D2 penalty-cap
+  નિર્ણય (engine તૈયાર; snapshot હાલ cfg મુજબ — 0 = unlimited), અને અંતિમ
+  end-to-end ચકાસણી (Party અરજી → Admin approve → booking → ચૂકવણી → રસીદ).
 
 ## 12. અંદાજ
 

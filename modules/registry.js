@@ -2385,10 +2385,16 @@ LedgerFeatures.loanForms.toggleLoanTerms = function (force) {
   body.classList.toggle('show', show);
   if (toggle) toggle.classList.toggle('open', show);
 };
+/* Step 7 (B10): persistent never-reused counter (the key the fixpack used),
+   so a deleted form number is never reissued on this device. */
 LedgerFeatures.loanForms.nextLoanComNo = function () {
+  let n = 0;
+  try { n = parseInt(localStorage.getItem('fm_loan_com_seq_v1') || '0', 10) || 0; } catch (e) {}
   const nums = loanForms.map(f => parseInt(String(f.comNo).replace(/\D/g, '')) || 0);
   const max = nums.length ? Math.max(...nums) : 0;
-  return 'AYM-' + String(max + 1).padStart(4, '0');
+  n = Math.max(n, max) + 1;
+  try { localStorage.setItem('fm_loan_com_seq_v1', String(n)); } catch (e) {}
+  return 'AYM-' + String(n).padStart(4, '0');
 };
 LedgerFeatures.loanForms.startNewLoanForm = function () {
   if (!canFillLoanForm()) return showToast('🔒');
@@ -2585,6 +2591,8 @@ LedgerFeatures.loanForms.collectLoanFormFromUI = function () {
   f.reason = get('lfReason');
   const plan = selectedLoanPlanIdx >= 0 && selectedLoanPlanIdx < LOAN_PLANS.length ? LOAN_PLANS[selectedLoanPlanIdx] : null;
   f.planIdx = selectedLoanPlanIdx;
+  f.slabId = plan ? (plan.slabId || f.slabId || '') : (f.slabId || '');
+  if (plan) f.planSnapshot = Object.assign({}, plan);
   f.amount = plan ? plan.amount : 0;
   f.fileCharge = plan ? plan.fileCharge : 0;
   f.fileFee = plan ? plan.fileCharge : 0;
@@ -2698,51 +2706,12 @@ LedgerFeatures.loanForms.submitLoanForm = function () {
     f.submittedByName = f.submittedByName || (currentSession ? currentSession.name : '');
   }
   if (!wasAccepted) {
+    /* Step 7: no ledger entry before booking — an application is not money.
+       A stale Pending entry left by older data is removed instead. */
     if (f.entryId) {
-      const ex = entries.find(e => e.id === f.entryId);
-      if (ex) {
-        ex.date = f.date;
-        ex.partyId = partyId;
-        ex.amount = f.amount;
-        ex.voucherNo = f.comNo;
-        ex.remarks = 'લોન ફોર્મ ' + f.comNo + ' · Pending';
-      } else {
-        const loanCat = ensureLoanCategory();
-        const entryId = uid();
-        entries.push({
-          id: entryId,
-          date: f.date,
-          partyId,
-          type: 'expense',
-          categoryId: loanCat.id,
-          amount: f.amount,
-          accountType: 'cash',
-          paymentMode: 'Cash',
-          voucherNo: f.comNo,
-          remarks: 'લોન ફોર્મ ' + f.comNo + ' · Pending',
-          loanFormId: f.id,
-          loanType: 'application'
-        });
-        f.entryId = entryId;
-      }
-    } else {
-      const loanCat = ensureLoanCategory();
-      const entryId = uid();
-      entries.push({
-        id: entryId,
-        date: f.date,
-        partyId,
-        type: 'expense',
-        categoryId: loanCat.id,
-        amount: f.amount,
-        accountType: 'cash',
-        paymentMode: 'Cash',
-        voucherNo: f.comNo,
-        remarks: 'લોન ફોર્મ ' + f.comNo + ' · Pending',
-        loanFormId: f.id,
-        loanType: 'application'
-      });
-      f.entryId = entryId;
+      const staleIdx = entries.findIndex(e => e.id === f.entryId && /Pending/i.test(String((e && e.remarks) || '')));
+      if (staleIdx >= 0) entries.splice(staleIdx, 1);
+      f.entryId = null;
     }
   } else if (f.moduleRecordId) {
     const rec = moduleRecords.find(r => r.id === f.moduleRecordId);
@@ -3088,7 +3057,8 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       bookingException: _bookingException || null,
       remarks: recRemarks,
       partyId: partyId,
-      moduleId: loanModule.id
+      moduleId: loanModule.id,
+      slabId: form.slabId || ''
     });
   } else {
     moduleRecords.push({
@@ -3112,6 +3082,7 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       engineVersion: 2,
       ruleSnapshot: _ruleSnapshot,
       bookingException: _bookingException || null,
+      slabId: form.slabId || '',
       loanFormId: form.id,
       loanComNo: form.comNo
     });
