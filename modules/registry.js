@@ -3723,8 +3723,7 @@ LedgerFeatures.identity.applyViewerMode = function () {
   }
   const navSettings = document.getElementById('navSettings');
   if (navSettings) navSettings.classList.add('is-hidden');
-  const navPr = document.getElementById('navPartyRequests');
-  if (navPr) navPr.classList.add('is-hidden');
+  ['navLoanApplications', 'navPartyInbox'].forEach(function (id) { var b = document.getElementById(id); if (b) b.classList.add('is-hidden'); });
   const newLoanBtn = document.getElementById('btnNewLoanForm');
   if (newLoanBtn) newLoanBtn.classList.remove('is-hidden');
   const fab = document.getElementById('fabAddEntry');
@@ -4276,8 +4275,7 @@ LedgerFeatures.identity.updateUserBadge = function () {
     navAvailable.classList.toggle('is-hidden', !showAvailable);
     if (!showAvailable && typeof currentView !== 'undefined' && currentView === 'availableGuarantors') switchView('home');
   }
-  const navPr = document.getElementById('navPartyRequests');
-  if (navPr) navPr.classList.toggle('is-hidden', !isAdm);
+  ['navLoanApplications', 'navPartyInbox'].forEach(function (id) { var b = document.getElementById(id); if (b) b.classList.toggle('is-hidden', !isAdm); });
 };
 LedgerFeatures.identity.updateAdminButtons = function () {
   const admin = isAdmin();
