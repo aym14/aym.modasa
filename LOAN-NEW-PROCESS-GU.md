@@ -271,8 +271,15 @@ status: active|closed|void, revision
   નો જ contents). લાગુ કરતાં પહેલાં ચકાસ્યું કે live client પણ `termsAccepted`
   મોકલે છે એટલે server validation જૂની અરજીઓ સાથે compatible છે. Verification:
   GC RPC હાજર, guard/mark/submit/portal definitions નવી, portal projection
-  માં `loanCfg` હાજર. બાકી: નવો frontend deploy (branch merge) + live
-  end-to-end ચકાસણી (Party અરજી → Admin approve → booking → ચૂકવણી → રસીદ).
+  માં `loanCfg` હાજર.
+- **Live E2E ✅ (2026-12-25)**: એક જ atomic rollback transaction માં આખો પ્રવાહ
+  live પર ચલાવ્યો — Party valid submit + idempotent retry (એક જ અરજી),
+  non-slab ₹9999 નકાર (22023), ચાલુ લોન ધરાવતા Party ને નકાર (23505),
+  Admin approve, entry sync થયા પહેલાં mark નકાર (22023) પછી mark સફળ,
+  GC generic mark 55000 બંધ, atomic GC apply એ બંને copies પર guarantors
+  ફરી લખ્યા + applied (બીજી વાર already), Party caller GC apply 42501 નકાર.
+  અંતે rollback — live counts યથાવત (orgs/forms/portal), શૂન્ય residue.
+  બાકી ફક્ત: નવો frontend deploy (branch merge) પછી browser click-through.
 - **D1/D2 અંતિમ નિર્ણયો લાગુ**: D1 = દંડ **આખા હપ્તા** પર (`loanCfg.penaltyBase='full'`
   default; booking snapshot એ જ stamp કરે છે — ₹999 ભર્યા હોય તો પણ ₹200 દંડ).
   D2 = cap **અમર્યાદિત** (cfg 0 = unlimited; snapshot એ જ semantics). Engine બંને
