@@ -7,3 +7,6 @@ supabase/.env
 # the glob and the rule silently stops matching).
 .tmp-*
 .DS_Store
+
+# Generated GitHub Pages tree (built by `npm run build:site` in CI; byte-identical to root sources)
+site/
