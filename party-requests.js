@@ -1285,11 +1285,12 @@
     input.setAttribute('aria-label', 'ફક્ત તમારો પાર્ટી રિપોર્ટ');
     input.placeholder = ownName || 'તમારો પાર્ટી રિપોર્ટ';
   }
-  async function showAdminInbox() {
-    var wrap = shell('પાર્ટીની ઓનલાઇન વિનંતીઓ'), content = wrap.querySelector('.aympr-content'); content.textContent = 'લોડ થાય છે…';
+  async function showAdminInbox(embeddedWrap) {
+    var wrap = embeddedWrap || shell('પાર્ટીની ઓનલાઇન વિનંતીઓ'), content = wrap.querySelector(embeddedWrap ? '.aympr-tab-body' : '.aympr-content'); content.textContent = 'લોડ થાય છે…';
     /* while this card is on the screen a new Party request must appear in it,
-       not behind it: the live tick re-renders whatever is open */
-    window.__aymprOpenScreen = showAdminInbox;
+       not behind it: the live tick re-renders whatever is open (in the tabs
+       screen the tab manager owns __aymprOpenScreen and re-renders this tab) */
+    if (!embeddedWrap) window.__aymprOpenScreen = showAdminInbox;
     /* looking at them is the acknowledgement: the badge was a count of waiting rows, not a debt */
     try { if (window.aymPushNotify) window.aymPushNotify.badge(0); } catch (_) {}
     try {
@@ -1378,7 +1379,7 @@
       head.innerHTML='<span><span class="dot"></span> 🧾 પાર્ટી તરફથી આવેલી ઓનલાઇન અરજી<span id="aymprLoanInboxCount"></span></span>';
       var right=document.createElement('div');right.className='header-actions-right';
       var openBtn=document.createElement('button');openBtn.type='button';openBtn.className='btn';openBtn.textContent='નિર્ણય કરો';
-      openBtn.onclick=function(){try{showAdminForms();}catch(_){}};
+      openBtn.onclick=function(){try{openAdminRequestInbox();}catch(_){}};
       var againBtn=document.createElement('button');againBtn.type='button';againBtn.className='btn';againBtn.textContent='🔄 તાજું કરો';
       againBtn.onclick=function(){var b=againBtn;b.disabled=true;paintPartyInboxCard(true).then(function(){b.disabled=false;},function(){b.disabled=false;});};
       right.appendChild(openBtn);right.appendChild(againBtn);head.appendChild(right);
@@ -1463,22 +1464,23 @@
     else label.textContent='બંધ — ટિક કરો';
   }
   function adminFormsChrome(wrap){
-    var content=wrap.querySelector('.aympr-content');
+    var content=wrap.querySelector('.aympr-tab-body')||wrap.querySelector('.aympr-content');
     if(!content)return;
+    /* re-renders (tab switches, live tick) replace the chrome instead of stacking it */
+    var oldBar=wrap.querySelector('#aymprFormsBar'); if(oldBar)oldBar.remove();
+    var oldPush=wrap.querySelector('#aymprFormsPush'); if(oldPush)oldPush.remove();
     var bar=document.createElement('div');
     bar.className='aympr-meta';bar.id='aymprFormsBar';
     bar.innerHTML='<span id="aymprFormsState">સર્વર તપાસાય છે…</span> '+
       '<button type="button" id="aymprFormsRefresh" class="aympr-secondary">🔄 તાજું કરો</button> '+
-      '<button type="button" id="aymprFormsMenu" class="aympr-secondary">⬅️ બીજા વિકલ્પો</button> '+
       '<label class="aympr-filter-toggle"><input type="checkbox" id="aymprFormsClosed"> રદ થયેલી પણ બતાવો</label>';
     content.parentNode.insertBefore(bar,content);
     var push=document.createElement('div');
     push.className='aympr-meta';push.id='aymprFormsPush';
     push.innerHTML='<label class="aympr-push-toggle"><input type="checkbox" id="aymprFormsPushOn"> 🔔 નવી અરજીની ફોન સૂચના <span id="aymprFormsPushState">…</span></label>';
     bar.parentNode.insertBefore(push,bar.nextSibling);
-    wrap.querySelector('#aymprFormsRefresh').onclick=function(){this.disabled=true;try{showAdminForms();}catch(_){this.disabled=false;}};
-    wrap.querySelector('#aymprFormsMenu').onclick=function(){try{openAdminRequestInbox(false);}catch(_){}};
-    wrap.querySelector('#aymprFormsClosed').onchange=function(){try{showAdminForms();}catch(_){}};
+    wrap.querySelector('#aymprFormsRefresh').onclick=function(){this.disabled=true;try{showAdminForms(wrap);}catch(_){this.disabled=false;}};
+    wrap.querySelector('#aymprFormsClosed').onchange=function(){try{showAdminForms(wrap);}catch(_){}};
     var on=wrap.querySelector('#aymprFormsPushOn');
     if(on)on.onchange=async function(){
       var box=on,label=wrap.querySelector('#aymprFormsPushState'),kit=pushKit();
@@ -1510,7 +1512,7 @@
         clearInterval(window.__aymprFormsTimer);window.__aymprFormsTimer=null;return;
       }
       if(document.hidden||adminFormsBusy())return;
-      try{showAdminForms();}catch(_){}
+      try{showAdminForms(wrap);}catch(_){}
     },45000);
   }
   function adminFormsBusy(){
@@ -1537,9 +1539,16 @@
     }
     content.appendChild(p);
   }
-  async function showAdminForms(){
-    var wrap=shell('પાર્ટીની લોન અને જામીનદાર અરજીઓ'),content=wrap.querySelector('.aympr-content');content.textContent='લોડ થાય છે…';
-    window.__aymprOpenScreen=showAdminForms;
+  /* after a booking the list behind must move on: re-render whatever screen
+     is open (tabs re-render their active tab); only open a fresh one when
+     nothing is on screen, exactly as the old bare calls did */
+  function refreshOpenAdminScreen(){
+    if(typeof window.__aymprOpenScreen==='function'){window.__aymprOpenScreen();return;}
+    showAdminForms();
+  }
+  async function showAdminForms(embeddedWrap){
+    var wrap=embeddedWrap||shell('પાર્ટીની લોન અને જામીનદાર અરજીઓ'),content=wrap.querySelector(embeddedWrap?'.aympr-tab-body':'.aympr-content');content.textContent='લોડ થાય છે…';
+    if(!embeddedWrap)window.__aymprOpenScreen=showAdminForms;
     adminFormsChrome(wrap);
     var state=await adminFormsState();
     paintAdminFormsState(state);
@@ -1711,10 +1720,10 @@
           : Promise.reject(new Error('જામીનદાર લાગુ કરવાનું સાધન તૈયાર નથી — પેજ ફરી ખોલો.'));
         Promise.resolve(applyCall).then(function () {
           if (typeof window.showToast === 'function') window.showToast('✅ જામીનદાર લેજરમાં લાગુ થયા — પાર્ટીને દેખાશે');
-          try { showAdminForms(); } catch (_) {}
+          try { refreshOpenAdminScreen(); } catch (_) {}
         }).catch(function (err) {
           if (typeof window.showToast === 'function') window.showToast('⚠️ ' + ((err && err.message) || 'જામીનદાર લાગુ ન થયા — ફરી પ્રયત્ન કરો'));
-          try { showAdminForms(); } catch (_) {}
+          try { refreshOpenAdminScreen(); } catch (_) {}
         });
       }, 150);
       return;
@@ -1737,10 +1746,10 @@
       if (entryId) {
         Promise.resolve(window.AYMPO.markPartyFormApplied(row.id, entryId)).then(function () {
           if (typeof window.showToast === 'function') window.showToast('✅ મંજૂર લોન લેજરમાં નાખી — પાર્ટીને દેખાશે');
-          try { showAdminForms(); } catch (_) {}
+          try { refreshOpenAdminScreen(); } catch (_) {}
         }).catch(function () {
           if (typeof window.showToast === 'function') window.showToast('⚠️ લેજરમાં નાખી પણ ક્લાઉડ પર નોંધ ન થઈ — “લેજરમાં નાખો” ફરી દબાવો');
-          try { showAdminForms(); } catch (_) {}
+          try { refreshOpenAdminScreen(); } catch (_) {}
         });
         return;
       }
@@ -1765,7 +1774,7 @@
           await window.AYMPO.markPartyFormApplied(row.id, known.entryId);
           if (typeof window.showToast === 'function') window.showToast('✅ લોન પહેલેથી લેજરમાં છે — ક્લાઉડ પર પણ નોંધાઈ');
           try { closeModal(); } catch (_) {}
-          try { showAdminForms(); } catch (_) {}
+          try { refreshOpenAdminScreen(); } catch (_) {}
           return;
         }
       }
@@ -1773,7 +1782,7 @@
       await window.AYMPO.markPartyFormApplied(row.id, booked.entryId);
       if (typeof window.showToast === 'function') window.showToast('✅ મંજૂર લોન લેજરમાં નાખી — પાર્ટીને દેખાશે');
       try { closeModal(); } catch (_) {}
-      try { showAdminForms(); } catch (_) {}
+      try { refreshOpenAdminScreen(); } catch (_) {}
     } catch (err) {
       if (btn) { btn.disabled = false; btn.textContent = label; }
       if (errorEl) { errorEl.classList.remove('aympr-feedback-success'); errorEl.textContent = (err && err.message) || 'લેજરમાં નાખી શકાયું નહીં.'; }
@@ -1942,19 +1951,50 @@
       }
     } catch (_) {}
   }
+  /* Option C: the hub menu is gone. One tabs screen serves both review
+     jobs — loan/guarantor forms (default tab, the one that must never be
+     missed) and normal requests — with the two rare setup actions (invite
+     link, reviewer rights) as small header buttons. Counts paint onto tab
+     badges. autoOpen is kept for the existing callers: the forms tab is
+     always the landing tab, so a waiting application opens its list, not a
+     menu, with any value of the flag. */
   async function openAdminRequestInbox(autoOpen){
-    var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>પાર્ટી તરફથી આવેલ અરજીઓ જુઓ અથવા નવી Party માટે રજિસ્ટ્રેશન લિંક બનાવો.</p><div class="aympr-actions aympr-actions-start"><button type="button" data-open-invite>નવી Party રજિસ્ટ્રેશન લિંક</button><button type="button" data-open-forms>લોન / જામીન ફોર્મ</button><button type="button" class="aympr-secondary" data-open-requests>સામાન્ય વિનંતીઓ</button><button type="button" class="aympr-secondary" data-open-reviewers>અરજી ચકાસવાની સત્તા</button></div>';wrap.querySelector('[data-open-invite]').onclick=createPartyInvite;wrap.querySelector('[data-open-forms]').onclick=showAdminForms;wrap.querySelector('[data-open-requests]').onclick=showAdminInbox;wrap.querySelector('[data-open-reviewers]').onclick=showReviewerAdmin;
-    /* a loan application waiting for a decision is the one thing an Admin must
-       not miss: the count is written on both buttons the moment this opens */
+    return showAdminTabs();
+  }
+  async function showAdminTabs(){
+    var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');
+    content.innerHTML='<div class="aympr-tabs" role="tablist" aria-label="પાર્ટી અરજીઓ">'+
+      '<button type="button" role="tab" data-tab="forms" class="aympr-tab"><i class="fas fa-file-lines" aria-hidden="true"></i> લોન / જામીન ફોર્મ<span class="aympr-tab-badge is-hidden" data-badge-forms></span></button>'+
+      '<button type="button" role="tab" data-tab="requests" class="aympr-tab"><i class="fas fa-comments" aria-hidden="true"></i> સામાન્ય વિનંતીઓ<span class="aympr-tab-badge is-hidden" data-badge-requests></span></button>'+
+      '<span class="aympr-tabs-spacer"></span>'+
+      '<button type="button" class="aympr-secondary aympr-tab-action" data-open-invite><i class="fas fa-link" aria-hidden="true"></i> નવી Party રજિસ્ટ્રેશન લિંક</button>'+
+      '<button type="button" class="aympr-secondary aympr-tab-action" data-open-reviewers><i class="fas fa-shield-halved" aria-hidden="true"></i> અરજી ચકાસવાની સત્તા</button>'+
+      '</div><div class="aympr-tab-body"></div>';
+    var active='forms';
+    function paintTabs(){
+      content.querySelectorAll('[data-tab]').forEach(function(btn){
+        var on=btn.getAttribute('data-tab')===active;
+        btn.classList.toggle('is-active',on);
+        btn.setAttribute('aria-selected',on?'true':'false');
+      });
+    }
+    function renderActive(){
+      paintTabs();
+      if(active==='requests')showAdminInbox(wrap);else showAdminForms(wrap);
+    }
+    content.querySelectorAll('[data-tab]').forEach(function(btn){btn.onclick=function(){active=btn.getAttribute('data-tab');renderActive();};});
+    content.querySelector('[data-open-invite]').onclick=createPartyInvite;
+    content.querySelector('[data-open-reviewers]').onclick=showReviewerAdmin;
+    /* the live tick re-renders the active tab, never a bare screen behind it */
+    window.__aymprOpenScreen=function(){renderActive();};
+    renderActive();
     try{
       var counts=window.AYMPO&&window.AYMPO.countAdminPartyInbox?await window.AYMPO.countAdminPartyInbox():null;
       if(counts){
-        var formsBtn=wrap.querySelector('[data-open-forms]'),reqBtn=wrap.querySelector('[data-open-requests]');
-        if(formsBtn&&counts.forms)formsBtn.textContent='લોન / જામીન ફોર્મ · '+counts.forms;
-        if(reqBtn&&counts.requests)reqBtn.textContent='સામાન્ય વિનંતીઓ · '+counts.requests;
-        /* an application waiting for a decision is the reason this screen exists:
-           the Admin should land on it, not on a menu that asks him to find it */
-        if(autoOpen!==false&&Number(counts.forms)>0){try{showAdminForms();}catch(_){}}
+        [['forms',counts.forms],['requests',counts.requests]].forEach(function(pair){
+          var badge=content.querySelector('[data-badge-'+pair[0]+']'),n=Number(pair[1])||0;
+          if(badge){badge.textContent=n>0?String(n):'';badge.classList.toggle('is-hidden',n<=0);}
+        });
       }
     }catch(_){}
   }

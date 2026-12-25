@@ -139,8 +139,11 @@ check('the admin list has a refresh button and a timer', () => {
 });
 
 check('a waiting application opens its list, not a menu', () => {
-  assert(/async function openAdminRequestInbox\(autoOpen\)/.test(requests), 'the inbox entry must know whether to auto open');
-  assert(/autoOpen!==false&&Number\(counts\.forms\)>0/.test(requests), 'the tile must open the list when something waits');
+  assert(/async function openAdminRequestInbox\(autoOpen\)/.test(requests), 'the inbox entry keeps its caller-facing name');
+  assert(/async function showAdminTabs\(\)/.test(requests), 'the hub menu is replaced by one tabs screen');
+  assert(/data-tab="forms"/.test(requests) && /data-tab="requests"/.test(requests), 'both review jobs are tabs, forms first');
+  assert(/var active='forms'/.test(requests), 'the forms tab is the landing tab, so a waiting application opens its list directly');
+  assert(!/aymprFormsMenu/.test(requests), 'no stale menu button back to a hub that no longer exists');
 });
 
 check('withdrawn applications stay one tick away', () => {

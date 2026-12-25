@@ -384,7 +384,7 @@ const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'site/modules/ns2026
   const req = fs.readFileSync(path.join(ROOT, 'site/party-requests.js'), 'utf8');
   assert.ok(bodyOf(req, 'async function showPartyMyStatus()', '\n  }').includes('mountPartyNotifySwitch(wrap)'), 'the Party switch lives on the card the notice is about');
   assert.ok(bodyOf(req, 'async function refreshAdminInboxCount()', '\n  }').includes('window.aymPushNotify.badge(pending + open)'), 'the waiting count goes on the icon');
-  assert.ok(bodyOf(req, 'async function showAdminInbox()', '\n  }').includes('window.aymPushNotify.badge(0)'), 'and comes off when the Admin looks at them');
+  assert.ok(bodyOf(req, 'async function showAdminInbox(embeddedWrap)', '\n  }').includes('window.aymPushNotify.badge(0)'), 'and comes off when the Admin looks at them');
 
   const sw = fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8');
   // The cache name must carry the CURRENT version, read from package.json, so a
