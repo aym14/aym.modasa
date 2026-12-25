@@ -800,6 +800,7 @@ LedgerFeatures.cloud.getCloudDataPayload = function () {
     loanForms,
     loanPlans: LOAN_PLANS,
     loanTerms: LOAN_TERMS,
+    loanCfg: LOAN_CFG,
     guarantorChangeForms,
     guarantorTerms: GC_TERMS,
     _meta: {
@@ -825,6 +826,13 @@ LedgerFeatures.cloud.applyCloudData = function (data) {
   if (data.loanForms && Array.isArray(data.loanForms)) loanForms = aymMergeById(loanForms, data.loanForms.filter(f => f && typeof f === 'object' && f.id));
   if (data.loanPlans && Array.isArray(data.loanPlans)) LOAN_PLANS = data.loanPlans.filter(p => p && typeof p === 'object');
   if (data.loanTerms && Array.isArray(data.loanTerms)) LOAN_TERMS = normalizeLoanTerms(data.loanTerms.filter(t => typeof t === 'string'));
+  if (data.loanCfg && typeof data.loanCfg === 'object') {
+    var _remoteCfgVer = Number(data.loanCfg.cfgVersion) || 0, _localCfgVer = Number(LOAN_CFG.cfgVersion) || 0;
+    if (_remoteCfgVer > _localCfgVer || (_remoteCfgVer === _localCfgVer && String(data.loanCfg.updatedAt || '') > String(LOAN_CFG.updatedAt || ''))) {
+      LOAN_CFG = Object.assign({}, DEFAULT_LOAN_CFG, data.loanCfg);
+      try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch (e) {}
+    }
+  }
   if (data.guarantorChangeForms && Array.isArray(data.guarantorChangeForms)) guarantorChangeForms = aymMergeById(guarantorChangeForms, data.guarantorChangeForms.filter(f => f && typeof f === 'object' && f.id));
   if (data.guarantorTerms && Array.isArray(data.guarantorTerms)) GC_TERMS = data.guarantorTerms.filter(t => typeof t === 'string');
   return true;
@@ -1770,6 +1778,7 @@ LedgerFeatures.cloud.cloudRestore = function () {
         guarantorChangeForms = obj.guarantorChangeForms || [];
         if (obj.loanPlans && Array.isArray(obj.loanPlans) && obj.loanPlans.length) LOAN_PLANS = obj.loanPlans;
         if (obj.loanTerms && Array.isArray(obj.loanTerms)) LOAN_TERMS = normalizeLoanTerms(obj.loanTerms);
+        if (obj.loanCfg && typeof obj.loanCfg === 'object') { LOAN_CFG = Object.assign({}, DEFAULT_LOAN_CFG, obj.loanCfg); try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch (e) {} }
         if (obj.guarantorTerms && Array.isArray(obj.guarantorTerms)) GC_TERMS = obj.guarantorTerms;
           if (persistAll() === false) throw new Error('Restore storage write failed');
           // The account/kind adapters swallow storage errors; verify their writes.
@@ -11435,7 +11444,7 @@ const AYM_LOAN_CFG_KEY = 'fm_loan_settings_v1';
 const DEFAULT_LOAN_CFG = {
   penaltyPercent: 20, dueDay: 10, cutoffDay: 15, assessDay: 11, graceDays: 0,
   penaltyCapMonths: 0, oneLoanPerMember: 1, minGuarantors: 2, reminders: 1,
-  reminderDays: 3, fileChargeCatId: '', excludePendingTotals: 1,
+  reminderDays: 3, fileChargeCatId: '', excludePendingTotals: 1, cfgVersion: 1, updatedAt: '',
   interestNote: 'ખાસ નોંધ: આ લોન દરમિયાન બંને પક્ષ તરફથી કોઈ પણ પ્રકારનું વ્યાજનું લેવળ-દેવળ થતું નથી.',
   formNote: 'નોંધ: શરૂઆતથી જોડાયેલ સભ્યએ જણાવ્યા પ્રમાણે જામીન આપવાના રહેશે. નવા સભ્યોએ કારોબારી મેમ્બર્સના જણાવ્યા અનુસાર જામીન આપવાના રહેશે તથા ૫૦,૦૦૦/- ની લોન માટે લોન લેનારની અને એક જામીનદારની સભ્ય ફી મળી કુલ રૂ. ૫૨,૦૦૦/- થવી જોઈએ.'
 };
@@ -11444,7 +11453,11 @@ let LOAN_CFG = (function(){
   catch(e){ return Object.assign({}, DEFAULT_LOAN_CFG); }
 })();
 function aymLoanCfg(){ return LOAN_CFG; }
-function aymLoanSaveCfg(){ try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch(e){} }
+function aymLoanSaveCfg(){
+  LOAN_CFG.cfgVersion = (Number(LOAN_CFG.cfgVersion) || 0) + 1;
+  LOAN_CFG.updatedAt = new Date().toISOString();
+  try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch(e){}
+}
 /* ફાઇલ ચાર્જની આવક એન્ટ્રી સંપૂર્ણ મેન્યુઅલ રાખવામાં આવી છે (ડબલ એન્ટ્રી અટકાવવા).
    જૂની સેવ થયેલી કોઈ એન્ટ્રીને હાથ લગાડ્યા વગર સલામત no-op રાખેલ છે. */
 window.aymSyncLoanFileChargeEntry = function(){

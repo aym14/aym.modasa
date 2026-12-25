@@ -190,9 +190,18 @@ status: active|closed|void, revision
 
 ## 12. અમલ પ્રગતિ (Step-by-Step)
 
-- **Step 1 ✅ (આ રાઉન્ડ)**: `modules/aym-loan-engine-v2.js` શુદ્ધ એન્જિન +
+- **Step 1 ✅**: `modules/aym-loan-engine-v2.js` શુદ્ધ એન્જિન +
   `tools/loan-engine-v2.test.cjs` (12 golden કેસ). B4 ના આંકડા: ₹1 બાકી પર
   જૂનો દંડ ₹200/attempt → નવો ₹0.20/attempt. જૂના એન્જિનને હાથ લગાડ્યો નથી.
+- **Step 2 ✅**: `loanCfg` (cfgVersion સહિત) cloud payloadમાં + version-merge
+  adoption + backup-restore adoption (registry.js); દરેક settings-save પર
+  `cfgVersion++` + `updatedAt`. નવી migration
+  `20261225130000_aym_loan_cfg_portal_v2.sql`: portal પ્રોજેક્શનમાં shared
+  `loanCfg` (whitelist) + own recordsમાં `waivers`/`penaltyWaived`.
+  `test:db` 46 migrations + 4 SQL tests green (નવો `loan-portal-cfg-v2.sql`),
+  `tools/loan-cfg-sync.test.cjs` PASS. **Live DB પર migration હજુ લાગુ નથી** —
+  deploy/integration stepમાં લાગશે. B1 (data-flow) + B2 બંધ; Party-UI માં
+  વપરાશ Step 3+ (engine wiring) માં આવશે.
 
 ## 12. અંદાજ
 
