@@ -359,7 +359,7 @@
 #settingsAccounts .acct-quick-head { display:flex; justify-content:space-between; align-items:center; padding:18px 20px; background:linear-gradient(110deg,#eff8f4,#f8fbfa); border-bottom:1px solid #e3eee9; }
 #settingsAccounts .acct-quick-head h2 { margin:3px 0; color:#153d35; font-size:1.15rem; }
 #settingsAccounts .acct-quick-head p { margin:0; color:#687d76; font-size:.78rem; }
-#settingsAccounts .acct-kicker,.aq-preview-label { text-transform:uppercase; letter-spacing:.09em; font-size:.64rem; font-weight:800; color:#0e7569; }
+.aq-preview-label { text-transform:uppercase; letter-spacing:.09em; font-size:.64rem; font-weight:800; color:#0e7569; }
 #settingsAccounts .acct-quick-mark { color:#fff; background:#0e7569; border-radius:12px; width:40px; height:40px; display:grid; place-items:center; font-size:1.45rem; }
 #settingsAccounts .acct-quick-grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr); gap:20px; padding:18px 20px; }
 #settingsAccounts .acct-quick-fields { min-width:0; }
