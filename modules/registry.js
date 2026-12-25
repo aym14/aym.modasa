@@ -7820,7 +7820,7 @@ LedgerFeatures.loanEngine.getRecordOutstanding = function (rec, asOf = todayStr(
 LedgerFeatures.loanEngine.getRecordTotalDue = function (rec, asOf = todayStr()) {
   return Math.round((getRecordOutstanding(rec, asOf) + calcRecordPenalty(rec, asOf).total) * 100) / 100;
 };
-LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) {
+LedgerFeatures.loanEngine._calcRecordPenaltyLegacy = function (rec, asOf = todayStr()) { /* Phase A: kept as fallback/audit; calcRecordPenalty below delegates to the single engine */
   const instCents = loanCents(rec.installmentAmount),
     principalCents = loanCents(rec.amount);
   const count = Number(rec.totalInstallments),
@@ -7979,6 +7979,67 @@ LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) 
   result.penaltyPaid = totalPenaltyPaid / 100;
   result.overdueAmount = overdueCents / 100;
   return result;
+};
+LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) {
+  /* Phase A (LOAN-STRUCTURE-DESIGN-GU.md): one engine. The pre-v2 calculation
+     now lives inside AYMLoanEngineV2 as allocation:'legacy' so existing loans
+     keep bit-identical amounts; this adapter only translates shapes (rupees
+     <-> paise, legacy waiver scalar -> waivers list, classified payments).
+     Current-cfg due/assess/grace/cap are passed through because the legacy
+     calculation always read them live; penalty % stays per-record. Any
+     engine refusal falls back to the preserved legacy body below. */
+  var _zero = { total: 0, accrued: 0, penaltyPaid: 0, schedule: [], overdueCount: 0, overdueAmount: 0, paidAmount: 0 };
+  try {
+    var _dates = getRecordDates(rec);
+    if (!parseLoanDate(_dates.first) || !parseLoanDate(asOf) || !loanCents(rec.installmentAmount) || !loanCents(rec.amount)) return _zero;
+    var _E = window.AYMLoanEngineV2;
+    if (!_E || typeof _E.calcLoan !== 'function') throw new Error('engine unavailable');
+    var _pays = getLoanPayments(rec, asOf).map(function (pp) {
+      return pp.paymentType === 'penalty'
+        ? { dateKey: pp.date, amountPaise: pp.cents, kind: 'penalty', installmentNum: pp.installmentNum, penaltyKey: pp.penaltyKey }
+        : { dateKey: pp.date, amountPaise: pp.cents, kind: 'principal' };
+    });
+    var _waivers = (Array.isArray(rec.waivers) && rec.waivers.length)
+      ? rec.waivers.map(function (w) { return { amountPaise: w.amountPaise != null ? Math.round(Number(w.amountPaise) || 0) : loanCents(w.amount) }; })
+      : (Number(rec.penaltyWaived) > 0 ? [{ amountPaise: loanCents(rec.penaltyWaived) }] : []);
+    var _cap = (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.penaltyCapMonths) : 0) || 0;
+    var _v = _E.calcLoan({
+      principalPaise: loanCents(rec.amount), installmentAmountPaise: loanCents(rec.installmentAmount),
+      installments: Number(rec.totalInstallments), firstDueKey: _dates.first, payments: _pays, waivers: _waivers
+    }, {
+      penaltyPercent: loanPenaltyPct(rec),
+      dueDay: (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.dueDay) || 10 : 10),
+      cutoffDay: (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.cutoffDay) || 15 : 15),
+      assessDay: (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.assessDay) || 11 : 11),
+      graceDays: (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.graceDays) || 0 : 0),
+      penaltyBase: 'full', penaltyCapAttempts: _cap > 0 ? _cap : null, allocation: 'legacy'
+    }, asOf);
+    if (!_v || !_v.ok) throw new Error('engine refused');
+    return {
+      total: _v.penaltyDuePaise / 100,
+      accrued: _v.accruedPaise / 100,
+      penaltyPaid: _v.penaltyPaidPaise / 100,
+      overdueCount: _v.overdueCount,
+      overdueAmount: _v.overdueAmountPaise / 100,
+      paidAmount: _v.paidAmountPaise / 100,
+      schedule: _v.schedule.map(function (r) {
+        return {
+          num: r.seq, sourceNum: r.sourceNum, attempt: r.attempt, penaltyKey: r.penaltyKey,
+          isExtension: r.isExtension, parentNum: r.parentNum, nextNum: r.nextNum,
+          dueStr: r.dueKey, amount: r.amountPaise / 100, baseAmount: r.originalAmountPaise / 100,
+          paid: r.allocatedPaise / 100,
+          paidOn: (r.paidOn || []).map(function (x) { return { date: x.dateKey, amount: x.amountPaise / 100 }; }),
+          missed: r.missedPaise / 100, carriedAmount: r.carriedPaise / 100,
+          wasMissed: r.wasMissed, assessmentDate: r.wasMissed ? r.assessKey : '',
+          installmentPenalty: r.installmentPenaltyPaise / 100, accrued: r.accruedPaise / 100,
+          penaltyPaid: r.penaltyPaidPaise / 100, penalty: r.penaltyDuePaise / 100,
+          isOverdue: r.isOverdue, isFuture: r.isFuture
+        };
+      })
+    };
+  } catch (e) {
+    return LedgerFeatures.loanEngine._calcRecordPenaltyLegacy(rec, asOf);
+  }
 };
 LedgerFeatures.loanEngine.findInstallmentPenaltyRow = function (pen, payment) {
   const key = payment.penaltyKey || `${Number(payment.installmentNum)}:0`;

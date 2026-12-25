@@ -89,6 +89,155 @@
     return { ok: true, amounts: amounts };
   }
 
+
+  /* Legacy allocation mode (Phase A of LOAN-STRUCTURE-DESIGN-GU.md): the
+     pre-v2 register calculation, ported faithfully so loans booked before
+     engineVersion 2 keep bit-identical amounts. Differences from FIFO mode:
+     a principal payment made on/before the due day is aimed at that month's
+     slot first (then FIFO), unpaid remainders become extensions discovered
+     in assessment order (due month = first + attempt index), penalty is on
+     the full original installment, generic penalty payments form a credit
+     pool applied in schedule order. Registry loans use this mode through
+     the calcRecordPenalty adapter; new v2 loans use FIFO above. */
+  function calcLegacy(input, rule, asOfKey, baseAmounts, firstDue) {
+    var penaltyPercent = Number(rule.penaltyPercent);
+    var dueDay = rule.dueDay, assessDay = rule.assessDay, graceDays = rule.graceDays || 0;
+    var capAttempts = (rule.penaltyCapAttempts === null || rule.penaltyCapAttempts === undefined) ? null : rule.penaltyCapAttempts;
+    var first = parseKey(firstDue);
+    if (!first) return fail('invalid_date');
+    function monthDateKey(offsetMonths, dayNum) {
+      var total = (first.y * 12 + (first.m - 1)) + offsetMonths;
+      var y = Math.floor(total / 12), m = (total % 12) + 1;
+      return addDaysKey(keyOf(y, m, 1), dayNum - 1);
+    }
+    var slotDueDay = Math.min(28, Math.max(1, dueDay));
+    var principalPayments = [], targetedPaid = {}, genericPenaltyCents = 0, paidAmountPaise = 0;
+    var rawPayments = Array.isArray(input.payments) ? input.payments : [];
+    for (var pi = 0; pi < rawPayments.length; pi++) {
+      var pay = rawPayments[pi];
+      if (!pay || !isInt(pay.amountPaise) || pay.amountPaise <= 0 || !isValidKey(pay.dateKey)) return fail('invalid_payment');
+      if (pay.dateKey > asOfKey) continue;
+      paidAmountPaise += pay.amountPaise;
+      if (pay.kind === 'penalty') {
+        /* Faithful to legacy: only installmentNum === 0 with no key joins the
+           generic credit pool; a missing installmentNum keys to "NaN:0" and
+           never matches a row (the old behaviour, preserved on purpose). */
+        if (pay.installmentNum === 0 && !pay.penaltyKey) genericPenaltyCents += pay.amountPaise;
+        else {
+          var pKey = pay.penaltyKey || (pay.installmentNum + ':0');
+          targetedPaid[pKey] = (targetedPaid[pKey] || 0) + pay.amountPaise;
+        }
+      } else {
+        principalPayments.push({ dateKey: pay.dateKey, amountPaise: pay.amountPaise, order: pi });
+      }
+    }
+    principalPayments.sort(function (a, b) { return a.dateKey < b.dateKey ? -1 : a.dateKey > b.dateKey ? 1 : a.order - b.order; });
+    var totalPrincipalCents = principalPayments.reduce(function (sum, pp) { return sum + pp.amountPaise; }, 0);
+    var penaltyCredit = Math.max(0, totalPrincipalCents - input.principalPaise) + genericPenaltyCents;
+    var waivedTotal = 0;
+    var waivers = Array.isArray(input.waivers) ? input.waivers : [];
+    for (var wi = 0; wi < waivers.length; wi++) {
+      if (!waivers[wi] || !isInt(waivers[wi].amountPaise) || waivers[wi].amountPaise < 0) return fail('invalid_waiver');
+      waivedTotal += waivers[wi].amountPaise;
+    }
+    var count = baseAmounts.length;
+    var attempts = baseAmounts.map(function (amount, idx) {
+      return { sourceNum: idx + 1, attempt: 0, originalAmount: amount, amount: amount, paidBefore: 0, parentNum: null, wasMissed: false, paidByDue: 0, nextNum: null };
+    });
+    var principalPaid = baseAmounts.map(function () { return 0; });
+    var allocationsBySource = {};
+    function applyPrincipalPayment(payment) {
+      var remaining = payment.amountPaise;
+      function payRoot(sourceNum) {
+        var idx = sourceNum - 1;
+        var amount = Math.min(remaining, attempts[idx].originalAmount - principalPaid[idx]);
+        if (amount <= 0) return;
+        principalPaid[idx] += amount;
+        remaining -= amount;
+        if (!allocationsBySource[sourceNum]) allocationsBySource[sourceNum] = [];
+        allocationsBySource[sourceNum].push({ dateKey: payment.dateKey, amountPaise: amount });
+      }
+      var pd = parseKey(payment.dateKey);
+      var slot = (pd.y - first.y) * 12 + (pd.m - first.m);
+      if (pd.d <= slotDueDay && slot >= 0 && attempts[slot]) payRoot(attempts[slot].sourceNum);
+      for (var sourceNum = 1; sourceNum <= count && remaining > 0; sourceNum++) payRoot(sourceNum);
+    }
+    var paymentIndex = 0;
+    for (var i = 0; i < attempts.length; i++) {
+      var a = attempts[i];
+      var assessmentStr = monthDateKey(i, assessDay + graceDays);
+      if (assessmentStr > asOfKey) break;
+      while (paymentIndex < principalPayments.length && principalPayments[paymentIndex].dateKey < assessmentStr) {
+        applyPrincipalPayment(principalPayments[paymentIndex++]);
+      }
+      a.paidByDue = Math.min(a.amount, Math.max(0, principalPaid[a.sourceNum - 1] - a.paidBefore));
+      a.wasMissed = a.amount > a.paidByDue;
+      var penalized = capAttempts === null || a.attempt < capAttempts;
+      if (a.wasMissed && penalized) {
+        a.nextNum = attempts.length + 1;
+        attempts.push({ sourceNum: a.sourceNum, attempt: a.attempt + 1, originalAmount: a.originalAmount, amount: a.amount - a.paidByDue, paidBefore: principalPaid[a.sourceNum - 1], parentNum: i + 1, wasMissed: false, paidByDue: 0, nextNum: null });
+      }
+    }
+    while (paymentIndex < principalPayments.length) applyPrincipalPayment(principalPayments[paymentIndex++]);
+
+    var schedule = [], totalPenalty = 0, totalAccrued = 0, totalPenaltyPaid = 0, overdueCount = 0, overdueCents = 0;
+    for (var si = 0; si < attempts.length; si++) {
+      var att = attempts[si];
+      var dueKey = monthDateKey(si, dueDay);
+      var assessKey = monthDateKey(si, assessDay + graceDays);
+      var principalPaidNow = principalPaid[att.sourceNum - 1];
+      var wasMissed = !!att.wasMissed;
+      var paid = wasMissed ? att.paidByDue : Math.min(att.amount, Math.max(0, principalPaidNow - att.paidBefore));
+      var carriedAmount = wasMissed ? att.amount - paid : 0;
+      var paymentStart = att.paidBefore || 0, paymentEnd = paymentStart + paid;
+      var paidOn = [], allocationOffset = 0;
+      var allocs = allocationsBySource[att.sourceNum] || [];
+      for (var ai = 0; ai < allocs.length; ai++) {
+        var allocationEnd = allocationOffset + allocs[ai].amountPaise;
+        var cents = Math.max(0, Math.min(paymentEnd, allocationEnd) - Math.max(paymentStart, allocationOffset));
+        if (cents) {
+          var existing = null;
+          for (var oj = 0; oj < paidOn.length; oj++) if (paidOn[oj].dateKey === allocs[ai].dateKey) { existing = paidOn[oj]; break; }
+          if (existing) existing.amountPaise += cents; else paidOn.push({ dateKey: allocs[ai].dateKey, amountPaise: cents });
+        }
+        allocationOffset = allocationEnd;
+      }
+      var penaltyKey = att.sourceNum + ':' + att.attempt;
+      var installmentPenalty = roundHalfUp(att.originalAmount * penaltyPercent / 100);
+      var accrued = wasMissed ? installmentPenalty : 0;
+      var explicitPaid = Math.min(accrued, targetedPaid[penaltyKey] || 0);
+      var automaticPaid = Math.min(accrued - explicitPaid, penaltyCredit);
+      var penaltyPaid = explicitPaid + automaticPaid;
+      penaltyCredit -= automaticPaid;
+      totalAccrued += accrued;
+      totalPenaltyPaid += penaltyPaid;
+      totalPenalty += accrued - penaltyPaid;
+      var isOverdueRow = wasMissed && principalPaidNow < att.originalAmount;
+      if (att.attempt === 0 && assessKey <= asOfKey && principalPaidNow < att.originalAmount) {
+        overdueCount++;
+        overdueCents += att.originalAmount - principalPaidNow;
+      }
+      schedule.push({
+        seq: si + 1, sourceNum: att.sourceNum, attempt: att.attempt, penaltyKey: penaltyKey, key: penaltyKey,
+        isExtension: att.attempt > 0, parentNum: att.parentNum, nextNum: att.nextNum || null,
+        dueKey: dueKey, assessKey: assessKey,
+        amountPaise: att.amount, originalAmountPaise: att.originalAmount, allocatedPaise: paid,
+        paidOn: paidOn, missedPaise: wasMissed ? 0 : att.amount - paid, carriedPaise: carriedAmount,
+        wasMissed: wasMissed, installmentPenaltyPaise: installmentPenalty,
+        accruedPaise: accrued, penaltyPaidPaise: penaltyPaid, penaltyDuePaise: accrued - penaltyPaid,
+        isOverdue: isOverdueRow, isFuture: dueKey > asOfKey
+      });
+    }
+    return {
+      ok: true, legacy: true, schedule: schedule,
+      accruedPaise: totalAccrued, penaltyPaidPaise: totalPenaltyPaid,
+      penaltyDueBeforeWaiverPaise: totalPenalty, waivedPaise: waivedTotal,
+      penaltyDuePaise: Math.max(0, totalPenalty - waivedTotal),
+      overdueCount: overdueCount, overdueAmountPaise: overdueCents,
+      paidAmountPaise: paidAmountPaise
+    };
+  }
+
   function calcLoan(input, rule, asOfKey) {
     if (!input || !rule || !isValidKey(asOfKey)) return fail('invalid_input');
     var built = buildBaseAmounts(input.principalPaise, input.installmentAmountPaise, input.installments);
@@ -104,6 +253,7 @@
 
     var firstDue = input.firstDueKey || firstDueKey(input.loanDateKey, cutoffDay, dueDay);
     if (!isValidKey(firstDue)) return fail('invalid_date');
+    if (rule.allocation === 'legacy') return calcLegacy(input, rule, asOfKey, built.amounts, firstDue);
 
     var payments = Array.isArray(input.payments) ? input.payments : [];
     var waivers = Array.isArray(input.waivers) ? input.waivers : [];
