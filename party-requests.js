@@ -1701,6 +1701,24 @@
      ledger cannot book it (no matching slab, or the ledger is not open yet) the
      old, safe road stays: open the prefilled form for the Admin to finish. */
   function openLedgerAfterApproval(row, status) {
+    /* Step 5: approving a guarantor change now applies it in the same flow —
+       one server transaction rewrites the ledger guarantors and marks the
+       form (loan applications keep the booking path below). */
+    if (row && row.form_type === 'guarantor_change' && status === 'approved') {
+      setTimeout(function () {
+        var applyCall = (window.AYMPO && typeof window.AYMPO.applyGuarantorChange === 'function')
+          ? window.AYMPO.applyGuarantorChange(row.id)
+          : Promise.reject(new Error('જામીનદાર લાગુ કરવાનું સાધન તૈયાર નથી — પેજ ફરી ખોલો.'));
+        Promise.resolve(applyCall).then(function () {
+          if (typeof window.showToast === 'function') window.showToast('✅ જામીનદાર લેજરમાં લાગુ થયા — પાર્ટીને દેખાશે');
+          try { showAdminForms(); } catch (_) {}
+        }).catch(function (err) {
+          if (typeof window.showToast === 'function') window.showToast('⚠️ ' + ((err && err.message) || 'જામીનદાર લાગુ ન થયા — ફરી પ્રયત્ન કરો'));
+          try { showAdminForms(); } catch (_) {}
+        });
+      }, 150);
+      return;
+    }
     if (!row || row.form_type !== 'loan_application' || status !== 'approved') return;
     setTimeout(function () {
       try { closeModal(); } catch (_) {}

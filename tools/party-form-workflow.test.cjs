@@ -171,7 +171,7 @@ check('a decision cannot be walked back from a stale card', () => {
     'the allowed moves are not read from the one table');
   const core = html.slice(html.indexOf('var MOVES = {'), html.indexOf('var FINAL ='));
   assert(/pending:\s*\['reviewing',\s*'approved',\s*'rejected'\]/.test(core), 'a new application offers no first move');
-  assert(/reviewing:\s*\['approved',\s*'rejected'\]/.test(core), 'a reviewed application cannot be approved');
+  assert(/reviewing:\s*\['pending',\s*'approved',\s*'rejected'\]/.test(core), 'a reviewed application cannot be approved'); // Step 5: matches the server transition guard
   assert(/approved:\s*\[\]/.test(core), 'an approved application must offer no further move');
   assert(/var FINAL = \['approved', 'rejected', 'withdrawn'\]/.test(html), 'the closed states are not named');
   assert(/function formStatusOptions\(status\)/.test(requests), 'the select is not built from them');

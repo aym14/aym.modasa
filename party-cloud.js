@@ -48,6 +48,9 @@
     [/guarantor count does not match/i, 'આ સ્લેબ માટે જરૂરી જામીનદારની સંખ્યા પૂરી ભરો.'],
     [/loan terms are not accepted/i, 'લોનની શરતો વાંચીને સ્વીકારો પછી મોકલો.'],
     [/already have an active loan/i, 'તમારી ચાલુ લોન બાકી છે — પહેલાં તે પૂરી કરો, પછી નવી અરજી થશે.'],
+    [/guarantor list changed/i, 'જામીનદાર યાદી બદલાઈ ગઈ છે — તાજી લોન વિગત જોઈ ફરી ચેક કરો.'],
+    [/new guarantor does not match/i, 'નવો જામીનદાર સભ્ય યાદીમાં મળતો નથી — નામ બરાબર લખો.'],
+    [/entry not found in the snapshot/i, 'એન્ટ્રી હજુ ક્લાઉડ પર પહોંચી નથી — થોડી વાર પછી “લેજરમાં નાખો” ફરી દબાવો.'],
     [/at least one guarantor/i, 'ઓછામાં ઓછો એક જામીનદાર જરૂરી છે.'],
     [/invalid guarantor details/i, 'જામીનદારની વિગતો ખોટી છે — ૧ કે ૨ જામીનદાર, નામ ૨ થી ૧૬૦ અક્ષર.'],
     [/loan application has missing or invalid/i, 'લોન અરજીની વિગતો અધૂરી કે ખોટી છે — રકમ, હેતુ, મોબાઇલ અને જામીનદાર તપાસો.'],
@@ -785,6 +788,17 @@
     /* After the Admin's ledger has accepted an approved application, one call says so.
        Admin-only and idempotent on the server: the same application tapped twice, or a
        retried request, reads the first mark back instead of posting a second loan. */
+    /* Step 5: applying an approved guarantor change is one server transaction
+       (snapshot guarantors rewritten + form marked), never a local-only edit. */
+    api.applyGuarantorChange=async function(formId){
+      if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
+      var auth=await window.supabaseEnsureAdmin(),cfg=config();
+      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_apply_guarantor_change',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId,p_form_id:String(formId||'')})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok)throw new Error(friendly(result&&result.message||('Could not apply the guarantor change ('+response.status+').')));
+      broadcastChange('admin_gc_applied');
+      return result||{ok:true};
+    };
     api.markPartyFormApplied=async function(formId,entryId){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();

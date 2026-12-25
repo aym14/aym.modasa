@@ -11746,7 +11746,7 @@ window.AYMLoanCore = (function () {
   /* લેજરના લોન ફોર્મની સ્થિતિ — અલગ શબ્દો, પણ એ જ ઢાંચામાં */
   var LEDGER_LABEL = { draft: 'ડ્રાફ્ટ', pending: 'મંજૂરી બાકી', accepted: 'ચાલુ', rejected: 'નામંજૂર' };
   /* એડમિન આગળ કઈ સ્થિતિમાં જ લઈ જઈ શકે — બાકીની બધી ચાલ બંધ */
-  var MOVES = { pending: ['reviewing', 'approved', 'rejected'], reviewing: ['approved', 'rejected'], approved: [], rejected: [], withdrawn: [] };
+  var MOVES = { pending: ['reviewing', 'approved', 'rejected'], reviewing: ['pending', 'approved', 'rejected'], approved: [], rejected: [], withdrawn: [] };
   /* નિર્ણય પછી કંઈ બદલાતું નથી */
   var FINAL = ['approved', 'rejected', 'withdrawn'];
   /* અરજીથી લોન સુધીની એક જ સીડી */

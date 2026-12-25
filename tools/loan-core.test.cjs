@@ -137,7 +137,7 @@ check('an accepted loan with payments reads as running, and a paid one as closed
 
 check('a final decision offers no further move', () => {
   assert(core.movesFor('pending').join(',') === 'reviewing,approved,rejected', 'a new application lost a move');
-  assert(core.movesFor('reviewing').join(',') === 'approved,rejected', 'a reviewed application lost a move');
+  assert(core.movesFor('reviewing').join(',') === 'pending,approved,rejected', 'a reviewed application lost a move'); // Step 5: matches the server transition guard (reviewing may go back to pending)
   for (const status of ['approved', 'rejected', 'withdrawn']) {
     assert(core.movesFor(status).length === 0, status + ' still offers a move');
     assert(core.isFinal(status), status + ' is not named final');

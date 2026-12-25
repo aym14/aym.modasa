@@ -223,6 +223,19 @@ status: active|closed|void, revision
   unlimited તરીકે સ્ટેમ્પ કરે છે (આજની વર્તણૂક જાળવાય). નવો
   `loan-booking-core.test.cjs`; loan-page/bridge/apply-push/module-page
   regression PASS. B11 (booking-સ્તર) + B12 + B21 બંધ.
+- **Step 5 ✅**: ક્લાઉડ જામીન-ફેરફાર atomic apply — નવી migration
+  `20261225132000_aym_gc_apply_and_mark_check.sql`: RPC
+  `aym_apply_guarantor_change` (Admin-only; snapshot lock; એક record + એક form,
+  replacement-count, stale-name, exactly-one-member resolve, borrower/duplicate
+  ચેક; બંને copies પર guarantors ફરી લખીને form applied — એક જ transaction).
+  060008 guard trigger હવે ફક્ત `aym.internal_gc_apply='1'` setting પર છૂટ આપે
+  છે; સામાન્ય mark RPC guarantor_change પર 55000 થી fail-closed રહે છે.
+  `aym_mark_party_form_applied` હવે snapshot માં entry હોવું ચેક કરે છે
+  (push પહેલાં mark = 22023, repair-tap પછી સફળ). Client: Admin GC approve કરે
+  એટલે એ જ flow માં `AYMPO.applyGuarantorChange` ચાલે છે. AYMLoanCore MOVES માં
+  `reviewing→pending` ઉમેર્યું (server guard સાથે એક યાદી; બે ટેસ્ટ expectation
+  aligned). `test:db` 48 migrations + 6 SQL tests green (નવો
+  `loan-gc-apply.sql`). B9 + B16 + B20 બંધ.
 
 ## 12. અંદાજ
 
