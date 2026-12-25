@@ -171,7 +171,7 @@ check('a decision cannot be walked back from a stale card', () => {
     'the allowed moves are not read from the one table');
   const core = html.slice(html.indexOf('var MOVES = {'), html.indexOf('var FINAL ='));
   assert(/pending:\s*\['reviewing',\s*'approved',\s*'rejected'\]/.test(core), 'a new application offers no first move');
-  assert(/reviewing:\s*\['approved',\s*'rejected'\]/.test(core), 'a reviewed application cannot be approved');
+  assert(/reviewing:\s*\['pending',\s*'approved',\s*'rejected'\]/.test(core), 'a reviewed application cannot be approved'); // Step 5: matches the server transition guard
   assert(/approved:\s*\[\]/.test(core), 'an approved application must offer no further move');
   assert(/var FINAL = \['approved', 'rejected', 'withdrawn'\]/.test(html), 'the closed states are not named');
   assert(/function formStatusOptions\(status\)/.test(requests), 'the select is not built from them');
@@ -202,7 +202,14 @@ check('the applied migration is never rewritten — later work rides in a new fi
   assert(digest === 'd0604441bf44273a8beb002c4baf21615ff11ae809b989d1d5357ca05faa2bdd',
     'the applied workflow migration was edited — put the change in a new migration instead (' + digest + ')');
   const later = sqlFiles.filter((f) => f > workflowFile[0]);
+  /* Loan redesign Step 3 (LOAN-NEW-PROCESS-GU.md, user-approved) is the one
+     reviewed rewrite of aym_submit_party_form: server-side slab/count/terms/
+     active-loan validation + idempotent retry, guarded by
+     supabase/tests/loan-submit-validation.sql. Any OTHER later rewrite still
+     fails this guard. */
+  const reviewedRewrites = new Set(['20261225131000_aym_loan_submit_validation.sql']);
   for (const name of later) {
+    if (reviewedRewrites.has(name)) continue;
     const text = read('supabase/migrations/' + name);
     assert(!/create or replace function public\.aym_submit_party_form\(/.test(text),
       name + ' rewrites aym_submit_party_form — that belongs in its own reviewed change');

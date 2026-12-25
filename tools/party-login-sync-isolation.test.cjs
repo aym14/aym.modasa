@@ -760,7 +760,8 @@ async function verifySmsHandoffTransaction(html) {
       session: 'fm_session_v1', messages: 'fm_messages_v1', loginHistory: 'fm_login_history_v1',
       moduleRecords: 'fm_module_records_v1', customModules: 'fm_custom_modules_v2', accounts: 'fm_accounts_v1',
       loanForms: 'fm_loan_forms_v1', loanPlans: 'fm_loan_plans_v1', loanTerms: 'fm_loan_terms_v1',
-      guarantorChangeForms: 'fm_guarantor_change_forms_v1', guarantorTerms: 'fm_guarantor_terms_v1'
+      guarantorChangeForms: 'fm_guarantor_change_forms_v1', guarantorTerms: 'fm_guarantor_terms_v1',
+      loanTombstones: 'fm_loan_tombstones_v1'
     };
     const state = {
       currentSession: null,
@@ -768,7 +769,7 @@ async function verifySmsHandoffTransaction(html) {
       parties: [{ id: 'p1', name: 'Local Party', mobile: '9876543210', email: 'old@example.com' }],
       loginHistory: [], entries: [], messages: [], categories: [{ id: 'category-before', name: 'Before', type: 'income' }],
       logoSettings: { title: 'Before', image: null }, reportColSettings: { date: true },
-      moduleRecords: [], customModules: [], loanForms: [], guarantorChangeForms: [],
+      moduleRecords: [], customModules: [], loanForms: [], guarantorChangeForms: [], loanTombstones: [],
       LOAN_PLANS: [], LOAN_TERMS: [], GC_TERMS: [],
       activeFilters: { partyName: 'Before filter', categories: new Set(['category-before']), accountType: 'all' }
     };
@@ -778,7 +779,7 @@ async function verifySmsHandoffTransaction(html) {
       reportCols: 'reportColSettings', users: 'users', messages: 'messages', loginHistory: 'loginHistory',
       moduleRecords: 'moduleRecords', customModules: 'customModules', loanForms: 'loanForms',
       loanPlans: 'LOAN_PLANS', loanTerms: 'LOAN_TERMS', guarantorChangeForms: 'guarantorChangeForms',
-      guarantorTerms: 'GC_TERMS'
+      guarantorTerms: 'GC_TERMS', loanTombstones: 'loanTombstones'
     };
     Object.keys(runtimeKeyNames).forEach(name => local.data.set(storageKeys[name], JSON.stringify(state[runtimeKeyNames[name]])));
     local.data.set(storageKeys.session, 'null');

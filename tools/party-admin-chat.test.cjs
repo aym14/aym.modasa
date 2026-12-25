@@ -221,7 +221,7 @@ check('દરેક ના પાડવાનું કારણ ગુજરા
 
 check('લોન/જામીન અરજી પહેલાં જ ચકાસાય — સર્વર સુધી ખોટી અરજી ન જાય', () => {
   assert(/loanDigits\.length < 10 \|\| loanDigits\.length > 13/.test(requests), 'a 10 digit mobile, checked here');
-  assert(/loanGuarantors\.length < 1/.test(requests) && /loanGuarantors\.length > 2/.test(requests), 'one or two guarantors, checked here');
+  assert(/loanGuarantors\.length !== requiredGuarantors/.test(requests), 'guarantor count must match the slab, checked here');
   assert(/payload\.purpose\.length > 500/.test(requests), 'reason length is checked here too');
   assert(/if \(text\.length < 2\)/.test(html), 'a one character message is refused before it leaves the phone');
   return 'checked on the phone';

@@ -615,7 +615,7 @@ LedgerFeatures.cloud.supabaseUpsert = async function (payload, expectedUpdatedAt
   var NS_RESET_SEEN_PREFIX = 'aym_global_reset_seen_v1:';
   window.__aymGlobalResetEpoch = '';
   function nsResetLocalLedger(epoch, retainedSettings, resetOrganizationId){
-    entries = []; moduleRecords = []; loanForms = []; guarantorChangeForms = [];
+    entries = []; moduleRecords = []; loanForms = []; guarantorChangeForms = []; loanTombstones = [];
     messages = []; loginHistory = []; parties = []; categories = []; customModules = [];
     users = (Array.isArray(users) ? users : []).filter(function(u){ return u && u.role === 'admin'; });
     try {
@@ -800,7 +800,9 @@ LedgerFeatures.cloud.getCloudDataPayload = function () {
     loanForms,
     loanPlans: LOAN_PLANS,
     loanTerms: LOAN_TERMS,
+    loanCfg: LOAN_CFG,
     guarantorChangeForms,
+    loanTombstones,
     guarantorTerms: GC_TERMS,
     _meta: {
       version: '4.0',
@@ -816,16 +818,28 @@ LedgerFeatures.cloud.applyCloudData = function (data) {
   if (data.categories && Array.isArray(data.categories)) categories = data.categories;
   if (data.logoSettings && typeof data.logoSettings === 'object') logoSettings = data.logoSettings;
   if (data.reportColSettings && typeof data.reportColSettings === 'object') reportColSettings = data.reportColSettings;
-  if (data.moduleRecords && Array.isArray(data.moduleRecords)) moduleRecords = aymMergeById(moduleRecords, data.moduleRecords.filter(r => r && typeof r === 'object' && r.id));
+  if (Array.isArray(data.loanTombstones) && typeof window.aymLoanPruneTombstones === 'function') {
+    var _tmap = {};
+    (loanTombstones || []).concat(data.loanTombstones).forEach(function (t) { if (t && t.kind && t.id) _tmap[t.kind + ':' + t.id] = t; });
+    loanTombstones = window.aymLoanPruneTombstones(Object.keys(_tmap).map(function (k) { return _tmap[k]; }));
+  }
+  if (data.moduleRecords && Array.isArray(data.moduleRecords)) { moduleRecords = window.aymLoanMergeRecords(moduleRecords, data.moduleRecords.filter(r => r && typeof r === 'object' && r.id)); var _deadRec = window.aymLoanTombstoneIds('record'); moduleRecords = moduleRecords.filter(r => !_deadRec[String(r.id)]); }
   if (data.customModules && Array.isArray(data.customModules)) customModules = data.customModules.filter(m => m && typeof m === 'object' && m.id);
   if (Array.isArray(data.accounts) && data.accounts.length && typeof window.aymAccountsAdopt === 'function') window.aymAccountsAdopt(data.accounts);
   if (Array.isArray(data.sectionKinds) && typeof window.aymKindsRestore === 'function') window.aymKindsRestore(data.sectionKinds);
   if (data.entryViewDefault && typeof window.evmRestoreDefault === 'function') window.evmRestoreDefault(data.entryViewDefault);
   if (data.memberFeeConfig && typeof data.memberFeeConfig === 'object' && window.AYM_MEMBER_FEE && typeof window.AYM_MEMBER_FEE.adoptConfig === 'function') window.AYM_MEMBER_FEE.adoptConfig(data.memberFeeConfig);
-  if (data.loanForms && Array.isArray(data.loanForms)) loanForms = aymMergeById(loanForms, data.loanForms.filter(f => f && typeof f === 'object' && f.id));
+  if (data.loanForms && Array.isArray(data.loanForms)) { loanForms = aymMergeById(loanForms, data.loanForms.filter(f => f && typeof f === 'object' && f.id)); var _deadForm = window.aymLoanTombstoneIds('form'); loanForms = loanForms.filter(f => !_deadForm[String(f.id)]); }
   if (data.loanPlans && Array.isArray(data.loanPlans)) LOAN_PLANS = data.loanPlans.filter(p => p && typeof p === 'object');
   if (data.loanTerms && Array.isArray(data.loanTerms)) LOAN_TERMS = normalizeLoanTerms(data.loanTerms.filter(t => typeof t === 'string'));
-  if (data.guarantorChangeForms && Array.isArray(data.guarantorChangeForms)) guarantorChangeForms = aymMergeById(guarantorChangeForms, data.guarantorChangeForms.filter(f => f && typeof f === 'object' && f.id));
+  if (data.loanCfg && typeof data.loanCfg === 'object') {
+    var _remoteCfgVer = Number(data.loanCfg.cfgVersion) || 0, _localCfgVer = Number(LOAN_CFG.cfgVersion) || 0;
+    if (_remoteCfgVer > _localCfgVer || (_remoteCfgVer === _localCfgVer && String(data.loanCfg.updatedAt || '') > String(LOAN_CFG.updatedAt || ''))) {
+      LOAN_CFG = Object.assign({}, DEFAULT_LOAN_CFG, data.loanCfg);
+      try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch (e) {}
+    }
+  }
+  if (data.guarantorChangeForms && Array.isArray(data.guarantorChangeForms)) { guarantorChangeForms = aymMergeById(guarantorChangeForms, data.guarantorChangeForms.filter(f => f && typeof f === 'object' && f.id)); var _deadGc = window.aymLoanTombstoneIds('gc'); guarantorChangeForms = guarantorChangeForms.filter(f => !_deadGc[String(f.id)]); }
   if (data.guarantorTerms && Array.isArray(data.guarantorTerms)) GC_TERMS = data.guarantorTerms.filter(t => typeof t === 'string');
   return true;
 };
@@ -1770,6 +1784,7 @@ LedgerFeatures.cloud.cloudRestore = function () {
         guarantorChangeForms = obj.guarantorChangeForms || [];
         if (obj.loanPlans && Array.isArray(obj.loanPlans) && obj.loanPlans.length) LOAN_PLANS = obj.loanPlans;
         if (obj.loanTerms && Array.isArray(obj.loanTerms)) LOAN_TERMS = normalizeLoanTerms(obj.loanTerms);
+        if (obj.loanCfg && typeof obj.loanCfg === 'object') { LOAN_CFG = Object.assign({}, DEFAULT_LOAN_CFG, obj.loanCfg); try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch (e) {} }
         if (obj.guarantorTerms && Array.isArray(obj.guarantorTerms)) GC_TERMS = obj.guarantorTerms;
           if (persistAll() === false) throw new Error('Restore storage write failed');
           // The account/kind adapters swallow storage errors; verify their writes.
@@ -2283,6 +2298,11 @@ LedgerFeatures.loanForms.cleanupLoanFormLinks = function (f) {
   const idsToDelete = new Set();
   const relatedRecords = moduleRecords.filter(r => r.id === f.moduleRecordId || r.loanFormId === f.id);
   const relatedRecordIds = new Set(relatedRecords.map(r => r.id));
+  if (window.aymLoanTombstone) {
+    window.aymLoanTombstone('form', f.id);
+    relatedRecordIds.forEach(function (rid) { window.aymLoanTombstone('record', rid); });
+    guarantorChangeForms.filter(function (g) { return relatedRecordIds.has(g.loanRecordId); }).forEach(function (g) { window.aymLoanTombstone('gc', g.id); });
+  }
   if (f.moduleRecordId) relatedRecordIds.add(f.moduleRecordId);
   relatedRecords.forEach(rec => {
     if (rec.expenseEntryId) idsToDelete.add(rec.expenseEntryId);
@@ -2365,10 +2385,16 @@ LedgerFeatures.loanForms.toggleLoanTerms = function (force) {
   body.classList.toggle('show', show);
   if (toggle) toggle.classList.toggle('open', show);
 };
+/* Step 7 (B10): persistent never-reused counter (the key the fixpack used),
+   so a deleted form number is never reissued on this device. */
 LedgerFeatures.loanForms.nextLoanComNo = function () {
+  let n = 0;
+  try { n = parseInt(localStorage.getItem('fm_loan_com_seq_v1') || '0', 10) || 0; } catch (e) {}
   const nums = loanForms.map(f => parseInt(String(f.comNo).replace(/\D/g, '')) || 0);
   const max = nums.length ? Math.max(...nums) : 0;
-  return 'AYM-' + String(max + 1).padStart(4, '0');
+  n = Math.max(n, max) + 1;
+  try { localStorage.setItem('fm_loan_com_seq_v1', String(n)); } catch (e) {}
+  return 'AYM-' + String(n).padStart(4, '0');
 };
 LedgerFeatures.loanForms.startNewLoanForm = function () {
   if (!canFillLoanForm()) return showToast('🔒');
@@ -2565,6 +2591,8 @@ LedgerFeatures.loanForms.collectLoanFormFromUI = function () {
   f.reason = get('lfReason');
   const plan = selectedLoanPlanIdx >= 0 && selectedLoanPlanIdx < LOAN_PLANS.length ? LOAN_PLANS[selectedLoanPlanIdx] : null;
   f.planIdx = selectedLoanPlanIdx;
+  f.slabId = plan ? (plan.slabId || f.slabId || '') : (f.slabId || '');
+  if (plan) f.planSnapshot = Object.assign({}, plan);
   f.amount = plan ? plan.amount : 0;
   f.fileCharge = plan ? plan.fileCharge : 0;
   f.fileFee = plan ? plan.fileCharge : 0;
@@ -2678,51 +2706,12 @@ LedgerFeatures.loanForms.submitLoanForm = function () {
     f.submittedByName = f.submittedByName || (currentSession ? currentSession.name : '');
   }
   if (!wasAccepted) {
+    /* Step 7: no ledger entry before booking — an application is not money.
+       A stale Pending entry left by older data is removed instead. */
     if (f.entryId) {
-      const ex = entries.find(e => e.id === f.entryId);
-      if (ex) {
-        ex.date = f.date;
-        ex.partyId = partyId;
-        ex.amount = f.amount;
-        ex.voucherNo = f.comNo;
-        ex.remarks = 'લોન ફોર્મ ' + f.comNo + ' · Pending';
-      } else {
-        const loanCat = ensureLoanCategory();
-        const entryId = uid();
-        entries.push({
-          id: entryId,
-          date: f.date,
-          partyId,
-          type: 'expense',
-          categoryId: loanCat.id,
-          amount: f.amount,
-          accountType: 'cash',
-          paymentMode: 'Cash',
-          voucherNo: f.comNo,
-          remarks: 'લોન ફોર્મ ' + f.comNo + ' · Pending',
-          loanFormId: f.id,
-          loanType: 'application'
-        });
-        f.entryId = entryId;
-      }
-    } else {
-      const loanCat = ensureLoanCategory();
-      const entryId = uid();
-      entries.push({
-        id: entryId,
-        date: f.date,
-        partyId,
-        type: 'expense',
-        categoryId: loanCat.id,
-        amount: f.amount,
-        accountType: 'cash',
-        paymentMode: 'Cash',
-        voucherNo: f.comNo,
-        remarks: 'લોન ફોર્મ ' + f.comNo + ' · Pending',
-        loanFormId: f.id,
-        loanType: 'application'
-      });
-      f.entryId = entryId;
+      const staleIdx = entries.findIndex(e => e.id === f.entryId && /Pending/i.test(String((e && e.remarks) || '')));
+      if (staleIdx >= 0) entries.splice(staleIdx, 1);
+      f.entryId = null;
     }
   } else if (f.moduleRecordId) {
     const rec = moduleRecords.find(r => r.id === f.moduleRecordId);
@@ -2825,6 +2814,172 @@ LedgerFeatures.loanForms.recalcLoanAcceptDates = function () {
    one-tap posting of an approved cloud application, and anything added later all
    come through here, so a loan reaches the ledger exactly one way: one module
    record, one expense entry, one instalment plan. */
+/* Step 4 (loan redesign): helpers shared by every booking door — the manual
+   loan form, one-tap cloud apply and the direct entry-form loan. The rule
+   snapshot freezes the rules a loan was born under (D5: new rules apply to
+   new loans only); penaltyCapMonths still-undecided (D2) keeps today's
+   semantics per loan: 0 in cfg means unlimited for that loan. */
+window.aymLoanRuleSnapshot = function () {
+  return {
+    engineVersion: 2,
+    penaltyBase: (typeof LOAN_CFG !== 'undefined' && LOAN_CFG && LOAN_CFG.penaltyBase === 'remaining') ? 'remaining' : 'full', /* D1 decided: full installment */
+    penaltyPercent: Number(loanPenaltyPct()) || 0,
+    dueDay: Number(LOAN_CFG.dueDay) || 10,
+    cutoffDay: Number(LOAN_CFG.cutoffDay) || 15,
+    assessDay: Number(LOAN_CFG.assessDay) || 11,
+    graceDays: Number(LOAN_CFG.graceDays) || 0,
+    penaltyCapAttempts: (Number(LOAN_CFG.penaltyCapMonths) > 0 ? Number(LOAN_CFG.penaltyCapMonths) : null),
+    cfgVersion: Number(LOAN_CFG.cfgVersion) || 0
+  };
+};
+window.aymLoanIsActiveRecord = function (rec) {
+  if (!rec || rec.voided || rec.status === 'void' || Number(rec.totalInstallments) <= 0) return false;
+  try {
+    if (Number(rec.engineVersion) >= 2 && rec.ruleSnapshot && window.AYMLoanEngineV2) {
+      var E = window.AYMLoanEngineV2, rs = rec.ruleSnapshot;
+      var pays = (rec.payments || []).filter(function (pp) { return !pp.voidedBy; }).map(function (pp) {
+        return {
+          dateKey: pp.date, amountPaise: loanCents(pp.amount),
+          kind: pp.paymentType === 'penalty' ? 'penalty' : undefined,
+          penaltyKey: pp.penaltyKey || undefined, targetKey: pp.targetInstallmentKey || undefined
+        };
+      });
+      var waivers = Array.isArray(rec.waivers) ? rec.waivers.map(function (w) { return { amountPaise: loanCents(w.amountPaise / 100) }; }) : [];
+      if (!waivers.length && Number(rec.penaltyWaived) > 0) waivers = [{ amountPaise: loanCents(rec.penaltyWaived) }];
+      var verdict = E.calcLoan({
+        principalPaise: loanCents(rec.amount), installmentAmountPaise: loanCents(rec.installmentAmount),
+        installments: Number(rec.totalInstallments), loanDateKey: rec.loanDate || rec.date,
+        payments: pays, waivers: waivers
+      }, {
+        penaltyPercent: (rec.penaltyPercent != null ? Number(rec.penaltyPercent) : Number(rs.penaltyPercent) || 0),
+        dueDay: Number(rs.dueDay) || 10, cutoffDay: Number(rs.cutoffDay) || 15,
+        assessDay: Number(rs.assessDay) || 11, graceDays: Number(rs.graceDays) || 0,
+        penaltyBase: rs.penaltyBase === 'full' ? 'full' : 'remaining',
+        penaltyCapAttempts: (rs.penaltyCapAttempts === undefined ? null : rs.penaltyCapAttempts)
+      }, todayStr());
+      if (verdict && verdict.ok) return verdict.totalDuePaise > 0;
+    }
+  } catch (e) {}
+  return getRecordTotalDue(rec) > 0.005;
+};
+window.aymLoanActiveRecordFor = function (partyId, excludeRecordId) {
+  if (!partyId) return null;
+  return moduleRecords.find(function (r) {
+    return r.partyId === partyId && r.id !== excludeRecordId && window.aymLoanIsActiveRecord(r);
+  }) || null;
+};
+/* Step 6 (B3/B8/B17): tombstones + union merge + void + balance stamps.
+   Delete means tombstone (it syncs); booked loans are voided, never hard-deleted;
+   payments/waivers union by id so a second device never loses money rows. */
+window.aymLoanPruneTombstones = function (arr) {
+  var cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+  return (arr || []).filter(function (t) {
+    var ts = t && t.deletedAt ? Date.parse(t.deletedAt) : NaN;
+    return !t || !isFinite(ts) || ts >= cutoff;
+  });
+};
+window.aymLoanTombstone = function (kind, id) {
+  if (!kind || !id) return;
+  if (typeof loanTombstones === 'undefined' || !Array.isArray(loanTombstones)) return;
+  var exists = loanTombstones.some(function (t) { return t && t.kind === kind && String(t.id) === String(id); });
+  if (!exists) loanTombstones.push({ kind: kind, id: String(id), deletedAt: new Date().toISOString() });
+  var kept = window.aymLoanPruneTombstones(loanTombstones);
+  loanTombstones.length = 0;
+  kept.forEach(function (t) { loanTombstones.push(t); });
+};
+window.aymLoanTombstoneIds = function (kind) {
+  var out = {};
+  (typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones) ? loanTombstones : []).forEach(function (t) {
+    if (t && t.kind === kind) out[String(t.id)] = t;
+  });
+  return out;
+};
+window.aymLoanMergeRecords = function (localArr, remoteArr) {
+  function payKey(p) { return p && p.id ? 'id:' + p.id : p && p.incomeEntryId ? 'ie:' + p.incomeEntryId : 'k:' + ((p && p.date) || '') + '|' + (p && p.amount) + '|' + ((p && p.paymentType) || ''); }
+  function waiverKey(w) { return w && w.waiverId ? 'id:' + w.waiverId : 'k:' + ((w && w.date) || '') + '|' + (w && w.amountPaise != null ? w.amountPaise : Math.round((Number(w && w.amount) || 0) * 100)) + '|' + ((w && w.reason) || ''); }
+  function unionBy(listA, listB, keyFn) {
+    var map = {}, order = [];
+    (listA || []).forEach(function (x) { var k = keyFn(x); if (!map[k]) order.push(k); map[k] = x; });
+    (listB || []).forEach(function (x) {
+      var k = keyFn(x), cur = map[k];
+      if (!cur) { order.push(k); map[k] = x; }
+      else if (x && x.voidedBy && !cur.voidedBy) map[k] = x;
+    });
+    return order.map(function (k) { return map[k]; });
+  }
+  var map = {}, order = [];
+  (localArr || []).forEach(function (r) { if (r && r.id && !map[r.id]) { map[r.id] = r; order.push(r.id); } });
+  (remoteArr || []).forEach(function (r) {
+    if (!r || !r.id) return;
+    var cur = map[r.id];
+    if (!cur) { map[r.id] = r; order.push(r.id); return; }
+    var remoteNewer = String(r.updatedAt || '') >= String(cur.updatedAt || '');
+    var merged = Object.assign({}, remoteNewer ? r : cur);
+    merged.payments = unionBy(cur.payments, r.payments, payKey);
+    var waivers = unionBy(Array.isArray(cur.waivers) ? cur.waivers : [], Array.isArray(r.waivers) ? r.waivers : [], waiverKey);
+    if (waivers.length) {
+      merged.waivers = waivers;
+      merged.penaltyWaived = waivers.reduce(function (s2, w) { return s2 + (w.amountPaise != null ? (Number(w.amountPaise) || 0) / 100 : (Number(w.amount) || 0)); }, 0);
+    } else {
+      merged.penaltyWaived = Math.max(Number(cur.penaltyWaived) || 0, Number(r.penaltyWaived) || 0);
+    }
+    map[r.id] = merged;
+  });
+  return order.map(function (id) { return map[id]; });
+};
+window.aymLoanVoidRecord = function (rec, reason) {
+  if (!rec) return;
+  var now = new Date().toISOString();
+  rec.status = 'void';
+  rec.voided = true;
+  rec.voidReason = String(reason || '');
+  rec.voidedAt = now;
+  rec.updatedAt = now;
+};
+window.aymLoanVoidForm = function (form, reason) {
+  if (!form) return;
+  var now = new Date().toISOString();
+  form.voided = true;
+  form.voidReason = String(reason || '');
+  form.voidedAt = now;
+  form.updatedAt = now;
+  var rec = (typeof moduleRecords !== 'undefined' && Array.isArray(moduleRecords))
+    ? moduleRecords.find(function (r) { return r.id === form.moduleRecordId || r.loanFormId === form.id; }) : null;
+  if (rec) window.aymLoanVoidRecord(rec, reason);
+};
+window.aymLoanBalanceAfterPaise = function (rec, asOf) {
+  try {
+    if (rec && Number(rec.engineVersion) >= 2 && rec.ruleSnapshot && window.AYMLoanEngineV2) {
+      var E = window.AYMLoanEngineV2, rs = rec.ruleSnapshot;
+      var pays = (rec.payments || []).filter(function (pp) { return !pp.voidedBy; }).map(function (pp) {
+        return {
+          dateKey: pp.date, amountPaise: loanCents(pp.amount),
+          kind: pp.paymentType === 'penalty' ? 'penalty' : undefined,
+          penaltyKey: pp.penaltyKey || undefined, targetKey: pp.targetInstallmentKey || undefined
+        };
+      });
+      var waivers = Array.isArray(rec.waivers) ? rec.waivers.map(function (w) { return { amountPaise: w.amountPaise != null ? Math.round(Number(w.amountPaise) || 0) : loanCents(w.amount) }; }) : [];
+      if (!waivers.length && Number(rec.penaltyWaived) > 0) waivers = [{ amountPaise: loanCents(rec.penaltyWaived) }];
+      var verdict = E.calcLoan({
+        principalPaise: loanCents(rec.amount), installmentAmountPaise: loanCents(rec.installmentAmount),
+        installments: Number(rec.totalInstallments), loanDateKey: rec.loanDate || rec.date,
+        payments: pays, waivers: waivers
+      }, {
+        penaltyPercent: (rec.penaltyPercent != null ? Number(rec.penaltyPercent) : Number(rs.penaltyPercent) || 0),
+        dueDay: Number(rs.dueDay) || 10, cutoffDay: Number(rs.cutoffDay) || 15,
+        assessDay: Number(rs.assessDay) || 11, graceDays: Number(rs.graceDays) || 0,
+        penaltyBase: rs.penaltyBase === 'full' ? 'full' : 'remaining',
+        penaltyCapAttempts: (rs.penaltyCapAttempts === undefined ? null : rs.penaltyCapAttempts)
+      }, asOf || todayStr());
+      if (verdict && verdict.ok) return verdict.totalDuePaise;
+    }
+  } catch (e) {}
+  return loanCents(getRecordTotalDue(rec, asOf || todayStr()));
+};
+window.aymLoanStampPaymentBalance = function (rec, pay) {
+  if (!rec || !pay) return;
+  try { pay.balanceAfterPaise = window.aymLoanBalanceAfterPaise(rec, pay.date); } catch (e) {}
+};
 LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   const dates = getInstallmentDates(startDate, Number(form.installments));
   const endDate = dates.last;
@@ -2846,6 +3001,28 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
     partyId = np.id;
   }
   form.partyId = partyId;
+  /* Step 4 booking-core guards — the same door for the manual form, a cloud
+     application and (via the entry reader below) a direct-entry loan. */
+  var _slabForGuards = (form.planSnapshot && Number(form.planSnapshot.guarantors)) ? form.planSnapshot : (LOAN_PLANS[form.planIdx] || null);
+  var _requiredGuarantors = Number((_slabForGuards && _slabForGuards.guarantors) || (LOAN_CFG && LOAN_CFG.minGuarantors) || 2);
+  var _namedGuarantors = (Array.isArray(form.guarantors) ? form.guarantors : []).filter(function (g) { return g && String(g.name || '').trim(); }).length;
+  if (Array.isArray(form.guarantors) && _namedGuarantors < _requiredGuarantors) {
+    return { error: 'guarantors', message: 'આ સ્લેબ માટે ' + _requiredGuarantors + ' જામીનદાર જરૂરી છે — નામ ભર્યા પછી જ લોન બુક થશે' };
+  }
+  var _bookingException = null;
+  if (Number(LOAN_CFG.oneLoanPerMember || 0) !== 0) {
+    var _activeRec = window.aymLoanActiveRecordFor ? window.aymLoanActiveRecordFor(partyId, form.moduleRecordId || '') : null;
+    if (_activeRec) {
+      if (!isAdmin()) return { error: 'active_loan', message: 'આ સભ્યની ચાલુ લોન બાકી છે — નવી લોન બુક નહીં થાય' };
+      var _excReason = prompt('આ સભ્યની ચાલુ લોન બાકી છે. Exception માટે કારણ નોંધો (ફરજિયાત) — ખાલી રાખો તો બુકિંગ રદ થશે:');
+      if (!_excReason || !String(_excReason).trim()) return { error: 'active_loan', message: 'ચાલુ લોન હોય તો Exception કારણ જરૂરી છે — બુકિંગ રદ' };
+      _bookingException = { reason: String(_excReason).trim(), by: currentSession.userId, byName: currentSession.name || '', at: new Date().toISOString(), supersededRecordId: _activeRec.id };
+    }
+  }
+  var _ruleSnapshot = window.aymLoanRuleSnapshot();
+  form.engineVersion = 2;
+  form.ruleSnapshot = _ruleSnapshot;
+  if (_bookingException) form.bookingException = _bookingException;
   form.status = 'accepted';
   form.acceptedBy = currentSession.userId;
   form.acceptedByName = currentSession.name;
@@ -2875,9 +3052,13 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       instEndDate: endDate,
       lastInstallmentAmount: lastAmt,
       penaltyPercent: penPct,
+      engineVersion: 2,
+      ruleSnapshot: _ruleSnapshot,
+      bookingException: _bookingException || null,
       remarks: recRemarks,
       partyId: partyId,
-      moduleId: loanModule.id
+      moduleId: loanModule.id,
+      slabId: form.slabId || ''
     });
   } else {
     moduleRecords.push({
@@ -2898,6 +3079,10 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       instEndDate: endDate,
       lastInstallmentAmount: lastAmt,
       penaltyPercent: penPct,
+      engineVersion: 2,
+      ruleSnapshot: _ruleSnapshot,
+      bookingException: _bookingException || null,
+      slabId: form.slabId || '',
       loanFormId: form.id,
       loanComNo: form.comNo
     });
@@ -3125,8 +3310,20 @@ LedgerFeatures.loanForms.deleteCurrentLoanForm = function () {
   if (!f) return;
   if (f.status === 'accepted' && !isAdmin()) return showToast('⚠️ આ ફોર્મ મંજૂર થઈ ગયું છે');
   if ((isParty() || isViewer()) && f.submittedBy !== currentSession.userId) return showToast('🔒');
-  const msg = f.status === 'accepted' ? '⚠️ આ લોન Accepted છે!\n\nફોર્મ + તેનો Module Record + બધી Entries પણ ડિલીટ થશે.\n\nચાલુ રાખવું?' : 'Delete?';
-  if (!confirm(msg)) return;
+  if (f.status === 'accepted') {
+    if (!isAdmin()) return showToast('⚠️ આ ફોર્મ મંજૂર થઈ ગયું છે');
+    const vReason = prompt('બુક થયેલી લોન ડિલીટ નહીં થાય — Void થશે અને ઈતિહાસમાં રહેશે.\nકારણ લખો (ફરજિયાત):');
+    if (vReason === null) return;
+    if (!String(vReason).trim()) return showToast('⚠️ Void માટે કારણ જરૂરી છે');
+    if (window.aymLoanVoidForm) window.aymLoanVoidForm(f, String(vReason).trim());
+    persistAll();
+    editingLoanForm = null;
+    backToLoanFormList();
+    refreshEntryViews();
+    showToast('🚫 લોન void થઈ — ઈતિહાસમાં રહેશે');
+    return;
+  }
+  if (!confirm('Delete?')) return;
   cleanupLoanFormLinks(f);
   loanForms = loanForms.filter(x => x.id !== id);
   persistAll();
@@ -3144,8 +3341,21 @@ LedgerFeatures.loanForms.deleteLoanForm = function (id) {
   if (!f) return;
   if (f.status === 'accepted' && !isAdmin()) return showToast('⚠️ Accepted લોન ફક્ત Admin ડિલીટ કરી શકે');
   if ((isParty() || isViewer()) && f.submittedBy !== currentSession.userId) return showToast('🔒');
-  const msg = f.status === 'accepted' ? '⚠️ Accepted લોન ડિલીટ કરવી?\n\n• લોન ફોર્મ\n• લોન હિસાબ રેકોર્ડ\n• Expense entry + બધા Installment income entries\n\nબધું ડિલીટ થશે. ચાલુ રાખવું?' : 'આ લોન ફોર્મ ડિલીટ કરવું?';
-  if (!confirm(msg)) return;
+  if (f.status === 'accepted') {
+    if (!isAdmin()) return showToast('⚠️ Accepted લોન ફક્ત Admin void કરી શકે');
+    const vReason = prompt('બુક થયેલી લોન ડિલીટ નહીં થાય — Void થશે અને ઈતિહાસમાં રહેશે.\nકારણ લખો (ફરજિયાત):');
+    if (vReason === null) return;
+    if (!String(vReason).trim()) return showToast('⚠️ Void માટે કારણ જરૂરી છે');
+    if (window.aymLoanVoidForm) window.aymLoanVoidForm(f, String(vReason).trim());
+    persistAll();
+    renderLoanFormsList();
+    refreshEntryViews();
+    if (typeof renderCustomModuleTable === 'function') renderCustomModuleTable();
+    if (typeof updateLoanFormBadge === 'function') updateLoanFormBadge();
+    showToast('🚫 લોન void થઈ — ઈતિહાસમાં રહેશે');
+    return;
+  }
+  if (!confirm('આ લોન ફોર્મ ડિલીટ કરવું? (બધા ડિવાઇસ પરથી જશે)')) return;
   cleanupLoanFormLinks(f);
   loanForms = loanForms.filter(x => x.id !== id);
   persistAll();
@@ -3210,7 +3420,13 @@ LedgerFeatures.loanForms.renderLoanFormsList = function () {
     const pending = list.filter(f => f.status === 'pending').length;
     const accepted = list.filter(f => f.status === 'accepted').length;
     const rejected = list.filter(f => f.status === 'rejected').length;
-    const total = list.reduce((s, f) => s + (f.amount || 0), 0);
+    const total = list.reduce((s, f) => {
+      if (f.status !== 'accepted' || f.voided) return s;
+      const rec = moduleRecords.find(r => r.id === f.moduleRecordId || r.loanFormId === f.id);
+      if (!rec || rec.voided || rec.status === 'void') return s;
+      const active = (typeof window.aymLoanIsActiveRecord === 'function') ? window.aymLoanIsActiveRecord(rec) : getRecordTotalDue(rec) > 0.005;
+      return active ? s + (f.amount || 0) : s;
+    }, 0);
     sum.innerHTML = `<span class="summary-item exp">કુલ: ₹${fmtAmt(total)}</span><span class="loan-forms-summary-separator">/</span><span class="summary-item loan-summary-pending">બાકી: ${pending}</span><span class="summary-item inc">મંજૂર: ${accepted}</span><span class="summary-item exp">નામંજૂર: ${rejected}</span>`;
   }
   if (!list.length) {
@@ -3221,6 +3437,7 @@ LedgerFeatures.loanForms.renderLoanFormsList = function () {
      “મંજૂર — લેજરમાં નાખવાની બાકી”, “લેજરમાં નાખેલી”, “હપ્તા ચાલુ”. એટલે એક જ લોન
      એડમિનની યાદીમાં અને પાર્ટીની સ્ક્રીન પર એક જ નામે દેખાય. */
   const badge = f => {
+    if (f.voided) return '<span class="loan-status-badge rejected">Void</span>';
     const core = window.AYMLoanCore;
     const step = core ? core.stage(f) : (f && f.status);
     const label = (core ? core.stageLabel(f) : '') || (f && f.status) || '';
@@ -7342,7 +7559,7 @@ LedgerFeatures.accounts.saveModulePayment = function () {
     linkedType: 'module_recovery',
     linkedModuleId: r.moduleId
   });
-  r.payments.push({
+  const _payA = {
     id: payId,
     date,
     amount: amt,
@@ -7352,7 +7569,9 @@ LedgerFeatures.accounts.saveModulePayment = function () {
     installmentNum,
     penaltyKey,
     incomeEntryId: incEntryId
-  });
+  };
+  r.payments.push(_payA);
+  if (window.aymLoanStampPaymentBalance) window.aymLoanStampPaymentBalance(r, _payA);
   persistAll();
   autoSendEntrySMS(r.partyId, [{ categoryId: effCatId, amount: amt }], { date, voucherNo: '', paymentMode: mode, accountType: mode === 'Cash' ? 'cash' : 'bank', remarks }, 'new');
   closeModulePaymentForm();
@@ -7367,13 +7586,18 @@ LedgerFeatures.accounts.deleteModulePayment = function (recordId, payId) {
   if (!isAdmin()) return showToast('🔒 ફક્ત એડમિન');
   const r = moduleRecords.find(x => x.id === recordId);
   if (!r || !r.payments) return;
-  if (!confirm('આ હપ્તો ડિલીટ કરવો?')) return;
-  const pay = r.payments.find(p => p.id === payId);
+  const pay0 = r.payments.find(p => p.id === payId);
+  if (!pay0) return;
+  if (pay0.voidedBy) return showToast('⚠️ આ ચૂકવણી પહેલેથી void છે');
+  const vReason3 = prompt('ચૂકવણી ડિલીટ નહીં થાય — Void થશે અને ઈતિહાસમાં રહેશે.\nકારણ લખો (ફરજિયાત):');
+  if (vReason3 === null) return;
+  if (!String(vReason3).trim()) return showToast('⚠️ Void માટે કારણ જરૂરી છે');
+  const pay = pay0;
   const module = getModule(r.moduleId);
   if (pay && pay.incomeEntryId) {
     entries = entries.filter(e => e.id !== pay.incomeEntryId);
   }
-  r.payments = r.payments.filter(p => p.id !== payId);
+  pay.voidedBy = (currentSession && currentSession.userId) || 'admin'; pay.voidedAt = new Date().toISOString(); pay.voidReason = String(vReason3).trim();
   persistAll();
   if (pay && module) autoSendEntrySMS(r.partyId, [{ categoryId: module.recoveryCatId, amount: pay.amount }], { date: pay.date, voucherNo: '', paymentMode: pay.paymentMode || 'Cash', remarks: pay.remarks || '' }, 'delete');
   const wasOpen = !document.getElementById('moduleDetailModal').classList.contains('is-hidden');
@@ -7382,7 +7606,7 @@ LedgerFeatures.accounts.deleteModulePayment = function (recordId, payId) {
   if (wasOpen) openModuleDetail(recordId);
   if (isParty() || isViewer()) updatePartyDashboard();
   if (typeof updateUserBadge === 'function') updateUserBadge();
-  showToast('🗑️ ડિલીટ થયું');
+  showToast('🚫 ચૂકવણી void થઈ — ઈતિહાસમાં રહેશે');
 };
 LedgerFeatures.accounts.renderInstallmentPenaltySchedule = function (rec, pen) {
   if (!pen.schedule.length) return '';
@@ -7495,6 +7719,21 @@ LedgerFeatures.accounts.deleteModuleRecord = function (id) {
   if (!r) return;
   const p = getParty(r.partyId);
   const payCount = (r.payments || []).length;
+  const _isLoanRec = !!r.loanFormId || loanForms.some(f => f.moduleRecordId === r.id) || (typeof aymIsLoanModule === 'function' && typeof getModule === 'function' && aymIsLoanModule(getModule(r.moduleId)));
+  if (_isLoanRec) {
+    const vReason2 = prompt('લોન રેકોર્ડ ડિલીટ નહીં થાય — Void થશે અને ઈતિહાસમાં રહેશે.\nકારણ લખો (ફરજિયાત):');
+    if (vReason2 === null) return;
+    if (!String(vReason2).trim()) return showToast('⚠️ Void માટે કારણ જરૂરી છે');
+    if (window.aymLoanVoidRecord) window.aymLoanVoidRecord(r, String(vReason2).trim());
+    loanForms.forEach(f => { if (f.moduleRecordId === r.id || f.id === r.loanFormId) { f.voided = true; f.voidReason = String(vReason2).trim(); f.voidedAt = new Date().toISOString(); f.updatedAt = f.voidedAt; } });
+    persistAll();
+    if (typeof closeModuleDetail === 'function') closeModuleDetail();
+    if (currentModuleId === r.moduleId) renderCustomModuleTable();
+    refreshEntryViews();
+    if (typeof renderLoanFormsList === 'function') renderLoanFormsList();
+    showToast('🚫 લોન void થઈ — ઈતિહાસમાં રહેશે');
+    return;
+  }
   if (!confirm((p ? p.name : '—') + ' નો રેકોર્ડ (₹' + fmtAmt(r.amount) + ') ડિલીટ કરવો?\n\nસાથે 1 જાવક એન્ટ્રી + ' + payCount + ' આવક એન્ટ્રી જશે.')) return;
   const linkedIds = new Set();
   const relatedLoanForms = loanForms.filter(f => f.moduleRecordId === id || r.loanFormId && f.id === r.loanFormId);
@@ -7504,6 +7743,11 @@ LedgerFeatures.accounts.deleteModuleRecord = function (id) {
     if (pay.incomeEntryId) linkedIds.add(pay.incomeEntryId);
   });
   entries = entries.filter(e => !linkedIds.has(e.id) && e.linkedRecordId !== id && !relatedLoanFormIds.has(e.loanFormId));
+  if (window.aymLoanTombstone) {
+    window.aymLoanTombstone('record', id);
+    relatedLoanFormIds.forEach(function (fid) { window.aymLoanTombstone('form', fid); });
+    guarantorChangeForms.filter(function (g) { return g.loanRecordId === id; }).forEach(function (g) { window.aymLoanTombstone('gc', g.id); });
+  }
   moduleRecords = moduleRecords.filter(x => x.id !== id);
   loanForms = loanForms.filter(f => !relatedLoanFormIds.has(f.id));
   guarantorChangeForms = guarantorChangeForms.filter(f => f.loanRecordId !== id);
@@ -7553,7 +7797,7 @@ LedgerFeatures.loanEngine.isLegacyLoanPenaltyPayment = function (pay) {
   return (!pay.paymentType || pay.paymentType === 'auto') && String(pay.remarks || '').trim().replace(/\s+/g, ' ') === 'લોન દંડ';
 };
 LedgerFeatures.loanEngine.getLoanPayments = function (rec, asOf = todayStr()) {
-  return (rec.payments || []).map(p => ({
+  return (rec.payments || []).filter(p => !p.voidedBy).map(p => ({
     date: p.date || getRecordLoanDate(rec),
     cents: loanCents(p.amount),
     paymentType: p.paymentType === 'penalty' || isLegacyLoanPenaltyPayment(p) ? 'penalty' : 'auto',
@@ -7729,7 +7973,8 @@ LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) 
       isFuture: dueStr > asOf
     });
   }
-  result.total = Math.max(0, totalPenalty / 100 - (Number(rec.penaltyWaived) || 0));
+  var _waivedCents = (Array.isArray(rec.waivers) && rec.waivers.length) ? rec.waivers.reduce(function (s, w) { return s + (w.amountPaise != null ? Math.round(Number(w.amountPaise) || 0) : loanCents(w.amount)); }, 0) : loanCents(rec.penaltyWaived);
+  result.total = Math.max(0, totalPenalty - _waivedCents) / 100;
   result.accrued = totalAccrued / 100;
   result.penaltyPaid = totalPenaltyPaid / 100;
   result.overdueAmount = overdueCents / 100;
@@ -8090,6 +8335,11 @@ LedgerFeatures.entries.shareEntryReceipt = function (id) {
     'રકમ: ₹' + fmtAmt(e.amount),
     'ચુકવણી: ' + (e.paymentMode || '—') + (e.accountType === 'bank' ? ' (Bank)' : ' (Cash)')
   ];
+  if (e.linkedRecordId && e.linkedPaymentId) {
+    const _srec = moduleRecords.find(r => r.id === e.linkedRecordId);
+    const _spay = _srec && (_srec.payments || []).find(pp => pp.id === e.linkedPaymentId);
+    if (_spay && _spay.balanceAfterPaise != null) lines.push('લોન બાકી (આ ચૂકવણી પછી): ₹' + fmtAmt(_spay.balanceAfterPaise / 100));
+  }
   if (e.voucherNo) lines.push('દસ્તાવેજ નં.: ' + e.voucherNo);
   if (e.remarks) lines.push('નોંધ: ' + e.remarks);
   const text = lines.join('\n');
@@ -8357,6 +8607,14 @@ LedgerFeatures.entries.deleteEntry = function (id) {
     return;
   }
   const linked = entries.find(x => x.id === id);
+  if (linked && (linked.loanFormId || linked.linkedRecordId || linked.linkedPaymentId)) {
+    const _lrec = linked.linkedRecordId ? moduleRecords.find(r => r.id === linked.linkedRecordId) : null;
+    const _isLoanLinked = !!linked.loanFormId || (_lrec && (!!_lrec.loanFormId || loanForms.some(f => f.moduleRecordId === _lrec.id) || (typeof aymIsLoanModule === 'function' && typeof getModule === 'function' && aymIsLoanModule(getModule(_lrec.moduleId)))));
+    if (_isLoanLinked) {
+      showToast('⚠️ આ એન્ટ્રી લોન સાથે જોડાયેલી છે — અહીંથી ડિલીટ નહીં થાય. ચૂકવણી હોય તો તેને Void કરો, લોન હોય તો Void લોન કરો.');
+      return;
+    }
+  }
   if (linked && linked.linkedRecordId) {
     const rec = moduleRecords.find(r => r.id === linked.linkedRecordId);
     if (rec) {
@@ -10234,6 +10492,7 @@ LedgerFeatures.guarantors.deleteGuarantorChangeForm = function () {
   if (!f) return;
   if (!isAdmin() && (!currentSession || !currentSession.userId || f.submittedBy !== currentSession.userId || !aymCanViewGcForm(f) || f.status === 'approved')) return showToast('🔒');
   if (!confirm('આ ફોર્મ ડિલીટ કરવું?')) return;
+  if (window.aymLoanTombstone) window.aymLoanTombstone('gc', f.id);
   guarantorChangeForms = guarantorChangeForms.filter(x => x.id !== f.id);
   persistAll();
   editingGcForm = null;
@@ -10275,6 +10534,7 @@ LedgerFeatures.guarantors.deleteGcById = function (id) {
   if (!f) return;
   if (!isAdmin() && (!currentSession || !currentSession.userId || f.submittedBy !== currentSession.userId || !aymCanViewGcForm(f))) return showToast('🔒');
   if (!confirm('આ ફોર્મ ડિલીટ કરવું?')) return;
+  if (window.aymLoanTombstone) window.aymLoanTombstone('gc', id);
   guarantorChangeForms = guarantorChangeForms.filter(x => x.id !== id);
   persistAll();
   renderGcFormList();
@@ -10859,6 +11119,7 @@ LedgerFeatures.storage.persistAll = function () {
     save(S.loanPlans, LOAN_PLANS),
     save(S.loanTerms, LOAN_TERMS),
     save(S.guarantorChangeForms, guarantorChangeForms),
+    save(S.loanTombstones, loanTombstones),
     save(S.guarantorTerms, GC_TERMS)
   ];
   const ok = results.every(r => r !== false);
@@ -11123,13 +11384,14 @@ const S = {
   loanPlans: 'fm_loan_plans_v1',
   loanTerms: 'fm_loan_terms_v1',
   guarantorChangeForms: 'fm_guarantor_change_forms_v1',
+  loanTombstones: 'fm_loan_tombstones_v1',
   guarantorTerms: 'fm_guarantor_terms_v1'
 };
 // A write-ahead copy lets an interrupted restore be rolled back before data loads.
 const AYM_RESTORE_JOURNAL = 'fm_restore_rollback_v1';
 const AYM_RESTORE_KEYS = [S.entries, S.parties, S.categories, S.logo, S.reportCols, S.users, S.messages,
   S.moduleRecords, S.customModules, S.accounts, S.loanForms, S.loanPlans, S.loanTerms,
-  S.guarantorChangeForms, S.guarantorTerms, 'fm_section_kinds_v1', 'fm_entry_view_default_v1'];
+  S.guarantorChangeForms, S.guarantorTerms, S.loanTombstones, 'fm_section_kinds_v1', 'fm_entry_view_default_v1'];
 function aymRestoreJournalRollback() {
   if (!window.__aymRestoreOwnJournal) throw new Error('Restore journal is not owned by this tab');
   const raw = localStorage.getItem(AYM_RESTORE_JOURNAL);
@@ -11292,6 +11554,7 @@ let entries = load(S.entries, []),
   moduleRecords = load(S.moduleRecords, []),
   customModules = load(S.customModules, []),
   loanForms = load(S.loanForms, []),
+  loanTombstones = load(S.loanTombstones, []),
   guarantorChangeForms = load(S.guarantorChangeForms, []);
 const DEFAULT_LOAN_PLANS = [{
   amount: 10000,
@@ -11433,9 +11696,9 @@ window.renderSyncLog = renderSyncLog;
 /* ===== લોન સેટિંગ્સ (P0–P3 fixpack) ===== */
 const AYM_LOAN_CFG_KEY = 'fm_loan_settings_v1';
 const DEFAULT_LOAN_CFG = {
-  penaltyPercent: 20, dueDay: 10, cutoffDay: 15, assessDay: 11, graceDays: 0,
+  penaltyPercent: 20, penaltyBase: 'full', dueDay: 10, cutoffDay: 15, assessDay: 11, graceDays: 0, /* D1: penalty on the full installment */
   penaltyCapMonths: 0, oneLoanPerMember: 1, minGuarantors: 2, reminders: 1,
-  reminderDays: 3, fileChargeCatId: '', excludePendingTotals: 1,
+  reminderDays: 3, fileChargeCatId: '', excludePendingTotals: 1, cfgVersion: 1, updatedAt: '',
   interestNote: 'ખાસ નોંધ: આ લોન દરમિયાન બંને પક્ષ તરફથી કોઈ પણ પ્રકારનું વ્યાજનું લેવળ-દેવળ થતું નથી.',
   formNote: 'નોંધ: શરૂઆતથી જોડાયેલ સભ્યએ જણાવ્યા પ્રમાણે જામીન આપવાના રહેશે. નવા સભ્યોએ કારોબારી મેમ્બર્સના જણાવ્યા અનુસાર જામીન આપવાના રહેશે તથા ૫૦,૦૦૦/- ની લોન માટે લોન લેનારની અને એક જામીનદારની સભ્ય ફી મળી કુલ રૂ. ૫૨,૦૦૦/- થવી જોઈએ.'
 };
@@ -11444,7 +11707,11 @@ let LOAN_CFG = (function(){
   catch(e){ return Object.assign({}, DEFAULT_LOAN_CFG); }
 })();
 function aymLoanCfg(){ return LOAN_CFG; }
-function aymLoanSaveCfg(){ try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch(e){} }
+function aymLoanSaveCfg(){
+  LOAN_CFG.cfgVersion = (Number(LOAN_CFG.cfgVersion) || 0) + 1;
+  LOAN_CFG.updatedAt = new Date().toISOString();
+  try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch(e){}
+}
 /* ફાઇલ ચાર્જની આવક એન્ટ્રી સંપૂર્ણ મેન્યુઅલ રાખવામાં આવી છે (ડબલ એન્ટ્રી અટકાવવા).
    જૂની સેવ થયેલી કોઈ એન્ટ્રીને હાથ લગાડ્યા વગર સલામત no-op રાખેલ છે. */
 window.aymSyncLoanFileChargeEntry = function(){
@@ -11651,7 +11918,7 @@ window.AYMLoanCore = (function () {
   /* લેજરના લોન ફોર્મની સ્થિતિ — અલગ શબ્દો, પણ એ જ ઢાંચામાં */
   var LEDGER_LABEL = { draft: 'ડ્રાફ્ટ', pending: 'મંજૂરી બાકી', accepted: 'ચાલુ', rejected: 'નામંજૂર' };
   /* એડમિન આગળ કઈ સ્થિતિમાં જ લઈ જઈ શકે — બાકીની બધી ચાલ બંધ */
-  var MOVES = { pending: ['reviewing', 'approved', 'rejected'], reviewing: ['approved', 'rejected'], approved: [], rejected: [], withdrawn: [] };
+  var MOVES = { pending: ['reviewing', 'approved', 'rejected'], reviewing: ['pending', 'approved', 'rejected'], approved: [], rejected: [], withdrawn: [] };
   /* નિર્ણય પછી કંઈ બદલાતું નથી */
   var FINAL = ['approved', 'rejected', 'withdrawn'];
   /* અરજીથી લોન સુધીની એક જ સીડી */
@@ -11763,7 +12030,7 @@ window.AYMLoanCore = (function () {
   /* સ્વ-ચકાસણી: ટેસ્ટ અને સેટિંગ્સ સ્ક્રીન બંને પૂછી શકે કે ઢાંચો કેવો છે */
   function audit() {
     return {
-      version: '1.2.215', stages: STAGES.slice(),
+      version: '1.2.216', stages: STAGES.slice(),
       cloudStatuses: Object.keys(CLOUD_LABEL), ledgerStatuses: Object.keys(LEDGER_LABEL),
       finalStatuses: FINAL.slice(),
       plans: (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS.length : 0,
@@ -11771,7 +12038,7 @@ window.AYMLoanCore = (function () {
     };
   }
   return {
-    version: '1.2.215', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
+    version: '1.2.216', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
     STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, stage: stage, stageLabel: stageLabel, isFinal: isFinal,
     movesFor: movesFor, canBook: canBook, planIndexForAmount: planIndexForAmount,
     LADDER: LADDER, LADDER_LABEL: LADDER_LABEL, ladder: ladder,
@@ -12067,6 +12334,16 @@ $('#entryForm').addEventListener('submit', function (e) {
         const pi = planSel ? parseInt(planSel.value, 10) : -1;
         if (!(pi >= 0 && LOAN_PLANS[pi])) return showToast('⚠️ લોન સ્લેબ પસંદ કરો');
         if (loanCents(r.amount) !== loanCents(LOAN_PLANS[pi].amount)) return showToast('⚠️ રકમ પસંદ કરેલ લોન સ્લેબ સાથે મેળ ખાતી નથી — ફરી સ્લેબ પસંદ કરો');
+        /* Step 4: the direct-entry loan goes through the same booking guards.
+           No guarantor fields exist on this form, so only the active-loan
+           rule (with a reasoned Admin exception) is enforced here. */
+        if (Number(LOAN_CFG.oneLoanPerMember || 0) !== 0 && partyId && window.aymLoanActiveRecordFor && window.aymLoanActiveRecordFor(partyId, '')) {
+          if (!isAdmin()) return showToast('⚠️ આ સભ્યની ચાલુ લોન બાકી છે — નવી લોન નહીં');
+          var _directExc = prompt('આ સભ્યની ચાલુ લોન બાકી છે. Exception માટે કારણ નોંધો (ફરજિયાત) — ખાલી રાખો તો એન્ટ્રી રદ થશે:');
+          if (!_directExc || !String(_directExc).trim()) return showToast('⚠️ Exception કારણ વગર બીજી લોન નહીં — એન્ટ્રી રદ');
+          window.__aymLoanExceptionByRow = window.__aymLoanExceptionByRow || {};
+          window.__aymLoanExceptionByRow[r.rowIndex] = { reason: String(_directExc).trim(), by: currentSession.userId, byName: currentSession.name || '', at: new Date().toISOString() };
+        }
       }
     }
   }
@@ -12207,7 +12484,7 @@ $('#entryForm').addEventListener('submit', function (e) {
           payId = uid();
         if (!rec.payments) rec.payments = [];
         const label = `લોન દંડ — ${(getParty(rec.partyId) || {}).name || '—'} — હપ્તો ${penaltyTarget.installment}`;
-        rec.payments.push({
+        const _payB = {
           id: payId,
           date: common.date,
           amount: r.amount,
@@ -12217,7 +12494,9 @@ $('#entryForm').addEventListener('submit', function (e) {
           installmentNum: penaltyTarget.installment,
           penaltyKey: penaltyTarget.penaltyKey,
           incomeEntryId: entryId
-        });
+        };
+        rec.payments.push(_payB);
+        if (window.aymLoanStampPaymentBalance) window.aymLoanStampPaymentBalance(rec, _payB);
         Object.assign(newEntry, {
           linkedRecordId: rec.id,
           linkedPaymentId: payId,
@@ -12262,7 +12541,10 @@ $('#entryForm').addEventListener('submit', function (e) {
           penaltyPercent: loanPenaltyPct(),
           directEntry: !!_plan,
           planIdx: _plan ? _planIdx : -1,
-          slabId: _plan && _plan.slabId ? _plan.slabId : ''
+          slabId: _plan && _plan.slabId ? _plan.slabId : '',
+          engineVersion: _plan ? 2 : undefined,
+          ruleSnapshot: _plan ? window.aymLoanRuleSnapshot() : null,
+          bookingException: (_plan && window.__aymLoanExceptionByRow && window.__aymLoanExceptionByRow[r.rowIndex]) || null
         });
         /* ફાઇલ ચાર્જ એન્ટ્રી મેન્યુઅલ છે — નવી સીધી લોન વખતે ઓટો આવક એન્ટ્રી બનાવવી નહીં */
         newEntry.linkedRecordId = recId;
@@ -12287,14 +12569,16 @@ $('#entryForm').addEventListener('submit', function (e) {
           if (rec) {
             if (!rec.payments) rec.payments = [];
             const payId = uid();
-            rec.payments.push({
+            const _payC = {
               id: payId,
               date: common.date,
               amount: r.amount,
               paymentMode: common.paymentMode,
               remarks: common.remarks || '',
               incomeEntryId: entryId
-            });
+            };
+            rec.payments.push(_payC);
+            if (window.aymLoanStampPaymentBalance) window.aymLoanStampPaymentBalance(rec, _payC);
             newEntry.linkedRecordId = rec.id;
             newEntry.linkedPaymentId = payId;
             newEntry.linkedType = 'module_recovery';
