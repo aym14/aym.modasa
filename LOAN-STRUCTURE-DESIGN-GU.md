@@ -204,7 +204,9 @@ CAS અથડામણ ──► બીજા ડિવાઇસનો snapshot 
 
 **પ્રગતિ:** Phase A ✅ (`ae46b71` — single engine, legacy bit-identical,
 `tools/loan-single-engine.test.cjs`) · Phase B ✅ (store/service modules
-+ entries union, `tools/loan-store.test.cjs`) · Phase C/D બાકી.
++ entries union, `tools/loan-store.test.cjs`) · Phase C ✅ (`aym_book_loan`
+server booking + comNo counter, live-applied + rollback E2E,
+`tools/loan-server-booking.test.cjs`) · Phase D બાકી.
 
 *આ ડિઝાઇન મંજૂર થાય તો Phase A (એન્જિન) થી step-by-step અમલ શરૂ થાય —
 દરેક phase પૂરો થયે અહેવાલ, પછી આગળ.*

@@ -466,7 +466,8 @@
     wrap(LF, 'confirmLoanAccept', function () {
       var el = document.getElementById('loanAcceptPenalty');
       window.__aymLoanPenaltyVal = el ? Number(el.value) : Number(cfg().penaltyPercent);
-    }, function () {
+    }, function (r) {
+      var runHook = function () {
       var f = (typeof editingLoanForm !== 'undefined') ? editingLoanForm : null;
       if (!f || f.status !== 'accepted') return;
       var rec = (recs() || []).find(function (r) { return r.id === f.moduleRecordId; });
@@ -482,6 +483,9 @@
       f.updatedAt = nowISO();
       persist();
       notifyApplicant(f, 'accepted');
+      };
+      if (r && typeof r.then === 'function') { r.then(runHook); return; }
+      runHook();
     });
 
     /* reject: custom modal, removes pending entry, notifies applicant */

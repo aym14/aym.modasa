@@ -333,7 +333,7 @@ check('મંજૂરી પડતાં જ લેજર ફોર્મ જ�
 });
 
 check('લોન લેજરમાં ઉમેરાય એટલે પાર્ટીની અરજી પોતે એ વાત કહે', () => {
-  assert(/window\.aymprLoanBooked\(partyId, \{ amount: amount, comNo: form\.comNo/.test(html),
+  assert(/window\.aymprLoanBooked\(prep\.partyId, \{ amount: amount, comNo: form\.comNo/.test(html),
     'accepting the loan must reach the application the Party is watching');
   assert(/formId: form\.cloudFormId/.test(html),
     'and it must name that one application, so a legacy duplicate is not rewritten');

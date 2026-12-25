@@ -2984,6 +2984,17 @@ window.aymLoanStampPaymentBalance = function (rec, pay) {
   try { pay.balanceAfterPaise = window.aymLoanBalanceAfterPaise(rec, pay.date); } catch (e) {}
 };
 LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
+  var prep = LedgerFeatures.loanForms.prepareLoanBooking(form, startDate);
+  if (!prep.ok) return prep;
+  return LedgerFeatures.loanForms.commitLoanBooking(prep);
+};
+/* Phase C (Structure v2): booking is staged — prepareLoanBooking runs every
+   guard and builds the record/entry/form objects without touching the
+   ledger arrays; commitLoanBooking applies them locally. bookLoanFormAsync
+   asks the server to verify and write the same objects atomically first.
+   Direct-entry loans (saveModuleRecord door) keep the sync local path. */
+LedgerFeatures.loanForms.prepareLoanBooking = function (formIn, startDate) {
+  const form = Object.assign({}, formIn);
   const dates = getInstallmentDates(startDate, Number(form.installments));
   const endDate = dates.last;
   if (!parseLoanDate(startDate)) return { error: 'date', message: 'લોનની તારીખ પસંદ કરો' };
@@ -2994,14 +3005,14 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   if (!principal || !installment || principal <= (Number(form.installments) - 1) * installment) return { error: 'plan', message: 'હપ્તાની સંખ્યા અને રકમ તપાસો' };
   const loanModule = ensureLoanModule();
   let partyId = form.partyId || (findParty(form.borrowerName) || {}).id;
+  var newParty = null;
   if (!partyId) {
-    const np = {
+    newParty = {
       id: uid(),
       name: window.aymCapitalName(form.borrowerName),
       mobile: form.borrowerMobile || ''
     };
-    parties.push(np);
-    partyId = np.id;
+    partyId = newParty.id;
   }
   form.partyId = partyId;
   /* Step 4 booking-core guards — the same door for the manual form, a cloud
@@ -3043,8 +3054,9 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   const recRemarks = 'લોન ફોર્મ ' + form.comNo + (form.reason ? ' — ' + form.reason : '');
   const expRemarks = '🏦 લોન ફોર્મ ' + form.comNo + ' · ' + totalInst + ' હપ્તા × ₹' + fmtAmt(instAmt) + ' · ✅ Accepted';
   const existingRec = moduleRecords.find(r => r.id === recId);
+  var recObj;
   if (existingRec) {
-    Object.assign(existingRec, {
+    recObj = Object.assign({}, existingRec, {
       date: startDate,
       amount: amount,
       fileCharge: fileCharge,
@@ -3064,7 +3076,7 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       slabId: form.slabId || ''
     });
   } else {
-    moduleRecords.push({
+    recObj = ({
       id: recId,
       moduleId: loanModule.id,
       partyId: partyId,
@@ -3091,8 +3103,9 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
     });
   }
   const existingEntry = entries.find(e => e.id === expEntryId);
+  var entryObj;
   if (existingEntry) {
-    Object.assign(existingEntry, {
+    entryObj = Object.assign({}, existingEntry, {
       date: startDate,
       partyId: partyId,
       categoryId: loanModule.givenCatId,
@@ -3107,7 +3120,7 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       loanType: 'application'
     });
   } else {
-    entries.push({
+    entryObj = ({
       id: expEntryId,
       date: startDate,
       partyId: partyId,
@@ -3127,15 +3140,25 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   }
   form.moduleRecordId = recId;
   form.entryId = expEntryId;
-  const idx = loanForms.findIndex(x => x.id === form.id);
   form.updatedAt = new Date().toISOString();
-  if (idx >= 0) loanForms[idx] = form;else loanForms.push(form);
+  return { ok: true, form: form, sourceForm: formIn, rec: recObj, entry: entryObj, newParty: newParty, startDate: startDate, endDate: endDate, amount: amount, recordId: recId, entryId: expEntryId, partyId: partyId };
+};
+LedgerFeatures.loanForms.commitLoanBooking = function (prep) {
+  var form = prep.form;
+  const startDate = prep.startDate, endDate = prep.endDate, amount = prep.amount;
+  const loanModule = ensureLoanModule();
+  if (prep.newParty && !parties.some(function (p) { return p.id === prep.newParty.id; })) parties.push(prep.newParty);
+  var existingRec = moduleRecords.find(r => r.id === prep.recordId);
+  if (existingRec) Object.assign(existingRec, prep.rec); else moduleRecords.push(prep.rec);
+  var existingEntry = entries.find(e => e.id === prep.entryId);
+  if (existingEntry) Object.assign(existingEntry, prep.entry); else entries.push(prep.entry);
+  Object.assign(prep.sourceForm, form);
+  const idx = loanForms.findIndex(x => x.id === form.id);
+  if (idx >= 0) loanForms[idx] = prep.sourceForm; else loanForms.push(prep.sourceForm);
   persistAll();
-  /* the acceptance is the moment the Party's application becomes true: tell his
-     own screen, in his own words, that the loan is now in the ledger */
   try {
     if (typeof window.aymprLoanBooked === 'function' && isAdmin()) {
-      window.aymprLoanBooked(partyId, { amount: amount, comNo: form.comNo, date: startDate, name: form.borrowerName, formId: form.cloudFormId || '', entryId: expEntryId });
+      window.aymprLoanBooked(prep.partyId, { amount: amount, comNo: form.comNo, date: startDate, name: form.borrowerName, formId: form.cloudFormId || '', entryId: prep.entryId });
     }
   } catch (_) {}
   renderSidebarModules();
@@ -3148,8 +3171,40 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   closeLoanAcceptModal();
   if (typeof updateLoanFormBadge === 'function') updateLoanFormBadge();
   showToast('✅ લોન Accept (' + fmtDate(startDate) + ' → ' + fmtDate(endDate) + ')');
-  return { ok: true, recordId: recId, entryId: expEntryId, startDate: startDate, endDate: endDate };
+  return { ok: true, recordId: prep.recordId, entryId: prep.entryId, startDate: startDate, endDate: endDate, server: !!prep.serverBooked };
 };
+/* Phase C server-first door: prepare locally, verify + write atomically on
+   the server (aym_book_loan), adopt the server comNo, then commit locally.
+   A server business rejection aborts the booking; a network failure (or no
+   server configured) falls back to the local booking, exactly as before. */
+LedgerFeatures.loanForms.bookLoanFormAsync = async function (form, startDate) {
+  var prep = LedgerFeatures.loanForms.prepareLoanBooking(form, startDate);
+  if (!prep.ok) return prep;
+  var serverApi = (typeof window !== 'undefined' && window.AYMPO && typeof window.AYMPO.bookLoanServer === 'function') ? window.AYMPO.bookLoanServer : null;
+  var online = (typeof navigator === 'undefined' || navigator.onLine !== false);
+  if (serverApi && online && isAdmin()) {
+    try {
+      var booked = await serverApi({
+        partyFormId: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(form.cloudFormId || '')) ? String(form.cloudFormId) : null,
+        clientComNo: prep.form.comNo || '',
+        record: prep.rec, entry: prep.entry, form: prep.form,
+        exceptionReason: (prep.form.bookingException && prep.form.bookingException.reason) || ''
+      });
+      var serverComNo = booked && booked.com_no ? String(booked.com_no) : '';
+      if (serverComNo && serverComNo !== prep.form.comNo) {
+        var swap = function (obj, key) { if (obj && obj[key] != null) obj[key] = String(obj[key]).split(prep.form.comNo).join(serverComNo); };
+        swap(prep.rec, 'remarks'); swap(prep.entry, 'remarks'); swap(prep.entry, 'voucherNo');
+        prep.rec.loanComNo = serverComNo; prep.form.comNo = serverComNo;
+      }
+      prep.serverBooked = true;
+      return LedgerFeatures.loanForms.commitLoanBooking(prep);
+    } catch (e) {
+      if (e && e.serverRejected) return { ok: false, error: 'server_rejected', message: e.message };
+    }
+  }
+  return LedgerFeatures.loanForms.commitLoanBooking(prep);
+};
+window.aymBookLoanFormAsync = LedgerFeatures.loanForms.bookLoanFormAsync;
 LedgerFeatures.loanForms.confirmLoanAccept = function () {
   if (!canApproveLoanForm(editingLoanForm)) return showToast('🔒');
   if (!editingLoanForm || editingLoanForm.status !== 'pending') {
@@ -3157,8 +3212,10 @@ LedgerFeatures.loanForms.confirmLoanAccept = function () {
     return showToast('⚠️');
   }
   const startDate = document.getElementById('loanAcceptStartDate').value;
-  const out = LedgerFeatures.loanForms.bookLoanForm(editingLoanForm, startDate);
-  if (!out.ok) return showToast('⚠️ ' + (out.message || ''));
+  var penEl = document.getElementById('loanAcceptPenalty');
+  if (penEl) editingLoanForm.penaltyPercent = Number(penEl.value);
+  return LedgerFeatures.loanForms.bookLoanFormAsync(editingLoanForm, startDate).then(function (out) {
+  if (!out.ok) { showToast('⚠️ ' + (out.message || '')); return out; }
   const pdEl = document.getElementById('lfPassDate');
   if (pdEl) pdEl.value = startDate;
   /* Allow the audit, notification, and sync wrappers to finish before clearing
@@ -3166,6 +3223,8 @@ LedgerFeatures.loanForms.confirmLoanAccept = function () {
   setTimeout(function () {
     try { backToLoanFormList(); } catch (_) {}
   }, 300);
+  return out;
+  });
 };
 /* One tap from the Admin's forms card: an approved Party application becomes a
    real loan - record, expense entry, instalment plan - with nothing retyped. The
@@ -3179,7 +3238,7 @@ window.aymprBookedLoanFor = function (cloudFormId) {
   const found = loanForms.filter(f => String(f.cloudFormId || '') === id && f.status === 'accepted' && f.moduleRecordId && f.entryId).pop();
   return found ? { entryId: found.entryId || '', comNo: found.comNo || '', id: found.id || '' } : null;
 };
-LedgerFeatures.loanForms.applyPartyForm = function (row) {
+LedgerFeatures.loanForms.applyPartyForm = async function (row) {
   try {
     if (!isAdmin()) return { ok: false, error: 'admin_only', message: '🔒 આ કામ ફક્ત એડમિનનું છે' };
     /* v1.2.174 — એક જ દરવાજો: AYMLoanCore.canBook. નકલ, મંજૂરી અને “પહેલેથી બુક”
@@ -3211,7 +3270,7 @@ LedgerFeatures.loanForms.applyPartyForm = function (row) {
     form.createdAt = new Date().toISOString();
     const startDate = form.date || todayStr();
     form.passDate = startDate;
-    return LedgerFeatures.loanForms.bookLoanForm(form, startDate);
+    return LedgerFeatures.loanForms.bookLoanFormAsync(form, startDate);
   } catch (e) {
     return { ok: false, error: 'failed', message: (e && e.message) || 'લેજરમાં નાખી શકાયું નહીં' };
   }
@@ -12066,7 +12125,7 @@ window.AYMLoanCore = (function () {
       'partyHasVisibleLoanForms', 'normalizeLoanTerms', 'nextLoanComNo'],
     store: ['ensureLoanCategory', 'ensureLoanModule', 'cleanupLoanFormLinks', 'getPartyLoanForms',
       'getPartyLoanProfile', 'autofillBorrowerProfile', 'collectLoanFormFromUI', 'saveLoanFormDraft',
-      'submitLoanForm', 'acceptLoanForm', 'bookLoanForm', 'confirmLoanAccept', 'applyPartyForm',
+      'submitLoanForm', 'acceptLoanForm', 'bookLoanForm', 'prepareLoanBooking', 'commitLoanBooking', 'bookLoanFormAsync', 'confirmLoanAccept', 'applyPartyForm',
       'banLoanForm', 'deleteLoanForm', 'deleteCurrentLoanForm', 'recalcLoanAcceptDates',
       'addLoanSlab', 'deleteLoanSlab', 'saveEditLoanSlab', 'addLoanTerm', 'deleteLoanTerm',
       'saveEditLoanTerm', 'resetLoanPlansToDefault', 'resetLoanTermsToDefault',

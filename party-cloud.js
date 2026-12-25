@@ -799,6 +799,20 @@
       broadcastChange('admin_gc_applied');
       return result||{ok:true};
     };
+    /* Phase C: server-side loan booking. The Admin client builds the record,
+       given entry and accepted form; aym_book_loan verifies them against the
+       synced snapshot (slab, guarantors, one-active-loan), allocates the next
+       comNo on the server and writes everything in one transaction. A business
+       rejection is flagged serverRejected so the caller aborts instead of
+       quietly booking locally; network failures stay unflagged (local door). */
+    api.bookLoanServer=async function(payload){
+      if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
+      var auth=await window.supabaseEnsureAdmin(),cfg=config();
+      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_book_loan',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId,p_sync_key:'main',p_party_form_id:(payload&&payload.partyFormId)||null,p_client_com_no:String((payload&&payload.clientComNo)||'').slice(0,32),p_record:payload.record,p_entry:payload.entry,p_form:payload.form,p_exception_reason:String((payload&&payload.exceptionReason)||'').slice(0,500)})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok){var e=new Error(friendly(result&&result.message||('Could not book the loan on the server ('+response.status+').')));e.serverRejected=(response.status===400||response.status===403||response.status===409||response.status===422)&&!!(result&&result.message);throw e;}
+      return result||{ok:true};
+    };
     api.markPartyFormApplied=async function(formId,entryId){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();

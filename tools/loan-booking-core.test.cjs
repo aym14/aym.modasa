@@ -84,9 +84,9 @@ check('direct-entry loan goes through the same active-loan guard and stamps', ()
 });
 
 check('cloud apply still delegates to the one booking writer (no second writer)', () => {
-  const at = registry.indexOf('LedgerFeatures.loanForms.applyPartyForm = function');
+  const at = registry.indexOf('LedgerFeatures.loanForms.applyPartyForm = async function');
   const body = registry.slice(at, registry.indexOf('window.aymApplyPartyForm', at));
-  assert(body.includes('bookLoanForm(form, startDate)'), 'applyPartyForm must delegate');
+  assert(body.includes('bookLoanFormAsync(form, startDate)'), 'applyPartyForm must delegate to the server-first booking door');
   assert(!/moduleRecords\.push/.test(body), 'applyPartyForm must not write records itself');
 });
 
