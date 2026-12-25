@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.212 — 2026-12-25
+
+v1.2.212 — Settings → Cloud Sync redesigned: the eight raw checkboxes are now three clear cards — Sync (Auto/Manual segmented control instead of a hidden Auto-Sync checkbox, Instant updates, a live “last synced …” line, Daily backup), Phone notices (master switch with the ledger / new-request / reply topic switches nested beneath, plus a “Send test notification” button that rings this phone through the service worker, and a live “Server: N device(s) registered” line read from aym_push_prefs), and SMS alerts kept as the dedicated fallback channel. Same control ids, same handlers, same backend and data — nothing about what is stored changed; the panel just reads clearer, and it now tells you whether notices actually reach your phone.
+
+v1.2.212 — Settings → Cloud Sync નવી રચના: આઠ કાચા ચેકબૉક્સોની જગ્યાએ ત્રણ સ્પષ્ટ કાર્ડ — સિંક (Auto/Manual સેગમેન્ટેડ કંટ્રોલ, Instant updates, “છેલ્લું સિંક…” જીવંત લીટી, દરરોજ બેકઅપ), ફોન સૂચના (માસ્ટર સ્વીચ હેઠળ હિસાબ/નવી વિનંતી/જવાબ વિષય-સ્વીચો, “ટેસ્ટ સૂચના મોકલો” બટન જે આ ફોન પર service worker દ્વારા ખરેખર વાગે, અને aym_push_prefs વાંચી બનેલી “સર્વર પર N ડિવાઇસ નોંધાયેલ” લીટી), SMS fallback ચેનલ તરીકે અલગ. એ જ control ids, એ જ handlers, એ જ backend અને ડેટા — સચવાયેલું કંઈ બદલાતું નથી; પેનલ વધુ સ્પષ્ટ છે અને હવે એ પણ દેખાય છે કે સૂચના ફોન પર ખરેખર પહોંચે છે કે નહીં.
+
 ## v1.2.211 — 2026-12-24
 
 v1.2.211 — ledger-change notifications now actually go out on every real cloud sync: the send used to live in a code path the sync engine no longer runs, so they never arrived. A notice now says whether a new entry was added or an existing one was corrected (amount raised or lowered) — never a figure, as always. It reaches the same account's other devices too (only the device doing the saving stays quiet), and the ledger switch is now ON by default; a device whose owner turned it off keeps it off.
