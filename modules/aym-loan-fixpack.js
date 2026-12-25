@@ -475,6 +475,7 @@
       if (rec) {
         rec.penaltyPercent = pen;
         rec.penaltyWaived = 0;
+        rec.waivers = [];
         rec.updatedAt = nowISO();
       }
       pushHistory(f, 'accepted', '₹' + (f.amount || 0));
@@ -771,7 +772,7 @@
      7) Receipt + penalty waiver
      ================================================================= */
   function printLoanReceipt(rec) {
-    var last = (rec.payments || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })[0];
+    var last = (rec.payments || []).filter(function (p) { return !p.voidedBy; }).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })[0];
     if (!last) { toast('⚠️ કોઈ ચુકવણી નથી'); return; }
     window.__aymLoanReceiptEntry = last;
     var org = ''; try { org = (logoSettings && logoSettings.title) || ''; } catch (e) {}
@@ -785,7 +786,7 @@
       '<tr><td class="aym-loan-receipt__cell">રકમ</td><td class="aym-loan-receipt__cell"><b>' + esc2(money(last.amount)) + '</b></td></tr>' +
       '<tr><td class="aym-loan-receipt__cell">પ્રકાર</td><td class="aym-loan-receipt__cell">' + (last.paymentType === 'penalty' ? 'લોન દંડ' : 'હપ્તો') + '</td></tr>' +
       '<tr><td class="aym-loan-receipt__cell">ચુકવણી રીત</td><td class="aym-loan-receipt__cell">' + esc2(last.paymentMode || 'Cash') + '</td></tr>' +
-      '<tr><td class="aym-loan-receipt__cell">હાલ બાકી (મૂળ + દંડ)</td><td class="aym-loan-receipt__cell">' + esc2(money((typeof getRecordTotalDue === 'function') ? getRecordTotalDue(rec) : 0)) + '</td></tr>' +
+      '<tr><td class="aym-loan-receipt__cell">હાલ બાકી (મૂળ + દંડ)</td><td class="aym-loan-receipt__cell">' + esc2(money((last && last.balanceAfterPaise != null) ? last.balanceAfterPaise / 100 : (typeof getRecordTotalDue === 'function') ? getRecordTotalDue(rec) : 0)) + '</td></tr>' +
       '</table><div class="aym-loan-receipt__signature">સહી: ____________________</div></div>';
     try { printLedger('loan-receipt'); } catch (e) { toast('⚠️ પ્રિન્ટ શક્ય નથી'); }
   }
@@ -793,7 +794,11 @@
     var pen = 0;
     try { pen = calcRecordPenalty(rec).total; } catch (e) {}
     if (!(pen > 0.005)) { toast('✅ દંડ બાકી નથી'); return; }
-    if (!window.confirm(money(pen) + ' દંડ માફ કરવો?')) return;
+    var wReason = window.prompt(money(pen) + ' દંડ માફ કરવો?\nકારણ લખો (ફરજિયાત):');
+    if (wReason === null) return;
+    if (!String(wReason).trim()) { toast('⚠️ માફી માટે કારણ જરૂરી છે'); return; }
+    if (!rec.waivers) rec.waivers = [];
+    rec.waivers.push({ waiverId: uid2(), date: new Date().toISOString().slice(0, 10), amountPaise: Math.round(pen * 100), amount: pen, by: who(), reason: String(wReason).trim() });
     rec.penaltyWaived = (Number(rec.penaltyWaived) || 0) + pen;
     rec.updatedAt = nowISO();
     if (!rec.audit) rec.audit = [];

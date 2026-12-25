@@ -236,6 +236,23 @@ status: active|closed|void, revision
   `reviewing→pending` ઉમેર્યું (server guard સાથે એક યાદી; બે ટેસ્ટ expectation
   aligned). `test:db` 48 migrations + 6 SQL tests green (નવો
   `loan-gc-apply.sql`). B9 + B16 + B20 બંધ.
+- **Step 6 ✅**: Tombstone/union merge + void-flow + receipt balance + list totals.
+  નવું `loanTombstones` (localStorage `fm_loan_tombstones_v1` + cloud payload +
+  apply-merge, 90 દિવસ prune): draft/pending form, GC form અને non-loan record
+  ડિલીટ પર tombstone પડે છે, બીજા ડિવાઇસ પર merge માં પાછું નથી આવતું (B3).
+  બુક થયેલી લોન hard-delete નહીં — **Void** (કારણ ફરજિયાત prompt): form.voided +
+  record.status='void'; voided લોન active-one-loan ચેકમાં પણ ગણાતી નથી.
+  `deleteModulePayment` હવે payment **void** કરે છે (voidedBy/At/reason, income
+  entry રદ, payment ઈતિહાસમાં રહે છે; બંને એન્જિન voided અવગણે છે). Record merge
+  હવે **payments/waivers નો union** છે (paymentId/waiverId; voided marker જીતે;
+  `penaltyWaived` scalar waivers[] માંથી ફરી બને છે) — record-LWW થી ચૂકવણી ન
+  ગુમાવે. Loan-linked entry entry-screen થી ડિલીટ થતી નથી, Gujarati સંદેશ સાથે
+  void-flow તરફ દોરે છે (B8). દરેક ચૂકવણી (3 દરવાજા) પર `balanceAfterPaise`
+  સ્ટેમ્પ થાય છે; fixpack રસીદ અને share-રસીદ એ જ સ્થિર આંકડો બતાવે છે (B17).
+  Waiver હવે `waivers[]` append કરે છે (કારણ ફરજિયાત) + scalar legacy માટે.
+  યાદીનો "કુલ" ફક્ત **active booked** લોનનો (draft/pending/rejected/closed/void
+  બાદ) (B18). `loan-void-tombstone.test.cjs` functional + wiring PASS; loan-core/
+  page-runtime/booking/submit/GC/bridge/workflow regression PASS. B3 + B8 + B17 + B18 બંધ.
 
 ## 12. અંદાજ
 
