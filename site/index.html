@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#0B2222">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.json?v=1.2.211">
+<link rel="manifest" href="./manifest.json?v=1.2.212">
 <link rel="apple-touch-icon" href="./icons/app-icon-192.png">
 <title>Smart Ledger | Ansar Yuva Mandal - Modasa</title>
 <!-- Hosted PWA metadata is provided alongside this single-file app. -->
@@ -63,7 +63,9 @@
 <link rel="stylesheet" id="aymAccountsStyles" href="./modules/aymAccountsStyles.css">
 <link rel="stylesheet" id="aym-ui-polish" href="./modules/aym-ui-polish.css">
 
+<link rel="stylesheet" id="aym-cloud-sync-redesign" href="./modules/aym-cloud-sync-redesign.css">
 <link rel="stylesheet" id="aym-mobile-compatibility" href="./modules/aym-mobile-compatibility.css">
+
 </head>
 <body class="ns2026">
 
@@ -93,7 +95,7 @@
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.211</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.212</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -190,7 +192,7 @@
 <div class="logo" id="headerLogo">
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
-<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.211</span></span></span></div>
+<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.212</span></span></span></div>
 <span class="sub"><span class="aym-sub-text">Smart Ledger</span></span>
 </div>
 </div>
@@ -1377,14 +1379,50 @@
     <div class="field-row"><label>Bin ID</label><input type="text" id="cloudBinId" placeholder="Your JSONBin.io Bin ID"><span class="hint">JSONBin.io માં નવું bin બનાવીને તેનું ID અહીં નાખો.</span></div>
   </div>
 
-  <div class="field-row"><label>ઓટો સિંક</label><div class="auto-sync-toggle"><input type="checkbox" id="cloudAutoSync" aria-label="ઓટો સિંક"> <span>ફેરફાર થતાં જ તરત ઓટો સિંક થાય</span></div></div>
-  <div class="field-row"><label>દરરોજ બેકઅપ</label><div class="auto-sync-toggle"><input type="checkbox" id="autoBackupEnabled" aria-label="દરરોજ બેકઅપ"> <span>રોજ મધ્યરાત્રિએ ક્લાઉડમાં બેકઅપ થાય</span></div></div>
-  <div class="field-row"><label>તરત સિંક</label><div class="auto-sync-toggle"><input type="checkbox" id="cloudRealtime" aria-label="તરત સિંક" data-aym-change="7d0c152a"> <span id="cloudRealtimeState">Supabase Realtime</span></div></div>
-  <div class="field-row"><label>ફોન સૂચના</label><div class="auto-sync-toggle"><input type="checkbox" id="cloudPushNotify" aria-label="ફોન સૂચના" data-aym-change="4ff57b72"> <span id="cloudPushNotifyState">બંધ</span></div></div>
-  <div class="field-row"><label>સૂચના વિષે</label><div class="auto-sync-toggle"><input type="checkbox" id="cloudPushLedger" aria-label="બીજા ડિવાઇસના હિસાબ બદલાવની સૂચના" data-aym-change="3a9992c2"> <span>બીજા ડિવાઇસ પરથી હિસાબ બદલાય ત્યારે</span></div></div>
-  <div class="field-row"><label>નવી વિનંતી કે અરજી</label><div class="auto-sync-toggle"><input type="checkbox" id="cloudPushRequest" aria-label="નવી વિનંતી કે અરજીની સૂચના" data-aym-change="633c1518"> <span>કોઈ નવી વિનંતી કે અરજી આવે ત્યારે</span></div></div>
-  <div class="field-row"><label>જવાબ અને નિર્ણય</label><div class="auto-sync-toggle"><input type="checkbox" id="cloudPushReply" aria-label="જવાબ કે નિર્ણયની સૂચના" data-aym-change="74410fa9"> <span>મારી વિનંતીનો જવાબ કે અરજીનો નિર્ણય થાય ત્યારે</span></div></div>
-  <div class="field-row"><label>ઓટો SMS</label><div class="auto-sync-toggle"><input type="checkbox" id="autoSMSOnEntry" aria-label="એન્ટ્રી પર SMS" data-aym-change="a2e98462"> <span>એન્ટ્રી બદલાય ત્યારે સર્વર ગેટવે થી SMS મોકલે</span></div></div>
+  <!-- Cloud Sync redesign: SYNC / PHONE NOTICES / SMS — same control ids & handlers, re-skinned -->
+  <div class="aym-cs-grid" role="group" aria-label="Cloud">
+    <section class="aym-cs-card aym-cs-card--sync" aria-labelledby="aymCsSyncTitle">
+      <h3 id="aymCsSyncTitle">સિંક</h3>
+      <div class="aym-seg" role="group" aria-label="સિંક મોડ">
+        <button type="button" class="aym-seg-btn is-active" id="aymSegAuto" aria-pressed="true">ઓટો<small>ફેરફાર થતાં જ</small></button>
+        <button type="button" class="aym-seg-btn" id="aymSegManual" aria-pressed="false">મેન્યુઅલ<small>જાતે દબાવો ત્યારે</small></button>
+      </div>
+      <input type="checkbox" id="cloudAutoSync" class="aym-cs-hidden" tabindex="-1" aria-label="ઓટો સિંક">
+      <div class="aym-cs-row">
+        <div><div class="aym-cs-t">તરત સિંક</div><div class="aym-cs-s"><span id="cloudRealtimeState">Supabase Realtime</span></div></div>
+        <input type="checkbox" id="cloudRealtime" class="aym-switch" aria-label="તરત સિંક" data-aym-change="7d0c152a">
+      </div>
+      <div class="aym-cs-status"><span class="aym-cs-dot" aria-hidden="true"></span><span id="aymCsLastSync">—</span></div>
+      <div class="aym-cs-row">
+        <div><div class="aym-cs-t">દરરોજ બેકઅપ</div><div class="aym-cs-s">રોજ મધ્યરાત્રિએ ક્લાઉડમાં બેકઅપ થાય</div></div>
+        <input type="checkbox" id="autoBackupEnabled" class="aym-switch" aria-label="દરરોજ બેકઅપ">
+      </div>
+    </section>
+
+    <section class="aym-cs-card" aria-labelledby="aymCsPushTitle">
+      <h3 id="aymCsPushTitle">ફોન સૂચના</h3>
+      <div class="aym-cs-row">
+        <div><div class="aym-cs-t">ફોન સૂચના</div><div class="aym-cs-s"><span id="cloudPushNotifyState">બંધ</span></div></div>
+        <input type="checkbox" id="cloudPushNotify" class="aym-switch" aria-label="ફોન સૂચના" data-aym-change="4ff57b72">
+      </div>
+      <div class="aym-cs-topics" id="aymCsTopics">
+        <label class="aym-cs-topic" for="cloudPushLedger"><span class="aym-cs-tt">સૂચના વિષે<small class="aym-cs-ttsub">બીજા ડિવાઇસ પરથી હિસાબ બદલાય ત્યારે</small></span><input type="checkbox" id="cloudPushLedger" class="aym-switch aym-switch--sm" aria-label="બીજા ડિવાઇસના હિસાબ બદલાવની સૂચના" data-aym-change="3a9992c2"></label>
+        <label class="aym-cs-topic" for="cloudPushRequest"><span class="aym-cs-tt">નવી વિનંતી કે અરજી<small class="aym-cs-ttsub">કોઈ નવી વિનંતી કે અરજી આવે ત્યારે</small></span><input type="checkbox" id="cloudPushRequest" class="aym-switch aym-switch--sm" aria-label="નવી વિનંતી કે અરજીની સૂચના" data-aym-change="633c1518"></label>
+        <label class="aym-cs-topic" for="cloudPushReply"><span class="aym-cs-tt">જવાબ અને નિર્ણય<small class="aym-cs-ttsub">મારી વિનંતીનો જવાબ કે અરજીનો નિર્ણય થાય ત્યારે</small></span><input type="checkbox" id="cloudPushReply" class="aym-switch aym-switch--sm" aria-label="જવાબ કે નિર્ણયની સૂચના" data-aym-change="74410fa9"></label>
+      </div>
+      <button type="button" class="aym-cs-testbtn" id="aymTestNotify">ટેસ્ટ સૂચના મોકલો</button>
+      <div class="aym-cs-server"><span id="aymPushServerLine">—</span><button type="button" class="aym-cs-recheck" id="aymPushRecheck">ફરી તપાસો</button></div>
+    </section>
+
+    <section class="aym-cs-card" aria-labelledby="aymCsSmsTitle">
+      <h3 id="aymCsSmsTitle">ઓટો SMS</h3>
+      <div class="aym-cs-row">
+        <div><div class="aym-cs-t">ઓટો SMS</div><div class="aym-cs-s">એન્ટ્રી બદલાય ત્યારે સર્વર ગેટવે થી SMS મોકલે</div></div>
+        <input type="checkbox" id="autoSMSOnEntry" class="aym-switch" aria-label="એન્ટ્રી પર SMS" data-aym-change="a2e98462">
+      </div>
+      <div class="aym-cs-note">SMS મોકલવા સર્વર ગેટવે configured હોવો જોઈએ</div>
+    </section>
+  </div>
 
   <div class="action-row">
     <button type="button" class="btn btn-primary btn-sm" data-aym-click="4a194b8f"><i class="fas fa-save"></i> સેવ</button>
@@ -1712,6 +1750,7 @@
 <script id="vendor-html2canvas" src="./modules/vendor-html2canvas.js"></script>
 <script id="vendor-qrcode" src="./modules/vendor-qrcode.js"></script>
 <script id="registry" src="./modules/registry.js"></script>
+<script id="aym-cloud-sync-redesign-js" src="./modules/aym-cloud-sync-redesign.js"></script>
 <script id="single-file-no-sw" src="./modules/single-file-no-sw.js"></script>
 <dialog class="ws-search-dialog" id="wsSearchDialog" aria-label="વિકલ્પ શોધો"><div class="ws-search-head"><i class="fas fa-search" aria-hidden="true"></i><input type="search" id="wsSearchInput" aria-label="વિકલ્પનું નામ" placeholder="લોન, જામીન, એન્ટ્રી…" autocomplete="off"><button id="wsSearchClose" type="button" aria-label="શોધ બંધ કરો">✕</button></div><div id="wsSearchResults" class="ws-search-results"></div><div class="ws-search-footer"><span id="wsSearchCount" role="status" aria-live="polite"></span> · <span data-no-i18n="true">↑ ↓</span> <span>પસંદ કરો</span> · <kbd>Enter</kbd> <span>ખોલો</span> · <kbd>Esc</kbd> <span>બંધ કરો</span></div></dialog>
 <script id="presentation-navigation" src="./modules/presentation-navigation.js"></script>
@@ -1783,11 +1822,11 @@
 
 <link rel="stylesheet" id="aym129-style" href="./modules/aym129-style.css">
 <script type="application/json" id="aymVersionJson">{
-  "version": "1.2.211",
-  "code": 211,
-  "date": "2026-12-24",
-  "notes": "v1.2.211 — ledger-change notifications now actually go out on every real cloud sync: the send used to live in a code path the sync engine no longer runs, so they never arrived. A notice now says whether a new entry was added or an existing one was corrected (amount raised or lowered) — never a figure, as always. It reaches the same account's other devices too (only the device doing the saving stays quiet), and the ledger switch is now ON by default; a device whose owner turned it off keeps it off. v1.2.211 — હિસાબ-બદલાવની નોટિફિકેશન હવે દરેક ખરા ક્લાઉડ-સિંક પછી ખરેખર જાય છે: પહેલાં મોકલનારી લાઇન સિંક-એન્જિન જે રસ્તે ચાલે તેમાં જ નહોતી, એટલે ક્યારેય ન આવતી. હવે નોટિફિકેશન કહે છે કે નવી એન્ટ્રી ઉમેરાઈ કે સુધારો (રકમ વધારો/ઘટાડો) થયો — આંકડા ક્યારેય નહીં, જેમ હંમેશા. સેવ-કરનાર ડિવાઇસ સિવાય એ જ એકાઉન્ટનાં બીજાં ડિવાઇસ અને પાર્ટીનાં ડિવાઇસને સૂચના મળે છે; “હિસાબ બદલાય ત્યારે” સ્વિચ હવે મૂળભૂત રીતે ચાલુ છે, જાતે બંધ કરેલું બંધ જ રહે.",
-  "versionCode": 211
+  "version": "1.2.212",
+  "code": 212,
+  "date": "2026-12-25",
+  "notes": "v1.2.212 — Settings → Cloud Sync redesigned: the eight raw checkboxes are now three clear cards — Sync (Auto/Manual segmented control, Instant updates, a live last-synced line, Daily backup), Phone notices (master switch with ledger / new-request / reply topics nested, a Send test notification button that rings this phone, and a live “Server: N device(s) registered” line read from aym_push_prefs), SMS alerts kept as the fallback channel. Same ids, same handlers, same backend — no data change; the panel reads clearer and tells you whether notices actually reach your phone. v1.2.212 — Settings → Cloud Sync નવી રચના: આઠ કાચા ચેકબૉક્સોની જગ્યાએ ત્રણ સ્પષ્ટ કાર્ડ — સિંક (Auto/Manual સેગમેન્ટેડ, Instant updates, “છેલ્લું સિંક…” જીવંત લીટી, દરરોજ બેકઅપ), ફોન સૂચના (માસ્ટર સ્વીચ હેઠળ હિસાબ/નવી વિનંતી/જવાબ વિષય-સ્વીચો, “ટેસ્ટ સૂચના મોકલો” બટન જે આ ફોન પર ખરેખર વાગે, અને aym_push_prefs વાંચતી “સર્વર પર N ડિવાઇસ” લીટી), SMS fallback ચેનલ તરીકે અલગ. એ જ ids, એ જ handlers, એ જ backend — કોઈ ડેટા ફેરફાર નહીં; પેનલ વધુ સ્પષ્ટ છે અને તમને બતાવે છે કે સૂચના ફોન પર ખરેખર પહોંચે છે કે નહીં.",
+  "versionCode": 212
 }</script>
 <script type="application/json" id="aymSyncConfig">{
   "_readme": "Disabled clean deployment template. Do not place credentials in a public repository. Configure cloud sync through the app or a private server.",
