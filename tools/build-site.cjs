@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const files = [
-  'index.html', 'sw.js', 'manifest.json', 'licensing-config.json',
+  'index.html', 'sw.js', 'manifest.json', 'licensing-config.json', 'README-GU.md',
   'admin-account-recovery.js', 'party-cloud.js', 'party-mobile-email-login.js',
   'party-requests.js', 'push-notify.js', 'vendor/js/jspdf.umd.min.js', 'modules/aym-v113.js', 'modules/guarantor-atomic-core.js', 'modules/aym122.js', 'modules/print-js.js', 'modules/aym123.js', 'modules/esc-steps.js', 'modules/ledger-print-function.js', 'modules/excel-import-js.js', 'modules/aym-pagebar-actions.js', 'modules/look-a.js', 'modules/aym128.js', 'modules/login-language-qr.js', 'modules/aym-mobile-compatibility.js', 'modules/aym-member-fee-engine.js', 'modules/settings-q.js', 'modules/settings-s.js', 'modules/settings-t.js',
  'modules/ns2026-enhancer.js', 'modules/ns-mobile-fixpack.js', 'modules/la-dynamic-badges.js',
