@@ -67,9 +67,9 @@ status: active|closed|void, revision
 **Input:** loanAccount + cfgSnapshot + asOfDate. **Output:** schedule[], principalDue, penaltyDue, waivedTotal, totalDue, closed?.
 
 નવા નિયમો:
-1. **દંડનો આધાર = બાકી રકમ** (જૂનો: આખો હપ્તો). ₹1,000 હપ્તામાં ₹999 ભર્યું હોય તો દંડ ₹1 પર ગણાય (20% = ₹0.20 → પૈસામાં રાઉન્ડ). → **B4 બંધ.**
+1. **દંડનો આધાર = આખો હપ્તો** (D1 અંતિમ નિર્ણય). ₹1,000 હપ્તામાં ₹999 ભર્યા હોય તો પણ દંડ ₹1,000 પર 20% = ₹200. (એન્જિન `remaining` mode પણ support કરે છે; પસંદગી cfg + snapshot પર.)
 2. ચૂકેલી બાકી રકમ પછીના મહિને **એક** extension બને; દરેક attempt પર ફક્ત તે attemptની બાકી રકમ પર દંડ.
-3. **Penalty cap**: loanની ruleSnapshot મુજબ મહત્તમ N attempt (ડિફોલ્ટ 3 — D2). Cap પછી દંડ વધતો નથી, મુદ્દલ બાકી રહે છે.
+3. **Penalty cap**: D2 નિર્ણય — **અમર્યાદિત** (cap લાગુ નહીં; engine માં configurable રહે છે, cfg 0 = unlimited).
 4. **Allocation**: ચૂકવણી તારીખથી sort; ડિફોલ્ટ FIFO; ઇચ્છા હોય તો `targetInstallmentKey` સ્પષ્ટ આપી શકાય (Admin payment સ્ક્રીનએ preview સાથે).
 5. **Waiver**: `penaltyDue = max(0, કુલદંડ − sum(waivers))`.
 6. **રાઉન્ડિંગ**: દરેક attempt દીઠ half-up, પૈસા-પૂર્ણાંક.
@@ -179,10 +179,11 @@ status: active|closed|void, revision
 
 ## 11. નિર્ણયો (D1–D6) — વપરાશકર્તાએ આપેલા
 
-- **D1 દંડનો આધાર**: ✅ **બાકી રકમ** (જવાબમાં "આખો હપ્તો" પણ લખેલું હતું — એન્જિનમાં બંને
-  mode છે, default remaining; full જોઈએ તો booking-stamp પર mode બદલાશે).
-- **D2 દંડ cap**: ⏳ હજુ બાકી — એન્જિન `penaltyCapAttempts` configurable છે
-  (null = અમર્યાદિત); booking-stamp default Step-2 પહેલાં નક્કી થશે.
+- **D1 દંડનો આધાર**: ✅ **આખો હપ્તો** (અંતિમ સ્પષ્ટતા: "₹999 ભર્યા હોય તો પણ આખા
+  ₹1,000 પર 20% દંડ = ₹200"). એન્જિનમાં બંને mode છે; `loanCfg.penaltyBase='full'`
+  default, નવી લોનના snapshot પર stamp થાય છે.
+- **D2 દંડ cap**: ✅ **અમર્યાદિત** (cap લાગુ નહીં). એન્જિનમાં `penaltyCapAttempts`
+  configurable રહે છે; cfg મુજબ 0 = unlimited, snapshot એ જ semantics stamp કરે છે.
 - **D3 એક-ચાલુ-લોન**: ✅ **કડક + Admin-exception** (કારણ નોંધવું ફરજિયાત).
 - **D4 Direct-entry લોન રસ્તો**: ✅ **core-ચેક સાથે ચાલુ**.
 - **D5 જૂની લોન**: ✅ **ફક્ત નવી લોન પર** નવા નિયમો (engineVersion સ્ટેમ્પ).
@@ -267,6 +268,11 @@ status: active|closed|void, revision
   `20261225130000/131000/132000` લાગુ કરવા (integration step), D2 penalty-cap
   નિર્ણય (engine તૈયાર; snapshot હાલ cfg મુજબ — 0 = unlimited), અને અંતિમ
   end-to-end ચકાસણી (Party અરજી → Admin approve → booking → ચૂકવણી → રસીદ).
+- **D1/D2 અંતિમ નિર્ણયો લાગુ**: D1 = દંડ **આખા હપ્તા** પર (`loanCfg.penaltyBase='full'`
+  default; booking snapshot એ જ stamp કરે છે — ₹999 ભર્યા હોય તો પણ ₹200 દંડ).
+  D2 = cap **અમર્યાદિત** (cfg 0 = unlimited; snapshot એ જ semantics). Engine બંને
+  mode support કરે છે એટલે ભવિષ્યમાં cfg બદલવાથી નવી લોન પર લાગુ થશે; પહેલાંથી
+  stamp થયેલી લોન પોતાના snapshot મુજબ રહેશે (D5).
 
 ## 12. અંદાજ
 

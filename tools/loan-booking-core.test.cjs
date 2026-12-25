@@ -41,7 +41,7 @@ check('helpers stamp rule snapshot and detect active records (functional)', () =
   };
   vm.runInNewContext(registry.slice(start, end), box);
   const snap = box.window.aymLoanRuleSnapshot();
-  assert(snap.engineVersion === 2 && snap.penaltyBase === 'remaining', 'snapshot base/version');
+  assert(snap.engineVersion === 2 && snap.penaltyBase === 'full', 'snapshot base/version (D1: full installment)');
   assert(snap.penaltyPercent === 8 && snap.cfgVersion === 7 && snap.graceDays === 1, 'snapshot values');
   assert(snap.penaltyCapAttempts === null, 'cfg cap 0 stays unlimited per loan until D2 is decided');
 

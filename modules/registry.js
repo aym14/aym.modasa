@@ -2822,7 +2822,7 @@ LedgerFeatures.loanForms.recalcLoanAcceptDates = function () {
 window.aymLoanRuleSnapshot = function () {
   return {
     engineVersion: 2,
-    penaltyBase: 'remaining',
+    penaltyBase: (typeof LOAN_CFG !== 'undefined' && LOAN_CFG && LOAN_CFG.penaltyBase === 'remaining') ? 'remaining' : 'full', /* D1 decided: full installment */
     penaltyPercent: Number(loanPenaltyPct()) || 0,
     dueDay: Number(LOAN_CFG.dueDay) || 10,
     cutoffDay: Number(LOAN_CFG.cutoffDay) || 15,
@@ -11696,7 +11696,7 @@ window.renderSyncLog = renderSyncLog;
 /* ===== લોન સેટિંગ્સ (P0–P3 fixpack) ===== */
 const AYM_LOAN_CFG_KEY = 'fm_loan_settings_v1';
 const DEFAULT_LOAN_CFG = {
-  penaltyPercent: 20, dueDay: 10, cutoffDay: 15, assessDay: 11, graceDays: 0,
+  penaltyPercent: 20, penaltyBase: 'full', dueDay: 10, cutoffDay: 15, assessDay: 11, graceDays: 0, /* D1: penalty on the full installment */
   penaltyCapMonths: 0, oneLoanPerMember: 1, minGuarantors: 2, reminders: 1,
   reminderDays: 3, fileChargeCatId: '', excludePendingTotals: 1, cfgVersion: 1, updatedAt: '',
   interestNote: 'ખાસ નોંધ: આ લોન દરમિયાન બંને પક્ષ તરફથી કોઈ પણ પ્રકારનું વ્યાજનું લેવળ-દેવળ થતું નથી.',

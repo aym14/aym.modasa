@@ -169,7 +169,7 @@ const loanFix = fs.readFileSync('site/modules/aym-loan-fixpack.js', 'utf8');
     assert.equal(rt.read('entries').length,1);
     assert.equal(rt.read('moduleRecords').length,1);
     assert.equal(rt.read('moduleRecords')[0].engineVersion,2,'booking must stamp engineVersion (Step 4)');
-    assert.equal(rt.read('moduleRecords')[0].ruleSnapshot.penaltyBase,'remaining','booking must stamp the D1 rule snapshot');
+    assert.equal(rt.read('moduleRecords')[0].ruleSnapshot.penaltyBase,'full','booking must stamp the D1 rule snapshot');
     assert.equal(rt.read('loanForms')[0].partyId,'p1');
     assert.equal(rt.read('loanForms')[0].amount,plans[0].amount);
     assert.equal(w.aymApplyPartyForm(row).error,'already');
