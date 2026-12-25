@@ -206,7 +206,10 @@ CAS અથડામણ ──► બીજા ડિવાઇસનો snapshot 
 `tools/loan-single-engine.test.cjs`) · Phase B ✅ (store/service modules
 + entries union, `tools/loan-store.test.cjs`) · Phase C ✅ (`aym_book_loan`
 server booking + comNo counter, live-applied + rollback E2E,
-`tools/loan-server-booking.test.cjs`) · Phase D બાકી.
+`tools/loan-server-booking.test.cjs`) · Phase D ✅ (legacy calc body retired —
+17-scenario goldens frozen in `tools/loan-single-engine.test.cjs`; Step-6 inline
+merge fallbacks retired to `modules/loan/store.js`; acceptLoanForm penalty
+default folded into registry core). **Structure v2 સંપૂર્ણ.**
 
 *આ ડિઝાઇન મંજૂર થાય તો Phase A (એન્જિન) થી step-by-step અમલ શરૂ થાય —
 દરેક phase પૂરો થયે અહેવાલ, પછી આગળ.*

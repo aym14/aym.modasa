@@ -593,6 +593,7 @@ check('loan penalty reads live dueDay and live penaltyPercent (incl. 0%)', () =>
   const eSrc = html.slice(eStart, eEnd) + '\nObject.assign(globalThis, LedgerFeatures.loanEngine);\n';
   const runCalc = (cfg) => {
     const eBox = {
+      window: { AYMLoanEngineV2: require(path.join(ROOT, 'modules', 'aym-loan-engine-v2.js')) },
       LedgerFeatures: {},
       LOAN_CFG: cfg,
       dateKey: (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,

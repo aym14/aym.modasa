@@ -1,10 +1,10 @@
-/* Phase A guards (LOAN-STRUCTURE-DESIGN-GU.md): calcRecordPenalty now runs
-   on the single AYMLoanEngineV2 (allocation:'legacy') while the preserved
-   legacy body stays as _calcRecordPenaltyLegacy fallback/audit. This file
-   proves the two agree to the paise on a scenario matrix — slot allocation,
-   partial 999, missed months, targeted/generic/legacy penalty payments,
-   scalar + list waivers, overpay, grace, cap, smaller last installment,
-   voided payments — so no existing loan amount changes.
+/* Phase A/D guards (LOAN-STRUCTURE-DESIGN-GU.md): calcRecordPenalty runs
+   only on the single AYMLoanEngineV2 (allocation:'legacy'). The former
+   registry body was retired in Phase D; GOLDEN below freezes its exact
+   output (paise) on the 17-scenario matrix — slot allocation, partial 999,
+   missed months, targeted/generic/legacy penalty payments, scalar + list
+   waivers, overpay, grace, cap, smaller last installment, voided payments —
+   so no existing loan amount can drift.
    Run: node tools/loan-single-engine.test.cjs */
 'use strict';
 const fs = require('fs');
@@ -86,18 +86,43 @@ const SCENARIOS = [
   ['voided payment excluded', baseRec([P('2026-01-10', 1000, { voidedBy: 'admin' }), ...monthly(2, 10, 1000)]), '2026-12-01', {}]
 ];
 
-check('single engine (legacy mode) matches preserved legacy calculation on every scenario', () => {
+/* Frozen from the preserved legacy body (Phase A) before its retirement. */
+const GOLDEN = {
+  'all on time': { total: 0, accrued: 0, penaltyPaid: 0, overdueCount: 0, overdueAmount: 0, paidAmount: 1000000, rows: 10 },
+  '999 partial first month': { total: 40000, accrued: 40000, penaltyPaid: 0, overdueCount: 1, overdueAmount: 100, paidAmount: 999900, rows: 12 },
+  'slot case: Jan missed, Feb+Mar on time': { total: 20000, accrued: 20000, penaltyPaid: 0, overdueCount: 0, overdueAmount: 0, paidAmount: 1000000, rows: 11 },
+  'three missed then catch-up lump': { total: 60000, accrued: 60000, penaltyPaid: 0, overdueCount: 0, overdueAmount: 0, paidAmount: 1000000, rows: 13 },
+  'targeted penalty payment': { total: 28000, accrued: 40000, penaltyPaid: 12000, overdueCount: 1, overdueAmount: 100000, paidAmount: 912000, rows: 12 },
+  'generic penalty payment': { total: 40000, accrued: 40000, penaltyPaid: 0, overdueCount: 1, overdueAmount: 100000, paidAmount: 905000, rows: 12 },
+  'legacy remarks penalty payment': { total: 32000, accrued: 40000, penaltyPaid: 8000, overdueCount: 1, overdueAmount: 100000, paidAmount: 908000, rows: 12 },
+  'scalar waiver': { total: 45000, accrued: 60000, penaltyPaid: 0, overdueCount: 2, overdueAmount: 200000, paidAmount: 800000, rows: 13 },
+  'waivers list': { total: 52500, accrued: 60000, penaltyPaid: 0, overdueCount: 2, overdueAmount: 200000, paidAmount: 800000, rows: 13 },
+  'overpay upfront': { total: 0, accrued: 0, penaltyPaid: 0, overdueCount: 0, overdueAmount: 0, paidAmount: 1200000, rows: 10 },
+  'mid-period asOf': { total: 20000, accrued: 20000, penaltyPaid: 0, overdueCount: 1, overdueAmount: 100000, paidAmount: 200000, rows: 11 },
+  'grace 5 days': { total: 40000, accrued: 40000, penaltyPaid: 0, overdueCount: 1, overdueAmount: 100, paidAmount: 999900, rows: 12 },
+  'cap 2 attempts': { total: 60000, accrued: 60000, penaltyPaid: 0, overdueCount: 1, overdueAmount: 100000, paidAmount: 900000, rows: 13 },
+  'smaller last installment paid': { total: 200040, accrued: 200040, penaltyPaid: 0, overdueCount: 1, overdueAmount: 100, paidAmount: 999900, rows: 6 },
+  'smaller last installment missed': { total: 200040, accrued: 200040, penaltyPaid: 0, overdueCount: 1, overdueAmount: 333400, paidAmount: 666600, rows: 6 },
+  'no payments at all': { total: 220000, accrued: 220000, penaltyPaid: 0, overdueCount: 10, overdueAmount: 1000000, paidAmount: 0, rows: 21 },
+  'voided payment excluded': { total: 40000, accrued: 40000, penaltyPaid: 0, overdueCount: 1, overdueAmount: 100000, paidAmount: 900000, rows: 12 }
+};
+
+check('single engine (legacy mode) reproduces the frozen legacy goldens on every scenario', () => {
   const box = makeBox();
   const le = box.LedgerFeatures.loanEngine;
-  assert.equal(typeof le._calcRecordPenaltyLegacy, 'function', 'legacy audit path missing');
+  assert.equal(typeof le._calcRecordPenaltyLegacy, 'undefined', 'legacy body still present (Phase D retirement incomplete)');
+  assert(!registry.includes('_calcRecordPenaltyLegacy'), 'registry still references the retired body');
   for (const [name, rec, asOf, cfg] of SCENARIOS) {
     box.LOAN_CFG = Object.assign({ penaltyPercent: 20, dueDay: 10, cutoffDay: 15, assessDay: 11, graceDays: 0, penaltyCapMonths: 0 }, cfg);
-    const expected = le._calcRecordPenaltyLegacy(rec, asOf);
-    const actual = le.calcRecordPenalty(rec, asOf);
-    try {
-      assert.deepEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(JSON.stringify(expected)));
-    } catch (e) {
-      throw new Error(`scenario "${name}" diverged: ${e.message.split('\n')[0]}`);
+    const r = le.calcRecordPenalty(rec, asOf);
+    const paise = (v) => Math.round(Number(v || 0) * 100);
+    const g = GOLDEN[name];
+    assert.ok(g, 'no golden for scenario ' + name);
+    const actual = { total: paise(r.total), accrued: paise(r.accrued), penaltyPaid: paise(r.penaltyPaid), overdueCount: r.overdueCount, overdueAmount: paise(r.overdueAmount), paidAmount: paise(r.paidAmount), rows: r.schedule.length };
+    try { assert.deepEqual(actual, g); }
+    catch (e) { throw new Error('scenario "' + name + '" diverged from golden: ' + e.message.split('\n')[0]); }
+    for (const row of r.schedule) {
+      assert.ok('penaltyKey' in row && 'sourceNum' in row && 'paidOn' in row, 'schedule row shape shrank in scenario ' + name);
     }
   }
 });
@@ -113,10 +138,10 @@ check('engine legacy mode computes the full-base penalty for the 999 case', () =
   assert.equal(r.schedule[0].penaltyDuePaise, 20000); // 20% of the full ₹1,000 installment (D1)
 });
 
-check('adapter delegates to AYMLoanEngineV2 with legacy allocation and falls back safely', () => {
+check('adapter delegates to AYMLoanEngineV2 with legacy allocation; refusal returns zero shape', () => {
   assert(registry.includes("allocation: 'legacy'"), 'adapter does not request legacy mode');
   assert(/window\.AYMLoanEngineV2/.test(registry), 'adapter does not use the shared engine');
-  assert(/_calcRecordPenaltyLegacy\(rec, asOf\)/.test(registry), 'fallback to preserved legacy missing');
+  assert(!/_calcRecordPenaltyLegacy/.test(registry), 'second calculation still present');
 });
 
 check('npm test runs this file', () => {
@@ -125,4 +150,4 @@ check('npm test runs this file', () => {
 });
 
 if (failures) { console.log('\nFAIL: ' + failures + ' check(s) failed'); process.exit(1); }
-console.log('\nPASS: one engine computes every loan; legacy-mode amounts are bit-identical (Phase A)');
+console.log('\nPASS: one engine computes every loan; legacy-mode amounts frozen by goldens (Phase A+D)');

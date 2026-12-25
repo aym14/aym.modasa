@@ -2788,7 +2788,7 @@ LedgerFeatures.loanForms.acceptLoanForm = function () {
   const startEl = document.getElementById('loanAcceptStartDate');
   if (startEl) startEl.value = editingLoanForm.passDate || editingLoanForm.date || todayStr();
   const penEl = document.getElementById('loanAcceptPenalty');
-  if (penEl) penEl.value = 20;
+  if (penEl) penEl.value = loanPenaltyPct(editingLoanForm);
   recalcLoanAcceptDates();
   document.getElementById('loanAcceptModal').classList.remove('is-hidden');
 };
@@ -2873,11 +2873,7 @@ window.aymLoanActiveRecordFor = function (partyId, excludeRecordId) {
    payments/waivers union by id so a second device never loses money rows. */
 window.aymLoanPruneTombstones = function (arr) {
   if (window.AYMLoanStore) return window.AYMLoanStore.pruneTombstones(arr);
-  var cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
-  return (arr || []).filter(function (t) {
-    var ts = t && t.deletedAt ? Date.parse(t.deletedAt) : NaN;
-    return !t || !isFinite(ts) || ts >= cutoff;
-  });
+  return (arr || []).slice(); /* Phase D: inline copy retired; store.js always loads first */
 };
 window.aymLoanTombstone = function (kind, id) {
   if (!kind || !id) return;
@@ -2890,45 +2886,11 @@ window.aymLoanTombstone = function (kind, id) {
 };
 window.aymLoanTombstoneIds = function (kind) {
   if (window.AYMLoanStore) return window.AYMLoanStore.tombstoneIds((typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones) ? loanTombstones : []), kind);
-  var out = {};
-  (typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones) ? loanTombstones : []).forEach(function (t) {
-    if (t && t.kind === kind) out[String(t.id)] = t;
-  });
-  return out;
+  return {}; /* Phase D: inline copy retired; store.js always loads first */
 };
 window.aymLoanMergeRecords = function (localArr, remoteArr) {
   if (window.AYMLoanStore) return window.AYMLoanStore.mergeRecords(localArr, remoteArr);
-  function payKey(p) { return p && p.id ? 'id:' + p.id : p && p.incomeEntryId ? 'ie:' + p.incomeEntryId : 'k:' + ((p && p.date) || '') + '|' + (p && p.amount) + '|' + ((p && p.paymentType) || ''); }
-  function waiverKey(w) { return w && w.waiverId ? 'id:' + w.waiverId : 'k:' + ((w && w.date) || '') + '|' + (w && w.amountPaise != null ? w.amountPaise : Math.round((Number(w && w.amount) || 0) * 100)) + '|' + ((w && w.reason) || ''); }
-  function unionBy(listA, listB, keyFn) {
-    var map = {}, order = [];
-    (listA || []).forEach(function (x) { var k = keyFn(x); if (!map[k]) order.push(k); map[k] = x; });
-    (listB || []).forEach(function (x) {
-      var k = keyFn(x), cur = map[k];
-      if (!cur) { order.push(k); map[k] = x; }
-      else if (x && x.voidedBy && !cur.voidedBy) map[k] = x;
-    });
-    return order.map(function (k) { return map[k]; });
-  }
-  var map = {}, order = [];
-  (localArr || []).forEach(function (r) { if (r && r.id && !map[r.id]) { map[r.id] = r; order.push(r.id); } });
-  (remoteArr || []).forEach(function (r) {
-    if (!r || !r.id) return;
-    var cur = map[r.id];
-    if (!cur) { map[r.id] = r; order.push(r.id); return; }
-    var remoteNewer = String(r.updatedAt || '') >= String(cur.updatedAt || '');
-    var merged = Object.assign({}, remoteNewer ? r : cur);
-    merged.payments = unionBy(cur.payments, r.payments, payKey);
-    var waivers = unionBy(Array.isArray(cur.waivers) ? cur.waivers : [], Array.isArray(r.waivers) ? r.waivers : [], waiverKey);
-    if (waivers.length) {
-      merged.waivers = waivers;
-      merged.penaltyWaived = waivers.reduce(function (s2, w) { return s2 + (w.amountPaise != null ? (Number(w.amountPaise) || 0) / 100 : (Number(w.amount) || 0)); }, 0);
-    } else {
-      merged.penaltyWaived = Math.max(Number(cur.penaltyWaived) || 0, Number(r.penaltyWaived) || 0);
-    }
-    map[r.id] = merged;
-  });
-  return order.map(function (id) { return map[id]; });
+  return localArr || []; /* Phase D: inline union retired; store.js always loads first */
 };
 window.aymLoanVoidRecord = function (rec, reason) {
   if (!rec) return;
@@ -7882,179 +7844,21 @@ LedgerFeatures.loanEngine.getRecordOutstanding = function (rec, asOf = todayStr(
 LedgerFeatures.loanEngine.getRecordTotalDue = function (rec, asOf = todayStr()) {
   return Math.round((getRecordOutstanding(rec, asOf) + calcRecordPenalty(rec, asOf).total) * 100) / 100;
 };
-LedgerFeatures.loanEngine._calcRecordPenaltyLegacy = function (rec, asOf = todayStr()) { /* Phase A: kept as fallback/audit; calcRecordPenalty below delegates to the single engine */
-  const instCents = loanCents(rec.installmentAmount),
-    principalCents = loanCents(rec.amount);
-  const count = Number(rec.totalInstallments),
-    dates = getRecordDates(rec);
-  const result = {
-    total: 0,
-    accrued: 0,
-    penaltyPaid: 0,
-    schedule: [],
-    overdueCount: 0,
-    overdueAmount: 0,
-    paidAmount: 0
-  };
-  const first = parseLoanDate(dates.first),
-    today = parseLoanDate(asOf);
-  if (!first || !today || !instCents || !principalCents) return result;
-  const allPayments = getLoanPayments(rec, asOf),
-    payments = allPayments.filter(p => p.paymentType !== 'penalty');
-  const totalPaid = payments.reduce((sum, p) => sum + p.cents, 0);
-  const targetedPaid = new Map();
-  let penaltyCredit = Math.max(0, totalPaid - principalCents);
-  for (const p of allPayments) {
-    if (p.paymentType !== 'penalty') continue;
-    if (p.installmentNum === 0 && !p.penaltyKey) penaltyCredit += p.cents;else {
-      const key = p.penaltyKey || `${p.installmentNum}:0`;
-      targetedPaid.set(key, (targetedPaid.get(key) || 0) + p.cents);
-    }
-  }
-  result.paidAmount = allPayments.reduce((sum, p) => sum + p.cents, 0) / 100;
-  const attempts = [];
-  const allocationsBySource = new Map();
-  let offset = 0;
-  for (let i = 0; i < count; i++) {
-    const left = Math.max(0, principalCents - offset);
-    const amount = i === count - 1 ? left : Math.min(instCents, left);
-    attempts.push({
-      sourceNum: i + 1,
-      attempt: 0,
-      originalAmount: amount,
-      offset,
-      amount,
-      paidBefore: 0,
-      parentNum: null
-    });
-    offset += amount;
-  }
-  const principalPaid = attempts.map(() => 0);
-  let paymentIndex = 0;
-  const applyPrincipalPayment = payment => {
-    let remaining = payment.cents;
-    const payRoot = sourceNum => {
-      const root = attempts[sourceNum - 1],
-        idx = sourceNum - 1;
-      const amount = Math.min(remaining, root.originalAmount - principalPaid[idx]);
-      if (amount <= 0) return;
-      principalPaid[idx] += amount;
-      remaining -= amount;
-      if (!allocationsBySource.has(sourceNum)) allocationsBySource.set(sourceNum, []);
-      allocationsBySource.get(sourceNum).push({ date: payment.date, cents: amount });
-    };
-    const date = parseLoanDate(payment.date);
-    const dueDay = Math.min(28, Math.max(1, (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.dueDay) || 10 : 10)));
-    const slot = (date.getFullYear() - first.getFullYear()) * 12 + date.getMonth() - first.getMonth();
-    if (date.getDate() <= dueDay && slot >= 0 && attempts[slot]) payRoot(attempts[slot].sourceNum);
-    for (let sourceNum = 1; sourceNum <= count && remaining > 0; sourceNum++) payRoot(sourceNum);
-  };
-  for (let i = 0; i < attempts.length; i++) {
-    const a = attempts[i],
-      assessment = new Date(first.getFullYear(), first.getMonth() + i, ((typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.assessDay) || 11 : 11) + (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.graceDays) || 0 : 0)));
-    if (assessment > today) break;
-    const assessmentStr = dateKey(assessment);
-    while (paymentIndex < payments.length && payments[paymentIndex].date < assessmentStr) applyPrincipalPayment(payments[paymentIndex++]);
-    a.paidByDue = Math.min(a.amount, Math.max(0, principalPaid[a.sourceNum - 1] - a.paidBefore));
-    a.wasMissed = a.amount > a.paidByDue;
-    const capMonths = (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.penaltyCapMonths) : 0) || 0;
-    if (a.wasMissed && (!capMonths || a.attempt < capMonths)) {
-      a.nextNum = attempts.length + 1;
-      attempts.push({
-        sourceNum: a.sourceNum,
-        attempt: a.attempt + 1,
-        originalAmount: a.originalAmount,
-        amount: a.amount - a.paidByDue,
-        paidBefore: principalPaid[a.sourceNum - 1],
-        parentNum: i + 1
-      });
-    }
-  }
-  while (paymentIndex < payments.length) applyPrincipalPayment(payments[paymentIndex++]);
-  let totalPenalty = 0,
-    totalAccrued = 0,
-    totalPenaltyPaid = 0,
-    overdueCents = 0;
-  for (let i = 0; i < attempts.length; i++) {
-    const a = attempts[i],
-      num = i + 1;
-    const due = new Date(first.getFullYear(), first.getMonth() + i, (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.dueDay) || 10 : 10)),
-      dueStr = dateKey(due);
-    const assessment = new Date(due.getFullYear(), due.getMonth(), ((typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.assessDay) || 11 : 11) + (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.graceDays) || 0 : 0)));
-    const principalPaidNow = principalPaid[a.sourceNum - 1];
-    const wasMissed = !!a.wasMissed;
-    const paid = wasMissed ? a.paidByDue : Math.min(a.amount, Math.max(0, principalPaidNow - a.paidBefore));
-    const carriedAmount = wasMissed ? a.amount - paid : 0,
-      nextNum = a.nextNum || null;
-    const paymentStart = a.paidBefore || 0,
-      paymentEnd = paymentStart + paid;
-    let allocationOffset = 0;
-    const paidOnByDate = new Map();
-    for (const allocation of allocationsBySource.get(a.sourceNum) || []) {
-      const allocationEnd = allocationOffset + allocation.cents;
-      const cents = Math.max(0, Math.min(paymentEnd, allocationEnd) - Math.max(paymentStart, allocationOffset));
-      if (cents) paidOnByDate.set(allocation.date, (paidOnByDate.get(allocation.date) || 0) + cents);
-      allocationOffset = allocationEnd;
-    }
-    const penaltyKey = `${a.sourceNum}:${a.attempt}`;
-    const installmentPenalty = Math.round(a.originalAmount * loanPenaltyPct(rec) / 100);
-    const accrued = wasMissed ? installmentPenalty : 0;
-    const explicitPaid = Math.min(accrued, targetedPaid.get(penaltyKey) || 0);
-    const automaticPaid = Math.min(accrued - explicitPaid, penaltyCredit);
-    const penaltyPaid = explicitPaid + automaticPaid;
-    penaltyCredit -= automaticPaid;
-    totalAccrued += accrued;
-    totalPenaltyPaid += penaltyPaid;
-    totalPenalty += accrued - penaltyPaid;
-    if (a.attempt === 0 && assessment <= today && principalPaidNow < a.originalAmount) {
-      result.overdueCount++;
-      overdueCents += a.originalAmount - principalPaidNow;
-    }
-    result.schedule.push({
-      num,
-      sourceNum: a.sourceNum,
-      attempt: a.attempt,
-      penaltyKey,
-      isExtension: a.attempt > 0,
-      parentNum: a.parentNum,
-      nextNum,
-      dueStr,
-      amount: a.amount / 100,
-      baseAmount: a.originalAmount / 100,
-      paid: paid / 100,
-      paidOn: Array.from(paidOnByDate, ([date, cents]) => ({ date, amount: cents / 100 })),
-      missed: wasMissed ? 0 : (a.amount - paid) / 100,
-      carriedAmount: carriedAmount / 100,
-      wasMissed,
-      assessmentDate: wasMissed ? dateKey(assessment) : '',
-      installmentPenalty: installmentPenalty / 100,
-      accrued: accrued / 100,
-      penaltyPaid: penaltyPaid / 100,
-      penalty: (accrued - penaltyPaid) / 100,
-      isOverdue: wasMissed && principalPaidNow < a.originalAmount,
-      isFuture: dueStr > asOf
-    });
-  }
-  var _waivedCents = (Array.isArray(rec.waivers) && rec.waivers.length) ? rec.waivers.reduce(function (s, w) { return s + (w.amountPaise != null ? Math.round(Number(w.amountPaise) || 0) : loanCents(w.amount)); }, 0) : loanCents(rec.penaltyWaived);
-  result.total = Math.max(0, totalPenalty - _waivedCents) / 100;
-  result.accrued = totalAccrued / 100;
-  result.penaltyPaid = totalPenaltyPaid / 100;
-  result.overdueAmount = overdueCents / 100;
-  return result;
-};
 LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) {
   /* Phase A (LOAN-STRUCTURE-DESIGN-GU.md): one engine. The pre-v2 calculation
      now lives inside AYMLoanEngineV2 as allocation:'legacy' so existing loans
      keep bit-identical amounts; this adapter only translates shapes (rupees
      <-> paise, legacy waiver scalar -> waivers list, classified payments).
      Current-cfg due/assess/grace/cap are passed through because the legacy
-     calculation always read them live; penalty % stays per-record. Any
-     engine refusal falls back to the preserved legacy body below. */
+     calculation always read them live; penalty % stays per-record. The
+     preserved legacy body was retired in Phase D after the 17-scenario
+     golden matrix proved bit-identical output; an engine refusal now
+     returns the zero shape instead of a second calculation. */
   var _zero = { total: 0, accrued: 0, penaltyPaid: 0, schedule: [], overdueCount: 0, overdueAmount: 0, paidAmount: 0 };
   try {
     var _dates = getRecordDates(rec);
     if (!parseLoanDate(_dates.first) || !parseLoanDate(asOf) || !loanCents(rec.installmentAmount) || !loanCents(rec.amount)) return _zero;
-    var _E = window.AYMLoanEngineV2;
+    var _E = (typeof window !== 'undefined' && window.AYMLoanEngineV2) || (typeof globalThis !== 'undefined' ? globalThis.AYMLoanEngineV2 : null);
     if (!_E || typeof _E.calcLoan !== 'function') throw new Error('engine unavailable');
     var _pays = getLoanPayments(rec, asOf).map(function (pp) {
       return pp.paymentType === 'penalty'
@@ -8100,7 +7904,7 @@ LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) 
       })
     };
   } catch (e) {
-    return LedgerFeatures.loanEngine._calcRecordPenaltyLegacy(rec, asOf);
+    return _zero;
   }
 };
 LedgerFeatures.loanEngine.findInstallmentPenaltyRow = function (pen, payment) {

@@ -458,10 +458,7 @@
     });
 
     /* accept modal: penalty from settings */
-    wrap(LF, 'acceptLoanForm', null, function () {
-      var el = document.getElementById('loanAcceptPenalty'); if (el) el.value = cfg().penaltyPercent;
-    });
-
+    /* acceptLoanForm penalty default folded into registry core (Phase D): loanPenaltyPct(form) */
     /* accept: per-loan penalty + notification (ફાઇલ ચાર્જ એન્ટ્રી સંપૂર્ણ મેન્યુઅલ છે) */
     wrap(LF, 'confirmLoanAccept', function () {
       var el = document.getElementById('loanAcceptPenalty');
