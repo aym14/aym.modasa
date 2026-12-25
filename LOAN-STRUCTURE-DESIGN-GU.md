@@ -202,5 +202,9 @@ CAS અથડામણ ──► બીજા ડિવાઇસનો snapshot 
 
 ---
 
-*આ ડિઝાઇન મંજૂર થાય તો Phase A (એક એન્જિન) થી step-by-step અમલ શરૂ થાય —
+**પ્રગતિ:** Phase A ✅ (`ae46b71` — single engine, legacy bit-identical,
+`tools/loan-single-engine.test.cjs`) · Phase B ✅ (store/service modules
++ entries union, `tools/loan-store.test.cjs`) · Phase C/D બાકી.
+
+*આ ડિઝાઇન મંજૂર થાય તો Phase A (એન્જિન) થી step-by-step અમલ શરૂ થાય —
 દરેક phase પૂરો થયે અહેવાલ, પછી આગળ.*

@@ -133,7 +133,7 @@ const updateSysJs=fs.readFileSync('site/modules/aym-update-system.js','utf8');
      (monolith extraction slice 16): assert the wiring, then check the page +
      module — the same content set the single html source had. */
   assert.match(pageCss,/<script id="aym-loan-fixpack" src=".\/modules\/aym-loan-fixpack.js">/);
-  const loanFixSrc = html + '\n' + fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8') + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
+  const loanFixSrc = html + '\n' + fs.readFileSync('site/modules/aym-loan-fixpack.js','utf8') + '\n' + fs.readFileSync('site/modules/loan/service.js','utf8') + '\n' + fs.readdirSync('site/modules').filter(f => f.endsWith('.css')).map(f => fs.readFileSync('site/modules/' + f, 'utf8')).join('\n');
   assert.match(loanFixSrc, /m\.innerHTML = '<div class="modal loan-report-modal"><button class="modal-close" id="aymLoanReportClose">/);
   assert.match(loanFixSrc, /\.loan-report-modal\s*\{\s*max-width:\s*940px\s*\}/);
   assert.doesNotMatch(loanFixSrc, /loan-report-modal[^>]*style=/);

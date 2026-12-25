@@ -813,7 +813,7 @@ LedgerFeatures.cloud.getCloudDataPayload = function () {
 };
 LedgerFeatures.cloud.applyCloudData = function (data) {
   if (!data || typeof data !== 'object') return false;
-  if (data.entries && Array.isArray(data.entries)) entries = data.entries;
+  if (data.entries && Array.isArray(data.entries)) entries = (window.AYMLoanStore ? window.AYMLoanStore.mergeEntries(entries, data.entries) : data.entries);
   if (data.parties && Array.isArray(data.parties)) parties = data.parties;
   if (data.categories && Array.isArray(data.categories)) categories = data.categories;
   if (data.logoSettings && typeof data.logoSettings === 'object') logoSettings = data.logoSettings;
@@ -834,7 +834,7 @@ LedgerFeatures.cloud.applyCloudData = function (data) {
   if (data.loanTerms && Array.isArray(data.loanTerms)) LOAN_TERMS = normalizeLoanTerms(data.loanTerms.filter(t => typeof t === 'string'));
   if (data.loanCfg && typeof data.loanCfg === 'object') {
     var _remoteCfgVer = Number(data.loanCfg.cfgVersion) || 0, _localCfgVer = Number(LOAN_CFG.cfgVersion) || 0;
-    if (_remoteCfgVer > _localCfgVer || (_remoteCfgVer === _localCfgVer && String(data.loanCfg.updatedAt || '') > String(LOAN_CFG.updatedAt || ''))) {
+    if (window.AYMLoanStore ? window.AYMLoanStore.cfgIsNewer(data.loanCfg, LOAN_CFG) : (_remoteCfgVer > _localCfgVer || (_remoteCfgVer === _localCfgVer && String(data.loanCfg.updatedAt || '') > String(LOAN_CFG.updatedAt || '')))) {
       LOAN_CFG = Object.assign({}, DEFAULT_LOAN_CFG, data.loanCfg);
       try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch (e) {}
     }
@@ -2872,6 +2872,7 @@ window.aymLoanActiveRecordFor = function (partyId, excludeRecordId) {
    Delete means tombstone (it syncs); booked loans are voided, never hard-deleted;
    payments/waivers union by id so a second device never loses money rows. */
 window.aymLoanPruneTombstones = function (arr) {
+  if (window.AYMLoanStore) return window.AYMLoanStore.pruneTombstones(arr);
   var cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
   return (arr || []).filter(function (t) {
     var ts = t && t.deletedAt ? Date.parse(t.deletedAt) : NaN;
@@ -2888,6 +2889,7 @@ window.aymLoanTombstone = function (kind, id) {
   kept.forEach(function (t) { loanTombstones.push(t); });
 };
 window.aymLoanTombstoneIds = function (kind) {
+  if (window.AYMLoanStore) return window.AYMLoanStore.tombstoneIds((typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones) ? loanTombstones : []), kind);
   var out = {};
   (typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones) ? loanTombstones : []).forEach(function (t) {
     if (t && t.kind === kind) out[String(t.id)] = t;
@@ -2895,6 +2897,7 @@ window.aymLoanTombstoneIds = function (kind) {
   return out;
 };
 window.aymLoanMergeRecords = function (localArr, remoteArr) {
+  if (window.AYMLoanStore) return window.AYMLoanStore.mergeRecords(localArr, remoteArr);
   function payKey(p) { return p && p.id ? 'id:' + p.id : p && p.incomeEntryId ? 'ie:' + p.incomeEntryId : 'k:' + ((p && p.date) || '') + '|' + (p && p.amount) + '|' + ((p && p.paymentType) || ''); }
   function waiverKey(w) { return w && w.waiverId ? 'id:' + w.waiverId : 'k:' + ((w && w.date) || '') + '|' + (w && w.amountPaise != null ? w.amountPaise : Math.round((Number(w && w.amount) || 0) * 100)) + '|' + ((w && w.reason) || ''); }
   function unionBy(listA, listB, keyFn) {
