@@ -304,8 +304,8 @@ check('એક અરજી બગડે તો આખું એડમિન ફ�
 
 check('એડમિનને ખબર પડે કે કેટલી અરજી બાકી છે', () => {
   const menu = requests.slice(requests.indexOf('async function openAdminRequestInbox('), requests.indexOf('function mount()'));
-  assert(menu.includes('countAdminPartyInbox'), 'the inbox menu asks for the waiting counts');
-  assert(menu.includes("formsBtn.textContent='લોન / જામીન ફોર્મ · '"), 'and writes the number on the loan button');
+  assert(menu.includes('countAdminPartyInbox'), 'the tabs screen asks for the waiting counts');
+  assert(menu.includes('data-badge-forms') && menu.includes('data-badge-requests'), 'and paints the numbers onto the tab badges');
   return 'counted';
 });
 
