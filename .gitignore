@@ -8,5 +8,12 @@ supabase/.env
 .tmp-*
 .DS_Store
 
-# Generated GitHub Pages tree (built by `npm run build:site` in CI; byte-identical to root sources)
-site/
+# Generated GitHub Pages tree (built by `npm run build:site` in CI; byte-identical to root sources).
+# Exception: site/csp-policy.json is authored (CSP decisions + hash ledger) and is read by
+# tools/csp-*.test.cjs / security-headers.test.cjs, so it stays tracked.
+site/*
+!site/csp-policy.json
+
+# local safety backups (never commit)
+backup-20261225.bundle
+backup-uncommitted-fixes.patch
