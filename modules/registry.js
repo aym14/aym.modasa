@@ -813,7 +813,7 @@ LedgerFeatures.cloud.getCloudDataPayload = function () {
 };
 LedgerFeatures.cloud.applyCloudData = function (data) {
   if (!data || typeof data !== 'object') return false;
-  if (data.entries && Array.isArray(data.entries)) entries = data.entries;
+  if (data.entries && Array.isArray(data.entries)) entries = (window.AYMLoanStore ? window.AYMLoanStore.mergeEntries(entries, data.entries) : data.entries);
   if (data.parties && Array.isArray(data.parties)) parties = data.parties;
   if (data.categories && Array.isArray(data.categories)) categories = data.categories;
   if (data.logoSettings && typeof data.logoSettings === 'object') logoSettings = data.logoSettings;
@@ -834,7 +834,7 @@ LedgerFeatures.cloud.applyCloudData = function (data) {
   if (data.loanTerms && Array.isArray(data.loanTerms)) LOAN_TERMS = normalizeLoanTerms(data.loanTerms.filter(t => typeof t === 'string'));
   if (data.loanCfg && typeof data.loanCfg === 'object') {
     var _remoteCfgVer = Number(data.loanCfg.cfgVersion) || 0, _localCfgVer = Number(LOAN_CFG.cfgVersion) || 0;
-    if (_remoteCfgVer > _localCfgVer || (_remoteCfgVer === _localCfgVer && String(data.loanCfg.updatedAt || '') > String(LOAN_CFG.updatedAt || ''))) {
+    if (window.AYMLoanStore ? window.AYMLoanStore.cfgIsNewer(data.loanCfg, LOAN_CFG) : (_remoteCfgVer > _localCfgVer || (_remoteCfgVer === _localCfgVer && String(data.loanCfg.updatedAt || '') > String(LOAN_CFG.updatedAt || '')))) {
       LOAN_CFG = Object.assign({}, DEFAULT_LOAN_CFG, data.loanCfg);
       try { localStorage.setItem(AYM_LOAN_CFG_KEY, JSON.stringify(LOAN_CFG)); } catch (e) {}
     }
@@ -2788,7 +2788,7 @@ LedgerFeatures.loanForms.acceptLoanForm = function () {
   const startEl = document.getElementById('loanAcceptStartDate');
   if (startEl) startEl.value = editingLoanForm.passDate || editingLoanForm.date || todayStr();
   const penEl = document.getElementById('loanAcceptPenalty');
-  if (penEl) penEl.value = 20;
+  if (penEl) penEl.value = loanPenaltyPct(editingLoanForm);
   recalcLoanAcceptDates();
   document.getElementById('loanAcceptModal').classList.remove('is-hidden');
 };
@@ -2872,11 +2872,8 @@ window.aymLoanActiveRecordFor = function (partyId, excludeRecordId) {
    Delete means tombstone (it syncs); booked loans are voided, never hard-deleted;
    payments/waivers union by id so a second device never loses money rows. */
 window.aymLoanPruneTombstones = function (arr) {
-  var cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
-  return (arr || []).filter(function (t) {
-    var ts = t && t.deletedAt ? Date.parse(t.deletedAt) : NaN;
-    return !t || !isFinite(ts) || ts >= cutoff;
-  });
+  if (window.AYMLoanStore) return window.AYMLoanStore.pruneTombstones(arr);
+  return (arr || []).slice(); /* Phase D: inline copy retired; store.js always loads first */
 };
 window.aymLoanTombstone = function (kind, id) {
   if (!kind || !id) return;
@@ -2888,44 +2885,12 @@ window.aymLoanTombstone = function (kind, id) {
   kept.forEach(function (t) { loanTombstones.push(t); });
 };
 window.aymLoanTombstoneIds = function (kind) {
-  var out = {};
-  (typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones) ? loanTombstones : []).forEach(function (t) {
-    if (t && t.kind === kind) out[String(t.id)] = t;
-  });
-  return out;
+  if (window.AYMLoanStore) return window.AYMLoanStore.tombstoneIds((typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones) ? loanTombstones : []), kind);
+  return {}; /* Phase D: inline copy retired; store.js always loads first */
 };
 window.aymLoanMergeRecords = function (localArr, remoteArr) {
-  function payKey(p) { return p && p.id ? 'id:' + p.id : p && p.incomeEntryId ? 'ie:' + p.incomeEntryId : 'k:' + ((p && p.date) || '') + '|' + (p && p.amount) + '|' + ((p && p.paymentType) || ''); }
-  function waiverKey(w) { return w && w.waiverId ? 'id:' + w.waiverId : 'k:' + ((w && w.date) || '') + '|' + (w && w.amountPaise != null ? w.amountPaise : Math.round((Number(w && w.amount) || 0) * 100)) + '|' + ((w && w.reason) || ''); }
-  function unionBy(listA, listB, keyFn) {
-    var map = {}, order = [];
-    (listA || []).forEach(function (x) { var k = keyFn(x); if (!map[k]) order.push(k); map[k] = x; });
-    (listB || []).forEach(function (x) {
-      var k = keyFn(x), cur = map[k];
-      if (!cur) { order.push(k); map[k] = x; }
-      else if (x && x.voidedBy && !cur.voidedBy) map[k] = x;
-    });
-    return order.map(function (k) { return map[k]; });
-  }
-  var map = {}, order = [];
-  (localArr || []).forEach(function (r) { if (r && r.id && !map[r.id]) { map[r.id] = r; order.push(r.id); } });
-  (remoteArr || []).forEach(function (r) {
-    if (!r || !r.id) return;
-    var cur = map[r.id];
-    if (!cur) { map[r.id] = r; order.push(r.id); return; }
-    var remoteNewer = String(r.updatedAt || '') >= String(cur.updatedAt || '');
-    var merged = Object.assign({}, remoteNewer ? r : cur);
-    merged.payments = unionBy(cur.payments, r.payments, payKey);
-    var waivers = unionBy(Array.isArray(cur.waivers) ? cur.waivers : [], Array.isArray(r.waivers) ? r.waivers : [], waiverKey);
-    if (waivers.length) {
-      merged.waivers = waivers;
-      merged.penaltyWaived = waivers.reduce(function (s2, w) { return s2 + (w.amountPaise != null ? (Number(w.amountPaise) || 0) / 100 : (Number(w.amount) || 0)); }, 0);
-    } else {
-      merged.penaltyWaived = Math.max(Number(cur.penaltyWaived) || 0, Number(r.penaltyWaived) || 0);
-    }
-    map[r.id] = merged;
-  });
-  return order.map(function (id) { return map[id]; });
+  if (window.AYMLoanStore) return window.AYMLoanStore.mergeRecords(localArr, remoteArr);
+  return localArr || []; /* Phase D: inline union retired; store.js always loads first */
 };
 window.aymLoanVoidRecord = function (rec, reason) {
   if (!rec) return;
@@ -2981,6 +2946,17 @@ window.aymLoanStampPaymentBalance = function (rec, pay) {
   try { pay.balanceAfterPaise = window.aymLoanBalanceAfterPaise(rec, pay.date); } catch (e) {}
 };
 LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
+  var prep = LedgerFeatures.loanForms.prepareLoanBooking(form, startDate);
+  if (!prep.ok) return prep;
+  return LedgerFeatures.loanForms.commitLoanBooking(prep);
+};
+/* Phase C (Structure v2): booking is staged — prepareLoanBooking runs every
+   guard and builds the record/entry/form objects without touching the
+   ledger arrays; commitLoanBooking applies them locally. bookLoanFormAsync
+   asks the server to verify and write the same objects atomically first.
+   Direct-entry loans (saveModuleRecord door) keep the sync local path. */
+LedgerFeatures.loanForms.prepareLoanBooking = function (formIn, startDate) {
+  const form = Object.assign({}, formIn);
   const dates = getInstallmentDates(startDate, Number(form.installments));
   const endDate = dates.last;
   if (!parseLoanDate(startDate)) return { error: 'date', message: 'લોનની તારીખ પસંદ કરો' };
@@ -2991,14 +2967,14 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   if (!principal || !installment || principal <= (Number(form.installments) - 1) * installment) return { error: 'plan', message: 'હપ્તાની સંખ્યા અને રકમ તપાસો' };
   const loanModule = ensureLoanModule();
   let partyId = form.partyId || (findParty(form.borrowerName) || {}).id;
+  var newParty = null;
   if (!partyId) {
-    const np = {
+    newParty = {
       id: uid(),
       name: window.aymCapitalName(form.borrowerName),
       mobile: form.borrowerMobile || ''
     };
-    parties.push(np);
-    partyId = np.id;
+    partyId = newParty.id;
   }
   form.partyId = partyId;
   /* Step 4 booking-core guards — the same door for the manual form, a cloud
@@ -3040,8 +3016,9 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   const recRemarks = 'લોન ફોર્મ ' + form.comNo + (form.reason ? ' — ' + form.reason : '');
   const expRemarks = '🏦 લોન ફોર્મ ' + form.comNo + ' · ' + totalInst + ' હપ્તા × ₹' + fmtAmt(instAmt) + ' · ✅ Accepted';
   const existingRec = moduleRecords.find(r => r.id === recId);
+  var recObj;
   if (existingRec) {
-    Object.assign(existingRec, {
+    recObj = Object.assign({}, existingRec, {
       date: startDate,
       amount: amount,
       fileCharge: fileCharge,
@@ -3061,7 +3038,7 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       slabId: form.slabId || ''
     });
   } else {
-    moduleRecords.push({
+    recObj = ({
       id: recId,
       moduleId: loanModule.id,
       partyId: partyId,
@@ -3088,8 +3065,9 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
     });
   }
   const existingEntry = entries.find(e => e.id === expEntryId);
+  var entryObj;
   if (existingEntry) {
-    Object.assign(existingEntry, {
+    entryObj = Object.assign({}, existingEntry, {
       date: startDate,
       partyId: partyId,
       categoryId: loanModule.givenCatId,
@@ -3104,7 +3082,7 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       loanType: 'application'
     });
   } else {
-    entries.push({
+    entryObj = ({
       id: expEntryId,
       date: startDate,
       partyId: partyId,
@@ -3124,15 +3102,25 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   }
   form.moduleRecordId = recId;
   form.entryId = expEntryId;
-  const idx = loanForms.findIndex(x => x.id === form.id);
   form.updatedAt = new Date().toISOString();
-  if (idx >= 0) loanForms[idx] = form;else loanForms.push(form);
+  return { ok: true, form: form, sourceForm: formIn, rec: recObj, entry: entryObj, newParty: newParty, startDate: startDate, endDate: endDate, amount: amount, recordId: recId, entryId: expEntryId, partyId: partyId };
+};
+LedgerFeatures.loanForms.commitLoanBooking = function (prep) {
+  var form = prep.form;
+  const startDate = prep.startDate, endDate = prep.endDate, amount = prep.amount;
+  const loanModule = ensureLoanModule();
+  if (prep.newParty && !parties.some(function (p) { return p.id === prep.newParty.id; })) parties.push(prep.newParty);
+  var existingRec = moduleRecords.find(r => r.id === prep.recordId);
+  if (existingRec) Object.assign(existingRec, prep.rec); else moduleRecords.push(prep.rec);
+  var existingEntry = entries.find(e => e.id === prep.entryId);
+  if (existingEntry) Object.assign(existingEntry, prep.entry); else entries.push(prep.entry);
+  Object.assign(prep.sourceForm, form);
+  const idx = loanForms.findIndex(x => x.id === form.id);
+  if (idx >= 0) loanForms[idx] = prep.sourceForm; else loanForms.push(prep.sourceForm);
   persistAll();
-  /* the acceptance is the moment the Party's application becomes true: tell his
-     own screen, in his own words, that the loan is now in the ledger */
   try {
     if (typeof window.aymprLoanBooked === 'function' && isAdmin()) {
-      window.aymprLoanBooked(partyId, { amount: amount, comNo: form.comNo, date: startDate, name: form.borrowerName, formId: form.cloudFormId || '', entryId: expEntryId });
+      window.aymprLoanBooked(prep.partyId, { amount: amount, comNo: form.comNo, date: startDate, name: form.borrowerName, formId: form.cloudFormId || '', entryId: prep.entryId });
     }
   } catch (_) {}
   renderSidebarModules();
@@ -3145,8 +3133,40 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   closeLoanAcceptModal();
   if (typeof updateLoanFormBadge === 'function') updateLoanFormBadge();
   showToast('✅ લોન Accept (' + fmtDate(startDate) + ' → ' + fmtDate(endDate) + ')');
-  return { ok: true, recordId: recId, entryId: expEntryId, startDate: startDate, endDate: endDate };
+  return { ok: true, recordId: prep.recordId, entryId: prep.entryId, startDate: startDate, endDate: endDate, server: !!prep.serverBooked };
 };
+/* Phase C server-first door: prepare locally, verify + write atomically on
+   the server (aym_book_loan), adopt the server comNo, then commit locally.
+   A server business rejection aborts the booking; a network failure (or no
+   server configured) falls back to the local booking, exactly as before. */
+LedgerFeatures.loanForms.bookLoanFormAsync = async function (form, startDate) {
+  var prep = LedgerFeatures.loanForms.prepareLoanBooking(form, startDate);
+  if (!prep.ok) return prep;
+  var serverApi = (typeof window !== 'undefined' && window.AYMPO && typeof window.AYMPO.bookLoanServer === 'function') ? window.AYMPO.bookLoanServer : null;
+  var online = (typeof navigator === 'undefined' || navigator.onLine !== false);
+  if (serverApi && online && isAdmin()) {
+    try {
+      var booked = await serverApi({
+        partyFormId: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(form.cloudFormId || '')) ? String(form.cloudFormId) : null,
+        clientComNo: prep.form.comNo || '',
+        record: prep.rec, entry: prep.entry, form: prep.form,
+        exceptionReason: (prep.form.bookingException && prep.form.bookingException.reason) || ''
+      });
+      var serverComNo = booked && booked.com_no ? String(booked.com_no) : '';
+      if (serverComNo && serverComNo !== prep.form.comNo) {
+        var swap = function (obj, key) { if (obj && obj[key] != null) obj[key] = String(obj[key]).split(prep.form.comNo).join(serverComNo); };
+        swap(prep.rec, 'remarks'); swap(prep.entry, 'remarks'); swap(prep.entry, 'voucherNo');
+        prep.rec.loanComNo = serverComNo; prep.form.comNo = serverComNo;
+      }
+      prep.serverBooked = true;
+      return LedgerFeatures.loanForms.commitLoanBooking(prep);
+    } catch (e) {
+      if (e && e.serverRejected) return { ok: false, error: 'server_rejected', message: e.message };
+    }
+  }
+  return LedgerFeatures.loanForms.commitLoanBooking(prep);
+};
+window.aymBookLoanFormAsync = LedgerFeatures.loanForms.bookLoanFormAsync;
 LedgerFeatures.loanForms.confirmLoanAccept = function () {
   if (!canApproveLoanForm(editingLoanForm)) return showToast('🔒');
   if (!editingLoanForm || editingLoanForm.status !== 'pending') {
@@ -3154,8 +3174,10 @@ LedgerFeatures.loanForms.confirmLoanAccept = function () {
     return showToast('⚠️');
   }
   const startDate = document.getElementById('loanAcceptStartDate').value;
-  const out = LedgerFeatures.loanForms.bookLoanForm(editingLoanForm, startDate);
-  if (!out.ok) return showToast('⚠️ ' + (out.message || ''));
+  var penEl = document.getElementById('loanAcceptPenalty');
+  if (penEl) editingLoanForm.penaltyPercent = Number(penEl.value);
+  return LedgerFeatures.loanForms.bookLoanFormAsync(editingLoanForm, startDate).then(function (out) {
+  if (!out.ok) { showToast('⚠️ ' + (out.message || '')); return out; }
   const pdEl = document.getElementById('lfPassDate');
   if (pdEl) pdEl.value = startDate;
   /* Allow the audit, notification, and sync wrappers to finish before clearing
@@ -3163,6 +3185,8 @@ LedgerFeatures.loanForms.confirmLoanAccept = function () {
   setTimeout(function () {
     try { backToLoanFormList(); } catch (_) {}
   }, 300);
+  return out;
+  });
 };
 /* One tap from the Admin's forms card: an approved Party application becomes a
    real loan - record, expense entry, instalment plan - with nothing retyped. The
@@ -3176,7 +3200,7 @@ window.aymprBookedLoanFor = function (cloudFormId) {
   const found = loanForms.filter(f => String(f.cloudFormId || '') === id && f.status === 'accepted' && f.moduleRecordId && f.entryId).pop();
   return found ? { entryId: found.entryId || '', comNo: found.comNo || '', id: found.id || '' } : null;
 };
-LedgerFeatures.loanForms.applyPartyForm = function (row) {
+LedgerFeatures.loanForms.applyPartyForm = async function (row) {
   try {
     if (!isAdmin()) return { ok: false, error: 'admin_only', message: '🔒 આ કામ ફક્ત એડમિનનું છે' };
     /* v1.2.174 — એક જ દરવાજો: AYMLoanCore.canBook. નકલ, મંજૂરી અને “પહેલેથી બુક”
@@ -3208,7 +3232,7 @@ LedgerFeatures.loanForms.applyPartyForm = function (row) {
     form.createdAt = new Date().toISOString();
     const startDate = form.date || todayStr();
     form.passDate = startDate;
-    return LedgerFeatures.loanForms.bookLoanForm(form, startDate);
+    return LedgerFeatures.loanForms.bookLoanFormAsync(form, startDate);
   } catch (e) {
     return { ok: false, error: 'failed', message: (e && e.message) || 'લેજરમાં નાખી શકાયું નહીં' };
   }
@@ -7821,164 +7845,67 @@ LedgerFeatures.loanEngine.getRecordTotalDue = function (rec, asOf = todayStr()) 
   return Math.round((getRecordOutstanding(rec, asOf) + calcRecordPenalty(rec, asOf).total) * 100) / 100;
 };
 LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) {
-  const instCents = loanCents(rec.installmentAmount),
-    principalCents = loanCents(rec.amount);
-  const count = Number(rec.totalInstallments),
-    dates = getRecordDates(rec);
-  const result = {
-    total: 0,
-    accrued: 0,
-    penaltyPaid: 0,
-    schedule: [],
-    overdueCount: 0,
-    overdueAmount: 0,
-    paidAmount: 0
-  };
-  const first = parseLoanDate(dates.first),
-    today = parseLoanDate(asOf);
-  if (!first || !today || !instCents || !principalCents) return result;
-  const allPayments = getLoanPayments(rec, asOf),
-    payments = allPayments.filter(p => p.paymentType !== 'penalty');
-  const totalPaid = payments.reduce((sum, p) => sum + p.cents, 0);
-  const targetedPaid = new Map();
-  let penaltyCredit = Math.max(0, totalPaid - principalCents);
-  for (const p of allPayments) {
-    if (p.paymentType !== 'penalty') continue;
-    if (p.installmentNum === 0 && !p.penaltyKey) penaltyCredit += p.cents;else {
-      const key = p.penaltyKey || `${p.installmentNum}:0`;
-      targetedPaid.set(key, (targetedPaid.get(key) || 0) + p.cents);
-    }
-  }
-  result.paidAmount = allPayments.reduce((sum, p) => sum + p.cents, 0) / 100;
-  const attempts = [];
-  const allocationsBySource = new Map();
-  let offset = 0;
-  for (let i = 0; i < count; i++) {
-    const left = Math.max(0, principalCents - offset);
-    const amount = i === count - 1 ? left : Math.min(instCents, left);
-    attempts.push({
-      sourceNum: i + 1,
-      attempt: 0,
-      originalAmount: amount,
-      offset,
-      amount,
-      paidBefore: 0,
-      parentNum: null
+  /* Phase A (LOAN-STRUCTURE-DESIGN-GU.md): one engine. The pre-v2 calculation
+     now lives inside AYMLoanEngineV2 as allocation:'legacy' so existing loans
+     keep bit-identical amounts; this adapter only translates shapes (rupees
+     <-> paise, legacy waiver scalar -> waivers list, classified payments).
+     Current-cfg due/assess/grace/cap are passed through because the legacy
+     calculation always read them live; penalty % stays per-record. The
+     preserved legacy body was retired in Phase D after the 17-scenario
+     golden matrix proved bit-identical output; an engine refusal now
+     returns the zero shape instead of a second calculation. */
+  var _zero = { total: 0, accrued: 0, penaltyPaid: 0, schedule: [], overdueCount: 0, overdueAmount: 0, paidAmount: 0 };
+  try {
+    var _dates = getRecordDates(rec);
+    if (!parseLoanDate(_dates.first) || !parseLoanDate(asOf) || !loanCents(rec.installmentAmount) || !loanCents(rec.amount)) return _zero;
+    var _E = (typeof window !== 'undefined' && window.AYMLoanEngineV2) || (typeof globalThis !== 'undefined' ? globalThis.AYMLoanEngineV2 : null);
+    if (!_E || typeof _E.calcLoan !== 'function') throw new Error('engine unavailable');
+    var _pays = getLoanPayments(rec, asOf).map(function (pp) {
+      return pp.paymentType === 'penalty'
+        ? { dateKey: pp.date, amountPaise: pp.cents, kind: 'penalty', installmentNum: pp.installmentNum, penaltyKey: pp.penaltyKey }
+        : { dateKey: pp.date, amountPaise: pp.cents, kind: 'principal' };
     });
-    offset += amount;
-  }
-  const principalPaid = attempts.map(() => 0);
-  let paymentIndex = 0;
-  const applyPrincipalPayment = payment => {
-    let remaining = payment.cents;
-    const payRoot = sourceNum => {
-      const root = attempts[sourceNum - 1],
-        idx = sourceNum - 1;
-      const amount = Math.min(remaining, root.originalAmount - principalPaid[idx]);
-      if (amount <= 0) return;
-      principalPaid[idx] += amount;
-      remaining -= amount;
-      if (!allocationsBySource.has(sourceNum)) allocationsBySource.set(sourceNum, []);
-      allocationsBySource.get(sourceNum).push({ date: payment.date, cents: amount });
+    var _waivers = (Array.isArray(rec.waivers) && rec.waivers.length)
+      ? rec.waivers.map(function (w) { return { amountPaise: w.amountPaise != null ? Math.round(Number(w.amountPaise) || 0) : loanCents(w.amount) }; })
+      : (Number(rec.penaltyWaived) > 0 ? [{ amountPaise: loanCents(rec.penaltyWaived) }] : []);
+    var _cap = (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.penaltyCapMonths) : 0) || 0;
+    var _v = _E.calcLoan({
+      principalPaise: loanCents(rec.amount), installmentAmountPaise: loanCents(rec.installmentAmount),
+      installments: Number(rec.totalInstallments), firstDueKey: _dates.first, payments: _pays, waivers: _waivers
+    }, {
+      penaltyPercent: loanPenaltyPct(rec),
+      dueDay: (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.dueDay) || 10 : 10),
+      cutoffDay: (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.cutoffDay) || 15 : 15),
+      assessDay: (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.assessDay) || 11 : 11),
+      graceDays: (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.graceDays) || 0 : 0),
+      penaltyBase: 'full', penaltyCapAttempts: _cap > 0 ? _cap : null, allocation: 'legacy'
+    }, asOf);
+    if (!_v || !_v.ok) throw new Error('engine refused');
+    return {
+      total: _v.penaltyDuePaise / 100,
+      accrued: _v.accruedPaise / 100,
+      penaltyPaid: _v.penaltyPaidPaise / 100,
+      overdueCount: _v.overdueCount,
+      overdueAmount: _v.overdueAmountPaise / 100,
+      paidAmount: _v.paidAmountPaise / 100,
+      schedule: _v.schedule.map(function (r) {
+        return {
+          num: r.seq, sourceNum: r.sourceNum, attempt: r.attempt, penaltyKey: r.penaltyKey,
+          isExtension: r.isExtension, parentNum: r.parentNum, nextNum: r.nextNum,
+          dueStr: r.dueKey, amount: r.amountPaise / 100, baseAmount: r.originalAmountPaise / 100,
+          paid: r.allocatedPaise / 100,
+          paidOn: (r.paidOn || []).map(function (x) { return { date: x.dateKey, amount: x.amountPaise / 100 }; }),
+          missed: r.missedPaise / 100, carriedAmount: r.carriedPaise / 100,
+          wasMissed: r.wasMissed, assessmentDate: r.wasMissed ? r.assessKey : '',
+          installmentPenalty: r.installmentPenaltyPaise / 100, accrued: r.accruedPaise / 100,
+          penaltyPaid: r.penaltyPaidPaise / 100, penalty: r.penaltyDuePaise / 100,
+          isOverdue: r.isOverdue, isFuture: r.isFuture
+        };
+      })
     };
-    const date = parseLoanDate(payment.date);
-    const dueDay = Math.min(28, Math.max(1, (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.dueDay) || 10 : 10)));
-    const slot = (date.getFullYear() - first.getFullYear()) * 12 + date.getMonth() - first.getMonth();
-    if (date.getDate() <= dueDay && slot >= 0 && attempts[slot]) payRoot(attempts[slot].sourceNum);
-    for (let sourceNum = 1; sourceNum <= count && remaining > 0; sourceNum++) payRoot(sourceNum);
-  };
-  for (let i = 0; i < attempts.length; i++) {
-    const a = attempts[i],
-      assessment = new Date(first.getFullYear(), first.getMonth() + i, ((typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.assessDay) || 11 : 11) + (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.graceDays) || 0 : 0)));
-    if (assessment > today) break;
-    const assessmentStr = dateKey(assessment);
-    while (paymentIndex < payments.length && payments[paymentIndex].date < assessmentStr) applyPrincipalPayment(payments[paymentIndex++]);
-    a.paidByDue = Math.min(a.amount, Math.max(0, principalPaid[a.sourceNum - 1] - a.paidBefore));
-    a.wasMissed = a.amount > a.paidByDue;
-    const capMonths = (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.penaltyCapMonths) : 0) || 0;
-    if (a.wasMissed && (!capMonths || a.attempt < capMonths)) {
-      a.nextNum = attempts.length + 1;
-      attempts.push({
-        sourceNum: a.sourceNum,
-        attempt: a.attempt + 1,
-        originalAmount: a.originalAmount,
-        amount: a.amount - a.paidByDue,
-        paidBefore: principalPaid[a.sourceNum - 1],
-        parentNum: i + 1
-      });
-    }
+  } catch (e) {
+    return _zero;
   }
-  while (paymentIndex < payments.length) applyPrincipalPayment(payments[paymentIndex++]);
-  let totalPenalty = 0,
-    totalAccrued = 0,
-    totalPenaltyPaid = 0,
-    overdueCents = 0;
-  for (let i = 0; i < attempts.length; i++) {
-    const a = attempts[i],
-      num = i + 1;
-    const due = new Date(first.getFullYear(), first.getMonth() + i, (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.dueDay) || 10 : 10)),
-      dueStr = dateKey(due);
-    const assessment = new Date(due.getFullYear(), due.getMonth(), ((typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.assessDay) || 11 : 11) + (typeof LOAN_CFG !== 'undefined' ? Number(LOAN_CFG.graceDays) || 0 : 0)));
-    const principalPaidNow = principalPaid[a.sourceNum - 1];
-    const wasMissed = !!a.wasMissed;
-    const paid = wasMissed ? a.paidByDue : Math.min(a.amount, Math.max(0, principalPaidNow - a.paidBefore));
-    const carriedAmount = wasMissed ? a.amount - paid : 0,
-      nextNum = a.nextNum || null;
-    const paymentStart = a.paidBefore || 0,
-      paymentEnd = paymentStart + paid;
-    let allocationOffset = 0;
-    const paidOnByDate = new Map();
-    for (const allocation of allocationsBySource.get(a.sourceNum) || []) {
-      const allocationEnd = allocationOffset + allocation.cents;
-      const cents = Math.max(0, Math.min(paymentEnd, allocationEnd) - Math.max(paymentStart, allocationOffset));
-      if (cents) paidOnByDate.set(allocation.date, (paidOnByDate.get(allocation.date) || 0) + cents);
-      allocationOffset = allocationEnd;
-    }
-    const penaltyKey = `${a.sourceNum}:${a.attempt}`;
-    const installmentPenalty = Math.round(a.originalAmount * loanPenaltyPct(rec) / 100);
-    const accrued = wasMissed ? installmentPenalty : 0;
-    const explicitPaid = Math.min(accrued, targetedPaid.get(penaltyKey) || 0);
-    const automaticPaid = Math.min(accrued - explicitPaid, penaltyCredit);
-    const penaltyPaid = explicitPaid + automaticPaid;
-    penaltyCredit -= automaticPaid;
-    totalAccrued += accrued;
-    totalPenaltyPaid += penaltyPaid;
-    totalPenalty += accrued - penaltyPaid;
-    if (a.attempt === 0 && assessment <= today && principalPaidNow < a.originalAmount) {
-      result.overdueCount++;
-      overdueCents += a.originalAmount - principalPaidNow;
-    }
-    result.schedule.push({
-      num,
-      sourceNum: a.sourceNum,
-      attempt: a.attempt,
-      penaltyKey,
-      isExtension: a.attempt > 0,
-      parentNum: a.parentNum,
-      nextNum,
-      dueStr,
-      amount: a.amount / 100,
-      baseAmount: a.originalAmount / 100,
-      paid: paid / 100,
-      paidOn: Array.from(paidOnByDate, ([date, cents]) => ({ date, amount: cents / 100 })),
-      missed: wasMissed ? 0 : (a.amount - paid) / 100,
-      carriedAmount: carriedAmount / 100,
-      wasMissed,
-      assessmentDate: wasMissed ? dateKey(assessment) : '',
-      installmentPenalty: installmentPenalty / 100,
-      accrued: accrued / 100,
-      penaltyPaid: penaltyPaid / 100,
-      penalty: (accrued - penaltyPaid) / 100,
-      isOverdue: wasMissed && principalPaidNow < a.originalAmount,
-      isFuture: dueStr > asOf
-    });
-  }
-  var _waivedCents = (Array.isArray(rec.waivers) && rec.waivers.length) ? rec.waivers.reduce(function (s, w) { return s + (w.amountPaise != null ? Math.round(Number(w.amountPaise) || 0) : loanCents(w.amount)); }, 0) : loanCents(rec.penaltyWaived);
-  result.total = Math.max(0, totalPenalty - _waivedCents) / 100;
-  result.accrued = totalAccrued / 100;
-  result.penaltyPaid = totalPenaltyPaid / 100;
-  result.overdueAmount = overdueCents / 100;
-  return result;
 };
 LedgerFeatures.loanEngine.findInstallmentPenaltyRow = function (pen, payment) {
   const key = payment.penaltyKey || `${Number(payment.installmentNum)}:0`;
@@ -12002,7 +11929,7 @@ window.AYMLoanCore = (function () {
       'partyHasVisibleLoanForms', 'normalizeLoanTerms', 'nextLoanComNo'],
     store: ['ensureLoanCategory', 'ensureLoanModule', 'cleanupLoanFormLinks', 'getPartyLoanForms',
       'getPartyLoanProfile', 'autofillBorrowerProfile', 'collectLoanFormFromUI', 'saveLoanFormDraft',
-      'submitLoanForm', 'acceptLoanForm', 'bookLoanForm', 'confirmLoanAccept', 'applyPartyForm',
+      'submitLoanForm', 'acceptLoanForm', 'bookLoanForm', 'prepareLoanBooking', 'commitLoanBooking', 'bookLoanFormAsync', 'confirmLoanAccept', 'applyPartyForm',
       'banLoanForm', 'deleteLoanForm', 'deleteCurrentLoanForm', 'recalcLoanAcceptDates',
       'addLoanSlab', 'deleteLoanSlab', 'saveEditLoanSlab', 'addLoanTerm', 'deleteLoanTerm',
       'saveEditLoanTerm', 'resetLoanPlansToDefault', 'resetLoanTermsToDefault',

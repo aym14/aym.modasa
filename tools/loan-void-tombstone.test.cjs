@@ -26,7 +26,7 @@ function makeBox() {
   const end = registry.indexOf('LedgerFeatures.loanForms.bookLoanForm', start);
   assert(start > 0 && end > start, 'helper slice not found');
   const box = {
-    window: { AYMLoanEngineV2: E },
+    window: { AYMLoanEngineV2: E, AYMLoanStore: require(path.join(root, 'modules', 'loan', 'store.js')) },
     loanPenaltyPct: () => 20,
     LOAN_CFG: { dueDay: 10, cutoffDay: 15, assessDay: 11, graceDays: 0, penaltyCapMonths: 0, cfgVersion: 1 },
     moduleRecords: [],
@@ -140,11 +140,13 @@ check('loan list total counts active booked loans only (B18)', () => {
   assert(seg.includes('aymLoanIsActiveRecord(rec)'), 'list total does not check record activity');
 });
 
-check('fixpack waiver appends waivers[] with reason; receipt uses stamped balance', () => {
-  assert(fixpack.includes('rec.waivers.push'), 'waiver does not append to waivers[]');
-  assert(fixpack.includes('amountPaise: Math.round(pen * 100)'), 'waiver amountPaise missing');
-  assert(fixpack.includes('last.balanceAfterPaise / 100'), 'receipt does not use balanceAfterPaise');
-  assert(fixpack.includes('rec.waivers = []'), 'booking reset does not clear waivers[]');
+check('service waiver appends waivers[] with reason; receipt uses stamped balance', () => {
+  const service = read('modules/loan/service.js');
+  assert(service.includes('rec.waivers.push'), 'waiver does not append to waivers[]');
+  assert(service.includes('amountPaise: Math.round(pen * 100)'), 'waiver amountPaise missing');
+  assert(service.includes('last.balanceAfterPaise / 100'), 'receipt does not use balanceAfterPaise');
+  assert((fixpack + registry).includes('rec.waivers = []'), 'booking reset does not clear waivers[]');
+  assert(!/function waivePenalty/.test(fixpack) && !/function printLoanReceipt/.test(fixpack), 'waiver/receipt still defined in fixpack (Phase B move incomplete)');
 });
 
 check('npm test runs this file', () => {

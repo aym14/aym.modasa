@@ -166,15 +166,15 @@ check('a decision is announced by the Admin and by a reviewer', () => {
 
 check('a loan is written to the ledger in exactly one place', () => {
   assert(/LedgerFeatures\.loanForms\.bookLoanForm = function \(form, startDate\)/.test(html), 'no shared booking function');
-  assert(/bookLoanForm\(editingLoanForm, startDate\)/.test(html),
+  assert(/bookLoanFormAsync\(editingLoanForm, startDate\)/.test(html),
     'the modal path does not use the shared booking');
-  assert(/return LedgerFeatures\.loanForms\.bookLoanForm\(form, startDate\)/.test(html),
+  assert(/return LedgerFeatures\.loanForms\.bookLoanFormAsync\(form, startDate\)/.test(html),
     'the one-tap path writes a loan of its own');
   return 'one writer';
 });
 
 check('the one-tap path refuses everything it should', () => {
-  const at = html.indexOf('LedgerFeatures.loanForms.applyPartyForm = function (row)');
+  const at = html.indexOf('LedgerFeatures.loanForms.applyPartyForm = async function (row)');
   assert(at > 0, 'the one-tap entry point is missing');
   const body = html.slice(at, html.indexOf('window.aymApplyPartyForm', at));
   assert(/if \(!isAdmin\(\)\)/.test(body), 'a non-admin could post a loan');
@@ -187,7 +187,7 @@ check('the one-tap path refuses everything it should', () => {
   assert(/row\.applied_at/.test(core), 'the same application could be posted twice');
   assert(/aymprBookedLoanFor\(row\.id\)/.test(core), 'the ledger copy is not checked before a second loan is made');
   assert(/sanitizePlanIdx\(built\.planIdx\)/.test(body), 'the slab is not validated');
-  assert(/bookLoanForm\(form, startDate\)/.test(body), 'it does not go through the shared writer');
+  assert(/bookLoanFormAsync\(form, startDate\)/.test(body), 'it does not go through the shared writer');
   return 'four doors closed, one door kept';
 });
 

@@ -458,15 +458,13 @@
     });
 
     /* accept modal: penalty from settings */
-    wrap(LF, 'acceptLoanForm', null, function () {
-      var el = document.getElementById('loanAcceptPenalty'); if (el) el.value = cfg().penaltyPercent;
-    });
-
+    /* acceptLoanForm penalty default folded into registry core (Phase D): loanPenaltyPct(form) */
     /* accept: per-loan penalty + notification (ફાઇલ ચાર્જ એન્ટ્રી સંપૂર્ણ મેન્યુઅલ છે) */
     wrap(LF, 'confirmLoanAccept', function () {
       var el = document.getElementById('loanAcceptPenalty');
       window.__aymLoanPenaltyVal = el ? Number(el.value) : Number(cfg().penaltyPercent);
-    }, function () {
+    }, function (r) {
+      var runHook = function () {
       var f = (typeof editingLoanForm !== 'undefined') ? editingLoanForm : null;
       if (!f || f.status !== 'accepted') return;
       var rec = (recs() || []).find(function (r) { return r.id === f.moduleRecordId; });
@@ -482,6 +480,9 @@
       f.updatedAt = nowISO();
       persist();
       notifyApplicant(f, 'accepted');
+      };
+      if (r && typeof r.then === 'function') { r.then(runHook); return; }
+      runHook();
     });
 
     /* reject: custom modal, removes pending entry, notifies applicant */
@@ -714,99 +715,7 @@
   /* =================================================================
      6) Reject modal (instead of native prompt/confirm)
      ================================================================= */
-  function openRejectModal(f) {
-    var m = document.getElementById('aymLoanRejectModal');
-    if (!m) {
-      m = document.createElement('div');
-      m.id = 'aymLoanRejectModal'; m.className = 'modal-overlay is-hidden';
-      m.innerHTML = '<div class="modal loan-reject-modal"><h3><i class="fas fa-ban"></i> લોન અરજી નામંજૂર</h3>' +
-        '<p id="aymRejectInfo" class="loan-reject-info"></p>' +
-        '<div class="form-group"><label>નામંજૂરનું કારણ (વૈકલ્પિક)</label><textarea id="aymRejectNote" class="loan-reject-note" rows="3"></textarea></div>' +
-        '<div class="modal-actions loan-reject-actions"><button class="btn btn-ghost" id="aymRejectCancel">રદ કરો</button><button class="btn btn-danger" id="aymRejectOk"><i class="fas fa-ban"></i> નામંજૂર કરો</button></div></div>';
-      document.body.appendChild(m);
-    }
-    document.getElementById('aymRejectInfo').textContent = f.borrowerName + ' · ફોર્મ ' + (f.comNo || '') + ' · ' + money(f.amount);
-    document.getElementById('aymRejectNote').value = '';
-    m.classList.remove('is-hidden');
-    document.getElementById('aymRejectCancel').onclick = function () { m.classList.add('is-hidden'); };
-    document.getElementById('aymRejectOk').onclick = function () {
-      var note = document.getElementById('aymRejectNote').value.trim();
-      f.status = 'rejected'; f.reviewNote = note;
-      f.rejectedBy = currentSession && currentSession.userId || '';
-      f.rejectedByName = who();
-      f.acceptedBy = f.rejectedBy;
-      f.acceptedByName = f.rejectedByName;
-      f.rejectedAt = nowISO(); f.updatedAt = f.rejectedAt;
-      pushHistory(f, 'rejected', note);
-      if (f.entryId) {
-        var arr = ents(); var i = arr.findIndex(function (e) { return e.id === f.entryId; });
-        if (i >= 0 && /Pending/i.test(String(arr[i].remarks || ''))) arr.splice(i, 1);
-        f.entryId = null;
-      }
-      var idx = (forms() || []).findIndex(function (x) { return x.id === f.id; });
-      if (idx >= 0) forms()[idx] = f;
-      persist();
-      notifyApplicant(f, 'rejected', note);
-      try {
-        if (typeof refreshLoanFormReadonlyBanner === 'function') refreshLoanFormReadonlyBanner();
-        if (typeof renderLoanFormsList === 'function') renderLoanFormsList();
-        if (typeof updateLoanFormBadge === 'function') updateLoanFormBadge();
-        if (typeof refreshEntryViews === 'function') refreshEntryViews();
-      } catch (e) {}
-      m.classList.add('is-hidden');
-      toast('❌ અરજી નામંજૂર થઈ');
-      try { if (typeof window.aymSyncNow === 'function') setTimeout(window.aymSyncNow, 250); } catch (e) {}
-      setTimeout(function () {
-        try { if (typeof backToLoanFormList === 'function') backToLoanFormList(); } catch (e) {}
-      }, 300);
-    };
-  }
-
-  function notifyApplicant(f, status, note) {
-    /* લોન ફોર્મની મંજૂરી/નામંજૂરી હવે ફોર્મ સ્ટેટસમાં જ રહે છે — Messages માં નહીં */
-    return;
-  }
-
-  /* =================================================================
-     7) Receipt + penalty waiver
-     ================================================================= */
-  function printLoanReceipt(rec) {
-    var last = (rec.payments || []).filter(function (p) { return !p.voidedBy; }).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); })[0];
-    if (!last) { toast('⚠️ કોઈ ચુકવણી નથી'); return; }
-    window.__aymLoanReceiptEntry = last;
-    var org = ''; try { org = (logoSettings && logoSettings.title) || ''; } catch (e) {}
-    window.__aymLoanReceipt =
-      '<div class="aym-loan-receipt">' +
-      '<h2 class="aym-loan-receipt__org">' + esc2(org || 'Ansar Yuva Mandal') + '</h2>' +
-      '<div class="aym-loan-receipt__subtitle">લોન હપ્તાની રસીદ</div>' +
-      '<table class="aym-loan-receipt__table">' +
-      '<tr><td class="aym-loan-receipt__cell">સભ્ય</td><td class="aym-loan-receipt__cell"><b>' + esc2(pname(rec.partyId)) + '</b></td></tr>' +
-      '<tr><td class="aym-loan-receipt__cell">તારીખ</td><td class="aym-loan-receipt__cell">' + esc2(dstr(last.date)) + '</td></tr>' +
-      '<tr><td class="aym-loan-receipt__cell">રકમ</td><td class="aym-loan-receipt__cell"><b>' + esc2(money(last.amount)) + '</b></td></tr>' +
-      '<tr><td class="aym-loan-receipt__cell">પ્રકાર</td><td class="aym-loan-receipt__cell">' + (last.paymentType === 'penalty' ? 'લોન દંડ' : 'હપ્તો') + '</td></tr>' +
-      '<tr><td class="aym-loan-receipt__cell">ચુકવણી રીત</td><td class="aym-loan-receipt__cell">' + esc2(last.paymentMode || 'Cash') + '</td></tr>' +
-      '<tr><td class="aym-loan-receipt__cell">હાલ બાકી (મૂળ + દંડ)</td><td class="aym-loan-receipt__cell">' + esc2(money((last && last.balanceAfterPaise != null) ? last.balanceAfterPaise / 100 : (typeof getRecordTotalDue === 'function') ? getRecordTotalDue(rec) : 0)) + '</td></tr>' +
-      '</table><div class="aym-loan-receipt__signature">સહી: ____________________</div></div>';
-    try { printLedger('loan-receipt'); } catch (e) { toast('⚠️ પ્રિન્ટ શક્ય નથી'); }
-  }
-  function waivePenalty(rec) {
-    var pen = 0;
-    try { pen = calcRecordPenalty(rec).total; } catch (e) {}
-    if (!(pen > 0.005)) { toast('✅ દંડ બાકી નથી'); return; }
-    var wReason = window.prompt(money(pen) + ' દંડ માફ કરવો?\nકારણ લખો (ફરજિયાત):');
-    if (wReason === null) return;
-    if (!String(wReason).trim()) { toast('⚠️ માફી માટે કારણ જરૂરી છે'); return; }
-    if (!rec.waivers) rec.waivers = [];
-    rec.waivers.push({ waiverId: uid2(), date: new Date().toISOString().slice(0, 10), amountPaise: Math.round(pen * 100), amount: pen, by: who(), reason: String(wReason).trim() });
-    rec.penaltyWaived = (Number(rec.penaltyWaived) || 0) + pen;
-    rec.updatedAt = nowISO();
-    if (!rec.audit) rec.audit = [];
-    rec.audit.push({ at: nowISO(), by: who(), action: 'penalty-waiver', amount: pen });
-    persist();
-    try { closeModuleDetail(); openModuleDetail(rec.id); } catch (e) {}
-    toast('🕊️ દંડ માફ થયો');
-  }
-
+  /* Receipt / waiver / reject modal moved to modules/loan/service.js (Structure v2 Phase B). */
   /* =================================================================
      8) Loan list tools: form-only filters + search
      ================================================================= */
@@ -1071,6 +980,7 @@
   window.aymLoanRemind = buildReminder;
   window.aymLoanApplyRuleText = applyRuleText;
   window.aymLoanMigrate = migrate;
+  window.aymLoanPushHistory = pushHistory;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
   else setTimeout(boot, 60);
 })();

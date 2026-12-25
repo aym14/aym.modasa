@@ -504,7 +504,7 @@ check('loan special-note icon uses stylesheet styling', () => {
 });
 
 check('every loan function says which layer it belongs to', () => {
-  const names = [...html.matchAll(/LedgerFeatures\.loanForms\.([a-zA-Z0-9_]+) = function/g)].map((m) => m[1]);
+  const names = [...html.matchAll(/LedgerFeatures\.loanForms\.([a-zA-Z0-9_]+) = (?:async )?function/g)].map((m) => m[1]);
   assert(names.length >= 50, 'the inventory shrank to ' + names.length + ' — update this guard on purpose');
   const missing = core.unclassified(names);
   assert(missing.length === 0, 'no layer named for: ' + missing.join(', '));
@@ -593,6 +593,7 @@ check('loan penalty reads live dueDay and live penaltyPercent (incl. 0%)', () =>
   const eSrc = html.slice(eStart, eEnd) + '\nObject.assign(globalThis, LedgerFeatures.loanEngine);\n';
   const runCalc = (cfg) => {
     const eBox = {
+      window: { AYMLoanEngineV2: require(path.join(ROOT, 'modules', 'aym-loan-engine-v2.js')) },
       LedgerFeatures: {},
       LOAN_CFG: cfg,
       dateKey: (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,

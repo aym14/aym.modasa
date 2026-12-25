@@ -1720,7 +1720,7 @@
       return;
     }
     if (!row || row.form_type !== 'loan_application' || status !== 'approved') return;
-    setTimeout(function () {
+    setTimeout(async function () {
       try { closeModal(); } catch (_) {}
       /* v1.2.173 — the card still carried the old "pending", so the booking refused
          it and the Admin silently got a blank form instead of a loan in the ledger.
@@ -1728,7 +1728,7 @@
       var approved = row;
       try { approved = Object.assign({}, row, { status: 'approved' }); } catch (_) {}
       var booked = null;
-      try { booked = (typeof window.aymApplyPartyForm === 'function') ? window.aymApplyPartyForm(approved) : null; } catch (_) { booked = null; }
+      try { booked = (typeof window.aymApplyPartyForm === 'function') ? await window.aymApplyPartyForm(approved) : null; } catch (_) { booked = null; }
       var entryId = booked && booked.entryId ? booked.entryId : '';
       if (!entryId && booked && booked.error === 'already' && typeof window.aymprBookedLoanFor === 'function') {
         var known = window.aymprBookedLoanFor(row.id);
@@ -1756,7 +1756,7 @@
     if (btn) { btn.disabled = true; btn.textContent = 'લેજરમાં નાખાઈ રહી છે…'; }
     try {
       if (typeof window.aymApplyPartyForm !== 'function') throw new Error('લેજર હજી તૈયાર નથી — પેજ ફરી ખોલો.');
-      var booked = window.aymApplyPartyForm(row);
+      var booked = await window.aymApplyPartyForm(row);
       /* the ledger already carries this application (an earlier tap whose cloud
          mark failed): repair the mark instead of booking a second loan */
       if (booked && booked.ok === false && booked.error === 'already') {
