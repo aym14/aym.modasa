@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.217 — 2026-12-25
+
+v1.2.217 — the loan structure is unified: one calculation engine now computes every loan (old loans keep their exact amounts through a legacy mode, frozen by golden tests), sync merges live in a tested store module and ledger entries union instead of overwriting, receipts, penalty waivers and the reject flow are first-class services, and booking is verified and written atomically on the server with a never-reused server form number — offline booking still works exactly as before.
+
+v1.2.217 — લોનનું માળખું એકસૂત્ર થયું છે: દરેક લોન હવે એક જ calculation engine થી ગણાય છે (જૂની લોનના રકમો legacy mode માં એ જ ચોક્કસ રહે છે, golden tests થી freeze), sync merges એક tested store module માં છે અને ledger entries overwrite થયા વિના union થાય છે, રસીદ, દંડ માફી અને નામંજૂર flow first-class services બન્યાં છે, અને બુકિંગ server પર ચકાસીને એક transaction માં લખાય છે — server ફોર્મ નંબર ક્યારેય reuse થતો નથી; offline બુકિંગ પહેલાંની જેમ જ ચાલે છે.
+
 ## v1.2.216 — 2026-12-25
 
 v1.2.216 — the loan system is rebuilt end to end: penalties now use exact paise math on the full installment (unlimited attempts, as decided), loan settings sync to every device and the Party portal, the server verifies slab amount, guarantor count, terms and the one-active-loan rule before accepting an application, booking goes through one core that stamps each loan's own rules, guarantor changes apply in a single server transaction, deletes sync as tombstones and booked loans are voided instead of erased, payments from two devices union instead of overwriting, receipts show the balance stamped at payment time, and form numbers are never reused.
