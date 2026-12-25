@@ -293,7 +293,23 @@
       var hasKey = !!li.querySelector('button[title*="લોગિન બનાવો"]');
       var known = true;
       try { if (typeof users !== 'undefined' && (!users || !users.length)) known = false; } catch (e) {}
-      var loggedIn = known ? !hasKey : false;
+      /* પાર્ટીએ પોતાના ફોન પરથી રજિસ્ટ્રેશન કર્યું હોય તો એડમિન ડિવાઇસની
+         local users માં એન્ટ્રી ન હોય, છતાં લોગિન સર્વર પર બનેલું હોય છે.
+         registry એવા સભ્ય માટે “લોગિન બનાવો” બટન મૂકતું નથી (એટલે hasKey
+         પહેલેથી false), અને સર્વર-સ્થિતિ map / registeredAt સ્ટેમ્પ એ જ
+         વાત સીધી કહે છે — બંનેને અહીં પણ ગણીએ. */
+      var serverLogin = false;
+      try {
+        var pid = String(li.id || '').replace(/^party-item-/, '');
+        var statusMap = window.__aymPartyLoginStatus || {};
+        if (pid && statusMap[pid] && statusMap[pid].has_login !== false) serverLogin = true;
+        if (!serverLogin && pid && typeof parties !== 'undefined' && parties) {
+          for (var pi = 0; pi < parties.length; pi++) {
+            if (String(parties[pi].id) === pid && parties[pi].registeredAt) { serverLogin = true; break; }
+          }
+        }
+      } catch (e) {}
+      var loggedIn = serverLogin ? true : (known ? !hasKey : false);
 
       var av = document.createElement('div');
       av.className = 'la-avatar ' + G[idx % 4];

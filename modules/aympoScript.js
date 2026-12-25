@@ -42,6 +42,18 @@
   function partyByMobile(m) { m = nMob(m); return P().filter(function (p) { return nMob(p.mobile) === m; })[0] || null; }
   function partyById(id) { return P().filter(function (p) { return p.id === id; })[0] || null; }
   function userOfParty(pid) { return U().filter(function (u) { return u && u.partyId === pid && u.role === 'party'; })[0] || null; }
+  /* A Party who registered on their own phone has a server login but no
+     local users entry on the Admin device. Display helpers ask this instead
+     of treating "no local user" as "no login". It never creates a user. */
+  function serverLoginOf(p) {
+    if (!p) return false;
+    if (p.registeredAt) return true;
+    try {
+      var m = window.__aymPartyLoginStatus;
+      var hit = m && m[String(p.id || '')];
+      return !!(hit && hit.has_login !== false);
+    } catch (e) { return false; }
+  }
   function userByEmail(em) { em = nMail(em); return U().filter(function (u) { return u && nMail(u.email) === em; })[0] || null; }
   function userByMobile(m) {
     m = nMob(m);
@@ -1508,8 +1520,9 @@
   /* =====================================================================
      10) એડમિન: પાર્ટી યાદીમાં ઇમેલ + વેરિફાઇડ બેજ
      ===================================================================== */
-  function badgeOf(u, email) {
-    if (!u) return { cls: 'none', label: 'લોગિન નથી', tip: 'આ પાર્ટીનું લોગિન હજી બન્યું નથી' };
+  function badgeOf(u, email, serverLogin) {
+    if (!u && !serverLogin) return { cls: 'none', label: 'લોગિન નથી', tip: 'આ પાર્ટીનું લોગિન હજી બન્યું નથી' };
+    if (!u && serverLogin) return { cls: 'ok', label: 'લોગિન છે', tip: 'સર્વર પર આ પાર્ટીનું લોગિન બનેલું છે' };
     if (email && u.emailVerified) return { cls: 'ok', label: 'વેરિફાઇડ', tip: 'ઇમેલ OTP થી ચકાસાયેલ' };
     if (email) return { cls: 'pend', label: 'બાકી', tip: 'ઇમેલ છે પણ OTP થી ચકાસાયેલ નથી' };
     return { cls: 'none', label: 'ઇમેલ નથી', tip: 'આ એકાઉન્ટમાં ઇમેલ નથી' };
@@ -1523,7 +1536,8 @@
       var p = partyById(id); if (!p) return;
       var u = userOfParty(p.id) || userByMobile(p.mobile) || null;
       var email = nMail((u && u.email) || p.email || '');
-      var b = badgeOf(u, email);
+      var serverLogin = serverLoginOf(p);
+      var b = badgeOf(u, email, serverLogin);
 
       /* ઇમેલ + બેજ નામની નીચે જ એક નાની લાઇનમાં — કોઈ નવો કોલમ/કોષ ઉમેરતા નથી,
  જેથી એપનું લેઆઉટ કદી બગડે નહીં.
@@ -1544,7 +1558,7 @@
       }
       var html = '<i class="fas fa-at"></i><span class="aympa-mail' + (email ? '' : ' off') + '">' +
         (email ? esc(email) : 'ઇમેલ નથી') + '</span>' +
-        (u && email ? '<em class="aympa-badge ' + b.cls + '" title="' + esc(b.tip) + '">' + b.label + '</em>' : '');
+        ((u || serverLogin) && email ? '<em class="aympa-badge ' + b.cls + '" title="' + esc(b.tip) + '">' + b.label + '</em>' : '');
       if (line.dataset.sig !== html) { line.innerHTML = html; line.dataset.sig = html; }
 
       var ds = li.getAttribute('data-search') || '';
@@ -1566,7 +1580,8 @@
     var p = partyById(pid); if (!p) return;
     var u = userOfParty(p.id) || userByMobile(p.mobile) || null;
     var email = nMail((u && u.email) || p.email || '');
-    var b = badgeOf(u, email);
+    var serverLogin = serverLoginOf(p);
+    var b = badgeOf(u, email, serverLogin);
     setSteps(['એકાઉન્ટ'], 0);
     var bx = open('પાર્ટીનું ખાતું', p.name || '');
     bx.innerHTML =
@@ -1574,7 +1589,7 @@
         '<div><span>મોબાઇલ</span><b>' + esc(p.mobile || '—') + '</b></div>' +
         '<div><span>ઇમેલ</span><b>' + (email ? esc(email) : '—') + '</b></div>' +
         '<div><span>ઇમેલ સ્થિતિ</span><b><em class="aympa-badge ' + b.cls + '">' + b.label + '</em></b></div>' +
-        '<div><span>લોગિન એકાઉન્ટ</span><b>' + (u ? (u.password ? 'છે — પાસવર્ડ સેટ' : 'છે — ફક્ત OTP') : 'નથી') + '</b></div>' +
+        '<div><span>લોગિન એકાઉન્ટ</span><b>' + (u ? (u.password ? 'છે — પાસવર્ડ સેટ' : 'છે — ફક્ત OTP') : (serverLogin ? 'છે — ક્લાઉડ લોગિન' : 'નથી')) + '</b></div>' +
         '<div><span>છેલ્લું લોગિન</span><b>' + esc(u ? lastLoginOf(u) : '—') + '</b></div>' +
       '</div>' +
       field('ઇમેલ આઇડી (એડમિન થી સુધારો)', 'aympoAdminEmail', 'type="email" value="' + esc(email) + '" placeholder="name@gmail.com"') +
@@ -1599,7 +1614,7 @@
     });
     var vg = q('[data-go="verify"]', bx);
     if (vg) vg.addEventListener('click', function () {
-      if (!u) return err('પહેલા પાર્ટીનું લોગિન બનાવો.');
+      if (!u) return err(serverLoginOf(p) ? 'આ લોગિન પાર્ટીના પોતાના ફોન પર બન્યું છે — ચકાસણી ત્યાંથી જ થશે.' : 'પહેલા પાર્ટીનું લોગિન બનાવો.');
       S.mode = 'verify'; S.channel = 'email';
       S.userId = u.id; S.email = email; S.mobile = nMob(p.mobile);
       sendOtp(null);
