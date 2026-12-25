@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.213 — 2026-12-25
+
+v1.2.213 — the v1.2.212 Cloud Sync redesign is taken back. Settings → Cloud Sync is back to the previous, familiar layout — the eight straightforward switch rows in the original style — because the new dark-card look clashed with the app and did not read well. Nothing about what is stored, how sync behaves, or how notifications and SMS work has changed — only the look of that one panel. If the new panel was preferred, say so and it can return with fixes.
+
+v1.2.213 — v1.2.212 ની Cloud Sync રચના (ત્રણ કાર્ડ) પાછી ખેંચી લેવામાં આવી છે. Settings → Cloud Sync ફરીથી પહેલા જેવું પરિચિત લેઆઉટ છે — આઠ સીધી સ્વિચ પંક્તિઓ, મૂળ શૈલીમાં — કેમ કે નવું dark-card દેખાવ એપ સાથે મેળ ખાતો નહોતો અને જોવામાં સારું નહોતું. સચવાયેલા ડેટા, સિંક વર્તન, સૂચના કે SMS માં કંઈ બદલાવ નથી — માત્ર તે પેનલનો દેખાવ. જો નવી પેનલ ગમતી હોય તો જણાવો — સુધારા સહિત પાછી લાવી શકાય.
+
 ## v1.2.212 — 2026-12-25
 
 v1.2.212 — Settings → Cloud Sync redesigned: the eight raw checkboxes are now three clear cards — Sync (Auto/Manual segmented control instead of a hidden Auto-Sync checkbox, Instant updates, a live “last synced …” line, Daily backup), Phone notices (master switch with the ledger / new-request / reply topic switches nested beneath, plus a “Send test notification” button that rings this phone through the service worker, and a live “Server: N device(s) registered” line read from aym_push_prefs), and SMS alerts kept as the dedicated fallback channel. Same control ids, same handlers, same backend and data — nothing about what is stored changed; the panel just reads clearer, and it now tells you whether notices actually reach your phone.

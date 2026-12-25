@@ -15,7 +15,6 @@ const files = [
   'icons/app-icon-192.png', 'icons/app-icon-512.png', 'icons/app-icon-maskable-512-v202.png',
   'icons/favicon.svg', 'icons/favicon-64.png', 'icons/apple-touch-icon-180.png',
   'modules/aym-dist-fixpack.css', 'modules/party-requests.css', 'modules/party-mobile-email-login.css',
-  'modules/aym-cloud-sync-redesign.css', 'modules/aym-cloud-sync-redesign.js',
 ];
 for (const rel of files) {
   const source = path.join(root, rel);
