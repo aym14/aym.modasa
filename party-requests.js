@@ -645,7 +645,8 @@
   window.AYMPartyRequests.showApplicationForm = showApplicationForm;
   window.AYMPartyRequests.openInLedger = openApplicationInLedger;
   window.AYMPartyRequests.refreshAdminInboxCount = refreshAdminInboxCount;
-  window.AYMPartyRequests.showAdminInbox = openAdminRequestInbox;
+  window.AYMPartyRequests.showAdminInbox = showAdminInbox;
+  window.AYMPartyRequests.showAdminForms = showAdminForms;
   window.AYMPartyRequests.paintInboxBadge = nsPaintAdminInboxBadge;
   window.AYMPartyRequests.mountNotifySwitch = mountPartyNotifySwitch;
   window.AYMPartyRequests.ensureMessageActions = ensurePartyFormActions;
@@ -1539,13 +1540,6 @@
     }
     content.appendChild(p);
   }
-  /* after a booking the list behind must move on: re-render whatever screen
-     is open (tabs re-render their active tab); only open a fresh one when
-     nothing is on screen, exactly as the old bare calls did */
-  function refreshOpenAdminScreen(){
-    if(typeof window.__aymprOpenScreen==='function'){window.__aymprOpenScreen();return;}
-    showAdminForms();
-  }
   async function showAdminForms(embeddedWrap){
     var wrap=embeddedWrap||shell('પાર્ટીની લોન અને જામીનદાર અરજીઓ'),content=wrap.querySelector(embeddedWrap?'.aympr-tab-body':'.aympr-content');content.textContent='લોડ થાય છે…';
     if(!embeddedWrap)window.__aymprOpenScreen=showAdminForms;
@@ -1607,6 +1601,8 @@
         open = (reqs || []).filter(function (r) { return r.status === 'new'; }).length;
       }
       window.aymAdminInboxCount = pending + open;
+      window.aymAdminFormsCount = pending;
+      window.aymAdminRequestsCount = open;
       mount();
       nsPaintAdminInboxBadge();
       /* the same number, on the icon: an installed PWA has no other way to say "still waiting"
@@ -1635,9 +1631,11 @@
      open screens only move when the answer really changed, so nothing is redrawn
      on a quiet phone. */
   var adminLiveSig = '', adminLiveAt = 0, adminLiveBusy = false;
-  function paintAdminWaiting(total) {
+  function paintAdminWaiting(total, formsCount, requestsCount) {
     try {
       window.aymAdminInboxCount = total;
+      if (formsCount != null) window.aymAdminFormsCount = Number(formsCount) || 0;
+      if (requestsCount != null) window.aymAdminRequestsCount = Number(requestsCount) || 0;
       mount();
       nsPaintAdminInboxBadge();
       if (window.aymPushNotify && typeof window.aymPushNotify.badge === 'function') window.aymPushNotify.badge(total);
@@ -1661,7 +1659,9 @@
         var counts = await window.AYMPO.countAdminPartyInbox();
         if (!counts) return false;
         var total = Number(counts.forms || 0) + Number(counts.requests || 0);
-        if (total !== Number(window.aymAdminInboxCount || 0)) paintAdminWaiting(total);
+        if (total !== Number(window.aymAdminInboxCount || 0)
+            || Number(counts.forms || 0) !== Number(window.aymAdminFormsCount || 0)
+            || Number(counts.requests || 0) !== Number(window.aymAdminRequestsCount || 0)) paintAdminWaiting(total, counts.forms, counts.requests);
         var sig = String(counts.forms || 0) + ':' + String(counts.requests || 0);
         if (sig === adminLiveSig) return false;
         var first = !adminLiveSig;
@@ -1942,61 +1942,22 @@
   }
   function nsPaintAdminInboxBadge(){
     try {
-      var count = Number(window.aymAdminInboxCount || 0);
-      var tiles = document.querySelectorAll('[data-ns-task="partyRequests"]');
-      for (var i = 0; i < tiles.length; i++) {
-        var badge = tiles[i].querySelector('[data-ns-task-badge]');
-        if (badge) { badge.textContent = count > 0 ? String(count) : ''; badge.classList.toggle('is-hidden', count <= 0); }
-        if (tiles[i].classList && tiles[i].classList.toggle) tiles[i].classList.toggle('ns-task-alert', count > 0);
-      }
+      [['loanApplications', window.aymAdminFormsCount], ['partyInbox', window.aymAdminRequestsCount]].forEach(function (pair) {
+        var count = Number(pair[1] || 0);
+        document.querySelectorAll('[data-ns-task="' + pair[0] + '"]').forEach(function (tile) {
+          var badge = tile.querySelector('[data-ns-task-badge]');
+          if (badge) { badge.textContent = count > 0 ? String(count) : ''; badge.classList.toggle('is-hidden', count <= 0); }
+          if (tile.classList && tile.classList.toggle) tile.classList.toggle('ns-task-alert', count > 0);
+        });
+      });
     } catch (_) {}
   }
-  /* Option C: the hub menu is gone. One tabs screen serves both review
-     jobs — loan/guarantor forms (default tab, the one that must never be
-     missed) and normal requests — with the two rare setup actions (invite
-     link, reviewer rights) as small header buttons. Counts paint onto tab
-     badges. autoOpen is kept for the existing callers: the forms tab is
-     always the landing tab, so a waiting application opens its list, not a
-     menu, with any value of the flag. */
+  /* The hub menu and the tabs screen are gone: the two review jobs are
+     direct tiles now (loan applications / requests), each opening its own
+     screen. This entry name stays for older callers (topnav peek, cached
+     builds) and lands on the forms list — the waiting work. */
   async function openAdminRequestInbox(autoOpen){
-    return showAdminTabs();
-  }
-  async function showAdminTabs(){
-    var wrap=shell('પાર્ટી અરજીઓ'),content=wrap.querySelector('.aympr-content');
-    content.innerHTML='<div class="aympr-tabs" role="tablist" aria-label="પાર્ટી અરજીઓ">'+
-      '<button type="button" role="tab" data-tab="forms" class="aympr-tab"><i class="fas fa-file-lines" aria-hidden="true"></i> લોન / જામીન ફોર્મ<span class="aympr-tab-badge is-hidden" data-badge-forms></span></button>'+
-      '<button type="button" role="tab" data-tab="requests" class="aympr-tab"><i class="fas fa-comments" aria-hidden="true"></i> સામાન્ય વિનંતીઓ<span class="aympr-tab-badge is-hidden" data-badge-requests></span></button>'+
-      '<span class="aympr-tabs-spacer"></span>'+
-      '<button type="button" class="aympr-secondary aympr-tab-action" data-open-invite><i class="fas fa-link" aria-hidden="true"></i> નવી Party રજિસ્ટ્રેશન લિંક</button>'+
-      '<button type="button" class="aympr-secondary aympr-tab-action" data-open-reviewers><i class="fas fa-shield-halved" aria-hidden="true"></i> અરજી ચકાસવાની સત્તા</button>'+
-      '</div><div class="aympr-tab-body"></div>';
-    var active='forms';
-    function paintTabs(){
-      content.querySelectorAll('[data-tab]').forEach(function(btn){
-        var on=btn.getAttribute('data-tab')===active;
-        btn.classList.toggle('is-active',on);
-        btn.setAttribute('aria-selected',on?'true':'false');
-      });
-    }
-    function renderActive(){
-      paintTabs();
-      if(active==='requests')showAdminInbox(wrap);else showAdminForms(wrap);
-    }
-    content.querySelectorAll('[data-tab]').forEach(function(btn){btn.onclick=function(){active=btn.getAttribute('data-tab');renderActive();};});
-    content.querySelector('[data-open-invite]').onclick=createPartyInvite;
-    content.querySelector('[data-open-reviewers]').onclick=showReviewerAdmin;
-    /* the live tick re-renders the active tab, never a bare screen behind it */
-    window.__aymprOpenScreen=function(){renderActive();};
-    renderActive();
-    try{
-      var counts=window.AYMPO&&window.AYMPO.countAdminPartyInbox?await window.AYMPO.countAdminPartyInbox():null;
-      if(counts){
-        [['forms',counts.forms],['requests',counts.requests]].forEach(function(pair){
-          var badge=content.querySelector('[data-badge-'+pair[0]+']'),n=Number(pair[1])||0;
-          if(badge){badge.textContent=n>0?String(n):'';badge.classList.toggle('is-hidden',n<=0);}
-        });
-      }
-    }catch(_){}
+    return showAdminForms();
   }
 
   /* ---- the reviewing job the Admin hands to a member ------------------------
@@ -2222,6 +2183,12 @@
     var isParty = !!window.aymPartyReadOnlyCloud;
     var isAdmin = false; try { isAdmin = !!(window.isAdmin && window.isAdmin()); } catch (_) {}
     restrictCloudPartyReportFilter();
+    if (isAdmin) {
+      var inviteBtn = document.getElementById('aymInviteLinkBtn');
+      if (inviteBtn) inviteBtn.onclick = createPartyInvite;
+      var reviewerBtn = document.getElementById('aymReviewerRightsBtn');
+      if (reviewerBtn) reviewerBtn.onclick = showReviewerAdmin;
+    }
     if (isParty) {
       /* No corner pill for a Party either. It floated over the task tiles and the
          dock, and a Party asked for it to go. The request form itself is untouched:

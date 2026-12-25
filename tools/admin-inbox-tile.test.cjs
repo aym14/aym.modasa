@@ -130,11 +130,20 @@ function makeEnv(opts) {
   badge.classes.add('is-hidden');
   badge.setAttribute('data-ns-task-badge', '');
   const tile = makeEl('button');
-  tile.setAttribute('data-ns-task', 'partyRequests');
+  tile.setAttribute('data-ns-task', 'loanApplications');
   tile.appendChild(badge);
+  const badge2 = makeEl('span');
+  badge2.className = 'ns-dock-badge is-hidden';
+  badge2.classes.add('ns-dock-badge');
+  badge2.classes.add('is-hidden');
+  badge2.setAttribute('data-ns-task-badge', '');
+  const tile2 = makeEl('button');
+  tile2.setAttribute('data-ns-task', 'partyInbox');
+  tile2.appendChild(badge2);
   const homeGrid = makeEl('div');
   homeGrid.id = 'nsAdminHomeGrid';
   homeGrid.appendChild(tile);
+  homeGrid.appendChild(tile2);
   body.appendChild(homeGrid);
 
   const byId = new Map();
@@ -181,6 +190,8 @@ function makeEnv(opts) {
     aymPartyReadOnlyCloud: !!options.party,
     aymPartySubmissionCounts: options.submissionCounts || null,
     aymAdminInboxCount: options.inboxCount || 0,
+    aymAdminFormsCount: (options.formsCount != null ? options.formsCount : (options.inboxCount || 0)),
+    aymAdminRequestsCount: options.requestsCount || 0,
     showToast() {},
     sidebarAction() {},
     document: doc,
@@ -198,7 +209,7 @@ function makeEnv(opts) {
   vm.createContext(win);
   vm.runInContext(src, win, { filename: 'party-requests.js' });
   const tick = () => pendingMounts.forEach((fn) => fn());
-  return { win, doc, tile, badge, homeGrid, tick, options };
+  return { win, doc, tile, badge, tile2, badge2, homeGrid, tick, options };
 }
 
 /* ------------------------------------------------------------------ *
@@ -253,7 +264,10 @@ check('refreshAdminInboxCount publishes the count and repaints the tile', async 
   });
   await env.win.AYMPartyRequests.refreshAdminInboxCount();
   assert(env.win.aymAdminInboxCount === 4, 'pending forms + open requests = 4, got ' + env.win.aymAdminInboxCount);
-  assert(env.badge.textContent === '4', 'the tile badge must follow the refreshed count, got ' + JSON.stringify(env.badge.textContent));
+  assert(env.win.aymAdminFormsCount === 2, 'pending forms split published, got ' + env.win.aymAdminFormsCount);
+  assert(env.win.aymAdminRequestsCount === 2, 'open requests split published, got ' + env.win.aymAdminRequestsCount);
+  assert(env.badge.textContent === '2', 'the loan-applications tile badge follows the forms split, got ' + JSON.stringify(env.badge.textContent));
+  assert(env.badge2.textContent === '2', 'the requests tile badge follows the requests split, got ' + JSON.stringify(env.badge2.textContent));
   assert(env.doc.getElementById('aymPartyRequestButton') === null, 'refreshing the count must not resurrect the pill');
 });
 
@@ -276,10 +290,13 @@ check('Party gets no corner pill either, and its count stays off the Admin tile'
 check('the inbox is exposed for the Home task tile to open', () => {
   const env = makeEnv({ admin: true });
   assert(typeof env.win.AYMPartyRequests.showAdminInbox === 'function', 'AYMPartyRequests.showAdminInbox must be exported');
+  assert(typeof env.win.AYMPartyRequests.showAdminForms === 'function', 'AYMPartyRequests.showAdminForms must be exported for the direct loan-applications tile');
   assert(typeof env.win.AYMPartyRequests.paintInboxBadge === 'function', 'AYMPartyRequests.paintInboxBadge must be exported');
-  env.win.aymAdminInboxCount = 7;
+  env.win.aymAdminFormsCount = 7;
+  env.win.aymAdminRequestsCount = 5;
   env.win.AYMPartyRequests.paintInboxBadge();
-  assert(env.badge.textContent === '7', 'paintInboxBadge() should be callable on its own (the Cloud Sync peek uses it)');
+  assert(env.badge.textContent === '7', 'paintInboxBadge() paints the split forms count on the loan tile');
+  assert(env.badge2.textContent === '5', 'paintInboxBadge() paints the split requests count on the requests tile');
 });
 
 /* ------------------------------------------------------------------ */

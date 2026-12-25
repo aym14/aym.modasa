@@ -288,7 +288,7 @@ check('એડમિન પોતાના ભરોસાપાત્ર સભ�
   });
   assert(/window\.aymReviewerOpen = showReviewerInbox;/.test(requests), 'and the reviewer gets a screen');
   assert(/if \(window\.aymPartyCanReview\) html \+= nsTaskTile\('reviewForms'/.test(tnSrc), 'the tile appears only when the server said so');
-  assert(/data-open-reviewers/.test(requests), 'the Admin has the appointment screen');
+  assert(/aymReviewerRightsBtn/.test(requests) && /reviewerBtn\.onclick = showReviewerAdmin/.test(requests), 'the Admin has the appointment screen from Settings');
   const screen = requests.slice(requests.indexOf('async function showReviewerInbox('), requests.indexOf('window.aymReviewerOpen = showReviewerInbox;'));
   assert(!screen.includes('openApplicationInLedger'), 'a reviewer decides; the ledger entry stays the Admin\'s work');
   assert(screen.includes('લોનની એન્ટ્રી એડમિન'), 'and the screen says exactly that');
@@ -303,9 +303,9 @@ check('એક અરજી બગડે તો આખું એડમિન ફ�
 });
 
 check('એડમિનને ખબર પડે કે કેટલી અરજી બાકી છે', () => {
-  const menu = requests.slice(requests.indexOf('async function openAdminRequestInbox('), requests.indexOf('function mount()'));
-  assert(menu.includes('countAdminPartyInbox'), 'the tabs screen asks for the waiting counts');
-  assert(menu.includes('data-badge-forms') && menu.includes('data-badge-requests'), 'and paints the numbers onto the tab badges');
+  const menu = requests.slice(requests.indexOf('async function refreshAdminInboxCount('), requests.indexOf('function mount()'));
+  assert(menu.includes('countAdminPartyInbox'), 'the count refresh asks for the waiting counts');
+  assert(menu.includes('aymAdminFormsCount') && menu.includes('aymAdminRequestsCount'), 'and publishes the split counts the two tiles paint');
   return 'counted';
 });
 

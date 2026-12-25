@@ -119,11 +119,19 @@
       run: () => sidebarAction(key)
     }));
     if (isAdmin()) result.push({
-      key: 'partyRequests',
+      key: 'loanApplications',
       group: 'forms',
-      label: 'પાર્ટી અરજીઓ',
-      detail: 'પાર્ટીની ઓનલાઇન અરજીઓ અને રજિસ્ટ્રેશન લિંક',
-      icon: 'inbox',
+      label: 'લોન અરજીઓ',
+      detail: 'નિર્ણય બાકી લોન અને જામીન અરજીઓ',
+      icon: 'file-lines',
+      run: () => { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showAdminForms === 'function') window.AYMPartyRequests.showAdminForms(); }
+    });
+    if (isAdmin()) result.push({
+      key: 'partyInbox',
+      group: 'forms',
+      label: 'વિનંતીઓ',
+      detail: 'પાર્ટીના સંદેશા અને સ્થિતિ',
+      icon: 'comments',
       run: () => { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showAdminInbox === 'function') window.AYMPartyRequests.showAdminInbox(); }
     });
     result.push({
@@ -374,7 +382,8 @@
       entries: 'payments ચુકવણી',
       loanForm: 'loan application અરજી',
       guarantorChange: 'guarantor change જામીન',
-      partyRequests: 'party requests inbox invite link અરજી વિનંતી',
+      loanApplications: 'loan application forms inbox લોન અરજીઓ અરજી',
+      partyInbox: 'messages requests inbox વિનંતીઓ સંદેશા',
       settings: 'સેટિંગ settings'
     };
     const items = actions().filter(a => (a.label + ' ' + a.detail + ' ' + a.key + ' ' + (aliases[a.key] || '') + ' ' + (a.key.startsWith('navModule_') ? 'module loan installment હપ્તા' : '') + ' ' + synonyms[a.group]).toLocaleLowerCase().includes(query));

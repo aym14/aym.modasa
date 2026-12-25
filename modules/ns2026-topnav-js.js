@@ -45,9 +45,15 @@
     if(!e.target.closest || !e.target.closest('[data-drop]')) closeAll(null);
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(null); });
-  var navPrBtn = document.getElementById('navPartyRequests');
-  if (navPrBtn) {
-    navPrBtn.addEventListener('click', function(){
+  var navFormsBtn = document.getElementById('navLoanApplications');
+  if (navFormsBtn) {
+    navFormsBtn.addEventListener('click', function(){
+      try { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showAdminForms === 'function') window.AYMPartyRequests.showAdminForms(); } catch(e) {}
+    });
+  }
+  var navInboxBtn = document.getElementById('navPartyInbox');
+  if (navInboxBtn) {
+    navInboxBtn.addEventListener('click', function(){
       try { if (window.AYMPartyRequests && typeof window.AYMPartyRequests.showAdminInbox === 'function') window.AYMPartyRequests.showAdminInbox(); } catch(e) {}
     });
   }
@@ -3256,7 +3262,7 @@
   }
   function nsTaskTile(act, icon, label, sub, modId){
     return '<button type="button" class="ns-task-tile" data-ns-task="' + nsEsc(act) + '"' + (modId ? ' data-ns-task-module="' + nsEsc(modId) + '"' : '') + '>' +
-      '<span class="ns-task-ico"><i class="fas ' + nsEsc(icon) + '"></i>' + (act === 'messages' || act === 'partyRequests' ? '<span class="ns-dock-badge is-hidden" data-ns-task-badge></span>' : '') +
+      '<span class="ns-task-ico"><i class="fas ' + nsEsc(icon) + '"></i>' + (act === 'messages' || act === 'loanApplications' || act === 'partyInbox' ? '<span class="ns-dock-badge is-hidden" data-ns-task-badge></span>' : '') +
       /* a Party's own applications carry their own count: the message badge is a
          different number and must never be borrowed from it */
       (act === 'myForms' ? '<span class="ns-dock-badge is-hidden" data-ns-forms-badge></span>' : '') + '</span>' +
@@ -3273,16 +3279,17 @@
         formsBadge.classList.toggle('is-hidden', !nForms);
         if (nForms) formsBadge.textContent = String(nForms);
       }
-      var reqTile = panel ? panel.querySelector('[data-ns-task="partyRequests"]') : null;
-      if (reqTile) {
-        var nInbox = Number(window.aymAdminInboxCount || 0);
-        var reqBadge = reqTile.querySelector('[data-ns-task-badge]');
-        if (reqBadge) {
-          reqBadge.textContent = nInbox > 0 ? String(nInbox) : '';
-          reqBadge.classList.toggle('is-hidden', nInbox <= 0);
+      [['loanApplications', window.aymAdminFormsCount], ['partyInbox', window.aymAdminRequestsCount]].forEach(function (pair) {
+        var tile = panel ? panel.querySelector('[data-ns-task="' + pair[0] + '"]') : null;
+        if (!tile) return;
+        var n = Number(pair[1] || 0);
+        var badge = tile.querySelector('[data-ns-task-badge]');
+        if (badge) {
+          badge.textContent = n > 0 ? String(n) : '';
+          badge.classList.toggle('is-hidden', n <= 0);
         }
-        if (reqTile.classList && reqTile.classList.toggle) reqTile.classList.toggle('ns-task-alert', nInbox > 0);
-      }
+        if (tile.classList && tile.classList.toggle) tile.classList.toggle('ns-task-alert', n > 0);
+      });
       var badge = panel ? panel.querySelector('[data-ns-task="messages"] [data-ns-task-badge]') : null;
       var srcB = document.getElementById('sidebarUnreadBadge');
       if (!badge || !srcB) return;
@@ -3400,7 +3407,8 @@
       /* એડમિનનું પાર્ટી-અરજી ઇન્બૉક્સ પહેલાં જમણા નીચેના ખૂણામાં floating pill હતું — એ
  લેજરના કાર્ડ અને dock ઉપર આવી જતું. હવે એ આ મેનુની ટાઇલ છે; રાહ જોતી અરજીઓનો
  આંકડો એ ટાઇલના badge તરીકે દેખાય છે. */
-      html += nsTaskTile('partyRequests', 'fa-inbox', 'પાર્ટી અરજીઓ', 'અરજીઓ અને રજિસ્ટ્રેશન લિંક');
+      html += nsTaskTile('loanApplications', 'fa-file-lines', 'લોન અરજીઓ', 'નિર્ણય બાકી અરજીઓ');
+      html += nsTaskTile('partyInbox', 'fa-comments', 'વિનંતીઓ', 'પાર્ટીના સંદેશા અને સ્થિતિ');
       html += nsTaskTile('guarantorChange', 'fa-user-shield', 'જામીનદાર બદલી', 'બદલીના ફોર્મ');
       html += nsTaskTile('messages', 'fa-comments', 'સંદેશા', 'પાર્ટીના સંદેશા');
       html += nsTaskTile('reports', 'fa-chart-bar', 'રિપોર્ટ', 'રિપોર્ટ બનાવો');
@@ -3416,7 +3424,8 @@
             if (act === 'module') sidebarAction('module:' + b.getAttribute('data-ns-task-module'));
             else if (act === 'accounts') { if (typeof openPartyAccounts === 'function') openPartyAccounts(); }
             else if (act === 'add') { var da = document.getElementById('wsDockAdd'); if (da) da.click(); }
-            else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }
+            else if (act === 'loanApplications') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminForms) window.AYMPartyRequests.showAdminForms(); }
+            else if (act === 'partyInbox') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }
             else if (act === 'reports') { if (typeof openReportsGenerator === 'function') openReportsGenerator(); else sidebarAction('reports'); }
             else sidebarAction(act);
           } catch(e) {}

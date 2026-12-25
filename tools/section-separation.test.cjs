@@ -58,9 +58,10 @@ check('1. Top navigation separates લેજર પસંદ કરો, ફો�
   const availAt = formsMenu.indexOf('id="navAvailableGuarantors"');
   const loanAt = formsMenu.indexOf('id="navLoanForm"');
   const gcAt = formsMenu.indexOf('id="navGuarantorChange"');
-  const requestsAt = formsMenu.indexOf('id="navPartyRequests"');
-  assert(availAt >= 0 && loanAt > availAt && gcAt > loanAt && requestsAt > gcAt,
-    'Form menu must list Available Guarantors, Loan Application Form, Guarantor Change Form, then Party requests');
+  const loansAt = formsMenu.indexOf('id="navLoanApplications"');
+  const inboxAt = formsMenu.indexOf('id="navPartyInbox"');
+  assert(availAt >= 0 && loanAt > availAt && gcAt > loanAt && loansAt > gcAt && inboxAt > loansAt,
+    'Form menu must list Available Guarantors, Loan Application Form, Guarantor Change Form, then Loan Applications and Requests as direct entries');
   assert(!/id="navAvailableGuarantors"/.test(moreMenu), 'Available Guarantors must not live under વધુ');
   const loanFormStart = html.indexOf('id="viewLoanForm"');
   const availableViewStart = html.indexOf('id="viewAvailableGuarantors"');
@@ -68,7 +69,7 @@ check('1. Top navigation separates લેજર પસંદ કરો, ફો�
   assert(availableViewStart > loanFormStart && /id="availGcResults"/.test(html.slice(availableViewStart, html.indexOf('<!-- GUARANTOR CHANGE FORM', availableViewStart))),
     'Available Guarantors must have its own view, separate from the Loan Application Form');
   assert(!/availGcResults|lfAvailableGuarantors/.test(loanForm), 'the Loan Application Form must not contain the Available Guarantors page/picker');
-  return 'Form menu: Available Guarantors · Loan Application · Guarantor Change · Party requests';
+  return 'Form menu: Available Guarantors · Loan Application · Guarantor Change · Loan Applications · Requests';
 });
 
 check('2. Ledger picker (nsOpenModuleSheet) lists every ledger without collapsing names or mixing forms/reports', () => {

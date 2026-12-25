@@ -1339,7 +1339,7 @@ const presentationJs=fs.readFileSync('site/modules/presentation-navigation.js','
   assert.match(viewerModeSource, /if \(el\) el\.classList\.remove\('is-hidden'\)/);
   assert.match(viewerModeSource, /wrap\.classList\.remove\('is-hidden'\)/);
   assert.doesNotMatch(viewerModeSource, /\.style\.display/);
-  assert.match(viewerModeSource, /navPr\.classList\.add\('is-hidden'\)/);
+  assert.match(viewerModeSource, /\['navLoanApplications', 'navPartyInbox'\]\.forEach\(function \(id\)/);
   assert.match(viewerModeSource, /addModBtn\.classList\.add\('is-hidden'\)/);
   assert.doesNotMatch(viewerModeSource, /addModBtn\.style\.display/);
   assert.match(viewerModeSource, /newLoanBtn\.classList\.remove\('is-hidden'\)/);
@@ -1348,7 +1348,7 @@ const presentationJs=fs.readFileSync('site/modules/presentation-navigation.js','
   assert.ok(btnNewLoanForm && !btnNewLoanForm.hasAttribute('style'));
   assert.doesNotMatch(viewerModeSource, /navPr\.style\.display/);
   const updateUserBadgeSource=html.slice(html.indexOf('LedgerFeatures.identity.updateUserBadge = function'),html.indexOf('window.openProfile = LedgerFeatures.identity.openProfile'));
-  assert.match(updateUserBadgeSource, /navPr\.classList\.toggle\('is-hidden', !isAdm\)/);
+  assert.match(updateUserBadgeSource, /\['navLoanApplications', 'navPartyInbox'\]\.forEach\(function \(id\) \{ var b = document\.getElementById\(id\); if \(b\) b\.classList\.toggle\('is-hidden', !isAdm\); \}\)/);
   assert.doesNotMatch(updateUserBadgeSource, /navPr\.style\.display/);
   const navLoanForm=d.getElementById('navLoanForm');
   assert.ok(navLoanForm && navLoanForm.classList.contains('is-hidden') && !navLoanForm.hasAttribute('style'));

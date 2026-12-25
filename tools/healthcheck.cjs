@@ -306,26 +306,26 @@ assert.match(partyUi, /var button = document\.getElementById\(buttonId\);\s*\n\s
   'a non-Admin role must not keep a cached pill');
 assert.match(partyUi, /if \(button\) button\.remove\(\);\s*\n\s*nsPaintAdminInboxBadge\(\);/,
   'the Admin mount must drop a previously cached pill and paint the Home tile instead');
-assert.ok(partyUi.includes("window.AYMPartyRequests.showAdminInbox = openAdminRequestInbox;"),
-  'the inbox must be callable from outside the module (the Home tile)');
+assert.ok(partyUi.includes("window.AYMPartyRequests.showAdminInbox = showAdminInbox;") && partyUi.includes("window.AYMPartyRequests.showAdminForms = showAdminForms;"),
+  'both review screens must be callable from outside the module (the direct Home tiles)');
 assert.ok(partyUi.includes('window.AYMPartyRequests.paintInboxBadge = nsPaintAdminInboxBadge;'),
   'the tile badge must be repaintable from the Cloud Sync peek');
-assert.match(partyUi, /window\.aymAdminInboxCount = pending \+ open;\s*\n\s*mount\(\);\s*\n\s*nsPaintAdminInboxBadge\(\);/,
+assert.match(partyUi, /window\.aymAdminInboxCount = pending \+ open;\s*\n\s*window\.aymAdminFormsCount = pending;\s*\n\s*window\.aymAdminRequestsCount = open;\s*\n\s*mount\(\);\s*\n\s*nsPaintAdminInboxBadge\(\);/,
   'a refreshed inbox count must repaint the tile badge');
 assert.ok(partyUi.includes("var buttonId = 'aymPartyRequestButton'"), 'the pill id is kept so a pill left by a cached build can be removed by id');
 assert.ok(!partyUi.includes("'{position:fixed;z-index:9990;right:20px;bottom:92px"), 'the fixed-pill CSS must be gone with the pill');
 assert.match(partyUi, /var cachedPill = document\.getElementById\(buttonId\);\s*\n\s*if \(cachedPill\) cachedPill\.remove\(\);/,
   'a Party mount must drop a pill left by a cached build instead of keeping it');
 assert.ok(!/partyButton\.textContent/.test(partyUi), 'no role may label a corner pill any more');
-assert.ok(tnSrc.includes("nsTaskTile('partyRequests', 'fa-inbox'"),
+assert.ok(tnSrc.includes("nsTaskTile('loanApplications', 'fa-file-lines', 'લોન અરજીઓ'") && tnSrc.includes("nsTaskTile('partyInbox', 'fa-comments', 'વિનંતીઓ'"),
   'the Admin Home task menu must carry the Party-request inbox tile');
-assert.ok(tnSrc.includes("else if (act === 'partyRequests') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),
+assert.ok(tnSrc.includes("else if (act === 'loanApplications') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminForms) window.AYMPartyRequests.showAdminForms(); }") && tnSrc.includes("else if (act === 'partyInbox') { if (window.AYMPartyRequests && window.AYMPartyRequests.showAdminInbox) window.AYMPartyRequests.showAdminInbox(); }"),
   'the Party-request tile must open the inbox');
-assert.ok(tnSrc.includes("(act === 'messages' || act === 'partyRequests' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-task-badge"),
+assert.ok(tnSrc.includes("(act === 'messages' || act === 'loanApplications' || act === 'partyInbox' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-task-badge"),
   'the inbox tile needs a badge slot for the waiting count');
 assert.ok(tnSrc.includes("(act === 'myForms' ? '<span class=\"ns-dock-badge is-hidden\" data-ns-forms-badge></span>' : '')"),
   'the Party form count badge must start hidden with the shared class');
-assert.match(tnSrc, /reqBadge\.classList\.toggle\('is-hidden', nInbox <= 0\)/, 'the inbox badge must use class-based visibility');
+assert.match(tnSrc, /badge\.classList\.toggle\('is-hidden', n <= 0\)/, 'the inbox badges must use class-based visibility');
 assert.match(tnSrc, /formsBadge\.classList\.toggle\('is-hidden', !nForms\)/, 'the application count badge must use class-based visibility');
 assert.ok(tnSrc.includes('panel.querySelector(\'[data-ns-task="messages"] [data-ns-task-badge]\')'),
   'the unread-message badge must stay scoped to the messages tile');
