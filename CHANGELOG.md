@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.215 — 2026-12-25
+
+v1.2.215 — fixed: the Member list no longer shows “Not logged in” for a Party who completed registration on their own phone. Their login was always created on the server, but the Admin's list only checked logins saved on the Admin device itself, so it kept showing the wrong badge — and a create-login key — for them. The list now also checks the server's login record (a new Admin-only database answer) and the registration stamp on the Party's own record, so a registered member correctly shows “Logged in”, and the misleading key button disappears for them.
+
+v1.2.215 — સુધારો: પોતાના ફોન પરથી રજિસ્ટ્રેશન પૂરું કરનાર સભ્યને હવે સભ્ય-સૂચિમાં ખોટું “લોગિન નથી” નહીં બતાવે. તેમનું લોગિન સર્વર પર તો બનેલું જ હતું, પણ એડમિનની યાદી ફક્ત એડમિન ડિવાઇસ પર સેવ થયેલા લોગિન જ જોતી હતી, એટલે સાચા લોગિન છતાં ખોટું બેજ — અને લોગિન-બનાવો બટન — દેખાતું હતું. હવે યાદી સર્વરની લોગિન નોંધ (નવો એડમિન-માટે-જ ડેટાબેઝ જવાબ) અને સભ્યના રેકોર્ડ પરના રજિસ્ટ્રેશન સ્ટેમ્પને પણ જુએ છે, એટલે રજિસ્ટર થયેલા સભ્યને સાચું “લોગિન છે” જ બતાવે છે અને તેમના માટે ભ્રામક બટન અદૃશ્ય થાય છે.
+
 ## v1.2.214 — 2026-12-25
 
 v1.2.214 — the small grey line “Cashbook style · income / expense categories” above “ખાતું ઉમેરો” in Settings → ખાતાં is gone. The quick add-account form itself is unchanged.

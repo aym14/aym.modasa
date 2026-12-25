@@ -5181,28 +5181,99 @@ LedgerFeatures.settings.switchSettingsTab = function (t) {
   }
   setTimeout(updateAllScrollHints, 60);
 };
+/* A Party who finished self-registration on their own phone has a server
+   account, but this (Admin) device's local `users` may hold no entry for
+   them — so "has a login" must also ask the server (cached in
+   window.__aymPartyLoginStatus by aymRefreshPartyLoginStatus) and accept the
+   party record's own registeredAt stamp, which both registration flows write
+   and which reaches this device with the synced snapshot. Display only:
+   a server login never fabricates a local user entry. */
+function aymPartyLoginStatusMap() {
+  try {
+    const m = window.__aymPartyLoginStatus;
+    return m && typeof m === 'object' ? m : {};
+  } catch (e) { return {}; }
+}
+function aymPartyHasServerLogin(p) {
+  if (!p) return false;
+  if (p.registeredAt) return true;
+  const hit = aymPartyLoginStatusMap()[String(p.id || '')];
+  return !!(hit && hit.has_login !== false);
+}
+let aymPartyLoginStatusFlight = null;
+let aymPartyLoginStatusAt = 0;
+function aymRefreshPartyLoginStatus() {
+  if (aymPartyLoginStatusFlight) return aymPartyLoginStatusFlight;
+  if (Date.now() - aymPartyLoginStatusAt < 60000) return Promise.resolve(null);
+  aymPartyLoginStatusFlight = (async () => {
+    try {
+      if (typeof window.aymPartySyncBlocked === 'function' && window.aymPartySyncBlocked()) return null;
+      if (!isAdmin()) return null;
+      if ((cloudCfg.provider || 'jsonbin') !== 'supabase') return null;
+      if (!cloudCfg.supabaseUrl || !cloudCfg.supabaseAnonKey) return null;
+      const auth = await supabaseEnsureAdmin();
+      const org = String(auth && auth.organizationId || cloudCfg.supabaseOrganizationId || '');
+      if (!org || !supabaseBaseUrl()) return null;
+      const resp = await fetch(supabaseBaseUrl() + '/rest/v1/rpc/aym_admin_party_login_status', {
+        method: 'POST',
+        headers: Object.assign({}, supabaseHeaders(), { 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ p_organization_id: org }),
+        cache: 'no-store'
+      });
+      if (!resp.ok) return null;
+      const rows = await resp.json().catch(() => null);
+      if (!Array.isArray(rows)) return null;
+      const before = aymPartyLoginStatusMap();
+      const map = {};
+      rows.forEach(r => { if (r && r.party_ref) map[String(r.party_ref)] = r; });
+      window.__aymPartyLoginStatus = map;
+      aymPartyLoginStatusAt = Date.now();
+      const gained = Object.keys(map).some(k => !before[k]);
+      /* Re-render once with the server truth. The 60s cooldown above keeps
+         that re-render's own refresh call from fetching again, and an
+         in-progress inline Party edit is never blown away by it. */
+      if (gained && !document.querySelector('.aym-party-li-editing')) renderSettingsParties();
+      return map;
+    } catch (e) {
+      /* Offline, signed out of Supabase, or the migration is not applied yet:
+         the local user and the registeredAt stamp still drive the badge. */
+      aymPartyLoginStatusAt = Date.now();
+      return null;
+    }
+  })();
+  aymPartyLoginStatusFlight.then(() => { aymPartyLoginStatusFlight = null; }, () => { aymPartyLoginStatusFlight = null; });
+  return aymPartyLoginStatusFlight;
+}
 LedgerFeatures.settings.renderSettingsParties = function () {
   const list = $('#partySettingsList');
   if (!list) return;
+  aymRefreshPartyLoginStatus();
   const nbi = $('#newPartyBirth');
   if (nbi) nbi.max = new Date().toISOString().slice(0, 10);
   /* how a member reaches their own phone: an email in the Party record is what
      opens the cloud projection, so the Admin must see it at a glance. */
   const info = p => {
     const u = (users || []).find(x => x && x.partyId === p.id && (x.role === 'party' || x.role === 'viewer'));
+    const serverLogin = aymPartyHasServerLogin(p);
+    const hasLogin = !!u || serverLogin;
     const email = String(p.email || '').trim();
     const badges = [];
     if (email) badges.push(`<span class="badge settings-party-status-badge settings-party-status-badge--email">☁️ ${esc(email)}</span>`);
-    else if (u) badges.push('<span class="badge settings-party-status-badge settings-party-status-badge--missing-email">લોગિન છે પણ ઈમેલ નથી</span>');
+    else if (hasLogin) badges.push('<span class="badge settings-party-status-badge settings-party-status-badge--missing-email">લોગિન છે પણ ઈમેલ નથી</span>');
     if (u && u.authProvider === 'supabase-party-cloud') badges.push('<span class="badge settings-party-status-badge settings-party-status-badge--cloud">Cloud Portal</span>');
-    if (!u && isAdmin()) badges.push('<span class="badge settings-party-status-badge settings-party-status-badge--no-login">લોગિન નથી</span>');
+    else if (!u && serverLogin) {
+      const hit = aymPartyLoginStatusMap()[String(p.id || '')];
+      if (hit && hit.has_password_login) badges.push('<span class="badge settings-party-status-badge settings-party-status-badge--cloud">Cloud Portal</span>');
+    }
+    if (!hasLogin && isAdmin()) badges.push('<span class="badge settings-party-status-badge settings-party-status-badge--no-login">લોગિન નથી</span>');
     return badges;
   };
   const rows = (parties || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'gu'));
   list.innerHTML = rows.length === 0 ? '<li class="settings-party-list-empty">હજી કોઈ પાર્ટી ઉમેરી નથી.</li>' : rows.map(p => {
     const father = p.fatherName || p.guardianName || '';
     const badges = info(p);
-    return `<li id="party-item-${p.id}" class="aym-party-li" data-search="${esc((p.name||'')+' '+(p.mobile||'')+' '+(p.email||'')+' '+father+' '+(p.birthDate||'')+' '+(p.address||'')+' '+(p.occupation||''))}"><div class="item-info aym-party-info"><strong class="aym-pc aym-pc-name" title="${esc(p.name)}"><i class="fas fa-user" aria-hidden="true"></i><span>${esc(p.name)}</span>${badges.length ? ` <span class="aym-party-badges">${badges.join('')}</span>` : ''}</strong><span class="aym-pc" data-k="father" title="${esc(father)}"><i class="fas fa-user-tie" aria-hidden="true"></i><span>${father ? 'પિતા: ' + esc(father) : '—'}</span></span><span class="aym-pc" data-k="birth" title="${esc(p.birthDate || '')}"><i class="fas fa-cake-candles" aria-hidden="true"></i><span>${p.birthDate ? esc(fmtDate(p.birthDate)) : '—'}</span></span><span class="aym-pc" data-k="mobile" title="${esc(p.mobile || '')}"><i class="fas fa-mobile-alt" aria-hidden="true"></i><span>${p.mobile ? esc(p.mobile) : '—'}</span></span><span class="aym-pc" data-k="address" title="${esc(p.address || '')}"><i class="fas fa-location-dot" aria-hidden="true"></i><span>${p.address ? esc(p.address) : '—'}</span></span><span class="aym-pc" data-k="occupation" title="${esc(p.occupation || '')}"><i class="fas fa-briefcase" aria-hidden="true"></i><span>${p.occupation ? esc(p.occupation) : '—'}</span></span></div><div class="item-actions">${isAdmin() ? `<button class="btn btn-xs settings-party-passbook-button" title="સભ્ય પાસબુક / QR કાર્ડ" data-aym-click="81085a2a" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}"><i class="fas fa-qrcode"></i></button>${(users || []).some(u => u && u.partyId === p.id && (u.role === 'party' || u.role === 'viewer')) ? '' : `<button class="btn btn-xs settings-party-create-login-button" title="આ સભ્યનું લોગિન બનાવો (હજી બન્યું નથી)" data-aym-click="19252d47" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}"><i class="fas fa-key"></i></button>`}<button class="btn btn-edit btn-xs" data-aym-click="f2bb8904" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}" title="પાર્ટી સુધારો (નામ, પિતા, જન્મ તારીખ, મોબાઇલ, ઈમેલ, સરનામું, વ્યવસાય)" aria-label="પાર્ટી સુધારો"><i class="fas fa-pen-to-square" aria-hidden="true"></i></button><button class="btn btn-danger btn-xs" data-aym-click="1543b796" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}" title="પાર્ટી ડિલીટ કરો" aria-label="પાર્ટી ડિલીટ કરો"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>` : ''}</div></li>`;
+    const hasLogin = (users || []).some(u => u && u.partyId === p.id && (u.role === 'party' || u.role === 'viewer')) || aymPartyHasServerLogin(p);
+    return `<li id="party-item-${p.id}" class="aym-party-li" data-search="${esc((p.name||'')+' '+(p.mobile||'')+' '+(p.email||'')+' '+father+' '+(p.birthDate||'')+' '+(p.address||'')+' '+(p.occupation||''))}"><div class="item-info aym-party-info"><strong class="aym-pc aym-pc-name" title="${esc(p.name)}"><i class="fas fa-user" aria-hidden="true"></i><span>${esc(p.name)}</span>${badges.length ? ` <span class="aym-party-badges">${badges.join('')}</span>` : ''}</strong><span class="aym-pc" data-k="father" title="${esc(father)}"><i class="fas fa-user-tie" aria-hidden="true"></i><span>${father ? 'પિતા: ' + esc(father) : '—'}</span></span><span class="aym-pc" data-k="birth" title="${esc(p.birthDate || '')}"><i class="fas fa-cake-candles" aria-hidden="true"></i><span>${p.birthDate ? esc(fmtDate(p.birthDate)) : '—'}</span></span><span class="aym-pc" data-k="mobile" title="${esc(p.mobile || '')}"><i class="fas fa-mobile-alt" aria-hidden="true"></i><span>${p.mobile ? esc(p.mobile) : '—'}</span></span><span class="aym-pc" data-k="address" title="${esc(p.address || '')}"><i class="fas fa-location-dot" aria-hidden="true"></i><span>${p.address ? esc(p.address) : '—'}</span></span><span class="aym-pc" data-k="occupation" title="${esc(p.occupation || '')}"><i class="fas fa-briefcase" aria-hidden="true"></i><span>${p.occupation ? esc(p.occupation) : '—'}</span></span></div><div class="item-actions">${isAdmin() ? `<button class="btn btn-xs settings-party-passbook-button" title="સભ્ય પાસબુક / QR કાર્ડ" data-aym-click="81085a2a" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}"><i class="fas fa-qrcode"></i></button>${hasLogin ? '' : `<button class="btn btn-xs settings-party-create-login-button" title="આ સભ્યનું લોગિન બનાવો (હજી બન્યું નથી)" data-aym-click="19252d47" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}"><i class="fas fa-key"></i></button>`}<button class="btn btn-edit btn-xs" data-aym-click="f2bb8904" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}" title="પાર્ટી સુધારો (નામ, પિતા, જન્મ તારીખ, મોબાઇલ, ઈમેલ, સરનામું, વ્યવસાય)" aria-label="પાર્ટી સુધારો"><i class="fas fa-pen-to-square" aria-hidden="true"></i></button><button class="btn btn-danger btn-xs" data-aym-click="1543b796" data-aym-args="${encodeURIComponent(JSON.stringify([p.id]))}" title="પાર્ટી ડિલીટ કરો" aria-label="પાર્ટી ડિલીટ કરો"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>` : ''}</div></li>`;
   }).join('');
   if (list.dataset.hintBound !== '1') {
     list.dataset.hintBound = '1';
@@ -11692,7 +11763,7 @@ window.AYMLoanCore = (function () {
   /* સ્વ-ચકાસણી: ટેસ્ટ અને સેટિંગ્સ સ્ક્રીન બંને પૂછી શકે કે ઢાંચો કેવો છે */
   function audit() {
     return {
-      version: '1.2.214', stages: STAGES.slice(),
+      version: '1.2.215', stages: STAGES.slice(),
       cloudStatuses: Object.keys(CLOUD_LABEL), ledgerStatuses: Object.keys(LEDGER_LABEL),
       finalStatuses: FINAL.slice(),
       plans: (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS.length : 0,
@@ -11700,7 +11771,7 @@ window.AYMLoanCore = (function () {
     };
   }
   return {
-    version: '1.2.214', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
+    version: '1.2.215', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
     STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, stage: stage, stageLabel: stageLabel, isFinal: isFinal,
     movesFor: movesFor, canBook: canBook, planIndexForAmount: planIndexForAmount,
     LADDER: LADDER, LADDER_LABEL: LADDER_LABEL, ladder: ladder,
