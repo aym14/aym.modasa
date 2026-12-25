@@ -12,14 +12,14 @@ function create(extra){return new JSDOM(html,{url:'https://example.invalid/aym.m
   rt.write('entries',[{id:'old-e',date:'2026-01-01',partyId:'old-p',categoryId:'old-c',type:'income',amount:7}]);
   rt.write('parties',[{id:'old-p',name:'Original'}]);rt.write('categories',[{id:'old-c',name:'Original category',type:'income'}]);
   rt.write('moduleRecords',[]);rt.write('customModules',[]);rt.write('loanForms',[]);rt.write('guarantorChangeForms',[]);assert.equal(lf.storage.persistAll(),true);
-  const keys=[S.entries,S.parties,S.categories,S.logo,S.reportCols,S.users,S.messages,S.moduleRecords,S.customModules,S.accounts,S.loanForms,S.loanPlans,S.loanTerms,S.guarantorChangeForms,S.guarantorTerms,'fm_section_kinds_v1','fm_entry_view_default_v1'];
+  const keys=[S.entries,S.parties,S.categories,S.logo,S.reportCols,S.users,S.messages,S.moduleRecords,S.customModules,S.accounts,S.loanForms,S.loanPlans,S.loanTerms,S.guarantorChangeForms,S.guarantorTerms,S.loanTombstones,'fm_section_kinds_v1','fm_entry_view_default_v1'];
   const take=()=>keys.map(k=>w.localStorage.getItem(k));const baseline=take();
   const full={backupRole:'admin',entries:[{id:'new-e',date:'2026-01-01',partyId:'new-p',categoryId:'new-c',type:'expense',amount:900}],parties:[{id:'new-p',name:'New'}],categories:[{id:'new-c',name:'New category',type:'expense'}],users:[],messages:[],moduleRecords:[],customModules:[],loanForms:[],guarantorChangeForms:[],sectionKinds:[{id:'test',name:'Test'}],accounts:[{id:'new-c',name:'New category',type:'expense',mode:'type'}],entryViewDefault:'flat'};
   let input, reader; const createEl=d.createElement.bind(d);d.createElement=function(tag,...args){let el=createEl(tag,...args);if(tag==='input'){input=el;el.click=()=>{};}return el;};w.FileReader=function(){reader=this;this.readAsText=()=>{};};
   const orig=w.Storage.prototype.setItem;let failKey='',armed=false;
   w.Storage.prototype.setItem=function(k,v){if(armed&&k===failKey){armed=false;throw new w.DOMException('quota','QuotaExceededError');}return orig.call(this,k,v);};
   const events=[];w.eval('LedgerEvents').on('data:changed',()=>events.push('changed'));
-  for(const key of [S.entries,S.parties,S.categories,S.logo,S.reportCols,S.users,S.messages,S.moduleRecords,S.customModules,S.loanForms,S.loanPlans,S.loanTerms,S.guarantorChangeForms,S.guarantorTerms,S.accounts,'fm_section_kinds_v1','fm_entry_view_default_v1']){
+  for(const key of [S.entries,S.parties,S.categories,S.logo,S.reportCols,S.users,S.messages,S.moduleRecords,S.customModules,S.loanForms,S.loanPlans,S.loanTerms,S.guarantorChangeForms,S.guarantorTerms,S.loanTombstones,S.accounts,'fm_section_kinds_v1','fm_entry_view_default_v1']){
    failKey=key;armed=true;events.length=0;lf.cloud.cloudRestore();input.onchange({target:{files:[{}]}});await reader.onload({target:{result:JSON.stringify(full)}});
    assert.equal(armed,false,'injection reached '+key);assert.deepEqual(take(),baseline,'all persisted keys restored after failure at '+key);
    assert.equal(rt.read('entries')[0].id,'old-e');assert.equal(rt.read('parties')[0].id,'old-p');assert.equal(rt.read('categories')[0].id,'old-c');

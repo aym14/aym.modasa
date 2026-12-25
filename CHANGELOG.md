@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.216 — 2026-12-25
+
+v1.2.216 — the loan system is rebuilt end to end: penalties now use exact paise math on the full installment (unlimited attempts, as decided), loan settings sync to every device and the Party portal, the server verifies slab amount, guarantor count, terms and the one-active-loan rule before accepting an application, booking goes through one core that stamps each loan's own rules, guarantor changes apply in a single server transaction, deletes sync as tombstones and booked loans are voided instead of erased, payments from two devices union instead of overwriting, receipts show the balance stamped at payment time, and form numbers are never reused.
+
+v1.2.216 — લોન વ્યવસ્થા આખેથી નવેસરથી બનાવાઈ છે: દંડ હવે પૈસામાં ચોક્કસ ગણાય છે અને આખા હપ્તા પર લાગે છે (અમર્યાદિત, નિર્ણય મુજબ), લોન સેટિંગ્સ બધા ડિવાઇસ અને પાર્ટી પોર્ટલ સુધી એકસરખા sync થાય છે, અરજી સ્વીકારતાં પહેલાં server slab રકમ, જામીનદાર સંખ્યા, શરતો અને એક-ચાલુ-લોન ચકાસે છે, બુકિંગ એક જ core થી થાય છે અને દરેક લોનના પોતાના નિયમો stamp થાય છે, જામીન ફેરફાર એક જ server transaction માં લાગુ થાય છે, ડિલીટ tombstone તરીકે sync થાય છે અને બુક થયેલી લોન ભૂંસવાને બદલે void થાય છે, બે ડિવાઇસની ચૂકવણી એકબીજાને overwrite નથી કરતી, રસીદમાં ચૂકવણી વખતે stamp થયેલું balance દેખાય છે, અને ફોર્મ નંબર ફરી વપરાતા નથી.
+
 ## v1.2.215 — 2026-12-25
 
 v1.2.215 — fixed: the Member list no longer shows “Not logged in” for a Party who completed registration on their own phone. Their login was always created on the server, but the Admin's list only checked logins saved on the Admin device itself, so it kept showing the wrong badge — and a create-login key — for them. The list now also checks the server's login record (a new Admin-only database answer) and the registration stamp on the Party's own record, so a registered member correctly shows “Logged in”, and the misleading key button disappears for them.
