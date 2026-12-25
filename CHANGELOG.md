@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.214 — 2026-12-25
+
+v1.2.214 — the small grey line “Cashbook style · income / expense categories” above “ખાતું ઉમેરો” in Settings → ખાતાં is gone. The quick add-account form itself is unchanged.
+
+v1.2.214 — ખાતું ઉમેરો ફોર્મ ઉપરનું “કેશબુક સ્ટાઇલ · આવક / જાવક કેટેગરી” લખાણ કાઢી નાખ્યું છે. ઝડપી ફોર્મમાં બીજું કંઈ બદલાયું નથી.
+
 ## v1.2.213 — 2026-12-25
 
 v1.2.213 — the v1.2.212 Cloud Sync redesign is taken back. Settings → Cloud Sync is back to the previous, familiar layout — the eight straightforward switch rows in the original style — because the new dark-card look clashed with the app and did not read well. Nothing about what is stored, how sync behaves, or how notifications and SMS work has changed — only the look of that one panel. If the new panel was preferred, say so and it can return with fixes.

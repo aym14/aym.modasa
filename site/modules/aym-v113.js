@@ -2927,7 +2927,6 @@
   });
   /* Cashbook-style account creation quick form */
   Object.assign(DICT.en, {
-    "કેશબુક સ્ટાઇલ · આવક / જાવક કેટેગરી": "Cashbook style · income / expense categories",
     "કેટેગરીનું નામ લખો, દિશા અને રચના પસંદ કરો, પછી પૂર્વાવલોકન ચકાસો.": "Enter the category name, choose direction and structure, then review the preview.",
     "પૂર્વાવલોકન": "Preview",
     "જૂનો 5-પગલાંનો ફોર્મ (વૈકલ્પિક)": "Previous 5-step form (optional)",
@@ -2985,7 +2984,6 @@
     "વસૂલાત કેટેગરી": "Recovery category"
   });
   Object.assign(DICT.hi, {
-    "કેશબુક સ્ટાઇલ · આવક / જાવક કેટેગરી": "कैशबुक शैली · आय / व्यय श्रेणियाँ",
     "કેટેગરીનું નામ લખો, દિશા અને રચના પસંદ કરો, પછી પૂર્વાવલોકન ચકાસો.": "श्रेणी का नाम लिखें, दिशा और संरचना चुनें, फिर पूर्वावलोकन देखें।",
     "પૂર્વાવલોકન": "पूर्वावलोकन",
     "જૂનો 5-પગલાંનો ફોર્મ (વૈકલ્પિક)": "पुराना 5-चरणीय फ़ॉर्म (वैकल्पिक)",
