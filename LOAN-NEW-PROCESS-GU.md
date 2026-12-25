@@ -202,6 +202,15 @@ status: active|closed|void, revision
   `tools/loan-cfg-sync.test.cjs` PASS. **Live DB પર migration હજુ લાગુ નથી** —
   deploy/integration stepમાં લાગશે. B1 (data-flow) + B2 બંધ; Party-UI માં
   વપરાશ Step 3+ (engine wiring) માં આવશે.
+- **Step 3 ✅**: Server submit validation — નવી migration
+  `20261225131000_aym_loan_submit_validation.sql` (`aym_submit_party_form` માં
+  slab-match, guarantor-count == slab, termsAccepted, mobile 10–13 અંક,
+  oneLoanPerMember active-loan block, idempotencyKey dedup). Client
+  (party-requests.js): guarantor સંખ્યા slab પ્રમાણે (hardcode-2 હટ્યો, B15),
+  સ્થિર idempotencyKey, signature thinning (11500-byte guard).
+  party-cloud માં 4 નવા Gujarati error mappings. `party-form-workflow` ગાર્ડમાં
+  આ એક reviewed rewrite માટે નામજોગ exception. `test:db` 47 migrations +
+  5 SQL tests green (નવો `loan-submit-validation.sql`). B7 + B15 બંધ.
 
 ## 12. અંદાજ
 

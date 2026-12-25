@@ -685,6 +685,32 @@
   }
   window.aymprIsCloudParty = cloudPartySession;
 
+  /* Signature strokes are flat [x,y,x,y] arrays. If the finished payload
+     would pass the server's 12,000-byte limit, thin the strokes (keep every
+     stride-th point) until it fits, instead of losing the whole application
+     to a size refusal after the Party has signed. */
+  function thinStrokePoints(stroke, stride) {
+    if (!Array.isArray(stroke)) return stroke;
+    var out = [];
+    for (var i = 0; i + 1 < stroke.length; i += 2 * stride) out.push(stroke[i], stroke[i + 1]);
+    return out.length >= 2 ? out : stroke;
+  }
+  function payloadUtf8Bytes(p) {
+    try { return new TextEncoder().encode(JSON.stringify(p)).length; } catch (e) { return JSON.stringify(p).length * 2; }
+  }
+  function thinSignatureToFit(payload) {
+    var sig = payload.form_data && payload.form_data.signature;
+    if (!sig || !Array.isArray(sig.s) || !sig.s.length) return payload;
+    var stride = 2, guard = 0;
+    while (payloadUtf8Bytes(payload) > 11500 && guard++ < 4) {
+      sig.s = sig.s.map(function (stroke) { return thinStrokePoints(stroke, stride); })
+        .filter(function (one) { return Array.isArray(one) && one.length >= 2; });
+      stride *= 2;
+      if (!sig.s.length) break;
+    }
+    return payload;
+  }
+
   function loanApplicationPayload() {
     if (typeof window.collectLoanFormFromUI !== 'function') throw new Error('લોન ફોર્મ તૈયાર નથી. પેજ ફરી ખોલો.');
     var form = window.collectLoanFormFromUI();
@@ -693,6 +719,7 @@
       address: String(form.address || '').trim(), mobile: String(form.borrowerMobile || '').trim(),
       guarantors: (form.guarantors || []).map(function (g) { return String(g && g.name || '').trim(); }).filter(Boolean),
       note: '', application_number: String(form.comNo || ''), date: String(form.date || ''),
+      idempotencyKey: 'loan-' + String(form.id || form.comNo || Date.now()),
       guardian_name: String(form.guardianName || ''), occupation: String(form.occupation || ''),
       guarantor_details: (form.guarantors || []).map(function (g) { return { name: g.name || '', mobile: g.mobile || '', address: g.address || '' }; }),
       form_data: {
@@ -722,8 +749,16 @@
     var loanDigits = String(payload.mobile || '').replace(/\D/g, '');
     if (loanDigits.length < 10 || loanDigits.length > 13) throw new Error('લોન અરજીમાં ૧૦ અંકનો મોબાઇલ નંબર લખો.');
     var loanGuarantors = Array.isArray(payload.guarantors) ? payload.guarantors : [];
-    if (loanGuarantors.length < 1) throw new Error('ઓછામાં ઓછો એક જામીનદાર ઉમેરો.');
-    if (loanGuarantors.length > 2) throw new Error('વધુમાં વધુ બે જામીનદાર ઉમેરી શકાય.');
+    /* The slab decides how many guarantors this loan needs (Step 3): the old
+       hard-coded maximum of two refused a valid 3-guarantor slab, and the
+       server now enforces the same count, so say it here in Gujarati. */
+    var requiredGuarantors = Number(form.guarantorsCount || 0);
+    if (!(requiredGuarantors >= 1)) {
+      var loanPlan = (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS) && Number(form.planIdx) >= 0) ? LOAN_PLANS[Number(form.planIdx)] : null;
+      requiredGuarantors = loanPlan ? (Number(loanPlan.guarantors) || 2) : 2;
+    }
+    if (loanGuarantors.length !== requiredGuarantors) throw new Error('આ લોન સ્લેબ માટે ' + requiredGuarantors + ' જામીનદાર જરૂરી છે — બધાના નામ ભરો.');
+    thinSignatureToFit(payload);
     return { kind: 'loan_application', payload: payload };
   }
 

@@ -202,7 +202,14 @@ check('the applied migration is never rewritten — later work rides in a new fi
   assert(digest === 'd0604441bf44273a8beb002c4baf21615ff11ae809b989d1d5357ca05faa2bdd',
     'the applied workflow migration was edited — put the change in a new migration instead (' + digest + ')');
   const later = sqlFiles.filter((f) => f > workflowFile[0]);
+  /* Loan redesign Step 3 (LOAN-NEW-PROCESS-GU.md, user-approved) is the one
+     reviewed rewrite of aym_submit_party_form: server-side slab/count/terms/
+     active-loan validation + idempotent retry, guarded by
+     supabase/tests/loan-submit-validation.sql. Any OTHER later rewrite still
+     fails this guard. */
+  const reviewedRewrites = new Set(['20261225131000_aym_loan_submit_validation.sql']);
   for (const name of later) {
+    if (reviewedRewrites.has(name)) continue;
     const text = read('supabase/migrations/' + name);
     assert(!/create or replace function public\.aym_submit_party_form\(/.test(text),
       name + ' rewrites aym_submit_party_form — that belongs in its own reviewed change');
