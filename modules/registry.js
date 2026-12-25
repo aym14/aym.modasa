@@ -2834,6 +2834,60 @@ LedgerFeatures.loanForms.recalcLoanAcceptDates = function () {
    one-tap posting of an approved cloud application, and anything added later all
    come through here, so a loan reaches the ledger exactly one way: one module
    record, one expense entry, one instalment plan. */
+/* Step 4 (loan redesign): helpers shared by every booking door — the manual
+   loan form, one-tap cloud apply and the direct entry-form loan. The rule
+   snapshot freezes the rules a loan was born under (D5: new rules apply to
+   new loans only); penaltyCapMonths still-undecided (D2) keeps today's
+   semantics per loan: 0 in cfg means unlimited for that loan. */
+window.aymLoanRuleSnapshot = function () {
+  return {
+    engineVersion: 2,
+    penaltyBase: 'remaining',
+    penaltyPercent: Number(loanPenaltyPct()) || 0,
+    dueDay: Number(LOAN_CFG.dueDay) || 10,
+    cutoffDay: Number(LOAN_CFG.cutoffDay) || 15,
+    assessDay: Number(LOAN_CFG.assessDay) || 11,
+    graceDays: Number(LOAN_CFG.graceDays) || 0,
+    penaltyCapAttempts: (Number(LOAN_CFG.penaltyCapMonths) > 0 ? Number(LOAN_CFG.penaltyCapMonths) : null),
+    cfgVersion: Number(LOAN_CFG.cfgVersion) || 0
+  };
+};
+window.aymLoanIsActiveRecord = function (rec) {
+  if (!rec || Number(rec.totalInstallments) <= 0) return false;
+  try {
+    if (Number(rec.engineVersion) >= 2 && rec.ruleSnapshot && window.AYMLoanEngineV2) {
+      var E = window.AYMLoanEngineV2, rs = rec.ruleSnapshot;
+      var pays = (rec.payments || []).map(function (pp) {
+        return {
+          dateKey: pp.date, amountPaise: loanCents(pp.amount),
+          kind: pp.paymentType === 'penalty' ? 'penalty' : undefined,
+          penaltyKey: pp.penaltyKey || undefined, targetKey: pp.targetInstallmentKey || undefined
+        };
+      });
+      var waivers = Array.isArray(rec.waivers) ? rec.waivers.map(function (w) { return { amountPaise: loanCents(w.amountPaise / 100) }; }) : [];
+      if (!waivers.length && Number(rec.penaltyWaived) > 0) waivers = [{ amountPaise: loanCents(rec.penaltyWaived) }];
+      var verdict = E.calcLoan({
+        principalPaise: loanCents(rec.amount), installmentAmountPaise: loanCents(rec.installmentAmount),
+        installments: Number(rec.totalInstallments), loanDateKey: rec.loanDate || rec.date,
+        payments: pays, waivers: waivers
+      }, {
+        penaltyPercent: (rec.penaltyPercent != null ? Number(rec.penaltyPercent) : Number(rs.penaltyPercent) || 0),
+        dueDay: Number(rs.dueDay) || 10, cutoffDay: Number(rs.cutoffDay) || 15,
+        assessDay: Number(rs.assessDay) || 11, graceDays: Number(rs.graceDays) || 0,
+        penaltyBase: rs.penaltyBase === 'full' ? 'full' : 'remaining',
+        penaltyCapAttempts: (rs.penaltyCapAttempts === undefined ? null : rs.penaltyCapAttempts)
+      }, todayStr());
+      if (verdict && verdict.ok) return verdict.totalDuePaise > 0;
+    }
+  } catch (e) {}
+  return getRecordTotalDue(rec) > 0.005;
+};
+window.aymLoanActiveRecordFor = function (partyId, excludeRecordId) {
+  if (!partyId) return null;
+  return moduleRecords.find(function (r) {
+    return r.partyId === partyId && r.id !== excludeRecordId && window.aymLoanIsActiveRecord(r);
+  }) || null;
+};
 LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
   const dates = getInstallmentDates(startDate, Number(form.installments));
   const endDate = dates.last;
@@ -2855,6 +2909,28 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
     partyId = np.id;
   }
   form.partyId = partyId;
+  /* Step 4 booking-core guards — the same door for the manual form, a cloud
+     application and (via the entry reader below) a direct-entry loan. */
+  var _slabForGuards = (form.planSnapshot && Number(form.planSnapshot.guarantors)) ? form.planSnapshot : (LOAN_PLANS[form.planIdx] || null);
+  var _requiredGuarantors = Number((_slabForGuards && _slabForGuards.guarantors) || (LOAN_CFG && LOAN_CFG.minGuarantors) || 2);
+  var _namedGuarantors = (Array.isArray(form.guarantors) ? form.guarantors : []).filter(function (g) { return g && String(g.name || '').trim(); }).length;
+  if (Array.isArray(form.guarantors) && _namedGuarantors < _requiredGuarantors) {
+    return { error: 'guarantors', message: 'આ સ્લેબ માટે ' + _requiredGuarantors + ' જામીનદાર જરૂરી છે — નામ ભર્યા પછી જ લોન બુક થશે' };
+  }
+  var _bookingException = null;
+  if (Number(LOAN_CFG.oneLoanPerMember || 0) !== 0) {
+    var _activeRec = window.aymLoanActiveRecordFor ? window.aymLoanActiveRecordFor(partyId, form.moduleRecordId || '') : null;
+    if (_activeRec) {
+      if (!isAdmin()) return { error: 'active_loan', message: 'આ સભ્યની ચાલુ લોન બાકી છે — નવી લોન બુક નહીં થાય' };
+      var _excReason = prompt('આ સભ્યની ચાલુ લોન બાકી છે. Exception માટે કારણ નોંધો (ફરજિયાત) — ખાલી રાખો તો બુકિંગ રદ થશે:');
+      if (!_excReason || !String(_excReason).trim()) return { error: 'active_loan', message: 'ચાલુ લોન હોય તો Exception કારણ જરૂરી છે — બુકિંગ રદ' };
+      _bookingException = { reason: String(_excReason).trim(), by: currentSession.userId, byName: currentSession.name || '', at: new Date().toISOString(), supersededRecordId: _activeRec.id };
+    }
+  }
+  var _ruleSnapshot = window.aymLoanRuleSnapshot();
+  form.engineVersion = 2;
+  form.ruleSnapshot = _ruleSnapshot;
+  if (_bookingException) form.bookingException = _bookingException;
   form.status = 'accepted';
   form.acceptedBy = currentSession.userId;
   form.acceptedByName = currentSession.name;
@@ -2884,6 +2960,9 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       instEndDate: endDate,
       lastInstallmentAmount: lastAmt,
       penaltyPercent: penPct,
+      engineVersion: 2,
+      ruleSnapshot: _ruleSnapshot,
+      bookingException: _bookingException || null,
       remarks: recRemarks,
       partyId: partyId,
       moduleId: loanModule.id
@@ -2907,6 +2986,9 @@ LedgerFeatures.loanForms.bookLoanForm = function (form, startDate) {
       instEndDate: endDate,
       lastInstallmentAmount: lastAmt,
       penaltyPercent: penPct,
+      engineVersion: 2,
+      ruleSnapshot: _ruleSnapshot,
+      bookingException: _bookingException || null,
       loanFormId: form.id,
       loanComNo: form.comNo
     });
@@ -12080,6 +12162,16 @@ $('#entryForm').addEventListener('submit', function (e) {
         const pi = planSel ? parseInt(planSel.value, 10) : -1;
         if (!(pi >= 0 && LOAN_PLANS[pi])) return showToast('⚠️ લોન સ્લેબ પસંદ કરો');
         if (loanCents(r.amount) !== loanCents(LOAN_PLANS[pi].amount)) return showToast('⚠️ રકમ પસંદ કરેલ લોન સ્લેબ સાથે મેળ ખાતી નથી — ફરી સ્લેબ પસંદ કરો');
+        /* Step 4: the direct-entry loan goes through the same booking guards.
+           No guarantor fields exist on this form, so only the active-loan
+           rule (with a reasoned Admin exception) is enforced here. */
+        if (Number(LOAN_CFG.oneLoanPerMember || 0) !== 0 && partyId && window.aymLoanActiveRecordFor && window.aymLoanActiveRecordFor(partyId, '')) {
+          if (!isAdmin()) return showToast('⚠️ આ સભ્યની ચાલુ લોન બાકી છે — નવી લોન નહીં');
+          var _directExc = prompt('આ સભ્યની ચાલુ લોન બાકી છે. Exception માટે કારણ નોંધો (ફરજિયાત) — ખાલી રાખો તો એન્ટ્રી રદ થશે:');
+          if (!_directExc || !String(_directExc).trim()) return showToast('⚠️ Exception કારણ વગર બીજી લોન નહીં — એન્ટ્રી રદ');
+          window.__aymLoanExceptionByRow = window.__aymLoanExceptionByRow || {};
+          window.__aymLoanExceptionByRow[r.rowIndex] = { reason: String(_directExc).trim(), by: currentSession.userId, byName: currentSession.name || '', at: new Date().toISOString() };
+        }
       }
     }
   }
@@ -12275,7 +12367,10 @@ $('#entryForm').addEventListener('submit', function (e) {
           penaltyPercent: loanPenaltyPct(),
           directEntry: !!_plan,
           planIdx: _plan ? _planIdx : -1,
-          slabId: _plan && _plan.slabId ? _plan.slabId : ''
+          slabId: _plan && _plan.slabId ? _plan.slabId : '',
+          engineVersion: _plan ? 2 : undefined,
+          ruleSnapshot: _plan ? window.aymLoanRuleSnapshot() : null,
+          bookingException: (_plan && window.__aymLoanExceptionByRow && window.__aymLoanExceptionByRow[r.rowIndex]) || null
         });
         /* ફાઇલ ચાર્જ એન્ટ્રી મેન્યુઅલ છે — નવી સીધી લોન વખતે ઓટો આવક એન્ટ્રી બનાવવી નહીં */
         newEntry.linkedRecordId = recId;

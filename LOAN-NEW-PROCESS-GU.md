@@ -211,6 +211,18 @@ status: active|closed|void, revision
   party-cloud માં 4 નવા Gujarati error mappings. `party-form-workflow` ગાર્ડમાં
   આ એક reviewed rewrite માટે નામજોગ exception. `test:db` 47 migrations +
   5 SQL tests green (નવો `loan-submit-validation.sql`). B7 + B15 બંધ.
+- **Step 4 ✅**: એક booking core — `aymLoanRuleSnapshot()` +
+  `aymLoanIsActiveRecord()`/`aymLoanActiveRecordFor()` helpers (registry).
+  `bookLoanForm` (manual form + cloud apply બંને આમાંથી જ) હવે: slab પ્રમાણે
+  guarantor-નામ ચેક, એક-ચાલુ-લોન ચેક (Admin હોય તો કારણ-ફરજિયાત exception,
+  સ્ટેમ્પ થાય — D3), અને દરેક નવા રેકોર્ડ/ફોર્મ પર `engineVersion: 2` +
+  `ruleSnapshot` સ્ટેમ્પ (D5). Direct-entry લોન પણ એ જ active-loan guard +
+  exception + stamps સાથે (D4; guarantor ચેક ત્યાં લાગુ નહીં કારણ કે entry
+  ફોર્મમાં guarantor ફીલ્ડ જ નથી). Engine v2 script index.html માં registry
+  પહેલાં લોડ થાય છે. D2 હજુ pending: snapshot `penaltyCapMonths: 0` ને
+  unlimited તરીકે સ્ટેમ્પ કરે છે (આજની વર્તણૂક જાળવાય). નવો
+  `loan-booking-core.test.cjs`; loan-page/bridge/apply-push/module-page
+  regression PASS. B11 (booking-સ્તર) + B12 + B21 બંધ.
 
 ## 12. અંદાજ
 
