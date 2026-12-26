@@ -62,7 +62,8 @@ check('B19: slabId + planSnapshot stamped on collect and on booked record', () =
   assert(collectSeg.includes('f.slabId = plan'), 'collect does not stamp slabId');
   assert(collectSeg.includes('f.planSnapshot = Object.assign({}, plan)'), 'collect does not snapshot the plan');
   const bookAt = registry.indexOf('bookLoanForm = function');
-  const bookSeg = registry.slice(bookAt, bookAt + 5200);
+  const bookEnd = registry.indexOf('LedgerFeatures.loanForms.commitLoanBooking = function', bookAt);
+  const bookSeg = registry.slice(bookAt, bookEnd > bookAt ? bookEnd : undefined);
   assert(bookSeg.includes("slabId: form.slabId || ''"), 'booked record carries no slabId');
 });
 

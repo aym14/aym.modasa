@@ -168,6 +168,18 @@ check('tombDropKinds: ખાલી યાદી પર કંઈ ન બદલ�
   assert(JSON.parse(env.store.get('fm_deleted_v1'))['parties:x'] === 1, 'mark must stay');
 });
 
+check('generic tombstone cap preserves permanent linked loan IDs', () => {
+  const tomb = { 'loanForms:f': 1, 'moduleRecords:r': 1, 'entries:e': 1, 'guarantorChangeForms:g': 1 };
+  for (let i = 0; i < 605; i++) tomb['parties:p' + i] = 1000 + i;
+  const env = makeEnv({ store: [['fm_deleted_v1', JSON.stringify(tomb)]] });
+  env.sb.aymLoanTombstoneIds = kind => ({ form: { f: {} }, record: { r: {} }, entry: { e: {} }, gc: { g: {} } }[kind] || {});
+  env.sb.aymTombSave();
+  const saved = JSON.parse(env.store.get('fm_deleted_v1'));
+  ['loanForms:f', 'moduleRecords:r', 'entries:e', 'guarantorChangeForms:g'].forEach(id => assert(saved[id] === 1, id + ' was pruned'));
+  assert(Object.keys(saved).length === 600, 'ordinary cap must remain 600');
+  assert(!saved['parties:p0'], 'old ordinary marks should still be pruned');
+});
+
 /* ---------------------------------------------------------------- *
  * 2. મુખ્ય બનાવવાની ક્રિયા — દરેક અટકાવ
  * ---------------------------------------------------------------- */

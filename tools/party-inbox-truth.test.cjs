@@ -146,9 +146,10 @@ check('a waiting application opens its list, not a menu', () => {
   assert(!/aymprFormsMenu/.test(requests), 'no stale menu button back to a hub that no longer exists');
 });
 
-check('withdrawn applications stay one tick away', () => {
-  assert(/r\.status!=='withdrawn'/.test(requests), 'withdrawn rows must be filtered by default');
-  assert(/રદ થયેલી પણ બતાવો/.test(requests), 'the toggle must be labelled in Gujarati');
+check('withdrawn standalone GC stays one tick away; cancelled loans never appear', () => {
+  assert(/r\.status!=='withdrawn'/.test(requests), 'withdrawn GC rows must be filtered by default');
+  assert(/રદ થયેલ જામીનદાર ફેરફાર બતાવો/.test(requests), 'the GC toggle must be labelled in Gujarati');
+  assert(/row\.form_type === 'loan_application' && \['cancelled','canceled','withdrawn'\]/.test(requests), 'cancelled loan applications must not appear');
 });
 
 /* ------------------------------------------------------------------ 5. the phone notice says why */

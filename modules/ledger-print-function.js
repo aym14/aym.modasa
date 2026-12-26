@@ -377,7 +377,7 @@
       title=textOf(document.getElementById('customModuleTitle')) || 'વિભાગનો હિસાબ';
       var distRows=typeof window.aymDistPrintRows==='function'?window.aymDistPrintRows(moduleIdForPrint):null;
       if (Array.isArray(distRows) && typeof window.aymDistPrintFilterText==='function') subtitle=window.aymDistPrintFilterText(moduleIdForPrint);
-      var moduleRowsForPrint=Array.isArray(distRows)?distRows:(Array.isArray(moduleRecords)?moduleRecords.filter(function(r){return r.moduleId===moduleIdForPrint && !isRecordComplete(r) && LedgerFeatures.accounts.canViewModuleRecord(r);}):[]);
+      var moduleRowsForPrint=Array.isArray(distRows)?distRows:(Array.isArray(moduleRecords)?moduleRecords.filter(function(r){return r.moduleId===moduleIdForPrint && !(typeof aymIsVoidedLoanRecord==='function' && aymIsVoidedLoanRecord(r)) && !isRecordComplete(r) && LedgerFeatures.accounts.canViewModuleRecord(r);}):[]);
       ledgerEntries=[];
       moduleRowsForPrint.forEach(function(r){
         if(Number(r.amount)>0) ledgerEntries.push({type:'expense',amount:Number(r.amount)});
@@ -407,7 +407,7 @@
         var p=(typeof getParty==='function')?getParty(e.partyId):null;
         var c=(typeof getCat==='function')?getCat(e.categoryId):null;
         if(!(typeof aymExcludedFromTotals==='function' && aymExcludedFromTotals(e))) totD+= (e.type==='income'? Number(e.amount||0) : -Number(e.amount||0));
-        var _pend=((typeof aymIsPendingLoanEntry==='function') && aymIsPendingLoanEntry(e)) ? ' ⏳Pending' : '';
+        var _pend=(typeof aymIsPendingLoanEntry==='function') && aymIsPendingLoanEntry(e) ? ' ⏳Pending' : '';
         return '<tr'+(_pend?' class="ledger-print-entry-pending"':'')+'><td>'+((typeof fmtDate==='function')?fmtDate(e.date):e.date)+'</td><td>'+((p&&p.name)||'—')+'</td><td>'+((c&&c.name)||'—')+'</td><td>'+(e.type==='income'?'આવક':'ખર્ચ')+'</td><td>₹'+((typeof fmtAmt==='function')?fmtAmt(e.amount):e.amount)+'</td><td>'+(e.paymentMode||'—')+'</td><td>'+(e.voucherNo||'—')+'</td><td>'+(((e.remarks||'').slice(0,45)||'—')+_pend)+'</td></tr>';
       }).join('');
       var wrapD=document.createElement('div');

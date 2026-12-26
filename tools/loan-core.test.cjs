@@ -535,7 +535,8 @@ check('loan file charge stays strictly manual (no auto income entries)', () => {
      modules/aym-loan-fixpack.js (monolith extraction slice 16). */
   const loanFixMod = read('site/modules/aym-loan-fixpack.js');
   assert(/id="lsFileChargeManualNote"/.test(html + loanFixMod), 'manual file-charge settings note missing');
-  assert(/if \(rec\.fileChargeEntryId\) idsToDelete\.add\(rec\.fileChargeEntryId\)/.test(pageCss),
+  const store = read('site/modules/loan/store.js');
+  assert(/r\.fileChargeEntryId && add\('entry', r\.fileChargeEntryId\)/.test(store),
     'legacy fileChargeEntryId delete cleanup must remain intact for old records');
 
   const fnStart = html.indexOf('window.aymSyncLoanFileChargeEntry = function');

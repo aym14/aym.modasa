@@ -789,6 +789,12 @@
  મોકલે ત્યારે એક ફોનનો નવો રેકોર્ડ ક્લાઉડ પરથી ઊડી જતો અને પછી બીજા ફોનમાં
      "ડિલીટ થયો" ગણાઈને કાયમ માટે ખોવાઈ જતો. હવે ગેરહાજરી = રાખો (union);
  ડિલીટ ફક્ત ત્યારે જ જ્યારે ખરેખર ડિલીટ થયાનું ચિહ્ન હોય. */
+  function nsLoanDeleted(kind, row){
+    if (!row || !window.AYMLoanStore || typeof window.AYMLoanStore.deletionFlag !== 'function') return false;
+    if (kind === 'entries' && !(row.loanFormId || row.linkedRecordId || row.cloudFormId || row.loanType || row.linkedType === 'module_given')) return false;
+    if (kind === 'guarantorChangeForms') return row.voided === true || row.voided === 'true' || row.deleted === true || row.deleted === 'true' || row.isDeleted === true || row.isDeleted === 'true' || !!row.deletedAt || ['void','voided','deleted'].indexOf(String(row.status || '').trim().toLowerCase()) >= 0;
+    return (kind === 'loanForms' || kind === 'moduleRecords' || kind === 'entries') && window.AYMLoanStore.deletionFlag(row);
+  }
   function nsMergeArrays(kind, L, C, B){
     var lm = {}, cm = {}, bm = {};
     (L || []).forEach(function(r){ var k = nsRecKey(r); if (!(k in lm)) lm[k] = r; });
@@ -806,6 +812,7 @@
         if (dts >= rts) return; /* પછી ડિલીટ થયું — બંને બાજુથી કાઢો */
       }
       if (l && c) {
+        if (nsLoanDeleted(kind, l) !== nsLoanDeleted(kind, c)) { out.push(nsLoanDeleted(kind, l) ? l : c); return; }
         var ls = JSON.stringify(l), cs = JSON.stringify(c), bs = b ? JSON.stringify(b) : null;
         if (ls === cs) out.push(l);
         else if (bs !== null && ls === bs) out.push(c);
@@ -886,10 +893,15 @@
     } catch(e) {}
     var out = {}, keys = {};
     Object.keys(local || {}).concat(Object.keys(cloud || {})).forEach(function(k){ keys[k] = 1; });
+    if (base && Array.isArray(base.loanTombstones)) keys.loanTombstones = 1;
     Object.keys(keys).forEach(function(k){
       if (k === '_meta') return;
       var l = local ? local[k] : undefined, c = cloud ? cloud[k] : undefined, b = base ? base[k] : undefined;
-      if (k === 'deleted') {
+      if (k === 'loanTombstones') {
+        var lt = (Array.isArray(l) ? l : []).concat(Array.isArray(c) ? c : [], Array.isArray(b) ? b : []);
+        out[k] = window.AYMLoanStore && typeof window.AYMLoanStore.pruneTombstones === 'function' ? window.AYMLoanStore.pruneTombstones(lt) : lt;
+      }
+      else if (k === 'deleted') {
         var dm = {};
         [b, l, c].forEach(function(src){
           if (!src || typeof src !== 'object') return;
@@ -906,6 +918,10 @@
       else out[k] = l;
     });
     if (Object.keys(nsCleared).length) out.deletedClearedAt = nsCleared;
+    if (window.AYMLoanStore && typeof window.AYMLoanStore.sanitizeLoanData === 'function') {
+      var clean = window.AYMLoanStore.sanitizeLoanData(out);
+      Object.keys(clean).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(out, k) || k === 'loanTombstones') out[k] = clean[k]; });
+    }
     out._meta = { version: '4.0', exportedAt: new Date().toISOString(), recordCount: (out.entries || []).length };
     return out;
   }
