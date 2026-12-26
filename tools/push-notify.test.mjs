@@ -373,7 +373,7 @@ const tnSrc = html + '\n' + fs.readFileSync(path.join(ROOT, 'site/modules/ns2026
   assert.ok(pushRow && /toggleCloudPushNotify\s*\(\s*this\s*\)/.test(handlers.codeOf(pushRow[0], table)), 'the master switch exists and names its handler');
   const ledgerRow = html.match(/<input type="checkbox" id="cloudPushLedger"[^>]*>/);
   assert.ok(ledgerRow && /toggleCloudPushLedger\s*\(\s*this\s*\)/.test(handlers.codeOf(ledgerRow[0], table)), 'the ledger opt-in is a switch of its own');
-  assert.match(html, /<script src="\.\/push-notify\.js\?v=push-notify-1"><\/script>\n<script src="\.\/party-cloud\.js\?v=party-chat-cas-1">/, 'the module loads before the code that calls it');
+  assert.match(html, /<script src="\.\/push-notify\.js\?v=push-notify-1"><\/script>\n<script src="\.\/party-cloud\.js\?v=party-chat-cas-\d+">/, 'the module loads before the code that calls it');
   const drain = bodyOf(tnSrc, 'async function nsBeatDrain(scope)', '\n  }');
   assert.ok(drain.includes("kit.alert('new_request'"), 'a Party beat chimes in the open tab');
   const push = bodyOf(html, 'LedgerFeatures.cloud.syncPushToCloud = async function', '\n};');

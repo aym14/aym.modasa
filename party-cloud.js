@@ -130,6 +130,23 @@
   }
   window.aymPartyAuthPeek=partyAuthPeek;window.aymPartyAuthRead=partyAuthRead;window.aymPartyAuthWrite=partyAuthWrite;window.aymPartyAuthRemove=partyAuthRemove;
   function session(){try{return (typeof window.CS==='function'&&window.CS())||window.currentSession||null;}catch(e){return null;}}
+  function visibleApplication(row){
+    if (!row || typeof row !== 'object') return false;
+    var status = String(row.status || '').trim().toLowerCase();
+    if (row.voided === true || row.voided === 'true' || row.deleted === true || row.deleted === 'true' || row.isDeleted === true || row.deletedAt || ['void','voided','deleted'].indexOf(status) >= 0) return false;
+    if (row.form_type === 'loan_application' && ['cancelled','canceled','withdrawn'].indexOf(status) >= 0) return false;
+    var marked = typeof window.aymLoanDeletedId === 'function' ? window.aymLoanDeletedId : function () { return false; };
+    if (row.form_type === 'loan_application' && marked('application', String(row.id || '').toLowerCase())) {
+      var known = typeof window.aymprBookedLoanFor === 'function' ? window.aymprBookedLoanFor(row.id) : null;
+      if (!known || known.voided) return false;
+    }
+    if (row.form_type === 'guarantor_change') {
+      var fd = row.payload && row.payload.form_data || {};
+      if (marked('record', fd.loanRecordId) || marked('form', fd.loanFormId)) return false;
+    }
+    return true;
+  }
+  window.aymprVisibleApplication = visibleApplication;
   function config(){
     var saved=partyAuthRead()||{};
     var url='';try{url=typeof window.supabaseBaseUrl==='function'?window.supabaseBaseUrl():'';}catch(e){}
@@ -701,7 +718,7 @@
       var orgId=parts[1],pRef=parts[parts.length-1];
       var response=await fetch(state.cfg.url+'/rest/v1/aym_party_forms?select=id,form_number,due_at,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,applied_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(orgId)+'&party_ref=eq.'+encodeURIComponent(pRef)+'&order=created_at.desc&limit=50',{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
       var result=await response.json().catch(function(){return [];});
-      return response.ok&&Array.isArray(result)?result:[];
+      return response.ok&&Array.isArray(result)?result.filter(visibleApplication):[];
     };
     api.listMyPartyRequests=async function(){
       var current=session();if(!current||current.role!=='party'||!window.aymPartyReadOnlyCloud)return [];
@@ -732,7 +749,7 @@
       var response=await fetch(url,{headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token},cache:'no-store'});
       var result=await response.json().catch(function(){return null;});
       if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load applications ('+response.status+').');
-      return result;
+      return result.filter(visibleApplication);
     };
     api.decideReviewForm=async function(id,status,note,expectedUpdatedAt){
       var scope=await api.myReviewScope();if(!scope)throw new Error('Reviewer sign-in required.');
@@ -771,8 +788,8 @@
     api.listAdminPartyForms=async function(){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
-      var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?select=id,form_number,due_at,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,applied_at,created_at,updated_at&organization_id=eq.'+encodeURIComponent(auth.organizationId)+'&order=created_at.desc&limit=100',{headers:window.supabaseHeaders(),cache:'no-store'});
-      var result=await response.json().catch(function(){return null;});if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load Party forms ('+response.status+').');return result;
+      var response=await fetch(cfg.url+'/rest/v1/aym_party_forms?select=id,form_number,due_at,organization_id,party_ref,party_name,party_email,form_type,payload,status,admin_note,reviewed_by_name,reviewed_at,applied_at,applied_entry_id,created_at,updated_at&organization_id=eq.'+encodeURIComponent(auth.organizationId)+'&order=created_at.desc&limit=100',{headers:window.supabaseHeaders(),cache:'no-store'});
+      var result=await response.json().catch(function(){return null;});if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load Party forms ('+response.status+').');return result.filter(visibleApplication);
     };
     api.updateAdminPartyForm=async function(id,status,note,expectedUpdatedAt){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
@@ -813,9 +830,20 @@
     api.bookLoanServer=async function(payload){
       if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
       var auth=await window.supabaseEnsureAdmin(),cfg=config();
-      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_book_loan',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId,p_sync_key:'main',p_party_form_id:(payload&&payload.partyFormId)||null,p_client_com_no:String((payload&&payload.clientComNo)||'').slice(0,32),p_record:payload.record,p_entry:payload.entry,p_form:payload.form,p_exception_reason:String((payload&&payload.exceptionReason)||'').slice(0,500)})});
+      var sync=typeof window.aymLoanSyncKey==='function'?window.aymLoanSyncKey():'main';
+      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_book_loan',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId,p_sync_key:sync,p_party_form_id:(payload&&payload.partyFormId)||null,p_client_com_no:String((payload&&payload.clientComNo)||'').slice(0,32),p_record:payload.record,p_entry:payload.entry,p_form:payload.form,p_exception_reason:String((payload&&payload.exceptionReason)||'').slice(0,500)})});
       var result=await response.json().catch(function(){return null;});
       if(!response.ok){var e=new Error(friendly(result&&result.message||('Could not book the loan on the server ('+response.status+').')));e.serverRejected=(response.status===400||response.status===403||response.status===409||response.status===422)&&!!(result&&result.message);throw e;}
+      return result||{ok:true};
+    };
+    api.deleteLoanServer=async function(payload){
+      if(typeof window.isAdmin!=='function'||!window.isAdmin())throw new Error('Admin sign-in required.');
+      var auth=await window.supabaseEnsureAdmin(),cfg=config(),p=payload||{};
+      var sync=typeof window.aymLoanSyncKey==='function'?window.aymLoanSyncKey():'main';
+      var response=await fetch(cfg.url+'/rest/v1/rpc/aym_delete_loan',{method:'POST',headers:Object.assign({},window.supabaseHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({p_organization_id:auth.organizationId,p_sync_key:sync,p_application_id:p.applicationId||null,p_form_id:p.formId||null,p_record_id:p.recordId||null,p_entry_id:p.entryId||null})});
+      var result=await response.json().catch(function(){return null;});
+      if(!response.ok)throw new Error(friendly(result&&result.message||('Could not delete the loan ('+response.status+').')));
+      broadcastChange('admin_loan_deleted');
       return result||{ok:true};
     };
     api.markPartyFormApplied=async function(formId,entryId){
@@ -914,7 +942,7 @@
   }
   function loadRequestUi(){
     if(document.querySelector('script[data-aym-party-requests]'))return;
-    var script=document.createElement('script');script.src='./party-requests.js?v=party-request-live-8';script.async=true;script.dataset.aymPartyRequests='1';document.head.appendChild(script);
+    var script=document.createElement('script');script.src='./party-requests.js?v=party-request-live-9';script.async=true;script.dataset.aymPartyRequests='1';document.head.appendChild(script);
   }
   function loadMobileEmailLogin(){
     if(document.querySelector('script[data-aym-mobile-email-login]'))return;

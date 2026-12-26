@@ -290,7 +290,7 @@
     const recent = entries.map((entry, index) => ({
       entry,
       index
-    })).filter(({ entry }) => accFilter === 'all' || (entry.accountType || 'cash') === accFilter)
+    })).filter(({ entry }) => entry && !(typeof window.aymIsVoidedLoanEntry === 'function' && window.aymIsVoidedLoanEntry(entry)) && (accFilter === 'all' || (entry.accountType || 'cash') === accFilter))
       .sort((a, b) => String(b.entry.date || '').localeCompare(String(a.entry.date || '')) || b.index - a.index).slice(0, 5);
     el('studioRecentEmpty').hidden = recent.length > 0;
     for (const {

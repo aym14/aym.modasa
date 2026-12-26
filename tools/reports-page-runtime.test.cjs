@@ -160,6 +160,47 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   assert.ok(reportInlineActions.classList.contains('is-hidden'));
   assert.equal(d.getElementById('reportOutput').querySelector('table'),null);
   d.getElementById('reportDatePreset').value='all'; w.generateReport();
+  /* A legacy duplicate has distinct entry/form/record IDs and only the older
+     loan is voided. It is physically purged, never shown in history, while
+     the distinct active copy and its totals survive. */
+  rt.write('parties',[{id:'p1',name:'Member'}]);
+  rt.write('categories',[{id:'income',name:'Income',type:'income'},{id:'loan',name:'Loan',type:'expense'}]);
+  rt.write('loanForms',[
+    {id:'void-form',cloudFormId:'11111111-1111-4111-8111-111111111111',status:'accepted',moduleRecordId:'void-record',entryId:'void-entry',voided:true},
+    {id:'active-form',cloudFormId:'11111111-1111-4111-8111-111111111111',status:'accepted',moduleRecordId:'active-record',entryId:'active-entry'}
+  ]);
+  rt.write('moduleRecords',[
+    {id:'void-record',loanFormId:'void-form',partyId:'p1',amount:10000,voided:true,status:'void'},
+    {id:'active-record',loanFormId:'active-form',partyId:'p1',amount:10000}
+  ]);
+  rt.write('entries',[
+    {id:'income-entry',partyId:'p1',categoryId:'income',date:'2026-01-01',type:'income',amount:29800},
+    {id:'void-entry',partyId:'p1',categoryId:'loan',date:'2026-01-01',type:'expense',amount:10000,loanFormId:'void-form',linkedRecordId:'void-record',voucherNo:'AYM-0003'},
+    {id:'active-entry',partyId:'p1',categoryId:'loan',date:'2026-01-01',type:'expense',amount:10000,loanFormId:'active-form',linkedRecordId:'active-record',voucherNo:'AYM-0003'}
+  ]);
+  w.eval("LOAN_CFG.excludePendingTotals=0; activeFilters.startDate=''; activeFilters.endDate=''; activeFilters.partyName=''; activeFilters.accountType='all'; activeFilters.categories.clear();");
+  d.getElementById('reportGroupBy').value='none';
+  d.getElementById('reportShowDetails').checked=true;
+  w.generateReport();
+  const voidReport=d.querySelector('#reportOutput .report-all-details');
+  assert.ok(voidReport && !voidReport.textContent.includes('Void'),'void must not stay visible in report details');
+  assert.match(voidReport.textContent,/Expense: ₹10,000/);
+  assert.match(voidReport.textContent,/Net: ₹19,800/);
+  assert.doesNotMatch(voidReport.textContent,/Expense: ₹20,000/);
+  assert.equal(w.__aymReportPrintEntries.length,2,'void row must not reach report data');
+  w.aymPurgeLocalLoanData();
+  assert.equal(rt.read('entries').length,2); assert.equal(rt.read('loanForms').length,1); assert.equal(rt.read('moduleRecords').length,1);
+  w.updateDashboard(); await wait(450);
+  assert.match(d.getElementById('totalIncome').textContent,/29,800/);
+  assert.match(d.getElementById('totalExpense').textContent,/10,000/);
+  assert.match(d.getElementById('netBalance').textContent,/19,800/);
+  w.viewEntryDetail('void-entry');
+  assert.equal(w.__aymCurrentEntryForPrint,null,'deleted entry must not open');
+  assert.ok(d.getElementById('viewEntryModal').classList.contains('is-hidden'));
+  w.closeViewEntry();
+  const printRoot=w.LedgerPrintCore.buildPrintRoot(w.LedgerPrintCore.printSources('report'));
+  assert.match(printRoot.querySelector('.ledger-print-totals').textContent,/19,800/);
+  assert.doesNotMatch(printRoot.querySelector('.ledger-print-totals').textContent,/20,000/);
   w.doLogout();
   assert.equal(w.__aymReportPrintEntries,null);
   assert.equal(d.getElementById('reportOutput').querySelector('table'),null,'logout clears report DOM');

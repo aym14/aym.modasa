@@ -112,12 +112,21 @@
       if (dropped) saveTomb();
       return dropped;
     };
+    function permanentLoanTombs() {
+      var out = Object.create(null), kinds = { loanForms: 'form', moduleRecords: 'record', entries: 'entry', guarantorChangeForms: 'gc' };
+      if (typeof window.aymLoanTombstoneIds !== 'function') return out;
+      Object.keys(kinds).forEach(function (k) {
+        try { var ids = window.aymLoanTombstoneIds(kinds[k]) || {}; Object.keys(ids).forEach(function (id) { out[k + ':' + id] = true; }); } catch (e) {}
+      });
+      return out;
+    }
     function saveTomb() {
       try {
         var keys = Object.keys(tomb);
-        if (keys.length > 600) {           /* જૂનાં ચિહ્ન કાઢી નાખો — મેમરી ભરાય નહીં */
-          keys.sort(function (a, b) { return (tomb[b] || 0) - (tomb[a] || 0); })
-              .slice(600).forEach(function (k) { delete tomb[k]; });
+        if (keys.length > 600) {           /* સામાન્ય જૂનાં ચિહ્ન કાઢો; લોનનાં કાયમી IDs જાળવો */
+          var permanent = permanentLoanTombs(), ordinary = keys.filter(function (k) { return !permanent[k]; });
+          ordinary.sort(function (a, b) { return (tomb[b] || 0) - (tomb[a] || 0); })
+              .slice(Math.max(0, 600 - (keys.length - ordinary.length))).forEach(function (k) { delete tomb[k]; });
         }
         localStorage.setItem(TOMB_KEY, JSON.stringify(tomb));
       } catch (e) {}
@@ -298,13 +307,26 @@
       }
       return false;
     }
+    function permanent(kind, record) {
+      if (!record) return false;
+      var kinds = { entries: 'entry', moduleRecords: 'record', loanForms: 'form', guarantorChangeForms: 'gc' };
+      var own = kinds[kind], marked = typeof window.aymLoanDeletedId === 'function' ? window.aymLoanDeletedId : function () { return false; };
+      var flag = window.AYMLoanStore && typeof window.AYMLoanStore.deletionFlag === 'function' ? window.AYMLoanStore.deletionFlag(record) : false;
+      if (own && marked(own, record.id)) return true;
+      if (kind === 'guarantorChangeForms') return (record.voided === true || record.deleted === true || record.isDeleted === true || !!record.deletedAt || ['void','voided','deleted'].indexOf(String(record.status || '').trim().toLowerCase()) >= 0) || (record.loanRecordId && marked('record', record.loanRecordId)) || (record.loanFormId && marked('form', record.loanFormId));
+      if (kind === 'loanForms' || kind === 'moduleRecords') return flag || (record.loanRecordId && marked('record', record.loanRecordId)) || (record.loanFormId && marked('form', record.loanFormId));
+      return kind === 'entries' && ((record.loanFormId && marked('form', record.loanFormId)) || (record.linkedRecordId && marked('record', record.linkedRecordId)) || (flag && (record.loanFormId || record.linkedRecordId || record.cloudFormId || record.loanType || record.linkedType === 'module_given')));
+    }
     function prune() {
-      var now = Date.now(), before = bin.length;
+      var now = Date.now(), before = bin.length, removed = false;
       bin = bin.filter(function (b) { return (Number(b.deletedAt) || 0) + TTL > now; });
+      bin.forEach(function (b) { var n = b.items.length; b.items = b.items.filter(function (it) { return it && !permanent(it.kind, it.record); }); if (b.items.length !== n) removed = true; });
+      bin = bin.filter(function (b) { return b.items.length; });
       if (bin.length > MAX_BATCHES) bin = bin.slice(bin.length - MAX_BATCHES);
-      return before !== bin.length;
+      return removed || before !== bin.length;
     }
     function refresh() { load(); if (prune()) save(); return bin; }
+    window.aymRecyclePruneLoan = function () { return refresh(); };
     function adminOn() { try { return typeof isAdmin === 'function' && isAdmin(); } catch (e) { return false; } }
     function listOf(kind) {
       try {
@@ -343,7 +365,7 @@
       if (!removed || !removed.length || !adminOn()) return null;
       var items = [];
       removed.forEach(function (r) {
-        if (!r || !r.record || !r.record.id) return;
+        if (!r || !r.record || !r.record.id || permanent(r.kind, r.record)) return;
         var copy;
         try { copy = JSON.parse(JSON.stringify(r.record)); } catch (e) { return; }
         items.push({ kind: String(r.kind || ''), record: copy });
@@ -389,7 +411,7 @@
       var batch = bin[idx], nowIso = new Date().toISOString(), restored = 0;
       batch.items.forEach(function (it) {
         var list = listOf(it.kind);
-        if (!list || !it.record || !it.record.id) return;
+        if (!list || !it.record || !it.record.id || permanent(it.kind, it.record)) return;
         if (list.some(function (r) { return r && r.id === it.record.id; })) return;
         var copy;
         try { copy = JSON.parse(JSON.stringify(it.record)); } catch (e) { return; }
@@ -467,6 +489,7 @@
         box.appendChild(row);
       });
     };
+    refresh();
   })();
 
   /* ============ 1c) સંદેશા — લાઇવ આવે (ક્લાઉડથી પણ), બેજ + ટોસ્ટ ============ */
@@ -992,6 +1015,27 @@
     "આ કાયમી resetની ખાતરી માટે RESET લખો:": "इस स्थायी रीसेट की पुष्टि के लिए RESET लिखें:",
     "⚠️ Global Reset માટે Supabase Cloud Sync પસંદ કરો.": "⚠️ Global Reset के लिए Supabase Cloud Sync चुनें।",
     "❌ Global Reset module તૈયાર નથી. પેજ refresh કરો.": "❌ Global Reset मॉड्यूल तैयार नहीं है। पेज रीफ़्रेश करें।"
+  });
+  /* Loan deletion and standalone guarantor-change copy. */
+  Object.assign(DICT.en, {
+    'રદ થયેલ જામીનદાર ફેરફાર બતાવો': 'Show withdrawn guarantor changes',
+    'રદ થયેલ જામીનદાર ફેરફાર જોવા માટે ઉપરનું ટિક કરો.': 'Tick above to show withdrawn guarantor changes.',
+    'મંજૂર જામીન ફેરફાર “જામીનદાર લેજરમાં લાગુ કરો” થી લાગુ થશે — ત્યાં સુધી જૂના જામીનદાર જ જવાબદાર છે.': 'Approved guarantor changes take effect through “Apply guarantors to the ledger” — until then the old guarantors remain responsible.',
+    'જામીનદાર લાગુ થયા નહીં — ફરી પ્રયત્ન કરો': 'Guarantors were not applied — try again',
+    'આ અરજી પર આ ફેરફાર શક્ય નથી — યાદી તાજી કરીને ફરી જુઓ.': 'This change is not allowed for this application — refresh the list and try again.',
+    'ઘણા પ્રયાસ થયા છે. 15 મિનિટ પછી પ્રયાસ કરો.': 'Too many attempts. Try again after 15 minutes.',
+    'આ અરજીની લોન ડિલીટ થઈ ગઈ છે': 'This application’s loan has been deleted',
+    'આ લોન ઉપલબ્ધ નથી': 'This loan is unavailable'
+  });
+  Object.assign(DICT.hi, {
+    'રદ થયેલ જામીનદાર ફેરફાર બતાવો': 'वापस लिया गया जमानतदार परिवर्तन दिखाएँ',
+    'રદ થયેલ જામીનદાર ફેરફાર જોવા માટે ઉપરનું ટિક કરો.': 'वापस लिया गया जमानतदार परिवर्तन देखने के लिए ऊपर टिक करें।',
+    'મંજૂર જામીન ફેરફાર “જામીનદાર લેજરમાં લાગુ કરો” થી લાગુ થશે — ત્યાં સુધી જૂના જામીનદાર જ જવાબદાર છે.': 'स्वीकृत जमानतदार परिवर्तन “जमानतदार खाते में लागू करें” से लागू होगा — तब तक पुराने जमानतदार ही जिम्मेदार हैं।',
+    'જામીનદાર લાગુ થયા નહીં — ફરી પ્રયત્ન કરો': 'जमानतदार लागू नहीं हुए — फिर प्रयास करें',
+    'આ અરજી પર આ ફેરફાર શક્ય નથી — યાદી તાજી કરીને ફરી જુઓ.': 'इस आवेदन पर यह बदलाव संभव नहीं है — सूची ताज़ा करके फिर देखें।',
+    'ઘણા પ્રયાસ થયા છે. 15 મિનિટ પછી પ્રયાસ કરો.': 'बहुत प्रयास हो गए। 15 मिनट बाद प्रयास करें।',
+    'આ અરજીની લોન ડિલીટ થઈ ગઈ છે': 'इस आवेदन का ऋण हटा दिया गया है',
+    'આ લોન ઉપલબ્ધ નથી': 'यह ऋण उपलब्ध नहीं है'
   });
   /* Additional interface copy used by sign-in, loan forms, settings and import tools. */
   Object.assign(DICT.en, {

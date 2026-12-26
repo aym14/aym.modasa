@@ -129,6 +129,7 @@ function freshForm() {
     assert(cloud.includes("api.bookLoanServer=async function"), 'AYMPO.bookLoanServer missing');
     assert(cloud.includes("rpc/aym_book_loan"), 'wrapper does not call aym_book_loan');
     assert(cloud.includes('serverRejected'), 'wrapper does not flag business rejections');
+    assert(cloud.includes('p_sync_key:sync') && cloud.includes('window.aymLoanSyncKey'), 'booking must follow the resolved ledger sync key');
     assert(registry.includes('bookLoanFormAsync'), 'registry async door missing');
     const dbtest = read('supabase/tests/loan-book.sql');
     assert(dbtest.includes('AYM-0042') && dbtest.includes('23505'), 'db test missing seed/active-loan cases');

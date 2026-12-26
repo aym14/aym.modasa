@@ -65,10 +65,32 @@ begin
   insert into public.aym_party_forms(organization_id, sync_key, party_ref, submitted_by, party_name, party_email, form_type, payload, form_number, status)
   values (org2, 'book-test2', 'p1', admin_user, 'Member One', 'one@example.invalid', 'loan_application',
     '{"amount":10000,"form_data":{"termsAccepted":true}}'::jsonb, 'AYM-LN-BOOK-3', 'approved');
+  insert into public.aym_party_forms(organization_id, sync_key, party_ref, submitted_by, party_name, party_email, form_type, payload, form_number, status)
+  values (org, 'book-test', 'p1', admin_user, 'Member One', 'one@example.invalid', 'loan_application',
+    '{"amount":10000,"form_data":{"termsAccepted":true}}'::jsonb, 'AYM-LN-BOOK-4', 'approved'),
+    (org, 'book-test', 'p1', admin_user, 'Member One', 'one@example.invalid', 'loan_application',
+    '{"amount":10000,"form_data":{"termsAccepted":true}}'::jsonb, 'AYM-LN-BOOK-5', 'approved'),
+    (org, 'book-test', 'p1', admin_user, 'Member One', 'one@example.invalid', 'loan_application',
+    '{"amount":10000,"form_data":{"termsAccepted":true}}'::jsonb, 'AYM-LN-BOOK-6', 'approved'),
+    (org, 'book-test', 'p1', admin_user, 'Member One', 'one@example.invalid', 'loan_application',
+    '{"amount":10000,"form_data":{"termsAccepted":true}}'::jsonb, 'AYM-LN-BOOK-7', 'approved'),
+    (org, 'book-test', 'p1', admin_user, 'Member One', 'one@example.invalid', 'loan_application',
+    '{"amount":10000,"form_data":{"termsAccepted":true}}'::jsonb, 'AYM-LN-BOOK-8', 'approved');
   perform set_config('aym.test_pf1', (select id::text from public.aym_party_forms where form_number = 'AYM-LN-BOOK-1'), true);
   perform set_config('aym.test_pf2', (select id::text from public.aym_party_forms where form_number = 'AYM-LN-BOOK-2'), true);
   perform set_config('aym.test_pf3', (select id::text from public.aym_party_forms where form_number = 'AYM-LN-BOOK-3'), true);
+  perform set_config('aym.test_pf4', (select id::text from public.aym_party_forms where form_number = 'AYM-LN-BOOK-4'), true);
+  perform set_config('aym.test_pf5', (select id::text from public.aym_party_forms where form_number = 'AYM-LN-BOOK-5'), true);
+  perform set_config('aym.test_pf6', (select id::text from public.aym_party_forms where form_number = 'AYM-LN-BOOK-6'), true);
+  perform set_config('aym.test_pf7', (select id::text from public.aym_party_forms where form_number = 'AYM-LN-BOOK-7'), true);
+  perform set_config('aym.test_pf8', (select id::text from public.aym_party_forms where form_number = 'AYM-LN-BOOK-8'), true);
+  update public.aym_party_forms set applied_at = now(), applied_entry_id = 'orphan-entry' where form_number = 'AYM-LN-BOOK-6';
 end $$;
+
+create function pg_temp.aym_test_counter(p_org uuid) returns int language sql security definer set search_path = '' as $$
+  select seq from public.aym_loan_com_counters where organization_id = p_org;
+$$;
+grant execute on function pg_temp.aym_test_counter(uuid) to authenticated;
 
 set local role authenticated;
 do $$
@@ -76,10 +98,15 @@ declare org uuid; org2 uuid; admin_user uuid; party_user uuid;
   pf1 uuid := current_setting('aym.test_pf1')::uuid;
   pf2 uuid := current_setting('aym.test_pf2')::uuid;
   pf3 uuid := current_setting('aym.test_pf3')::uuid;
-  out jsonb; v_data jsonb; v_bad jsonb;
+  pf4 uuid := current_setting('aym.test_pf4')::uuid;
+  pf5 uuid := current_setting('aym.test_pf5')::uuid;
+  pf6 uuid := current_setting('aym.test_pf6')::uuid;
+  pf7 uuid := current_setting('aym.test_pf7')::uuid;
+  pf8 uuid := current_setting('aym.test_pf8')::uuid;
+  out jsonb; v_data jsonb; v_bad jsonb; v_counter int;
   rec1 jsonb := '{"id":"rec-book-1","partyId":"p1","amount":10000,"totalInstallments":10,"installmentAmount":1000,"loanFormId":"lf-book-1","loanComNo":"AYM-0003","remarks":"લોન ફોર્મ AYM-0003"}'::jsonb;
   ent1 jsonb := '{"id":"ent-book-1","partyId":"p1","type":"expense","categoryId":"cat-given","amount":10000,"voucherNo":"AYM-0003","remarks":"🏦 લોન ફોર્મ AYM-0003 · Accepted","linkedRecordId":"rec-book-1","loanFormId":"lf-book-1"}'::jsonb;
-  form1 jsonb := '{"id":"lf-book-1","partyId":"p1","comNo":"AYM-0003","status":"accepted","acceptedAt":"2026-04-01T00:00:00Z","moduleRecordId":"rec-book-1","entryId":"ent-book-1","cloudFormId":"x","amount":10000,"guarantors":[{"name":"G One"},{"name":"G Two"}]}'::jsonb;
+  form1 jsonb := '{"id":"lf-book-1","partyId":"p1","comNo":"AYM-0003","status":"accepted","acceptedAt":"2026-04-01T00:00:00Z","moduleRecordId":"rec-book-1","entryId":"ent-book-1","amount":10000,"guarantors":[{"name":"G One"},{"name":"G Two"}]}'::jsonb;
 begin
   org := current_setting('aym.test_org')::uuid;
   org2 := current_setting('aym.test_org2')::uuid;
@@ -89,8 +116,8 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', admin_user, 'role', 'authenticated')::text, true);
 
   /* 1) happy path through the Party application door */
-  out := public.aym_book_loan(org, 'book-test', pf1, 'AYM-0003', rec1, ent1, form1, '');
-  if (out ->> 'ok') <> 'true' or (out ->> 'already') = 'true' then raise exception 'happy booking not ok: %', out; end if;
+  out := public.aym_book_loan(org, 'book-test', pf1, 'AYM-0003', rec1, ent1, form1 || '{"cloudFormId":"x"}'::jsonb, '');
+  if (out ->> 'ok') <> 'true' or (out ->> 'already') = 'true' or (out ->> 'voided') <> 'false' then raise exception 'happy booking not ok: %', out; end if;
   if (out ->> 'com_no') <> 'AYM-0010' then raise exception 'expected seeded comNo AYM-0010, got %', out ->> 'com_no'; end if;
   select s.data into v_data from public.aym_cloud_ledger_snapshots s where s.organization_id = org and s.sync_key = 'book-test';
   if not exists (select 1 from jsonb_array_elements(v_data -> 'moduleRecords') r where r ->> 'id' = 'rec-book-1' and r ->> 'loanComNo' = 'AYM-0010') then
@@ -99,8 +126,14 @@ begin
   if not exists (select 1 from jsonb_array_elements(v_data -> 'entries') e where e ->> 'id' = 'ent-book-1' and e ->> 'voucherNo' = 'AYM-0010') then
     raise exception 'entry not in snapshot with server voucherNo';
   end if;
-  if not exists (select 1 from jsonb_array_elements(v_data -> 'loanForms') f where f ->> 'id' = 'lf-book-1' and f ->> 'status' = 'accepted' and f ->> 'comNo' = 'AYM-0010') then
-    raise exception 'form not accepted in snapshot with server comNo';
+  if not exists (select 1 from jsonb_array_elements(v_data -> 'loanForms') f where f ->> 'id' = 'lf-book-1' and f ->> 'status' = 'accepted' and f ->> 'comNo' = 'AYM-0010' and f ->> 'cloudFormId' = pf1::text) then
+    raise exception 'form not accepted in snapshot with server comNo and canonical cloud ID';
+  end if;
+  if not exists (select 1 from jsonb_array_elements(v_data -> 'moduleRecords') r where r ->> 'id' = 'rec-book-1' and r ->> 'cloudFormId' = pf1::text) then
+    raise exception 'record did not inherit the application ID';
+  end if;
+  if not exists (select 1 from jsonb_array_elements(v_data -> 'entries') e where e ->> 'id' = 'ent-book-1' and e ->> 'cloudFormId' = pf1::text) then
+    raise exception 'entry did not inherit the application ID';
   end if;
   if not exists (select 1 from jsonb_array_elements(v_data -> 'entries') e where e ->> 'id' = 'ent-book-1' and (e ->> 'remarks') like '%AYM-0010%') then
     raise exception 'entry remarks not re-stamped with server comNo';
@@ -116,6 +149,85 @@ begin
   if (select count(*) from jsonb_array_elements(v_data -> 'moduleRecords') r where r ->> 'id' = 'rec-book-1') <> 1 then
     raise exception 'replay duplicated the record';
   end if;
+
+  /* 2b) the application ID, not fresh local IDs, is the replay key. Legacy
+     forms may not have cloud IDs on their records/entries; select the active
+     copy when an older duplicate is voided and mark the unmarked application. */
+  select s.data into v_data from public.aym_cloud_ledger_snapshots s where s.organization_id = org and s.sync_key = 'book-test';
+  v_data := jsonb_set(v_data, '{loanForms}', (v_data -> 'loanForms') || jsonb_build_array(
+    jsonb_build_object('id','legacy-void-form','cloudFormId',pf4::text,'status','accepted','moduleRecordId','legacy-void-rec','entryId','legacy-void-ent','comNo','AYM-0003','acceptedAt','2026-04-01T00:00:00Z','voided',true),
+    jsonb_build_object('id','legacy-active-form','cloudFormId',pf4::text,'status','accepted','moduleRecordId','legacy-active-rec','entryId','legacy-active-ent','comNo','AYM-0003','acceptedAt','2026-04-01T00:01:00Z'),
+    jsonb_build_object('id','only-void-form','cloudFormId',pf5::text,'status','void','moduleRecordId','only-void-rec','entryId','only-void-ent','comNo','AYM-0004','acceptedAt','2026-04-02T00:00:00Z'),
+    jsonb_build_object('id','void-form-only','cloudFormId',pf7::text,'status','void','comNo','AYM-0005'),
+    jsonb_build_object('id','partial-active-form','cloudFormId',pf8::text,'status','accepted','moduleRecordId','partial-active-rec','comNo','AYM-0006')));
+  v_data := jsonb_set(v_data, '{moduleRecords}', (v_data -> 'moduleRecords') || jsonb_build_array(
+    jsonb_build_object('id','legacy-void-rec','loanFormId','legacy-void-form','partyId','p1','amount',10000,'loanComNo','AYM-0003','voided',true,'status','void'),
+    jsonb_build_object('id','legacy-active-rec','loanFormId','legacy-active-form','partyId','p1','amount',10000,'loanComNo','AYM-0003'),
+    jsonb_build_object('id','only-void-rec','loanFormId','only-void-form','partyId','p1','amount',10000,'loanComNo','AYM-0004','status',' Void '),
+    jsonb_build_object('id','partial-active-rec','loanFormId','partial-active-form','partyId','p1','amount',10000,'loanComNo','AYM-0006')));
+  v_data := jsonb_set(v_data, '{entries}', (v_data -> 'entries') || jsonb_build_array(
+    jsonb_build_object('id','legacy-void-ent','loanFormId','legacy-void-form','linkedRecordId','legacy-void-rec','type','expense','amount',10000,'voucherNo','AYM-0003'),
+    jsonb_build_object('id','legacy-active-ent','loanFormId','legacy-active-form','linkedRecordId','legacy-active-rec','type','expense','amount',10000,'voucherNo','AYM-0003'),
+    jsonb_build_object('id','only-void-ent','loanFormId','only-void-form','linkedRecordId','only-void-rec','type','expense','amount',10000,'voucherNo','AYM-0004'),
+    jsonb_build_object('id','partial-active-ent','loanFormId','partial-active-form','linkedRecordId','partial-active-rec','type','expense','amount',10000,'voucherNo','AYM-0006')));
+  update public.aym_cloud_ledger_snapshots set data = v_data where organization_id = org and sync_key = 'book-test';
+  v_counter := pg_temp.aym_test_counter(org);
+  out := public.aym_book_loan(org, 'book-test', pf4, 'AYM-9999',
+    rec1 || '{"id":"retry-rec","loanFormId":"retry-form"}'::jsonb,
+    ent1 || '{"id":"retry-ent","linkedRecordId":"retry-rec","loanFormId":"retry-form"}'::jsonb,
+    form1 || '{"id":"retry-form"}'::jsonb, '');
+  if (out ->> 'already') <> 'true' or (out ->> 'record_id') <> 'legacy-active-rec' or (out ->> 'entry_id') <> 'legacy-active-ent' or (out ->> 'form_id') <> 'legacy-active-form' or (out ->> 'com_no') <> 'AYM-0003' or (out ->> 'voided') <> 'false' then
+    raise exception 'legacy replay did not return the active canonical booking: %', out;
+  end if;
+  if not exists (select 1 from public.aym_party_forms f where f.id = pf4 and f.applied_at is not null and f.applied_entry_id = 'legacy-active-ent') then
+    raise exception 'legacy application was not marked with the canonical entry';
+  end if;
+  out := public.aym_book_loan(org, 'book-test', null, 'AYM-9999',
+    rec1 || '{"id":"retry2-rec","loanFormId":"retry2-form"}'::jsonb,
+    ent1 || '{"id":"retry2-ent","linkedRecordId":"retry2-rec","loanFormId":"retry2-form"}'::jsonb,
+    form1 || jsonb_build_object('id','retry2-form','cloudFormId',pf4::text), '');
+  if (out ->> 'already') <> 'true' or (out ->> 'entry_id') <> 'legacy-active-ent' then raise exception 'cloud ID in form did not prevent a second booking: %', out; end if;
+  out := public.aym_book_loan(org, 'book-test', pf5, 'AYM-9999',
+    rec1 || '{"id":"void-retry-rec","loanFormId":"void-retry-form"}'::jsonb,
+    ent1 || '{"id":"void-retry-ent","linkedRecordId":"void-retry-rec","loanFormId":"void-retry-form"}'::jsonb,
+    form1 || '{"id":"void-retry-form"}'::jsonb, '');
+  if (out ->> 'already') <> 'true' or (out ->> 'voided') <> 'true' or (out ->> 'entry_id') <> 'only-void-ent' then raise exception 'voided application was rebooked: %', out; end if;
+  out := public.aym_book_loan(org, 'book-test', pf5, 'AYM-9999',
+    rec1 || '{"id":"only-void-rec","loanFormId":"only-void-form"}'::jsonb,
+    ent1 || '{"id":"only-void-ent","linkedRecordId":"only-void-rec","loanFormId":"only-void-form"}'::jsonb,
+    form1 || '{"id":"only-void-form"}'::jsonb, '');
+  if (out ->> 'already') <> 'true' or (out ->> 'voided') <> 'true' or (out ->> 'entry_id') <> 'only-void-ent' then raise exception 'same-ID status Void history was not replayed: %', out; end if;
+  out := public.aym_book_loan(org, 'book-test', pf6, 'AYM-9999',
+    rec1 || '{"id":"orphan-retry-rec","loanFormId":"orphan-retry-form"}'::jsonb,
+    ent1 || '{"id":"orphan-retry-ent","linkedRecordId":"orphan-retry-rec","loanFormId":"orphan-retry-form"}'::jsonb,
+    form1 || '{"id":"orphan-retry-form"}'::jsonb, '');
+  if (out ->> 'already') <> 'true' or (out ->> 'snapshot_missing') <> 'true' or (out ->> 'entry_id') <> 'orphan-entry' or (out ->> 'record_id') <> '' then raise exception 'marked application with stale snapshot fabricated IDs: %', out; end if;
+  out := public.aym_book_loan(org, 'book-test', pf7, 'AYM-9999',
+    rec1 || '{"id":"form-only-retry-rec","loanFormId":"form-only-retry-form"}'::jsonb,
+    ent1 || '{"id":"form-only-retry-ent","linkedRecordId":"form-only-retry-rec","loanFormId":"form-only-retry-form"}'::jsonb,
+    form1 || '{"id":"form-only-retry-form"}'::jsonb, '');
+  if (out ->> 'already') <> 'true' or (out ->> 'voided') <> 'true' or (out ->> 'snapshot_missing') <> 'true' or (out ->> 'entry_id') <> '' then raise exception 'Void-only form history was recreated: %', out; end if;
+  out := public.aym_book_loan(org, 'book-test', pf8, 'AYM-9999',
+    rec1 || '{"id":"partial-retry-rec","loanFormId":"partial-retry-form"}'::jsonb,
+    ent1 || '{"id":"partial-retry-ent","linkedRecordId":"partial-retry-rec","loanFormId":"partial-retry-form"}'::jsonb,
+    form1 || '{"id":"partial-retry-form"}'::jsonb, '');
+  if (out ->> 'already') <> 'true' or (out ->> 'voided') <> 'false' or (out ->> 'entry_id') <> 'partial-active-ent' or (out ->> 'record_id') <> 'partial-active-rec' then raise exception 'partial legacy links were not resolved: %', out; end if;
+  select s.data into v_data from public.aym_cloud_ledger_snapshots s where s.organization_id = org and s.sync_key = 'book-test';
+  if exists (select 1 from jsonb_array_elements(v_data -> 'moduleRecords') r where r ->> 'id' in ('retry-rec','retry2-rec','void-retry-rec','orphan-retry-rec','form-only-retry-rec','partial-retry-rec')) then raise exception 'a replay appended a duplicate record'; end if;
+  if exists (select 1 from jsonb_array_elements(v_data -> 'entries') e where e ->> 'id' in ('retry-ent','retry2-ent','void-retry-ent','orphan-retry-ent','form-only-retry-ent','partial-retry-ent')) then raise exception 'a replay appended a duplicate entry'; end if;
+  if (select count(*) from jsonb_array_elements(v_data -> 'entries') e where e ->> 'id' in ('legacy-void-ent','legacy-active-ent','only-void-ent')) <> 1 then raise exception 'voided entries were not physically removed'; end if;
+  if not exists (select 1 from jsonb_array_elements(v_data -> 'entries') e where e ->> 'id' = 'legacy-active-ent') then raise exception 'distinct active legacy entry was deleted'; end if;
+  if exists (select 1 from jsonb_array_elements(v_data -> 'loanForms') f where f ->> 'id' = 'only-void-form') then raise exception 'status-only Void form was retained'; end if;
+  if not exists (select 1 from jsonb_array_elements(v_data -> 'loanTombstones') t where t ->> 'kind'='application' and t ->> 'id'=pf5::text and t ->> 'entryId'='only-void-ent') then raise exception 'deleted application retry ID was not retained'; end if;
+  if exists (select 1 from public.aym_party_forms f where f.id in (pf5,pf7)) then raise exception 'voided cloud application was retained'; end if;
+  if not exists (select 1 from public.aym_party_forms f where f.id=pf4) then raise exception 'shared cloud application for the active legacy loan was deleted'; end if;
+  if pg_temp.aym_test_counter(org) <> v_counter then raise exception 'a replay consumed a comNo'; end if;
+  begin
+    perform public.aym_book_loan(org, 'book-test', pf1, 'AYM-0003', rec1, ent1, form1 || jsonb_build_object('cloudFormId',pf2::text), '');
+    raise exception 'conflicting cloud IDs were accepted';
+  exception when others then
+    if sqlstate <> '22023' then raise; end if;
+  end;
 
   /* 3) slab mismatch refused */
   v_bad := rec1 || '{"id":"rec-book-x","loanFormId":"lf-x","amount":9999}'::jsonb;

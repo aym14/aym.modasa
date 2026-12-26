@@ -48,15 +48,18 @@ check('mergeEntries: newer remote wins per entry', () => {
   assert(merged.length === 1 && merged[0].amount === 2, 'newer remote entry did not win');
 });
 
-check('pruneTombstones honours injected now (90d)', () => {
+check('pruneTombstones keeps permanent IDs regardless of age', () => {
   const now = Date.parse('2026-04-01T00:00:00Z');
   const out = S.pruneTombstones([
     { kind: 'form', id: 'fresh', deletedAt: '2026-03-01T00:00:00Z' },
     { kind: 'form', id: 'old', deletedAt: '2025-12-01T00:00:00Z' },
-    { kind: 'form', id: 'nodate' }
+    { kind: 'form', id: 'nodate' },
+    { kind: 'application', id: '11111111-1111-4111-8111-111111111111', entryId: 'entry-only', payload: 'must-not-survive' }
   ], now);
   const ids = out.map(t => t.id).sort();
-  assert(ids.join(',') === 'fresh,nodate', 'prune kept wrong set: ' + ids.join(','));
+  assert(ids.join(',') === '11111111-1111-4111-8111-111111111111,fresh,nodate,old', 'prune kept wrong set: ' + ids.join(','));
+  assert(out.find(t => t.kind === 'application').entryId === 'entry-only', 'canonical retry ID lost');
+  assert(!out.find(t => t.kind === 'application').payload, 'full linked data leaked into marker');
 });
 
 check('cfgIsNewer: version first, then updatedAt', () => {

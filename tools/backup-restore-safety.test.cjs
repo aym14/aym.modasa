@@ -39,6 +39,16 @@ const resource=require('./local-resource-loader.cjs');const wait=ms=>new Promise
   assert.ok(events.some(x=>x.includes('રીસ્ટોર સંપૂર્ણ સચવાયો નથી')),'storage failure is not reported as success');
   assert.ok(!events.some(x=>x.includes('✅ રિસ્ટોર થયું')));storage.persistAll=originalPersist;shell.showToast=prevToast;
 
+  const cloudId='11111111-1111-4111-8111-111111111111';
+  w.aymLoanTombstone('record','dead-record');w.aymLoanTombstone('application',cloudId,'dead-entry');
+  const staleBackup={...full,entries:[{id:'dead-entry',type:'expense',loanFormId:'dead-form',linkedRecordId:'dead-record',cloudFormId:cloudId},{id:'live-entry',type:'expense',loanFormId:'live-form',linkedRecordId:'live-record'}],loanForms:[{id:'dead-form',moduleRecordId:'dead-record',entryId:'dead-entry',cloudFormId:cloudId},{id:'live-form',moduleRecordId:'live-record',entryId:'live-entry'}],moduleRecords:[{id:'dead-record',loanFormId:'dead-form',expenseEntryId:'dead-entry',cloudFormId:cloudId},{id:'live-record',loanFormId:'live-form',expenseEntryId:'live-entry'}],guarantorChangeForms:[{id:'linked-gc',loanRecordId:'dead-record'},{id:'standalone-gc',status:'withdrawn'}]};
+  cloud.cloudRestore();input.onchange({target:{files:[{}]}});await reader.onload({target:{result:JSON.stringify(staleBackup)}});
+  assert.deepEqual(Array.from(rt.read('entries'),x=>x.id),['live-entry'],'restore must not resurrect a marked linked entry');
+  assert.deepEqual(Array.from(rt.read('loanForms'),x=>x.id),['live-form'],'restore must not resurrect a marked linked form');
+  assert.deepEqual(Array.from(rt.read('moduleRecords'),x=>x.id),['live-record'],'restore must not resurrect a marked linked record');
+  assert.deepEqual(Array.from(rt.read('guarantorChangeForms'),x=>x.id),['standalone-gc'],'restore removes linked GC but preserves standalone withdrawal history');
+  assert.equal(w.aymLoanTombstoneIds('application')[cloudId].entryId,'dead-entry','restore must retain the retry guard');
+
   downloaded=false;let pending;rt.write('currentSession',{role:'admin',userId:'admin'});w.aymBuildLatestBackupObject=()=>new Promise(r=>{pending=r;});
   const backup=cloud.cloudBackup();rt.write('currentSession',{role:'party',userId:'p',partyId:'p1'});pending(full);await backup;assert.equal(downloaded,false,'changed session cannot finish admin download');
   d.createElement=originalCreate;w.FileReader=OriginalReader;
