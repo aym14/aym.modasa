@@ -734,13 +734,18 @@
       if(!response.ok||!Array.isArray(result))throw new Error(result&&result.message||'Could not load applications ('+response.status+').');
       return result;
     };
-    api.decideReviewForm=async function(id,status,note){
+    api.decideReviewForm=async function(id,status,note,expectedUpdatedAt){
       var scope=await api.myReviewScope();if(!scope)throw new Error('Reviewer sign-in required.');
       if(['pending','reviewing','approved','rejected'].indexOf(status)<0)throw new Error('Invalid form status.');
       var state=await partyToken(false);
       var url=state.cfg.url+'/rest/v1/aym_party_forms?id=eq.'+encodeURIComponent(id)+'&organization_id=eq.'+encodeURIComponent(scope.organization_id);
-      var response=await fetch(url,{method:'PATCH',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({status:status,admin_note:String(note||'').slice(0,2000)})});
+      /* same stale-card protection as the Admin path: if the Admin or another
+         reviewer moved this application since the card was drawn, the PATCH
+         matches no row instead of walking the decision back. */
+      if(expectedUpdatedAt)url+='&updated_at=eq.'+encodeURIComponent(expectedUpdatedAt);
+      var response=await fetch(url,{method:'PATCH',headers:{apikey:state.cfg.key,Authorization:'Bearer '+state.auth.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({status:status,admin_note:String(note||'').slice(0,2000)})});
       if(!response.ok){var result=await response.json().catch(function(){return null;});throw new Error(friendly(result&&result.message||('Could not save the decision ('+response.status+').')));}
+      if(expectedUpdatedAt){var saved=await response.json().catch(function(){return null;});if(!Array.isArray(saved)||saved.length!==1)throw new Error('આ અરજી બદલાઈ ગઈ છે — યાદી તાજી કરીને ફરી તપાસો.');}
       try{broadcastChange('review_decision');}catch(e){}
       /* the reviewer's token is enough for the database to prove the caller may decide,
          so the Party's phone rings whether the Admin or a reviewer tapped save */

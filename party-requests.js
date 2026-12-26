@@ -187,7 +187,7 @@
           }
         };
         var resubmitBtn = card.querySelector('[data-resubmit]');
-        if (resubmitBtn) resubmitBtn.onclick = function () { showApplicationForm(f.form_type, d); };
+        if (resubmitBtn) resubmitBtn.onclick = function () { showApplicationForm(f.form_type, f); };
       });
       reqs.forEach(function (r) {
         var card = document.createElement('article'); card.className = 'aympr-card-item';
@@ -215,40 +215,57 @@
       catch (e) { error.textContent = e.message || 'વિનંતી મોકલી શકાઈ નથી.'; send.disabled = false; send.textContent = 'મોકલો'; }
     };
   }
-  function field(id,label,placeholder,type,optional){return '<label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" maxlength="240" '+(optional?'':'required ')+'placeholder="'+esc(placeholder||'')+'">';}
-  async function showApplicationForm(type, previous) {
-    var isLoan=type==='loan_application', title=isLoan?'ઓનલાઇન લોન અરજી':'જામીનદાર ફેરફારની અરજી';
-    var wrap=shell(title),content=wrap.querySelector('.aympr-content'), fields=isLoan
-      ? field('aymfAmount','લોનની માંગેલી રકમ (₹)','ઉદાહરણ: 50000','number')+field('aymfPurpose','લોનનો હેતુ','લોન શા માટે જોઈએ છે?')+field('aymfAddress','સરનામું','તમારું હાલનું સરનામું')+field('aymfMobile','મોબાઇલ નંબર','10 અંકનો નંબર','tel')+field('aymfGuarantor1','જામીનદાર 1નું નામ','પૂર્ણ નામ')+field('aymfGuarantor2','જામીનદાર 2નું નામ (વૈકલ્પિક)','પૂર્ણ નામ','text',true)
-      : field('aymfLoanRef','લોન/ખાતા નંબર અથવા ઓળખ','ઉદાહરણ: લોન નંબર')+field('aymfOldGuarantor','હાલના જામીનદારનું નામ','પૂર્ણ નામ')+field('aymfNewGuarantor','નવા જામીનદારનું નામ','પૂર્ણ નામ')+field('aymfNewMobile','નવા જામીનદારનો મોબાઇલ','10 અંકનો નંબર','tel')+field('aymfNewAddress','નવા જામીનદારનું સરનામું','હાલનું સરનામું')+field('aymfReason','બદલવાનું કારણ','કારણ લખો');
-    content.innerHTML='<p>'+(previous?'તમારી અગાઉની અરજીની વિગતો ભરેલી છે — જે બદલવું હોય તે સુધારીને ફરી મોકલો.':'આ અરજી સુરક્ષિત રીતે એડમિનને મોકલાશે. એડમિનની મંજૂરી પછી જ ફેરફાર અમલમાં આવશે.')+'</p>'+fields+'<label for="aymfNote">વધારાની નોંધ (વૈકલ્પિક)</label><textarea id="aymfNote" maxlength="2000" placeholder="જરૂરી વધારાની માહિતી"></textarea><div class="aympr-error" aria-live="polite"></div>';
-    if (previous) {
-      var setv=function(id,value){var el=wrap.querySelector('#'+id);if(el&&value!==undefined&&value!==null&&value!=='')el.value=value;};
-      if(isLoan){
-        setv('aymfAmount',previous.amount);setv('aymfPurpose',previous.purpose);setv('aymfAddress',previous.address);
-        setv('aymfMobile',previous.mobile);setv('aymfGuarantor1',(previous.guarantors||[])[0]);setv('aymfGuarantor2',(previous.guarantors||[])[1]);
-      }else{
-        setv('aymfLoanRef',previous.loan_reference);setv('aymfOldGuarantor',previous.old_guarantor);
-        setv('aymfNewGuarantor',previous.new_guarantor);setv('aymfNewMobile',previous.new_guarantor_mobile);
-        setv('aymfNewAddress',previous.new_guarantor_address);setv('aymfReason',previous.reason);
-      }
-      setv('aymfNote',previous.note);
+  /* ==================================================================
+     ONLINE FORM — one flow, one editor per kind (clean rebuild)
+     ------------------------------------------------------------------
+     Party tile / menu / resubmit
+       -> secured ledger editor (draft, steps, signature, review card)
+       -> sendPartyForm (offline queue when there is no network)
+       -> AYMPO.submitPartyForm -> aym_submit_party_form
+          (server slab / terms / guarantor-count validation,
+           form number + due date, one-open-application guard)
+       -> Admin / authorised-reviewer inbox -> final decision
+       -> Admin applies to ledger -> applied mark
+       -> Party status screen, trail and push at every move.
+     The old lightweight simple form is removed on purpose: its payload
+     (free amount, no slab, no terms, no signature) can never pass the
+     server's loan validation, so a Party filled it in and was refused at
+     the very end. Resubmit now reopens the same secured editor prefilled
+     from the refused application, which is also how a fresh application
+     is filled — one editor, one payload builder, one submit path.
+     ================================================================== */
+  function openApplicationForResubmit(row) {
+    if (!row || !row.form_type) return false;
+    try { closeModal(); } catch (_) {}
+    if (row.form_type === 'loan_application') {
+      /* the refused application, not a stale draft, is what loads next */
+      try { loanDraftClear(); } catch (_) {}
     }
-    wrap.querySelector('.aympr-actions').insertAdjacentHTML('afterbegin','<button type="button" id="aymfSend">અરજી મોકલો</button>');
-    wrap.querySelector('#aymfSend').onclick=async function(){
-      var send=this,error=wrap.querySelector('.aympr-error');error.textContent='';
-      var val=function(id){var el=wrap.querySelector('#'+id);return el?el.value.trim():'';};
-      var missing=Array.from(wrap.querySelectorAll('[required]')).find(function(el){return !el.value.trim();});
-      if(missing){error.textContent='કૃપા કરીને “'+(missing.previousElementSibling.textContent||'')+'” ભરો.';missing.focus();return;}
-      var payload=isLoan?{amount:Number(val('aymfAmount')),purpose:val('aymfPurpose'),address:val('aymfAddress'),mobile:val('aymfMobile'),guarantors:[val('aymfGuarantor1'),val('aymfGuarantor2')].filter(Boolean),note:val('aymfNote')}
-        :{loan_reference:val('aymfLoanRef'),old_guarantor:val('aymfOldGuarantor'),new_guarantor:val('aymfNewGuarantor'),new_guarantor_mobile:val('aymfNewMobile'),new_guarantor_address:val('aymfNewAddress'),reason:val('aymfReason'),note:val('aymfNote')};
-      if(isLoan&&(!payload.amount||payload.amount<1||payload.amount>100000000)){error.textContent='માન્ય લોન રકમ લખો.';return;}
-      if(!isLoan&&payload.old_guarantor.toLowerCase()===payload.new_guarantor.toLowerCase()){error.textContent='નવા જામીનદારનું નામ અલગ લખો.';return;}
-      send.disabled=true;send.textContent='મોકલાઈ રહ્યું છે…';
-      try{await window.AYMPO.submitPartyForm(type,payload);closeModal();if(typeof window.showToast==='function')window.showToast('✅ અરજી એડમિનને મોકલાઈ.');}
-      catch(e){error.textContent=e.message||'અરજી મોકલી શકાઈ નથી.';send.disabled=false;send.textContent='અરજી મોકલો';}
-    };
+    openApplicationInLedger(row);
+    setTimeout(function () {
+      try {
+        if (window.editingLoanForm) window.editingLoanForm.cloudFormId = '';
+      } catch (_) {}
+      try { refreshPartyFormActions(); } catch (_) {}
+    }, 350);
+    return true;
   }
+
+  /* Compatibility entry point: menu, resubmit button and older callers.
+     With a previous application it reopens that application prefilled in
+     the secured editor; without one it opens a fresh secured form. */
+  async function showApplicationForm(type, previous) {
+    var row = null;
+    if (previous && previous.payload) row = previous;
+    else if (previous && (previous.amount !== undefined || previous.reason !== undefined || previous.loan_reference)) {
+      row = { form_type: type, payload: previous, party_ref: '', party_name: '' };
+    }
+    if (row) { openApplicationForResubmit(row); return; }
+    if (!openCloudTaskForm(type)) {
+      if (typeof window.showToast === 'function') showToast('ઓનલાઇન ફોર્મ માટે Party login જરૂરી છે — પહેલા login કરો.');
+    }
+  }
+
   function showPartyFormMenu(){var wrap=shell('ઓનલાઇન ફોર્મ પસંદ કરો'),content=wrap.querySelector('.aympr-content');content.innerHTML='<p>તમારી અરજી એડમિનની સમીક્ષા માટે મોકલાશે.</p><div class="aympr-actions aympr-actions-start"><button type="button" data-form="loan_application">💰 લોન અરજી</button><button type="button" data-form="guarantor_change">🔁 જામીનદાર ફેરફાર</button></div><div class="aympr-error" aria-live="polite"></div>';content.querySelectorAll('[data-form]').forEach(function(b){b.onclick=function(){showApplicationForm(b.dataset.form);};});}
   // Cloud Party users use their task tiles for secured server-side forms.
   function openCloudTaskForm(type) {
@@ -1317,6 +1334,16 @@
   var FORM_FLOW=(LOAN_CORE&&LOAN_CORE.MOVES)||{};
   function formStatusOptions(status){var list=[status].concat(FORM_FLOW[status]||[]);return list.map(function(s){return '<option value="'+s+'">'+esc(statusLabels[s]||s)+'</option>';}).join('');}
   function formClosed(status){return LOAN_CORE?LOAN_CORE.isFinal(status):(status==='approved'||status==='rejected'||status==='withdrawn');}
+  /* The one transition rule, read from the same MOVES table the selects are
+     built from — so a stale Admin/reviewer card refuses an illegal move here,
+     in Gujarati, before the server has to refuse it in English. A note-only
+     edit (same status) is always allowed, exactly like the database guard. */
+  function canMoveForm(from, to) {
+    if (from === to) return true;
+    if (formClosed(from)) return false;
+    var moves = FORM_FLOW[from] || [];
+    return moves.indexOf(to) >= 0;
+  }
   function loanStageLabel(row){try{return LOAN_CORE&&LOAN_CORE.stageLabel?LOAN_CORE.stageLabel(row):(statusLabels[row&&row.status]||row&&row.status||'');}catch(_){return '';}}
   /* ==================================================================
      v1.2.171 — “અરજી આવી જ નથી” એ વાક્ય હવે ત્યારે જ કહેવાય જ્યારે સર્વર પણ એ જ
@@ -1563,11 +1590,12 @@
       var appliedLine=r.applied_at
         ? '<div class="aympr-meta aympr-applied"><b>✅ લેજરમાં નાખેલી</b> · '+esc(new Date(r.applied_at).toLocaleString('gu-IN'))+'</div>'
         : (r.status==='approved'?'<div class="aympr-meta aympr-approved-pending"><b>⏳ '+(loan?'લેજરમાં નાખવાની બાકી':'મંજૂરીથી જામીન આપમેળે બદલાતા નથી — લેજર ફોર્મમાં ચકાસી લાગુ કરો')+'</b></div>':'');
-      var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+(r.reviewed_at?'<div class="aympr-meta">છેલ્લો નિર્ણય: '+esc(r.reviewed_by_name||'એડમિન')+' · '+esc(new Date(r.reviewed_at).toLocaleString('gu-IN'))+'</div>':'')+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+appliedLine+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ">'+formStatusOptions(r.status)+'</select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions">'+(loan&&r.status==='approved'&&!r.applied_at?'<button type="button" data-apply-loan>⚡ એક ક્લિકમાં લેજરમાં નાખો</button>':'')+'<button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div><div class="aympr-meta">મંજૂર કર્યા પછી “⚡ એક ક્લિકમાં લેજરમાં નાખો” દબાવો — લોન સીધી લેજરમાં ઊઠશે.</div>';
+      var card=document.createElement('article');card.className='aympr-card-item';card.innerHTML='<strong>'+esc(formLabels[r.form_type]||r.form_type)+'</strong><div class="aympr-meta">'+esc(r.party_name)+' · '+esc(r.party_email)+' · '+esc(new Date(r.created_at).toLocaleString('gu-IN'))+'</div>'+(r.reviewed_at?'<div class="aympr-meta">છેલ્લો નિર્ણય: '+esc(r.reviewed_by_name||'એડમિન')+' · '+esc(new Date(r.reviewed_at).toLocaleString('gu-IN'))+'</div>':'')+lines.filter(function(x){return x[1]!==undefined&&x[1]!=='';}).map(function(x){return '<div class="aympr-message"><b>'+esc(x[0])+':</b> '+esc(x[1])+'</div>';}).join('')+appliedLine+'<label>અરજીની સ્થિતિ</label><select aria-label="અરજીની સ્થિતિ">'+formStatusOptions(r.status)+'</select><label>એડમિનની નોંધ</label><textarea maxlength="2000" placeholder="પાર્ટી માટે નોંધ">'+esc(r.admin_note||'')+'</textarea><div class="aympr-error" aria-live="polite"></div><div class="aympr-actions">'+(loan&&r.status==='approved'&&!r.applied_at?'<button type="button" data-apply-loan>⚡ એક ક્લિકમાં લેજરમાં નાખો</button>':'')+(!loan&&r.status==='approved'&&!r.applied_at?'<button type="button" data-apply-gc>જામીનદાર લેજરમાં લાગુ કરો</button>':'')+'<button type="button" data-open-ledger>📄 લેજર ફોર્મમાં ખોલો</button><button type="button" data-save-status>સ્થિતિ સેવ કરો</button></div><div class="aympr-meta">'+(loan?'મંજૂર કર્યા પછી “⚡ એક ક્લિકમાં લેજરમાં નાખો” દબાવો — લોન સીધી લેજરમાં ઊઠશે.':'મંજૂર જામીન ફેરફાર “જામીનદાર લેજરમાં લાગુ કરો” થી લાગુ થશે — ત્યાં સુધી જૂના જામીનદાર જ જવાબદાર છે.')+'</div>';
       var select=card.querySelector('select'),note=card.querySelector('textarea'),error=card.querySelector('.aympr-error'),openLedger=card.querySelector('[data-open-ledger]'),save=card.querySelector('[data-save-status]');select.value=r.status;
       if(formClosed(r.status)){select.disabled=true;note.disabled=true;if(save){save.disabled=true;save.textContent='નિર્ણય પૂરો થયો';}}if(openLedger)openLedger.onclick=function(){closeModal();openApplicationInLedger(r);};
       var applyLoan=card.querySelector('[data-apply-loan]');if(applyLoan)applyLoan.onclick=function(){applyApprovedForm(r,applyLoan,error);};
-      save.onclick=async function(){save.disabled=true;error.textContent='';try{await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value,r.updated_at);error.classList.add('aympr-feedback-success');error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();openLedgerAfterApproval(r,select.value);}catch(e){error.classList.remove('aympr-feedback-success');error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{save.disabled=false;}};content.appendChild(card);}catch(rowError){/* one unreadable application must not empty the whole inbox: the Admin sees
+      var applyGc=card.querySelector('[data-apply-gc]');if(applyGc)applyGc.onclick=function(){applyGuarantorChangeFlow(r,applyGc,error);};
+      save.onclick=async function(){save.disabled=true;error.textContent='';try{if(!canMoveForm(r.status,select.value))throw new Error('આ અરજી પર આ ફેરફાર શક્ય નથી — યાદી તાજી કરીને ફરી જુઓ.');await window.AYMPO.updateAdminPartyForm(r.id,select.value,note.value,r.updated_at);error.classList.add('aympr-feedback-success');error.textContent='સેવ થયું · પાર્ટીને તરત દેખાશે';refreshAdminInboxCount();openLedgerAfterApproval(r,select.value);}catch(e){error.classList.remove('aympr-feedback-success');error.textContent=e.message||'સેવ થઈ શક્યું નહીં.';}finally{if(!formClosed(r.status))save.disabled=false;}};content.appendChild(card);}catch(rowError){/* one unreadable application must not empty the whole inbox: the Admin sees
    which one failed and can still decide the rest */var failed=document.createElement('article');failed.className='aympr-card-item';failed.textContent='આ અરજી વાંચી શકાઈ નહીં — '+(rowError&&rowError.message||'અજાણી ભૂલ')+' · '+(r&&r.form_type||'')+' · '+String((r&&r.id)||'').slice(0,8);content.appendChild(failed);}});
     }catch(e){content.textContent=e.message||'અરજીઓ લાવી શકાઈ નથી. Supabase migration અને Admin જોડાણ તપાસો.';}
   }
@@ -1705,6 +1733,25 @@
      ledger entry is accepted. So the approval itself opens the prefilled form —
      the Admin never has to walk to a second menu and find the same application
      again. */
+  /* The ONE way a guarantor change reaches the ledger, whoever starts it
+     (approval auto-apply or the card button): one server transaction rewrites
+     the ledger guarantors and marks the form applied. The old guarantor stays
+     responsible until this succeeds. */
+  async function applyGuarantorChangeFlow(row, btn, errorEl) {
+    var label = 'જામીનદાર લેજરમાં લાગુ કરો';
+    if (btn) { btn.disabled = true; btn.textContent = 'લાગુ થઈ રહ્યું છે…'; }
+    try {
+      if (!window.AYMPO || typeof window.AYMPO.applyGuarantorChange !== 'function') throw new Error('જામીનદાર લાગુ કરવાનું સાધન તૈયાર નથી — પેજ ફરી ખોલો.');
+      await window.AYMPO.applyGuarantorChange(row.id);
+      if (typeof window.showToast === 'function') window.showToast('✅ જામીનદાર લેજરમાં લાગુ થયા — પાર્ટીને દેખાશે');
+      try { refreshOpenAdminScreen(); } catch (_) {}
+    } catch (err) {
+      if (errorEl) { errorEl.classList.remove('aympr-feedback-success'); errorEl.textContent = (err && err.message) || 'જામીનદાર લાગુ થયા નહીં — ફરી પ્રયત્ન કરો'; }
+      if (typeof window.showToast === 'function') window.showToast('⚠️ ' + ((err && err.message) || 'જામીનદાર લાગુ ન થયા — ફરી પ્રયત્ન કરો'));
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+    }
+  }
+
   /* Approving an application is the whole job now: the ledger books the loan in
      the same tap and the cloud row is marked, so nothing is typed twice. If the
      ledger cannot book it (no matching slab, or the ledger is not open yet) the
@@ -1714,18 +1761,7 @@
        one server transaction rewrites the ledger guarantors and marks the
        form (loan applications keep the booking path below). */
     if (row && row.form_type === 'guarantor_change' && status === 'approved') {
-      setTimeout(function () {
-        var applyCall = (window.AYMPO && typeof window.AYMPO.applyGuarantorChange === 'function')
-          ? window.AYMPO.applyGuarantorChange(row.id)
-          : Promise.reject(new Error('જામીનદાર લાગુ કરવાનું સાધન તૈયાર નથી — પેજ ફરી ખોલો.'));
-        Promise.resolve(applyCall).then(function () {
-          if (typeof window.showToast === 'function') window.showToast('✅ જામીનદાર લેજરમાં લાગુ થયા — પાર્ટીને દેખાશે');
-          try { refreshOpenAdminScreen(); } catch (_) {}
-        }).catch(function (err) {
-          if (typeof window.showToast === 'function') window.showToast('⚠️ ' + ((err && err.message) || 'જામીનદાર લાગુ ન થયા — ફરી પ્રયત્ન કરો'));
-          try { refreshOpenAdminScreen(); } catch (_) {}
-        });
-      }, 150);
+      setTimeout(function () { applyGuarantorChangeFlow(row); }, 150);
       return;
     }
     if (!row || row.form_type !== 'loan_application' || status !== 'approved') return;
@@ -2078,7 +2114,8 @@
           save.onclick = async function () {
             save.disabled = true; msg.textContent = '';
             try {
-              await window.AYMPO.decideReviewForm(r.id, select.value, note.value);
+              if (!canMoveForm(r.status, select.value)) throw new Error('આ અરજી પર આ ફેરફાર શક્ય નથી — યાદી તાજી કરીને ફરી જુઓ.');
+              await window.AYMPO.decideReviewForm(r.id, select.value, note.value, r.updated_at);
               msg.classList.add('aympr-feedback-success');
               msg.textContent = 'સેવ થયું · પાર્ટીને તરત દેખાશે';
               /* the header of the card carries the status, so it is re-read rather
@@ -2087,7 +2124,7 @@
             } catch (error) {
               msg.classList.remove('aympr-feedback-success');
               msg.textContent = (error && error.message) || 'નિર્ણય સેવ થયો નથી.';
-            } finally { save.disabled = false; }
+            } finally { if (!formClosed(r.status)) save.disabled = false; }
           };
           content.appendChild(card);
         } catch (rowError) { /* one unreadable row must not empty the list */ }

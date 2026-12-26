@@ -153,14 +153,31 @@ check('the Party can withdraw and can send a refused application again', () => {
   assert(/api\.withdrawPartyForm=async function\(formId\)/.test(cloud), 'party-cloud has no withdrawPartyForm');
   assert(/p_form_id:formId/.test(cloud), 'the application id is not sent');
   assert(/data-withdraw/.test(requests) && /withdrawPartyForm\(f\.id\)/.test(requests), 'the card has no withdraw button');
-  assert(/data-resubmit/.test(requests) && /showApplicationForm\(f\.form_type, d\)/.test(requests),
+  assert(/data-resubmit/.test(requests) && /showApplicationForm\(f\.form_type, f\)/.test(requests),
     'a refused application cannot be sent again');
   const form = requests.slice(requests.indexOf('async function showApplicationForm(type, previous)'),
     requests.indexOf('function showPartyFormMenu'));
-  assert(/if \(previous\)/.test(form), 'the form ignores the refused application it was given');
-  assert(/setv\('aymfAmount',previous\.amount\)/.test(form), 'a loan is not filled back in');
-  assert(/setv\('aymfReason',previous\.reason\)/.test(form), 'a guarantor change is not filled back in');
-  return 'withdraw + resubmit';
+  assert(/openApplicationForResubmit\(row\)/.test(form), 'the entry point ignores the refused application it was given');
+  assert(/function openApplicationForResubmit\(row\) \{[\s\S]*?openApplicationInLedger\(row\)/.test(requests),
+    'a refused application is not reopened prefilled in the secured editor');
+  assert(!/aymfAmount/.test(requests), 'the old simple form (its payload could never pass server loan validation) is still here');
+  return 'withdraw + resubmit in the secured editor';
+});
+
+check('one editor, one decision guard, one apply road (clean rebuild)', () => {
+  assert(/function canMoveForm\(from, to\)/.test(requests), 'no single client transition guard');
+  assert((requests.match(/canMoveForm\(r\.status,\s*select\.value\)/g) || []).length >= 2,
+    'admin and reviewer saves do not both use the guard');
+  assert(/decideReviewForm\(r\.id, select\.value, note\.value, r\.updated_at\)/.test(requests),
+    'the reviewer save does not send the stale-card stamp');
+  const reviewer = cloud.slice(cloud.indexOf('api.decideReviewForm='), cloud.indexOf('\n    };', cloud.indexOf('api.decideReviewForm=')));
+  assert(/expectedUpdatedAt/.test(reviewer) && /updated_at=eq\./.test(reviewer),
+    'the reviewer decision has no stale-card protection');
+  assert(/async function applyGuarantorChangeFlow\(row, btn, errorEl\)/.test(requests), 'no single guarantor-apply flow');
+  assert(/data-apply-gc/.test(requests), 'the admin card has no guarantor-apply button');
+  const afterApprove = requests.slice(requests.indexOf('function openLedgerAfterApproval(row, status)'), requests.indexOf('async function applyApprovedForm(row, btn, errorEl)'));
+  assert(/applyGuarantorChangeFlow\(row\)/.test(afterApprove), 'approval does not apply a guarantor change through the one flow');
+  return 'one editor · one guard · one apply road';
 });
 
 check('a decision cannot be walked back from a stale card', () => {
