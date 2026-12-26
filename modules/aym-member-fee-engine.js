@@ -31,6 +31,13 @@
       'અધૂરું': 'Partial',
       'એડવાન્સ': 'Advance',
       'લાગુ નહીં': 'N/A',
+      'લેવામાં ન આવ્યું': 'Not collected',
+      'લેવાયું નહીં': 'N/C',
+      'આ મહિનો લેવામાં ન આવ્યો તરીકે નોંધો': 'Mark this month as not collected',
+      'આ મહિનો સામાન્ય રાખો': 'Keep this month normal',
+      'કારણ (વૈકલ્પિક)': 'Reason (optional)',
+      'લેવામાં ન આવેલા મહિના': 'Not-collected months',
+      'આ મહિનો લેવામાં ન આવ્યો — નોંધ છે, જમા નથી, બાકી નથી': 'This month was not collected — recorded, not deposited, not due',
       'આગળનો': 'Upcoming',
       'ચાલુ': 'Now',
       'આ વર્ષ': 'This year',
@@ -71,6 +78,11 @@
       'અધૂરું': 'आंशिक',
       'એડવાન્સ': 'एडवांस',
       'લાગુ નહીં': 'लागू नहीं',
+      'લેવામાં ન આવ્યું': 'नहीं ली गई',
+      'લેવાયું નહીં': 'एन/सी',
+      'આ મહિનો લેવામાં ન આવ્યો તરીકે નોંધો': 'इस महीने को नहीं ली गई के रूप में नोट करें',
+      'આ મહિનો સામાન્ય રાખો': 'इस महीने को सामान्य रखें',
+      'કારણ (વૈકલ્પિક)': 'कारण (वैकल्पिक)',
       'આગળનો': 'आगामी',
       'ચાલુ': 'चालू',
       'આ વર્ષ': 'इस वर्ष',
@@ -306,13 +318,60 @@
     return new Date().getFullYear() + '-01';
   }
 
+  /* ---------- Not-Collected (લેવામાં ન આવેલા) months — Rule 3 & 5 ----------
+     A month marked "not collected" is recorded (with its expected fee) but the
+     fee is NOT deposited and the month is NOT shown as due/outstanding.
+     Stored on the party as: party.feeExemptMonths = [{ month:'YYYY-MM', reason:'' }] */
+  function getExemptMonths(party) {
+    var raw = party && Array.isArray(party.feeExemptMonths) ? party.feeExemptMonths : [];
+    var map = Object.create(null);
+    raw.forEach(function (it) {
+      var ym, reason = '';
+      if (typeof it === 'string') { ym = it; }
+      else if (it && typeof it === 'object') { ym = it.month; reason = String(it.reason || ''); }
+      if (isValidYM(ym)) map[ym] = reason;
+    });
+    return Object.keys(map).sort().map(function (ym) { return { month: ym, reason: map[ym] }; });
+  }
+
+  function getExemptSet(party) {
+    var set = Object.create(null);
+    getExemptMonths(party).forEach(function (it) { set[it.month] = true; });
+    return set;
+  }
+
+  function isExemptMonth(party, ym) {
+    return !!(party && isValidYM(ym) && getExemptSet(party)[ym]);
+  }
+
+  /* Mark (mark=true) or unmark (mark=false) a month as not-collected on the party.
+     Caller is responsible for persistAll() + re-render. Returns true on change. */
+  function setExemptMonth(party, ym, mark, reason) {
+    if (!party || !isValidYM(ym)) return false;
+    var list = getExemptMonths(party);
+    var found = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].month === ym) { found = list[i]; break; } }
+    if (mark) {
+      var cleanReason = String(reason || '').trim();
+      if (found) found.reason = cleanReason || found.reason;
+      else list.push({ month: ym, reason: cleanReason });
+      list.sort(function (a, b) { return a.month.localeCompare(b.month); });
+      party.feeExemptMonths = list;
+    } else {
+      if (!found) return false;
+      party.feeExemptMonths = list.filter(function (it) { return it.month !== ym; });
+      if (!party.feeExemptMonths.length) delete party.feeExemptMonths;
+    }
+    return true;
+  }
+
   /**
    * Core Allocation Rule:
    * 1) Current entry month first (if unpaid/partial)
    * 2) Oldest unpaid/partial months from startMonth up to entryMonth - 1
    * 3) Advance months from entryMonth + 1 onwards
    */
-  function autoAllocatePayment(amount, entryMonth, startMonth, paidByMonth, rateFn) {
+  function autoAllocatePayment(amount, entryMonth, startMonth, paidByMonth, rateFn, exemptSet) {
     var remaining = round2(amount);
     if (!(remaining > 0) || !isValidYM(entryMonth)) return [];
     var startInt = isValidYM(startMonth) ? ymToInt(startMonth) : ymToInt(entryMonth);
@@ -321,6 +380,7 @@
 
     function allocateTo(ym) {
       if (remaining <= 0) return;
+      if (exemptSet && exemptSet[ym]) return; // not-collected month: fee is NOT deposited here
       var rate = round2(rateFn(ym));
       var already = round2((paidByMonth[ym] || 0) + (allocMap[ym] || 0));
       var need = round2(Math.max(0, rate - already));
@@ -352,9 +412,9 @@
     });
   }
 
-  function allocateToSelectedMonths(amount, selectedMonths, paidByMonth, rateFn) {
+  function allocateToSelectedMonths(amount, selectedMonths, paidByMonth, rateFn, exemptSet) {
     var remaining = round2(amount);
-    var months = (selectedMonths || []).filter(isValidYM);
+    var months = (selectedMonths || []).filter(function (ym) { return isValidYM(ym) && !(exemptSet && exemptSet[ym]); });
     if (!(remaining > 0) || !months.length) return [];
     var allocMap = Object.create(null);
 
@@ -407,6 +467,10 @@
 
     var startMonth = getPartyStartMonth(party, feeEntries);
     var rateFn = function (ym) { return getRateForMonth(ym, party, cfg); };
+    var exemptList = getExemptMonths(party);
+    var exemptByMonth = Object.create(null);
+    var exemptSet = Object.create(null);
+    exemptList.forEach(function (it) { exemptByMonth[it.month] = it.reason; exemptSet[it.month] = true; });
     var paidByMonth = Object.create(null);
     var entriesByMonth = Object.create(null);
 
@@ -416,9 +480,9 @@
       var entryMonth = isValidYM(String(e.date || '').slice(0, 7)) ? String(e.date).slice(0, 7) : asOf;
       var allocs = (Array.isArray(e.feeAllocations) && e.feeAllocations.length)
         ? e.feeAllocations
-        : autoAllocatePayment(amt, entryMonth, startMonth, paidByMonth, rateFn);
+        : autoAllocatePayment(amt, entryMonth, startMonth, paidByMonth, rateFn, exemptSet);
       allocs.forEach(function (a) {
-        if (a && isValidYM(a.month) && Number(a.amount) > 0) {
+        if (a && isValidYM(a.month) && Number(a.amount) > 0 && !exemptSet[a.month]) {
           var aAmt = round2(a.amount);
           paidByMonth[a.month] = round2((paidByMonth[a.month] || 0) + aAmt);
           if (!entriesByMonth[a.month]) entriesByMonth[a.month] = [];
@@ -437,6 +501,7 @@
     var startInt = ymToInt(startMonth);
     var asOfInt = ymToInt(asOf);
     var dueMonths = [];
+    var notCollectedMonths = [];
     var totalDue = 0;
     var totalPaid = 0;
     Object.keys(paidByMonth).forEach(function (ym) { totalPaid = round2(totalPaid + paidByMonth[ym]); });
@@ -445,6 +510,11 @@
       var ym = intToYM(m);
       var rate = round2(rateFn(ym));
       var paid = round2(paidByMonth[ym] || 0);
+      if (exemptSet[ym]) {
+        // Rule 5: recorded as not-collected, but NOT shown as due/outstanding
+        notCollectedMonths.push({ month: ym, rate: rate, paid: paid, reason: exemptByMonth[ym] || '' });
+        continue;
+      }
       var due = round2(Math.max(0, rate - paid));
       if (due > 0) {
         dueMonths.push({ month: ym, rate: rate, paid: paid, due: due, partial: paid > 0 });
@@ -469,6 +539,9 @@
       entriesByMonth: entriesByMonth,
       dueMonths: dueMonths,
       advanceMonths: advanceMonths,
+      notCollectedMonths: notCollectedMonths,
+      exemptByMonth: exemptByMonth,
+      exemptSet: exemptSet,
       totalDue: totalDue,
       totalPaid: totalPaid,
       rateFn: rateFn
@@ -545,7 +618,7 @@
     var ctx = getCurrentEntryContext();
     if (!ctx || !ctx.partyId || !(ctx.feeRow.amount > 0)) return [];
     var ledger = computePartyFeeLedger(ctx.partyId, { asOfMonth: ctx.entryMonth, excludeEntryId: ctx.editId });
-    var allocs = autoAllocatePayment(ctx.feeRow.amount, ctx.entryMonth, ledger.startMonth, ledger.paidByMonth, ledger.rateFn);
+    var allocs = autoAllocatePayment(ctx.feeRow.amount, ctx.entryMonth, ledger.startMonth, ledger.paidByMonth, ledger.rateFn, ledger.exemptSet);
     return allocs.map(function (a) { return a.month; });
   }
 
@@ -574,18 +647,19 @@
 
     var ledger = computePartyFeeLedger(ctx.partyId, { asOfMonth: ctx.entryMonth, excludeEntryId: ctx.editId });
     var autoAllocs = ctx.feeRow.amount > 0
-      ? autoAllocatePayment(ctx.feeRow.amount, ctx.entryMonth, ledger.startMonth, ledger.paidByMonth, ledger.rateFn)
+      ? autoAllocatePayment(ctx.feeRow.amount, ctx.entryMonth, ledger.startMonth, ledger.paidByMonth, ledger.rateFn, ledger.exemptSet)
       : [];
     var activeAllocs = Array.isArray(uiState.manualMonths)
-      ? allocateToSelectedMonths(ctx.feeRow.amount, uiState.manualMonths, ledger.paidByMonth, ledger.rateFn)
+      ? allocateToSelectedMonths(ctx.feeRow.amount, uiState.manualMonths, ledger.paidByMonth, ledger.rateFn, ledger.exemptSet)
       : autoAllocs;
     var selectedSet = Object.create(null);
     activeAllocs.forEach(function (a) { selectedSet[a.month] = a.amount; });
 
     // Candidate months: all due months up to entryMonth + entryMonth + next 3 advance months
+    // Not-collected (exempt) months are excluded — fee is not deposited there (Rule 3 & 5)
     var candMap = Object.create(null);
-    ledger.dueMonths.forEach(function (d) { candMap[d.month] = d; });
-    if (!candMap[ctx.entryMonth]) {
+    ledger.dueMonths.forEach(function (d) { if (!ledger.exemptSet[d.month]) candMap[d.month] = d; });
+    if (!candMap[ctx.entryMonth] && !ledger.exemptSet[ctx.entryMonth]) {
       var curRate = ledger.rateFn(ctx.entryMonth);
       var curPaid = ledger.paidByMonth[ctx.entryMonth] || 0;
       candMap[ctx.entryMonth] = { month: ctx.entryMonth, rate: curRate, paid: curPaid, due: round2(Math.max(0, curRate - curPaid)), partial: curPaid > 0 && curPaid < curRate };
@@ -593,14 +667,14 @@
     var entryInt = ymToInt(ctx.entryMonth);
     for (var k = 1; k <= 3; k++) {
       var advYM = intToYM(entryInt + k);
-      if (!candMap[advYM]) {
+      if (!candMap[advYM] && !ledger.exemptSet[advYM]) {
         var ar = ledger.rateFn(advYM);
         var ap = ledger.paidByMonth[advYM] || 0;
         candMap[advYM] = { month: advYM, rate: ar, paid: ap, due: round2(Math.max(0, ar - ap)), partial: false, isAdv: true };
       }
     }
     activeAllocs.forEach(function (a) {
-      if (!candMap[a.month]) {
+      if (!candMap[a.month] && !ledger.exemptSet[a.month]) {
         var rr = ledger.rateFn(a.month);
         candMap[a.month] = { month: a.month, rate: rr, paid: ledger.paidByMonth[a.month] || 0, due: rr, isAdv: a.month > ctx.entryMonth };
       }
@@ -616,6 +690,10 @@
       var sub = selectedSet[c.month] ? (' · ' + fmtAmtLocal(selectedSet[c.month])) : (c.due > 0 ? (' (બાકી ' + fmtAmtLocal(c.due) + ')') : ' (જમા)');
       return '<button type="button" class="' + cls + '" data-ym="' + escHtml(c.month) + '">' + escHtml(fmtYM(c.month) + sub) + '</button>';
     }).join('');
+    // Show not-collected months as disabled chips so the admin sees they are recorded but not deposited
+    var ncChipsHtml = (ledger.notCollectedMonths || []).map(function (nc) {
+      return '<span class="aym-mf-chip is-nc" aria-disabled="true">' + escHtml(fmtYM(nc.month) + ' (' + mfT('લેવાયું નહીં') + ' ' + fmtAmtLocal(nc.rate) + ')') + '</span>';
+    }).join('');
 
     var previewHtml = activeAllocs.length
       ? '<b>વહેંચણી (' + (Array.isArray(uiState.manualMonths) ? 'મેન્યુઅલ' : 'ઓટોમેટિક') + '):</b> ' +
@@ -628,7 +706,7 @@
         '<span class="aym-mf-rate-badge">માસિક ફી: ' + fmtAmtLocal(ledger.currentRate) + ' · હાલ બાકી: ' + fmtAmtLocal(ledger.totalDue) + '</span>' +
       '</div>' +
       '<div class="aym-mf-allocation-note">ચાલુ મહિનો પહેલા, પછી સૌથી જૂના બાકી મહિનામાં જમા થશે. જરૂર હોય તો નીચેના મહિના પર ક્લિક કરીને બદલી શકો:</div>' +
-      '<div class="aym-mf-chips">' + chipsHtml + '</div>' +
+      '<div class="aym-mf-chips">' + chipsHtml + ncChipsHtml + '</div>' +
       '<div class="aym-mf-preview">' + previewHtml + '</div>' +
       (Array.isArray(uiState.manualMonths) ? '<div class="aym-mf-actions"><button type="button" class="aym-mf-btn" data-mf-action="reset-auto">ઓટોમેટિક વહેંચણી પર પાછા જાઓ</button></div>' : '');
   }
@@ -641,8 +719,8 @@
     var entryMonth = isValidYM(String(entryObj.date || '').slice(0, 7)) ? String(entryObj.date).slice(0, 7) : currentYM();
     var ledger = computePartyFeeLedger(partyId, { asOfMonth: entryMonth, excludeEntryId: isEdit ? entryObj.id : null });
     var allocs = Array.isArray(uiState.manualMonths) && uiState.manualMonths.length
-      ? allocateToSelectedMonths(amt, uiState.manualMonths, ledger.paidByMonth, ledger.rateFn)
-      : autoAllocatePayment(amt, entryMonth, ledger.startMonth, ledger.paidByMonth, ledger.rateFn);
+      ? allocateToSelectedMonths(amt, uiState.manualMonths, ledger.paidByMonth, ledger.rateFn, ledger.exemptSet)
+      : autoAllocatePayment(amt, entryMonth, ledger.startMonth, ledger.paidByMonth, ledger.rateFn, ledger.exemptSet);
     entryObj.feeAllocations = allocs;
     uiState.manualMonths = null;
     uiState.lastContextKey = '';
@@ -704,7 +782,7 @@
       : '';
 
     var gridCells = '';
-    var cntPaid = 0, cntDue = 0, cntPartial = 0, cntAdv = 0, cntNa = 0;
+    var cntPaid = 0, cntDue = 0, cntPartial = 0, cntAdv = 0, cntNa = 0, cntNc = 0;
     var yrApplicable = 0, yrExpected = 0, yrPaidFullAmt = 0, yrPaidPartialAmt = 0, yrDueAmt = 0;
     var selectedInfo = null;
 
@@ -714,9 +792,14 @@
       var rate = round2(ledger.rateFn(ym));
       var paid = round2(ledger.paidByMonth[ym] || 0);
       var due = 0;
+      var isNc = !!(ledger.exemptSet && ledger.exemptSet[ym]);
       var st = 'st-na', icon = '', amtText = '—', stLabel = mfT('લાગુ નહીં');
       if (ym < ledger.startMonth) {
         st = 'st-na'; amtText = mfT('લાગુ નહીં'); stLabel = amtText; cntNa += 1;
+      } else if (isNc) {
+        // Rule 3 & 5: recorded as not-collected — NOT deposited, NOT due
+        st = 'st-nc'; icon = '∅'; stLabel = mfT('લેવામાં ન આવ્યું'); amtText = mfT('લેવાયું નહીં') + ' ' + fmtAmtLocal(rate);
+        cntNc += 1;
       } else if (ym > ledger.asOfMonth) {
         if (paid > 0) {
           st = 'st-adv'; icon = '↑'; amtText = fmtAmtLocal(paid); stLabel = mfT('એડવાન્સ'); cntAdv += 1;
@@ -746,7 +829,7 @@
       var isCurrent = ym === ledger.asOfMonth;
       var isSel = ym === selectedYm;
       if (isSel) {
-        selectedInfo = { ym: ym, st: st, stLabel: stLabel, rate: rate, paid: paid, due: due };
+        selectedInfo = { ym: ym, st: st, stLabel: stLabel, rate: rate, paid: paid, due: due, isNc: isNc, reason: (ledger.exemptByMonth && ledger.exemptByMonth[ym]) || '' };
       }
       var cellCls = 'aym-mf-cell ' + st + (isCurrent ? ' is-current' : '') + (isSel ? ' is-selected' : '');
       gridCells += '<button type="button" class="' + cellCls + '" data-mf-month="' + escHtml(ym) + '" data-mf-scope="' + escHtml(scope) + '" data-mf-party="' + escHtml(ledger.partyId || '') + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" title="' + escHtml(fmtYM(ym) + ' — ' + stLabel) + '">' +
@@ -763,20 +846,40 @@
     var progressCaption = yrApplicable > 0
       ? '<span><b>' + cntPaid + '/' + yrApplicable + '</b> ' + escHtml(mfT('જમા')) + ' (' + totalPct + '%)</span>' +
         '<span>· ' + escHtml(mfT('જમા')) + ': <b>' + fmtAmtLocal(yrTotalCollected) + '</b></span>' +
-        '<span>· ' + escHtml(mfT('બાકી')) + ': <b class="aym-mf-annual-balance ' + (yrDueAmt > 0 ? 'is-due' : 'is-clear') + '">' + fmtAmtLocal(yrDueAmt) + '</b></span>'
-      : (cntAdv > 0
-          ? '<span><b>' + cntAdv + '</b> ' + escHtml(mfT('મહિના એડવાન્સ જમા')) + '</span>'
-          : '<span>' + escHtml(mfT('આ વર્ષ માટે કોઈ બાકી મહિનો નથી')) + '</span>');
+        '<span>· ' + escHtml(mfT('બાકી')) + ': <b class="aym-mf-annual-balance ' + (yrDueAmt > 0 ? 'is-due' : 'is-clear') + '">' + fmtAmtLocal(yrDueAmt) + '</b></span>' +
+        (cntNc > 0 ? '<span>· ' + escHtml(mfT('લેવામાં ન આવેલા મહિના')) + ': <b>' + cntNc + '</b></span>' : '')
+      : (cntNc > 0
+          ? '<span><b>' + cntNc + '</b> ' + escHtml(mfT('લેવામાં ન આવેલા મહિના')) + '</span>'
+          : (cntAdv > 0
+              ? '<span><b>' + cntAdv + '</b> ' + escHtml(mfT('મહિના એડવાન્સ જમા')) + '</span>'
+              : '<span>' + escHtml(mfT('આ વર્ષ માટે કોઈ બાકી મહિનો નથી')) + '</span>'));
 
     var detailHtml = '';
     if (selectedInfo) {
       var mEntries = (ledger.entriesByMonth && ledger.entriesByMonth[selectedInfo.ym]) ? ledger.entriesByMonth[selectedInfo.ym] : [];
-      var entriesListHtml = mEntries.length
-        ? '<div class="aym-mf-detail-list">' + mEntries.map(function (en) {
+      var entriesListHtml = '';
+      if (selectedInfo.isNc) {
+        var ncNote = mfT('આ મહિનો લેવામાં ન આવ્યો — નોંધ છે, જમા નથી, બાકી નથી');
+        if (selectedInfo.reason) ncNote += ' · ' + mfT('કારણ (વૈકલ્પિક)').replace(' (વૈકલ્પિક)', '') + ': ' + selectedInfo.reason;
+        entriesListHtml = '<div class="aym-mf-detail-list"><div>∅ ' + escHtml(ncNote) + '</div></div>';
+      } else if (mEntries.length) {
+        entriesListHtml = '<div class="aym-mf-detail-list">' + mEntries.map(function (en) {
             var meta = [fmtDateShort(en.date), en.voucherNo ? ('#' + en.voucherNo) : '', en.description || mfT('સભ્ય ફી')].filter(Boolean).join(' · ');
             return '<div>✓ ' + escHtml(meta) + ' — <b>' + fmtAmtLocal(en.amount) + '</b></div>';
-          }).join('') + '</div>'
-        : (selectedInfo.st === 'st-due' ? '<div class="aym-mf-detail-list">' + escHtml(mfT('આ મહિનાની કોઈ ચુકવણી નોંધાયેલી નથી.')) + '</div>' : '');
+          }).join('') + '</div>';
+      } else if (selectedInfo.st === 'st-due') {
+        entriesListHtml = '<div class="aym-mf-detail-list">' + escHtml(mfT('આ મહિનાની કોઈ ચુકવણી નોંધાયેલી નથી.')) + '</div>';
+      }
+      // Admin-only: mark/unmark this month as not-collected (Rule 3 & 5).
+      // A paid month cannot be marked — its deposit must stay intact.
+      var ncToggleHtml = '';
+      if (opts.allowEdit && selectedInfo.ym >= ledger.startMonth && selectedInfo.ym <= ledger.asOfMonth) {
+        if (selectedInfo.isNc) {
+          ncToggleHtml = '<div class="aym-mf-detail-actions"><button type="button" class="aym-mf-btn" data-mf-action="toggle-not-collected" data-mf-party="' + escHtml(ledger.partyId || '') + '" data-mf-month="' + escHtml(selectedInfo.ym) + '" data-mf-exempt="0">' + escHtml(mfT('આ મહિનો સામાન્ય રાખો')) + '</button></div>';
+        } else if (!(selectedInfo.paid > 0)) {
+          ncToggleHtml = '<div class="aym-mf-detail-actions"><button type="button" class="aym-mf-btn" data-mf-action="toggle-not-collected" data-mf-party="' + escHtml(ledger.partyId || '') + '" data-mf-month="' + escHtml(selectedInfo.ym) + '" data-mf-exempt="1">' + escHtml(mfT('આ મહિનો લેવામાં ન આવ્યો તરીકે નોંધો')) + '</button></div>';
+        }
+      }
       detailHtml = '<div class="aym-mf-detail ' + selectedInfo.st + '" role="status">' +
         '<div class="aym-mf-detail-top"><b>' + escHtml(fmtYM(selectedInfo.ym)) + ' · ' + escHtml(selectedInfo.stLabel) + '</b>' +
           '<button type="button" class="aym-mf-detail-close" data-mf-action="close-detail" data-mf-scope="' + escHtml(scope) + '" data-mf-party="' + escHtml(ledger.partyId || '') + '" aria-label="' + escHtml(mfT('વિગત બંધ કરો')) + '">×</button>' +
@@ -787,6 +890,7 @@
           (selectedInfo.due > 0 ? '<span>' + escHtml(mfT('બાકી')) + ': <b class="aym-mf-selected-due">' + fmtAmtLocal(selectedInfo.due) + '</b></span>' : '') +
         '</div>' +
         entriesListHtml +
+        ncToggleHtml +
       '</div>';
     }
 
@@ -838,6 +942,7 @@
             '<span class="aym-mf-lg-item"><span class="aym-mf-dot due"></span>' + escHtml(mfT('બાકી')) + ' (' + cntDue + ')</span>' +
             '<span class="aym-mf-lg-item"><span class="aym-mf-dot partial"></span>' + escHtml(mfT('અધૂરું')) + ' (' + cntPartial + ')</span>' +
             '<span class="aym-mf-lg-item"><span class="aym-mf-dot adv"></span>' + escHtml(mfT('એડવાન્સ')) + ' (' + cntAdv + ')</span>' +
+            (cntNc > 0 ? '<span class="aym-mf-lg-item"><span class="aym-mf-dot nc"></span>' + escHtml(mfT('લેવામાં ન આવ્યું')) + ' (' + cntNc + ')</span>' : '') +
             (cntNa > 0 ? '<span class="aym-mf-lg-item"><span class="aym-mf-dot na"></span>' + escHtml(mfT('લાગુ નહીં')) + ' (' + cntNa + ')</span>' : '') +
           '</div>' +
           '<span class="aym-mf-hint">' + escHtml(mfT('વિગત જોવા મહિના પર ક્લિક કરો')) + '</span>' +
@@ -981,6 +1086,35 @@
       rerenderScope(cSc, customRerender);
       return true;
     }
+    var ncBtn = ev.target.closest('[data-mf-action="toggle-not-collected"]');
+    if (ncBtn) {
+      var ncPid = ncBtn.dataset.mfParty || '';
+      var ncYm = ncBtn.dataset.mfMonth || '';
+      var ncMark = ncBtn.dataset.mfExempt === '1';
+      var ncParty = (typeof parties !== 'undefined' ? parties : []).find(function (x) { return x && x.id === ncPid; });
+      if (!ncParty || !isValidYM(ncYm)) return true;
+      if (ncMark) {
+        // Never mark a month that already has a deposit — that money must stay recorded.
+        var ncLedger = computePartyFeeLedger(ncPid);
+        if ((ncLedger.paidByMonth[ncYm] || 0) > 0) {
+          if (typeof showToast === 'function') showToast('⚠️ આ મહિનો પહેલેથી જમા છે, તેથી લેવાયું નહીં તરીકે નોંધી શકાય નહીં');
+          return true;
+        }
+        var ncReason = prompt(fmtYM(ncYm) + ' — ' + mfT('કારણ (વૈકલ્પિક)'), '');
+        if (ncReason === null) return true;
+        setExemptMonth(ncParty, ncYm, true, ncReason || '');
+        if (typeof showToast === 'function') showToast('✅ ' + fmtYM(ncYm) + ' ' + mfT('લેવામાં ન આવ્યું') + ' તરીકે નોંધાયું');
+      } else {
+        setExemptMonth(ncParty, ncYm, false, '');
+        if (typeof showToast === 'function') showToast('✅ ' + fmtYM(ncYm) + ' સામાન્ય મહિનો તરીકે રાખ્યું');
+      }
+      if (typeof persistAll === 'function') persistAll();
+      renderLedgerDueCard();
+      renderPartyPortalCard();
+      if (typeof customRerender === 'function') customRerender();
+      else rerenderScope(ncBtn.dataset.mfScope || 'ledger');
+      return true;
+    }
     var editBtn = ev.target.closest('[data-mf-action="edit-party-fee"]');
     if (editBtn && editBtn.dataset.partyId) {
       var pid = editBtn.dataset.partyId;
@@ -1071,6 +1205,10 @@
         var monthsStr = r.dueMonths.length
           ? r.dueMonths.map(function (d) { return fmtYM(d.month) + ' (' + fmtAmtLocal(d.due) + ')'; }).join(', ')
           : 'કોઈ બાકી નથી ✓';
+        if (r.notCollectedMonths && r.notCollectedMonths.length) {
+          monthsStr += (r.dueMonths.length ? ' · ' : '') + mfT('લેવાયું નહીં') + ': ' +
+            r.notCollectedMonths.map(function (d) { return fmtYM(d.month) + ' (' + fmtAmtLocal(d.rate) + ')'; }).join(', ');
+        }
         var isPicked = isAdm && r.partyId === activeModPid;
         var cardBtn = isAdm
           ? ' <button type="button" class="aym-mf-row-btn' + (isPicked ? ' is-active' : '') + '" data-mf-action="view-mod-party" data-party-id="' + escHtml(r.partyId) + '">' + escHtml(mfT(isPicked ? 'બંધ' : 'કાર્ડ')) + '</button>'
@@ -1213,6 +1351,10 @@
     adoptConfig: adoptConfig,
     getRateForMonth: getRateForMonth,
     getPartyStartMonth: getPartyStartMonth,
+    getExemptMonths: getExemptMonths,
+    getExemptSet: getExemptSet,
+    isExemptMonth: isExemptMonth,
+    setExemptMonth: setExemptMonth,
     applyToEntry: applyToEntry,
     refreshEntryFeePanel: refreshEntryFeePanel,
     isMemberFeeName: isMemberFeeName,
