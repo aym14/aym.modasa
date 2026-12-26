@@ -51,7 +51,9 @@ check('client applies approved GC through the RPC after the decision', () => {
   const at = requests.indexOf('function openLedgerAfterApproval');
   const seg = requests.slice(at, at + 2200);
   assert(seg.includes("row.form_type === 'guarantor_change'"), 'GC branch missing in openLedgerAfterApproval');
-  assert(seg.includes('applyGuarantorChange(row.id)'), 'GC branch does not call the RPC');
+  assert(seg.includes('applyGuarantorChangeFlow(row)'), 'GC branch does not go through the one apply flow');
+  const flowAt = requests.indexOf('async function applyGuarantorChangeFlow(row, btn, errorEl)');
+  assert(flowAt >= 0 && requests.slice(flowAt, flowAt + 1600).includes('applyGuarantorChange(row.id)'), 'the one apply flow does not call the RPC');
 });
 
 check('db test covers atomic rewrite, idempotency, stale, Party refusal, mark check', () => {
