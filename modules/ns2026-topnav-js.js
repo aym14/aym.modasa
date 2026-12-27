@@ -776,7 +776,8 @@
   function nsRecTs(r){
     if (!r) return 0;
     var t = Date.parse(r.updatedAt || r.timestamp || r.acceptedAt || r.submittedAt || r.createdAt || r.modifiedAt || '');
-    return isNaN(t) ? 0 : t;
+    var selection = Date.parse(r.loanSelectionAt || '');
+    return Math.max(isNaN(t) ? 0 : t, isNaN(selection) ? 0 : selection);
   }
   function nsTombMap(){ try { return (window.AYM_TOMB && typeof window.AYM_TOMB === 'object') ? window.AYM_TOMB : {}; } catch(e) { return {}; } }
   function nsTombTs(kind, id){
@@ -1068,9 +1069,8 @@
     try {
       var p = payload || (typeof getCloudDataPayload === 'function' ? getCloudDataPayload() : null);
       if (!p || typeof p !== 'object') return false;
-      /* Real content only: a fresh install already carries seed categories and
-         (on some devices) a starter module, so neither can mean that this device
-         owns the ledger. */
+      /* Real content only: a legacy install may carry starter categories or
+         a starter module, so neither alone means that this device owns the ledger. */
       var lists = ['entries', 'parties', 'moduleRecords', 'accounts'];
       for (var i = 0; i < lists.length; i++) {
         if (Array.isArray(p[lists[i]]) && p[lists[i]].length) return true;
@@ -3066,7 +3066,6 @@
 
       try { if (typeof updateUserBadge === 'function') updateUserBadge(); } catch (_) {}
       try { if (typeof aymApplyBootHash === 'function') aymApplyBootHash(); } catch (_) {}
-      try { if (typeof aymSeedDefaultCategories === 'function') aymSeedDefaultCategories(); } catch (_) {}
       try { if (typeof updateAdminButtons === 'function') updateAdminButtons(); } catch (_) {}
       try { if (typeof initApp === 'function') initApp(); } catch (_) {}
       try { if (typeof updateCloudUI === 'function') updateCloudUI(); } catch (_) {}

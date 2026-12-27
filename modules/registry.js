@@ -2188,40 +2188,124 @@ LedgerFeatures.loanForms = Object.create(null);
 LedgerFeatures.loanForms.normalizeLoanTerms = function (terms) {
   return Array.isArray(terms) ? terms.filter(t => typeof t === 'string' && t.trim()) : [];
 };
-LedgerFeatures.loanForms.ensureLoanCategory = function () {
-  let c = categories.find(x => x.type === 'expense' && (String(x.name).trim() === 'લોન' || String(x.name).trim() === 'લોન આપેલ'));
-  if (!c) {
-    c = { id: uid(), name: 'લોન', type: 'expense' };
-    categories.push(c);
-    persistAll();
+function aymLoanName(n) { return String(n || '').trim().replace(/\s+/g, '').replace(/ુ/g, 'ૂ').toLocaleLowerCase(); }
+function aymLoanGivenName(c) { return !!(c && c.type === 'expense' && ['લોન', 'લોનઆપેલ'].indexOf(aymLoanName(c.name)) >= 0); }
+function aymLoanRecoveryName(c) { return !!(c && c.type === 'income' && aymLoanName(c.name) === 'લોનવસૂલાત'); }
+function aymLoanPenaltyName(c) { return !!(c && c.type === 'income' && aymLoanName(c.name) === 'લોનદંડ'); }
+function aymLoanLinkedCategoryType(id) {
+  const types = [];
+  customModules.forEach(m => { if (!m || !aymIsLoanModule(m)) return; if (m.givenCatId === id) types.push('expense'); if (m.recoveryCatId === id || m.penaltyCatId === id) types.push('income'); });
+  return types.length && types.every(t => t === types[0]) ? types[0] : (types.length ? 'conflict' : '');
+}
+function aymLoanModuleList(list) { return Array.isArray(list) ? list.filter(m => m && m.id && m.mode !== 'type') : []; }
+function aymPrimaryLoanModule(list) {
+  const modules = aymLoanModuleList(list || customModules).filter(m => m.isLoanModule === true || (m.isLoanModule !== false && (m.kind === 'loan' || aymIsLoanModule(m))));
+  const primary = modules.filter(m => m.loanPrimary === true).sort((a, b) => String(b.loanSelectionAt || '').localeCompare(String(a.loanSelectionAt || '')) || String(a.id).localeCompare(String(b.id)));
+  return primary[0] || modules[0] || null;
+}
+function aymLoanSectionHasHistory(m) {
+  if (!m || !m.id) return false;
+  const linked = r => !!(r && r.moduleId === m.id);
+  const rows = typeof moduleRecords !== 'undefined' && Array.isArray(moduleRecords) ? moduleRecords : [];
+  const recordIds = rows.filter(linked).map(r => r.id);
+  return !!(recordIds.length || (typeof entries !== 'undefined' && Array.isArray(entries) && entries.some(e => e && (e.linkedModuleId === m.id || (e.linkedRecordId && recordIds.indexOf(e.linkedRecordId) >= 0) || (e.categoryId && [m.givenCatId, m.recoveryCatId, m.penaltyCatId].indexOf(e.categoryId) >= 0)))) ||
+    (typeof loanForms !== 'undefined' && Array.isArray(loanForms) && loanForms.some(f => f && (f.moduleId === m.id || (f.moduleRecordId && recordIds.indexOf(f.moduleRecordId) >= 0)))));
+}
+function aymLoanHistoryModule() {
+  const rows = typeof moduleRecords !== 'undefined' && Array.isArray(moduleRecords) ? moduleRecords : [], forms = typeof loanForms !== 'undefined' && Array.isArray(loanForms) ? loanForms : [], list = typeof entries !== 'undefined' && Array.isArray(entries) ? entries : [];
+  const explicit = r => !!(r && (r.loanFormId || r.cloudFormId || r.loanType === 'application' || r.loanType === 'direct' || (r.directEntry && (r.slabId || r.planIdx >= 0 || r.engineVersion))));
+  const recordIds = rows.filter(explicit).map(r => r.id);
+  const linked = list.filter(e => e && (e.loanFormId || e.cloudFormId || e.loanType === 'application' || e.loanType === 'direct' || (e.linkedRecordId && recordIds.indexOf(e.linkedRecordId) >= 0) || (e.linkedType === 'module_given' && aymLoanGivenName(getCat(e.categoryId)))));
+  const moduleIds = rows.filter(explicit).map(r => r.moduleId).concat(linked.map(e => e.linkedModuleId));
+  forms.filter(f => f && (f.status === 'accepted' || f.moduleRecordId || f.entryId)).forEach(f => {
+    const rec = rows.find(r => r && (r.id === f.moduleRecordId || (f.id && r.loanFormId === f.id)));
+    if (rec && rec.moduleId) moduleIds.push(rec.moduleId);
+    if (f.moduleId) moduleIds.push(f.moduleId);
+  });
+  return moduleIds.find(id => !!id) || null;
+}
+function aymLoanLegacyCategory(m, key) {
+  const type = key === 'givenCatId' ? 'expense' : 'income';
+  const canonical = key === 'givenCatId' ? aymLoanGivenName : key === 'recoveryCatId' ? aymLoanRecoveryName : aymLoanPenaltyName;
+  const records = (typeof moduleRecords !== 'undefined' && Array.isArray(moduleRecords) ? moduleRecords : []).filter(r => r && r.moduleId === m.id), recordIds = records.map(r => r.id);
+  const rows = (typeof entries !== 'undefined' && Array.isArray(entries) ? entries : []).filter(e => e && (e.linkedModuleId === m.id || (e.linkedRecordId && recordIds.indexOf(e.linkedRecordId) >= 0) || records.some(r => r.expenseEntryId === e.id || (Array.isArray(r.payments) && r.payments.some(p => p && p.incomeEntryId === e.id)))) && e.type === type);
+  const restore = (id, name) => {
+    const known = getCat(id);
+    if (known) return known;
+    const restored = { id: id, name: typeof name === 'string' && name.trim() ? name.trim() : (key === 'givenCatId' ? 'લોન' : key === 'recoveryCatId' ? 'લોન વસૂલાત' : 'લોન દંડ'), type: type };
+    categories.push(restored);
+    return restored;
+  };
+  if (m[key]) {
+    const byId = rows.find(e => e.categoryId === m[key]);
+    if (byId || aymLoanSectionHasHistory(m)) return restore(m[key], byId && byId.categoryName || m[key === 'givenCatId' ? 'givenCatName' : key === 'recoveryCatId' ? 'recoveryCatName' : 'penaltyCatName']);
+    return null;
   }
-  return c;
+  const linked = rows.find(e => {
+    if (!e.categoryId) return false;
+    const payment = records.flatMap(r => Array.isArray(r.payments) ? r.payments : []).find(p => p && (p.incomeEntryId === e.id || (e.linkedPaymentId && p.id === e.linkedPaymentId)));
+    const penalty = e.paymentType === 'penalty' || (payment && payment.paymentType === 'penalty') || aymLoanPenaltyName(getCat(e.categoryId));
+    if (key === 'givenCatId') return e.linkedType === 'module_given' || e.loanFormId || e.cloudFormId || records.some(r => r.expenseEntryId === e.id);
+    if (key === 'recoveryCatId') return (e.linkedType === 'module_recovery' || payment) && !penalty;
+    return !!penalty;
+  });
+  if (linked && linked.categoryId) return restore(linked.categoryId, linked.categoryName);
+  return categories.find(c => canonical(c) && !customModules.some(other => other && other.id !== m.id && [other.givenCatId, other.recoveryCatId, other.penaltyCatId].indexOf(c.id) >= 0)) || null;
+}
+function aymLoanSelection(list, id, active) {
+  const modules = aymLoanModuleList(list), target = modules.find(m => m.id === id);
+  if (!target) return false;
+  if (active) {
+    if ((target.kind === 'distribution' || target.distBehaviour) && target.isLoanModule !== true && aymLoanSectionHasHistory(target)) return false;
+    const timestamp = new Date().toISOString();
+    modules.forEach(m => {
+      if (m.id === id) return;
+      if (m.loanPrimary === true || m.isLoanModule === true || m.kind === 'loan' || aymIsLoanModule(m)) {
+        m.loanPrimary = false;
+        if (!aymLoanSectionHasHistory(m)) { m.isLoanModule = false; if (m.kind === 'loan') m.kind = 'general'; }
+        m.loanSelectionAt = timestamp;
+      }
+    });
+    target.isLoanModule = true; target.loanPrimary = true; target.loanSelectionAt = timestamp; target.kind = 'loan'; target.distBehaviour = false;
+  } else {
+    if (aymLoanSectionHasHistory(target)) return false;
+    target.isLoanModule = false; target.loanPrimary = false; target.loanSelectionAt = new Date().toISOString();
+    if (target.kind === 'loan') target.kind = 'general';
+  }
+  return true;
+}
+window.aymPrimaryLoanModule = aymPrimaryLoanModule;
+window.aymLoanSectionHasHistory = aymLoanSectionHasHistory;
+window.aymApplyLoanSelection = aymLoanSelection;
+window.aymSelectLoanSection = function (id, active) { return aymLoanSelection(customModules, id, active); };
+LedgerFeatures.loanForms.ensureLoanCategory = function () {
+  const module = aymPrimaryLoanModule(customModules);
+  const c = module && getCat(module.givenCatId);
+  return c && c.type === 'expense' ? c : (categories.find(aymLoanGivenName) || null);
 };
 LedgerFeatures.loanForms.ensureLoanModule = function () {
-  const norm = n => String(n || '').replace(/\s+/g, '').replace(/ુ/g, 'ૂ');
-  const isRecovery = c => c && c.type === 'income' && norm(c.name) === 'લોનવસૂલાત';
-  let m = customModules.find(x => x.isLoanModule === true);
+  let m = aymPrimaryLoanModule(customModules), changed = false;
   if (!m) {
-    m = { id: 'mod_loan_builtin_' + uid(), name: 'લોનનો હિસાબ', icon: 'fa-hand-holding-usd', isLoanModule: true };
-    customModules.push(m);
+    const id = aymLoanHistoryModule();
+    if (id) {
+      m = customModules.find(x => x && x.id === id && x.isLoanModule !== false && x.kind !== 'distribution' && !x.distBehaviour);
+      if (!m && !customModules.some(x => x && x.id === id)) {
+        m = { id: id, name: 'લોનનો હિસાબ', icon: 'fa-hand-holding-usd', isLoanModule: true, kind: 'loan' };
+        customModules.push(m); changed = true;
+      }
+      if (m && m.isLoanModule !== true) { m.isLoanModule = true; m.kind = 'loan'; changed = true; }
+    }
   }
-  let needSave = false;
-  let givenCat = getCat(m.givenCatId);
-  if (!givenCat) { givenCat = ensureLoanCategory(); m.givenCatId = givenCat.id; needSave = true; }
-  let recoveryCat = getCat(m.recoveryCatId);
-  if (!recoveryCat || !isRecovery(recoveryCat)) {
-    recoveryCat = categories.find(isRecovery);
-    if (!recoveryCat) { recoveryCat = { id: uid(), name: 'લોન વસૂલાત', type: 'income' }; categories.push(recoveryCat); }
-    m.recoveryCatId = recoveryCat.id; needSave = true;
-  }
-  let penaltyCat = getCat(m.penaltyCatId);
-  if (!penaltyCat || String(penaltyCat.name).trim() !== 'લોન દંડ') {
-    penaltyCat = categories.find(c => c.type === 'income' && String(c.name).trim() === 'લોન દંડ');
-    if (!penaltyCat) { penaltyCat = { id: uid(), name: 'લોન દંડ', type: 'income' }; categories.push(penaltyCat); }
-    m.penaltyCatId = penaltyCat.id; needSave = true;
-  }
-  if (needSave) persistAll();
-  if (typeof renderSidebarModules === 'function') renderSidebarModules();
+  if (!m) return null;
+  if (m.isLoanModule !== true) { m.isLoanModule = true; changed = true; }
+  ['givenCatId', 'recoveryCatId', 'penaltyCatId'].forEach(key => {
+    if (key === 'penaltyCatId' && m[key] === '') return;
+    const old = getCat(m[key]);
+    if (old) return;
+    const found = aymLoanLegacyCategory(m, key);
+    if (found && (found.id !== m[key] || !old)) { m[key] = found.id; changed = true; }
+  });
+  if (changed) persistAll();
   return m;
 };
 LedgerFeatures.loanForms.canFillLoanForm = function () {
@@ -2243,8 +2327,8 @@ LedgerFeatures.loanForms.canApproveLoanForm = function (form) {
 LedgerFeatures.loanForms.isLoanPenaltyCategory = function (categoryId) {
   const cat = getCat(categoryId);
   if (!cat || cat.type !== 'income') return false;
-  if (String(cat.name).trim().replace(/\s+/g, ' ') === 'લોન દંડ') return true;
-  try { var lm = customModules.find(x => x.isLoanModule); if (lm && lm.penaltyCatId === categoryId) return true; } catch (e) {}
+  if (aymLoanPenaltyName(cat)) return true;
+  try { return customModules.some(x => aymIsLoanModule(x) && x.penaltyCatId === categoryId); } catch (e) {}
   return false;
 };
 LedgerFeatures.loanForms.selectEntryLoanPenalty = function (index, value) {
@@ -3041,6 +3125,9 @@ LedgerFeatures.loanForms.prepareLoanBooking = function (formIn, startDate) {
     installment = loanCents(form.installmentAmount);
   if (!principal || !installment || principal <= (Number(form.installments) - 1) * installment) return { error: 'plan', message: 'હપ્તાની સંખ્યા અને રકમ તપાસો' };
   const loanModule = ensureLoanModule();
+  if (!loanModule || !getCat(loanModule.givenCatId) || getCat(loanModule.givenCatId).type !== 'expense' || !getCat(loanModule.recoveryCatId) || getCat(loanModule.recoveryCatId).type !== 'income') {
+    return { ok: false, error: 'loan_ledger_required', message: '⚠️ પહેલાં સેટિંગ → Ledger Accounts માં લોન વિભાગ બનાવો અથવા પસંદ કરો અને આપેલ/વસૂલાતની કેટેગરી જોડો.' };
+  }
   let partyId = form.partyId || (findParty(form.borrowerName) || {}).id;
   var newParty = null;
   if (!partyId) {
@@ -3186,7 +3273,7 @@ LedgerFeatures.loanForms.prepareLoanBooking = function (formIn, startDate) {
 LedgerFeatures.loanForms.commitLoanBooking = function (prep) {
   var form = prep.form;
   const startDate = prep.startDate, endDate = prep.endDate, amount = prep.amount;
-  const loanModule = ensureLoanModule();
+  const loanModuleId = prep.rec && prep.rec.moduleId;
   if (prep.newParty && !parties.some(function (p) { return p.id === prep.newParty.id; })) parties.push(prep.newParty);
   var existingRec = moduleRecords.find(r => r.id === prep.recordId);
   if (existingRec) Object.assign(existingRec, prep.rec); else moduleRecords.push(prep.rec);
@@ -3205,7 +3292,7 @@ LedgerFeatures.loanForms.commitLoanBooking = function (prep) {
   refreshLoanFormReadonlyBanner();
   renderLoanFormsList();
   if (typeof refreshEntryViews === 'function') refreshEntryViews();
-  if (typeof renderCustomModuleTable === 'function' && currentModuleId === loanModule.id) renderCustomModuleTable();
+  if (typeof renderCustomModuleTable === 'function' && currentModuleId === loanModuleId) renderCustomModuleTable();
   if (isParty() || isViewer()) updatePartyDashboard();
   if (typeof updateUserBadge === 'function') updateUserBadge();
   closeLoanAcceptModal();
@@ -4338,7 +4425,6 @@ LedgerFeatures.identity.doLogin = async function () {
   document.body.classList.remove('aym-scroll-locked');
   updateUserBadge();
   try { if (typeof aymApplyBootHash === 'function') aymApplyBootHash(); } catch (e) {}
-  try { if (typeof isAdmin === 'function' && isAdmin() && typeof aymSeedDefaultCategories === 'function') aymSeedDefaultCategories(); } catch (e) {}
   if (isParty() || (isViewer() && getCurrentPartyId() && !(window.aymCanViewAll && window.aymCanViewAll()))) {
     const pid = getCurrentPartyId();
     if (pid) {
@@ -5495,8 +5581,8 @@ LedgerFeatures.settings.updateSettingsNavigation = function (tab) {
 };
 LedgerFeatures.settings.setEntryCategoryShortcut = function (kind) {
   if (!isAdmin() || document.getElementById('editId').value) return showToast('⚠️ નવી એન્ટ્રીમાં આ શૉર્ટકટ વાપરો');
-  const module = customModules.find(item => item.isLoanModule);
-  const category = kind === 'penalty' ? categories.find(item => isLoanPenaltyCategory(item.id)) : categories.find(item => item.id === module==null?void 0:module.recoveryCatId);
+  const module = aymPrimaryLoanModule(customModules);
+  const category = kind === 'penalty' ? categories.find(item => item.id === (module && module.penaltyCatId)) || (module ? categories.find(item => aymLoanPenaltyName(item)) : null) : categories.find(item => item.id === (module && module.recoveryCatId));
   if (!category) return showToast('⚠️ Settingsમાં લોનની કેટેગરી ગોઠવો');
   const rows = Array.from(document.querySelectorAll('#categoryAmountRows .category-amount-row'));
   let row = rows.find(item => item.querySelector('.cat-select').value === category.id) || rows.find(item => !item.querySelector('.cat-select').value && !item.querySelector('.amt-input').value);
@@ -5870,7 +5956,7 @@ LedgerFeatures.settings.deletePartySettings = function (id) {
 LedgerFeatures.settings.renderSettingsCategories = function () {
   const list = $('#categorySettingsList');
   list.innerHTML = categories.length === 0 ? '<li class="settings-category-list-empty">No categories yet.</li>' : categories.map(c => {
-    const usedBy = customModules.find(m => m.givenCatId === c.id || m.recoveryCatId === c.id);
+    const usedBy = customModules.find(m => m.givenCatId === c.id || m.recoveryCatId === c.id || m.penaltyCatId === c.id);
     let tags = '';
     if (usedBy) tags += ` <span class="badge settings-category-used-module-badge">📦 ${esc(usedBy.name)}</span>`;
     return `<li id="cat-item-${c.id}"><div class="item-info"><strong>${esc(c.name)}</strong> <span class="badge ${c.type ==='income' ? 'badge-income' : 'badge-expense'}">${c.type === 'income' ? 'Inc' : 'Exp'}</span>${tags}</div><div class="item-actions">${isAdmin() ? `<button class="btn btn-edit btn-xs" data-aym-click="f8e83236" data-aym-args="${encodeURIComponent(JSON.stringify([c.id]))}"><i class="fas fa-pen-to-square"></i></button><button class="btn btn-danger btn-xs" data-aym-click="7150b8f6" data-aym-args="${encodeURIComponent(JSON.stringify([c.id]))}"><i class="fas fa-trash-alt"></i></button>` : ''}</div></li>`;
@@ -5893,7 +5979,8 @@ LedgerFeatures.settings.saveEditCategory = function (id) {
   const n = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ecn_'+id))==null?void 0:_document$getElementB.value.trim();})(),
     t = (()=>{var _document$getElementB;return (_document$getElementB=document.getElementById('ect_'+id))==null?void 0:_document$getElementB.value;})();
   if (!n) return showToast('⚠️ નામ જરૂરી');
-  const typeChanged = c.type !== t;
+  const typeChanged = c.type !== t, loanType = aymLoanLinkedCategoryType(id);
+  if (typeChanged && loanType && loanType !== t) return showToast('⚠️ લોન સાથે જોડાયેલ કેટેગરીનો આવક/જાવક પ્રકાર બદલાય નહીં.');
   c.name = n;
   c.type = t;
   if (typeChanged) {
@@ -5918,7 +6005,8 @@ LedgerFeatures.settings.deleteCatSettings = function (id) {
   if (!isAdmin()) return;
   const c = categories.find(x => x.id === id);
   if (!c) return;
-  const usedBy = customModules.find(m => m.givenCatId === id || m.recoveryCatId === id);
+  const usedBy = customModules.find(m => m.givenCatId === id || m.recoveryCatId === id || m.penaltyCatId === id);
+  if (usedBy && aymIsLoanModule(usedBy)) return showToast('⚠️ આ કેટેગરી લોન વિભાગ સાથે જોડાયેલ છે — પહેલાં વિભાગમાંથી અલગ કરો.');
   let confirmMsg = `કેટેગરી "${c.name}" ડિલીટ કરવી?`;
   if (usedBy) confirmMsg = `⚠️ "${c.name}" કેટેગરી વિભાગ "${usedBy.name}" માં વપરાય છે!\n\nછતાં ડિલીટ કરવી?`;
   if (confirm(confirmMsg)) {
@@ -7098,10 +7186,16 @@ LedgerFeatures.accounts.getModule = function (id) {
   return customModules.find(m => m.id === id);
 };
 LedgerFeatures.accounts.findModuleByGivenCat = function (catId) {
-  return customModules.find(m => m.givenCatId === catId);
+  if (!catId) return undefined;
+  const primary = aymPrimaryLoanModule(customModules);
+  if (primary && primary.givenCatId === catId) return primary;
+  return customModules.find(m => m && m.givenCatId === catId);
 };
 LedgerFeatures.accounts.findModuleByRecoveryCat = function (catId) {
-  return customModules.find(m => m.recoveryCatId === catId);
+  if (!catId) return undefined;
+  const primary = aymPrimaryLoanModule(customModules);
+  if (primary && primary.recoveryCatId === catId) return primary;
+  return customModules.find(m => m && m.recoveryCatId === catId);
 };
 /* eslint-disable-next-line no-unused-vars -- વપરાશ નથી, પણ ભવિષ્યના મોડ્યુલ માટે રાખેલું */
 LedgerFeatures.accounts.getModuleName = function (id) {
@@ -7139,7 +7233,7 @@ LedgerFeatures.accounts.renderSettingsModules = function () {
     const gCat = getCat(m.givenCatId),
       rCat = getCat(m.recoveryCatId);
     const recCount = moduleRecords.filter(r => r.moduleId === m.id).length;
-    const isLoan = !!m.isLoanModule;
+    const isLoan = aymIsLoanModule(m);
     return `<li id="module-item-${esc(m.id)}" class="module-settings-item${isLoan ? ' module-settings-item--loan' : ''}">
             <div class="item-info"><strong><i class="fas ${esc(m.icon ||'fa-layer-group')} module-settings-icon"></i>${esc(m.name)}${isLoan ? ' <span class="badge module-settings-loan-badge"><i class="fas fa-box module-settings-loan-badge__icon"></i>લોન વિભાગ</span>' : ''}</strong><span class="mobile"><span>આપવાનું:</span> <b class="module-settings-category--given">${gCat ? esc(gCat.name) : '—'}</b><span> | વસૂલાત:</span> <b class="module-settings-category--recovery">${rCat ? esc(rCat.name) : '—'}</b><span> | રેકોર્ડ:</span> ${recCount}</span></div>
             <div class="item-actions module-settings-actions"><button class="btn btn-edit btn-xs" data-aym-click="3fc7b22a" data-aym-args="${encodeURIComponent(JSON.stringify([m.id]))}" title="Edit"><i class="fas fa-pen-to-square"></i></button><button class="btn btn-danger btn-xs" data-aym-click="fb28a4c4" data-aym-args="${encodeURIComponent(JSON.stringify([m.id]))}" title="Delete"><i class="fas fa-trash-alt"></i></button></div>
@@ -7159,16 +7253,15 @@ LedgerFeatures.accounts.addCustomModule = function () {
   if (!name) return showToast('⚠️ મોડ્યુલનું નામ જરૂરી');
   if (!givenCatId) return showToast('⚠️ આપવાની (જાવક) કેટેગરી પસંદ કરો');
   if (!recoveryCatId) return showToast('⚠️ વસૂલાતની (આવક) કેટેગરી પસંદ કરો');
+  if (!getCat(givenCatId) || getCat(givenCatId).type !== 'expense' || !getCat(recoveryCatId) || getCat(recoveryCatId).type !== 'income') return showToast('⚠️ કેટેગરીનો આવક/જાવક પ્રકાર તપાસો');
   if (customModules.some(m => m.name.toLowerCase() === name.toLowerCase())) return showToast('⚠️ આ નામ પહેલેથી છે');
   if (customModules.some(m => m.givenCatId === givenCatId || m.recoveryCatId === recoveryCatId)) return showToast('⚠️ આ કેટેગરી પહેલેથી વપરાયેલી છે');
+  const kindEl = document.getElementById('newModuleKind'), kind = kindEl && kindEl.value || 'general';
+  if (kind === 'loan' && customModules.some(m => m.penaltyCatId === givenCatId || m.penaltyCatId === recoveryCatId)) return showToast('⚠️ જોડાયેલ કેટેગરી માટે હાલનો વિભાગ લોન તરીકે પસંદ કરો.');
   const id = 'mod_' + uid();
-  customModules.push({
-    id,
-    name,
-    icon,
-    givenCatId,
-    recoveryCatId
-  });
+  const penalty = kind === 'loan' ? categories.find(c => aymLoanPenaltyName(c) && !customModules.some(m => m.givenCatId === c.id || m.recoveryCatId === c.id || m.penaltyCatId === c.id)) : null;
+  customModules.push({ id, name, icon, givenCatId, recoveryCatId, penaltyCatId: penalty ? penalty.id : undefined, kind, isLoanModule: kind === 'loan' });
+  if (kind === 'loan') aymLoanSelection(customModules, id, true);
   persistAll();
   renderSettingsModules();
   renderSidebarModules();
@@ -7189,7 +7282,8 @@ LedgerFeatures.accounts.startEditModule = function (id) {
   const incCats = categories.filter(c => c.type === 'income');
   const givenOpts = expCats.map(c => `<option value="${c.id}" ${modData.givenCatId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
   const recOpts = incCats.map(c => `<option value="${c.id}" ${modData.recoveryCatId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
-  const isLoan = !!modData.isLoanModule;
+  const isLoan = aymIsLoanModule(modData), kind = isLoan ? 'loan' : (modData.kind || 'general');
+  const kindOpts = typeof window.aymKindOptionsHtml === 'function' ? window.aymKindOptionsHtml(kind) : `<option value="general" ${kind === 'general' ? 'selected' : ''}>સામાન્ય વિભાગ</option><option value="distribution" ${kind === 'distribution' ? 'selected' : ''}>વિતરણ વિભાગ</option><option value="loan" ${kind === 'loan' ? 'selected' : ''}>લોન વિભાગ</option>`;
   li.classList.add('settings-inline-edit-active');
   li.innerHTML = `<div class="settings-inline-edit-stack">
         ${isLoan ? '<div class="settings-inline-edit-loan-note"><i class="fas fa-info-circle"></i> લોન મોડ્યુલ</div>' : ''}
@@ -7197,6 +7291,7 @@ LedgerFeatures.accounts.startEditModule = function (id) {
             <div><label class="settings-inline-edit-label">Name</label><input type="text" id="em_name_${id}" value="${esc(modData.name)}" class="settings-inline-edit-control"></div>
             <div><label class="settings-inline-edit-label">Icon</label><input type="text" id="em_icon_${id}" value="${esc(modData.icon || 'fa-layer-group')}" class="settings-inline-edit-control"></div>
         </div>
+        <div><label class="settings-inline-edit-label" for="em_kind_${id}">વિભાગનો પ્રકાર</label><select id="em_kind_${id}" class="settings-inline-edit-control module-kind-edit-select">${kindOpts}</select></div>
         <div class="settings-inline-edit-grid">
             <div><label class="settings-inline-edit-label settings-inline-edit-label--expense">આપેલ (જાવક) *</label><select id="em_given_${id}" class="settings-inline-edit-control"><option value="">-- Select --</option>${givenOpts}</select></div>
             <div><label class="settings-inline-edit-label settings-inline-edit-label--income">વસૂલાત (આવક) *</label><select id="em_rec_${id}" class="settings-inline-edit-control"><option value="">-- Select --</option>${recOpts}</select></div>
@@ -7220,10 +7315,19 @@ LedgerFeatures.accounts.saveEditModule = function (id) {
   if (!gCat || gCat.type !== 'expense') return showToast('⚠️ આપેલ કેટેગરી જાવક હોવી જોઈએ');
   if (!rCat || rCat.type !== 'income') return showToast('⚠️ જમા કેટેગરી આવક હોવી જોઈએ');
   if (customModules.some(x => x.id !== id && (x.givenCatId === givenCatId || x.recoveryCatId === recoveryCatId))) return showToast('⚠️ આ કેટેગરી વપરાયેલી છે');
+  const wasLoan = aymIsLoanModule(m), history = aymLoanSectionHasHistory(m);
+  const kindEl = document.getElementById('em_kind_' + id), kind = kindEl && kindEl.value || (wasLoan ? 'loan' : m.kind || 'general');
+  if (kind === 'loan' && customModules.some(x => x.id !== id && (x.penaltyCatId === givenCatId || x.penaltyCatId === recoveryCatId))) return showToast('⚠️ જોડાયેલ કેટેગરી માટે હાલનો વિભાગ લોન તરીકે પસંદ કરો.');
+  if (wasLoan && history && (kind !== 'loan' || m.givenCatId && givenCatId !== m.givenCatId || m.recoveryCatId && recoveryCatId !== m.recoveryCatId)) return showToast('⚠️ આ વિભાગમાં જૂના લોન રેકોર્ડ છે — લોન પ્રકાર અને કેટેગરીના ID જળવાશે.');
+  if (kind === 'loan' && !wasLoan && !aymLoanSelection(customModules, id, true)) return showToast('⚠️ ઉપયોગમાં રહેલા વિતરણ વિભાગને લોનમાં બદલી શકાતો નથી.');
   m.name = nm;
   m.icon = ic;
   m.givenCatId = givenCatId;
   m.recoveryCatId = recoveryCatId;
+  m.kind = kind;
+  if (kind === 'loan') aymLoanSelection(customModules, id, true);
+  else if (wasLoan) aymLoanSelection(customModules, id, false);
+  else m.isLoanModule = false;
   persistAll();
   renderSettingsModules();
   renderSidebarModules();
@@ -7235,6 +7339,7 @@ LedgerFeatures.accounts.deleteCustomModule = function (id) {
   if (!isAdmin()) return showToast('🔒 ફક્ત એડમિન');
   const m = getModule(id);
   if (!m) return;
+  if (aymIsLoanModule(m) && aymLoanSectionHasHistory(m)) return showToast('⚠️ આ વિભાગમાં જૂના લોન રેકોર્ડ છે — ડિલીટ નહીં થાય. નામ બદલી શકો છો.');
   const recCount = moduleRecords.filter(r => r.moduleId === id).length;
   if (!confirm(`વિભાગ "${m.name}" ડિલીટ કરવો?\n\nસાથે ${recCount} રેકોર્ડ અને તેની બધી જોડાયેલી એન્ટ્રી જશે.`)) return;
   const linkedIds = new Set();
@@ -7547,6 +7652,7 @@ LedgerFeatures.accounts.saveModuleRecord = function () {
   const moduleId = document.getElementById('moduleFormModuleId').value;
   const m = getModule(moduleId);
   if (!m) return showToast('⚠️ મોડ્યુલ મળ્યું નથી');
+  if (aymIsLoanModule(m) && (!getCat(m.givenCatId) || getCat(m.givenCatId).type !== 'expense' || !getCat(m.recoveryCatId) || getCat(m.recoveryCatId).type !== 'income')) return showToast('⚠️ પહેલાં સેટિંગ → Ledger Accounts માં લોન વિભાગ બનાવો અથવા પસંદ કરો અને આપેલ/વસૂલાતની કેટેગરી જોડો.');
   const editId = document.getElementById('moduleEditId').value;
   if (editId && aymIsVoidedLoanRecord(moduleRecords.find(x => x.id === editId))) return showToast('⚠️ આ લોન ઉપલબ્ધ નથી');
   const date = document.getElementById('moduleDate').value;
@@ -8352,12 +8458,6 @@ LedgerFeatures.entries.resetRows = function (catId, amt) {
 };
 LedgerFeatures.entries.openEntryForm = function () {
   if (!isAdmin() && !(window.aymPerm && aymPerm('entry.add'))) { showToast('🔒 એન્ટ્રી ઉમેરવાનો અધિકાર નથી'); return; }
-  try {
-    const realCats = categories.filter(c => !c.hidden);
-    if (realCats.length <= 2 && typeof aymSeedDefaultCategories === 'function') {
-      if (aymSeedDefaultCategories()) showToast('ℹ️ સામાન્ય કેટેગરી ઉમેરી — સેટિંગમાં બદલી શકાય');
-    }
-  } catch (_) {}
   const modal = $('#entryFormModal');
   if (!modal.classList.contains('is-hidden')) return;
   if (!$('#settingsModal').classList.contains('is-hidden')) closeSettings();
@@ -11830,38 +11930,38 @@ function aymLoanSaveCfg(){
 window.aymSyncLoanFileChargeEntry = function(){
   return null;
 };
-/* ===== લોન મોડ્યુલની ઓળખ — જૂના ડેટામાં isLoanModule flag ન હોય ત્યારે
- મોડ્યુલના નામ અથવા "લોન/લોન આપેલ" કેટેગરી પરથી ઓળખ ===== */
+/* ===== લોન મોડ્યુલની ઓળખ — સ્પષ્ટ પસંદગી પહેલાં; જૂના IDs માટે નામ/કેટેગરી ===== */
 function aymIsLoanModule(m){
   if (!m) return false;
   if (m.isLoanModule === true) return true;
+  if (m.isLoanModule === false) return false;
+  if (m.kind === 'loan') return true;
+  if (m.kind && m.kind !== 'general') return false;
+  if (m.distBehaviour) return false;
   try {
-    if (String(m.name || '').replace(/\s+/g, '').indexOf('લોન') >= 0) return true;
-    var cat = getCat(m.givenCatId);
-    if (cat) {
-      var cn = String(cat.name || '').trim();
-      if (cn === 'લોન' || cn === 'લોન આપેલ') return true;
-    }
+    const name = aymLoanName(m.name);
+    if (name.indexOf('લોન') >= 0 || name.indexOf('loan') >= 0) return true;
+    if (aymLoanGivenName(getCat(m.givenCatId))) return true;
   } catch (e) {}
   return false;
 }
-/* આપેલ-કેટેગરી પરથી મોડ્યુલ શોધો; લોન કેટેગરી હોય પણ મોડ્યુલ લિંક ન હોય
- તો ensureLoanModule() થી જૂની "લોન/લોન આપેલ" કેટેગરી જોડાઈ જાય */
+window.aymIsLoanModule = aymIsLoanModule;
+/* Only adopt linked legacy data. A standalone category never creates a module. */
 function aymResolveGivenModule(catId){
-  var m = findModuleByGivenCat(catId);
-  if (m) return m;
-  var c = getCat(catId);
-  if (c && c.type === 'expense' && (String(c.name || '').trim() === 'લોન' || String(c.name || '').trim() === 'લોન આપેલ')) {
+  const direct = findModuleByGivenCat(catId);
+  if (direct) return direct;
+  const c = getCat(catId);
+  if (c && aymLoanGivenName(c)) {
     try { ensureLoanModule(); return findModuleByGivenCat(catId) || null; } catch (e) { return null; }
   }
   return null;
 }
-/* એક વખતનું સ્થળાંતર: જૂના લોન મોડ્યુલ પર isLoanModule flag બેસાડી દો */
+/* Existing legacy modules are recognized in place; no new module is seeded. */
 (function aymMigrateLoanModuleFlag(){
   try {
     var changed = false;
     (customModules || []).forEach(function (m) {
-      if (m && m.isLoanModule !== true && aymIsLoanModule(m)) { m.isLoanModule = true; changed = true; }
+      if (m && m.isLoanModule !== true && m.isLoanModule !== false && aymIsLoanModule(m)) { m.isLoanModule = true; changed = true; }
     });
     if (changed) { try { save(S.customModules, customModules); } catch (e) {} }
   } catch (e) {}
@@ -12198,7 +12298,7 @@ window.AYMLoanCore = (function () {
   /* સ્વ-ચકાસણી: ટેસ્ટ અને સેટિંગ્સ સ્ક્રીન બંને પૂછી શકે કે ઢાંચો કેવો છે */
   function audit() {
     return {
-      version: '1.2.217', stages: STAGES.slice(),
+      version: '1.2.218', stages: STAGES.slice(),
       cloudStatuses: Object.keys(CLOUD_LABEL), ledgerStatuses: Object.keys(LEDGER_LABEL),
       finalStatuses: FINAL.slice(),
       plans: (typeof LOAN_PLANS !== 'undefined' && Array.isArray(LOAN_PLANS)) ? LOAN_PLANS.length : 0,
@@ -12206,7 +12306,7 @@ window.AYMLoanCore = (function () {
     };
   }
   return {
-    version: '1.2.217', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
+    version: '1.2.218', CLOUD_LABEL: CLOUD_LABEL, LEDGER_LABEL: LEDGER_LABEL, MOVES: MOVES, FINAL: FINAL,
     STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, stage: stage, stageLabel: stageLabel, isFinal: isFinal,
     movesFor: movesFor, canBook: canBook, planIndexForAmount: planIndexForAmount,
     LADDER: LADDER, LADDER_LABEL: LADDER_LABEL, ladder: ladder,
@@ -13062,7 +13162,6 @@ if (currentSession && currentSession.userId && users.find(u => u.id === currentS
   document.body.classList.remove('aym-scroll-locked');
   updateUserBadge();
   try { if (typeof aymApplyBootHash === 'function') aymApplyBootHash(); } catch (e) {}
-  try { if (typeof isAdmin === 'function' && isAdmin() && typeof aymSeedDefaultCategories === 'function') aymSeedDefaultCategories(); } catch (e) {}
   if (isParty() || (isViewer() && getCurrentPartyId() && !(window.aymCanViewAll && window.aymCanViewAll()))) {
     const pid = getCurrentPartyId();
     if (pid) {

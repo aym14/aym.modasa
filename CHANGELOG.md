@@ -6,6 +6,12 @@ published). The app itself only carries the newest entry — see
 `aymVersionJson.notes` in `index.html`; `npm run bump -- x.y.z` points at
 both places.
 
+## v1.2.218 — 2026-12-26
+
+v1.2.218 — Loan, Distribution and general categories are no longer created automatically. In Settings → Ledger Accounts, admins can manually create or select an existing Loan section; historical Loan section and category IDs, linked entries and records are preserved.
+
+v1.2.218 — લોન, વિતરણ અને સામાન્ય કેટેગરી હવે આપમેળે બનતી નથી. સેટિંગ → Ledger Accounts માં એડમિન લોન વિભાગ મેન્યુઅલ બનાવી અથવા હાલનો વિભાગ પસંદ કરી શકે છે; જૂના લોન વિભાગ અને કેટેગરીના ID, જોડાયેલી એન્ટ્રી અને રેકોર્ડ જળવાય છે.
+
 ## v1.2.217 — 2026-12-25
 
 v1.2.217 — the loan structure is unified: one calculation engine now computes every loan (old loans keep their exact amounts through a legacy mode, frozen by golden tests), sync merges live in a tested store module and ledger entries union instead of overwriting, receipts, penalty waivers and the reject flow are first-class services, and booking is verified and written atomically on the server with a never-reused server form number — offline booking still works exactly as before.

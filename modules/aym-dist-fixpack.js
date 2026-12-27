@@ -47,9 +47,10 @@
 
   /* distribution detection — flag first, legacy name only as fallback */
   var DIST_RE = /વિતરણ|વિતરન|distribut/i;
+  function isLoanModule(m) { return !!(m && (typeof window.aymIsLoanModule === 'function' ? window.aymIsLoanModule(m) : (m.isLoanModule === true || (m.isLoanModule !== false && m.kind === 'loan')))); }
   function isDistModule(m) {
     if (!m) return false;
-    if (m.isLoanModule) return false;
+    if (isLoanModule(m)) return false;
     if (m.distBehaviour === true || m.distBehaviour === 1 || m.distBehaviour === '1') return true;
     if (m.kind === 'distribution') return true;
     if (m.kind) return false;                 /* explicit other kind → never guess */
@@ -165,7 +166,7 @@
     var changed = false;
     mods().forEach(function (m) {
       if (!m) return;
-      var want = m.isLoanModule ? 'loan' : (m.kind === 'distribution' || (!m.kind && DIST_RE.test(String(m.name || ''))) ? 'distribution' : (m.kind || 'general'));
+      var want = isLoanModule(m) ? 'loan' : (m.kind === 'distribution' || (!m.kind && m.isLoanModule !== false && DIST_RE.test(String(m.name || ''))) ? 'distribution' : (m.kind || 'general'));
       if (m.kind !== want) { m.kind = want; changed = true; }
     });
     recs().forEach(function (r) {
@@ -183,41 +184,8 @@
     return changed;
   }
 
-  /* ---------------------------------------------------------------- *
-   * 4) default distribution programme (P1 #7)                         *
-   * ---------------------------------------------------------------- */
-  function ensureDefaultModule() {
-    try {
-      if (localStorage.getItem(LS_SEED) === '1') return true;
-      if (!isAdminRole()) return false;
-      if (!Array.isArray(mods()) || !Array.isArray(cats())) return false;
-      if (!mods().length && !cats().length) return false;
-      localStorage.setItem(LS_SEED, '1');
-      if (distModules().length) return true;
-      var g = cats().find(function (c) { return c.type === 'expense' && DIST_RE.test(String(c.name || '')); });
-      var r = cats().find(function (c) { return c.type === 'income' && DIST_RE.test(String(c.name || '')); });
-      var made = false;
-      if (!g) { g = { id: 'cat_' + uid2(), name: 'વિતરણ આપેલ', type: 'expense' }; cats().push(g); made = true; }
-      if (!r) { r = { id: 'cat_' + uid2(), name: 'વિતરણ વસૂલાત', type: 'income' }; cats().push(r); made = true; }
-      mods().push({
-        id: 'mod_' + uid2(), name: 'વિતરણનો હિસાબ', icon: 'fa-gift',
-        kind: 'distribution', givenCatId: g.id, recoveryCatId: r.id
-      });
-      persist();
-      try { renderSidebarModules(); } catch (e) {}
-      try { refreshEntryModulePanel(); } catch (e) {}
-      toast('✅ વિતરણનો હિસાબ બની ગયો — સેટિંગ → હિસાબના વિભાગમાંથી બદલી શકાય');
-      return true;
-    } catch (e) { console.warn('[dist] seed', e); return false; }
-  }
-  var seedTries = 0;
-  function seedTick() {
-    seedTries++;
-    var done = false;
-    try { done = ensureDefaultModule(); } catch (e) {}
-    if (!done && seedTries < 14) setTimeout(seedTick, 700);
-  }
-
+  /* Distribution sections are created explicitly in Settings; legacy
+     sections and their IDs are retained by migrate() above. */
   /* ---------------------------------------------------------------- *
    * 5) distribution module screen — table, tabs, filters, export       *
    * ---------------------------------------------------------------- */
@@ -1422,14 +1390,14 @@
       box = document.createElement('select');
       box.id = 'newModuleKind';
       box.className = 'module-kind-select';
-      box.innerHTML = window.aymKindOptionsHtml ? window.aymKindOptionsHtml('general') : '<option value="general">સામાન્ય વિભાગ</option><option value="distribution">વિતરણ વિભાગ</option>';
+      box.innerHTML = window.aymKindOptionsHtml ? window.aymKindOptionsHtml('general') : '<option value="general">સામાન્ય વિભાગ</option><option value="distribution">વિતરણ વિભાગ</option><option value="loan">લોન વિભાગ</option>';
       var btn = g.parentNode.querySelector('button.btn-primary');
       if (btn && btn.parentNode) btn.parentNode.insertBefore(box, btn);
       else g.parentNode.appendChild(box);
       /* AYM FIX: name-based auto-selection of 'distribution' removed.
          The user chooses the kind; typing a name never changes it. */
     }
-    if (window.aymKindValid ? !window.aymKindValid(box.value) : (box.value !== 'distribution' && box.value !== 'general')) box.value = 'general';
+    if (window.aymKindValid ? !window.aymKindValid(box.value) : (box.value !== 'distribution' && box.value !== 'general' && box.value !== 'loan')) box.value = 'general';
   }
 
   function installSettingsHooks() {
@@ -1452,11 +1420,14 @@
       var gc = getCatX(givenCatId), rc = getCatX(recoveryCatId);
       if (!gc || gc.type !== 'expense') return toast('⚠️ આપવાની કેટેગરી જાવક હોવી જોઈએ');
       if (!rc || rc.type !== 'income') return toast('⚠️ વસૂલાતની કેટેગરી આવક હોવી જોઈએ');
-      var shared = mods().filter(function (m) { return m.givenCatId === givenCatId || m.recoveryCatId === recoveryCatId; });
-      if (shared.length && !confirm('આ કેટેગરી "' + shared[0].name + '" માં પણ વપરાય છે.\nબંને વિભાગ એક જ કેટેગરી વાપરશે — ચાલુ રાખવું?')) return;
       var kindEl = document.getElementById('newModuleKind');
       var kind = kindEl && kindEl.value ? kindEl.value : 'general'; /* AYM FIX: dropdown wins, no name guess */
-      mods().push({ id: 'mod_' + uid2(), name: name, icon: icon, givenCatId: givenCatId, recoveryCatId: recoveryCatId, kind: kind });
+      var shared = mods().filter(function (m) { return m.givenCatId === givenCatId || m.recoveryCatId === recoveryCatId || (kind === 'loan' && (m.penaltyCatId === givenCatId || m.penaltyCatId === recoveryCatId)); });
+      if (kind === 'loan' && shared.length) return toast('⚠️ જોડાયેલ કેટેગરી માટે હાલનો વિભાગ લોન તરીકે પસંદ કરો.');
+      if (shared.length && !confirm('આ કેટેગરી "' + shared[0].name + '" માં પણ વપરાય છે.\nબંને વિભાગ એક જ કેટેગરી વાપરશે — ચાલુ રાખવું?')) return;
+      var id = 'mod_' + uid2(), penalty = kind === 'loan' ? cats().find(function (c) { return c.type === 'income' && String(c.name || '').trim() === 'લોન દંડ' && !mods().some(function (m) { return m.givenCatId === c.id || m.recoveryCatId === c.id || m.penaltyCatId === c.id; }); }) : null;
+      mods().push({ id: id, name: name, icon: icon, givenCatId: givenCatId, recoveryCatId: recoveryCatId, penaltyCatId: penalty ? penalty.id : undefined, kind: kind, isLoanModule: kind === 'loan' });
+      if (kind === 'loan' && typeof window.aymSelectLoanSection === 'function') window.aymSelectLoanSection(id, true);
       persist();
       try { renderSettingsModules(); } catch (e) {}
       try { renderSidebarModules(); } catch (e) {}
@@ -1473,12 +1444,12 @@
         try {
           var m = getMod(id);
           var li = document.getElementById('module-item-' + id);
-          if (m && li && !m.isLoanModule && !document.getElementById('em_kind_' + id)) {
-            var sel = document.createElement('select');
+          if (m && li && !document.getElementById('em_kind_' + id)) {
+            var sel = document.createElement('select'), kind = isLoanModule(m) ? 'loan' : (m.kind || 'general');
             sel.id = 'em_kind_' + id;
             sel.className = 'module-kind-edit-select';
-            sel.innerHTML = window.aymKindOptionsHtml ? window.aymKindOptionsHtml(m.kind || 'general') : '<option value="general">સામાન્ય વિભાગ</option><option value="distribution">વિતરણ વિભાગ</option>';
-            sel.value = m.kind || 'general';
+            sel.innerHTML = window.aymKindOptionsHtml ? window.aymKindOptionsHtml(kind) : '<option value="general">સામાન્ય વિભાગ</option><option value="distribution">વિતરણ વિભાગ</option><option value="loan">લોન વિભાગ</option>';
+            sel.value = kind;
             var wrapEl = li.firstElementChild;
             if (wrapEl) wrapEl.insertBefore(sel, wrapEl.querySelector('.module-settings-actions'));
           }
@@ -1499,16 +1470,22 @@
       var gc = getCatX(givenCatId), rc = getCatX(recoveryCatId);
       if (!gc || gc.type !== 'expense') return toast('⚠️ આપેલ કેટેગરી જાવક હોવી જોઈએ');
       if (!rc || rc.type !== 'income') return toast('⚠️ જમા કેટેગરી આવક હોવી જોઈએ');
-      var shared = mods().filter(function (x) { return x.id !== id && (x.givenCatId === givenCatId || x.recoveryCatId === recoveryCatId); });
+      var kEl = document.getElementById('em_kind_' + id), kind = kEl && kEl.value ? kEl.value : (isLoanModule(m) ? 'loan' : m.kind || 'general');
+      var wasLoan = isLoanModule(m);
+      var history = typeof window.aymLoanSectionHasHistory === 'function' && window.aymLoanSectionHasHistory(m);
+      if (wasLoan && history && (kind !== 'loan' || m.givenCatId && givenCatId !== m.givenCatId || m.recoveryCatId && recoveryCatId !== m.recoveryCatId)) return toast('⚠️ આ વિભાગમાં જૂના લોન રેકોર્ડ છે — લોન પ્રકાર અને કેટેગરીના ID જળવાશે.');
+      var shared = mods().filter(function (x) { return x.id !== id && (x.givenCatId === givenCatId || x.recoveryCatId === recoveryCatId || (kind === 'loan' && (x.penaltyCatId === givenCatId || x.penaltyCatId === recoveryCatId))); });
+      if (kind === 'loan' && shared.length) return toast('⚠️ જોડાયેલ કેટેગરી માટે હાલનો વિભાગ લોન તરીકે પસંદ કરો.');
       if (shared.length && !confirm('આ કેટેગરી "' + shared[0].name + '" માં પણ વપરાય છે — ચાલુ રાખવું?')) return;
+      if (kind === 'loan' && !wasLoan && typeof window.aymSelectLoanSection === 'function' && !window.aymSelectLoanSection(id, true)) return toast('⚠️ ઉપયોગમાં રહેલા વિતરણ વિભાગને લોનમાં બદલી શકાતો નથી.');
       m.name = nm.trim() || m.name;
       m.icon = ic;
       m.givenCatId = givenCatId;
       m.recoveryCatId = recoveryCatId;
-      if (!m.isLoanModule) {
-        var kEl = document.getElementById('em_kind_' + id);
-        m.kind = kEl && kEl.value ? kEl.value : (m.kind || 'general'); /* AYM FIX: dropdown wins */
-      }
+      m.kind = kind;
+      if (kind === 'loan' && typeof window.aymSelectLoanSection === 'function') window.aymSelectLoanSection(id, true);
+      else if (wasLoan && typeof window.aymSelectLoanSection === 'function') window.aymSelectLoanSection(id, false);
+      else m.isLoanModule = false;
       persist();
       try { renderSettingsModules(); } catch (e) {}
       try { renderSidebarModules(); } catch (e) {}
@@ -1581,7 +1558,7 @@
     if (!key || key === 'summary') return null;
     if (key === 'fee') return all.find(function (l) { return l.kind === 'category' && String(l.name || '').replace(/\s+/g, '').indexOf('સભ્યફી') !== -1; }) || null;
     if (key === 'dist') return all.find(function (l) { return l.kind === 'module' && isDistModule(l.mod); }) || null;
-    if (key === 'loan') return all.find(function (l) { return l.kind === 'module' && l.mod && l.mod.isLoanModule; }) || null;
+    if (key === 'loan') { var primary = window.aymPrimaryLoanModule ? window.aymPrimaryLoanModule() : null; return all.find(function (l) { return l.kind === 'module' && l.mod && (primary ? l.mod.id === primary.id : l.mod.isLoanModule); }) || null; }
     return all.find(function (l) { return l.key === key; }) || null;
   }
   function paNormalizeTab(tab) {
@@ -2691,7 +2668,6 @@
     try { installPaHooks(); } catch (e) { console.warn('[dist] pa hooks', e); }
     try { installMiscHooks(); } catch (e) { console.warn('[dist] misc', e); }
     try { installDataCheckHooks(); } catch (e) { console.warn('[dist] check', e); }
-    try { seedTick(); } catch (e) {}
     try { fixSidebarLabels(); } catch (e) {}
     try {
       var mod = getMod(currentModuleId);
@@ -2706,6 +2682,6 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 260); });
   else setTimeout(boot, 260);
-  setTimeout(function () { try { seedTick(); fixSidebarLabels(); } catch (e) {} }, 2600);
+  setTimeout(function () { try { fixSidebarLabels(); } catch (e) {} }, 2600);
 })();
 

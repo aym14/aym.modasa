@@ -20,7 +20,7 @@
   var KEY = (typeof S !== 'undefined' && S.accounts) ? S.accounts : 'fm_accounts_v1';
   var KINDS_KEY = 'fm_section_kinds_v1';
   var META = ['note', 'color', 'order', 'createdAt', 'updatedAt', 'hidden', 'primarySide', 'groupName'];
-  var BUILTIN_KINDS = [{ id: 'general', name: 'સામાન્ય વિભાગ' }, { id: 'distribution', name: 'વિતરણ વિભાગ' }];
+  var BUILTIN_KINDS = [{ id: 'general', name: 'સામાન્ય વિભાગ' }, { id: 'distribution', name: 'વિતરણ વિભાગ' }, { id: 'loan', name: 'લોન વિભાગ' }];
   window.aymAccounts = [];
   var uiDirty = false, lastSig = '', filter = 'all', query = '', mode = 'type', migrated = false;
 
@@ -32,7 +32,7 @@
       if (raw) {
         var p = JSON.parse(raw);
         if (Array.isArray(p)) p.forEach(function (k) {
-          if (!k || !k.id || !k.name || k.id === 'general' || k.id === 'distribution') return;
+          if (!k || !k.id || !k.name || k.id === 'general' || k.id === 'distribution' || k.id === 'loan') return;
           if (out.some(function (x) { return x.id === k.id || x.name.toLocaleLowerCase() === k.name.toLocaleLowerCase(); })) return;
           out.push({ id: String(k.id), name: String(k.name) });
         });
@@ -43,7 +43,7 @@
   window.aymSectionKinds = loadKinds();
   function kinds() { return window.aymSectionKinds || BUILTIN_KINDS; }
   function saveKinds() {
-    var custom = kinds().filter(function (k) { return k.id !== 'general' && k.id !== 'distribution'; });
+    var custom = kinds().filter(function (k) { return k.id !== 'general' && k.id !== 'distribution' && k.id !== 'loan'; });
     try { localStorage.setItem(KINDS_KEY, JSON.stringify(custom)); } catch (e) {}
   }
   function kindName(id) {
@@ -63,7 +63,8 @@
     var h = $('acctKindHint'), sel = $('acctKind');
     if (h && sel) h.textContent = 'પસંદ: ' + kindName(sel.value || 'general') + ' · બદલવા ડ્રોપડાઉન ખોલો';
     var db = $('acctDistBehaviour');
-    if (db && sel && sel.value === 'distribution') db.checked = true;
+    if (db && sel) { if (sel.value === 'distribution') db.checked = true; if (sel.value === 'loan') db.checked = false; }
+    var pen = $('acctPenaltyWrap'); if (pen) pen.hidden = !sel || sel.value !== 'loan';
   }
   window.aymKindHint = kindHint;
   function refreshKindSelects() {
@@ -76,6 +77,8 @@
     }
     var s2 = $('newModuleKind');
     if (s2) { var k2 = kindValid(s2.value) ? s2.value : 'general'; s2.innerHTML = kindOptions(k2); s2.value = k2; }
+    var aq = $('aqKind');
+    if (aq) { var kq = kindValid(aq.value) ? aq.value : 'general'; aq.innerHTML = kindOptions(kq); aq.value = kq; }
     Array.prototype.forEach.call(document.querySelectorAll('select[id^="ae_kind_"],select[id^="em_kind_"]'), function (s) {
       var k = kindValid(s.value) ? s.value : 'general';
       s.innerHTML = kindOptions(k); s.value = k;
@@ -121,7 +124,7 @@
     var sel = from === 'new' ? $('acctKind') : $('ae_kind_' + from);
     if (!sel) return false;
     var id = sel.value;
-    if (id === 'general' || id === 'distribution') { msg('⚠️ સામાન્ય / વિતરણ પ્રકાર ડિલીટ ન થાય', false); return false; }
+    if (id === 'general' || id === 'distribution' || id === 'loan') { msg('⚠️ સામાન્ય / વિતરણ / લોન પ્રકાર ડિલીટ ન થાય', false); return false; }
     var used = (window.aymAccounts || []).filter(function (a) { return a.mode === 'section' && a.kind === id; }).length;
     if (used) { msg('⚠️ આ પ્રકાર ' + used + ' વિભાગમાં વપરાય છે — પહેલાં એ બદલો', false); return false; }
     if (!window.confirm('"' + kindName(id) + '" પ્રકાર ડિલીટ કરવો?')) return false;
@@ -140,7 +143,7 @@
     if (!Array.isArray(arr)) return;
     var base = BUILTIN_KINDS.map(function (k) { return { id: k.id, name: k.name }; });
     arr.forEach(function (k) {
-      if (!k || !k.id || !k.name || k.id === 'general' || k.id === 'distribution') return;
+      if (!k || !k.id || !k.name || k.id === 'general' || k.id === 'distribution' || k.id === 'loan') return;
       if (base.some(function (x) { return x.id === k.id || x.name.toLocaleLowerCase() === String(k.name).toLocaleLowerCase(); })) return;
       base.push({ id: String(k.id), name: String(k.name) });
     });
@@ -189,7 +192,7 @@
   }
   function sig() {
     return JSON.stringify((window.aymAccounts || []).map(function (a) {
-      return [a.id, a.name, a.type, a.mode, a.givenCatId, a.recoveryCatId, a.penaltyCatId, a.kind, a.icon, a.note || '', a.groupName || '', !!a.distBehaviour];
+      return [a.id, a.name, a.type, a.mode, a.givenCatId, a.recoveryCatId, a.penaltyCatId, a.kind, a.icon, a.note || '', a.groupName || '', !!a.distBehaviour, a.isLoanModule, !!a.loanPrimary, a.loanSelectionAt || ''];
     }));
   }
   function panelVisible() { var p = $('settingsAccounts'); return !!(p && p.classList.contains('active')); }
@@ -269,8 +272,8 @@
     return '<div class="acct-row group" id="acct-row-' + esc(a.id) + '">' +
       '<span class="acct-ic">▣</span>' +
       '<span class="acct-name"><b>' + esc(a.name) + '</b><span class="acct-badge sec">વિભાગ</span>' +
-      (a.isLoanModule ? ' <span class="acct-badge loan">લોન વિભાગ</span>' : '') +
-      ((a.kind === 'distribution' || a.distBehaviour) ? ' <span class="acct-badge dist">વિતરણ</span>' : (a.kind && a.kind !== 'general' ? ' <span class="acct-badge custom">' + esc(kindName(a.kind)) + '</span>' : '')) +
+      (loanAccount(a) ? ' <span class="acct-badge loan">' + (a.loanPrimary ? 'પસંદ કરેલ લોન' : 'લોન વિભાગ') + '</span>' : '') +
+      ((a.kind === 'distribution' || a.distBehaviour) ? ' <span class="acct-badge dist">વિતરણ</span>' : (a.kind && a.kind !== 'general' && a.kind !== 'loan' ? ' <span class="acct-badge custom">' + esc(kindName(a.kind)) + '</span>' : '')) +
       (a.note ? ' <span class="acct-badge link">' + esc(a.note) + '</span>' : '') +
       '<small>' + n + ' રેકર્ડ · ID ' + esc(a.id) + '</small></span>' +
       '<span class="acct-use">' + n + '</span>' + acts(a.id) + '</div>';
@@ -340,20 +343,75 @@
     var n = String(name || '').trim().toLocaleLowerCase();
     return (window.aymAccounts || []).some(function (a) { return a.id !== except && String(a.name || '').trim().toLocaleLowerCase() === n; });
   }
+  function loanAccount(a) { return !!(a && a.mode === 'section' && (a.isLoanModule === true || (a.isLoanModule !== false && (a.kind === 'loan' || (typeof window.aymIsLoanModule === 'function' && window.aymIsLoanModule(a)))))); }
+  function loanCategoryType(id) {
+    var types = [];
+    (window.aymAccounts || []).forEach(function (a) { if (!loanAccount(a)) return; if (a.givenCatId === id) types.push('expense'); if (a.recoveryCatId === id || a.penaltyCatId === id) types.push('income'); });
+    return types.length && types.every(function (t) { return t === types[0]; }) ? types[0] : (types.length ? 'conflict' : '');
+  }
+  function accountKind(a) { return loanAccount(a) ? 'loan' : (a && a.kind === 'loan' && a.isLoanModule === false ? 'general' : (a && a.kind) || 'general'); }
+  function loanNorm(name) { return String(name || '').trim().replace(/\s+/g, '').replace(/ુ/g, 'ૂ').toLocaleLowerCase(); }
+  function loanAliases(name, type) {
+    var n = loanNorm(name);
+    if (type === 'expense' && (n === 'લોન' || n === 'લોનઆપેલ')) return ['લોન', 'લોનઆપેલ'];
+    if (type === 'income' && n === 'લોનવસૂલાત') return [n];
+    if (type === 'income' && n === 'લોનદંડ') return [n];
+    return [];
+  }
+  function loanSectionNameAvailable(name, except) {
+    var n = String(name || '').trim().toLocaleLowerCase();
+    if (!n) return false;
+    return !(window.aymAccounts || []).some(function (a) {
+      if (!a || a.id === except || String(a.name || '').trim().toLocaleLowerCase() !== n) return false;
+      var owner = childIdsOf()[a.id];
+      return a.mode !== 'type' || !(n === 'લોન' && a.type === 'expense' && (!owner || (except && owner === except)));
+    });
+  }
+  function loanCategory(name, type) {
+    var n = String(name || '').trim().toLocaleLowerCase(), aliases = loanAliases(name, type), list = window.aymAccounts || [];
+    var exact = list.find(function (a) { return a && String(a.name || '').trim().toLocaleLowerCase() === n; });
+    if (!exact && aliases.length) exact = list.find(function (a) { return a && a.mode === 'type' && a.type === type && loanNorm(a.name) === loanNorm(name); });
+    var found = exact;
+    if (!found && aliases.length) found = list.find(function (a) { return a && a.mode === 'type' && a.type === type && aliases.indexOf(loanNorm(a.name)) >= 0 && !childIdsOf()[a.id]; }) || list.find(function (a) { return a && a.mode === 'type' && a.type === type && aliases.indexOf(loanNorm(a.name)) >= 0; });
+    if (!found) return { id: null };
+    if (found.mode !== 'type' || found.type !== type || childIdsOf()[found.id]) return { conflict: true };
+    return { id: found.id };
+  }
+  function loanNamesValid(nm, given, recovery, penalty) {
+    var section = String(nm || '').trim().toLocaleLowerCase(), names = [given, recovery, penalty].map(function (n) { return String(n || '').trim().toLocaleLowerCase(); });
+    if (!loanSectionNameAvailable(nm) || names.some(function (n) { return !n; }) || new Set(names).size !== names.length) return false;
+    if (section === names[0] && !(section === 'લોન' && loanCategory(given, 'expense').id)) return false;
+    if (section === names[1] || section === names[2]) return false;
+    return !loanCategory(given, 'expense').conflict && !loanCategory(recovery, 'income').conflict && !loanCategory(penalty, 'income').conflict;
+  }
+  function addLoanCategories(given, recovery, penalty) {
+    var ids = {}, made = [];
+    [[given, 'expense', 'givenCatId'], [recovery, 'income', 'recoveryCatId'], [penalty, 'income', 'penaltyCatId']].forEach(function (item) {
+      var existing = loanCategory(item[0], item[1]);
+      ids[item[2]] = existing.id || newId();
+      if (!existing.id) { var c = { id: ids[item[2]], name: item[0], type: item[1], mode: 'type', createdAt: now() }; window.aymAccounts.push(c); made.push(c); }
+    });
+    return { ids: ids, made: made };
+  }
+  function selectLoanAccount(id) {
+    return typeof window.aymApplyLoanSelection === 'function' && window.aymApplyLoanSelection(window.aymAccounts || [], id, true);
+  }
   /* ===== new-account wizard: ONE name, 5 steps =========================== */
   var wiz = { step: 1, type: '', sec: '', last: null };
-  function wizTaken(n) {
+  function wizTaken(n, allowLoanCategory) {
     var x = String(n || '').trim().toLocaleLowerCase();
     if (!x) return false;
+    if (allowLoanCategory && x === 'લોન' && loanSectionNameAvailable(n)) return false;
     return (window.aymAccounts || []).some(function (a) {
       return String(a.name || '').trim().toLocaleLowerCase() === x;
     });
   }
   function wizPlaceholders() {
     var n = v('acctName') || 'નામ';
-    var g = $('acctGivenName'), r = $('acctRecName'), d = $('wizDispName');
+    var g = $('acctGivenName'), r = $('acctRecName'), p = $('acctPenaltyName'), d = $('wizDispName');
     if (g) g.placeholder = 'આપોઆપ: ' + n + ' આપેલ';
     if (r) r.placeholder = 'આપોઆપ: ' + n + ' વસૂલાત';
+    if (p) p.placeholder = 'આપોઆપ: ' + n + ' દંડ';
     if (d) d.textContent = v('acctName') || '—';
   }
   window.aymWizExistingChips = function () {
@@ -373,7 +431,7 @@
     var n = v('acctName'), h = $('wizNameHint');
     if (h) {
       if (!n) { h.className = 'wiz-hint'; h.textContent = 'નામ લખો — સિંગલ હોય તો પ્રકારનું નામ, આવક+જાવક વાળું હોય તો વિભાગનું નામ બનશે.'; }
-      else if (wizTaken(n)) { h.className = 'wiz-hint bad'; h.textContent = '⚠️ આ નામ પહેલેથી છે — બીજું નામ આપો.'; }
+      else if (wizTaken(n, true)) { h.className = 'wiz-hint bad'; h.textContent = '⚠️ આ નામ પહેલેથી છે — બીજું નામ આપો.'; }
       else { h.className = 'wiz-hint ok'; h.textContent = '✅ “' + n + '” ઉપલબ્ધ છે — આ એક જ નામ આખા ફોર્મમાં વપરાશે.'; }
     }
     wizPlaceholders();
@@ -440,6 +498,7 @@
     if (pair) {
       rows.push(['આપવાની (જાવક)', v('acctGivenName') || (nm + ' આપેલ')]);
       rows.push(['વસૂલાત (આવક)', v('acctRecName') || (nm + ' વસૂલાત')]);
+      if (v('acctKind') === 'loan') rows.push(['દંડ (આવક)', v('acctPenaltyName') || (nm + ' દંડ')]);
       rows.push(['વિભાગનો પ્રકાર', kindName(v('acctKind') || 'general')]);
       rows.push(['વિતરણ ગણતરી', (v('acctKind') === 'distribution' || ($('acctDistBehaviour') && $('acctDistBehaviour').checked)) ? 'હા' : 'ના']);
       rows.push(['આઇકન', v('acctIcon') || 'fa-layer-group']);
@@ -453,19 +512,19 @@
     }).join('');
     var c = $('wizSumCount');
     if (c) c.innerHTML = pair
-      ? '📦 ઉમેરતાં <b>3 રેકોર્ડ</b> બનશે: 1 વિભાગ (નામ: ' + esc(nm) + ') + 2 પ્રકાર.'
+      ? (v('acctKind') === 'loan' ? '📦 લોન વિભાગ + આપેલ / વસૂલાત / દંડ કેટેગરી; હાલનાં નામનો ID જળવાશે.' : '📦 ઉમેરતાં <b>3 રેકોર્ડ</b> બનશે: 1 વિભાગ (નામ: ' + esc(nm) + ') + 2 પ્રકાર.')
       : '🏷️ ઉમેરતાં <b>1 રેકોર્ડ</b> બનશે: પ્રકાર (નામ: ' + esc(nm) + ').';
   }
   function wizValidate(n) {
     var nm = v('acctName');
     if (n === 1) {
       if (!nm) { msg('⚠️ ખાતાનું નામ લખો', false); return false; }
-      if (wizTaken(nm)) { msg('⚠️ આ નામ પહેલેથી છે — બીજું નામ આપો', false); return false; }
+      if (wizTaken(nm, true)) { msg('⚠️ આ નામ પહેલેથી છે — બીજું નામ આપો', false); return false; }
     }
     if (n === 2 && !wiz.type) { msg('⚠️ આવક કે જાવક પસંદ કરો', false); return false; }
     if (n === 3 && !wiz.sec) { msg('⚠️ સિંગલ કે આવક+જાવક વાળું — એક પસંદ કરો', false); return false; }
     if (n === 4) {
-      if (!nm || wizTaken(nm)) { msg('⚠️ નામ બદલવા પગલું 1 પર જાઓ', false); window.aymWizGo(1); return false; }
+      if (!nm || (v('acctKind') === 'loan' && wiz.sec === 'pair' ? !loanSectionNameAvailable(nm) : wizTaken(nm))) { msg('⚠️ નામ બદલવા પગલું 1 પર જાઓ', false); window.aymWizGo(1); return false; }
       var box = $('acctKindAddBox');
       if (box && !box.classList.contains('is-hidden') && v('acctNewKindName')) {
         try { window.aymKindTargetNew(); } catch (e) {}
@@ -474,10 +533,15 @@
       if (wiz.sec === 'pair') {
         var gn = v('acctGivenName') || (nm + ' આપેલ');
         var rn = v('acctRecName') || (nm + ' વસૂલાત');
-        if (gn.toLocaleLowerCase() === rn.toLocaleLowerCase()) { msg('⚠️ બંને પ્રકારનાં નામ અલગ રાખો', false); return false; }
-        var nlow = nm.toLocaleLowerCase();
-        if (gn.toLocaleLowerCase() === nlow || rn.toLocaleLowerCase() === nlow || wizTaken(gn) || wizTaken(rn)) {
-          msg('⚠️ આ પ્રકારનું નામ પહેલેથી છે — બીજું નામ આપો', false); return false;
+        var pn = v('acctPenaltyName') || (nm + ' દંડ');
+        if (v('acctKind') === 'loan') {
+          if (!loanNamesValid(nm, gn, rn, pn)) { msg('⚠️ લોન કેટેગરીનાં નામ અલગ રાખો; જોડાયેલ કેટેગરી માટે હાલનો વિભાગ પસંદ કરો.', false); return false; }
+        } else {
+          if (gn.toLocaleLowerCase() === rn.toLocaleLowerCase()) { msg('⚠️ બંને પ્રકારનાં નામ અલગ રાખો', false); return false; }
+          var nlow = nm.toLocaleLowerCase();
+          if (gn.toLocaleLowerCase() === nlow || rn.toLocaleLowerCase() === nlow || wizTaken(gn) || wizTaken(rn)) {
+            msg('⚠️ આ પ્રકારનું નામ પહેલેથી છે — બીજું નામ આપો', false); return false;
+          }
         }
       }
     }
@@ -491,7 +555,7 @@
   window.aymWizBack = function () { if (wiz.step > 1) window.aymWizGo(wiz.step - 1); };
   window.aymWizRestart = function () {
     wiz.type = ''; wiz.sec = ''; wiz.last = null; mode = 'type';
-    ['acctName', 'acctGivenName', 'acctRecName', 'acctNote', 'acctNewKindName'].forEach(function (id) { setV(id, ''); });
+    ['acctName', 'acctGivenName', 'acctRecName', 'acctPenaltyName', 'acctNote', 'acctNewKindName'].forEach(function (id) { setV(id, ''); });
     setV('acctType', 'expense');
     var kg = $('acctKind'); if (kg) kg.value = 'general';
     var db0 = $('acctDistBehaviour'); if (db0) db0.checked = false;
@@ -505,7 +569,7 @@
   function wizResult(L) {
     var okEl = $('wizOk'), tr = $('wizTree');
     if (okEl) okEl.innerHTML = '✅ <b>' + esc(L.name) + '</b> — ' +
-      (L.pair ? 'વિભાગ + 2 પ્રકાર' : 'સિંગલ પ્રકાર') + ' બની ગયું. કુલ <b>' + L.items.length +
+      (L.pair ? (L.items.some(loanAccount) ? 'લોન વિભાગ' : 'વિભાગ + 2 પ્રકાર') : 'સિંગલ પ્રકાર') + ' બની ગયું. કુલ <b>' + L.items.length +
       '</b> રેકોર્ડ ઉમેરાયા. નીચે “હિસાબનાં ખાતાં” યાદીમાં પણ દેખાશે.';
     if (tr) {
       var h = '<span class="root">📁 હિસાબનાં ખાતાં — એક જ યાદી</span><span class="wz-tag root">name</span><ul>';
@@ -513,7 +577,8 @@
       if (sec) {
         h += '<li>📦 <b>' + esc(sec.name) + '</b><span class="wz-tag sec">વિભાગ</span>' +
           '<span class="wz-tag k">' + esc(kindName(sec.kind)) + '</span><ul>';
-        L.items.filter(function (x) { return x.mode === 'type'; }).forEach(function (t) {
+        var children = loanAccount(sec) ? [find(sec.givenCatId), find(sec.recoveryCatId), find(sec.penaltyCatId)].filter(Boolean) : L.items.filter(function (x) { return x.mode === 'type'; });
+        children.forEach(function (t) {
           h += '<li>' + esc(t.name) + '<span class="wz-tag ' + (t.type === 'income' ? 'inc">આવક' : 'exp">જાવક') + '</span></li>';
         });
         h += '</ul></li>';
@@ -541,22 +606,26 @@
     } else {
       var gn = v('acctGivenName') || (nm + ' આપેલ');
       var rn = v('acctRecName') || (nm + ' વસૂલાત');
-      var gid = newId(), rid = newId(), sid = 'mod_' + newId();
-      var g = { id: gid, name: gn, type: 'expense', mode: 'type', createdAt: now() };
-      var r = { id: rid, name: rn, type: 'income', mode: 'type', createdAt: now() };
-      var sec = { id: sid, name: nm, icon: v('acctIcon') || 'fa-layer-group',
-        kind: (kindValid(v('acctKind')) ? v('acctKind') : 'general'),
-        distBehaviour: (v('acctKind') === 'distribution' || !!($('acctDistBehaviour') && $('acctDistBehaviour').checked)),
-        givenCatId: gid, recoveryCatId: rid, primarySide: (wiz.type || 'expense'),
+      var pn = v('acctPenaltyName') || (nm + ' દંડ');
+      var kind = kindValid(v('acctKind')) ? v('acctKind') : 'general', isLoan = kind === 'loan';
+      var sid = 'mod_' + newId(), ids, children;
+      if (isLoan) { var catsMade = addLoanCategories(gn, rn, pn); ids = catsMade.ids; children = catsMade.made; }
+      else { var gid = newId(), rid = newId(); ids = { givenCatId: gid, recoveryCatId: rid }; children = [{ id: gid, name: gn, type: 'expense', mode: 'type', createdAt: now() }, { id: rid, name: rn, type: 'income', mode: 'type', createdAt: now() }]; window.aymAccounts.push.apply(window.aymAccounts, children); }
+      var selectedIcon = v('acctIcon');
+      var sec = { id: sid, name: nm, icon: isLoan && (!selectedIcon || selectedIcon === 'fa-layer-group') ? 'fa-hand-holding-usd' : (selectedIcon || 'fa-layer-group'),
+        kind: kind, isLoanModule: isLoan,
+        distBehaviour: (kind === 'distribution' || (kind !== 'loan' && !!($('acctDistBehaviour') && $('acctDistBehaviour').checked))),
+        givenCatId: ids.givenCatId, recoveryCatId: ids.recoveryCatId, primarySide: (wiz.type || 'expense'),
         mode: 'section', createdAt: now() };
-      window.aymAccounts.push(g); window.aymAccounts.push(r); window.aymAccounts.push(sec);
-      made.push(sec, g, r);
-      okText = '✅ વિભાગ "' + nm + '" + 2 પ્રકાર બન્યાં — એક જ નામથી 3 રેકોર્ડ';
+      if (isLoan) sec.penaltyCatId = ids.penaltyCatId;
+      window.aymAccounts.push(sec); if (isLoan) selectLoanAccount(sid);
+      made.push(sec); made = made.concat(children);
+      okText = isLoan ? '✅ લોન વિભાગ "' + nm + '" મેન્યુઅલ બન્યો.' : '✅ વિભાગ "' + nm + '" + 2 પ્રકાર બન્યાં — એક જ નામથી 3 રેકોર્ડ';
     }
     commit();
     wiz.last = { name: nm, pair: pair, items: made };
     wizResult(wiz.last);
-    ['acctName', 'acctGivenName', 'acctRecName', 'acctNote'].forEach(function (id) { setV(id, ''); });
+    ['acctName', 'acctGivenName', 'acctRecName', 'acctPenaltyName', 'acctNote'].forEach(function (id) { setV(id, ''); });
     msg(okText, true);
     return true;
   };
@@ -578,6 +647,10 @@
       if (!seen[k]) { seen[k] = true; out.push(cand); }
     });
     return out;
+  }
+  function aqExistingSection(name) {
+    var n = String(name || '').trim().toLocaleLowerCase();
+    return (window.aymAccounts || []).find(function (a) { return a && a.mode === 'section' && String(a.name || '').trim().toLocaleLowerCase() === n; }) || null;
   }
   var aqGroupSig = '';
   function aqRefreshGroups() {
@@ -629,6 +702,17 @@
     if (newOpts) newOpts.hidden = !isNewGroup;
     if (exHint) exHint.hidden = isNewGroup;
     if (autoBadge) autoBadge.hidden = !(isNewGroup && (!acctInp || acctInp.dataset.aqManual !== '1'));
+    var existing = !isNewGroup && aqExistingSection(group), exLoan = $('aqExistingLoanWrap'), loanCheck = $('aqExistingLoan');
+    if (exLoan) exLoan.hidden = !existing;
+    if (loanCheck && !existing) loanCheck.checked = false;
+    var selectExisting = !!(existing && loanCheck && loanCheck.checked), categoryFields = $('aqCategoryFields');
+    if (categoryFields) categoryFields.hidden = selectExisting;
+    if (exHint) exHint.hidden = isNewGroup || selectExisting;
+    var loanKind = !!($('aqKind') && $('aqKind').value === 'loan'), loanOpts = $('aqLoanOptions'), distWrap = $('aqDistributionWrap'), dist = $('aqDistribution');
+    if (loanOpts) loanOpts.hidden = !loanKind;
+    if (distWrap) distWrap.hidden = loanKind;
+    if (dist && loanKind) dist.checked = false;
+    var create = $('aqCreate'); if (create) create.textContent = aqTr(existing && loanCheck && loanCheck.checked ? 'લોન વિભાગ તરીકે પસંદ કરો' : 'ખાતું બનાવો');
     var gInp = $('aqGiven'), rInp = $('aqRecovery');
     if (gInp) {
       var gPh = name ? (aqTr('આપોઆપ') + ': ' + name + ' ' + aqTr('આપેલ')) : aqTr('આપોઆપ: [નામ] આપેલ');
@@ -640,18 +724,23 @@
     }
     var givenVal = String((gInp || {}).value || '').trim();
     var recVal = String((rInp || {}).value || '').trim();
+    var penInp = $('aqPenalty'), penVal = String((penInp || {}).value || '').trim();
+    if (penInp) { var penPh = name ? (aqTr('આપોઆપ') + ': ' + name + ' ' + aqTr('દંડ')) : aqTr('આપોઆપ: [નામ] દંડ'); if (penInp.placeholder !== penPh) penInp.placeholder = penPh; }
     var givenDisp = givenVal || (name ? name + ' ' + aqTr('આપેલ') : aqTr('આપેલ કેટેગરી'));
     var recDisp = recVal || (name ? name + ' ' + aqTr('વસૂલાત') : aqTr('વસૂલાત કેટેગરી'));
+    var penDisp = penVal || (name ? name + ' ' + aqTr('દંડ') : aqTr('દંડની કેટેગરી'));
     var tree = $('aqTree'), count = $('aqPreviewCount');
-    if (tree) tree.innerHTML = !name
-      ? '<div class="aq-placeholder">' + esc(aqTr('કેટેગરીનું નામ લખતાં જ પૂર્વાવલોકન દેખાશે.')) + '</div>'
-      : (pair
-        ? '<div class="aq-node aq-root"><span>📁 ' + esc(group || name) + '</span><small class="aq-sec-tag">' + esc(aqTr(isNewGroup ? 'વિભાગ' : 'હાલનું જૂથ')) + '</small></div><div class="aq-children"><div class="aq-node"><span>↳ ' + esc(givenDisp) + '</span><small class="aq-exp">' + esc(aqTr('જાવક')) + '</small></div><div class="aq-node"><span>↳ ' + esc(recDisp) + '</span><small class="aq-inc">' + esc(aqTr('આવક')) + '</small></div></div>'
-        : '<div class="aq-node aq-root"><span>' + (type === 'income' ? '↗ ' : '↙ ') + esc(name) + '</span><small class="' + (type === 'income' ? 'aq-inc' : 'aq-exp') + '">' + esc(aqTr(type === 'income' ? 'આવક' : 'જાવક')) + '</small></div>');
+    if (tree) tree.innerHTML = selectExisting
+      ? '<div class="aq-node aq-root"><span>📁 ' + esc(existing.name) + '</span><small class="aq-sec-tag">' + esc(aqTr('લોન વિભાગ')) + '</small></div><div class="aq-children">' + KKEY.map(function (k, i) { var c = find(existing[k]); return c ? '<div class="aq-node"><span>↳ ' + esc(c.name) + '</span><small class="' + (i === 0 ? 'aq-exp' : 'aq-inc') + '">' + esc(aqTr(i === 0 ? 'જાવક' : 'આવક')) + '</small></div>' : ''; }).join('') + '</div>'
+      : (!name
+        ? '<div class="aq-placeholder">' + esc(aqTr('કેટેગરીનું નામ લખતાં જ પૂર્વાવલોકન દેખાશે.')) + '</div>'
+        : (pair
+          ? '<div class="aq-node aq-root"><span>📁 ' + esc(group || name) + '</span><small class="aq-sec-tag">' + esc(aqTr(isNewGroup ? 'વિભાગ' : 'હાલનું જૂથ')) + '</small></div><div class="aq-children"><div class="aq-node"><span>↳ ' + esc(givenDisp) + '</span><small class="aq-exp">' + esc(aqTr('જાવક')) + '</small></div><div class="aq-node"><span>↳ ' + esc(recDisp) + '</span><small class="aq-inc">' + esc(aqTr('આવક')) + '</small></div>' + (isNewGroup && loanKind ? '<div class="aq-node"><span>↳ ' + esc(penDisp) + '</span><small class="aq-inc">' + esc(aqTr('આવક')) + '</small></div>' : '') + '</div>'
+          : '<div class="aq-node aq-root"><span>' + (type === 'income' ? '↗ ' : '↙ ') + esc(name) + '</span><small class="' + (type === 'income' ? 'aq-inc' : 'aq-exp') + '">' + esc(aqTr(type === 'income' ? 'આવક' : 'જાવક')) + '</small></div>'));
     if (count) {
-      var cText = !name
+      var cText = selectExisting ? aqTr('હાલનો વિભાગ પસંદ થશે — કોઈ નવો ID બનશે નહીં') : (!name
         ? aqTr('આપમેળે રચનાનો નમૂનો')
-        : (pair ? aqTr(isNewGroup ? 'બનશે: 1 વિભાગ + 2 કેટેગરી' : 'ઉમેરાશે: 2 કેટેગરી (હાલના જૂથમાં)') : aqTr('બનશે: 1 આવક/જાવક કેટેગરી'));
+        : (pair ? aqTr(isNewGroup ? (loanKind ? 'લોન વિભાગ + આપેલ / વસૂલાત / દંડ કેટેગરી' : 'બનશે: 1 વિભાગ + 2 કેટેગરી') : 'ઉમેરાશે: 2 કેટેગરી (હાલના જૂથમાં)') : aqTr('બનશે: 1 આવક/જાવક કેટેગરી')));
       if (count.textContent !== cText) count.textContent = cText;
     }
   }
@@ -668,14 +757,24 @@
     var message = $('aqMessage');
     function fail(text) { if (message) { message.textContent = aqTr(text); message.className = 'error'; } return false; }
     if (!admin()) return fail('🔒 ફક્ત એડમિન ખાતું બનાવી શકે.');
+    var existing = pair && !isNewGroup ? aqExistingSection(accountName) : null;
+    var selectExisting = existing && $('aqExistingLoan') && $('aqExistingLoan').checked;
+    if (selectExisting) {
+      var existingGiven = find(existing.givenCatId), existingRecovery = find(existing.recoveryCatId);
+      if (!existingGiven || existingGiven.type !== 'expense' || !existingRecovery || existingRecovery.type !== 'income') return fail('⚠️ પહેલાં હાલના વિભાગમાં આપેલ (જાવક) અને વસૂલાત (આવક) કેટેગરી જોડો.');
+      if (!selectLoanAccount(existing.id)) return fail('⚠️ ઉપયોગમાં રહેલા વિતરણ વિભાગને લોનમાં બદલી શકાતો નથી.');
+      commit(); if (message) { message.textContent = aqTr('✅ હાલનો વિભાગ લોન લેજર તરીકે પસંદ થયો.'); message.className = 'ok'; } return true;
+    }
     if (!categoryName) return fail('⚠️ કેટેગરી / ખાતાનું નામ લખો.');
     if (pair && !accountName) return fail('⚠️ વિભાગ માટે એકાઉન્ટ / જૂથનું નામ લખો.');
     var given = String(($('aqGiven') || {}).value || '').trim() || (categoryName + ' આપેલ');
     var recovery = String(($('aqRecovery') || {}).value || '').trim() || (categoryName + ' વસૂલાત');
+    var penalty = String(($('aqPenalty') || {}).value || '').trim() || (categoryName + ' દંડ');
+    var loanKind = pair && isNewGroup && $('aqKind') && $('aqKind').value === 'loan';
     if (pair && isNewGroup) {
       var names = [accountName, given, recovery].map(function (x) { return x.trim().toLocaleLowerCase(); });
-      if (names[0] === names[1] || names[0] === names[2] || names[1] === names[2] || dup(accountName) || dup(given) || dup(recovery))
-        return fail('⚠️ વિભાગ અથવા તેની કેટેગરીનું નામ પહેલેથી છે/એકસરખું છે. નામ બદલો.');
+      if (loanKind ? !loanNamesValid(accountName, given, recovery, penalty) : (names[0] === names[1] || names[0] === names[2] || names[1] === names[2] || dup(accountName) || dup(given) || dup(recovery)))
+        return fail(loanKind ? '⚠️ લોન કેટેગરીનાં નામ અલગ રાખો; જોડાયેલ કેટેગરી માટે હાલનો વિભાગ પસંદ કરો.' : '⚠️ વિભાગ અથવા તેની કેટેગરીનું નામ પહેલેથી છે/એકસરખું છે. નામ બદલો.');
     } else if (pair && !isNewGroup) {
       var gLow = given.trim().toLocaleLowerCase(), rLow = recovery.trim().toLocaleLowerCase();
       if (gLow === rLow || dup(given) || dup(recovery))
@@ -699,14 +798,17 @@
       var er = { id: erid, name: recovery, type: 'income', mode: 'type', groupName: accountName, createdAt: now() };
       window.aymAccounts.push(eg, er); made.push(eg, er);
     } else {
-      var gid = newId(), rid = newId(), sid = 'mod_' + newId();
-      var g = { id: gid, name: given, type: 'expense', mode: 'type', createdAt: now() };
-      var r = { id: rid, name: recovery, type: 'income', mode: 'type', createdAt: now() };
-      var sec = { id: sid, name: accountName, icon: $('acctIcon') ? ($('acctIcon').value || 'fa-layer-group') : 'fa-layer-group',
-        kind: (kindValid(($('aqKind') || {}).value) ? $('aqKind').value : 'general'),
-        distBehaviour: (($('aqKind') || {}).value === 'distribution' || !!($('aqDistribution') && $('aqDistribution').checked)),
-        givenCatId: gid, recoveryCatId: rid, primarySide: type, mode: 'section', createdAt: now() };
-      window.aymAccounts.push(g, r, sec); made.push(sec, g, r);
+      var sid = 'mod_' + newId(), kind = kindValid(($('aqKind') || {}).value) ? $('aqKind').value : 'general', ids, children;
+      if (loanKind) { var catsMade = addLoanCategories(given, recovery, penalty); ids = catsMade.ids; children = catsMade.made; }
+      else { var gid = newId(), rid = newId(); ids = { givenCatId: gid, recoveryCatId: rid }; children = [{ id: gid, name: given, type: 'expense', mode: 'type', createdAt: now() }, { id: rid, name: recovery, type: 'income', mode: 'type', createdAt: now() }]; window.aymAccounts.push.apply(window.aymAccounts, children); }
+      var selectedIcon = $('acctIcon') && $('acctIcon').value;
+      var sec = { id: sid, name: accountName, icon: loanKind && (!selectedIcon || selectedIcon === 'fa-layer-group') ? 'fa-hand-holding-usd' : (selectedIcon || 'fa-layer-group'),
+        kind: kind, isLoanModule: loanKind,
+        distBehaviour: (kind === 'distribution' || (kind !== 'loan' && !!($('aqDistribution') && $('aqDistribution').checked))),
+        givenCatId: ids.givenCatId, recoveryCatId: ids.recoveryCatId, primarySide: type, mode: 'section', createdAt: now() };
+      if (loanKind) sec.penaltyCatId = ids.penaltyCatId;
+      window.aymAccounts.push(sec); if (loanKind) selectLoanAccount(sid);
+      made.push(sec); made = made.concat(children);
     }
     commit();
     wiz.last = { name: pair ? accountName : categoryName, pair: pair, items: made };
@@ -716,9 +818,11 @@
     return true;
   };
   window.aymQuickAccountClear = function () {
-    ['aqAccountName','aqName','aqGiven','aqRecovery','aqNote'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+    ['aqAccountName','aqName','aqGiven','aqRecovery','aqPenalty','aqNote'].forEach(function (id) { if ($(id)) $(id).value = ''; });
     if ($('aqAccountName')) $('aqAccountName').dataset.aqManual = '';
     if ($('aqGroupSelect')) $('aqGroupSelect').value = '__new__';
+    if ($('aqKind')) $('aqKind').value = 'general';
+    if ($('aqExistingLoan')) $('aqExistingLoan').checked = false;
     if ($('aqDistribution')) $('aqDistribution').checked = false;
     var income = document.querySelector('input[name="aqType"][value="income"]'), single = document.querySelector('input[name="aqShape"][value="single"]');
     if (income) income.checked = true; if (single) single.checked = true;
@@ -742,13 +846,14 @@
     var gSel = $('aqGroupSelect');
     if (gSel) {
       gSel.addEventListener('change', function () {
+        if ($('aqExistingLoan')) $('aqExistingLoan').checked = false;
         if (gSel.value === '__new__' && acctInp && acctInp.dataset.aqManual !== '1') {
           acctInp.value = String(($('aqName') || {}).value || '').trim();
         }
         aqUpdate();
       });
     }
-    ['aqName','aqGiven','aqRecovery','aqNote','aqKind','aqDistribution'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', aqUpdate); if ($(id)) $(id).addEventListener('change', aqUpdate); });
+    ['aqName','aqGiven','aqRecovery','aqPenalty','aqNote','aqKind','aqDistribution','aqExistingLoan'].forEach(function (id) { if ($(id)) $(id).addEventListener('input', aqUpdate); if ($(id)) $(id).addEventListener('change', aqUpdate); });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="aqType"],input[name="aqShape"]'), function (el) { el.addEventListener('change', aqUpdate); });
     if ($('aqCreate')) $('aqCreate').addEventListener('click', window.aymQuickAccountCreate);
     if ($('aqClear')) $('aqClear').addEventListener('click', window.aymQuickAccountClear);
@@ -769,9 +874,10 @@
     var opts = '';
     if (isSec) {
       var types = (window.aymAccounts || []).filter(function (x) { return x.mode === 'type'; });
-      ['givenCatId', 'recoveryCatId'].forEach(function (k, i) {
-        opts += '<label>' + (i ? 'વસૂલાત (આવક)' : 'આપવાની (જાવક)') + ' પ્રકાર<select id="ae_' + k + '_' + id + '">' +
-          types.map(function (t) { return '<option value="' + esc(t.id) + '"' + (a[k] === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') +
+      ['givenCatId', 'recoveryCatId', 'penaltyCatId'].forEach(function (k, i) {
+        var label = ['આપવાની (જાવક)', 'વસૂલાત (આવક)', 'દંડ (આવક)'][i], type = i ? 'income' : 'expense';
+        opts += '<label' + (i === 2 ? ' id="ae_penalty_wrap_' + esc(id) + '"' + (loanAccount(a) ? '' : ' hidden') : '') + '>' + label + ' પ્રકાર<select id="ae_' + k + '_' + id + '"><option value="">— પસંદ કરો —</option>' +
+          types.filter(function (t) { return t.type === type; }).map(function (t) { return '<option value="' + esc(t.id) + '"' + (a[k] === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') +
           '</select></label>';
       });
     }
@@ -780,7 +886,7 @@
       '<label>નામ<input type="text" id="ae_name_' + esc(id) + '" value="' + esc(a.name) + '"></label>' +
       (isSec
         ? '<label>આઇકન<input type="text" id="ae_icon_' + esc(id) + '" value="' + esc(a.icon || 'fa-layer-group') + '"></label>' +
-          '<label>વિભાગનો પ્રકાર<div class="acct-kindrow"><select id="ae_kind_' + esc(id) + '">' + kindOptions(a.kind || 'general') + '</select>' +
+          '<label>વિભાગનો પ્રકાર<div class="acct-kindrow"><select id="ae_kind_' + esc(id) + '">' + kindOptions(accountKind(a)) + '</select>' +
             `<button type="button" class="acct-mini" title="નવો પ્રકાર ઉમેરો" data-aym-click="a6c36186" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}">➕</button>` +
             `<button type="button" class="acct-mini del" title="પ્રકાર ડિલીટ" data-aym-click="54a062fa" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}">🗑</button></div></label>` + opts
         : '<label>એકાઉન્ટ જૂથ<input type="text" id="ae_groupName_' + esc(id) + '" value="' + esc(a.groupName || '') + '"></label><label>પ્રકાર<select id="ae_type_' + esc(id) + '"><option value="income"' + (a.type === 'income' ? ' selected' : '') + '>આવક</option><option value="expense"' + (a.type === 'expense' ? ' selected' : '') + '>જાવક</option></select></label>') +
@@ -789,31 +895,43 @@
       '</div><div class="acct-edit-actions">' +
       `<button type="button" class="acct-btn" data-aym-click="6b4b2c95" data-aym-args="${encodeURIComponent(JSON.stringify([id]))}">💾 સેવ</button>` +
       '<button type="button" class="acct-btn gray" data-aym-click="975f9084">રદ</button></div></div>';
+    var kindSel = $('ae_kind_' + id), penWrap = $('ae_penalty_wrap_' + id), dist = $('ae_dist_' + id);
+    if (kindSel) kindSel.addEventListener('change', function () {
+      var loan = kindSel.value === 'loan'; if (penWrap) penWrap.hidden = !loan;
+      if (dist && loan) dist.checked = false;
+    });
   };
   window.aymAccountCancel = function () { render(); };
   window.aymAccountSave = function (id) {
     var a = find(id); if (!a) return;
-    var nm = v('ae_name_' + id);
+    var wasLoan = loanAccount(a), nm = v('ae_name_' + id);
     if (!nm) { msg('⚠️ નામ જરૂરી', false); return; }
-    if (dup(nm, id)) { msg('⚠️ આ નામ પહેલેથી છે', false); return; }
-    a.name = nm;
-    a.note = v('ae_note_' + id);
-    a.updatedAt = now();
+    var selectedKind = a.mode === 'section' ? (kindValid(v('ae_kind_' + id)) ? v('ae_kind_' + id) : accountKind(a)) : '';
+    if (selectedKind === 'loan' ? !loanSectionNameAvailable(nm, id) : dup(nm, id)) { msg('⚠️ આ નામ પહેલેથી છે', false); return; }
     if (a.mode === 'section') {
-      a.icon = v('ae_icon_' + id) || a.icon;
+      var g = v('ae_givenCatId_' + id), r = v('ae_recoveryCatId_' + id), p = v('ae_penaltyCatId_' + id);
+      var childMap = childIdsOf(), gc = find(g), rc = find(r), pc = find(p), history = loanAccount(a) && window.aymLoanSectionHasHistory && window.aymLoanSectionHasHistory(a);
+      if (g && childMap[g] && childMap[g] !== id || r && childMap[r] && childMap[r] !== id || p && childMap[p] && childMap[p] !== id) { msg('⚠️ પસંદ કરેલો પ્રકાર બીજા વિભાગ સાથે જોડાયેલો છે', false); return; }
+      if (g && r && g === r || p && (p === g || p === r)) { msg('⚠️ આપવાની, વસૂલાત અને દંડની કેટેગરી અલગ રાખો', false); return; }
+      if (g && (!gc || gc.type !== 'expense') || r && (!rc || rc.type !== 'income') || p && (!pc || pc.type !== 'income')) { msg('⚠️ કેટેગરીનો આવક/જાવક પ્રકાર તપાસો', false); return; }
+      if (selectedKind === 'loan' && (!g || !r)) { msg('⚠️ લોન માટે આપેલ (જાવક) અને વસૂલાત (આવક) કેટેગરી જરૂરી છે.', false); return; }
+      if (history && (a.givenCatId && g !== a.givenCatId || a.recoveryCatId && r !== a.recoveryCatId || a.penaltyCatId && p !== a.penaltyCatId)) { msg('⚠️ જૂના લોન રેકોર્ડ માટે કેટેગરીના ID બદલાય નહીં. બીજા વિભાગને લોન તરીકે પસંદ કરો.', false); return; }
+      if (loanAccount(a) && selectedKind !== 'loan' && history) { msg('⚠️ આ વિભાગમાં જૂના લોન રેકોર્ડ છે — લોન પ્રકાર જળવાશે.', false); return; }
+      if (selectedKind === 'loan' && !loanAccount(a) && !selectLoanAccount(id)) { msg('⚠️ ઉપયોગમાં રહેલા વિતરણ વિભાગને લોનમાં બદલી શકાતો નથી.', false); return; }
+      a.name = nm; a.note = v('ae_note_' + id); a.updatedAt = now(); a.icon = v('ae_icon_' + id) || a.icon;
       var dbox = $('ae_dist_' + id);
-      if (dbox) a.distBehaviour = !!dbox.checked;
-      if (kindValid(v('ae_kind_' + id))) a.kind = v('ae_kind_' + id);
-      var g = v('ae_givenCatId_' + id), r = v('ae_recoveryCatId_' + id);
-      var childMap = childIdsOf();
-      if (g && childMap[g] && childMap[g] !== id) { msg('⚠️ પસંદ કરેલો પ્રકાર બીજા વિભાગ સાથે જોડાયેલો છે', false); return; }
-      if (r && childMap[r] && childMap[r] !== id) { msg('⚠️ પસંદ કરેલો પ્રકાર બીજા વિભાગ સાથે જોડાયેલો છે', false); return; }
-      if (g && r && g === r) { msg('⚠️ આપવાની અને વસૂલાતની કેટેગરી અલગ રાખો', false); return; }
-      if (g) a.givenCatId = g;
-      if (r) a.recoveryCatId = r;
+      a.distBehaviour = selectedKind !== 'loan' && !!(dbox && dbox.checked);
+      a.kind = selectedKind;
+      a.givenCatId = g || (selectedKind === 'loan' ? '' : a.givenCatId); a.recoveryCatId = r || (selectedKind === 'loan' ? '' : a.recoveryCatId);
+      if (selectedKind === 'loan') { a.penaltyCatId = p; if (wasLoan) selectLoanAccount(id); }
+      else if (wasLoan && window.aymApplyLoanSelection) window.aymApplyLoanSelection(window.aymAccounts || [], id, false);
+      else a.isLoanModule = false;
     } else {
+      a.name = nm; a.note = v('ae_note_' + id); a.updatedAt = now();
       a.groupName = v('ae_groupName_' + id) || '';
       var nt = v('ae_type_' + id) || a.type;
+      var loanType = loanCategoryType(id);
+      if (nt !== a.type && loanType && loanType !== nt) { msg('⚠️ લોન સાથે જોડાયેલ કેટેગરીનો આવક/જાવક પ્રકાર બદલાય નહીં.', false); return; }
       if (nt !== a.type) {
         a.type = nt;
         var changed = 0;
@@ -829,6 +947,7 @@
     if (!admin()) { msg('🔒 ફક્ત એડમિન', false); return; }
     var n = usage(id, a.mode === 'section');
     var childIds = childIdsOf();
+    if (loanAccount(a) && window.aymLoanSectionHasHistory && window.aymLoanSectionHasHistory(a)) { msg('⚠️ આ વિભાગમાં જૂના લોન રેકોર્ડ છે — ડિલીટ નહીં થાય. નામ બદલી શકો છો.', false); return; }
     if (a.mode === 'type') {
       if (childIds[id]) {
         var owner = find(childIds[id]);
@@ -855,18 +974,23 @@
     msg('🗑️ ડિલીટ થયું', true);
   };
   window.aymAccountRepair = function (sectionId, key) {
-    var sec = find(sectionId); if (!sec) return;
+    var sec = find(sectionId); if (!sec || sec.mode !== 'section' || KKEY.indexOf(key) < 0) return;
+    if (!admin()) { msg('🔒 ફક્ત એડમિન', false); return; }
     var nm = sec.name + (key === 'givenCatId' ? ' આપેલ' : key === 'recoveryCatId' ? ' વસૂલાત' : ' દંડ');
-    var wantType = key === 'givenCatId' ? 'expense' : 'income';
-    var existing = (window.aymAccounts || []).find(function (a) {
-      return a.mode === 'type' && a.type === wantType && String(a.name).trim().toLocaleLowerCase() === nm.trim().toLocaleLowerCase();
-    });
-    var id;
-    if (existing) id = existing.id;
-    else {
-      id = newId();
-      window.aymAccounts.push({ id: id, name: nm, type: wantType, mode: 'type', createdAt: now() });
+    var wantType = key === 'givenCatId' ? 'expense' : 'income', isLoan = loanAccount(sec), knownId = sec[key], known = knownId && find(knownId);
+    if (isLoan && known) {
+      if (known.type !== wantType) { msg('⚠️ લોન સાથે જોડાયેલ કેટેગરીનો આવક/જાવક પ્રકાર તપાસો.', false); return; }
+      return;
     }
+    var existing = !isLoan || !knownId ? (window.aymAccounts || []).find(function (a) {
+      return a.mode === 'type' && a.type === wantType && String(a.name).trim().toLocaleLowerCase() === nm.trim().toLocaleLowerCase() && (!isLoan || !childIdsOf()[a.id] || childIdsOf()[a.id] === sectionId);
+    }) : null;
+    var id = existing ? existing.id : (isLoan && knownId ? knownId : newId());
+    if (isLoan && knownId) {
+      var linked = ents().find(function (e) { return e && e.categoryId === knownId && (e.linkedModuleId === sectionId || recs().some(function (r) { return r && r.moduleId === sectionId && (e.linkedRecordId === r.id || r.expenseEntryId === e.id || (Array.isArray(r.payments) && r.payments.some(function (p) { return p && p.incomeEntryId === e.id; }))); })); });
+      if (linked && typeof linked.categoryName === 'string' && linked.categoryName.trim()) nm = linked.categoryName.trim();
+    }
+    if (!existing) window.aymAccounts.push({ id: id, name: nm, type: wantType, mode: 'type', createdAt: now() });
     sec[key] = id;
     commit();
     msg('✅ ખૂટતો પ્રકાર ફરી બન્યો', true);

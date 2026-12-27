@@ -1089,7 +1089,8 @@ const presentationJs=fs.readFileSync('site/modules/presentation-navigation.js','
   assert.equal((html.match(/class="settings-inline-edit-grid"/g)||[]).length,4);
   assert.match(pageCss, /\.settings-inline-edit-grid\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*1fr 1fr;\s*gap:\s*6px\s*\}/);
   assert.doesNotMatch(html, /settings-inline-edit-grid[^>]*style=/);
-  assert.equal((html.match(/class="settings-inline-edit-label"/g)||[]).length,7);
+  assert.equal((html.match(/class="settings-inline-edit-label"/g)||[]).length,8);
+  assert.match(html, /<label class="settings-inline-edit-label" for="em_kind_\$\{id\}">વિભાગનો પ્રકાર<\/label>/);
   assert.match(pageCss, /\.settings-inline-edit-label\s*\{\s*font-size:\s*\.55rem;\s*font-weight:\s*700;\s*color:\s*var\(--gray-500\)\s*\}/);
   assert.match(pageCss, /class="settings-inline-edit-label settings-inline-edit-label--expense">આપેલ \(જાવક\) \*<\/label>/);
   assert.match(pageCss, /class="settings-inline-edit-label settings-inline-edit-label--income">વસૂલાત \(આવક\) \*<\/label>/);
