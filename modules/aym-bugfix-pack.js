@@ -15,9 +15,10 @@ window.aymLog = function (level, msg, extra) {
     while (D.errors.length > D.max) D.errors.shift();
   } catch (e) {}
 };
-/* ---------- પહેલી વાર: સામાન્ય કેટેગરી જાતે ઉમેરો ---------- */
-window.aymSeedDefaultCategories = function () {
+/* ---------- સામાન્ય કેટેગરી: ફક્ત સ્પષ્ટ મેન્યુઅલ વિનંતી પર ---------- */
+window.aymSeedDefaultCategories = function (explicit) {
   try {
+    if (explicit !== true || (typeof isAdmin === 'function' && !isAdmin())) return false;
     if (localStorage.getItem('fm_seed_cats_v1')) return false;
     /* જૂની ઇન્સ્ટોલમાં પહેલેથી પોતાની કેટેગરી હોય તો કંઈ ઉમેરવું નહીં */
     if (Array.isArray(categories) && categories.filter(c => c && !c.hidden).length > 3) {

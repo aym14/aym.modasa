@@ -313,6 +313,7 @@
 .acct-edit .acct-grid { margin-bottom:7px; }
 .acct-edit-distribution { display:flex; flex-direction:row; align-items:center; gap:8px; }
 .acct-edit-distribution input { min-width:18px; min-height:18px; }
+.acct-grid label[hidden], #aqLoanOptions[hidden], #aqExistingLoanWrap[hidden], #aqCategoryFields[hidden], #aqDistributionWrap[hidden], #aqAutoBadge[hidden], #aqExistingHint[hidden], #acctPenaltyWrap[hidden] { display:none !important; }
 .acct-edit-actions { display:flex; gap:6px; flex-wrap:wrap; }
 .acct-empty { padding:16px; text-align:center; font-size:.72rem; color:#8a9a95; }
 .acct-foot { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;

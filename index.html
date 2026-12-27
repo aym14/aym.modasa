@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#0B2222">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.json?v=1.2.217">
+<link rel="manifest" href="./manifest.json?v=1.2.218">
 <link rel="apple-touch-icon" href="./icons/app-icon-192.png">
 <title>Smart Ledger | Ansar Yuva Mandal - Modasa</title>
 <!-- Hosted PWA metadata is provided alongside this single-file app. -->
@@ -93,7 +93,7 @@
 <div class="ns-mobile-login-brand"><span class="ns-mobile-brand-badge"><i class="fas fa-chess-rook" aria-hidden="true"></i></span><span><strong>ANSAR YUVA MANDAL</strong><small>MODASA · SMART LEDGER</small></span></div>
 <div class="login-logo" id="loginLogoPreview"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>
 <h2 id="loginOrgTitle">Ansar Yuva Mandal - Modasa</h2>
-<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.217</span></p>
+<p class="login-sub">Smart Ledger<span class="aym-ver-chip is-login" id="aymVerLogin"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.218</span></p>
 <div class="aym-login-language" id="aymLoginLanguage" data-no-i18n>
   <label for="aymLoginLanguageSelect"><i class="fas fa-language" aria-hidden="true"></i> <span data-aym-login-copy="language">Language</span></label>
   <select id="aymLoginLanguageSelect" aria-label="ભાષા પસંદ કરો" data-aym-change="8157f349">
@@ -190,7 +190,7 @@
 <div class="logo" id="headerLogo">
 <div class="icon" id="logoIcon"><i class="fas fa-landmark"></i></div>
 <div class="brand">
-<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.217</span></span></span></div>
+<div class="brand-title-line"><span class="title" id="logoTitle"><span class="brand-title-prefix">Ansar Yuva Mandal - </span><span class="brand-title-suffix"><span class="brand-title-last">Modasa</span><span class="aym-ver-chip" id="aymVerChip" role="button" tabindex="0" title="એપનું વર્ઝન — અપડેટ માટે ક્લિક કરો"><i class="fas fa-tag" aria-hidden="true"></i> v1.2.218</span></span></span></div>
 <span class="sub"><span class="aym-sub-text">Smart Ledger</span></span>
 </div>
 </div>
@@ -1029,6 +1029,7 @@
 <div class="settings-module-fields settings-module-fields--categories">
 <select id="newModuleGivenCat" class="settings-module-category-select"><option value="">-- આપવાની કેટેગરી (જાવક) --</option></select>
 <select id="newModuleRecoveryCat" class="settings-module-category-select" aria-label="વસૂલાતની કેટેગરી (આવક)"><option value="">-- વસૂલાતની કેટેગરી (આવક) --</option></select>
+<select id="newModuleKind" class="module-kind-select" aria-label="વિભાગનો પ્રકાર"><option value="general">સામાન્ય વિભાગ</option><option value="distribution">વિતરણ વિભાગ</option><option value="loan">લોન વિભાગ</option></select>
 </div>
 <button type="button" class="btn btn-primary btn-sm settings-module-create-button" data-aym-click="e1ecb758"><i class="fas fa-plus"></i> વિભાગ બનાવો</button>
 </div>
@@ -1041,7 +1042,7 @@
 
   <div class="acct-strip">
     <strong>હિસાબનાં ખાતાં — એક જ યાદી</strong>
-    <span>આવક-ખર્ચના પ્રકાર અને હિસાબના વિભાગ હવે એક જ <b>accounts</b> મોડેલમાં છે. જૂના ID એમ જ રહ્યા છે, એટલે એન્ટ્રી, લોન, રિપોર્ટ, બેકઅપ અને ક્લાઉડ સિંક ચાલુ રહે છે. નવું ખાતું હવે ઝડપી ફોર્મથી બને છે — કેટેગરી/ખાતાનું નામ, આવક/જાવક, સિંગલ કે વિભાગ; વિભાગ હોય તો જૂથ અને બંને બાજુની વિગતો. જૂનો 5 પગલાંનો ફોર્મ વૈકલ્પિક છે.</span>
+    <span>ખાતાં હવે મેન્યુઅલ બનાવો અથવા હાલનું વિભાગ પસંદ કરો. લોન માટે વિભાગનો પ્રકાર “લોન વિભાગ” પસંદ કરો; જૂના ID, એન્ટ્રી, લોન, રિપોર્ટ, બેકઅપ અને ક્લાઉડ સિંક જળવાશે. જૂનો 5 પગલાંનો ફોર્મ વૈકલ્પિક છે.</span>
   </div>
 
   <div class="acct-bar">
@@ -1075,10 +1076,12 @@
           <label class="aq-label" for="aqGroupSelect">એકાઉન્ટ / જૂથનું નામ <em>*</em> <span class="aq-auto-badge" id="aqAutoBadge">આપોઆપ</span><select id="aqGroupSelect"><option value="__new__">＋ નવો વિભાગ બનાવો</option></select></label>
           <div id="aqNewGroupWrap"><label class="aq-label aq-sub-label" for="aqAccountName">નવા વિભાગનું નામ <small>(આપોઆપ ભરાય છે — બદલી શકો)</small><input id="aqAccountName" type="text" placeholder="દા.ત. લોન, સભ્ય વ્યવહાર" autocomplete="off"></label></div>
           <p class="aq-group-hint" id="aqExistingHint" hidden>હાલના જૂથ હેઠળ ૨ કેટેગરી (ખર્ચ + આવક) જોડાશે — જૂનો વિભાગ બદલાશે નહીં.</p>
-          <div class="aq-two-cols"><label class="aq-label" for="aqGiven">આપવાની કેટેગરી · ખર્ચ<input id="aqGiven" type="text" placeholder="આપોઆપ: [નામ] આપેલ"></label><label class="aq-label" for="aqRecovery">વસૂલાતની કેટેગરી · આવક<input id="aqRecovery" type="text" placeholder="આપોઆપ: [નામ] વસૂલાત"></label></div>
+          <div id="aqExistingLoanWrap" hidden><label class="aq-check"><input id="aqExistingLoan" type="checkbox"> આ હાલના વિભાગને લોન લેજર તરીકે પસંદ કરો</label><p class="aq-group-hint">હાલની આપેલ/વસૂલાત કેટેગરી અને જૂના ID જળવાશે. નવો વિભાગ બનશે નહીં.</p></div>
+          <div class="aq-two-cols" id="aqCategoryFields"><label class="aq-label" for="aqGiven">આપવાની કેટેગરી · ખર્ચ<input id="aqGiven" type="text" placeholder="આપોઆપ: [નામ] આપેલ"></label><label class="aq-label" for="aqRecovery">વસૂલાતની કેટેગરી · આવક<input id="aqRecovery" type="text" placeholder="આપોઆપ: [નામ] વસૂલાત"></label></div>
           <div id="aqNewSecOpts">
             <label class="aq-label" for="aqKind">વિભાગનો પ્રકાર<select id="aqKind"></select></label>
-            <label class="aq-check"><input id="aqDistribution" type="checkbox" data-ws-skip="1"> આ વિભાગને વિતરણની જેમ ગણો</label>
+            <div id="aqLoanOptions" hidden><label class="aq-label" for="aqPenalty">દંડની કેટેગરી · આવક<input id="aqPenalty" type="text" placeholder="આપોઆપ: [નામ] દંડ"></label><p class="aq-group-hint">હાલની કેટેગરીનું નામ લખશો તો એ જ ID વપરાશે. લોન માટે આ વિભાગ પસંદ થશે.</p></div>
+            <label class="aq-check" id="aqDistributionWrap"><input id="aqDistribution" type="checkbox" data-ws-skip="1"> આ વિભાગને વિતરણની જેમ ગણો</label>
           </div>
         </div>
         <label class="aq-label" id="aqNoteWrap">નોંધ <small>(વૈકલ્પિક)</small><input id="aqNote" type="text" placeholder="ખાતાં માટે ટૂંકી નોંધ"></label>
@@ -1176,6 +1179,7 @@
             <label>વસૂલાતની કેટેગરી (આવક)<input type="text" id="acctRecName" placeholder="આપોઆપ: નામ વસૂલાત" autocomplete="off"></label>
           </div>
           <div class="wiz-hint wiz-hint--pair-note">ખાલી છોડશો તો પગલું 1 ના નામ પરથી આપોઆપ ભરાઈ જશે.</div>
+          <div id="acctPenaltyWrap" hidden><label class="wiz-fld" for="acctPenaltyName">દંડની કેટેગરી · આવક<input type="text" id="acctPenaltyName" placeholder="આપોઆપ: નામ દંડ" autocomplete="off"></label><div class="wiz-hint">હાલની કેટેગરીનું નામ લખશો તો એ જ ID વપરાશે. લોન માટે આ વિભાગ પસંદ થશે.</div></div>
           <span class="wiz-fld"><label for="acctKind">વિભાગનો પ્રકાર</label>
             <span class="acct-kindrow">
               <select id="acctKind" data-aym-change="e608d258"></select>
@@ -1789,11 +1793,11 @@
 <link rel="stylesheet" id="aym129-style" href="./modules/aym129-style.css">
 <script type="application/json" id="aymVersionJson">
 {
-  "version": "1.2.217",
-  "code": 217,
-  "date": "2026-12-25",
-  "notes": "v1.2.217 — the loan structure is unified: one calculation engine now computes every loan (old loans keep their exact amounts through a legacy mode, frozen by golden tests), sync merges live in a tested store module and ledger entries union instead of overwriting, receipts, penalty waivers and the reject flow are first-class services, and booking is verified and written atomically on the server with a never-reused server form number — offline booking still works exactly as before. v1.2.217 — લોનનું માળખું એકસૂત્ર થયું છે: દરેક લોન હવે એક જ calculation engine થી ગણાય છે (જૂની લોનના રકમો legacy mode માં એ જ ચોક્કસ રહે છે, golden tests થી freeze), sync merges એક tested store module માં છે અને ledger entries overwrite થયા વિના union થાય છે, રસીદ, દંડ માફી અને નામંજૂર flow first-class services બન્યાં છે, અને બુકિંગ server પર ચકાસીને એક transaction માં લખાય છે — server ફોર્મ નંબર ક્યારેય reuse થતો નથી; offline બુકિંગ પહેલાંની જેમ જ ચાલે છે.",
-  "versionCode": 217
+  "version": "1.2.218",
+  "code": 218,
+  "date": "2026-12-26",
+  "notes": "v1.2.218 — Loan, Distribution and general categories are no longer created automatically. In Settings → Ledger Accounts, admins can manually create or select an existing Loan section; historical Loan section and category IDs, linked entries and records are preserved. v1.2.218 — લોન, વિતરણ અને સામાન્ય કેટેગરી હવે આપમેળે બનતી નથી. સેટિંગ → Ledger Accounts માં એડમિન લોન વિભાગ મેન્યુઅલ બનાવી અથવા હાલનો વિભાગ પસંદ કરી શકે છે; જૂના લોન વિભાગ અને કેટેગરીના ID, જોડાયેલી એન્ટ્રી અને રેકોર્ડ જળવાય છે.",
+  "versionCode": 218
 }
 </script>
 <script type="application/json" id="aymSyncConfig">{

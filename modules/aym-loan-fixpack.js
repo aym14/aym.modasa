@@ -21,7 +21,6 @@
   function nowISO() { return new Date().toISOString(); }
   function money(n) { try { return '₹' + fmtAmt(n); } catch (e) { return '₹' + (Number(n) || 0); } }
   function dstr(v) { try { return fmtDate(v); } catch (e) { return v || '—'; } }
-  function loanModule() { try { return customModules.find(function (x) { return x.isLoanModule; }) || null; } catch (e) { return null; } }
   function forms() { try { return loanForms; } catch (e) { return []; } }
   function recs() { try { return moduleRecords; } catch (e) { return []; } }
   function ents() { try { return entries; } catch (e) { return []; } }
@@ -53,50 +52,11 @@
   function migrate() {
     var changed = false;
     var cs = cats();
+    /* Keep every stored category ID: manual accounts and old reports may use
+       both spellings. The registry only restores missing categories under IDs
+       already referenced by linked loan history; fresh installs stay empty. */
+    if (typeof ensureLoanModule === 'function') ensureLoanModule();
     if (!cs || !cs.length) return;
-    var norm = function (n) { return String(n || '').replace(/\s+/g, '').replace(/ુ/g, 'ૂ'); };
-
-    /* duplicate recovery (income) categories — spelling mismatch */
-    var recCats = cs.filter(function (c) { return c.type === 'income' && norm(c.name) === 'લોનવસૂલાત'; });
-    if (recCats.length > 1) {
-      var keep = recCats.find(function (c) { return c.name === 'લોન વસૂલાત'; }) || recCats[0];
-      recCats.forEach(function (c) {
-        if (c === keep) return;
-        ents().forEach(function (e) { if (e.categoryId === c.id) e.categoryId = keep.id; });
-        try { customModules.forEach(function (m) { if (m.recoveryCatId === c.id) m.recoveryCatId = keep.id; if (m.penaltyCatId === c.id) m.penaltyCatId = keep.id; }); } catch (e) {}
-        var i = cs.indexOf(c); if (i >= 0) cs.splice(i, 1);
-        changed = true;
-      });
-    }
-    /* duplicate loan expense categories */
-    var expCats = cs.filter(function (c) { return c.type === 'expense' && (String(c.name).trim() === 'લોન' || String(c.name).trim() === 'લોન આપેલ'); });
-    if (expCats.length > 1) {
-      var keepE = expCats.find(function (c) { return c.name === 'લોન'; }) || expCats[0];
-      keepE.name = 'લોન';
-      expCats.forEach(function (c) {
-        if (c === keepE) return;
-        ents().forEach(function (e) { if (e.categoryId === c.id) e.categoryId = keepE.id; });
-        try { customModules.forEach(function (m) { if (m.givenCatId === c.id) m.givenCatId = keepE.id; }); } catch (e) {}
-        var i = cs.indexOf(c); if (i >= 0) cs.splice(i, 1);
-        changed = true;
-      });
-    }
-    /* dedicated penalty income category */
-    var pen = cs.find(function (c) { return c.type === 'income' && String(c.name).trim() === 'લોન દંડ'; });
-    if (!pen) { pen = { id: uid2(), name: 'લોન દંડ', type: 'income' }; cs.push(pen); changed = true; }
-    var lm = loanModule();
-    if (lm) {
-      if (lm.penaltyCatId !== pen.id) { lm.penaltyCatId = pen.id; changed = true; }
-      if (lm.name === 'લોન હિસાબ') { lm.name = 'લોનનો હિસાબ'; changed = true; }
-      if (!lm.givenCatId || !cs.find(function (c) { return c.id === lm.givenCatId; })) {
-        var g = cs.find(function (c) { return c.type === 'expense' && String(c.name).trim() === 'લોન'; });
-        if (g) { lm.givenCatId = g.id; changed = true; }
-      }
-      if (!lm.recoveryCatId || !cs.find(function (c) { return c.id === lm.recoveryCatId; })) {
-        var r = cs.find(function (c) { return c.type === 'income' && norm(c.name) === 'લોનવસૂલાત'; });
-        if (r) { lm.recoveryCatId = r.id; changed = true; }
-      }
-    }
     /* stable slab ids + fix legacy arithmetic */
     plans().forEach(function (p, i) {
       if (!p.slabId) { p.slabId = 'slab_' + (i + 1) + '_' + p.amount; changed = true; }
