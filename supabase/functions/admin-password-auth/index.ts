@@ -183,8 +183,9 @@ async function handle(request: Request): Promise<Response> {
   }
 
   const loginKey = mobile ? 'mobile:' + mobile : 'email:' + email;
+  const ipPart = clientIp(request) || 'unknown';
   if (
-    tooMany('admin-pw-login:' + loginKey + ':' + clientIp(request), 10, 15 * 60_000) ||
+    tooMany('admin-pw-login:' + loginKey + ':' + ipPart, 10, 15 * 60_000) ||
     tooMany('admin-pw-login-identity:' + loginKey, 30, 15 * 60_000)
   ) {
     return json({ error: 'too_many_attempts' }, 429);

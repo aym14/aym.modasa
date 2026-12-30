@@ -33,6 +33,7 @@ import {
   createLimiter,
   envKey,
   ipKey,
+  publishableKey,
   secretKey,
 } from '../_shared/http.ts';
 
@@ -228,6 +229,8 @@ function isPrivateHost(hostname: string): boolean {
   const b = octets[1];
   if (a === 0 || a === 10 || a === 127) return true;
   if (a === 169 && b === 254) return true;                             // link-local
+  if (a === 100 && b >= 64 && b <= 127) return true;                   // CGNAT RFC 6598
+  if (a === 192 && b === 0 && octets[2] === 0) return true;            // IETF protocol assignments
   if (a === 192 && b === 168) return true;
   if (a === 172 && b >= 16 && b <= 31) return true;
   return false;
@@ -360,9 +363,10 @@ Deno.serve(async (request: Request) => {
   // who is told is decided by the database, from the caller's own token - never from this body
   let rows: Dict[] = [];
   try {
+    const rpcApiKey = publishableKey() || apikey;
     const lookup = await fetch(url + '/rest/v1/rpc/aym_push_recipients', {
       method: 'POST',
-      headers: { apikey, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' },
+      headers: { apikey: rpcApiKey, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json' },
       // only an answer is about a row; a submission report carries no identifier at all, so
       // there is nothing here for a caller to point at another member's data with
       body: JSON.stringify({

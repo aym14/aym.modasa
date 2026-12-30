@@ -137,14 +137,21 @@
     (listB || []).forEach(function (x) {
       var k = keyFn(x), cur = map[k];
       if (!cur) { order.push(k); map[k] = x; }
-      else if (x && x.voidedBy && !cur.voidedBy) map[k] = x;
+      else if (x && (x.voidedBy || deletionFlag(x)) && !(cur.voidedBy || deletionFlag(cur))) map[k] = x;
     });
     return order.map(function (k) { return map[k]; });
   }
 
   function isVoided(x) { return deletionFlag(x); }
+  function timeMs(t) {
+    if (!t) return NaN;
+    var n = Date.parse(String(t));
+    return Number.isFinite(n) ? n : NaN;
+  }
   function prefer(a, b, aTime, bTime) {
     if (isVoided(a) !== isVoided(b)) return isVoided(a) ? a : b;
+    var am = timeMs(aTime), bm = timeMs(bTime);
+    if (Number.isFinite(am) && Number.isFinite(bm)) return am >= bm ? a : b;
     return String(aTime || '') >= String(bTime || '') ? a : b;
   }
 
@@ -160,7 +167,11 @@
       var waivers = unionBy(Array.isArray(cur.waivers) ? cur.waivers : [], Array.isArray(r.waivers) ? r.waivers : [], waiverKey);
       if (waivers.length) {
         merged.waivers = waivers;
-        merged.penaltyWaived = waivers.reduce(function (s2, w) { return s2 + (w.amountPaise != null ? (Number(w.amountPaise) || 0) / 100 : (Number(w.amount) || 0)); }, 0);
+        var waivedPaise = waivers.reduce(function (s2, w) {
+          var p = w && w.amountPaise != null ? Math.round(Number(w.amountPaise) || 0) : Math.round(((Number(w && w.amount) || 0) + 1e-9) * 100);
+          return s2 + (Number.isFinite(p) && p > 0 ? p : 0);
+        }, 0);
+        merged.penaltyWaived = waivedPaise / 100;
       } else {
         merged.penaltyWaived = Math.max(Number(cur.penaltyWaived) || 0, Number(r.penaltyWaived) || 0);
       }
@@ -203,7 +214,11 @@
     if (!localCfg || typeof localCfg !== 'object') return true;
     var rv = Number(remoteCfg.cfgVersion) || 0, lv = Number(localCfg.cfgVersion) || 0;
     if (rv > lv) return true;
-    if (rv === lv) return String(remoteCfg.updatedAt || '') > String(localCfg.updatedAt || '');
+    if (rv === lv) {
+      var rm = timeMs(remoteCfg.updatedAt), lm = timeMs(localCfg.updatedAt);
+      if (Number.isFinite(rm) && Number.isFinite(lm)) return rm > lm;
+      return String(remoteCfg.updatedAt || '') > String(localCfg.updatedAt || '');
+    }
     return false;
   }
 

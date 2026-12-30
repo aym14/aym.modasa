@@ -207,7 +207,7 @@ LedgerFeatures.cloud.supabaseLoadSession = function () {
   window.aymSupabaseCloudAuthorized = false;
   try {
     const saved = JSON.parse(localStorage.getItem(LedgerFeatures.cloud.supabaseSessionKey()) || 'null');
-    if (!saved || saved.url !== supabaseBaseUrl() || saved.key !== cloudCfg.supabaseAnonKey) return null;
+    if (!saved || !saved.access_token || !saved.refresh_token || saved.url !== supabaseBaseUrl() || saved.key !== cloudCfg.supabaseAnonKey) return null;
     window.aymSupabaseLedgerAuth = saved;
     return saved;
   } catch (_) { return null; }
@@ -4285,7 +4285,7 @@ LedgerFeatures.identity.ensureServerAdminSession = async function (user, passwor
   if (aymIsHashedPw(user.securityA)) {
     securityAnswer = user.securityA;
   } else {
-    try { securityAnswer = atob(user.securityA || ''); } catch (_) { securityAnswer = user.securityA || ''; }
+    return false;
   }
   if (!user.securityQ || !securityAnswer || password.length < 8) return false;
   response = await post('/api/auth/signup', {
@@ -4735,8 +4735,8 @@ LedgerFeatures.identity.completeVerifyMobile = function () {
     cpw = document.getElementById('verifyConfirmPassword').value,
     sq = document.getElementById('verifySecurityQ').value,
     sa = document.getElementById('verifySecurityA').value.trim();
-  if (!pw || pw.length < 4) {
-    document.getElementById('verifyStep2Error').textContent = 'ઓછામાં ઓછા 4 અક્ષરનો પાસવર્ડ.';
+  if (!pw || pw.length < 8) {
+    document.getElementById('verifyStep2Error').textContent = 'ઓછામાં ઓછા 8 અક્ષરનો પાસવર્ડ રાખો.';
     return;
   }
   if (pw !== cpw) {
@@ -4820,8 +4820,8 @@ LedgerFeatures.identity.doResetPassword = function () {
     $('#forgotError').textContent = 'બધું ભરો.';
     return;
   }
-  if (np.length < 4) {
-    $('#forgotError').textContent = 'ઓછામાં ઓછા 4 અક્ષર.';
+  if (np.length < 8) {
+    $('#forgotError').textContent = 'ઓછામાં ઓછા 8 અક્ષરનો પાસવર્ડ રાખો.';
     return;
   }
   if (!aymPwMatches(forgotTargetUser.securityA, sa)) {
@@ -6731,16 +6731,18 @@ LedgerFeatures.shell.scheduleMidnightDateUpdate = function () {
 LedgerFeatures.shell.updateDashboard = function () {
   try { if (!window.__aymDashTick) { window.__aymDashTick = 1; setTimeout(function () { try { if (typeof aymBackupRemind === 'function') aymBackupRemind(); } catch (e) {} }, 1200); } } catch (e) {}
   const f = getFiltered();
-  let inc = 0,
-    exp = 0;
+  let incPaise = 0,
+    expPaise = 0;
   f.forEach(e => {
     if (aymExcludedFromTotals(e)) return; /* Pending લોન એન્ટ્રી: યાદીમાં દેખાય, સરવાળામાં ન ગણાય */
-    const a = parseFloat(e.amount) || 0;
-    e.type === 'income' ? inc += a : exp += a;
+    const p = loanCents(e.amount);
+    if (e.type === 'income') incPaise += p;
+    else if (e.type === 'expense') expPaise += p;
   });
+  const inc = incPaise / 100, exp = expPaise / 100;
   animateNumber('totalIncome', inc);
   animateNumber('totalExpense', exp);
-  const bal = inc - exp;
+  const bal = (incPaise - expPaise) / 100;
   animateNumber('netBalance', bal);
   const nb = $('#netBalance');
   if (nb) nb.classList.toggle('is-negative-balance', bal < 0);
@@ -7671,7 +7673,7 @@ LedgerFeatures.accounts.saveModuleRecord = function () {
   if (!parseLoanDate(date)) return showToast('⚠️ તારીખ પસંદ કરો');
   if (!Number.isInteger(totalInst) || totalInst < 0 || totalInst > 0 && (!dates.first || instAmt <= 0 || lastAmount <= 0)) return showToast('⚠️ હપ્તાની સંખ્યા અને રકમ તપાસો');
   if (!partyVal) return showToast('⚠️ સભ્ય જરૂરી');
-  if (!amt || amt <= 0) return showToast('⚠️ રકમ જરૂરી');
+  if (!Number.isFinite(amt) || amt <= 0 || amt > 1000000000) return showToast('⚠️ માન્ય રકમ નાખો (₹1 થી ₹100 કરોડ)');
   let partyId = (findParty(partyVal) || {}).id;
   if (!partyId) {
     const np = {
@@ -7823,7 +7825,7 @@ LedgerFeatures.accounts.saveModulePayment = function () {
   const mode = document.getElementById('modulePayMode').value;
   const remarks = document.getElementById('modulePayRemarks').value.trim();
   if (!parseLoanDate(date)) return showToast('⚠️ માન્ય ચુકવણી તારીખ પસંદ કરો');
-  if (!amt || amt <= 0) return showToast('⚠️ યોગ્ય રકમ નાખો');
+  if (!Number.isFinite(amt) || amt <= 0 || amt > 1000000000) return showToast('⚠️ યોગ્ય રકમ નાખો');
   const target = document.getElementById('modulePayTarget').value;
   const paymentType = target === 'auto' ? 'auto' : 'penalty';
   const penaltyKey = paymentType === 'penalty' ? target : null;
@@ -7833,54 +7835,62 @@ LedgerFeatures.accounts.saveModulePayment = function () {
     if (!row || amt > getInstallmentPenaltyAvailable(r, installmentNum, date, penaltyKey) + 0.005 || loanCents(amt) === 0) return showToast('⚠️ પસંદ કરેલા હપ્તાના બાકી દંડથી વધુ રકમ ભરી શકાતી નથી');
   }
   const out = getRecordTotalDue(r, date);
+  const commitModulePayment = () => {
+    const effCatId = (paymentType === 'penalty' && m.penaltyCatId) ? m.penaltyCatId : m.recoveryCatId;
+    const catIn = getCat(effCatId);
+    if (!catIn) return showToast('⚠️ જમા કેટેગરી મળી નથી');
+    if (!r.payments) r.payments = [];
+    const payId = uid();
+    const incEntryId = uid();
+    const incRemarks = '🏦 ' + catIn.name + (paymentType === 'penalty' ? ` — હપ્તો ${installmentNum} દંડ` : '') + (remarks ? ' — ' + remarks : '');
+    entries.push({
+      id: incEntryId,
+      date,
+      partyId: r.partyId,
+      type: 'income',
+      categoryId: effCatId,
+      amount: amt,
+      accountType: mode === 'Cash' ? 'cash' : 'bank',
+      paymentMode: mode,
+      voucherNo: '',
+      remarks: incRemarks,
+      linkedRecordId: r.id,
+      linkedPaymentId: payId,
+      linkedType: 'module_recovery',
+      linkedModuleId: r.moduleId
+    });
+    const _payA = {
+      id: payId,
+      date,
+      amount: amt,
+      paymentMode: mode,
+      remarks,
+      paymentType,
+      installmentNum,
+      penaltyKey,
+      incomeEntryId: incEntryId
+    };
+    r.payments.push(_payA);
+    if (window.aymLoanStampPaymentBalance) window.aymLoanStampPaymentBalance(r, _payA);
+    persistAll();
+    autoSendEntrySMS(r.partyId, [{ categoryId: effCatId, amount: amt }], { date, voucherNo: '', paymentMode: mode, accountType: mode === 'Cash' ? 'cash' : 'bank', remarks }, 'new');
+    closeModulePaymentForm();
+    if (currentModuleId === r.moduleId) renderCustomModuleTable();
+    refreshEntryViews();
+    if (isParty() || isViewer()) updatePartyDashboard();
+    if (typeof updateUserBadge === 'function') updateUserBadge();
+    const newOut = getRecordTotalDue(r);
+    showToast(newOut <= 0.005 ? '✅ Fully paid!' : '✅ Installment added');
+  };
   if (amt > out + 0.005) {
+    if (window.aymDialog && typeof window.aymDialog.confirm === 'function') {
+      window.aymDialog.confirm(`⚠️ રકમ ₹${fmtAmt(amt)} બાકી ₹${fmtAmt(out)} થી વધારે છે.\nછતાં ચાલુ રાખવું?`, { title: 'વધારાની રકમની પુષ્ટિ' })
+        .then(ok => { if (ok) commitModulePayment(); });
+      return;
+    }
     if (!confirm(`⚠️ રકમ ₹${fmtAmt(amt)} બાકી ₹${fmtAmt(out)} થી વધારે છે.\nછતાં ચાલુ રાખવું?`)) return;
   }
-  const effCatId = (paymentType === 'penalty' && m.penaltyCatId) ? m.penaltyCatId : m.recoveryCatId;
-  const catIn = getCat(effCatId);
-  if (!catIn) return showToast('⚠️ જમા કેટેગરી મળી નથી');
-  if (!r.payments) r.payments = [];
-  const payId = uid();
-  const incEntryId = uid();
-  const incRemarks = '🏦 ' + catIn.name + (paymentType === 'penalty' ? ` — હપ્તો ${installmentNum} દંડ` : '') + (remarks ? ' — ' + remarks : '');
-  entries.push({
-    id: incEntryId,
-    date,
-    partyId: r.partyId,
-    type: 'income',
-    categoryId: effCatId,
-    amount: amt,
-    accountType: mode === 'Cash' ? 'cash' : 'bank',
-    paymentMode: mode,
-    voucherNo: '',
-    remarks: incRemarks,
-    linkedRecordId: r.id,
-    linkedPaymentId: payId,
-    linkedType: 'module_recovery',
-    linkedModuleId: r.moduleId
-  });
-  const _payA = {
-    id: payId,
-    date,
-    amount: amt,
-    paymentMode: mode,
-    remarks,
-    paymentType,
-    installmentNum,
-    penaltyKey,
-    incomeEntryId: incEntryId
-  };
-  r.payments.push(_payA);
-  if (window.aymLoanStampPaymentBalance) window.aymLoanStampPaymentBalance(r, _payA);
-  persistAll();
-  autoSendEntrySMS(r.partyId, [{ categoryId: effCatId, amount: amt }], { date, voucherNo: '', paymentMode: mode, accountType: mode === 'Cash' ? 'cash' : 'bank', remarks }, 'new');
-  closeModulePaymentForm();
-  if (currentModuleId === r.moduleId) renderCustomModuleTable();
-  refreshEntryViews();
-  if (isParty() || isViewer()) updatePartyDashboard();
-  if (typeof updateUserBadge === 'function') updateUserBadge();
-  const newOut = getRecordTotalDue(r);
-  showToast(newOut <= 0.005 ? '✅ Fully paid!' : '✅ Installment added');
+  commitModulePayment();
 };
 LedgerFeatures.accounts.deleteModulePayment = function (recordId, payId) {
   if (!isAdmin()) return showToast('🔒 ફક્ત એડમિન');
@@ -7889,24 +7899,34 @@ LedgerFeatures.accounts.deleteModulePayment = function (recordId, payId) {
   const pay0 = r.payments.find(p => p.id === payId);
   if (!pay0) return;
   if (pay0.voidedBy) return showToast('⚠️ આ ચૂકવણી પહેલેથી void છે');
-  const vReason3 = prompt('ચૂકવણી ડિલીટ નહીં થાય — Void થશે અને ઈતિહાસમાં રહેશે.\nકારણ લખો (ફરજિયાત):');
-  if (vReason3 === null) return;
-  if (!String(vReason3).trim()) return showToast('⚠️ Void માટે કારણ જરૂરી છે');
-  const pay = pay0;
-  const module = getModule(r.moduleId);
-  if (pay && pay.incomeEntryId) {
-    entries = entries.filter(e => e.id !== pay.incomeEntryId);
+  const applyVoid = (vReason3) => {
+    if (vReason3 === null) return;
+    if (!String(vReason3).trim()) return showToast('⚠️ Void માટે કારણ જરૂરી છે');
+    const pay = pay0;
+    const module = getModule(r.moduleId);
+    if (pay && pay.incomeEntryId) {
+      if (typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones)) {
+        loanTombstones.push({ kind: 'entry', id: String(pay.incomeEntryId), deletedAt: new Date().toISOString() });
+      }
+      entries = entries.filter(e => e.id !== pay.incomeEntryId);
+    }
+    pay.voidedBy = (currentSession && currentSession.userId) || 'admin'; pay.voidedAt = new Date().toISOString(); pay.voidReason = String(vReason3).trim();
+    persistAll();
+    if (pay && module) autoSendEntrySMS(r.partyId, [{ categoryId: module.recoveryCatId, amount: pay.amount }], { date: pay.date, voucherNo: '', paymentMode: pay.paymentMode || 'Cash', remarks: pay.remarks || '' }, 'delete');
+    const wasOpen = !document.getElementById('moduleDetailModal').classList.contains('is-hidden');
+    if (currentModuleId === r.moduleId) renderCustomModuleTable();
+    refreshEntryViews();
+    if (wasOpen) openModuleDetail(recordId);
+    if (isParty() || isViewer()) updatePartyDashboard();
+    if (typeof updateUserBadge === 'function') updateUserBadge();
+    showToast('🚫 ચૂકવણી void થઈ — ઈતિહાસમાં રહેશે');
+  };
+  if (window.aymDialog && typeof window.aymDialog.prompt === 'function') {
+    window.aymDialog.prompt('ચૂકવણી ડિલીટ નહીં થાય — Void થશે અને ઈતિહાસમાં રહેશે.\nકારણ લખો (ફરજિયાત):', '', { title: 'ચૂકવણી Void કરો', multiline: true, okText: 'Void કરો' })
+      .then(applyVoid);
+    return;
   }
-  pay.voidedBy = (currentSession && currentSession.userId) || 'admin'; pay.voidedAt = new Date().toISOString(); pay.voidReason = String(vReason3).trim();
-  persistAll();
-  if (pay && module) autoSendEntrySMS(r.partyId, [{ categoryId: module.recoveryCatId, amount: pay.amount }], { date: pay.date, voucherNo: '', paymentMode: pay.paymentMode || 'Cash', remarks: pay.remarks || '' }, 'delete');
-  const wasOpen = !document.getElementById('moduleDetailModal').classList.contains('is-hidden');
-  if (currentModuleId === r.moduleId) renderCustomModuleTable();
-  refreshEntryViews();
-  if (wasOpen) openModuleDetail(recordId);
-  if (isParty() || isViewer()) updatePartyDashboard();
-  if (typeof updateUserBadge === 'function') updateUserBadge();
-  showToast('🚫 ચૂકવણી void થઈ — ઈતિહાસમાં રહેશે');
+  applyVoid(prompt('ચૂકવણી ડિલીટ નહીં થાય — Void થશે અને ઈતિહાસમાં રહેશે.\nકારણ લખો (ફરજિયાત):'));
 };
 LedgerFeatures.accounts.renderInstallmentPenaltySchedule = function (rec, pen) {
   if (!pen.schedule.length) return '';
@@ -8122,10 +8142,10 @@ LedgerFeatures.loanEngine.getRecordTotalPayable = function (rec) {
 };
 LedgerFeatures.loanEngine.getRecordOutstanding = function (rec, asOf = todayStr()) {
   if (rec && (rec.voided === true || rec.voided === 'true' || String(rec.status || '').toLowerCase() === 'void' || (typeof aymIsVoidedLoanRecord === 'function' && aymIsVoidedLoanRecord(rec)))) return 0;
-  return Math.max(0, Math.round((getRecordTotalPayable(rec) - getRecordPrincipalPaid(rec, asOf)) * 100)) / 100;
+  return Math.max(0, loanCents(getRecordTotalPayable(rec)) - loanCents(getRecordPrincipalPaid(rec, asOf))) / 100;
 };
 LedgerFeatures.loanEngine.getRecordTotalDue = function (rec, asOf = todayStr()) {
-  return Math.round((getRecordOutstanding(rec, asOf) + calcRecordPenalty(rec, asOf).total) * 100) / 100;
+  return (loanCents(getRecordOutstanding(rec, asOf)) + loanCents(calcRecordPenalty(rec, asOf).total)) / 100;
 };
 LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) {
   /* Phase A (LOAN-STRUCTURE-DESIGN-GU.md): one engine. The pre-v2 calculation
@@ -8188,6 +8208,10 @@ LedgerFeatures.loanEngine.calcRecordPenalty = function (rec, asOf = todayStr()) 
       })
     };
   } catch (e) {
+    try {
+      window.__aymLastLoanEngineError = String((e && e.message) || e || 'unknown');
+      if (typeof console !== 'undefined' && console.error) console.error('[AYMLoanEngine]', window.__aymLastLoanEngineError, rec && rec.id);
+    } catch (_) {}
     return _zero;
   }
 };
@@ -8604,8 +8628,14 @@ LedgerFeatures.qr = {
     if (!p) { showToast('⚠️ સભ્ય મળ્યો નથી'); return; }
     const qrUrl = this.makeQrDataUrl(this.partyQrText(id), 5);
     const rows = entries.filter(e => e.partyId === id && !aymIsVoidedLoanEntry(e)).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
-    let inc = 0, exp = 0;
-    rows.forEach(e => { if (aymIsVoidedLoanEntry(e)) return; if (e.type === 'income') inc += Number(e.amount) || 0; else exp += Number(e.amount) || 0; });
+    let incPaise = 0, expPaise = 0;
+    rows.forEach(e => {
+      if (aymIsVoidedLoanEntry(e)) return;
+      const p = loanCents(e.amount);
+      if (e.type === 'income') incPaise += p;
+      else if (e.type === 'expense') expPaise += p;
+    });
+    const inc = incPaise / 100, exp = expPaise / 100;
     const tableRows = rows.length ? rows.map(e => {
       const c = getCat(e.categoryId);
       return `<tr><td>${esc(fmtDate(e.date))}</td><td>${esc(c ? c.name : '—')}</td><td>${e.type === 'income' ? '<span class="qr-passbook-entry-income">INC</span>' : '<span class="qr-passbook-entry-expense">EXP</span>'}${aymIsVoidedLoanEntry(e) ? aymPendingBadge(e) : ''}</td><td class="qr-passbook-amount-cell">₹${esc(fmtAmt(e.amount))}</td><td>${esc(e.paymentMode || '—')}</td></tr>`;
@@ -8823,13 +8853,7 @@ LedgerFeatures.entries.deleteEntry = function (id) {
       return;
     }
   }
-  if (linked && linked.linkedRecordId) {
-    const rec = moduleRecords.find(r => r.id === linked.linkedRecordId);
-    if (rec) {
-      if (!confirm('⚠️ આ એન્ટ્રી વિભાગ સાથે જોડાયેલી છે. ડિલીટ કરવી?')) return;
-    }
-  }
-  if (confirm('આ એન્ટ્રી ડિલીટ કરવી?')) {
+  const proceedDelete = () => {
     const e = entries.find(x => x.id === id);
     const delPartyId = e ? e.partyId : null;
     const delRows = e ? [{
@@ -8845,6 +8869,9 @@ LedgerFeatures.entries.deleteEntry = function (id) {
       accountType: e.accountType || 'cash'
     } : null;
     if (e && e.linkedRecordId) {
+      if (typeof loanTombstones !== 'undefined' && Array.isArray(loanTombstones)) {
+        loanTombstones.push({ kind: 'entry', id: String(id), deletedAt: new Date().toISOString() });
+      }
       const rec = moduleRecords.find(r => r.id === e.linkedRecordId);
       if (rec) {
         if (e.linkedType === 'module_given') rec.expenseEntryId = null;else if (e.linkedType === 'module_recovery' && e.linkedPaymentId && rec.payments) {
@@ -8865,6 +8892,21 @@ LedgerFeatures.entries.deleteEntry = function (id) {
     if (delPartyId && delRows.length && loadAutoSMS()) {
       autoSendEntrySMS(delPartyId, delRows, delCommon, 'delete', null);
     }
+  };
+  const needsLinkedConfirm = !!(linked && linked.linkedRecordId && moduleRecords.find(r => r.id === linked.linkedRecordId));
+  if (window.aymDialog && typeof window.aymDialog.confirm === 'function') {
+    const ask = needsLinkedConfirm
+      ? window.aymDialog.confirm('⚠️ આ એન્ટ્રી વિભાગ સાથે જોડાયેલી છે. ડિલીટ કરવી?', { title: 'એન્ટ્રી ડિલીટ કરો', okText: 'હા, આગળ વધો' })
+      : Promise.resolve(true);
+    ask.then(ok => {
+      if (!ok) return;
+      return window.aymDialog.confirm('આ એન્ટ્રી ડિલીટ કરવી?', { title: 'એન્ટ્રી ડિલીટ કરો', okText: 'ડિલીટ કરો' });
+    }).then(ok2 => { if (ok2) proceedDelete(); });
+    return;
+  }
+  if (needsLinkedConfirm && !confirm('⚠️ આ એન્ટ્રી વિભાગ સાથે જોડાયેલી છે. ડિલીટ કરવી?')) return;
+  if (confirm('આ એન્ટ્રી ડિલીટ કરવી?')) {
+    proceedDelete();
   }
 };
 LedgerFeatures.entries.updateDetailsToggleLabel = function () {
@@ -12516,7 +12558,7 @@ window.shareEntryReceipt = LedgerFeatures.entries.shareEntryReceipt;
 window.closeViewEntry = LedgerFeatures.entries.closeViewEntry;
 window.editEntry = LedgerFeatures.entries.editEntry;
 window.deleteEntry = LedgerFeatures.entries.deleteEntry;
-$('#entryForm').addEventListener('submit', function (e) {
+$('#entryForm').addEventListener('submit', async function (e) {
   e.preventDefault();
   let savedToast = '';
   if (!isAdmin() && !(window.aymPerm && aymPerm('entry.add'))) {
@@ -12541,7 +12583,7 @@ $('#entryForm').addEventListener('submit', function (e) {
   if (!rowsData.length) return showToast('⚠️ કેટેગરી અને રકમ બંને જરૂરી');
   if (editId && rowsData.slice(1).some(row => findModuleByGivenCat(row.categoryId) || findModuleByRecoveryCat(row.categoryId))) return showToast('⚠️ વધારાના લોન વ્યવહાર માટે નવી એન્ટ્રી બનાવો');
   for (const r of rowsData) {
-    if (isNaN(r.amount) || r.amount <= 0) return showToast('⚠️ યોગ્ય રકમ નાખો');
+    if (!Number.isFinite(r.amount) || r.amount <= 0 || r.amount > 1000000000) return showToast('⚠️ યોગ્ય રકમ નાખો (₹1 થી ₹100 કરોડ)');
   }
   const common = {
     date: $('#entryDate').value,
@@ -12553,7 +12595,10 @@ $('#entryForm').addEventListener('submit', function (e) {
   };
   if (!parseLoanDate(common.date)) return showToast('⚠️ તારીખ ખોટી છે', 'error');
   if (!editId && common.date > todayStr()) {
-    if (!confirm('⚠️ તારીખ ભવિષ્યની છે (' + common.date + ').\nઆ એન્ટ્રી ભવિષ્યની તારીખે નોંધવી છે?')) return;
+    const okFuture = (window.aymDialog && typeof window.aymDialog.confirm === 'function')
+      ? await window.aymDialog.confirm('⚠️ તારીખ ભવિષ્યની છે (' + common.date + ').\nઆ એન્ટ્રી ભવિષ્યની તારીખે નોંધવી છે?', { title: 'ભવિષ્યની તારીખ' })
+      : confirm('⚠️ તારીખ ભવિષ્યની છે (' + common.date + ').\nઆ એન્ટ્રી ભવિષ્યની તારીખે નોંધવી છે?');
+    if (!okFuture) return;
   }
   if (!editId) {
     const duplicate = rowsData.find(r => entries.some(e =>
@@ -12561,7 +12606,12 @@ $('#entryForm').addEventListener('submit', function (e) {
       e.partyId === partyId &&
       e.categoryId === r.categoryId &&
       loanCents(e.amount) === loanCents(r.amount)));
-    if (duplicate && !confirm('⚠️ આ જ તારીખ, સભ્ય, કેટેગરી અને રકમની એન્ટ્રી પહેલેથી છે. ફરી ઉમેરવી છે?')) return;
+    if (duplicate) {
+      const okDup = (window.aymDialog && typeof window.aymDialog.confirm === 'function')
+        ? await window.aymDialog.confirm('⚠️ આ જ તારીખ, સભ્ય, કેટેગરી અને રકમની એન્ટ્રી પહેલેથી છે. ફરી ઉમેરવી છે?', { title: 'ડુપ્લિકેટ એન્ટ્રી' })
+        : confirm('⚠️ આ જ તારીખ, સભ્ય, કેટેગરી અને રકમની એન્ટ્રી પહેલેથી છે. ફરી ઉમેરવી છે?');
+      if (!okDup) return;
+    }
   }
   const penaltyAllocations = new Map();
   const penaltyReserved = new Map();
@@ -12607,7 +12657,9 @@ $('#entryForm').addEventListener('submit', function (e) {
            rule (with a reasoned Admin exception) is enforced here. */
         if (Number(LOAN_CFG.oneLoanPerMember || 0) !== 0 && partyId && window.aymLoanActiveRecordFor && window.aymLoanActiveRecordFor(partyId, '')) {
           if (!isAdmin()) return showToast('⚠️ આ સભ્યની ચાલુ લોન બાકી છે — નવી લોન નહીં');
-          var _directExc = prompt('આ સભ્યની ચાલુ લોન બાકી છે. Exception માટે કારણ નોંધો (ફરજિયાત) — ખાલી રાખો તો એન્ટ્રી રદ થશે:');
+          var _directExc = (window.aymDialog && typeof window.aymDialog.prompt === 'function')
+            ? await window.aymDialog.prompt('આ સભ્યની ચાલુ લોન બાકી છે. Exception માટે કારણ નોંધો (ફરજિયાત) — ખાલી રાખો તો એન્ટ્રી રદ થશે:', '', { title: 'લોન Exception કારણ', multiline: true, okText: 'ચાલુ રાખો' })
+            : prompt('આ સભ્યની ચાલુ લોન બાકી છે. Exception માટે કારણ નોંધો (ફરજિયાત) — ખાલી રાખો તો એન્ટ્રી રદ થશે:');
           if (!_directExc || !String(_directExc).trim()) return showToast('⚠️ Exception કારણ વગર બીજી લોન નહીં — એન્ટ્રી રદ');
           window.__aymLoanExceptionByRow = window.__aymLoanExceptionByRow || {};
           window.__aymLoanExceptionByRow[r.rowIndex] = { reason: String(_directExc).trim(), by: currentSession.userId, byName: currentSession.name || '', at: new Date().toISOString() };

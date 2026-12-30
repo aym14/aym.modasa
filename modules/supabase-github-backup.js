@@ -4,8 +4,32 @@
   var F = (typeof LedgerFeatures !== 'undefined' && LedgerFeatures) ? LedgerFeatures.cloud : (window.LedgerFeatures && window.LedgerFeatures.cloud);
   if (!F) return;
   function msg(text) { try { if (typeof window.showToast === 'function') window.showToast(text); } catch (_) {} }
-  function cfg() { return window.cloudCfg || cloudCfg; }
-  function store() { try { if (typeof window.saveCloudConfig === 'function') window.saveCloudConfig(cfg()); else localStorage.setItem('fm_cloud_config_v1', JSON.stringify(cfg())); } catch (_) {} }
+  var GH_TOKEN_SESSION_KEY = 'aym_gh_token_session_v1';
+  function readSessionToken() { try { return typeof sessionStorage !== 'undefined' ? (sessionStorage.getItem(GH_TOKEN_SESSION_KEY) || '') : ''; } catch (_) { return ''; } }
+  function writeSessionToken(tok) { try { if (typeof sessionStorage !== 'undefined') { if (tok) sessionStorage.setItem(GH_TOKEN_SESSION_KEY, tok); else sessionStorage.removeItem(GH_TOKEN_SESSION_KEY); } } catch (_) {} }
+  function cfg() {
+    var c = window.cloudCfg || cloudCfg;
+    if (c && !c.ghToken) {
+      var st = readSessionToken();
+      if (st) c.ghToken = st;
+    }
+    return c;
+  }
+  function store() {
+    try {
+      var c = cfg();
+      if (c && c.ghToken) writeSessionToken(c.ghToken);
+      var persistCopy = Object.assign({}, c);
+      delete persistCopy.ghToken;
+      if (typeof window.saveCloudConfig === 'function') {
+        var origTok = c.ghToken;
+        c.ghToken = '';
+        try { window.saveCloudConfig(c); } finally { c.ghToken = origTok; }
+      } else {
+        localStorage.setItem('fm_cloud_config_v1', JSON.stringify(persistCopy));
+      }
+    } catch (_) {}
+  }
   function status(text) { var el = document.getElementById('supabaseAuthStatus'); if (el) el.textContent = text; }
   function read(id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
   function collectSupabase() {
@@ -162,6 +186,10 @@
     var c = cfg();
     if (!c.githubBackupEnabled) return true;
     if (!c.ghToken || !c.ghOwner || !c.ghRepo) throw new Error('GitHub backup ગોઠવણી અધૂરી છે. GitHub tabમાં Token, Owner અને private Repo સેવ કરો.');
+    var repoInfo = await githubJson(await fetch('https://api.github.com/repos/' + encodeURIComponent(c.ghOwner) + '/' + encodeURIComponent(c.ghRepo), { headers: githubHeaders(c), cache: 'no-store' }));
+    if (!repoInfo || repoInfo.private !== true) {
+      throw new Error('સુરક્ષા કારણોસર Public GitHub Repo માં Ledger backup કરી શકાતું નથી. Private Repo પસંદ કરો.');
+    }
     var url = githubFileUrl(c), ref = encodeURIComponent(c.ghBranch || 'main'), sha = '';
     var current = await fetch(url + '?ref=' + ref + '&t=' + Date.now(), { headers: githubHeaders(c), cache: 'no-store' });
     if (current.ok) { var file = await current.json(); sha = file.sha || ''; }

@@ -114,20 +114,30 @@ async function adminOrganization(
 }
 
 async function readSnapshots(url: string, serviceKey: string, org: string): Promise<SnapshotRow[]> {
-  const rows = await serviceGet(
-    url, serviceKey,
-    'aym_cloud_ledger_snapshots?select=sync_key,updated_at,data&organization_id=eq.' + encodeURIComponent(org) +
-      '&order=updated_at.desc&limit=200',
-  );
-  if (!rows) throw new Error('snapshot_lookup_failed');
-  return rows.map((row) => {
-    const r = row as { sync_key?: unknown; updated_at?: unknown; data?: unknown };
-    return {
-      sync_key: String(r?.sync_key || ''),
-      updated_at: String(r?.updated_at || ''),
-      data: r?.data && typeof r.data === 'object' ? (r.data as Record<string, unknown>) : null,
-    };
-  }).filter((row) => row.sync_key);
+  const all: SnapshotRow[] = [];
+  const pageSize = 200;
+  for (let offset = 0; offset < 5000; offset += pageSize) {
+    const response = await fetch(
+      url + '/rest/v1/aym_cloud_ledger_snapshots?select=sync_key,updated_at,data&organization_id=eq.' + encodeURIComponent(org) +
+        '&order=updated_at.desc&limit=' + pageSize + '&offset=' + offset,
+      { headers: authHeaders(serviceKey), cache: 'no-store' },
+    );
+    if (!response.ok) throw new Error('snapshot_lookup_failed');
+    const rows = await response.json().catch(() => null);
+    if (!Array.isArray(rows)) throw new Error('snapshot_lookup_failed');
+    for (const row of rows) {
+      const r = row as { sync_key?: unknown; updated_at?: unknown; data?: unknown };
+      const syncKey = String(r?.sync_key || '');
+      if (!syncKey) continue;
+      all.push({
+        sync_key: syncKey,
+        updated_at: String(r?.updated_at || ''),
+        data: r?.data && typeof r.data === 'object' ? (r.data as Record<string, unknown>) : null,
+      });
+    }
+    if (rows.length < pageSize) break;
+  }
+  return all;
 }
 
 function partyRefsOf(row: SnapshotRow): string[] {

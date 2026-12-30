@@ -164,8 +164,14 @@
     pendingOnly: true
   };
 
+  function toPaise(n) {
+    var x = Number(n);
+    if (!Number.isFinite(x)) return 0;
+    return x >= 0 ? Math.floor(x * 100 + 0.5 + 1e-9) : -Math.floor(-x * 100 + 0.5 + 1e-9);
+  }
+
   function round2(n) {
-    return Math.round((Number(n) || 0) * 100) / 100;
+    return toPaise(n) / 100;
   }
 
   function escHtml(s) {
@@ -478,8 +484,12 @@
       var amt = round2(e.amount);
       if (!(amt > 0)) return;
       var entryMonth = isValidYM(String(e.date || '').slice(0, 7)) ? String(e.date).slice(0, 7) : asOf;
-      var allocs = (Array.isArray(e.feeAllocations) && e.feeAllocations.length)
-        ? e.feeAllocations
+      var persistedAllocs = Array.isArray(e.feeAllocations) && e.feeAllocations.length ? e.feeAllocations : null;
+      var persistedSumPaise = persistedAllocs
+        ? persistedAllocs.reduce(function (acc, a) { return acc + (a && isValidYM(a.month) && Number(a.amount) > 0 ? toPaise(a.amount) : 0); }, 0)
+        : 0;
+      var allocs = (persistedAllocs && persistedSumPaise === toPaise(amt))
+        ? persistedAllocs
         : autoAllocatePayment(amt, entryMonth, startMonth, paidByMonth, rateFn, exemptSet);
       allocs.forEach(function (a) {
         if (a && isValidYM(a.month) && Number(a.amount) > 0 && !exemptSet[a.month]) {
@@ -1100,10 +1110,20 @@
           if (typeof showToast === 'function') showToast('⚠️ આ મહિનો પહેલેથી જમા છે, તેથી લેવાયું નહીં તરીકે નોંધી શકાય નહીં');
           return true;
         }
-        var ncReason = prompt(fmtYM(ncYm) + ' — ' + mfT('કારણ (વૈકલ્પિક)'), '');
-        if (ncReason === null) return true;
-        setExemptMonth(ncParty, ncYm, true, ncReason || '');
-        if (typeof showToast === 'function') showToast('✅ ' + fmtYM(ncYm) + ' ' + mfT('લેવામાં ન આવ્યું') + ' તરીકે નોંધાયું');
+        var askNcReason = (window.aymDialog && typeof window.aymDialog.prompt === 'function')
+          ? window.aymDialog.prompt(fmtYM(ncYm) + ' — ' + mfT('કારણ (વૈકલ્પિક)'), '', { title: mfT('લેવામાં ન આવ્યું'), okText: 'નોંધો' })
+          : Promise.resolve(null);
+        askNcReason.then(function (ncReason) {
+          if (ncReason === null) return;
+          setExemptMonth(ncParty, ncYm, true, ncReason || '');
+          if (typeof showToast === 'function') showToast('✅ ' + fmtYM(ncYm) + ' ' + mfT('લેવામાં ન આવ્યું') + ' તરીકે નોંધાયું');
+          if (typeof persistAll === 'function') persistAll();
+          renderLedgerDueCard();
+          renderPartyPortalCard();
+          if (typeof customRerender === 'function') customRerender();
+          else rerenderScope(ncBtn.dataset.mfScope || 'ledger');
+        });
+        return true;
       } else {
         setExemptMonth(ncParty, ncYm, false, '');
         if (typeof showToast === 'function') showToast('✅ ' + fmtYM(ncYm) + ' સામાન્ય મહિનો તરીકે રાખ્યું');
@@ -1122,19 +1142,24 @@
       if (!p) return true;
       var curRate = Number(p.monthlyFee) > 0 ? String(p.monthlyFee) : '';
       var curStart = isValidYM(p.feeStartMonth) ? p.feeStartMonth : '';
-      var newRate = prompt(p.name + ' માટે માસિક સભ્ય ફી (₹) લખો (ડિફોલ્ટ માટે ખાલી રાખો):', curRate);
-      if (newRate === null) return true;
-      var newStart = prompt(p.name + ' માટે શરૂઆતનો મહિનો લખો (દા.ત. 2025-01, આપોઆપ માટે ખાલી રાખો):', curStart);
-      if (newStart === null) return true;
-      if (newRate.trim() === '') delete p.monthlyFee;
-      else if (Number(newRate) > 0) p.monthlyFee = round2(newRate);
-      if (newStart.trim() === '') delete p.feeStartMonth;
-      else if (isValidYM(newStart.trim())) p.feeStartMonth = newStart.trim();
-      if (typeof persistAll === 'function') persistAll();
-      if (typeof showToast === 'function') showToast('✅ સભ્ય ફી સેટિંગ સચવાયું');
-      renderLedgerDueCard();
-      renderPartyPortalCard();
-      if (typeof customRerender === 'function') customRerender();
+      if (!(window.aymDialog && typeof window.aymDialog.prompt === 'function')) return true;
+      window.aymDialog.prompt(p.name + ' માટે માસિક સભ્ય ફી (₹) લખો (ડિફોલ્ટ માટે ખાલી રાખો):', curRate, { title: 'માસિક ફી સેટિંગ', inputType: 'number', okText: 'આગળ' })
+        .then(function (newRate) {
+          if (newRate === null) return null;
+          return window.aymDialog.prompt(p.name + ' માટે શરૂઆતનો મહિનો લખો (દા.ત. 2025-01, આપોઆપ માટે ખાલી રાખો):', curStart, { title: 'શરૂઆતનો મહિનો', placeholder: 'YYYY-MM', okText: 'સાચવો' })
+            .then(function (newStart) {
+              if (newStart === null) return;
+              if (newRate.trim() === '') delete p.monthlyFee;
+              else if (Number(newRate) > 0) p.monthlyFee = round2(newRate);
+              if (newStart.trim() === '') delete p.feeStartMonth;
+              else if (isValidYM(newStart.trim())) p.feeStartMonth = newStart.trim();
+              if (typeof persistAll === 'function') persistAll();
+              if (typeof showToast === 'function') showToast('✅ સભ્ય ફી સેટિંગ સચવાયું');
+              renderLedgerDueCard();
+              renderPartyPortalCard();
+              if (typeof customRerender === 'function') customRerender();
+            });
+        });
       return true;
     }
     return false;

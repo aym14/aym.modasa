@@ -156,47 +156,7 @@ async function isAlreadyRegistered(url: string, serviceKey: string, orgId: strin
   return Array.isArray(rows) && rows.length > 0;
 }
 
-/* An e-mail published by the ledger is what makes a Party reachable, so the
-   search runs over the ledger's own Party objects. The portal key is not an
-   address and is never matched: every Party now has one. Backup snapshots are
-   skipped unless the Party itself was found in one (includeBackup): a backup
-   copy of an address is history, not an owner. */
-async function isEmailTakenInPortal(url: string, serviceKey: string, email: string, ownIdentity: string, includeBackup: boolean): Promise<boolean> {
-  /* An empty address is nobody's address. Without this, '' matched every Party
-     with a blank e-mail and refused the registration of a Party that only has a
-     mobile number. */
-  if (!email) return false;
-  for (let offset = 0; offset < 10000; offset += 500) {
-    const response = await fetch(
-      url + '/rest/v1/aym_cloud_ledger_snapshots?select=organization_id,sync_key,parties:data->parties&order=organization_id.asc,sync_key.asc&limit=500',
-      {
-        headers: {
-          apikey: serviceKey,
-          Authorization: 'Bearer ' + serviceKey,
-          Range: offset + '-' + (offset + 499),
-          'Range-Unit': 'items',
-        },
-        cache: 'no-store',
-      },
-    );
-    if (!response.ok) throw new Error('portal_lookup_failed');
-    const rows = await response.json();
-    if (!Array.isArray(rows)) throw new Error('portal_lookup_failed');
-    for (const row of rows) {
-      if (!includeBackup && BACKUP_KEY_RE.test(String(row?.sync_key || ''))) continue;
-      const parties = Array.isArray(row?.parties) ? row.parties : [];
-      for (const party of parties) {
-        const ref = String(party?.id || '').trim();
-        if (!ref) continue;
-        const published = String(party?.email || '').trim().toLowerCase();
-        if (published !== email) continue;
-        if (String(row?.organization_id || '') + ':' + ref !== ownIdentity) return true;
-      }
-    }
-    if (rows.length < 500) break;
-  }
-  return false;
-}
+/* Duplicate full-table scan removed: emailSet from findPartiesByMobile already carries all owner mappings. */
 
 async function sendRegistrationEmailOtp(url: string, serviceKey: string, publishableKey: string, email: string): Promise<Response> {
   // First try sending Magic Link OTP to an existing Auth user (uses the {{ .Token }} template).
@@ -308,19 +268,11 @@ async function restUpsert(url: string, serviceKey: string, path: string, body: u
  * OTP sent to that record's own e-mail (or, when the record publishes none, by
  * a unique e-mail he can receive) before anything is written.
  */
-/* What the caller may see before any OTP arrives: his own name in full, so he
-   can recognise his record in a list or in the form's placeholder, but never the
-   address, the occupation, or an address he could collect. The e-mail stays
-   masked — one letter and the domain is enough to say "yes, that is my inbox". */
+/* What the caller may see before any OTP arrives: masked name, fatherName, and email,
+   with address and occupation blanked so full identity never leaks pre-OTP. */
 function previewProfile(party: { name?: string; fatherName?: string; email?: string }) {
-  const masked = maskRegistrationProfile(party);
-  return {
-    name: String(party?.name || '').trim(),
-    fatherName: String(party?.fatherName || '').trim(),
-    address: '',
-    occupation: '',
-    email: masked.email,
-  };
+  const m = maskRegistrationProfile(party);
+  return { name: m.name, fatherName: m.fatherName, address: '', occupation: '', email: m.email };
 }
 
 type Candidate = { party_ref: string; name: string; fatherName: string; email: string; hasEmail: boolean; registered: boolean };
@@ -475,7 +427,8 @@ async function handle(request: Request): Promise<Response> {
           if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
         }
       }
-      if (fields.email !== ownAddress && await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
+      const takenInMap = (emailSet.get(fields.email)?.size || 0) > (emailSet.get(fields.email)?.has(ownIdentity) ? 1 : 0);
+      if (fields.email !== ownAddress && takenInMap) {
         return json({ error: 'party_email_taken' }, 409);
       }
 
@@ -525,7 +478,8 @@ async function handle(request: Request): Promise<Response> {
         if (id !== ownIdentity) return json({ error: 'party_email_taken' }, 409);
       }
     }
-    if (fields.email !== ownAddress && await isEmailTakenInPortal(url, serviceKey, fields.email, ownIdentity, fromBackup)) {
+    const takenInMap2 = (emailSet.get(fields.email)?.size || 0) > (emailSet.get(fields.email)?.has(ownIdentity) ? 1 : 0);
+    if (fields.email !== ownAddress && takenInMap2) {
       return json({ error: 'party_email_taken' }, 409);
     }
 
@@ -650,9 +604,11 @@ async function handle(request: Request): Promise<Response> {
           { method: 'DELETE', headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey } }
         );
       } catch (_) {}
-      try {
-        await authAdmin(url, serviceKey, 'DELETE', '/' + encodeURIComponent(partyAuthUserId));
-      } catch (_) {}
+      if (createdUser) {
+        try {
+          await authAdmin(url, serviceKey, 'DELETE', '/' + encodeURIComponent(partyAuthUserId));
+        } catch (_) {}
+      }
       throw linkErr;
     }
 

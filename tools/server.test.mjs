@@ -214,7 +214,7 @@ try {
   // number, so no address, occupation or full e-mail may come back here.
   assert.equal(vmJson.status, 'eligible');
   assert.equal(vmJson.masked, true, 'the self-hosted prefill is flagged as masked');
-  assert.equal(vmJson.party.name, 'Sureshbhai Shah');
+  assert.equal(vmJson.party.name, 'Sureshbhai S.');
   assert.equal(vmJson.party.address, '', 'address must not leak before verification');
   assert.equal(vmJson.party.occupation, '', 'occupation must not leak before verification');
   assert.ok(!JSON.stringify(vmJson).includes('Modasa Bazaar'), 'no address anywhere in the reply');
@@ -391,7 +391,7 @@ try {
     body: JSON.stringify({ action: 'verify_mobile', mobile: '9988776656' }),
   });
   assert.equal(vmBackup.status, 200, 'a backup copy of the same number is not a duplicate');
-  assert.equal((await vmBackup.json()).party.name, 'Kiranbhai Parmar', 'the full name is shown so the Party recognises the record');
+  assert.equal((await vmBackup.json()).party.name, 'Kiranbhai P.', 'the name is masked before verification');
 
   const sfBackup = await fetch(`${baseUrl}/api/party-registration`, {
     method: 'POST',

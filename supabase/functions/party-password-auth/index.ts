@@ -228,9 +228,11 @@ async function authAdmin(url: string, serviceKey: string, method: string, path: 
 }
 
 async function rest(url: string, serviceKey: string, path: string, method: string, body?: unknown) {
+  const headers: Record<string, string> = { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' };
+  if (method.toUpperCase() === 'POST') headers.Prefer = 'resolution=merge-duplicates,return=minimal';
   const response = await fetch(url + '/rest/v1/' + path, {
     method,
-    headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) {
@@ -295,12 +297,12 @@ async function handle(request: Request): Promise<Response> {
           const alias = await partyAlias(target);
           let grant = await passwordGrant(url, publishable, alias, password);
           if (!isPartySession(grant, authUserId)) {
-            /* The mapping may predate this alias — an account created before the
-               key was derived, or one made under an older party_ref. GoTrue then
-               answers "user not found" for the grant, which used to surface as a
-               failed sign-in (and once as a 500). Re-point the user at the alias
-               and try once more; the Admin API keeps auth.users and
-               auth.identities in step, which is why this cannot be done from SQL. */
+            /* Only repair alias mapping if the password grant did NOT fail for plain wrong password,
+               and strictly rate-limit repairs per Auth user so wrong-password floods cannot write DB. */
+            const gAuth = grant && grant.auth;
+            const grantErr = String((gAuth && (gAuth.error_description || gAuth.msg || gAuth.error)) || '').toLowerCase();
+            const needsRepair = grantErr.includes('not_found') || grantErr.includes('user not found');
+            if (!needsRepair || tooMany('pw-alias-repair:' + authUserId, 2, 15 * 60_000)) continue;
             try {
               await authAdmin(url, serviceKey, 'PUT', '/' + encodeURIComponent(authUserId), {
                 email: alias, email_confirm: true,
@@ -379,8 +381,12 @@ async function handle(request: Request): Promise<Response> {
       headers: { apikey: publishable, Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
       body: '{}', cache: 'no-store',
     });
-    const resolvedIdentity = identityResp.ok ? await identityResp.json().catch(() => null) : null;
-    const identity = typeof resolvedIdentity === 'string' && resolvedIdentity ? resolvedIdentity : verifiedEmail;
+    if (!identityResp.ok) return json({ error: 'party_identity_lookup_failed' }, 502);
+    const resolvedIdentity = await identityResp.json().catch(() => null);
+    if (typeof resolvedIdentity !== 'string' || !resolvedIdentity.trim()) {
+      return json({ error: 'party_identity_unavailable' }, 401);
+    }
+    const identity = resolvedIdentity.trim().toLowerCase();
     const own = await ownParty(url, serviceKey, identity, partyRef, mobile);
     if (!own || ('ambiguous' in own)) {
       return json({ error: own ? 'party_mobile_ambiguous' : 'party_email_mobile_mismatch' }, 409);

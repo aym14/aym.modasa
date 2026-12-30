@@ -7,7 +7,15 @@
 (function () {
   'use strict';
   function esc2(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function uid2() { try { return uid(); } catch (e) { return 'lx' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); } }
+  function uid2() {
+    try { return uid(); } catch (e) {
+      if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+        var b = new Uint8Array(6); crypto.getRandomValues(b);
+        return 'lx' + Date.now().toString(36) + Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      }
+      return 'lx' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+  }
   function toast(m) { try { showToast(m); } catch (e) {} }
   function persist() { try { persistAll(); } catch (e) {} }
   function nowISO() { return new Date().toISOString(); }
@@ -99,22 +107,56 @@ function printLoanReceipt(rec) {
     '</table><div class="aym-loan-receipt__signature">સહી: ____________________</div></div>';
   try { printLedger('loan-receipt'); } catch (e) { toast('⚠️ પ્રિન્ટ શક્ય નથી'); }
 }
-function waivePenalty(rec) {
-  var pen = 0;
-  try { pen = calcRecordPenalty(rec).total; } catch (e) {}
-  if (!(pen > 0.005)) { toast('✅ દંડ બાકી નથી'); return; }
-  var wReason = window.prompt(money(pen) + ' દંડ માફ કરવો?\nકારણ લખો (ફરજિયાત):');
-  if (wReason === null) return;
-  if (!String(wReason).trim()) { toast('⚠️ માફી માટે કારણ જરૂરી છે'); return; }
+function applyWaiver(rec, penPaise, reason) {
+  var clean = String(reason || '').trim();
+  if (!clean) { toast('⚠️ માફી માટે કારણ જરૂરી છે'); return false; }
+  var pen = penPaise / 100;
   if (!rec.waivers) rec.waivers = [];
-  rec.waivers.push({ waiverId: uid2(), date: new Date().toISOString().slice(0, 10), amountPaise: Math.round(pen * 100), amount: pen, by: who(), reason: String(wReason).trim() });
-  rec.penaltyWaived = (Number(rec.penaltyWaived) || 0) + pen;
+  rec.waivers.push({ waiverId: uid2(), date: new Date().toISOString().slice(0, 10), amountPaise: Math.round(pen * 100), amount: pen, by: who(), reason: clean });
+  var totalPaise = rec.waivers.reduce(function (s, w) {
+    var p = w && w.amountPaise != null ? Math.round(Number(w.amountPaise) || 0) : Math.floor(((Number(w && w.amount) || 0) * 100) + 0.5 + 1e-9);
+    return s + (Number.isFinite(p) && p > 0 ? p : 0);
+  }, 0);
+  rec.penaltyWaived = totalPaise / 100;
   rec.updatedAt = nowISO();
   if (!rec.audit) rec.audit = [];
   rec.audit.push({ at: nowISO(), by: who(), action: 'penalty-waiver', amount: pen });
   persist();
   try { closeModuleDetail(); openModuleDetail(rec.id); } catch (e) {}
   toast('🕊️ દંડ માફ થયો');
+  return true;
+}
+function waivePenalty(rec) {
+  var pen = 0;
+  try { pen = Number(calcRecordPenalty(rec).total) || 0; } catch (e) {}
+  if (!Number.isFinite(pen) || !(pen > 0.005)) { toast('✅ દંડ બાકી નથી'); return; }
+  var penPaise = Math.round(pen * 100);
+  if (!(penPaise > 0)) { toast('✅ દંડ બાકી નથી'); return; }
+  if (typeof document === 'undefined' || !document.createElement) {
+    if (typeof window !== 'undefined' && typeof window.prompt === 'function') {
+      applyWaiver(rec, penPaise, window.prompt('દંડ માફી માટે કારણ (ફરજિયાત):'));
+    }
+    return;
+  }
+  var m = document.getElementById('aymLoanWaiveModal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'aymLoanWaiveModal'; m.className = 'modal-overlay is-hidden';
+    m.innerHTML = '<div class="modal loan-reject-modal"><h3><i class="fas fa-hand-holding-heart"></i> દંડ માફી</h3>' +
+      '<p id="aymWaiveInfo" class="loan-reject-info"></p>' +
+      '<div class="form-group"><label for="aymWaiveReason">માફી માટે કારણ (ફરજિયાત)</label><textarea id="aymWaiveReason" class="loan-reject-note" rows="3" maxlength="500"></textarea></div>' +
+      '<div class="modal-actions loan-reject-actions"><button type="button" class="btn btn-ghost" id="aymWaiveCancel">રદ કરો</button><button type="button" class="btn btn-primary" id="aymWaiveOk">દંડ માફ કરો</button></div></div>';
+    document.body.appendChild(m);
+  }
+  document.getElementById('aymWaiveInfo').textContent = money(penPaise / 100) + ' દંડ માફ કરવો?';
+  var input = document.getElementById('aymWaiveReason');
+  input.value = '';
+  m.classList.remove('is-hidden');
+  try { input.focus(); } catch (e) {}
+  document.getElementById('aymWaiveCancel').onclick = function () { m.classList.add('is-hidden'); };
+  document.getElementById('aymWaiveOk').onclick = function () {
+    if (applyWaiver(rec, penPaise, input.value)) m.classList.add('is-hidden');
+  };
 }
 
 

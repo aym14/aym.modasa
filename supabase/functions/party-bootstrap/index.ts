@@ -48,7 +48,7 @@ async function handle(request: Request): Promise<Response> {
     cache: 'no-store',
   });
   const user = await userResp.json().catch(() => null);
-  if (!userResp.ok || !user?.id) {
+  if (!userResp.ok || !user?.id || !user?.email_confirmed_at) {
     return json({ error: 'invalid_session' }, 401);
   }
 

@@ -70,37 +70,47 @@ async function dispatchSms(to: { digits: string; mobile10: string }, message: st
 
   if (provider === 'msg91') {
     if (!msg91Key) return { ok: false, error: 'sms_provider_not_configured', status: 503 };
-    const resp = await fetch('https://control.msg91.com/api/v5/flow/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', authkey: msg91Key },
-      body: JSON.stringify({
-        template_id: msg91Template,
-        sender: msg91Sender,
-        recipients: [{ mobiles: to.digits.length === 10 ? '91' + to.mobile10 : to.digits, MESSAGE: message }],
-      }),
-    });
-    if (!resp.ok) return { ok: false, error: 'sms_gateway_failed', status: 502 };
-    return { ok: true, provider: 'msg91' };
+    try {
+      const resp = await fetch('https://control.msg91.com/api/v5/flow/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', authkey: msg91Key },
+        body: JSON.stringify({
+          template_id: msg91Template,
+          sender: msg91Sender,
+          recipients: [{ mobiles: to.digits.length === 10 ? '91' + to.mobile10 : to.digits, MESSAGE: message }],
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!resp.ok) return { ok: false, error: 'sms_gateway_failed', status: 502 };
+      return { ok: true, provider: 'msg91' };
+    } catch {
+      return { ok: false, error: 'sms_gateway_failed', status: 502 };
+    }
   }
 
   if (provider === 'fast2sms') {
     if (!fast2smsKey) return { ok: false, error: 'sms_provider_not_configured', status: 503 };
-    const resp = await fetch('https://www.fast2sms.com/dev/bulkV2', {
-      method: 'POST',
-      headers: { authorization: fast2smsKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        route: fast2smsRoute,
-        message,
-        language: 'unicode',
-        flash: 0,
-        numbers: to.mobile10,
-      }),
-    });
-    const data = await resp.json().catch(() => null);
-    if (!resp.ok || (data && data.return === false)) {
+    try {
+      const resp = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+        method: 'POST',
+        headers: { authorization: fast2smsKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          route: fast2smsRoute,
+          message,
+          language: 'unicode',
+          flash: 0,
+          numbers: to.mobile10,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      const data = await resp.json().catch(() => null);
+      if (!resp.ok || (data && data.return === false)) {
+        return { ok: false, error: 'sms_gateway_failed', status: 502 };
+      }
+      return { ok: true, provider: 'fast2sms' };
+    } catch {
       return { ok: false, error: 'sms_gateway_failed', status: 502 };
     }
-    return { ok: true, provider: 'fast2sms' };
   }
 
   return { ok: false, error: 'unsupported_sms_provider', status: 400 };

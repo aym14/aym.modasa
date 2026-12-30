@@ -24,7 +24,10 @@
 
   function fail(error) { return { ok: false, error: error }; }
   function isInt(v) { return Number.isInteger(v); }
-  function roundHalfUp(x) { return Math.floor(x + 0.5); }
+  function roundHalfUp(x) {
+    if (!Number.isFinite(x)) return 0;
+    return x >= 0 ? Math.floor(x + 0.5 + 1e-9) : -Math.floor(-x + 0.5 + 1e-9);
+  }
 
   function daysInMonth(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
   function keyOf(y, m, d) {
@@ -159,7 +162,7 @@
       }
       var pd = parseKey(payment.dateKey);
       var slot = (pd.y - first.y) * 12 + (pd.m - first.m);
-      if (pd.d <= slotDueDay && slot >= 0 && attempts[slot]) payRoot(attempts[slot].sourceNum);
+      if (pd.d <= slotDueDay && slot >= 0 && slot < count && attempts[slot]) payRoot(attempts[slot].sourceNum);
       for (var sourceNum = 1; sourceNum <= count && remaining > 0; sourceNum++) payRoot(sourceNum);
     }
     var paymentIndex = 0;
@@ -320,9 +323,9 @@
           row.penaltyBasePaise = basePaise;
           row.penaltyPaise = roundHalfUp(basePaise * penaltyPercent / 100);
         }
-        row.superseded = true;
-        row.movedPaise = unpaid;
         if (extensions < 600) {
+          row.superseded = true;
+          row.movedPaise = unpaid;
           extensions++;
           queue.push({
             key: row.lineage + ':' + (row.attempt + 1), lineage: row.lineage, attempt: row.attempt + 1,
@@ -353,6 +356,14 @@
       row.penaltyDuePaise = row.penaltyPaise - paidHere;
       penaltyPaidApplied += paidHere;
     });
+    var waiveLeft = waivedTotal;
+    queue.forEach(function (row) {
+      if (waiveLeft <= 0) return;
+      var wTake = Math.min(row.penaltyDuePaise, waiveLeft);
+      row.penaltyDuePaise -= wTake;
+      row.waivedPaise = wTake;
+      waiveLeft -= wTake;
+    });
     var creditLeft = overpayPool;
     queue.forEach(function (row) {
       if (creditLeft <= 0) return;
@@ -362,8 +373,8 @@
       creditLeft -= take;
       penaltyPaidApplied += take;
     });
-    var penaltyAfterPayments = penaltyGross - penaltyPaidApplied;
-    var penaltyDue = Math.max(0, penaltyAfterPayments - waivedTotal);
+    var penaltyDue = 0;
+    queue.forEach(function (row) { penaltyDue += row.penaltyDuePaise; });
     var totalDue = principalDue + penaltyDue;
 
     return {

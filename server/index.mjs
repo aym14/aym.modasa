@@ -124,17 +124,9 @@ function maskEmail(value) {
   return local.charAt(0) + '***@' + domain;
 }
 
-/** The Party's own name in full (he must be able to recognise his record), the
-    address masked, and nothing he could copy into a form. */
+/** Pre-OTP preview must mask name, fatherName and email, and omit address/occupation. */
 function previewProfile(party) {
-  const masked = maskRegistrationProfile(party);
-  return {
-    name: String((party && party.name) || '').trim(),
-    fatherName: String((party && party.fatherName) || '').trim(),
-    address: '',
-    occupation: '',
-    email: masked.email,
-  };
+  return maskRegistrationProfile(party);
 }
 
 /** What verify_mobile may show: enough to say "this is you", not enough to collect. */

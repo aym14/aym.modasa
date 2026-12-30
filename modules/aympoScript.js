@@ -37,8 +37,20 @@
   }
   function nMail(v) { return String(v || '').trim().toLowerCase(); }
   function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(String(v || '').trim()); }
-  function uid() { return call('uid') || ('po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)); }
-  function hashPw(pw) { try { var f = G('aymMakeHash'); if (typeof f === 'function') return f(pw); } catch (e) {} return pw; }
+  function uid() {
+    var existing = call('uid');
+    if (existing) return existing;
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+      var b = new Uint8Array(6); crypto.getRandomValues(b);
+      return 'po' + Date.now().toString(36) + Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }
+    return 'po' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function hashPw(pw) {
+    var f = G('aymMakeHash');
+    if (typeof f !== 'function') throw new Error('Password hashing helper is unavailable.');
+    return f(pw);
+  }
   function partyByMobile(m) { m = nMob(m); return P().filter(function (p) { return nMob(p.mobile) === m; })[0] || null; }
   function partyById(id) { return P().filter(function (p) { return p.id === id; })[0] || null; }
   function userOfParty(pid) { return U().filter(function (u) { return u && u.partyId === pid && u.role === 'party'; })[0] || null; }
@@ -198,9 +210,27 @@
 
   /* ---------- SMS કોન્ફિગ (Fast2SMS / MSG91 / કસ્ટમ વેબહૂક) ---------- */
   var SMS_KEY = 'aym_sms_cfg_v1';
-  function smsCfg() { try { return JSON.parse(localStorage.getItem(SMS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function smsCfg() {
+    try {
+      var raw = (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(SMS_KEY) : null);
+      if (raw) return JSON.parse(raw) || {};
+      var legacy = localStorage.getItem(SMS_KEY);
+      if (legacy) {
+        var parsed = JSON.parse(legacy) || {};
+        try { if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(SMS_KEY, legacy); localStorage.removeItem(SMS_KEY); } catch (_) {}
+        return parsed;
+      }
+      return {};
+    } catch (e) { return {}; }
+  }
   function smsLive() { var c = smsCfg(); return !!((c.key && c.provider) || c.url); }
-  function saveSmsCfg(o) { try { localStorage.setItem(SMS_KEY, JSON.stringify(o || {})); } catch (e) {} }
+  function saveSmsCfg(o) {
+    try {
+      var data = JSON.stringify(o || {});
+      if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(SMS_KEY, data);
+      localStorage.removeItem(SMS_KEY);
+    } catch (e) {}
+  }
   function maskMob(m) { m = String(m || '').replace(/\D/g, ''); return m ? '••••' + m.slice(-4) : ''; }
   function maskEmail(value) {
     var parts = nMail(value).split('@');
@@ -217,18 +247,22 @@
     if (!num) return { ok: false, msg: 'મોબાઇલ નંબર નથી' };
     if (!smsLive()) return { ok: false, msg: 'SMS ગેટવે સેટ નથી. પહેલાં કાર્યરત ગેટવે ગોઠવો.' };
     var msg = 'AYM Smart Ledger — તમારો વેરિફિકેશન કોડ: ' + code + ' (10 મિનિટ માન્ય). કોઈને ન કહો.';
+    var timeoutOpt = (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') ? AbortSignal.timeout(10000) : undefined;
     try {
       if (c.provider === 'custom') {
         var gateway;
         try { gateway = new URL(String(c.url || '')); }
         catch (_) { return { ok: false, msg: 'કસ્ટમ SMS ગેટવે માટે માન્ય HTTPS URL જરૂરી છે.' }; }
-        if (gateway.protocol !== 'https:' || !gateway.hostname || gateway.username || gateway.password) {
+        var host = String(gateway.hostname || '').toLowerCase();
+        var isPrivate = host === 'localhost' || host === '127.0.0.1' || host === '::1' || /^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+        if (gateway.protocol !== 'https:' || !host || isPrivate || gateway.username || gateway.password) {
           return { ok: false, msg: 'કસ્ટમ SMS ગેટવે માટે માન્ય HTTPS URL જરૂરી છે.' };
         }
         var r = await fetch(gateway.href, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ mobile: num, code: code, message: msg, sender: c.sender || '' }),
-          redirect: 'error'
+          redirect: 'error',
+          signal: timeoutOpt
         });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return { ok: true };
@@ -237,7 +271,8 @@
         var r2 = await fetch('https://control.msg91.com/api/v5/flow/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', authkey: c.key },
-          body: JSON.stringify({ template_id: c.template || '', sender: c.sender || '', recipients: [{ mobiles: '91' + num, CODE: code }] })
+          body: JSON.stringify({ template_id: c.template || '', sender: c.sender || '', recipients: [{ mobiles: '91' + num, CODE: code }] }),
+          signal: timeoutOpt
         });
         if (!r2.ok) throw new Error('HTTP ' + r2.status);
         return { ok: true };
@@ -246,7 +281,8 @@
       var r3 = await fetch('https://www.fast2sms.com/dev/bulkV2', {
         method: 'POST',
         headers: { authorization: c.key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ route: 'q', message: msg, language: 'unicode', flash: 0, numbers: num })
+        body: JSON.stringify({ route: 'q', message: msg, language: 'unicode', flash: 0, numbers: num }),
+        signal: timeoutOpt
       });
       var d = null; try { d = await r3.json(); } catch (e) {}
       if (!r3.ok || (d && d.return === false)) throw new Error((d && d.message) || ('HTTP ' + r3.status));

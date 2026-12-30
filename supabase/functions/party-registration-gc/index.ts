@@ -1,4 +1,11 @@
-import { json, serve } from '../_shared/http.ts';
+import { json, secretKey as readSecretKey, serve } from '../_shared/http.ts';
+
+function constEq(a: string, b: string): boolean {
+  let diff = a.length ^ b.length;
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
 
 const USER_PAGE_SIZE = 200;
 const MAX_PAGES_PER_RUN = 25;
@@ -69,9 +76,11 @@ async function handle(request: Request): Promise<Response> {
 
   let url = String(Deno.env.get('SUPABASE_URL') || '');
   while (url.endsWith('/')) url = url.slice(0, -1);
-  const serviceKey = String(Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '');
+  const serviceKey = readSecretKey();
   if (!url || !serviceKey) return json({ error: 'function_not_configured' }, 500);
-  if (request.headers.get('authorization') !== 'Bearer ' + serviceKey || request.headers.get('apikey') !== serviceKey) {
+  const authHeader = request.headers.get('authorization') || '';
+  const apiHeader = request.headers.get('apikey') || '';
+  if (!constEq(authHeader, 'Bearer ' + serviceKey) || !constEq(apiHeader, serviceKey)) {
     return json({ error: 'unauthorized' }, 401);
   }
 

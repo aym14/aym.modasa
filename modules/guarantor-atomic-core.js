@@ -29,12 +29,18 @@
     if (selected.some(({index, old}) => !loanForm.guarantors[index] || !norm(old.name) || norm(old.name) !== norm(loanForm.guarantors[index].name))) return fail('stale_guarantors');
     const candidates = [], seen = new Set();
     for (const replacement of data.newGuarantors) {
+      const repId = replacement && replacement.partyId ? String(replacement.partyId).trim() : '';
       const name = norm(replacement && replacement.name);
-      if (!name || seen.has(name)) return fail('duplicate_or_empty_candidate');
-      seen.add(name);
-      const matches = snapshot.parties.filter(p => p && norm(p.name) === name && p.id);
+      if ((!repId && !name)) return fail('duplicate_or_empty_candidate');
+      const matches = repId
+        ? snapshot.parties.filter(p => p && p.id && String(p.id) === repId)
+        : snapshot.parties.filter(p => p && norm(p.name) === name && p.id);
       if (matches.length !== 1) return fail('ambiguous_candidate');
-      if (String(matches[0].id) === String(record.partyId)) return fail('borrower_candidate');
+      const matchId = String(matches[0].id);
+      if (seen.has(matchId) || (name && seen.has('n:' + name))) return fail('duplicate_or_empty_candidate');
+      seen.add(matchId);
+      if (name) seen.add('n:' + name);
+      if (matchId === String(record.partyId)) return fail('borrower_candidate');
       candidates.push(matches[0]);
     }
     for (let i = 0; i < candidates.length; i++) {
@@ -46,8 +52,12 @@
     }
     const guarantors = loanForm.guarantors.map(g => Object.assign({}, g));
     selected.forEach(({index}, i) => {
-      const item = data.newGuarantors[i];
-      guarantors[index] = {name:String(candidates[i].name).trim(), mobile:String(item.mobile || ''), address:String(item.address || ''), partyId:candidates[i].id};
+      guarantors[index] = {
+        name: String(candidates[i].name).trim(),
+        mobile: String(candidates[i].mobile || ''),
+        address: String(candidates[i].address || ''),
+        partyId: candidates[i].id
+      };
     });
     return {ok:true, recordId:record.id, loanFormId:loanForm.id, guarantors};
   }

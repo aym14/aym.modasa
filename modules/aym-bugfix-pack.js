@@ -118,26 +118,34 @@ window.aymUtf8B64 = function (str) {
   }
 };
 window.aymMakeHash = function (plain) {
-  try {
-    var salt = '';
-    var ab = new Uint8Array(8);
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(ab); else for (var i = 0; i < 8; i++) ab[i] = Math.floor(Math.random() * 256);
-    for (var j = 0; j < ab.length; j++) salt += ('0' + ab[j].toString(16)).slice(-2);
-    return 's2:sha256:' + salt + ':' + aymSha256(salt + '|' + String(plain == null ? '' : plain));
-  } catch (e) {
-    return window.aymUtf8B64(plain);
+  var salt = '';
+  var ab = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) {
+    crypto.getRandomValues(ab);
+  } else {
+    throw new Error('Secure random generator unavailable for password hashing');
   }
+  for (var j = 0; j < ab.length; j++) salt += ('0' + ab[j].toString(16)).slice(-2);
+  return 's2:sha256:' + salt + ':' + aymSha256(salt + '|' + String(plain == null ? '' : plain));
 };
 window.aymIsHashedPw = function (v) { return String(v || '').indexOf('s2:sha256:') === 0; };
+function aymConstEq(a, b) {
+  var x = String(a == null ? '' : a), y = String(b == null ? '' : b);
+  var diff = x.length ^ y.length;
+  var len = Math.max(x.length, y.length);
+  for (var i = 0; i < len; i++) diff |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+  return diff === 0;
+}
 window.aymPwMatches = function (stored, plain) {
   stored = String(stored == null ? '' : stored);
   var p = String(plain == null ? '' : plain);
   if (window.aymIsHashedPw(stored)) {
     var parts = stored.split(':');
-    return aymSha256(parts[2] + '|' + p) === parts[3];
+    if (parts.length !== 4 || !parts[2] || !parts[3]) return false;
+    return aymConstEq(aymSha256(parts[2] + '|' + p), parts[3]);
   }
-  try { if (stored === btoa(p)) return true; } catch (e) {}
-  try { if (stored && stored === btoa(unescape(encodeURIComponent(p)))) return true; } catch (e2) {}
+  try { if (stored && aymConstEq(stored, btoa(p))) return true; } catch (e) {}
+  try { if (stored && aymConstEq(stored, btoa(unescape(encodeURIComponent(p))))) return true; } catch (e2) {}
   return false;
 };
 /* ---------- સંગ્રહ નિષ્ફળતાની ચેતવણી પટ્ટી ---------- */
@@ -543,3 +551,4 @@ window.aymClearLog = function () {
 window.aymServerBaseUrl=function(){try{if(/^(file|content):$/.test(location.protocol))return"";var c=(typeof cloudCfg!=="undefined"&&cloudCfg)||JSON.parse(localStorage.getItem("fm_cloud_config_v1")||"null");if(!c||c.provider!=="server")return"";var u=String(c.serverUrl||"").trim().replace(/\/+$/,"");return /^https?:\/\//i.test(u)?u:"";}catch(e){return"";}};
 window.nsServerApiOn=function(){return!!window.aymServerBaseUrl();};
 window.aymServerFetch=(function(){var sessionToken="";window.aymSetServerSessionToken=function(tok){sessionToken=String(tok||"");};return function(path,opts){var base=window.aymServerBaseUrl();if(!base)return Promise.reject(new Error("Server URL is not configured"));var clean="/"+String(path||"").replace(/^(?:\.\/|\/)+/,"");var url=base+clean;var o=Object.assign({},opts||{});var h=Object.assign({},o.headers||{});if(sessionToken&&!h.Authorization)h.Authorization="Bearer "+sessionToken;o.headers=h;if(!o.credentials){try{o.credentials=new URL(url,location.href).origin===location.origin?"same-origin":"include";}catch(e){o.credentials="same-origin";}}return fetch(url,o);};})();
+window.aymDialog=(function(){function openModal(opts){if(typeof document==="undefined"||!document.createElement||!document.body)return Promise.resolve(opts.mode==="confirm"?false:null);return new Promise(function(resolve){var done=false;var overlay=document.createElement("div");overlay.className="modal-overlay aym-dialog-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");var card=document.createElement("div");card.className="modal loan-reject-modal aym-dialog-card";var titleEl=document.createElement("h3");titleEl.textContent=opts.title||(opts.mode==="confirm"?"પુષ્ટિ કરો":"માહિતી દાખલ કરો");var msgEl=document.createElement("p");msgEl.className="loan-reject-info";msgEl.textContent=String(opts.message||"");card.appendChild(titleEl);if(opts.message)card.appendChild(msgEl);var inputEl=null;if(opts.mode==="prompt"){var fg=document.createElement("div");fg.className="form-group";if(opts.label){var lbl=document.createElement("label");lbl.textContent=String(opts.label);fg.appendChild(lbl);}inputEl=opts.multiline?document.createElement("textarea"):document.createElement("input");if(opts.multiline){inputEl.rows=3;inputEl.className="loan-reject-note";}else{inputEl.type=opts.inputType||"text";inputEl.className="form-control";}inputEl.maxLength=opts.maxLength||500;inputEl.value=opts.defaultValue==null?"":String(opts.defaultValue);if(opts.placeholder)inputEl.placeholder=String(opts.placeholder);fg.appendChild(inputEl);card.appendChild(fg);}var actions=document.createElement("div");actions.className="modal-actions loan-reject-actions";var cancelBtn=document.createElement("button");cancelBtn.type="button";cancelBtn.className="btn btn-ghost";cancelBtn.textContent=opts.cancelText||"રદ કરો";var okBtn=document.createElement("button");okBtn.type="button";okBtn.className="btn btn-primary";okBtn.textContent=opts.okText||(opts.mode==="confirm"?"હા":"ઠીક છે");actions.appendChild(cancelBtn);actions.appendChild(okBtn);card.appendChild(actions);overlay.appendChild(card);function close(val){if(done)return;done=true;document.removeEventListener("keydown",onKey,true);if(overlay.parentNode)overlay.parentNode.removeChild(overlay);resolve(val);}function onKey(ev){if(ev.key==="Escape"){ev.preventDefault();close(opts.mode==="confirm"?false:null);}else if(ev.key==="Enter"&&opts.mode==="prompt"&&inputEl&&!opts.multiline){ev.preventDefault();close(inputEl.value);}}cancelBtn.onclick=function(){close(opts.mode==="confirm"?false:null);};okBtn.onclick=function(){close(opts.mode==="confirm"?true:(inputEl?inputEl.value:""));};overlay.onclick=function(ev){if(ev.target===overlay)close(opts.mode==="confirm"?false:null);};document.addEventListener("keydown",onKey,true);document.body.appendChild(overlay);try{(inputEl||okBtn).focus();}catch(e){}});}return{confirm:function(message,opts){return openModal(Object.assign({},opts||{},{mode:"confirm",message:message}));},prompt:function(message,defaultValue,opts){return openModal(Object.assign({},opts||{},{mode:"prompt",message:message,defaultValue:defaultValue}));}};})();
